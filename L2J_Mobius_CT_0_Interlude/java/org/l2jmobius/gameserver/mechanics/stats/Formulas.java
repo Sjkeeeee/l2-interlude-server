@@ -1906,48 +1906,47 @@ public class Formulas
 	}
 	
 	/**
-	 * Calculates karma lost upon death.
-	 * @param player
-	 * @param finalExp
-	 * @return the amount of karma player has lost.
+	 * Calculates karma lost upon experience gain (Interlude).<br>
+	 * Ported from aCis rev 409 (net.sf.l2j.gameserver.skills.Formulas#calculateKarmaLost): exp / karmaModifier / 15.
+	 * @param player the player
+	 * @param finalExp the experience gained
+	 * @return the karma points to remove
 	 */
 	public static int calculateKarmaLost(Player player, long finalExp)
 	{
 		final double karmaLossMod = KarmaLossData.getInstance().getModifier(player.getLevel());
 		if (finalExp > 0) // Received experience.
 		{
-			return (int) ((Math.abs(finalExp / RatesConfig.RATE_KARMA_LOST) / karmaLossMod) / 30);
+			return (int) ((Math.abs(finalExp / RatesConfig.RATE_KARMA_LOST) / karmaLossMod) / 15);
 		}
 		
-		return (int) ((Math.abs(finalExp) / karmaLossMod) / 30);
+		return (int) ((Math.abs(finalExp) / karmaLossMod) / 15);
 	}
 	
 	/**
-	 * Calculates karma gain upon playable kill.</br>
-	 * Updated to High Five on 10.09.2014 by Zealar tested in retail.
-	 * @param pkCount
-	 * @param isSummon
+	 * Calculates karma gain upon playable kill (Interlude).<br>
+	 * Ported from aCis rev 409 (net.sf.l2j.gameserver.skills.Formulas#calculateKarmaGain).<br>
+	 * aCis receives the PK count after the kill was counted, while Mobius callers pass it before the increase, so it is adjusted here. Killing a summon does not increase the PK count and gives a quarter of the karma.
+	 * @param pkCount the PK count before this kill
+	 * @param isSummon true if the victim is a summon
 	 * @return karma points that will be added to the player.
 	 */
 	public static int calculateKarmaGain(int pkCount, boolean isSummon)
 	{
-		int result = 43200;
-		if (isSummon)
+		final int pk = isSummon ? pkCount : pkCount + 1;
+		int result = 14400;
+		if (pk < 100)
 		{
-			result = (int) ((((pkCount * 0.375) + 1) * 60) * 4) - 150;
-			if (result > 10800)
-			{
-				return 10800;
-			}
+			result = (int) (((((pk - 1) * 0.5) + 1) * 60) * 4);
+		}
+		else if (pk < 180)
+		{
+			result = (int) (((((pk + 1) * 0.125) + 37.5) * 60) * 4);
 		}
 		
-		if (pkCount < 99)
+		if (isSummon)
 		{
-			result = (int) ((((pkCount * 0.5) + 1) * 60) * 12);
-		}
-		else if (pkCount < 180)
-		{
-			result = (int) ((((pkCount * 0.125) + 37.75) * 60) * 12);
+			result = ((pk & 3) + result) >> 2;
 		}
 		
 		return result;
