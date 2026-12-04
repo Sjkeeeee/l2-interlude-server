@@ -54,6 +54,12 @@ foreach ($f in @('libs\GameServer.jar', 'libs\LoginServer.jar', 'db_installer\sq
     if (-not (Test-Path -LiteralPath (Join-Path $Root $f))) { Fail "Package is incomplete: '$f' is missing. Re-extract the zip fully." }
 }
 Ok "Folder: $Root"
+$reuseBits = @()
+if (Test-Path -LiteralPath (Join-Path $Downl $JdkFile)) { $reuseBits += 'Java zip in runtime\downloads' }
+if (Test-Path -LiteralPath (Join-Path $Downl $MdbFile)) { $reuseBits += 'MariaDB zip in runtime\downloads' }
+if (Test-Path -LiteralPath (Join-Path $JavaDir 'bin\java.exe')) { $reuseBits += 'runtime\java' }
+if (Test-Path -LiteralPath (Join-Path $MdbDir 'bin\mariadbd.exe')) { $reuseBits += 'runtime\mariadb' }
+if ($reuseBits.Count -gt 0) { Ok ('Existing runtime found, will reuse: ' + ($reuseBits -join ', ')) }
 
 # ---------------------------------------------------------------- helpers
 function Get-Verified([string[]]$Urls, [string]$Dest, [string]$Sha) {
