@@ -10,7 +10,7 @@ TARGET_MAP = {'ALLY': 'PARTY_CLAN', 'SUMMON': 'SERVITOR', 'CORPSE_PLAYER': 'PC_B
 OPERATE_MAP = {'ACTIVE': 'A', 'PASSIVE': 'P', 'TOGGLE': 'T'}
 FIELDS = ['power', 'landRate', 'castTime', 'coolTime', 'reuse', 'mpTotal', 'hpConsume', 'castRange', 'effectRange', 'radius',
           'abnTime', 'abnType', 'abnLevel', 'magicLevel', 'target', 'operate', 'funcs', 'baseCritRate', 'blowChance', 'lethal1', 'lethal2']
-DEBUFF_TYPES = {'DEBUFF', 'STUN', 'ROOT', 'SLEEP', 'PARALYZE', 'FEAR', 'MUTE', 'CONFUSION', 'AGGDEBUFF', 'CANCEL', 'NEGATE', 'WEAKNESS', 'POISON', 'BLEED',
+DEBUFF_TYPES = {'DEBUFF', 'STUN', 'ROOT', 'SLEEP', 'PARALYZE', 'FEAR', 'MUTE', 'CONFUSION', 'CANCEL', 'NEGATE', 'WEAKNESS', 'POISON', 'BLEED',
                 'ERASE', 'BETRAY', 'MAGE_BANE', 'WARRIOR_BANE', 'CANCEL_DEBUFF', 'AGGREDUCE_CHAR', 'AGGREMOVE', 'DOT', 'MDOT', 'UNSUMMON_ENEMY_PET', 'SPOIL', 'SOW'}
 
 

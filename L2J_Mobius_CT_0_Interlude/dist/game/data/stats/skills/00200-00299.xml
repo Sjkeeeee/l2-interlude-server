@@ -508,6 +508,7 @@
 		<enchant2 name="magicLevel">#enchMagicLvl</enchant2>
 		<enchant2 name="mpConsume">#ench2MpConsume</enchant2>
 		<enchant2 name="power">#ench2Power</enchant2>
+		<enchant1 name="power">1218</enchant1>
 		<conditions msgId="113" addName="1">
 			<using kind="SWORD,DAGGER,DUAL" />
 		</conditions>
@@ -4149,7 +4150,7 @@
 		<operateType>A2</operateType>
 		<targetType>SELF</targetType>
 		<abnormalLevel>1</abnormalLevel>
-		<abnormalTime>180</abnormalTime>
+		<abnormalTime>120</abnormalTime>
 		<abnormalType>POSSESSION</abnormalType>
 		<effectPoint>624</effectPoint>
 		<hitTime>1500</hitTime>

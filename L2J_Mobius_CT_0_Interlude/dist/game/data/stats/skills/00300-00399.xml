@@ -1183,7 +1183,7 @@
 		<enchant1 name="abnormalLevel">#ench1abnormalLevel</enchant1>
 		<enchant2 name="magicLevel">#enchMagicLvl</enchant2>
 		<enchant2 name="mpConsume">#ench2MpConsume</enchant2>
-		<enchant2 name="abnormalTime">#ench2abnormalTime</enchant2>
+		<enchant2 name="abnormalTime">120</enchant2>
 		<enchant2 name="abnormalLevel">8</enchant2>
 		<conditions msgId="113" addName="1">
 			<using kind="BOW" />
@@ -1715,7 +1715,7 @@
 		<table name="#effectPoints">-307 -311 -314 -317 -320 -323 -326 -328 -331 -333</table>
 		<table name="#magicLevel">65 66 67 68 69 70 71 72 73 74</table>
 		<table name="#mpConsume">67 68 69 70 71 72 73 74 75 76</table>
-		<table name="#power">2751 2850 2850 3050 3151 3252 3353 3453 3553 3653</table>
+		<table name="#power">2751 2850 2950 3050 3151 3252 3353 3453 3553 3653</table>
 		<icon>icon.skill0321</icon>
 		<operateType>A3</operateType>
 		<targetType>ONE</targetType>
@@ -2716,7 +2716,7 @@
 		<abnormalTime>9</abnormalTime>
 		<abnormalType>STUN</abnormalType>
 		<abnormalVisualEffect>STUN</abnormalVisualEffect>
-		<activateRate>50</activateRate>
+		<activateRate>60</activateRate>
 		<basicProperty>CON</basicProperty>
 		<castRange>40</castRange>
 		<effectPoint>-360</effectPoint>

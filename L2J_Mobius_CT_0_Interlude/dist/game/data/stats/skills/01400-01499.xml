@@ -585,7 +585,7 @@
 		<reuseDelay>30000</reuseDelay>
 		<effects>
 			<effect name="SkillTurning">
-				<chance>50</chance>
+				<chance>100</chance>
 			</effect>
 		</effects>
 	</skill>

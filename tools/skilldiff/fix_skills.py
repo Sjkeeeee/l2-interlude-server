@@ -156,6 +156,29 @@ class Block:
         return True
 
 
+TYPOS = []
+
+
+def detypo(sid, f, want, have, where):
+    """An aCis table entry that breaks an otherwise monotonic run while Mobius is monotonic there is a typo in aCis: keep Mobius."""
+    out = list(want)
+    for i in range(1, len(want) - 1):
+        try:
+            a0, a1, a2 = float(want[i - 1]), float(want[i]), float(want[i + 1])
+            m0, m1, m2 = float(have[i - 1]), float(have[i]), float(have[i + 1])
+        except (TypeError, ValueError):
+            continue
+        if a1 == m1 or a0 != m0 or a2 != m2:
+            continue
+        # a single differing entry with equal neighbours: the value that sits farther from the straight line between the
+        # neighbours is the typo (aCis 3136 3217 3408 against Mobius 3136 3271 3408; Mobius 2850 2850 3050 against aCis 2950)
+        mid = (a0 + a2) / 2.0
+        if abs(a1 - mid) > abs(m1 - mid):
+            out[i] = have[i]
+            TYPOS.append({'id': sid, 'field': f, 'where': where, 'index': i + 1, 'acis': want[i], 'mobius': have[i]})
+    return out
+
+
 INV_OP = {'add': 'add', 'sub': 'sub', 'mul': 'mul', 'set': 'set', 'div': 'div', 'basemul': 'basemul'}
 
 
@@ -169,9 +192,21 @@ def main():
     dry = '--dry' in sys.argv
     a, m = sk['acis'], sk['mobius']
     todo = collections.defaultdict(set)  # id -> fields
+    disputed = set()
     for x in diff['skillDiffs']:
-        if x['player'] and x['verdict'] == 'acis' and x['field'] in fields:
-            todo[x['id']].add(x['field'])
+        if x['player'] and x['verdict'] == 'disputed':
+            disputed.add((x['id'], x['field']))
+    for x in diff['skillDiffs']:
+        if not (x['player'] and x['verdict'] == 'acis' and x['field'] in fields):
+            continue
+        if (x['id'], x['field']) in disputed:
+            continue
+        if x['field'] == 'abnTime' and isinstance(x['acis'], (int, float)) and isinstance(x['mobius'], (int, float)) and abs(x['acis'] - x['mobius']) <= 1:
+            continue
+        if x['field'] == 'abnTime' and m.get('%d-1' % x['id'], {}).get('operate') == 'T':
+            continue  # aCis toggles carry their mana tick period as effect time
+        todo[x['id']].add(x['field'])
+    skipped_disputed = sorted({(i, f) for i, f in disputed if f in fields})
     files = {}
     for fn in glob.glob(os.path.join(mdir, '*.xml')):
         files[fn] = open(fn, encoding='utf-8', newline='').read()
@@ -199,6 +234,7 @@ def main():
                 continue
             base = [a['%d-%d' % (sid, l)].get(f) for l in range(1, levels + 1)]
             cur = [m['%d-%d' % (sid, l)].get(f) for l in range(1, levels + 1)]
+            base = detypo(sid, f, base, cur, 'base')
             if any(v is None for v in base):
                 skipped.append({'id': sid, 'field': f, 'reason': 'aCis value missing on some level'})
                 continue
@@ -230,6 +266,9 @@ def main():
                     else:
                         have = [base[-1]] * n  # enchant levels inherit the (fixed) last base level
                     if None in want or want == have:
+                        continue
+                    want = detypo(sid, f, want, have, 'route%d' % r)
+                    if want == have:
                         continue
                     blk.set_enchant(r, TAG[f], want)
             elif ok and f == 'mpTotal':
@@ -289,7 +328,13 @@ def main():
         for fn, t in files.items():
             if open(fn, encoding='utf-8', newline='').read() != t:
                 open(fn, 'w', encoding='utf-8', newline='').write(t)
-    json.dump(skipped, open(os.path.join(os.path.dirname(sys.argv[1]), 'fix_skipped.json'), 'w'))
+    out = os.path.dirname(sys.argv[1])
+    old = json.load(open(os.path.join(out, 'fix_log.json'))) if os.path.exists(os.path.join(out, 'fix_log.json')) else {}
+    old.setdefault('batches', []).append({'fields': fields, 'applied': dict(applied), 'skipped': skipped, 'typos': TYPOS, 'disputed': skipped_disputed, 'dry': dry})
+    if not dry:
+        json.dump(old, open(os.path.join(out, 'fix_log.json'), 'w'))
+    json.dump(skipped, open(os.path.join(out, 'fix_skipped.json'), 'w'))
+    print('aCis typos kept as Mobius:', len(TYPOS), 'disputed skill/field pairs left alone:', len(skipped_disputed))
     print('skills fixed per field:', dict(applied))
     print('skipped:', len(skipped), collections.Counter(s['reason'].split(' ')[0] for s in skipped))
 

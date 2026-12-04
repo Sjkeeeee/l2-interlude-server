@@ -754,6 +754,7 @@
 		<table name="#ench1Power">461 465 469 474 478 482 486 490 494 498 502 506 511 515 519 523 527 531 535 539 543 548 552 556 560 564 568 572 576 581</table>
 		<table name="#ench2MpConsume">99 99 98 98 97 97 96 96 96 95 95 94 94 93 93 92 92 91 91 90 90 89 89 88 88 87 87 86 86 85</table>
 		<table name="#enchMagicLvl">76 76 76 77 77 77 78 78 78 79 79 79 80 80 80 81 81 81 82 82 82 83 83 83 84 84 84 85 85 85</table>
+		<table name="#ench1Power2">461 465 469 474 478 482 486 490 494 498 502 506 511 515 519 523 527 531 535 539 543 548 552 556 560 564 568 572 576 581</table>
 		<icon>icon.skill0009</icon>
 		<operateType>A1</operateType>
 		<targetType>FRONT_AREA</targetType>
@@ -775,6 +776,7 @@
 		<enchant1 name="magicLevel">#enchMagicLvl</enchant1>
 		<enchant2 name="magicLevel">#enchMagicLvl</enchant2>
 		<enchant2 name="mpConsume">#ench2MpConsume</enchant2>
+		<enchant1 name="power">#ench1Power2</enchant1>
 		<conditions msgId="113" addName="1">
 			<and>
 				<using kind="DUAL,SWORD,BLUNT" /> <!-- Requires a sword, blunt weapon or dualsword weapon -->
@@ -3487,7 +3489,7 @@
 		<abnormalTime>10</abnormalTime>
 		<abnormalType>TURN_FLEE</abnormalType>
 		<abnormalVisualEffect>TURN_FLEE</abnormalVisualEffect>
-		<activateRate>40</activateRate>
+		<activateRate>80</activateRate>
 		<basicProperty>MEN</basicProperty>
 		<castRange>600</castRange>
 		<effectPoint>-100</effectPoint>
@@ -4294,7 +4296,7 @@
 		<trait>POISON</trait>
 		<enchant1 name="activateRate">#ench1ActivateRates</enchant1>
 		<enchant1 name="magicLevel">#enchMagicLvl</enchant1>
-		<enchant2 name="abnormalTime">#ench2AbnormalTimes</enchant2>
+		<enchant2 name="abnormalTime">30</enchant2>
 		<enchant2 name="magicLevel">#enchMagicLvl</enchant2>
 		<enchant2 name="mpConsume">#ench2MpConsume</enchant2>
 		<conditions msgId="113" addName="1">
@@ -4907,7 +4909,7 @@
 		<operateType>A2</operateType>
 		<targetType>AREA</targetType>
 		<abnormalLevel>3</abnormalLevel>
-		<abnormalTime>15</abnormalTime>
+		<abnormalTime>60</abnormalTime>
 		<abnormalType>PA_DOWN</abnormalType>
 		<activateRate>40</activateRate>
 		<affectLimit>10-10</affectLimit>
@@ -4943,7 +4945,7 @@
 		<operateType>A1</operateType>
 		<targetType>ONE</targetType>
 		<abnormalLevel>1</abnormalLevel>
-		<abnormalTime>2</abnormalTime> <!-- Epilogue Modification -->
+		<abnormalTime>20</abnormalTime> <!-- Epilogue Modification -->
 		<abnormalType>SILENCE</abnormalType>
 		<abnormalVisualEffect>SILENCE</abnormalVisualEffect>
 		<activateRate>60</activateRate>

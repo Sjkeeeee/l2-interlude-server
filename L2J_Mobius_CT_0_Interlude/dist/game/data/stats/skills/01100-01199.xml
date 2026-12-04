@@ -295,7 +295,7 @@
 		<abnormalTime>15</abnormalTime>
 		<abnormalType>DOT_ATTR</abnormalType>
 		<abnormalVisualEffect>DOT_BLEEDING</abnormalVisualEffect>
-		<activateRate>55</activateRate>
+		<activateRate>35</activateRate>
 		<affectLimit>10-10</affectLimit>
 		<affectRange>450</affectRange>
 		<basicProperty>MEN</basicProperty>
@@ -2120,7 +2120,7 @@
 		<operateType>A2</operateType>
 		<targetType>ONE</targetType>
 		<abnormalLevel>#abnormalLevels</abnormalLevel>
-		<abnormalTime>30</abnormalTime>
+		<abnormalTime>60</abnormalTime>
 		<abnormalType>SPEED_DOWN</abnormalType>
 		<activateRate>80</activateRate>
 		<basicProperty>MEN</basicProperty>
@@ -2476,7 +2476,7 @@
 		<table name="#mpInitialConsume">8 9 10 10 11 11 12 12 12 13 13 13 14</table>
 		<table name="#activateRate">20 20 25 25 25 25 25 25 25 25 25 25 25</table>
 		<table name="#reuseDelay">180000 180000 120000 120000 120000 120000 120000 120000 120000 120000 120000 120000 120000</table>
-		<table name="#ench1ActivateRates">25 25 25 25 25 26 26 26 26 26 26 27 27 27 27 27 27 28 28 28 28 28 28 29 29 29 29 29 29 30</table>
+		<table name="#ench1ActivateRates">20 20 20 20 20 21 21 21 21 21 21 22 22 22 22 22 22 23 23 23 23 23 23 24 24 24 24 24 24 25</table>
 		<table name="#ench2mpConsume">54 54 53 53 52 52 50 50 50 50 49 49 48 48 46 46 46 46 45 45 44 44 42 42 42 42 41 41 40 40</table>
 		<table name="#ench2mpInitialConsume">13 13 13 13 13 13 13 13 12 12 12 12 12 12 12 12 11 11 11 11 11 11 11 11 10 10 10 10 10 10</table>
 		<table name="#enchMagicLvl">76 76 76 77 77 77 78 78 78 79 79 79 80 80 80 81 81 81 82 82 82 83 83 83 84 84 84 85 85 85</table>
@@ -2487,7 +2487,7 @@
 		<abnormalLevel>1</abnormalLevel>
 		<abnormalType>PARALYZE</abnormalType>
 		<abnormalVisualEffect>FLESH_STONE</abnormalVisualEffect>
-		<activateRate>#activateRate</activateRate>
+		<activateRate>20</activateRate>
 		<basicProperty>MEN</basicProperty>
 		<castRange>400</castRange>
 		<effectPoint>#effectPoints</effectPoint>
@@ -3172,7 +3172,7 @@
 		<operateType>A2</operateType>
 		<targetType>ONE</targetType>
 		<abnormalLevel>2</abnormalLevel>
-		<abnormalTime>30</abnormalTime>
+		<abnormalTime>120</abnormalTime>
 		<abnormalType>SPEED_DOWN</abnormalType>
 		<activateRate>60</activateRate>
 		<basicProperty>MEN</basicProperty>

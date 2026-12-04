@@ -526,7 +526,7 @@
 		<trait>DERANGEMENT</trait>
 		<effects>
 			<effect name="Confuse" abnormalTime="20">
-				<chance>20</chance>
+				<chance>40</chance>
 			</effect>
 		</effects>
 	</skill>
@@ -642,7 +642,7 @@
 		<!-- Level 168 (+28 Cost): Instantly restores lost HP and increases HP regeneration. Enchant Cost: MP consumption is decreased. Power 472. Effect 7. -->
 		<!-- Level 169 (+29 Cost): Instantly restores lost HP and increases HP regeneration. Enchant Cost: MP consumption is decreased. Power 472. Effect 7. -->
 		<!-- Level 170 (+30 Cost): Instantly restores lost HP and increases HP regeneration. Enchant Cost: MP consumption is decreased. Power 472. Effect 7. -->
-		<table name="#amount">312 323 335 358 370 382 407 419 432 457 470 482 507 519 532 543 556 568 580 592 603 614 626 637 647 658 668 677 686 696 705 713 721</table>
+		<table name="#amount">204 212 219 235 243 251 267 275 283 299 307 316 332 340 348 356 364 372 380 387 395 402 410 417 424 431 437 444 450 456 462 467 472</table>
 		<table name="#effectPoints">337 349 362 388 401 414 440 454 467 494 508 521 548 562 575 588 602 615 627 640 653 665 677 689 700 711 722 733 743 753 763 772 780</table>
 		<table name="#hotValue">9 9 10 10 11 11 12 12 12 13 13 14 14 15 15 16 16 16 17 17 17 18 18 18 18 19 19 19 20 20 20 20 21</table>
 		<table name="#magicLevel">38 39 40 42 43 44 46 47 48 50 51 52 54 55 56 57 58 59 60 61 62 63 64 65 66 67 68 69 70 71 72 73 74</table>
@@ -913,7 +913,7 @@
 		<!-- Level 168 (+28 Cost): Your party instantly recovers their HP and increases HP regeneration. Enchant Cost: MP consumption is decreased. Power 378. Effect 5. -->
 		<!-- Level 169 (+29 Cost): Your party instantly recovers their HP and increases HP regeneration. Enchant Cost: MP consumption is decreased. Power 378. Effect 5. -->
 		<!-- Level 170 (+30 Cost): Your party instantly recovers their HP and increases HP regeneration. Enchant Cost: MP consumption is decreased. Power 378. Effect 5. -->
-		<table name="#amount">249 259 268 286 297 306 326 335 345 365 375 386 406 416 425 435 444 454 464 473 482 491 501 509 517 526 534 542 549 557 564 570 577</table>
+		<table name="#amount">163 179 175 188 194 201 213 220 226 240 246 253 266 272 279 285 291 298 304 310 316 322 328 334 339 345 350 355 360 365 369 374 378</table>
 		<table name="#effectPoints">270 280 290 310 321 331 352 363 374 396 406 417 439 450 460 471 481 492 502 512 522 532 542 551 560 569 578 586 595 603 610 617 624</table>
 		<table name="#hotValue">7 7 8 8 8 9 9 10 10 10 11 11 12 12 12 12 13 13 13 14 14 14 14 15 15 15 15 15 16 16 16 16 16</table>
 		<table name="#magicLevel">38 39 40 42 43 44 46 47 48 50 51 52 54 55 56 57 58 59 60 61 62 63 64 65 66 67 68 69 70 71 72 73 74</table>
@@ -1184,7 +1184,7 @@
 		<operateType>A2</operateType>
 		<targetType>ONE</targetType>
 		<abnormalLevel>3</abnormalLevel>
-		<abnormalTime>30</abnormalTime>
+		<abnormalTime>15</abnormalTime>
 		<abnormalType>ARMOR_EARTH</abnormalType>
 		<activateRate>80</activateRate>
 		<basicProperty>MEN</basicProperty>
@@ -5422,7 +5422,7 @@
 		<trait>DERANGEMENT</trait>
 		<effects>
 			<effect name="DeleteHate">
-				<chance>50</chance>
+				<chance>40</chance>
 			</effect>
 		</effects>
 	</skill>
@@ -6240,7 +6240,7 @@
 		<operateType>A2</operateType>
 		<targetType>ONE</targetType>
 		<abnormalLevel>10</abnormalLevel>
-		<abnormalTime>15</abnormalTime>
+		<abnormalTime>20</abnormalTime>
 		<abnormalType>DOT_ATTR</abnormalType>
 		<abnormalVisualEffect>DOT_BLEEDING</abnormalVisualEffect>
 		<castRange>900</castRange>
@@ -6306,7 +6306,7 @@
 		<operateType>A2</operateType>
 		<targetType>ONE</targetType>
 		<abnormalLevel>1</abnormalLevel>
-		<abnormalTime>30</abnormalTime>
+		<abnormalTime>120</abnormalTime>
 		<abnormalType>HEAL_EFFECT_DOWN</abnormalType>
 		<castRange>900</castRange>
 		<effectPoint>-4200</effectPoint>

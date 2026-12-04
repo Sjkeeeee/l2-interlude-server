@@ -1758,7 +1758,7 @@
 		<operateType>A2</operateType>
 		<targetType>ONE</targetType>
 		<abnormalLevel>1</abnormalLevel>
-		<abnormalTime>30</abnormalTime>
+		<abnormalTime>10</abnormalTime>
 		<abnormalType>MULTI_DEBUFF_FIRE</abnormalType>
 		<activateRate>80</activateRate>
 		<basicProperty>MEN</basicProperty>
@@ -1794,7 +1794,7 @@
 		<operateType>A2</operateType>
 		<targetType>ONE</targetType>
 		<abnormalLevel>1</abnormalLevel>
-		<abnormalTime>30</abnormalTime>
+		<abnormalTime>10</abnormalTime>
 		<abnormalType>MULTI_DEBUFF_WATER</abnormalType>
 		<activateRate>80</activateRate>
 		<basicProperty>MEN</basicProperty>
@@ -1830,7 +1830,7 @@
 		<operateType>A2</operateType>
 		<targetType>ONE</targetType>
 		<abnormalLevel>1</abnormalLevel>
-		<abnormalTime>30</abnormalTime>
+		<abnormalTime>10</abnormalTime>
 		<abnormalType>MULTI_DEBUFF_WIND</abnormalType>
 		<activateRate>80</activateRate>
 		<basicProperty>MEN</basicProperty>
@@ -1866,7 +1866,7 @@
 		<operateType>A2</operateType>
 		<targetType>ONE</targetType>
 		<abnormalLevel>1</abnormalLevel>
-		<abnormalTime>30</abnormalTime>
+		<abnormalTime>10</abnormalTime>
 		<abnormalType>MULTI_DEBUFF_HOLY</abnormalType>
 		<activateRate>80</activateRate>
 		<basicProperty>MEN</basicProperty>
@@ -1899,7 +1899,7 @@
 		<operateType>A2</operateType>
 		<targetType>ONE</targetType>
 		<abnormalLevel>1</abnormalLevel>
-		<abnormalTime>30</abnormalTime>
+		<abnormalTime>10</abnormalTime>
 		<abnormalType>MULTI_DEBUFF_UNHOLY</abnormalType>
 		<activateRate>80</activateRate>
 		<basicProperty>MEN</basicProperty>
@@ -2334,7 +2334,7 @@
 		<operateType>A2</operateType>
 		<targetType>ONE</targetType>
 		<abnormalLevel>10</abnormalLevel>
-		<abnormalTime>30</abnormalTime>
+		<abnormalTime>120</abnormalTime>
 		<abnormalType>PD_UP</abnormalType>
 		<activateRate>80</activateRate>
 		<basicProperty>MEN</basicProperty>
@@ -2361,7 +2361,7 @@
 		<operateType>A2</operateType>
 		<targetType>ONE</targetType>
 		<abnormalLevel>10</abnormalLevel>
-		<abnormalTime>30</abnormalTime>
+		<abnormalTime>120</abnormalTime>
 		<abnormalType>SPEED_UP</abnormalType>
 		<activateRate>80</activateRate>
 		<basicProperty>MEN</basicProperty>
@@ -2388,9 +2388,9 @@
 		<operateType>A2</operateType>
 		<targetType>AURA</targetType>
 		<abnormalLevel>10</abnormalLevel>
-		<abnormalTime>30</abnormalTime>
+		<abnormalTime>120</abnormalTime>
 		<abnormalType>PD_UP</abnormalType>
-		<activateRate>80</activateRate>
+		<activateRate>40</activateRate>
 		<affectLimit>10-10</affectLimit>
 		<affectRange>200</affectRange>
 		<basicProperty>MEN</basicProperty>
@@ -2415,9 +2415,9 @@
 		<operateType>A2</operateType>
 		<targetType>AURA</targetType>
 		<abnormalLevel>10</abnormalLevel>
-		<abnormalTime>30</abnormalTime>
+		<abnormalTime>120</abnormalTime>
 		<abnormalType>SPEED_UP</abnormalType>
-		<activateRate>80</activateRate>
+		<activateRate>40</activateRate>
 		<affectLimit>10-10</affectLimit>
 		<affectRange>200</affectRange>
 		<basicProperty>MEN</basicProperty>
@@ -2818,9 +2818,9 @@
 		<operateType>A2</operateType>
 		<targetType>ENEMY_SUMMON</targetType>
 		<abnormalLevel>#abnormalLevels</abnormalLevel>
-		<abnormalTime>10</abnormalTime>
+		<abnormalTime>30</abnormalTime>
 		<abnormalType>DERANGEMENT</abnormalType>
-		<activateRate>50</activateRate>
+		<activateRate>80</activateRate>
 		<basicProperty>MEN</basicProperty>
 		<castRange>600</castRange>
 		<effectPoint>-418</effectPoint>
@@ -3641,7 +3641,7 @@
 		<enchant1 name="mpInitialConsume">#ench1mpInitialConsume</enchant1>
 		<effects>
 			<effect name="Unsummon">
-				<chance>33</chance>
+				<chance>100</chance>
 			</effect>
 		</effects>
 	</skill>
@@ -3954,7 +3954,7 @@
 		<table name="#mpConsume">96 103 110 118 122</table>
 		<table name="#mpInitialConsume">24 26 28 29 31</table>
 		<table name="#power">62 67 72 77 81</table>
-		<table name="#ench1Power">81 81 82 82 82 83 83 83 84 84 84 85 85 85 86 86 86 87 87 87 88 88 88 89 89 89 90 90 90 91</table>
+		<table name="#ench1Power">81 81 82 82 82 83 83 83 84 84 84 85 85 85 86 86 86 87 87 87 88 88 88 89 89 89 89 90 90 90</table>
 		<table name="#ench2MpConsume">120 118 117 114 114 112 110 109 106 106 104 102 101 98 97 96 94 93 90 89 88 86 84 82 81 78 78 76 74 73</table>
 		<table name="#ench2mpInitialConsume">30 30 29 29 28 28 27 27 27 26 26 25 25 25 24 24 23 23 23 22 22 21 21 21 20 20 19 19 19 18</table>
 		<table name="#enchMagicLvl">76 76 76 77 77 77 78 78 78 79 79 79 80 80 80 81 81 81 82 82 82 83 83 83 84 84 84 85 85 85</table>

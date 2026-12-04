@@ -296,7 +296,7 @@
 		<operateType>A2</operateType>
 		<targetType>ONE</targetType>
 		<abnormalLevel>#abnormalLevels</abnormalLevel>
-		<abnormalTime>30</abnormalTime>
+		<abnormalTime>60</abnormalTime>
 		<abnormalType>SPEED_DOWN</abnormalType>
 		<activateRate>80</activateRate>
 		<basicProperty>MEN</basicProperty>
