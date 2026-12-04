@@ -137,8 +137,8 @@ elif batch == 'npcs':
             continue
         if x['mobius'] and re.sub(r'\s+', '', x['client'].lower()) == re.sub(r'\s+', '', x['mobius'].lower()):
             continue  # only case / spacing differs (client typos such as 'Fallen angel', 'Secrecy1'): keep Mobius
-        fn = next(p for p, t in files.items() if '<npc id="%d" ' % x['id'] in t)
-        mm = re.search(r'<npc id="%d" [^>]*>' % x['id'], files[fn])
+        fn = next(p for p, t in files.items() if '<npc id="%d" level=' % x['id'] in t)
+        mm = re.search(r'<npc id="%d" level=[^>]*>' % x['id'], files[fn])
         line = mm.group(0)
         attr = x['field']
         q = quoteattr(x['client'])

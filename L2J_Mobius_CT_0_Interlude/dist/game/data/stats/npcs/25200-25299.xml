@@ -258,7 +258,7 @@
 			<height normal="120" />
 		</collision>
 	</npc>
-	<npc id="25206" level="75" type="Monster" name="Ashakiel's Blade" title="Raid Fighter">
+	<npc id="25206" level="75" type="Monster" name="Ashakia's Blade" title="Raid Fighter">
 		<parameters>
 			<skill name="PhysicalSpecial_a" id="4729" level="8" /> <!-- BOSS Mortal Blow -->
 		</parameters>
