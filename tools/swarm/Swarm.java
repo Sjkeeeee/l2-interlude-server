@@ -379,7 +379,7 @@ public class Swarm {
       int[] it = item(true, true); if (it == null) return false; st.lastDrop = 0; final int dc = 1 + rnd.nextInt(Math.min(it[2], 5)); dropCount = dc;
       c.send(buf(21).put((byte) 0x12).putInt(it[0]).putInt(dc).putInt(c.x + 30).putInt(c.y).putInt(c.z));
       if (!await(() -> st.lastDrop != 0, 5000)) return false; int o = st.lastDrop; st.lastPickup = 0; sleep(500 + rnd.nextInt(1500));
-      c.action(o); if (await(() -> st.lastPickup == o, 8000)) return true; inc("drop.not_picked_up"); add("drop.lost_item_" + it[1], dropCount); finding(name + " could not pick up its dropped item " + o + " (item " + it[1] + ")"); return false;
+      st.sysmsg = 0; c.action(o); if (await(() -> st.lastPickup == o, 8000)) return true; inc("drop.not_picked_up." + st.sysmsg); add("drop.lost_item_" + it[1], dropCount); finding(name + " could not pick up its dropped item " + o + " (item " + it[1] + ", last sysmsg " + st.sysmsg + ", inTrade " + st.inTrade + ")"); return false;
     }
     boolean relog() throws IOException {
       st.closing = true; c.logout(); await(() -> st.eof, 5000); c.close(); c = null; online.decrementAndGet(); sleep(2000 + rnd.nextInt(6000)); connect(); return true;
