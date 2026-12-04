@@ -347,7 +347,7 @@ public class Swarm {
     boolean talk(int[] ids, String linkPart) throws IOException {
       int npc = npcOf(ids); if (npc == 0) return false; st.html = null; c.action(npc); sleep(400); c.action(npc);
       if (!await(() -> st.html != null, 25000)) { inc("talk.no_html"); return false; }
-      java.util.regex.Matcher mt = java.util.regex.Pattern.compile("bypass -h (npc_\\d+_[^\"]*" + linkPart + "[^\"]*)\"").matcher(st.html);
+      java.util.regex.Matcher mt = java.util.regex.Pattern.compile("bypass (?:-h )?(npc_\\d+_[^\"]*" + linkPart + "[^\"]*)\"").matcher(st.html);
       List<String> links = new ArrayList<>(); while (mt.find()) links.add(mt.group(1)); if (links.isEmpty()) { inc("talk.no_link"); return false; }
       st.list = null; c.bypass(links.get(rnd.nextInt(links.size()))); return true;
     }
