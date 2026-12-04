@@ -1515,7 +1515,7 @@
 		<!-- Level 4: Temporarily increases the number of enemies affected by your spear attack. An equipped spear is required to use this skill. Effect 4. -->
 		<!-- Level 5: Temporarily increases the number of enemies affected by your spear attack. An equipped spear is required to use this skill. Effect 5. -->
 		<table name="#abnormalLevels">1 2 3 4 5</table>
-		<table name="#atkCountMax">3 4 5 6 7</table>
+		<table name="#atkCountMax">1 2 3 4 5</table>
 		<table name="#magicLevel">58 62 66 70 74</table>
 		<table name="#mpConsume">27 29 31 33 34</table>
 		<icon>icon.skill0421</icon>

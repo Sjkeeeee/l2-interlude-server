@@ -54,9 +54,6 @@
 		</skill>
 
 		<skill skillName="Expertise B" skillId="239" skillLevel="3" getLevel="52" autoGet="true" />
-		<skill skillName="Divine Inspiration" skillId="1405" skillLevel="1" getLevel="52" learnedByNpc="true">
-			<item id="8618" count="1" /> <!-- Ancient Book - Divine Inspiration (Modern Language Version) -->
-		</skill>
 
 		<skill skillName="Create Common Item" skillId="1320" skillLevel="7" getLevel="55" autoGet="true" />
 		<skill skillName="Expand Dwarven Craft" skillId="1368" skillLevel="7" getLevel="55" learnedByNpc="true">
@@ -64,9 +61,6 @@
 		</skill>
 
 		<skill skillName="Expertise A" skillId="239" skillLevel="4" getLevel="61" autoGet="true" />
-		<skill skillName="Divine Inspiration" skillId="1405" skillLevel="2" getLevel="61" learnedByNpc="true">
-			<item id="8619" count="1" /> <!-- Ancient Book - Divine Inspiration (Original Language Version) -->
-		</skill>
 
 		<skill skillName="Create Common Item" skillId="1320" skillLevel="8" getLevel="62" autoGet="true" />
 		<skill skillName="Expand Dwarven Craft" skillId="1368" skillLevel="8" getLevel="62" learnedByNpc="true">
@@ -76,11 +70,5 @@
 		<skill skillName="Create Common Item" skillId="1320" skillLevel="9" getLevel="70" autoGet="true" />
 
 		<skill skillName="Expertise S" skillId="239" skillLevel="5" getLevel="76" autoGet="true" />
-		<skill skillName="Divine Inspiration" skillId="1405" skillLevel="3" getLevel="76" learnedByNpc="true">
-			<item id="8620" count="1" /> <!-- Ancient Book - Divine Inspiration (Manuscript) -->
-		</skill>
-		<skill skillName="Divine Inspiration" skillId="1405" skillLevel="4" getLevel="76" learnedByNpc="true">
-			<item id="8621" count="1" /> <!-- Ancient Book - Divine Inspiration (Original Version) -->
-		</skill>
 	</skillTree>
 </list>

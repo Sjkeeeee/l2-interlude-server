@@ -2923,6 +2923,7 @@
 			<effect name="Buff">
 				<mul stat="pReuse">0.7</mul>
 				<mul stat="physicalMpConsumeRate">0.8</mul>
+				<mul stat="danceMpConsumeRate">0.8</mul>
 			</effect>
 		</effects>
 	</skill>
