@@ -16,7 +16,10 @@ import org.l2jmobius.commons.crypt.NewCrypt;
  * Minimal Interlude test client (protocol 746) for the box: login server handshake, game server login,
  * character creation/selection, EnterWorld, then an optional order test that sends N chat packets in one
  * TCP write and checks that the server echoes them back in the same order.
- * Usage: java -cp GameServer.jar:. L2TestClient <host> <account> <password> <charName> [chatBurst]
+ * Usage: java -cp GameServer.jar:. L2TestClient <host> <account> <password> <charName> [chatBurst | qa:seconds | look:x:y:z]
+ * The qa mode needs a GM character (test server only): it teleports to the Queen Ant nest, counts her minions,
+ * attacks her for the given time and counts the skills she and her nurses cast (MagicSkillUse packets).
+ * The look mode (GM only) teleports to x y z and prints the NPC ids seen there.
  */
 public class L2TestClient {
   static final byte[] STATIC_BF = {0x6b, 0x60, (byte) 0xcb, 0x5b, (byte) 0x82, (byte) 0xce, (byte) 0x90, (byte) 0xb1, (byte) 0xcc, 0x2b, 0x6c, 0x55, 0x6c, 0x6c, 0x6c, 0x6c};
@@ -24,7 +27,10 @@ public class L2TestClient {
 
   public static void main(String[] a) throws Exception {
     String host = a[0], account = a[1], password = a[2], charName = a[3];
-    int burst = a.length > 4 ? Integer.parseInt(a[4]) : 0;
+    String mode = a.length > 4 ? a[4] : "0";
+    int qaSeconds = mode.startsWith("qa:") ? Integer.parseInt(mode.substring(3)) : 0;
+    String look = mode.startsWith("look:") ? mode.substring(5).replace(':', ' ') : null;
+    int burst = (qaSeconds > 0) || (look != null) ? 0 : Integer.parseInt(mode);
     long t0 = System.currentTimeMillis();
 
     // ---------- Login server ----------
@@ -138,10 +144,66 @@ public class L2TestClient {
         System.out.printf("[order] sent %d chat packets in one write, echoed %d in %.0f ms, out of order: %d%s%n", burst, got.size(), (System.nanoTime() - ts) / 1e6, inversions,
           firstBad < 0 ? "" : " (first at position " + firstBad + ": " + got.subList(Math.max(0, firstBad - 3), Math.min(got.size(), firstBad + 3)) + ")");
       }
+      if (qaSeconds > 0) queenAntCheck(g, s, qaSeconds, "-21610 181594 -5734");
+      if (look != null) queenAntCheck(g, s, 0, look);
       g.send(buf(1).put((byte) 0x09)); // Logout
       try { g.read(); } catch (IOException ignored) {}
       System.out.println("[game] logout (" + (System.currentTimeMillis() - t0) + " ms)");
     }
+  }
+
+  static void adminCommand(Game g, String cmd) throws IOException { // SendBypassBuildCmd, what the client sends for //cmd
+    ByteBuffer b = buf(512).put((byte) 0x5b); putString(b, cmd); g.send(b);
+  }
+
+  static void queenAntCheck(Game g, Socket s, int seconds, String where) throws IOException {
+    s.setSoTimeout(500);
+    adminCommand(g, "visible");
+    try { Thread.sleep(1500); } catch (InterruptedException e) { return; } 
+    adminCommand(g, "move_to " + where);
+    Map<Integer, Integer> npcs = new HashMap<>(); // objectId -> npcId
+    Map<String, Integer> casts = new TreeMap<>();
+    int queen = 0, qx = 0, qy = 0, qz = 0, attacks = 0;
+    long end = System.currentTimeMillis() + 5000L, nextAttack = 0, attackEnd = 0;
+    boolean teleported = false;
+    while (true) {
+      long now = System.currentTimeMillis();
+      if (attackEnd == 0 && now > end) {
+        Map<Integer, Integer> count = new TreeMap<>();
+        for (int id : npcs.values()) count.merge(id, 1, Integer::sum);
+        System.out.println("[qa] npcs seen by id: " + count + (queen == 0 ? " (queen not seen)" : ""));
+        if ((queen == 0) || (seconds == 0)) return;
+        attackEnd = now + seconds * 1000L;
+      }
+      if (attackEnd > 0) {
+        if (now > attackEnd) break;
+        if (now > nextAttack) {
+          ByteBuffer ar = buf(18).put((byte) 0x0a).putInt(queen).putInt(qx).putInt(qy).putInt(qz).put((byte) 0);
+          g.send(ar); attacks++; nextAttack = now + 2000;
+        }
+      }
+      ByteBuffer m;
+      try { m = g.read(); } catch (java.net.SocketTimeoutException e) { continue; }
+      int op = m.get() & 0xff;
+      if (System.getenv("L2TC_DEBUG") != null) {
+        String extra = "";
+        if (op == 0x4a) { int p0 = m.position(); m.getInt(); m.getInt(); extra = readString(m) + ": " + readString(m); m.position(p0); }
+        if (op == 0x64) { int p0 = m.position(); extra = "sysmsg " + m.getInt(); m.position(p0); }
+        System.out.println("[qa] op 0x" + Integer.toHexString(op) + " len " + m.remaining() + " " + extra);
+      }
+      if (op == 0x28 && !teleported) { teleported = true; g.send(buf(1).put((byte) 0x30)); } // TeleportToLocation -> Appearing
+      else if (op == 0x16) {
+        int obj = m.getInt(), npcId = m.getInt() - 1000000; m.getInt(); int x = m.getInt(), y = m.getInt(), z = m.getInt();
+        npcs.put(obj, npcId);
+        if (npcId == 29001) { queen = obj; qx = x; qy = y; qz = z; }
+      } else if (op == 0x48) {
+        int caster = m.getInt(); m.getInt(); int skill = m.getInt();
+        Integer id = npcs.get(caster);
+        if (id != null && (id == 29001 || id == 29003)) casts.merge((id == 29001 ? "queen " : "nurse ") + skill, 1, Integer::sum);
+      }
+    }
+    s.setSoTimeout(15000);
+    System.out.println("[qa] attacked the queen for " + seconds + " s (" + attacks + " attack requests), skills cast: " + casts);
   }
 
   static class Game {
