@@ -1738,22 +1738,49 @@ public class Formulas
 		return creature.calcStat(Stat.FALL, (fallHeight * creature.getMaxHp()) / 1000, null, null);
 	}
 	
+	/** Interlude blow chance cap in percent (aCis rev 409: 800 / 1000, Backstab 1000 / 1000). */
+	public static final double BLOW_CHANCE_CAP = 80;
+	
+	/**
+	 * Interlude blow position multiplier, ported from aCis rev 409 (net.sf.l2j.gameserver.skills.Formulas#calcBlowRate).
+	 * @param behind attacker is behind the target
+	 * @param front attacker is in front of the target
+	 * @return 1.15 behind, 1.1 on the side, 1 in front
+	 */
+	public static double getBlowPositionMultiplier(boolean behind, boolean front)
+	{
+		return behind ? 1.15 : (front ? 1 : 1.1);
+	}
+	
+	/**
+	 * Interlude blow land chance in percent, ported from aCis rev 409 (net.sf.l2j.gameserver.skills.Formulas#calcBlowRate).<br>
+	 * aCis keeps the base rate in per mille and doubles it; Mobius blowChance is in percent, so the same formula is blowChance * 2 * DEX bonus * blow rate stat * position, capped at 80% (100% for Backstab).
+	 * @param blowChance the skill blow chance in percent
+	 * @param dexMod the DEX bonus of the attacker
+	 * @param blowRateMul the blow rate stat multiplier of the attacker
+	 * @param behind attacker is behind the target
+	 * @param front attacker is in front of the target
+	 * @param isBackstab the skill is Backstab
+	 * @return the chance in percent
+	 */
+	public static double calcBlowChance(double blowChance, double dexMod, double blowRateMul, boolean behind, boolean front, boolean isBackstab)
+	{
+		final double rate = blowChance * 2 * dexMod * blowRateMul * getBlowPositionMultiplier(behind, front);
+		return Math.min(rate, isBackstab ? 100 : BLOW_CHANCE_CAP);
+	}
+	
 	public static boolean calcBlowSuccess(Creature creature, Creature target, Skill skill)
 	{
-		final double dexMod = BaseStat.DEX.calcBonus(creature);
-		
-		// Apply DEX Mod.
 		final double blowChance = skill.getBlowChance();
+		if (blowChance <= 0)
+		{
+			return false;
+		}
 		
-		// Apply Position Bonus (TODO: values are unconfirmed, possibly custom, remove or update when confirmed).
-		final double sideMod = (creature.isInFrontOf(target)) ? 1 : (creature.isBehind(target)) ? 2 : 1.5;
-		
-		// Apply all mods.
-		final double baseRate = blowChance * dexMod * sideMod;
-		
-		// Apply blow rates
-		final double rate = creature.calcStat(Stat.BLOW_RATE, baseRate, target, null);
-		return Rnd.get(100) < rate;
+		final double dexMod = BaseStat.DEX.calcBonus(creature);
+		final double blowRateMul = creature.calcStat(Stat.BLOW_RATE, 1, target, null);
+		final double rate = calcBlowChance(blowChance, dexMod, blowRateMul, creature.isBehind(target), creature.isInFrontOf(target), skill.getId() == 30);
+		return (Rnd.get(1000) / 10.0) < rate;
 	}
 	
 	public static List<BuffInfo> calcStealEffects(Creature target, int amount)
