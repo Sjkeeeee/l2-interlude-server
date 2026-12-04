@@ -111,7 +111,7 @@ public class RequestProcureCropList extends ClientPacket
 		}
 		
 		int slots = 0;
-		int weight = 0;
+		long weight = 0; // Was int: count * weight could wrap and pass the weight check.
 		for (CropHolder i : _items)
 		{
 			final Item item = player.getInventory().getItemByObjectId(i.getObjectId());
@@ -129,7 +129,7 @@ public class RequestProcureCropList extends ClientPacket
 			}
 			
 			final ItemTemplate template = ItemData.getInstance().getTemplate(i.getRewardId());
-			weight += (i.getCount() * template.getWeight());
+			weight += ((long) i.getCount() * template.getWeight());
 			if (!template.isStackable())
 			{
 				slots += i.getCount();
@@ -164,7 +164,7 @@ public class RequestProcureCropList extends ClientPacket
 				continue;
 			}
 			
-			final int rewardItemCount = i.getPrice() / rewardPrice;
+			final int rewardItemCount = (int) Math.min(Integer.MAX_VALUE, i.getPrice() / rewardPrice);
 			if (rewardItemCount < 1)
 			{
 				final SystemMessage sm = new SystemMessage(SystemMessageId.FAILED_IN_TRADING_S2_OF_CROP_S1);
@@ -175,7 +175,7 @@ public class RequestProcureCropList extends ClientPacket
 			}
 			
 			// Fee for selling to other manors.
-			final int fee = (castleId == i.getManorId()) ? 0 : ((int) (i.getPrice() * 0.05));
+			final int fee = (castleId == i.getManorId()) ? 0 : ((int) Math.min(Integer.MAX_VALUE, (long) (i.getPrice() * 0.05)));
 			if ((fee != 0) && (player.getAdena() < fee))
 			{
 				SystemMessage sm = new SystemMessage(SystemMessageId.FAILED_IN_TRADING_S2_OF_CROP_S1);
@@ -189,8 +189,30 @@ public class RequestProcureCropList extends ClientPacket
 			}
 			
 			final CropProcure cp = i.getCropProcure();
-			if (!cp.decreaseAmount(i.getCount()) || ((fee > 0) && !player.reduceAdena(ItemProcessType.FEE, fee, manager, true)) || !player.destroyItem(ItemProcessType.FEE, i.getObjectId(), i.getCount(), manager, true))
+			// Order: fee, then the crop, then the procure amount. The amount was decreased first, so a failed fee or crop
+			// destroy used up the castle purchase limit for nothing. Each later failure gives back what was already taken.
+			if ((fee > 0) && !player.reduceAdena(ItemProcessType.FEE, fee, manager, true))
 			{
+				continue;
+			}
+			
+			if (!player.destroyItem(ItemProcessType.FEE, i.getObjectId(), i.getCount(), manager, true))
+			{
+				if (fee > 0)
+				{
+					player.addAdena(ItemProcessType.REFUND, fee, manager, false);
+				}
+				continue;
+			}
+			
+			if (!cp.decreaseAmount(i.getCount()))
+			{
+				// Another player filled the purchase limit in the meantime: the crop and the fee are given back.
+				player.addItem(ItemProcessType.REFUND, i.getId(), i.getCount(), manager, true);
+				if (fee > 0)
+				{
+					player.addAdena(ItemProcessType.REFUND, fee, manager, false);
+				}
 				continue;
 			}
 			
@@ -224,9 +246,9 @@ public class RequestProcureCropList extends ClientPacket
 			return _manorId;
 		}
 		
-		public int getPrice()
+		public long getPrice()
 		{
-			return getCount() * _cp.getPrice();
+			return (long) getCount() * _cp.getPrice(); // Was int and could wrap.
 		}
 		
 		public CropProcure getCropProcure()
