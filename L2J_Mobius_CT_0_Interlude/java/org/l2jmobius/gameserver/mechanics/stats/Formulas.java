@@ -1332,6 +1332,42 @@ public class Formulas
 	}
 	
 	/**
+	 * Interlude resisting stat modifier for debuffs, ported from aCis rev 409 (net.sf.l2j.gameserver.skills.Formulas#calcSkillStatModifier).<br>
+	 * CON resists stun, bleed and poison type skills, MEN resists magic debuffs: 2 - sqrt(stat bonus). Other stats do not modify the chance.
+	 * @param property the skill basic property
+	 * @param statBonus the target bonus for that stat (BaseStat.calcBonus)
+	 * @param isMagic the skill is magic
+	 * @return the modifier, never below 0
+	 */
+	public static double getDebuffStatModifier(BaseStat property, double statBonus, boolean isMagic)
+	{
+		double multiplier = 1;
+		if ((property == BaseStat.CON) || ((property == BaseStat.MEN) && isMagic))
+		{
+			multiplier = 2 - Math.sqrt(statBonus);
+		}
+		return Math.max(0, multiplier);
+	}
+	
+	/**
+	 * Interlude level modifier for debuffs, ported from aCis rev 409 (net.sf.l2j.gameserver.skills.Formulas#getLevelModifier).
+	 * @param attackerLevel the skill magic level, or the attacker level
+	 * @param lvlDepend the skill level dependency (Mobius lvlBonusRate)
+	 * @param targetLevel the target level
+	 * @return 1 when the skill does not depend on level, otherwise 1 + 0.5% per level above or 1% per level below
+	 */
+	public static double getDebuffLevelModifier(int attackerLevel, int lvlDepend, int targetLevel)
+	{
+		if (lvlDepend == 0)
+		{
+			return 1;
+		}
+		
+		final int delta = (attackerLevel + lvlDepend) - targetLevel;
+		return 1 + ((delta < 0 ? 0.01 : 0.005) * delta);
+	}
+	
+	/**
 	 * Calculates the effect landing success.
 	 * @param attacker the attacker
 	 * @param target the target
@@ -1361,68 +1397,34 @@ public class Formulas
 			return true;
 		}
 		
-		int magicLevel = skill.getMagicLevel();
-		if (magicLevel <= -1)
+		// Interlude: a perfect shield block stops the debuff (aCis rev 409 calcSkillSuccess). Independent roll, without system message.
+		if (skill.isDebuff() && (calcShldUse(attacker, target, skill, false) == SHIELD_DEFENSE_PERFECT_BLOCK))
 		{
-			magicLevel = target.getLevel() + 3;
+			final SystemMessage sm = new SystemMessage(SystemMessageId.S1_HAS_RESISTED_YOUR_S2);
+			sm.addString(target.getName());
+			sm.addSkillName(skill);
+			attacker.sendPacket(sm);
+			return false;
 		}
 		
-		int targetBaseStat = 0;
-		switch (skill.getBasicProperty())
-		{
-			case STR:
-			{
-				targetBaseStat = target.getSTR();
-				break;
-			}
-			case DEX:
-			{
-				targetBaseStat = target.getDEX();
-				break;
-			}
-			case CON:
-			{
-				targetBaseStat = target.getCON();
-				break;
-			}
-			case INT:
-			{
-				targetBaseStat = target.getINT();
-				break;
-			}
-			case MEN:
-			{
-				targetBaseStat = target.getMEN();
-				break;
-			}
-			case WIT:
-			{
-				targetBaseStat = target.getWIT();
-				break;
-			}
-		}
-		
-		final double baseMod = ((((((magicLevel - target.getLevel()) + 3) * skill.getLvlBonusRate()) + activateRate) + 30.0) - targetBaseStat);
-		final double elementMod = calcAttributeBonus(attacker, target, skill);
+		// Interlude landing formula, ported from aCis rev 409 (net.sf.l2j.gameserver.skills.Formulas#calcSkillSuccess):
+		// rate = base chance * stat modifier * vulnerability * M.Atk modifier * level modifier.
+		// The Mobius activateRate is used as the aCis effect power, basicProperty picks the resisting stat, lvlBonusRate plays the aCis lvlDepend role,
+		// and the Mobius trait and debuff vulnerability stats stand for the aCis vulnerability stats.
+		final double statMod = getDebuffStatModifier(skill.getBasicProperty(), skill.getBasicProperty() == BaseStat.NONE ? 1 : skill.getBasicProperty().calcBonus(target), skill.isMagic());
 		final double traitMod = calcGeneralTraitBonus(attacker, target, skill.getTraitType(), false);
 		final double buffDebuffMod = 1 + (target.calcStat(skill.isDebuff() ? Stat.DEBUFF_VULN : Stat.BUFF_VULN, 1, null, null) / 100);
 		double mAtkMod = 1;
-		
 		if (skill.isMagic())
 		{
 			final double mAtk = attacker.getMAtk(null, null);
-			double val = 0;
-			if (attacker.isChargedShot(ShotType.BLESSED_SPIRITSHOTS))
-			{
-				val = mAtk * 3.0; // 3.0 is the blessed spiritshot multiplier.
-			}
-			
-			val += mAtk;
-			val = (Math.sqrt(val) / target.getMDef(null, null)) * 11.0;
-			mAtkMod = val;
+			final double val = attacker.isChargedShot(ShotType.BLESSED_SPIRITSHOTS) ? mAtk * 4.0 : mAtk;
+			mAtkMod = (Math.sqrt(val) / target.getMDef(null, null)) * 11.0;
 		}
 		
-		final double rate = baseMod * elementMod * traitMod * mAtkMod * buffDebuffMod;
+		final int attackerLevel = skill.getMagicLevel() > 0 ? skill.getMagicLevel() : attacker.getLevel();
+		final double lvlMod = getDebuffLevelModifier(attackerLevel, skill.getLvlBonusRate(), target.getLevel());
+		final double rate = activateRate * statMod * traitMod * buffDebuffMod * mAtkMod * lvlMod;
 		final double finalRate = traitMod > 0 ? Math.clamp(rate, skill.getMinChance(), skill.getMaxChance()) : 0;
 		
 		if (finalRate <= Rnd.get(100))

@@ -351,8 +351,8 @@ public class PlayerConfig
 		MAX_PATK_SPEED = config.getInt("MaxPAtkSpeed", 1500);
 		MAX_MATK_SPEED = config.getInt("MaxMAtkSpeed", 1999);
 		MAX_EVASION = config.getInt("MaxEvasion", 250);
-		MIN_ABNORMAL_STATE_SUCCESS_RATE = config.getInt("MinAbnormalStateSuccessRate", 10);
-		MAX_ABNORMAL_STATE_SUCCESS_RATE = config.getInt("MaxAbnormalStateSuccessRate", 90);
+		MIN_ABNORMAL_STATE_SUCCESS_RATE = config.getInt("MinAbnormalStateSuccessRate", 1);
+		MAX_ABNORMAL_STATE_SUCCESS_RATE = config.getInt("MaxAbnormalStateSuccessRate", 99);
 		MAX_SP = config.getLong("MaxSp", 50000000000L) >= 0 ? config.getLong("MaxSp", 50000000000L) : Long.MAX_VALUE;
 		PLAYER_MAXIMUM_LEVEL = config.getByte("MaximumPlayerLevel", (byte) 80);
 		PLAYER_MAXIMUM_LEVEL++;
