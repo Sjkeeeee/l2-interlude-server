@@ -681,7 +681,24 @@ public class CreatureStat
 	 */
 	public int getMpInitialConsume(Skill skill)
 	{
-		return skill == null ? 1 : (int) calcStat(Stat.MP_CONSUME, skill.getMpInitialConsume(), null, skill);
+		if (skill == null)
+		{
+			return 1;
+		}
+		
+		// Interlude (aCis rev 409 CreatureStatus#getMpInitialConsume): the MP consumption rate stats also apply to the initial consumption.
+		final double mpConsume = calcStat(Stat.MP_CONSUME, skill.getMpInitialConsume(), null, skill);
+		if (skill.isDance())
+		{
+			return (int) calcStat(Stat.DANCE_MP_CONSUME_RATE, mpConsume);
+		}
+		
+		if (skill.isMagic())
+		{
+			return (int) calcStat(Stat.MAGICAL_MP_CONSUME_RATE, mpConsume);
+		}
+		
+		return (int) calcStat(Stat.PHYSICAL_MP_CONSUME_RATE, mpConsume);
 	}
 	
 	public byte getAttackElement()

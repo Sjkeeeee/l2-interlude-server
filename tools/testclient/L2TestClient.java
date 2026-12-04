@@ -222,7 +222,7 @@ public class L2TestClient {
     Map<String, Integer> casts = new TreeMap<>();
     Map<Integer, Integer> deaths = new TreeMap<>();
     long t0 = System.currentTimeMillis(), nextAt = t0 + 1000;
-    int myHits = 0; int watchObj = 0; long castSent = 0;
+    int myHits = 0; int watchObj = 0; long castSent = 0; Map<Integer, Integer> items = new HashMap<>(); java.util.Set<Integer> equipped = new java.util.HashSet<>(); Map<Integer, Integer> equippedObj = new HashMap<>();
     int step = 0; int waitNpc = 0; long waitUntil = 0; int[] attackObj = null; long attackUntil = 0, nextAttack = 0;
     while (true) {
       long now = System.currentTimeMillis();
@@ -243,11 +243,19 @@ public class L2TestClient {
           else { attackObj = o; attackUntil = until; }
           nextAt = until;
         }
+        else if (st.startsWith("q:")) { adminCommand(g, st.substring(2)); nextAt = now + 350; } // admin command with a short wait
+        else if (st.startsWith("equip:")) { // equip:itemId, uses the inventory object of that item id (ItemList / InventoryUpdate)
+          Integer obj = items.get(Integer.parseInt(st.substring(6)));
+          if (obj == null) System.out.println("[script] item not in inventory");
+          else if (equipped.contains(Integer.parseInt(st.substring(6)))) System.out.println("[script] item already equipped");
+          else g.send(buf(9).put((byte) 0x14).putInt(obj).putInt(0));
+          nextAt = now + 1000;
+        }
         else if (st.equals("tself")) { g.send(buf(18).put((byte) 0x04).putInt(myObjectId).putInt(0).putInt(0).putInt(0).put((byte) 0)); nextAt = now + 800; }
         else if (st.startsWith("tgt:")) { // tgt:npcId, select the last seen npc of that id as target
           int[] o = lastById.get(Integer.parseInt(st.substring(4)));
           if (o == null) System.out.println("[script] npc not seen, cannot target");
-          else { g.send(buf(18).put((byte) 0x04).putInt(o[0]).putInt(o[1]).putInt(o[2]).putInt(o[3]).put((byte) 0)); watchObj = o[0]; }
+          else { g.send(buf(18).put((byte) 0x04).putInt(o[0]).putInt(o[1]).putInt(o[2]).putInt(o[3]).put((byte) 1)); watchObj = o[0]; } // shift click: select without attacking
           nextAt = now + 800;
         }
         else if (st.startsWith("cast:")) { castSent = now; g.send(buf(10).put((byte) 0x2f).putInt(Integer.parseInt(st.substring(5))).putInt(1).put((byte) 0)); nextAt = now + 300; } // RequestMagicSkillUse, ctrl pressed
@@ -270,6 +278,10 @@ public class L2TestClient {
       }
       else if (op == 0x06) { int obj = m.getInt(); Integer id = npcs.get(obj); if (id != null) { deaths.merge(id, 1, Integer::sum); System.out.println("[die] +" + rel + "s npc " + id); } else if (obj == myObjectId) System.out.println("[die] +" + rel + "s our character died"); }
       else if (op == 0x48 && m.getInt(1) == myObjectId) { m.getInt(); m.getInt(); int skill = m.getInt(), lvl = m.getInt(), hit = m.getInt(), reuse = m.getInt(); System.out.println("[mycast] +" + rel + "s skill " + skill + " lvl " + lvl + " hitTime " + hit + " ms, reuse " + reuse + " ms (" + (System.currentTimeMillis() - castSent) + " ms after request)"); }
+      else if (op == 0x1b || op == 0x27) { // ItemList (h window, h count) / InventoryUpdate (h count): remember object id per item id
+        if (op == 0x1b) m.getShort(); int n = m.getShort();
+        for (int i = 0; i < n && m.remaining() >= 36; i++) { if (op == 0x27) m.getShort(); m.getShort(); int obj = m.getInt(), itemId = m.getInt(); m.getInt(); m.getShort(); m.getShort(); int eq = m.getShort(); m.getInt(); m.getShort(); m.getShort(); m.getInt(); m.getInt(); items.put(itemId, obj); if (eq != 0) equipped.add(itemId); else if (Integer.valueOf(obj).equals(equippedObj.get(itemId))) equipped.remove(itemId); if (eq != 0) equippedObj.put(itemId, obj); }
+      }
       else if (op == 0x0e) { int obj = m.getInt(), n = m.getInt(); for (int i = 0; i < n; i++) { int at = m.getInt(), val = m.getInt(); if (at == 9 && (obj == watchObj || obj == myObjectId)) System.out.println("[hp] +" + rel + "s " + (obj == myObjectId ? "self" : "target") + " HP " + val); } }
       else if (op == 0x48) { int caster = m.getInt(); m.getInt(); int skill = m.getInt(); Integer id = npcs.get(caster); if (id != null) { String k = id + "/" + skill; if (!casts.containsKey(k)) System.out.println("[cast] +" + rel + "s npc " + id + " skill " + skill); casts.merge(k, 1, Integer::sum); } }
       else if (op == 0x4a) { m.getInt(); m.getInt(); System.out.println("[say] +" + rel + "s " + readString(m) + ": " + readString(m)); }
@@ -357,8 +369,12 @@ public class L2TestClient {
   }
 
   static byte[] readFrame(DataInputStream in) throws IOException {
-    int lo = in.readUnsignedByte(), hi = in.readUnsignedByte();
-    byte[] d = new byte[(lo | hi << 8) - 2]; in.readFully(d); return d;
+    // A read timeout may only interrupt before the first byte; once a frame has started it is read to the end (else the stream desyncs).
+    int lo = in.readUnsignedByte(), hi = -1;
+    while (hi < 0) { try { hi = in.readUnsignedByte(); } catch (java.net.SocketTimeoutException e) { } }
+    byte[] d = new byte[(lo | hi << 8) - 2]; int off = 0;
+    while (off < d.length) { try { int n = in.read(d, off, d.length - off); if (n < 0) throw new java.io.EOFException(); off += n; } catch (java.net.SocketTimeoutException e) { } }
+    return d;
   }
   static void sendLogin(OutputStream out, NewCrypt crypt, ByteBuffer b) throws IOException {
     int len = b.position(); int size = ((len + 4 + 7) / 8) * 8;

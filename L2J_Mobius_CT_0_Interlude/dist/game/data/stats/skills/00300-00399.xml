@@ -1444,6 +1444,7 @@
 		<table name="#enchMagicLvl">76 76 76 77 77 77 78 78 78 79 79 79 80 80 80 81 81 81 82 82 82 83 83 83 84 84 84 85 85 85</table>
 		<icon>icon.skill0315</icon>
 		<operateType>A1</operateType>
+		<ssBoost>2</ssBoost>
 		<targetType>ONE</targetType>
 		<castRange>40</castRange>
 		<coolTime>1080</coolTime>
@@ -1714,6 +1715,7 @@
 		<!-- Level 8: While attempting a powerful attack on the enemy's vital areas, it causes the enemy to show his/her back. Temporarily increases one's Speed greatly. Instant kill is possible. An equipped dagger weapon is required to use this skill. Power 3453. -->
 		<!-- Level 9: While attempting a powerful attack on the enemy's vital areas, it causes the enemy to show his/her back. Temporarily increases one's Speed greatly. Instant kill is possible. An equipped dagger weapon is required to use this skill. Power 3553. -->
 		<!-- Level 10: While attempting a powerful attack on the enemy's vital areas, it causes the enemy to show his/her back. Temporarily increases one's Speed greatly. Instant kill is possible. An equipped dagger weapon is required to use this skill. Power 3653. -->
+		<table name="#lethal2">0 0 0 0 0 0 0 0 0 1</table>
 		<table name="#effectPoints">-307 -311 -314 -317 -320 -323 -326 -328 -331 -333</table>
 		<table name="#magicLevel">65 66 67 68 69 70 71 72 73 74</table>
 		<table name="#mpConsume">67 68 69 70 71 72 73 74 75 76</table>
@@ -1744,8 +1746,8 @@
 				<chance>40</chance>
 			</effect>
 			<effect name="Lethal">
-				<fullLethal>4</fullLethal>
-				<halfLethal>1</halfLethal>
+				<fullLethal>#lethal2</fullLethal>
+				<halfLethal>4</halfLethal>
 			</effect>
 		</effects>
 		<selfEffects>
@@ -1923,6 +1925,8 @@
 		<!-- Strider's powerful attack on castle gate and wall. Can only be used while one is riding on a strider. Consumes 5 spirit ores. Power 15005. -->
 		<icon>icon.skill0325</icon>
 		<operateType>A1</operateType>
+		<ssBoost>2</ssBoost>
+		<baseCritRate>15</baseCritRate>
 		<targetType>ONE</targetType>
 		<castRange>40</castRange>
 		<coolTime>720</coolTime>
@@ -2206,7 +2210,7 @@
 		<element>4</element> <!-- Holy -->
 		<elementPower>20</elementPower>
 		<hitTime>1800</hitTime>
-		<hpConsume>1215</hpConsume>
+		<hpConsume>1216</hpConsume>
 		<magicLevel>78</magicLevel>
 		<reuseDelay>1200000</reuseDelay>
 		<effects>
@@ -2267,6 +2271,7 @@
 		<!-- Shoots a potentially deadly arrow. Over-hit possible. Usable when one is equipped with a bow. Power 5132. -->
 		<icon>icon.skill0343</icon>
 		<operateType>A1</operateType>
+		<ssBoost>2</ssBoost>
 		<targetType>ONE</targetType>
 		<baseCritRate>10</baseCritRate>
 		<castRange>900</castRange>
@@ -2285,8 +2290,8 @@
 		<effects>
 			<effect name="PhysicalDamage" />
 			<effect name="Lethal">
-				<fullLethal>6</fullLethal>
-				<halfLethal>2</halfLethal>
+				<fullLethal>2</fullLethal>
+				<halfLethal>5</halfLethal>
 			</effect>
 		</effects>
 	</skill>
@@ -2294,8 +2299,9 @@
 		<!-- A potentially deadly attack. An equipped dagger weapon is required to use this skill. Power 5773. -->
 		<icon>icon.skill0344</icon>
 		<operateType>A1</operateType>
+		<ssBoost>2</ssBoost>
 		<targetType>ONE</targetType>
-		<baseCritRate>10</baseCritRate>
+		<baseCritRate>15</baseCritRate>
 		<blowChance>20</blowChance>
 		<castRange>40</castRange>
 		<effectPoint>-337</effectPoint>
@@ -2313,8 +2319,8 @@
 		<effects>
 			<effect name="FatalBlow" />
 			<effect name="Lethal">
-				<fullLethal>8</fullLethal>
-				<halfLethal>2</halfLethal>
+				<fullLethal>2</fullLethal>
+				<halfLethal>5</halfLethal>
 			</effect>
 		</effects>
 	</skill>
@@ -2322,8 +2328,9 @@
 		<!-- Dual Swords attack that emits a beam to strike a distant target while gathering force for use in other special attack skills. Force can be gathered up to level 7. A critical hit is possible. Usable when one is equipped with a dual-sword type weapon. -->
 		<icon>icon.skill0345</icon>
 		<operateType>A1</operateType>
+		<ssBoost>2</ssBoost>
 		<targetType>ONE</targetType>
-		<baseCritRate>10</baseCritRate>
+		<baseCritRate>15</baseCritRate>
 		<castRange>600</castRange>
 		<effectPoint>-340</effectPoint>
 		<effectRange>1100</effectRange>
@@ -2349,8 +2356,9 @@
 		<!-- A special attack that emits energy striking distant targets - continues to gather force energy for use with other special attack skills. Force can be gathered up to level 7. A critical hit is possible. An equipped hand-to-hand combat weapon is required to use this skill. -->
 		<icon>icon.skill0346</icon>
 		<operateType>A1</operateType>
+		<ssBoost>2</ssBoost>
 		<targetType>ONE</targetType>
-		<baseCritRate>10</baseCritRate>
+		<baseCritRate>15</baseCritRate>
 		<castRange>600</castRange>
 		<effectPoint>-340</effectPoint>
 		<effectRange>1000</effectRange>
@@ -2376,10 +2384,11 @@
 		<!-- Sacrifice some HP to strike nearby enemies with a powerful force that cancels their target status. Critical and over-hit are possible. Ignores shield defense. An equipped spear weapon is required to use this skill. Power 4040. -->
 		<icon>icon.skill0347</icon>
 		<operateType>A1</operateType>
+		<ssBoost>2</ssBoost>
 		<targetType>AURA</targetType>
 		<affectLimit>6-12</affectLimit>
 		<affectRange>150</affectRange>
-		<baseCritRate>15</baseCritRate> <!-- Epilogue Modification -->
+		<baseCritRate>20</baseCritRate> <!-- Epilogue Modification -->
 		<effectPoint>-679</effectPoint>
 		<element>3</element> <!-- Earth -->
 		<elementPower>20</elementPower>
@@ -2405,6 +2414,7 @@
 		<!-- While attacking an enemy it changes the inside of the monster so that one can use a sweeper skill. Critical can be used. An equipped blunt weapon is required to use this skill. -->
 		<icon>icon.skill0348</icon>
 		<operateType>A1</operateType>
+		<ssBoost>2</ssBoost>
 		<targetType>ONE</targetType>
 		<baseCritRate>20</baseCritRate>
 		<castRange>40</castRange>
@@ -2576,6 +2586,7 @@
 		<!-- Inflicts damage to an enemy while reducing their Speed. A critical hit is possible. An equipped bow is required to use this skill. Power 1973. Effect 3. -->
 		<icon>icon.skill0354</icon>
 		<operateType>A2</operateType>
+		<ssBoost>2</ssBoost>
 		<targetType>ONE</targetType>
 		<abnormalLevel>3</abnormalLevel>
 		<abnormalTime>30</abnormalTime>
@@ -2793,6 +2804,7 @@
 		<!-- Sacrifices HP to release a shock wave at distant enemies that inflicts damage and cancels their target status. Temporarily throws them into a state of shock which greatly reduces their P. Def. and M. Def.. Critical attack is possible. Shield defense is ignored. Over-hit is possible. Usable when equipped with a spear. Power 2072. -->
 		<icon>icon.skill0361</icon>
 		<operateType>A2</operateType>
+		<ssBoost>2</ssBoost>
 		<targetType>AREA</targetType>
 		<abnormalLevel>2</abnormalLevel>
 		<abnormalTime>9</abnormalTime>
@@ -2835,6 +2847,7 @@
 		<!-- Inflicts great damage and temporarily throws the enemy into a state of shock with greatly reduced P. Def. and M. Def. Critical attack is possible. Shield defense is ignored. Over-hit is possible. Usable when equipped with a sword / blunt weapon / two-handed sword / two-handed blunt weapon. Power 2565. -->
 		<icon>icon.skill0362</icon>
 		<operateType>A2</operateType>
+		<ssBoost>2</ssBoost>
 		<targetType>ONE</targetType>
 		<abnormalLevel>2</abnormalLevel>
 		<abnormalTime>9</abnormalTime>
@@ -2910,6 +2923,7 @@
 			<effect name="Buff">
 				<mul stat="pReuse">0.7</mul>
 				<mul stat="physicalMpConsumeRate">0.8</mul>
+				<mul stat="danceMpConsumeRate">0.8</mul>
 			</effect>
 		</effects>
 	</skill>
@@ -3026,6 +3040,7 @@
 		<!-- Inflicts damage to the enemy and instantly increases one's evasion significantly. Usable when one is equipped with a bow. Over-hit possible. Power 2020. -->
 		<icon>icon.skill0369</icon>
 		<operateType>A3</operateType>
+		<ssBoost>2</ssBoost>
 		<targetType>ONE</targetType>
 		<abnormalLevel>2</abnormalLevel>
 		<abnormalTime>30</abnormalTime>

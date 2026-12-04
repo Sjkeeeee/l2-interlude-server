@@ -1433,9 +1433,10 @@ public abstract class Creature extends WorldObject
 		
 		if (!isAffected(EffectFlag.POLEARM_SINGLE_TARGET))
 		{
-			// Without Polearm Mastery (skill 216) max simultaneous attacks is 3 (1 by default + 2 in skill 3599).
-			int attackCountMax = (int) _stat.calcStat(Stat.ATTACK_COUNT_MAX, 1, null, null);
-			if (attackCountMax > 1)
+			// Interlude (aCis rev 409 / retail data): atkCountMax is the total number of targets including the main one.
+			// Base 0, Polearm Multi-attack (3599) +4 (4 targets), Fell Swoop (421) +1..5. The loop below counts the additional targets.
+			int attackCountMax = (int) _stat.calcStat(Stat.ATTACK_COUNT_MAX, 0, null, null) - 1;
+			if (attackCountMax > 0)
 			{
 				final double headingAngle = LocationUtil.convertHeadingToDegree(getHeading());
 				final int maxRadius = _stat.getPhysicalAttackRange();

@@ -82,6 +82,7 @@
 		<table name="#enchMagicLvl">76 76 76 77 77 77 78 78 78 79 79 79 80 80 80 81 81 81 82 82 82 83 83 83 84 84 84 85 85 85</table>
 		<icon>icon.skill0400</icon>
 		<operateType>A2</operateType>
+		<ssBoost>2</ssBoost>
 		<targetType>ONE</targetType>
 		<abnormalLevel>#abnormalLevels</abnormalLevel>
 		<abnormalTime>30</abnormalTime>
@@ -200,6 +201,7 @@
 		<table name="#enchMagicLvl">76 76 76 77 77 77 78 78 78 79 79 79 80 80 80 81 81 81 82 82 82 83 83 83 84 84 84 85 85 85</table>
 		<icon>icon.skill0401</icon>
 		<operateType>A2</operateType>
+		<ssBoost>2</ssBoost>
 		<targetType>ONE</targetType>
 		<abnormalLevel>#abnormalLevels</abnormalLevel>
 		<abnormalTime>30</abnormalTime>
@@ -634,7 +636,7 @@
 				<time>20</time>
 			</effect>
 			<effect name="Lethal">
-				<fullLethal>25</fullLethal>
+				<fullLethal>20</fullLethal>
 			</effect>
 		</effects>
 		<enchant2effects>
@@ -643,7 +645,7 @@
 				<time>20</time>
 			</effect>
 			<effect name="Lethal">
-				<fullLethal>25</fullLethal>
+				<fullLethal>20</fullLethal>
 			</effect>
 		</enchant2effects>
 	</skill>
@@ -710,6 +712,7 @@
 		<table name="#power">229 262 284 308 332 357 382 407 432 457</table>
 		<icon>icon.skill0407</icon>
 		<operateType>A2</operateType>
+		<ssBoost>2</ssBoost>
 		<targetType>AURA</targetType>
 		<abnormalLevel>#abnormalLevels</abnormalLevel>
 		<abnormalTime>30</abnormalTime>
@@ -753,6 +756,7 @@
 		<table name="#power">229 262 284 308 332 357 382 407 432 457</table>
 		<icon>icon.skill0408</icon>
 		<operateType>A2</operateType>
+		<ssBoost>2</ssBoost>
 		<targetType>AURA</targetType>
 		<abnormalLevel>#abnormalLevels</abnormalLevel>
 		<abnormalTime>15</abnormalTime>
@@ -888,8 +892,8 @@
 		<effects>
 			<effect name="FatalBlow" />
 			<effect name="Lethal">
-				<fullLethal>10</fullLethal>
-				<halfLethal>3</halfLethal>
+				<fullLethal>2</fullLethal>
+				<halfLethal>5</halfLethal>
 			</effect>
 		</effects>
 		<selfEffects>
@@ -1511,7 +1515,7 @@
 		<!-- Level 4: Temporarily increases the number of enemies affected by your spear attack. An equipped spear is required to use this skill. Effect 4. -->
 		<!-- Level 5: Temporarily increases the number of enemies affected by your spear attack. An equipped spear is required to use this skill. Effect 5. -->
 		<table name="#abnormalLevels">1 2 3 4 5</table>
-		<table name="#atkCountMax">3 4 5 6 7</table>
+		<table name="#atkCountMax">1 2 3 4 5</table>
 		<table name="#magicLevel">58 62 66 70 74</table>
 		<table name="#mpConsume">27 29 31 33 34</table>
 		<icon>icon.skill0421</icon>
@@ -2277,7 +2281,7 @@
 				<chance>30</chance>
 			</effect>
 			<effect name="Lethal">
-				<halfLethal>50</halfLethal>
+				<fullLethal>25</fullLethal>
 			</effect>
 		</effects>
 		<enchant2effects>

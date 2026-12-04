@@ -473,7 +473,7 @@
 		<table name="#abnormalLevels">3 3 3 3 3 3 4 4 4 4 4 4 4 4 5 5 5 5 5 5 5 5 5 5 6 6 6 6 6 6 6 6 6 6 7 7 7 7 7 7 7 7 7 7 8 8 8 8 8</table>
 		<table name="#dot">39 39 39 39 39 39 51 51 51 51 51 51 51 51 66 66 66 66 66 66 66 66 66 66 81 81 81 81 81 81 81 81 81 81 93 93 93 93 93 93 93 93 93 93 102 102 102 102 102</table>
 		<table name="#effectPoints">-111 -115 -119 -128 -132 -136 -145 -150 -154 -164 -169 -173 -183 -188 -193 -198 -203 -208 -213 -218 -223 -228 -233 -237 -242 -247 -252 -257 -261 -266 -271 -275 -279 -284 -288 -292 -296 -300 -304 -307 -311 -314 -317 -320 -323 -326 -328 -331 -333</table>
-		<table name="#magicLevel">22 23 24 26 27 28 30 31 32 34 35 36 38 39 40 41 42 43 44 45 46 47 48 49 50 51 52 54 54 55 56 57 58 59 60 61 62 63 64 65 66 67 68 69 70 71 72 73 74</table>
+		<table name="#magicLevel">22 23 24 26 27 28 30 31 32 34 35 36 38 39 40 41 42 43 44 45 46 47 48 49 50 51 52 53 54 55 56 57 58 59 60 61 62 63 64 65 66 67 68 69 70 71 72 73 74</table>
 		<table name="#mpConsume">23 24 25 27 29 30 31 31 33 35 36 37 40 41 43 43 44 45 47 48 49 51 52 54 55 55 56 58 59 61 62 63 65 66 68 68 69 70 72 73 74 75 77 78 79 80 81 82 83</table>
 		<table name="#power">41 44 48 55 59 64 73 79 84 96 102 109 123 131 139 148 157 166 175 185 196 206 217 229 241 253 266 279 292 306 320 334 349 364 379 395 410 426 443 459 475 492 509 526 542 559 576 593 609</table>
 		<table name="#ench1ActivateRates">51 52 53 54 55 56 57 58 59 60 61 62 63 64 65 66 67 68 69 70 71 72 73 74 75 76 77 78 79 80</table>
@@ -482,6 +482,7 @@
 		<table name="#enchMagicLvl">76 76 76 77 77 77 78 78 78 79 79 79 80 80 80 81 81 81 82 82 82 83 83 83 84 84 84 85 85 85</table>
 		<icon>icon.skill0223</icon>
 		<operateType>A2</operateType>
+		<ssBoost>2</ssBoost>
 		<targetType>ONE</targetType>
 		<abnormalLevel>#abnormalLevels</abnormalLevel>
 		<abnormalTime>20</abnormalTime>
@@ -872,6 +873,7 @@
 		<table name="#power">90 97 105 123 132 143 165 177 191 219 235 251 287 306 326</table>
 		<icon>icon.skill0245</icon>
 		<operateType>A1</operateType>
+		<ssBoost>2</ssBoost>
 		<targetType>FRONT_AREA</targetType>
 		<affectLimit>5-12</affectLimit>
 		<affectRange>80</affectRange>
@@ -1199,6 +1201,7 @@
 		<table name="#power">90 97 105 123 132 143 165 177 191 219 235 251 287 306 326</table>
 		<icon>icon.skill0255</icon>
 		<operateType>A1</operateType>
+		<ssBoost>2</ssBoost>
 		<targetType>ONE</targetType>
 		<castRange>40</castRange>
 		<coolTime>720</coolTime>
@@ -1451,6 +1454,8 @@
 		<table name="#enchMagicLvl">76 76 76 77 77 77 78 78 78 79 79 79 80 80 80 81 81 81 82 82 82 83 83 83 84 84 84 85 85 85</table>
 		<icon>icon.skill0260</icon>
 		<operateType>A2</operateType>
+		<ssBoost>2</ssBoost>
+		<baseCritRate>15</baseCritRate>
 		<targetType>ONE</targetType>
 		<abnormalLevel>1</abnormalLevel>
 		<abnormalTime>9</abnormalTime>
@@ -1881,7 +1886,7 @@
 		<effects>
 			<effect name="FatalBlow" />
 			<effect name="Lethal">
-				<fullLethal>5</fullLethal>
+				<halfLethal>5</halfLethal>
 			</effect>
 		</effects>
 	</skill>
@@ -3281,6 +3286,7 @@
 		<icon>icon.skill0279</icon>
 		<operateType>A2</operateType>
 		<targetType>ONE</targetType>
+		<abnormalLevel>1</abnormalLevel>
 		<abnormalTime>30</abnormalTime>
 		<abnormalType>PARALYZE</abnormalType>
 		<abnormalVisualEffect>FLESH_STONE</abnormalVisualEffect>
@@ -3415,6 +3421,7 @@
 		<table name="#enchMagicLvl">76 76 76 77 77 77 78 78 78 79 79 79 80 80 80 81 81 81 82 82 82 83 83 83 84 84 84 85 85 85</table>
 		<icon>icon.skill0280</icon>
 		<operateType>A1</operateType>
+		<ssBoost>2</ssBoost>
 		<targetType>ONE</targetType>
 		<castRange>40</castRange>
 		<effectPoint>#effectPoints</effectPoint>
@@ -3550,6 +3557,7 @@
 		<table name="#enchMagicLvl">76 76 76 77 77 77 78 78 78 79 79 79 80 80 80 81 81 81 82 82 82 83 83 83 84 84 84 85 85 85</table>
 		<icon>icon.skill0281</icon>
 		<operateType>A2</operateType>
+		<ssBoost>2</ssBoost>
 		<targetType>ONE</targetType>
 		<abnormalLevel>1</abnormalLevel>
 		<abnormalTime>9</abnormalTime>
@@ -3865,6 +3873,7 @@
 		<table name="#effectPoints">-136 -175 -189</table>
 		<table name="#magicLevel">43 55 60</table>
 		<table name="#mpConsume">57 75 89</table>
+		<table name="#magicLevel2">43 55 60</table>
 		<icon>icon.skill0286</icon>
 		<operateType>A1</operateType>
 		<targetType>AURA</targetType>
@@ -3874,6 +3883,7 @@
 		<hitTime>1500</hitTime>
 		<mpConsume>#mpConsume</mpConsume>
 		<reuseDelay>15000</reuseDelay>
+		<magicLevel>#magicLevel2</magicLevel>
 	</skill>
 	<skill id="287" levels="3" name="Lionheart">
 		<!-- Level 1: Temporarily but significantly increases resistance to Paralysis, Hold, Sleep, Shock or buff-lifting attacks. Effect 1. -->

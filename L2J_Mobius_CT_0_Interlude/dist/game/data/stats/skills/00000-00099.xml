@@ -107,6 +107,7 @@
 		<table name="#enchMagicLvl">76 76 76 77 77 77 78 78 78 79 79 79 80 80 80 81 81 81 82 82 82 83 83 83 84 84 84 85 85 85</table>
 		<icon>icon.skill0001</icon>
 		<operateType>A1</operateType>
+		<ssBoost>2</ssBoost>
 		<targetType>ONE</targetType>
 		<castRange>40</castRange>
 		<coolTime>167</coolTime>
@@ -170,6 +171,7 @@
 		<table name="#power">25 27 30 39 42 46 60 65 70</table>
 		<icon>icon.skill0003</icon>
 		<operateType>A1</operateType>
+		<ssBoost>2</ssBoost>
 		<targetType>ONE</targetType>
 		<castRange>40</castRange>
 		<coolTime>720</coolTime>
@@ -1479,8 +1481,9 @@
 		<table name="#enchMagicLvl">76 76 76 77 77 77 78 78 78 79 79 79 80 80 80 81 81 81 82 82 82 83 83 83 84 84 84 85 85 85</table>
 		<icon>icon.skill0019</icon>
 		<operateType>A1</operateType>
+		<ssBoost>2</ssBoost>
 		<targetType>ONE</targetType>
-		<baseCritRate>20</baseCritRate>
+		<baseCritRate>15</baseCritRate>
 		<castRange>900</castRange>
 		<coolTime>1000</coolTime>
 		<effectPoint>#effectPoints</effectPoint>
@@ -1515,7 +1518,7 @@
 		<operateType>A1</operateType>
 		<targetType>SELF</targetType>
 		<effectPoint>#effectPoints</effectPoint>
-		<hitTime>1000</hitTime>
+		<hitTime>4000</hitTime>
 		<isMagic>1</isMagic> <!-- Magic Skill -->
 		<magicLevel>#magicLevel</magicLevel>
 		<mpConsume>#mpConsume</mpConsume>
@@ -1663,6 +1666,7 @@
 		<table name="#enchMagicLvl">76 76 76 77 77 77 78 78 78 79 79 79 80 80 80 81 81 81 82 82 82 83 83 83 84 84 84 85 85 85</table>
 		<icon>icon.skill0024</icon>
 		<operateType>A1</operateType>
+		<ssBoost>2</ssBoost>
 		<targetType>AREA</targetType>
 		<affectLimit>5-12</affectLimit>
 		<affectRange>150</affectRange>
@@ -2002,12 +2006,13 @@
 		<table name="#power">29 31 34 45 49 54 69 76 82 105 113 123 143 154 166 193 207 222 256 274 293 334 357 380</table>
 		<icon>icon.skill0029</icon>
 		<operateType>A1</operateType>
+		<ssBoost>2</ssBoost>
 		<targetType>ONE</targetType>
 		<castRange>40</castRange>
 		<coolTime>296</coolTime>
 		<effectPoint>#effectPoints</effectPoint>
 		<effectRange>400</effectRange>
-		<hitTime>1600</hitTime>
+		<hitTime>1604</hitTime>
 		<magicLevel>#magicLevel</magicLevel>
 		<mpConsume>#mpConsume</mpConsume>
 		<nextActionAttack>true</nextActionAttack>
@@ -2128,8 +2133,9 @@
 		<table name="#enchMagicLvl">76 76 76 77 77 77 78 78 78 79 79 79 80 80 80 81 81 81 82 82 82 83 83 83 84 84 84 85 85 85</table>
 		<icon>icon.skill0030</icon>
 		<operateType>A1</operateType>
+		<ssBoost>1.5</ssBoost>
 		<targetType>ONE</targetType>
-		<baseCritRate>20</baseCritRate>
+		<baseCritRate>15</baseCritRate>
 		<blowChance>30</blowChance>
 		<castRange>40</castRange>
 		<coolTime>720</coolTime>
@@ -2152,8 +2158,7 @@
 		<effects>
 			<effect name="Backstab" />
 			<effect name="Lethal">
-				<fullLethal>4</fullLethal>
-				<halfLethal>1</halfLethal>
+				<halfLethal>7</halfLethal>
 			</effect>
 		</effects>
 	</skill>
@@ -2457,6 +2462,7 @@
 		<table name="#enchMagicLvl">76 76 76 77 77 77 78 78 78 79 79 79 80 80 80 81 81 81 82 82 82 83 83 83 84 84 84 85 85 85</table>
 		<icon>icon.skill0036</icon>
 		<operateType>A1</operateType>
+		<ssBoost>2</ssBoost>
 		<targetType>AURA</targetType>
 		<affectLimit>6-12</affectLimit>
 		<affectRange>150</affectRange>
@@ -2616,7 +2622,7 @@
 		<!-- Level 7: Recover HP. Power 203. -->
 		<!-- Level 8: Recover HP. Power 211. -->
 		<!-- Level 9: Recover HP. Power 219. -->
-		<table name="#amount">143 150 157 172 179 187 203 211 219</table>
+		<table name="#amount">143 150 157 171 179 187 203 211 219</table>
 		<table name="#effectPoints">204 214 224 245 256 267 289 301 313</table>
 		<table name="#magicLevel">26 27 28 30 31 32 34 35 36</table>
 		<table name="#mpConsume">60 63 66 70 70 74 79 82 86</table>
@@ -2842,6 +2848,7 @@
 		<table name="#enchMagicLvl">76 76 76 77 77 77 78 78 78 79 79 79 80 80 80 81 81 81 82 82 82 83 83 83 84 84 84 85 85 85</table>
 		<icon>icon.skill0048</icon>
 		<operateType>A2</operateType>
+		<ssBoost>2</ssBoost>
 		<targetType>AURA</targetType>
 		<abnormalLevel>1</abnormalLevel>
 		<abnormalTime>9</abnormalTime>
@@ -3272,6 +3279,7 @@
 		<table name="#power">65 71 78 102 112 122 158 172 187 239 258 279 326 352 379 440 472 507 584 625 669 763 814 865</table>
 		<icon>icon.skill0056</icon>
 		<operateType>A1</operateType>
+		<ssBoost>2</ssBoost>
 		<targetType>ONE</targetType>
 		<castRange>700</castRange>
 		<coolTime>800</coolTime>
@@ -3406,7 +3414,7 @@
 		<!-- Level 168 (+28 Cost): Regenerates one's HP. Enchant Cost: MP consumption is decreased. Power 546. -->
 		<!-- Level 169 (+29 Cost): Regenerates one's HP. Enchant Cost: MP consumption is decreased. Power 546. -->
 		<!-- Level 170 (+30 Cost): Regenerates one's HP. Enchant Cost: MP consumption is decreased. Power 546. -->
-		<table name="#amount">71 75 80 95 100 106 118 124 130 143 150 157 172 179 187 203 211 219 236 245 254 262 271 281 290 299 308 318 327 337 346 356 365 375 384 393 403 412 421 430 439 448 457 466 474 482 490 498 506 513 520 527 534 540 546</table>
+		<table name="#amount">71 75 80 95 100 106 118 124 130 143 150 157 171 179 187 203 211 219 236 245 254 262 271 281 290 299 308 318 327 337 346 356 365 375 384 393 403 412 421 430 439 448 457 466 474 482 490 498 506 513 520 527 534 540 546</table>
 		<table name="#effectPoints">101 107 114 135 143 151 168 176 185 204 214 224 245 256 267 289 301 313 337 349 362 375 388 401 414 427 440 454 467 481 494 508 521 535 549 562 575 589 602 615 628 640 653 665 677 689 700 711 722 733 743 753 763 772 780</table>
 		<table name="#magicLevel">13 14 15 18 19 20 22 23 24 26 27 28 30 31 32 34 35 36 38 39 40 41 42 43 44 45 46 47 48 49 50 51 52 53 54 55 56 57 58 59 60 61 62 63 64 65 66 67 68 69 70 71 72 73 74</table>
 		<table name="#mpConsume">32 34 36 42 45 47 49 52 55 60 63 66 70 70 73 79 82 85 92 95 97 97 101 104 107 111 114 118 121 125 127 127 131 134 138 141 144 148 151 154 156 156 159 162 165 168 171 174 177 179 182 184 186 189 191</table>
@@ -4125,6 +4133,7 @@
 		<table name="#enchMagicLvl">76 76 76 77 77 77 78 78 78 79 79 79 80 80 80 81 81 81 82 82 82 83 83 83 84 84 84 85 85 85</table>
 		<icon>icon.skill0081</icon>
 		<operateType>A3</operateType>
+		<ssBoost>2</ssBoost>
 		<targetType>ONE</targetType>
 		<abnormalLevel>1</abnormalLevel>
 		<abnormalTime>9</abnormalTime>
@@ -4291,6 +4300,7 @@
 		<table name="#enchMagicLvl">76 76 76 77 77 77 78 78 78 79 79 79 80 80 80 81 81 81 82 82 82 83 83 83 84 84 84 85 85 85</table>
 		<icon>icon.skill0084</icon>
 		<operateType>A2</operateType>
+		<ssBoost>2</ssBoost>
 		<targetType>AURA</targetType>
 		<abnormalLevel>#abnormalLevels</abnormalLevel>
 		<abnormalTime>30</abnormalTime>
@@ -4959,6 +4969,7 @@
 		<table name="#power">229 284 321 382 432</table>
 		<icon>icon.skill0098</icon>
 		<operateType>A1</operateType>
+		<ssBoost>2</ssBoost>
 		<targetType>ONE</targetType>
 		<abnormalLevel>1</abnormalLevel>
 		<abnormalTime>20</abnormalTime> <!-- Epilogue Modification -->

@@ -386,5 +386,17 @@
 		<skill skillName="Betray" skillId="1380" skillLevel="10" getLevel="74" levelUpSp="1350000" learnedByNpc="true" />
 		<skill skillName="Mass Surrender to Wind" skillId="1385" skillLevel="5" getLevel="74" levelUpSp="1350000" learnedByNpc="true" />
 		<skill skillName="Wind Shackle" skillId="1206" skillLevel="19" getLevel="74" levelUpSp="1350000" learnedByNpc="true" />
+		<skill skillName="Divine Inspiration" skillId="1405" skillLevel="1" getLevel="52" learnedByNpc="true">
+			<item id="8618" count="1" /> <!-- Ancient Book - Divine Inspiration (Modern Language Version) -->
+		</skill>
+		<skill skillName="Divine Inspiration" skillId="1405" skillLevel="2" getLevel="61" learnedByNpc="true">
+			<item id="8619" count="1" /> <!-- Ancient Book - Divine Inspiration (Original Language Version) -->
+		</skill>
+		<skill skillName="Divine Inspiration" skillId="1405" skillLevel="3" getLevel="76" learnedByNpc="true">
+			<item id="8620" count="1" /> <!-- Ancient Book - Divine Inspiration (Manuscript) -->
+		</skill>
+		<skill skillName="Divine Inspiration" skillId="1405" skillLevel="4" getLevel="76" learnedByNpc="true">
+			<item id="8621" count="1" /> <!-- Ancient Book - Divine Inspiration (Original Version) -->
+		</skill>
 	</skillTree>
 </list>

@@ -20,7 +20,6 @@
  */
 package handlers.skill.effects;
 
-import org.l2jmobius.commons.util.Rnd;
 import org.l2jmobius.gameserver.entity.actor.Creature;
 import org.l2jmobius.gameserver.mechanics.conditions.Condition;
 import org.l2jmobius.gameserver.mechanics.effects.AbstractEffect;
@@ -33,6 +32,13 @@ import org.l2jmobius.gameserver.util.StatSet;
  * Lethal effect implementation.
  * @author Adry_85, BazookaRpm
  */
+/**
+ * Interlude lethal strike, ported from aCis rev 409 (Formulas#calcLethalHit and #calcLethalRate).<br>
+ * {@code halfLethal} is the aCis {@code lethal1} chance: CP to 1 on a player, half of the current HP on an NPC.<br>
+ * {@code fullLethal} is the aCis {@code lethal2} chance: HP and CP to 1 on a player, HP to 1 on an NPC.<br>
+ * The second effect is rolled first; the first one is rolled only if it fails. Both chances scale with the level difference (see {@link Formulas#calcLethalRate}).<br>
+ * Raid bosses, their minions, invulnerable and non-lethalable targets are immune; summons are not affected (aCis applies lethal to NPCs and players only).
+ */
 public class Lethal extends AbstractEffect
 {
 	private final int _fullLethal;
@@ -41,8 +47,8 @@ public class Lethal extends AbstractEffect
 	public Lethal(Condition attachCond, Condition applyCond, StatSet set, StatSet params)
 	{
 		super(attachCond, applyCond, set, params);
-		_fullLethal = params.getInt("fullLethal", 0);
-		_halfLethal = params.getInt("halfLethal", 0);
+		_fullLethal = params.getInt("fullLethal", params.getInt("lethal2", 0));
+		_halfLethal = params.getInt("halfLethal", params.getInt("lethal1", 0));
 	}
 	
 	@Override
@@ -59,33 +65,21 @@ public class Lethal extends AbstractEffect
 			return;
 		}
 		
-		// retail: lethal blocked if the skill's MLvl is too low vs. target
-		if ((skill != null) && (skill.getMagicLevel() < (effected.getLevel() - 6)))
+		if ((effected == null) || effected.isDead() || effected.isInvul() || effected.isRaid() || effected.isRaidMinion() || !effected.isLethalable())
 		{
 			return;
 		}
 		
-		if (!effected.isLethalable() || effected.isInvul())
+		if (!effected.isPlayer() && !effected.isNpc())
 		{
 			return;
 		}
 		
-		final double attr = Formulas.calcAttributeBonus(effector, effected, skill);
-		final double trait = Formulas.calcGeneralTraitBonus(effector, effected, (skill != null) ? skill.getTraitType() : null, false);
-		final double mult = Math.max(0d, attr * trait);
+		final int magicLevel = (skill != null) ? skill.getMagicLevel() : 0;
 		
-		double fullChance = Math.clamp(_fullLethal * mult, 0d, 100d);
-		double halfChance = Math.clamp(_halfLethal * mult, 0d, 100d);
-		
-		final double roll = (Rnd.get(1000000) / 10000.0);
-		
-		final double thFull = fullChance;
-		final double thHalfSum = Math.clamp(fullChance + halfChance, 0d, 100d);
-		
-		// Lethal Strike
-		if (roll < thFull)
+		// Second lethal effect: HP to 1 for an NPC, CP and HP to 1 for a player.
+		if ((_fullLethal > 0) && Formulas.calcLethalRate(effector, effected, _fullLethal, magicLevel))
 		{
-			// for Players CP and HP is set to 1.
 			if (effected.isPlayer())
 			{
 				effected.notifyDamageReceived(effected.getCurrentHp() - 1, effector, skill, true, false);
@@ -93,39 +87,25 @@ public class Lethal extends AbstractEffect
 				effected.setCurrentHp(1);
 				effected.sendPacket(SystemMessageId.LETHAL_STRIKE);
 			}
-			
-			// For Monsters HP is set to 1.
-			else if (effected.isMonster() || effected.isSummon())
+			else
 			{
-				effected.notifyDamageReceived(effected.getCurrentHp() - 1, effector, skill, true, false);
-				effected.setCurrentHp(1);
+				effected.reduceCurrentHp(effected.getCurrentHp() - 1, effector, skill);
 			}
 			effector.sendPacket(SystemMessageId.YOUR_LETHAL_STRIKE_WAS_SUCCESSFUL);
-			return;
 		}
-		
-		// Half-Kill
-		if (roll < thHalfSum)
+		// First lethal effect: half of the HP for an NPC, CP to 1 for a player.
+		else if ((_halfLethal > 0) && Formulas.calcLethalRate(effector, effected, _halfLethal, magicLevel))
 		{
-			// for Players CP is set to 1.
 			if (effected.isPlayer())
 			{
 				effected.setCurrentCp(1);
-				effected.sendMessage("Half-Kill!");
-				effected.sendMessage("Your CP was drained because you were hit with a Half-Kill skill.");
+				effected.sendPacket(SystemMessageId.LETHAL_STRIKE);
 			}
-			
-			// For Monsters HP is set to 50%.
-			else if (effected.isMonster() || effected.isSummon())
+			else
 			{
-				final double newHp = effected.getCurrentHp() * 0.5;
-				effected.notifyDamageReceived(effected.getCurrentHp() - newHp, effector, skill, true, false);
-				effected.setCurrentHp(newHp);
+				effected.reduceCurrentHp(effected.getCurrentHp() / 2, effector, skill);
 			}
-			if (effector.isPlayer())
-			{
-				effector.sendMessage("Half-Kill!");
-			}
+			effector.sendPacket(SystemMessageId.YOUR_LETHAL_STRIKE_WAS_SUCCESSFUL);
 		}
 	}
 }

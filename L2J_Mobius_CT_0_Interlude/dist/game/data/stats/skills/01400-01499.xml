@@ -627,7 +627,7 @@
 		<abnormalLevel>2</abnormalLevel>
 		<abnormalTime>300</abnormalTime>
 		<abnormalType>MULTI_BUFF</abnormalType>
-		<affectRange>900</affectRange>
+		<affectRange>1000</affectRange>
 		<effectPoint>597</effectPoint>
 		<hitTime>2500</hitTime>
 		<isMagic>1</isMagic> <!-- Magic Skill -->
@@ -663,10 +663,10 @@
 		<icon>icon.skill1415</icon>
 		<operateType>A2</operateType>
 		<targetType>PARTY_CLAN</targetType>
-		<abnormalLevel>1</abnormalLevel>
+		<abnormalLevel>2</abnormalLevel>
 		<abnormalTime>300</abnormalTime>
 		<abnormalType>RESIST_DEBUFF_DISPEL</abnormalType>
-		<affectRange>900</affectRange>
+		<affectRange>1000</affectRange>
 		<effectPoint>597</effectPoint>
 		<hitTime>2500</hitTime>
 		<isMagic>1</isMagic> <!-- Magic Skill -->
@@ -689,7 +689,7 @@
 		<abnormalLevel>1</abnormalLevel>
 		<abnormalTime>300</abnormalTime>
 		<abnormalType>CP_UP</abnormalType>
-		<affectRange>900</affectRange>
+		<affectRange>1000</affectRange>
 		<effectPoint>597</effectPoint>
 		<hitTime>2500</hitTime>
 		<isMagic>1</isMagic> <!-- Magic Skill -->

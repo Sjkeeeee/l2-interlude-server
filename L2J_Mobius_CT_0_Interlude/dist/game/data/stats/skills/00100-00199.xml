@@ -22,6 +22,7 @@
 		<table name="#power">30 33 35 41 44 48 55 59 64 73 79 84 96 102 109</table>
 		<icon>icon.skill0100</icon>
 		<operateType>A2</operateType>
+		<ssBoost>2</ssBoost>
 		<targetType>ONE</targetType>
 		<abnormalLevel>1</abnormalLevel>
 		<abnormalTime>9</abnormalTime>
@@ -159,9 +160,11 @@
 		<table name="#ench1ActivateRates">50 51 52 53 54 55 56 57 58 59 60 61 62 63 64 65 66 67 68 68 69 70 71 72 73 74 75 76 77 78</table>
 		<table name="#ench2mpConsume">116 114 113 111 110 108 107 105 103 102 100 99 97 96 94 93 91 89 88 86 85 83 82 80 79 77 75 74 72 71</table>
 		<table name="#ench2Power">2211 2231 2251 2270 2290 2310 2330 2349 2369 2389 2409 2428 2448 2468 2488 2507 2527 2547 2566 2586 2606 2626 2645 2665 2685 2705 2724 2744 2764 2784</table>
-		<table name="#enchMagicLvl">76 76 76 77 77 77 78 78 78 79 79 79 80 80 80 81 81 81 82 82 82 82 83 83 83 84 84 85 85 85</table>
+		<table name="#enchMagicLvl">76 76 76 77 77 77 78 78 78 79 79 79 80 80 80 81 81 81 82 82 82 83 83 83 84 84 84 85 85 85</table>
+		<table name="#ench1MagicLevel">76 76 76 77 77 77 78 78 78 79 79 79 80 80 80 81 81 81 82 82 82 83 83 83 84 84 84 85 85 85</table>
 		<icon>icon.skill0101</icon>
 		<operateType>A2</operateType>
+		<ssBoost>2</ssBoost>
 		<targetType>ONE</targetType>
 		<abnormalLevel>1</abnormalLevel>
 		<abnormalTime>9</abnormalTime>
@@ -183,7 +186,7 @@
 		<reuseDelay>10000</reuseDelay>
 		<trait>SHOCK</trait>
 		<enchant1 name="activateRate">#ench1ActivateRates</enchant1>
-		<enchant1 name="magicLevel">#enchMagicLvl</enchant1>
+		<enchant1 name="magicLevel">#ench1MagicLevel</enchant1>
 		<enchant2 name="magicLevel">#enchMagicLvl</enchant2>
 		<enchant2 name="mpConsume">#ench2mpConsume</enchant2>
 		<enchant2 name="power">#ench2Power</enchant2>
@@ -1246,6 +1249,7 @@
 		<table name="#power">45 49 53 62 66 72 83 89 96 110 118 126 144 153 163</table>
 		<icon>icon.skill0120</icon>
 		<operateType>A2</operateType>
+		<ssBoost>2</ssBoost>
 		<targetType>ONE</targetType>
 		<abnormalLevel>1</abnormalLevel>
 		<abnormalTime>9</abnormalTime>
@@ -2321,6 +2325,7 @@
 		<table name="#enchMagicLvl">76 76 76 77 77 77 78 78 78 79 79 79 80 80 80 81 81 81 82 82 82 83 83 83 84 84 84 85 85 85</table>
 		<icon>icon.skill0190</icon>
 		<operateType>A1</operateType>
+		<ssBoost>2</ssBoost>
 		<targetType>ONE</targetType>
 		<castRange>40</castRange>
 		<coolTime>720</coolTime>
