@@ -98,6 +98,9 @@ public class Formulas
 	
 	private static final byte MELEE_ATTACK_RANGE = 40;
 	
+	/** Interlude magic critical damage multiplier, for PvE and PvP alike (aCis rev 409 uses 4). */
+	public static final double MAGIC_CRITICAL_DAMAGE_MULTIPLIER = 4;
+	
 	/**
 	 * Return the period between 2 regeneration task (3s for Creature, 5 min for Door).
 	 * @param creature
@@ -890,7 +893,7 @@ public class Formulas
 		}
 		else if (mcrit)
 		{
-			damage *= attacker.isPlayer() && target.isPlayer() ? 2.5 : 3;
+			damage *= MAGIC_CRITICAL_DAMAGE_MULTIPLIER; // Interlude x4 (was High Five x2.5 PvP / x3 PvE).
 			damage *= attacker.calcStat(Stat.MAGIC_CRIT_DMG, 1, null, null);
 			
 			if (attacker.isPlayable())
@@ -1005,7 +1008,7 @@ public class Formulas
 		}
 		else if (mcrit)
 		{
-			damage *= 3;
+			damage *= MAGIC_CRITICAL_DAMAGE_MULTIPLIER; // Interlude x4, as aCis rev 409 cubic calcMagicDam.
 		}
 		
 		damage *= calcAttributeBonus(owner, target, skill);
