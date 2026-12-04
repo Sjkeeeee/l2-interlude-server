@@ -348,78 +348,113 @@ public abstract class ItemContainer
 			return null;
 		}
 		
-		Item targetitem = sourceitem.isStackable() ? target.getItemByItemId(sourceitem.getId()) : null;
-		synchronized (sourceitem)
+		// The target stack was read before the lock and changed without its own lock: if it was destroyed or moved in between,
+		// the items were added to a stack that no longer belonged to the target (lost). Now both items are locked, always the lower
+		// object id first so two opposite transfers cannot deadlock, and the target stack is read again under the locks.
+		for (int attempt = 0; attempt < 3; attempt++)
 		{
-			// Check if this item still present in this container.
-			if (getItemByObjectId(objectId) != sourceitem)
+			final Item expected = sourceitem.isStackable() ? target.getItemByItemId(sourceitem.getId()) : null;
+			final Item first = (expected == null) || (sourceitem.getObjectId() <= expected.getObjectId()) ? sourceitem : expected;
+			final Item second = (first == sourceitem) ? (expected == null ? sourceitem : expected) : sourceitem;
+			synchronized (first)
 			{
-				return null;
+				synchronized (second)
+				{
+					// Check if this item still present in this container.
+					if (getItemByObjectId(objectId) != sourceitem)
+					{
+						return null;
+					}
+					
+					final Item current = sourceitem.isStackable() ? target.getItemByItemId(sourceitem.getId()) : null;
+					if (current == expected)
+					{
+						return transferLocked(process, countValue, target, actor, reference, sourceitem, expected);
+					}
+				}
 			}
-			
-			// Check if requested quantity is available.
-			int count = countValue;
-			if (count > sourceitem.getCount())
+		}
+		
+		return null;
+	}
+	
+	/**
+	 * Transfer part of {@link #transferItem}, called with the source item and the target stack locked.
+	 * @param process the process type
+	 * @param countValue the requested count
+	 * @param target the target container
+	 * @param actor the player
+	 * @param reference the reference object
+	 * @param sourceitem the source item, present in this container
+	 * @param targetStack the stack of the same item id in the target, or null
+	 * @return the target item or null
+	 */
+	private Item transferLocked(ItemProcessType process, int countValue, ItemContainer target, Player actor, Object reference, Item sourceitem, Item targetStack)
+	{
+		Item targetitem = targetStack;
+		
+		// Check if requested quantity is available.
+		int count = countValue;
+		if (count > sourceitem.getCount())
+		{
+			count = sourceitem.getCount();
+		}
+		
+		// A zero or negative count created empty items or, through changeCount(-count), increased the source stack.
+		if (count < 1)
+		{
+			return null;
+		}
+		
+		// The target stack would be clamped at its maximum by changeCount and the rest of the items lost: refuse instead.
+		if ((targetitem != null) && isStackOverflow(targetitem.getId(), targetitem.getCount(), count))
+		{
+			return null;
+		}
+		
+		// If possible, move entire item object.
+		if ((sourceitem.getCount() == count) && (targetitem == null) && !sourceitem.isStackable())
+		{
+			removeItem(sourceitem);
+			target.addItem(process, sourceitem, actor, reference);
+			targetitem = sourceitem;
+		}
+		else
+		{
+			if (sourceitem.getCount() > count) // If possible, only update counts.
 			{
-				count = sourceitem.getCount();
+				sourceitem.changeCount(process, -count, actor, reference);
 			}
-			
-			// A zero or negative count created empty items or, through changeCount(-count), increased the source stack.
-			if (count < 1)
-			{
-				return null;
-			}
-			
-			// The target stack would be clamped at its maximum by changeCount and the rest of the items lost: refuse instead.
-			if ((targetitem != null) && isStackOverflow(targetitem.getId(), targetitem.getCount(), count))
-			{
-				return null;
-			}
-			
-			// If possible, move entire item object.
-			if ((sourceitem.getCount() == count) && (targetitem == null) && !sourceitem.isStackable())
+			else // Otherwise destroy old item.
 			{
 				removeItem(sourceitem);
-				target.addItem(process, sourceitem, actor, reference);
-				targetitem = sourceitem;
-			}
-			else
-			{
-				if (sourceitem.getCount() > count) // If possible, only update counts.
-				{
-					sourceitem.changeCount(process, -count, actor, reference);
-				}
-				else // Otherwise destroy old item.
-				{
-					removeItem(sourceitem);
-					ItemManager.destroyItem(process, sourceitem, actor, reference);
-				}
-				
-				if (targetitem != null) // If possible, only update counts.
-				{
-					targetitem.changeCount(process, count, actor, reference);
-				}
-				else // Otherwise add new item.
-				{
-					targetitem = target.addItem(process, sourceitem.getId(), count, actor, reference);
-				}
+				ItemManager.destroyItem(process, sourceitem, actor, reference);
 			}
 			
-			// Updates database
-			sourceitem.updateDatabase(true);
-			if ((targetitem != sourceitem) && (targetitem != null))
+			if (targetitem != null) // If possible, only update counts.
 			{
-				targetitem.updateDatabase();
+				targetitem.changeCount(process, count, actor, reference);
 			}
-			
-			if (sourceitem.isAugmented())
+			else // Otherwise add new item.
 			{
-				sourceitem.getAugmentation().removeBonus(actor);
+				targetitem = target.addItem(process, sourceitem.getId(), count, actor, reference);
 			}
-			
-			refreshWeight();
-			target.refreshWeight();
 		}
+		
+		// Updates database
+		sourceitem.updateDatabase(true);
+		if ((targetitem != sourceitem) && (targetitem != null))
+		{
+			targetitem.updateDatabase();
+		}
+		
+		if (sourceitem.isAugmented())
+		{
+			sourceitem.getAugmentation().removeBonus(actor);
+		}
+		
+		refreshWeight();
+		target.refreshWeight();
 		
 		return targetitem;
 	}
