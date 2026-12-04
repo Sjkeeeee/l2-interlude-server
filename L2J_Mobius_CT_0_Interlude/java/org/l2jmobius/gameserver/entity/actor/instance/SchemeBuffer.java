@@ -253,12 +253,13 @@ public class SchemeBuffer extends Npc
 					return;
 				}
 				
-				final int totalBuffs = schemeSkills.size();
+				// Interlude: songs and dances do not use buff slots (aCis rev 409).
+				final int currentBuffCount = getCountOf(schemeSkills, false);
 				final int currentDanceSongCount = getCountOf(schemeSkills, true);
 				final boolean isDanceOrSong = skill.isDance();
 				final int maxCount = player.getStat().getMaxBuffCount();
 				
-				if (totalBuffs >= maxCount)
+				if (!isDanceOrSong && (currentBuffCount >= maxCount))
 				{
 					player.sendMessage("This scheme has reached the maximum amount of buffs.");
 				}
@@ -483,7 +484,7 @@ public class SchemeBuffer extends Npc
 		
 		html.setFile(player, getHtmlPath(getId(), 2));
 		html.replace("%schemename%", schemeName);
-		html.replace("%count%", (getCountOf(schemeSkills, false) + getCountOf(schemeSkills, true)) + " / " + player.getStat().getMaxBuffCount() + " buffs");
+		html.replace("%count%", getCountOf(schemeSkills, false) + " / " + player.getStat().getMaxBuffCount() + " buffs, " + getCountOf(schemeSkills, true) + " / " + PlayerConfig.DANCES_MAX_AMOUNT + " dances");
 		html.replace("%typesframe%", getTypesFrame(groupType, schemeName));
 		html.replace("%skilllistframe%", getGroupSkillList(player, groupType, schemeName, page));
 		html.replace("%objectId%", getObjectId());

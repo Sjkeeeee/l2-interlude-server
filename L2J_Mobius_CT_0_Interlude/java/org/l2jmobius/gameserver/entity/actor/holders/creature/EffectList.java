@@ -501,6 +501,20 @@ public class EffectList
 	}
 	
 	/**
+	 * Interlude buff slot rule (aCis rev 409): buffs and songs/dances are counted separately.
+	 * @param isDance true if the new skill is a song or a dance
+	 * @param buffCount current buffs, without songs and dances
+	 * @param danceCount current songs and dances
+	 * @param maxBuffs buff slots (Divine Inspiration included)
+	 * @param maxDances song and dance slots
+	 * @return true if the oldest effect of the same kind must be removed first
+	 */
+	public static boolean isSlotLimitReached(boolean isDance, int buffCount, int danceCount, int maxBuffs, int maxDances)
+	{
+		return isDance ? danceCount >= maxDances : buffCount >= maxBuffs;
+	}
+	
+	/**
 	 * Gets the hidden buff count.
 	 * @return the number of hidden buffs
 	 */
@@ -1380,27 +1394,19 @@ public class EffectList
 		// Remove first buff when buff list is full.
 		if (!skill.isDebuff() && !skill.isToggle() && !skill.is7Signs() && !doesStack(skill))
 		{
-			final int totalBuffs = getBuffCount() + getDanceCount();
-			final int maxTotalBuffs = _owner.getStat().getMaxBuffCount();
-			final int maxDances = PlayerConfig.DANCES_MAX_AMOUNT;
+			// Interlude buff slots (aCis rev 409 EffectList#getBuffCount counts buffs without songs and dances):
+			// buffs only fill the buff slots, songs and dances only fill their own slots (MaxDanceAmount).
+			final int currentBuffs = getBuffCount();
 			final int currentDances = getDanceCount();
-			if (((totalBuffs >= maxTotalBuffs) && !skill.isHealingPotionSkill()) || (skill.isDance() && (currentDances >= maxDances)))
+			if (isSlotLimitReached(skill.isDance(), currentBuffs, currentDances, _owner.getStat().getMaxBuffCount(), PlayerConfig.DANCES_MAX_AMOUNT) && (skill.isDance() || !skill.isHealingPotionSkill()))
 			{
-				// New list counting buff and dances/song all together.
-				final List<BuffInfo> allEffects = new ArrayList<>();
-				allEffects.addAll(_buffs);
-				allEffects.addAll(_dances);
+				// The oldest effect of the same kind (buff or song/dance) is removed.
+				final Queue<BuffInfo> sameKind = skill.isDance() ? _dances : _buffs;
 				
 				BuffInfo toRemove = null;
-				for (BuffInfo buffInfo : allEffects)
+				for (BuffInfo buffInfo : sameKind)
 				{
 					if (!buffInfo.isInUse())
-					{
-						continue;
-					}
-					
-					// Check if limit of dance/song is exceeded.
-					if (skill.isDance() && (currentDances >= maxDances) && !buffInfo.getSkill().isDance())
 					{
 						continue;
 					}
