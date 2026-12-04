@@ -33,6 +33,8 @@ import org.l2jmobius.gameserver.entity.actor.Player;
 import org.l2jmobius.gameserver.entity.item.ItemTemplate;
 import org.l2jmobius.gameserver.entity.item.enums.ItemProcessType;
 import org.l2jmobius.gameserver.entity.item.instance.Item;
+import org.l2jmobius.gameserver.entity.itemcontainer.Inventory;
+import org.l2jmobius.gameserver.entity.itemcontainer.ItemContainer;
 import org.l2jmobius.gameserver.entity.itemcontainer.PlayerInventory;
 import org.l2jmobius.gameserver.managers.PunishmentManager;
 import org.l2jmobius.gameserver.network.SystemMessageId;
@@ -578,6 +580,29 @@ public class TradeList
 	}
 	
 	/**
+	 * @param receiver the player receiving the items of this list
+	 * @return true if a stack of the receiver (adena included) would go over its maximum count, the excess was silently lost by Item.changeCount
+	 */
+	private boolean isStackOverflow(Player receiver)
+	{
+		for (TradeItem item : _items)
+		{
+			if ((item == null) || !item.getItem().isStackable())
+			{
+				continue;
+			}
+			
+			final Item existing = receiver.getInventory().getItemByItemId(item.getItem().getId());
+			if ((existing != null) && ItemContainer.isStackOverflow(existing.getId(), existing.getCount(), item.getCount()))
+			{
+				return true;
+			}
+		}
+		
+		return false;
+	}
+	
+	/**
 	 * Proceeds with trade
 	 * @param partnerList
 	 */
@@ -595,6 +620,11 @@ public class TradeList
 		{
 			partnerList.getOwner().sendPacket(SystemMessageId.YOUR_INVENTORY_IS_FULL);
 			_owner.sendPacket(SystemMessageId.YOUR_INVENTORY_IS_FULL);
+		}
+		else if (partnerList.isStackOverflow(_owner) || isStackOverflow(partnerList.getOwner()))
+		{
+			partnerList.getOwner().sendPacket(SystemMessageId.YOU_HAVE_EXCEEDED_THE_QUANTITY_THAT_CAN_BE_INPUTTED);
+			_owner.sendPacket(SystemMessageId.YOU_HAVE_EXCEEDED_THE_QUANTITY_THAT_CAN_BE_INPUTTED);
 		}
 		else
 		{
@@ -653,7 +683,7 @@ public class TradeList
 		}
 		
 		int slots = 0;
-		int weight = 0;
+		long weight = 0; // Was int: count * weight could wrap to a negative value and pass the weight check.
 		int totalPrice = 0;
 		
 		final PlayerInventory ownerInventory = _owner.getInventory();
@@ -724,15 +754,32 @@ public class TradeList
 				continue;
 			}
 			
-			weight += item.getCount() * template.getWeight();
+			weight += (long) item.getCount() * template.getWeight();
 			if (!template.isStackable())
 			{
 				slots += item.getCount();
 			}
-			else if (playerInventory.getItemByItemId(item.getItemId()) == null)
+			else
 			{
-				slots++;
+				final Item existing = playerInventory.getItemByItemId(item.getItemId());
+				if (existing == null)
+				{
+					slots++;
+				}
+				else if (ItemContainer.isStackOverflow(existing.getId(), existing.getCount(), item.getCount()))
+				{
+					// The buyer stack would be clamped and the rest lost after payment.
+					player.sendPacket(SystemMessageId.YOU_HAVE_EXCEEDED_THE_QUANTITY_THAT_CAN_BE_INPUTTED);
+					return 1;
+				}
 			}
+		}
+		
+		// The seller adena would be clamped at MAX_ADENA and the rest of the payment lost.
+		if (ItemContainer.isStackOverflow(Inventory.ADENA_ID, ownerInventory.getAdena(), totalPrice))
+		{
+			player.sendPacket(SystemMessageId.YOU_HAVE_EXCEEDED_THE_QUANTITY_THAT_CAN_BE_INPUTTED);
+			return 1;
 		}
 		
 		if (totalPrice > playerInventory.getAdena())
@@ -768,6 +815,7 @@ public class TradeList
 		
 		// ownerIU.addItem(ownerInventory.getAdenaInstance());
 		boolean ok = true;
+		int delivered = 0; // Price of the items really transferred, used to refund the buyer on a failure.
 		
 		// Transfer items
 		for (RequestTrade item : items)
@@ -796,6 +844,7 @@ public class TradeList
 			}
 			
 			removeItem(item.getObjectId(), -1, item.getCount());
+			delivered += item.getCount() * item.getPrice();
 			
 			// Add changes to inventory update packets.
 			if ((oldItem.getCount() > 0) && (oldItem != newItem))
@@ -842,6 +891,20 @@ public class TradeList
 			}
 			
 			player.sendPacket(msg);
+		}
+		
+		// The buyer paid for everything before the transfer: give back the price of what was not delivered.
+		if (!ok && (totalPrice > delivered))
+		{
+			final int refund = totalPrice - delivered;
+			if (ownerInventory.reduceAdena(ItemProcessType.REFUND, refund, _owner, player))
+			{
+				playerInventory.addAdena(ItemProcessType.REFUND, refund, player, _owner);
+			}
+			else
+			{
+				LOGGER.warning("TradeList: could not refund " + refund + " adena from " + _owner + " to " + player);
+			}
 		}
 		
 		// Send inventory update packet.
@@ -921,6 +984,13 @@ public class TradeList
 			if (ownerInventory.getAdena() < _totalPrice)
 			{
 				continue;
+			}
+			
+			// The seller adena would be clamped at MAX_ADENA and the rest of the payment lost.
+			if (ItemContainer.isStackOverflow(Inventory.ADENA_ID, playerInventory.getAdena(), _totalPrice))
+			{
+				player.sendPacket(SystemMessageId.YOU_HAVE_EXCEEDED_THE_QUANTITY_THAT_CAN_BE_INPUTTED);
+				break;
 			}
 			
 			// Check if requested item is available for manipulation.
