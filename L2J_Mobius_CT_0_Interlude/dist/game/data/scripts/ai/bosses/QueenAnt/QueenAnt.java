@@ -20,6 +20,7 @@
  */
 package ai.bosses.QueenAnt;
 
+import java.util.List;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.logging.Logger;
@@ -29,6 +30,8 @@ import org.l2jmobius.gameserver.ai.Intention;
 import org.l2jmobius.gameserver.config.GrandBossConfig;
 import org.l2jmobius.gameserver.config.NpcConfig;
 import org.l2jmobius.gameserver.entity.Location;
+import org.l2jmobius.gameserver.entity.WorldObject;
+import org.l2jmobius.gameserver.entity.actor.Creature;
 import org.l2jmobius.gameserver.entity.actor.Npc;
 import org.l2jmobius.gameserver.entity.actor.Playable;
 import org.l2jmobius.gameserver.entity.actor.Player;
@@ -111,6 +114,12 @@ public class QueenAnt extends Script
 	// Skill holders.
 	private static final SkillHolder NURSE_HEAL_SKILL_ONE = new SkillHolder(4020, 1);
 	private static final SkillHolder NURSE_HEAL_SKILL_TWO = new SkillHolder(4024, 1);
+	// Combat skills (Interlude AI, as in aCis rev 409).
+	private static final SkillHolder QUEEN_ANT_BRANDISH = new SkillHolder(4017, 1); // Self aura.
+	private static final SkillHolder QUEEN_ANT_STRIKE = new SkillHolder(4018, 1); // Single target, range 500.
+	private static final SkillHolder QUEEN_ANT_SPRINKLE = new SkillHolder(4019, 1); // Area, range 1000.
+	private static final SkillHolder HINDER_STRIDER = new SkillHolder(4258, 1);
+	private static final byte ELEMENT_FIRE = 0;
 	
 	// Sound identifiers.
 	private static final String SOUND_SPAWN = "BS01_A";
@@ -138,6 +147,8 @@ public class QueenAnt extends Script
 		addSpawnId(MONITORED_NPC_IDS);
 		addKillId(MONITORED_NPC_IDS);
 		addAggroRangeEnterId(MONITORED_NPC_IDS);
+		addAttackId(MONITORED_NPC_IDS);
+		addSkillSeeId(QUEEN_ANT_ID);
 		addFactionCallId(NURSE_ID);
 		
 		_queenNestZone = ZoneManager.getInstance().getZoneById(12012, BossZone.class);
@@ -241,13 +252,14 @@ public class QueenAnt extends Script
 					
 					final boolean nurseNotCasting = nurse.getAI().getIntention() != Intention.CAST;
 					
-					if (larvaNeedsHeal)
+					// Interlude (aCis): healing the queen comes before the larva, so hitting the larva does not pull the nurses away from her.
+					if (queenNeedsHeal)
 					{
-						if ((nurse.getTarget() != _larvaInstance) || nurseNotCasting)
+						if ((_queenInstance != null) && ((nurse.getTarget() != _queenInstance) || nurseNotCasting))
 						{
-							nurse.setTarget(_larvaInstance);
+							nurse.setTarget(_queenInstance);
 							
-							final Skill healSkill = getRandomBoolean() ? NURSE_HEAL_SKILL_ONE.getSkill() : NURSE_HEAL_SKILL_TWO.getSkill();
+							final Skill healSkill = NURSE_HEAL_SKILL_ONE.getSkill();
 							if (healSkill != null)
 							{
 								nurse.useMagic(healSkill);
@@ -256,18 +268,13 @@ public class QueenAnt extends Script
 						continue;
 					}
 					
-					if (queenNeedsHeal)
+					if (larvaNeedsHeal)
 					{
-						if (nurse.getLeader() == _larvaInstance)
+						if ((nurse.getTarget() != _larvaInstance) || nurseNotCasting)
 						{
-							continue;
-						}
-						
-						if ((_queenInstance != null) && ((nurse.getTarget() != _queenInstance) || nurseNotCasting))
-						{
-							nurse.setTarget(_queenInstance);
+							nurse.setTarget(_larvaInstance);
 							
-							final Skill healSkill = NURSE_HEAL_SKILL_ONE.getSkill();
+							final Skill healSkill = getRandomBoolean() ? NURSE_HEAL_SKILL_ONE.getSkill() : NURSE_HEAL_SKILL_TWO.getSkill();
 							if (healSkill != null)
 							{
 								nurse.useMagic(healSkill);
@@ -443,6 +450,98 @@ public class QueenAnt extends Script
 			}
 			
 			npc.asAttackable().stopHating(attackerCharacter);
+		}
+	}
+	
+	/**
+	 * Queen Ant combat skills, as in Interlude (aCis rev 409 ai/boss/queenant).<br>
+	 * Queen attacked: fire skills are answered with Strike (70%), otherwise by distance: over 500 Sprinkle (10%), over 150 Strike or Sprinkle (10%), under 250 Brandish (5%).<br>
+	 * A nurse or royal guard attacked: the same with 5/5/2%. A guard ant attacked: 3/3/2%. Mounted attackers get Hinder Strider.
+	 */
+	@Override
+	public void onAttack(Npc npc, Player attacker, int damage, boolean isSummon, Skill skill)
+	{
+		final Monster queen = _queenInstance;
+		if ((queen == null) || queen.isDead() || (npc == null) || npc.isDead() || (attacker == null))
+		{
+			return;
+		}
+		
+		final Creature target = (isSummon && (attacker.getSummon() != null)) ? attacker.getSummon() : attacker;
+		final int npcId = npc.getId();
+		if (npcId == QUEEN_ANT_ID)
+		{
+			if (attacker.isMounted() && !attacker.isAffectedBySkill(HINDER_STRIDER.getSkillId()))
+			{
+				cast(queen, attacker, HINDER_STRIDER);
+				return;
+			}
+			
+			if ((skill != null) && (skill.getElement() == ELEMENT_FIRE) && (getRandom(100) < 70))
+			{
+				cast(queen, target, QUEEN_ANT_STRIKE);
+				return;
+			}
+			
+			castByDistance(queen, target, 10, 10, 5);
+		}
+		else if ((npcId == NURSE_ID) || (npcId == ROYAL_ID))
+		{
+			castByDistance(queen, target, 5, 5, 2);
+		}
+		else if (npcId == GUARD_ID)
+		{
+			castByDistance(queen, target, 3, 3, 2);
+		}
+	}
+	
+	@Override
+	public void onSkillSee(Npc npc, Player caster, Skill skill, List<WorldObject> targets, boolean isSummon)
+	{
+		// Offensive skills seen by the queen are answered with Strike (15%).
+		if ((npc == _queenInstance) && !npc.isDead() && (skill.getEffectPoint() > 0) && (getRandom(100) < 15))
+		{
+			final Creature target = (isSummon && (caster.getSummon() != null)) ? caster.getSummon() : caster;
+			cast(npc, target, QUEEN_ANT_STRIKE);
+		}
+	}
+	
+	private void castByDistance(Npc queen, Creature target, int farChance, int midChance, int nearChance)
+	{
+		final double distance = queen.calculateDistance2D(target);
+		if ((distance > 500) && (getRandom(100) < farChance))
+		{
+			cast(queen, target, QUEEN_ANT_SPRINKLE);
+		}
+		else if ((distance > 150) && (getRandom(100) < midChance))
+		{
+			cast(queen, target, (getRandom(100) < 80) && (distance <= 500) ? QUEEN_ANT_STRIKE : QUEEN_ANT_SPRINKLE);
+		}
+		else if ((distance < 250) && (getRandom(100) < nearChance))
+		{
+			cast(queen, queen, QUEEN_ANT_BRANDISH);
+		}
+	}
+	
+	private void cast(Npc caster, Creature target, SkillHolder holder)
+	{
+		final Skill skill = holder.getSkill();
+		if ((skill == null) || (target == null) || caster.isCastingNow() || caster.isSkillDisabled(skill) || target.isDead())
+		{
+			return;
+		}
+		
+		if ((target != caster) && (caster.calculateDistance2D(target) > (skill.getCastRange() + caster.getTemplate().getCollisionRadius())))
+		{
+			return;
+		}
+		
+		final WorldObject oldTarget = caster.getTarget();
+		caster.setTarget(target);
+		caster.doCast(skill);
+		if ((target == caster) && (oldTarget != null))
+		{
+			caster.setTarget(oldTarget);
 		}
 	}
 	

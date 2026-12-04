@@ -3,8 +3,8 @@
 	<npc id="29001" level="40" type="GrandBoss" name="Queen Ant">
 		<parameters>
 			<minions name="Privates">
-				<npc id="29003" count="6" respawnTime="10" weightPoint="1" />
-				<npc id="29005" count="8" respawnTime="360" weightPoint="1" />
+				<npc id="29003" count="3" respawnTime="10" weightPoint="1" /> <!-- Interlude (aCis rev 409): 3 nurses -->
+				<npc id="29005" count="4" respawnTime="360" weightPoint="1" /> <!-- Interlude (aCis rev 409): 4 royal guards -->
 			</minions>
 		</parameters>
 		<race>BUG</race>
