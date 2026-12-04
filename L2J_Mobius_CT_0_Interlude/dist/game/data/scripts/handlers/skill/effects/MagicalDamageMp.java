@@ -87,7 +87,8 @@ public class MagicalDamageMp extends AbstractEffect
 		final boolean sps = skill.useSpiritShot() && effector.isChargedShot(ShotType.SPIRITSHOTS);
 		final boolean bss = skill.useSpiritShot() && effector.isChargedShot(ShotType.BLESSED_SPIRITSHOTS);
 		final byte shld = Formulas.calcShldUse(effector, effected, skill);
-		final boolean mcrit = Formulas.calcMCrit(effector.getMCriticalHit(effected, skill));
+		// Interlude: mana burn has no magic critical hit (aCis rev 409), see Formulas#getManaBurnCriticalMultiplier.
+		final boolean mcrit = false;
 		final double damage = Formulas.calcManaDam(effector, effected, skill, shld, sps, bss, mcrit);
 		final double mp = (damage > effected.getCurrentMp() ? effected.getCurrentMp() : damage);
 		if (damage > 0)

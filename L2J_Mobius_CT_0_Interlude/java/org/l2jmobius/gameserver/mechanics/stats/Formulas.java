@@ -1585,13 +1585,20 @@ public class Formulas
 			}
 		}
 		
-		if (mcrit)
-		{
-			damage *= 3;
-			attacker.sendPacket(SystemMessageId.MAGIC_CRITICAL_HIT);
-		}
+		// Interlude: mana burn cannot be a magic critical hit (aCis rev 409 Formulas#calcManaDam has no critical multiplier).
+		damage *= getManaBurnCriticalMultiplier(mcrit);
 		
 		return damage;
+	}
+	
+	/**
+	 * Critical multiplier of mana burn. The H5 formula used x3, Interlude (aCis rev 409) has no mana burn critical hit.
+	 * @param mcrit true if a magic critical hit was rolled
+	 * @return always 1
+	 */
+	public static double getManaBurnCriticalMultiplier(boolean mcrit)
+	{
+		return 1;
 	}
 	
 	public static double calculateSkillResurrectRestorePercent(double baseRestorePercent, Creature caster)
