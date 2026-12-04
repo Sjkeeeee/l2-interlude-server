@@ -53,6 +53,8 @@ public class GrandBossConfig
 	public static int ZAKEN_SPAWN_RANDOM;
 	public static int FRINTEZZA_SPAWN_INTERVAL;
 	public static int FRINTEZZA_SPAWN_RANDOM;
+	public static int SAILREN_SPAWN_INTERVAL;
+	public static int SAILREN_SPAWN_RANDOM;
 	public static boolean DISABLE_RAIDBOSS_HEAL_FROM_PLAYERS;
 	public static boolean DISABLE_RAIDBOSS_BUFF_FROM_PLAYERS;
 	
@@ -71,15 +73,17 @@ public class GrandBossConfig
 		BAIUM_SPAWN_RANDOM = config.getInt("RandomOfBaiumSpawn", 48);
 		BAIUM_RECOGNIZE_HERO = config.getBoolean("BaiumRecognizeHero", true);
 		CORE_SPAWN_INTERVAL = config.getInt("IntervalOfCoreSpawn", 60);
-		CORE_SPAWN_RANDOM = config.getInt("RandomOfCoreSpawn", 24);
+		CORE_SPAWN_RANDOM = config.getInt("RandomOfCoreSpawn", 23);
 		ORFEN_SPAWN_INTERVAL = config.getInt("IntervalOfOrfenSpawn", 48);
 		ORFEN_SPAWN_RANDOM = config.getInt("RandomOfOrfenSpawn", 20);
 		QUEEN_ANT_SPAWN_INTERVAL = config.getInt("IntervalOfQueenAntSpawn", 36);
 		QUEEN_ANT_SPAWN_RANDOM = config.getInt("RandomOfQueenAntSpawn", 17);
-		ZAKEN_SPAWN_INTERVAL = config.getInt("IntervalOfZakenSpawn", 36);
-		ZAKEN_SPAWN_RANDOM = config.getInt("RandomOfZakenSpawn", 17);
+		ZAKEN_SPAWN_INTERVAL = config.getInt("IntervalOfZakenSpawn", 60);
+		ZAKEN_SPAWN_RANDOM = config.getInt("RandomOfZakenSpawn", 20);
 		FRINTEZZA_SPAWN_INTERVAL = config.getInt("IntervalOfFrintezzaSpawn", 48);
-		FRINTEZZA_SPAWN_RANDOM = config.getInt("RandomOfFrintezzaSpawn", 8);
+		FRINTEZZA_SPAWN_RANDOM = config.getInt("RandomOfFrintezzaSpawn", 24);
+		SAILREN_SPAWN_INTERVAL = config.getInt("IntervalOfSailrenSpawn", 36);
+		SAILREN_SPAWN_RANDOM = config.getInt("RandomOfSailrenSpawn", 24);
 		DISABLE_RAIDBOSS_HEAL_FROM_PLAYERS = config.getBoolean("DisableRaidBossHealFromPlayers", false);
 		DISABLE_RAIDBOSS_BUFF_FROM_PLAYERS = config.getBoolean("DisableRaidBossBuffFromPlayers", false);
 	}

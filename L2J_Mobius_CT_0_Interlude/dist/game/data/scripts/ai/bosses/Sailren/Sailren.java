@@ -22,6 +22,7 @@ package ai.bosses.Sailren;
 
 import java.util.logging.Logger;
 
+import org.l2jmobius.gameserver.config.GrandBossConfig;
 import org.l2jmobius.gameserver.entity.Location;
 import org.l2jmobius.gameserver.entity.actor.Creature;
 import org.l2jmobius.gameserver.entity.actor.Npc;
@@ -85,7 +86,7 @@ public class Sailren extends Script
 	private static final int TELEPORT_STATUE_RADIUS = 1000;
 	
 	// Time and delay configuration.
-	private static final long RESPAWN_DELAY_MILLIS = 3600000L; // 1 hour respawn, retail-like.
+	private static final long MILLIS_PER_HOUR = 3600000L; // Interlude: 36 +/- 24 hours (GrandBoss.ini).
 	private static final long MAX_FIGHT_DURATION_MILLIS = 3200L * 1000L; // ~53 minutes, retail-like.
 	private static final long INACTIVITY_LIMIT_MILLIS = 600000L; // 10 minutes without attacks.
 	private static final long INACTIVITY_CHECK_INTERVAL_MILLIS = 120000L; // 2 minutes.
@@ -527,13 +528,14 @@ public class Sailren extends Script
 				
 				addSpawn(TELEPORT_CUBE_NPC_ID, TELEPORT_CUBE_SPAWN_LOCATION, false, TELEPORT_CUBE_LIFETIME_MILLIS);
 				
-				final long respawnTime = System.currentTimeMillis() + RESPAWN_DELAY_MILLIS;
+				final long respawnDelay = Math.max(MILLIS_PER_HOUR, (GrandBossConfig.SAILREN_SPAWN_INTERVAL * MILLIS_PER_HOUR) + getRandom(-GrandBossConfig.SAILREN_SPAWN_RANDOM * MILLIS_PER_HOUR, GrandBossConfig.SAILREN_SPAWN_RANDOM * MILLIS_PER_HOUR));
+				final long respawnTime = System.currentTimeMillis() + respawnDelay;
 				GlobalVariablesManager.getInstance().set(GLOBAL_VAR_RESPAWN_TIME, respawnTime);
 				
 				cancelQuestTimer(EVENT_CHECK_INACTIVITY, null, null);
 				cancelQuestTimer(EVENT_TIMEOUT, null, null);
 				
-				startQuestTimer(EVENT_CLEAR_STATUS, RESPAWN_DELAY_MILLIS, null, null);
+				startQuestTimer(EVENT_CLEAR_STATUS, respawnDelay, null, null);
 				startQuestTimer(EVENT_TIMEOUT, TELEPORT_CUBE_LIFETIME_MILLIS, null, null);
 				break;
 			}
