@@ -347,6 +347,7 @@ public class Valakas extends Script
 	private static final long INACTIVITY_TIMEOUT = 900000L; // 15 minutes.
 	private static final long REGEN_TICK_DELAY = 60000L;
 	private static final long SKILL_TICK_DELAY = 2000L;
+	private static final long FLEE_TIMEOUT = 15000L;
 	private static final long TELEPORT_CUBE_LIFETIME = 900000L;
 	private static final long BROADCAST_SPAWN_DELAY = 100L;
 	private static final long SPAWN_STEP_1_DELAY = 1700L;
@@ -378,6 +379,8 @@ public class Valakas extends Script
 	private int _airDamage;
 	private int _groundDamage;
 	private boolean _fleeing;
+	private Location _fleePoint;
+	private long _fleeStart;
 	// aCis _i_ai3 (damage from behind), _i_ai4 (ground damage), _i_quest0 (rear attack readied).
 	private int _rearDamage;
 	private int _rearCheckDamage;
@@ -698,8 +701,10 @@ public class Valakas extends Script
 				_airDamage = 0;
 				_groundDamage = 0;
 				_fleeing = true;
+				_fleePoint = closestFleePoint(npc);
+				_fleeStart = System.currentTimeMillis();
 				npc.asAttackable().clearAggroList();
-				npc.getAI().setIntentionMoveTo(closestFleePoint(npc));
+				npc.getAI().setIntentionMoveTo(_fleePoint);
 			}
 		}
 		
@@ -752,9 +757,19 @@ public class Valakas extends Script
 	{
 		if (_fleeing)
 		{
-			_fleeing = false;
-			castOn(npc, npc, POWER_UP);
+			endFlee(npc);
 		}
+	}
+	
+	/**
+	 * aCis: arrived at the flee point, Valakas powers up and fights again.
+	 * @param npc Valakas instance.
+	 */
+	private void endFlee(Npc npc)
+	{
+		_fleeing = false;
+		_fleePoint = null;
+		castOn(npc, npc, POWER_UP);
 	}
 	
 	/**
@@ -1165,7 +1180,27 @@ public class Valakas extends Script
 	 */
 	private void callSkillAI(Npc npc)
 	{
-		if ((npc == null) || npc.isInvul() || !isFree(npc))
+		if ((npc == null) || npc.isInvul())
+		{
+			return;
+		}
+		
+		// Players keep hitting a fleeing Valakas and the Attackable AI turns him on them: keep him running to the flee point,
+		// and end the flight on arrival (onMoveFinished does not fire when the move was interrupted) or after 15 seconds.
+		if (_fleeing)
+		{
+			if ((_fleePoint == null) || (npc.calculateDistance2D(_fleePoint) < 150) || ((System.currentTimeMillis() - _fleeStart) > FLEE_TIMEOUT))
+			{
+				endFlee(npc);
+			}
+			else if (npc.getAI().getIntention() != Intention.MOVE_TO)
+			{
+				npc.getAI().setIntentionMoveTo(_fleePoint);
+			}
+			return;
+		}
+		
+		if (!isFree(npc))
 		{
 			return;
 		}
@@ -1403,6 +1438,7 @@ public class Valakas extends Script
 		_airDamage = 0;
 		_groundDamage = 0;
 		_fleeing = false;
+		_fleePoint = null;
 		_rearDamage = 0;
 		_rearCheckDamage = 0;
 		_rearAttackReady = false;
