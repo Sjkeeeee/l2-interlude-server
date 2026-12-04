@@ -305,6 +305,7 @@
 		<magicLevel>#magicLevel</magicLevel>
 		<power>#power</power>
 		<reuseDelay>15000</reuseDelay>
+		<hitTime>3000</hitTime>
 		<effects>
 			<effect name="HpDrain">
 				<power>#absorbPart</power>

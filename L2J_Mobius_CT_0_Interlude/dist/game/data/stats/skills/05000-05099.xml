@@ -155,10 +155,10 @@
 		<targetType>ONE</targetType>
 		<abnormalType>#abnormalTypes</abnormalType>
 		<basicProperty>#basicProperties</basicProperty>
-		<castRange>#castRange</castRange>
+		<castRange>-1</castRange>
 		<effectPoint>#effectPoints</effectPoint>
 		<effectRange>#effectRange</effectRange>
-		<hitTime>#hitTime</hitTime>
+		<hitTime>0</hitTime>
 		<isDebuff>#isDebuff</isDebuff>
 		<lvlBonusRate>#lvlDepend</lvlBonusRate>
 		<magicLevel>85</magicLevel>
@@ -307,7 +307,7 @@
 		<targetType>ONE</targetType>
 		<affectLimit>5-12</affectLimit>
 		<affectRange>#radius</affectRange>
-		<castRange>550</castRange>
+		<castRange>150</castRange>
 		<effectPoint>-100</effectPoint>
 		<effectRange>925</effectRange>
 		<element>5</element> <!-- Dark -->
@@ -417,6 +417,7 @@
 		<trait>HOLD</trait>
 	</skill>
 	<skill id="5021" levels="12" name="Inspiration of Einhasad">
+		<table name="#mpConsume">13 20 27 35 45 55 65 69 73 75 77 78</table>
 		<!-- Makes sacred attacks. -->
 		<icon>icon.skill1043</icon>
 		<operateType>A2</operateType>
@@ -433,6 +434,8 @@
 		<lvlBonusRate>1</lvlBonusRate>
 		<magicLevel>-1</magicLevel>
 		<reuseDelay>25000</reuseDelay>
+		<castRange>400</castRange>
+		<mpConsume>#mpConsume</mpConsume>
 	</skill>
 	<skill id="5022" levels="12" name="Decrease Speed">
 		<!-- Level 1: Instantly reduces Speed. Effect 1. -->
@@ -462,6 +465,7 @@
 		<isMagic>1</isMagic> <!-- Magic Skill -->
 		<lvlBonusRate>2</lvlBonusRate>
 		<magicLevel>#magicLevel</magicLevel>
+		<castRange>40</castRange>
 	</skill>
 	<skill id="5023" levels="12" name="Hold">
 		<!-- Temporarily holds and immobilizes target. -->
@@ -480,6 +484,7 @@
 		<lvlBonusRate>2</lvlBonusRate>
 		<magicLevel>10</magicLevel>
 		<trait>HOLD</trait>
+		<castRange>40</castRange>
 	</skill>
 	<skill id="5024" levels="12" name="Decrease Atk.Speed">
 		<!-- Level 1: Instantly reduces Atk. Spd. Effect 1. -->
@@ -509,6 +514,7 @@
 		<isMagic>1</isMagic> <!-- Magic Skill -->
 		<lvlBonusRate>1</lvlBonusRate>
 		<magicLevel>#magicLevel</magicLevel>
+		<castRange>40</castRange>
 	</skill>
 	<skill id="5025" levels="1" name="Raid Boss - Level 30">
 		<!-- His exploits are famous among Wererats. After assigning the South to the Sukar Wererats, he and a group of followers journeyed north in search of wealth. Unlike other Wererats, he possesses an enterprising spirit and began plundering the tombs of Orc tribal chiefs. Chased away by vengeful spirits, now he and his band rob unwary travelers passing through the region. -->
@@ -784,6 +790,7 @@
 		<hitTime>4000</hitTime>
 		<magicLevel>40</magicLevel>
 		<reuseDelay>25000</reuseDelay>
+		<castRange>1500</castRange>
 	</skill>
 	<skill id="5049" levels="12" name="Castle Blow">
 		<operateType>A1</operateType>
@@ -793,6 +800,7 @@
 		<hitTime>2000</hitTime>
 		<magicLevel>40</magicLevel>
 		<reuseDelay>6000</reuseDelay>
+		<castRange>40</castRange>
 	</skill>
 	<skill id="5050" levels="12" name="Castle DD Fire">
 		<operateType>A1</operateType>
@@ -801,6 +809,7 @@
 		<hitTime>4000</hitTime>
 		<isMagic>1</isMagic> <!-- Magic Skill -->
 		<magicLevel>40</magicLevel>
+		<castRange>1500</castRange>
 	</skill>
 	<skill id="5051" levels="12" name="Castle Self AE Fire">
 		<table name="#magicLevel">40 45 50 55 60 65 70 75 80 85 90 95</table>
@@ -881,6 +890,7 @@
 		<hitTime>4000</hitTime>
 		<isMagic>1</isMagic> <!-- Magic Skill -->
 		<magicLevel>40</magicLevel>
+		<castRange>1500</castRange>
 	</skill>
 	<skill id="5056" levels="12" name="Castle DD Wind">
 		<table name="#magicLevel">40 45 50 55 60 65 70 75 80 85 90 95</table>
@@ -919,6 +929,7 @@
 		<hitTime>4000</hitTime>
 		<isMagic>1</isMagic> <!-- Magic Skill -->
 		<magicLevel>40</magicLevel>
+		<castRange>1500</castRange>
 	</skill>
 	<skill id="5059" levels="12" name="Castle DD Earth">
 		<operateType>A1</operateType>
@@ -927,6 +938,7 @@
 		<hitTime>4000</hitTime>
 		<isMagic>1</isMagic> <!-- Magic Skill -->
 		<magicLevel>40</magicLevel>
+		<castRange>1500</castRange>
 	</skill>
 	<skill id="5060" levels="12" name="Castle Self AE Earth">
 		<operateType>A1</operateType>
@@ -943,6 +955,7 @@
 		<hitTime>4000</hitTime>
 		<isMagic>1</isMagic> <!-- Magic Skill -->
 		<magicLevel>40</magicLevel>
+		<castRange>1500</castRange>
 	</skill>
 	<skill id="5062" levels="12" name="Castle DD Holy">
 		<operateType>A1</operateType>
@@ -951,6 +964,7 @@
 		<hitTime>4000</hitTime>
 		<isMagic>1</isMagic> <!-- Magic Skill -->
 		<magicLevel>40</magicLevel>
+		<castRange>1500</castRange>
 	</skill>
 	<skill id="5063" levels="12" name="Castle Self AE Holy">
 		<operateType>A1</operateType>
@@ -967,6 +981,7 @@
 		<hitTime>4000</hitTime>
 		<isMagic>1</isMagic> <!-- Magic Skill -->
 		<magicLevel>40</magicLevel>
+		<castRange>1500</castRange>
 	</skill>
 	<skill id="5065" levels="12" name="Castle DD Unholy">
 		<table name="#magicLevel">40 45 50 55 60 65 70 75 80 85 90 95</table>
@@ -1003,6 +1018,7 @@
 		<hitTime>4000</hitTime>
 		<isMagic>1</isMagic> <!-- Magic Skill -->
 		<magicLevel>40</magicLevel>
+		<castRange>1500</castRange>
 	</skill>
 	<skill id="5068" levels="12" name="Decrease Speed">
 		<!-- Instantly reduces Speed. Effect 3. -->
@@ -1450,7 +1466,7 @@
 		<coolTime>2700</coolTime>
 		<effectPoint>-100</effectPoint>
 		<effectRange>1100</effectRange>
-		<hitTime>4000</hitTime>
+		<hitTime>2300</hitTime>
 		<isDebuff>true</isDebuff>
 		<lvlBonusRate>1</lvlBonusRate>
 		<magicLevel>85</magicLevel>
@@ -1514,7 +1530,7 @@
 		<effectRange>1100</effectRange>
 		<hitTime>3000</hitTime>
 		<magicLevel>85</magicLevel>
-		<mpConsume>83</mpConsume>
+		<mpConsume>92</mpConsume>
 		<power>88254</power>
 		<effects>
 			<effect name="PhysicalDamage" />

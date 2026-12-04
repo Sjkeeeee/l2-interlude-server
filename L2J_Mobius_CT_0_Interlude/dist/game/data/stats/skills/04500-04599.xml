@@ -804,7 +804,7 @@
 		<abnormalTime>3600</abnormalTime>
 		<abnormalType>SPA_DISEASE_D</abnormalType>
 		<abnormalVisualEffect>DOT_POISON</abnormalVisualEffect>
-		<castRange>3600</castRange>
+		<castRange>600</castRange>
 		<effectPoint>-100</effectPoint>
 		<effectRange>1100</effectRange>
 		<isDebuff>true</isDebuff>

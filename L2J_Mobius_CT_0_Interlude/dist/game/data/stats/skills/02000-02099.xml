@@ -534,7 +534,7 @@
 		<castRange>400</castRange>
 		<effectPoint>1</effectPoint>
 		<effectRange>600</effectRange>
-		<hitTime>3000</hitTime>
+		<hitTime>15000</hitTime>
 		<isMagic>2</isMagic> <!-- Static Skill -->
 		<itemConsumeCount>1</itemConsumeCount>
 		<itemConsumeId>3936</itemConsumeId> <!-- Blessed Scroll of Resurrection -->
@@ -761,7 +761,7 @@
 		<castRange>400</castRange>
 		<effectPoint>1</effectPoint>
 		<effectRange>600</effectRange>
-		<hitTime>3000</hitTime>
+		<hitTime>15000</hitTime>
 		<isMagic>2</isMagic> <!-- Static Skill -->
 		<itemConsumeCount>1</itemConsumeCount>
 		<itemConsumeId>3959</itemConsumeId> <!-- L2Day - Blessed Resurrection Effect -->

@@ -1468,7 +1468,7 @@
 		<!-- Temporarily holds and immobilizes target. -->
 		<table name="#isMagic">0 1 1 1 1 1 1 1 1 1 1 1</table>
 		<table name="#magicLevel">10 20 30 40 50 60 70 75 80 85 90 95</table>
-		<table name="#mpConsume">19 31 42 56 62 88 104 110 116 120 122 124</table>
+		<table name="#mpConsume">19 31 42 56 72 88 104 110 116 120 122 124</table>
 		<table name="#mpInitialConsume">5 8 11 14 18 22 26 28 29 30 31 31</table>
 		<icon>icon.skill4047</icon>
 		<operateType>A2</operateType>

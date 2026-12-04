@@ -352,4 +352,5 @@ def main():
     print('skipped:', len(skipped), collections.Counter(s['reason'].split(' ')[0] for s in skipped))
 
 
-main()
+if __name__ == '__main__':
+    main()

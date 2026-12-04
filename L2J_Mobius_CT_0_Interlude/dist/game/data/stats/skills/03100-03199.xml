@@ -937,10 +937,10 @@
 		<abnormalLevel>#abnormalLevels</abnormalLevel>
 		<abnormalTime>120</abnormalTime>
 		<abnormalType>ABNORMAL_ITEM</abnormalType>
-		<castRange>400</castRange>
+		<castRange>-1</castRange>
 		<effectPoint>#effectPoints</effectPoint>
 		<effectRange>900</effectRange>
-		<hitTime>1000</hitTime>
+		<hitTime>4000</hitTime>
 		<isMagic>2</isMagic> <!-- Static Skill -->
 		<lvlBonusRate>1</lvlBonusRate>
 		<magicLevel>#magicLevel</magicLevel>
@@ -968,7 +968,7 @@
 		<abnormalTime>120</abnormalTime>
 		<abnormalType>ABNORMAL_ITEM</abnormalType>
 		<effectPoint>#effectPoints</effectPoint>
-		<hitTime>1000</hitTime>
+		<hitTime>4000</hitTime>
 		<isMagic>2</isMagic> <!-- Static Skill -->
 		<magicLevel>#magicLevel</magicLevel>
 		<mpConsume>#mpConsume</mpConsume>
@@ -994,10 +994,10 @@
 		<abnormalLevel>#abnormalLevels</abnormalLevel>
 		<abnormalTime>120</abnormalTime>
 		<abnormalType>ABNORMAL_ITEM</abnormalType>
-		<castRange>400</castRange>
+		<castRange>-1</castRange>
 		<effectPoint>#effectPoints</effectPoint>
 		<effectRange>900</effectRange>
-		<hitTime>1000</hitTime>
+		<hitTime>1500</hitTime>
 		<isMagic>2</isMagic> <!-- Static Skill -->
 		<lvlBonusRate>1</lvlBonusRate>
 		<magicLevel>#magicLevel</magicLevel>
@@ -1025,10 +1025,10 @@
 		<abnormalLevel>#abnormalLevels</abnormalLevel>
 		<abnormalTime>120</abnormalTime>
 		<abnormalType>ABNORMAL_ITEM</abnormalType>
-		<castRange>400</castRange>
+		<castRange>-1</castRange>
 		<effectPoint>#effectPoints</effectPoint>
 		<effectRange>900</effectRange>
-		<hitTime>1000</hitTime>
+		<hitTime>4000</hitTime>
 		<isMagic>2</isMagic> <!-- Static Skill -->
 		<lvlBonusRate>1</lvlBonusRate>
 		<magicLevel>#magicLevel</magicLevel>
@@ -1055,10 +1055,10 @@
 		<abnormalLevel>#abnormalLevels</abnormalLevel>
 		<abnormalTime>120</abnormalTime>
 		<abnormalType>ABNORMAL_ITEM</abnormalType>
-		<castRange>400</castRange>
+		<castRange>-1</castRange>
 		<effectPoint>#effectPoints</effectPoint>
 		<effectRange>900</effectRange>
-		<hitTime>1000</hitTime>
+		<hitTime>4000</hitTime>
 		<isMagic>2</isMagic> <!-- Static Skill -->
 		<lvlBonusRate>1</lvlBonusRate>
 		<magicLevel>#magicLevel</magicLevel>
@@ -1219,10 +1219,10 @@
 		<abnormalLevel>1</abnormalLevel>
 		<abnormalTime>120</abnormalTime>
 		<abnormalType>ABNORMAL_ITEM</abnormalType>
-		<castRange>400</castRange>
+		<castRange>-1</castRange>
 		<effectPoint>#effectPoints</effectPoint>
 		<effectRange>900</effectRange>
-		<hitTime>1000</hitTime>
+		<hitTime>4000</hitTime>
 		<isMagic>2</isMagic> <!-- Static Skill -->
 		<lvlBonusRate>1</lvlBonusRate>
 		<magicLevel>#magicLevel</magicLevel>
@@ -1317,7 +1317,7 @@
 		<operateType>A1</operateType>
 		<targetType>SELF</targetType>
 		<blockedInOlympiad>true</blockedInOlympiad>
-		<hitTime>10000</hitTime>
+		<hitTime>20000</hitTime>
 		<isMagic>2</isMagic> <!-- Static Skill -->
 		<magicLevel>40</magicLevel>
 		<mpConsume>88</mpConsume>
@@ -1633,7 +1633,7 @@
 		<abnormalLevel>1</abnormalLevel>
 		<abnormalTime>10</abnormalTime>
 		<abnormalType>INVINCIBILITY</abnormalType>
-		<castRange>400</castRange>
+		<castRange>-1</castRange>
 		<effectPoint>243</effectPoint>
 		<effectRange>900</effectRange>
 		<hitTime>1000</hitTime>
@@ -1844,7 +1844,7 @@
 		<effectRange>1400</effectRange>
 		<element>0</element> <!-- Fire -->
 		<elementPower>20</elementPower>
-		<hitTime>1000</hitTime>
+		<hitTime>4000</hitTime>
 		<isMagic>2</isMagic> <!-- Static Skill -->
 		<magicLevel>#magicLevel</magicLevel>
 		<mpConsume>#mpConsume</mpConsume>
@@ -1880,7 +1880,7 @@
 		<effectRange>1400</effectRange>
 		<element>1</element> <!-- Water -->
 		<elementPower>20</elementPower>
-		<hitTime>1000</hitTime>
+		<hitTime>4000</hitTime>
 		<isMagic>2</isMagic> <!-- Static Skill -->
 		<magicLevel>#magicLevel</magicLevel>
 		<mpConsume>#mpConsume</mpConsume>
@@ -1916,7 +1916,7 @@
 		<effectRange>1400</effectRange>
 		<element>2</element> <!-- Wind -->
 		<elementPower>20</elementPower>
-		<hitTime>1000</hitTime>
+		<hitTime>4000</hitTime>
 		<isMagic>2</isMagic> <!-- Static Skill -->
 		<magicLevel>#magicLevel</magicLevel>
 		<mpConsume>#mpConsume</mpConsume>
@@ -1952,7 +1952,7 @@
 		<effectRange>1400</effectRange>
 		<element>3</element> <!-- Earth -->
 		<elementPower>20</elementPower>
-		<hitTime>1000</hitTime>
+		<hitTime>4000</hitTime>
 		<isMagic>2</isMagic> <!-- Static Skill -->
 		<magicLevel>#magicLevel</magicLevel>
 		<mpConsume>#mpConsume</mpConsume>
@@ -2024,7 +2024,7 @@
 		<effectRange>1400</effectRange>
 		<element>5</element> <!-- Dark -->
 		<elementPower>20</elementPower>
-		<hitTime>1000</hitTime>
+		<hitTime>4000</hitTime>
 		<isMagic>2</isMagic> <!-- Static Skill -->
 		<magicLevel>#magicLevel</magicLevel>
 		<mpConsume>#mpConsume</mpConsume>

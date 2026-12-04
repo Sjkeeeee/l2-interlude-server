@@ -731,6 +731,7 @@
 		<hitTime>2500</hitTime>
 		<magicLevel>77</magicLevel>
 		<reuseDelay>5000</reuseDelay>
+		<castRange>750</castRange>
 	</skill>
 	<skill id="4999" levels="1" name="Lidia - Range Life Drain">
 		<operateType>A1</operateType>
@@ -739,5 +740,6 @@
 		<hitTime>2000</hitTime>
 		<magicLevel>77</magicLevel>
 		<reuseDelay>5000</reuseDelay>
+		<castRange>1000</castRange>
 	</skill>
 </list>
