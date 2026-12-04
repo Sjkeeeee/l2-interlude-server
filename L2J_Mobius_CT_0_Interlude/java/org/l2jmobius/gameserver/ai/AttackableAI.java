@@ -267,9 +267,46 @@ public class AttackableAI extends CreatureAI
 				return false;
 			}
 			
+			// Interlude (aCis rev 409, DefaultNpc.tryToAttack): an aggressive monster outside its own territory, e.g. walking back home, does not pick new targets.
+			if (me.isAggressive() && !isInsideOwnTerritory(me))
+			{
+				return false;
+			}
+			
 			// Check if the actor is Aggressive.
 			return me.isAggressive() && GeoEngine.getInstance().canSeeTarget(me, target);
 		}
+	}
+	
+	/**
+	 * @param npc the monster to check.
+	 * @return {@code true} if the monster stands inside its spawn territory (or within MaxDriftRange of its spawn point). Minions use their leader's territory. Raid bosses, grand bosses, walkers and NPCs without a spawn are always inside.
+	 */
+	private static boolean isInsideOwnTerritory(Attackable npc)
+	{
+		Attackable owner = npc;
+		if (owner.isMinion() && owner.isMonster() && (owner.asMonster().getLeader() != null))
+		{
+			owner = owner.asMonster().getLeader();
+		}
+		
+		if (!owner.isMonster() || owner.isRaid() || (owner instanceof GrandBoss) || owner.isWalker() || owner.isInInstance())
+		{
+			return true;
+		}
+		
+		final Spawn spawn = owner.getSpawn();
+		if (spawn == null)
+		{
+			return true;
+		}
+		
+		if ((spawn.getSpawnTerritory() != null) && spawn.getSpawnTerritory().isInsideZone(owner.getX(), owner.getY()))
+		{
+			return true;
+		}
+		
+		return owner.calculateDistance2D(spawn) <= (NpcConfig.MAX_DRIFT_RANGE + Math.max(0, spawn.getChaseRange()));
 	}
 	
 	public void startAITask()
