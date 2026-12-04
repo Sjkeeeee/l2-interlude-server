@@ -82,7 +82,7 @@ public class QuestBot {
     if (cond(qid) >= 0) admin("setcharquest " + charName + " " + qn + " state DELETE", 800); // the admin command throws on a quest the character never had
     if (cls >= 0) admin("setclass " + cls, 1500);
     admin("set_level " + lvl, 1500); admin("heal", 500);
-    if (s[5].equals("1")) log.println("[" + qid + "] needs an active subclass: not prepared by the harness");
+    if (s[5].equals("1") && !subReady) { subReady = ensureSub(); if (!subReady) return "FAIL\t0 steps\tharness could not add a subclass"; admin("set_level " + lvl, 1500); }
     long end = System.currentTimeMillis() + budget; Set<String> clicked = new HashSet<>(); boolean started = false; int stuck = 0, steps = 0, usedAt = -2; String last = "";
     while (System.currentTimeMillis() < end && !eof) {
       int cond = cond(qid);
@@ -113,6 +113,21 @@ public class QuestBot {
       clicked.clear(); // second round: allow repeating dialogs
     }
     return "FAIL\t" + steps + " steps\ttime budget used at cond " + cond(qid) + " (last: " + last + ")";
+  }
+
+  static boolean subReady;
+  /** Subclass quests: make the character noble (nobles skip the Fate's Whisper/Mimir's Elixir check), level 76, then add a subclass at Grand Master Maximilian like a player. */
+  static boolean ensureSub() throws IOException {
+    c.target(c.myObj); Swarm.sleep(300); admin("setnoble", 800); admin("set_level 76", 1500);
+    int obj = reach(30120, new int[] {87058, 148634, -3392}); if (obj == 0) return false;
+    html = null; c.target(obj); Swarm.sleep(300); c.action(obj); for (int i = 0; i < 30 && html == null; i++) Swarm.sleep(100);
+    for (String want : new String[] {"_Subclass 0", "_Subclass 1", "_Subclass 4 "}) {
+      if (html == null) return false; String link = null;
+      for (String l : links(html)) if (l.contains(want)) { link = l; break; }
+      if (link == null) { log.println("  subclass: no link " + want + " in " + snippet(html)); return false; }
+      html = null; c.bypass(link); for (int i = 0; i < 40 && html == null; i++) Swarm.sleep(100);
+    }
+    log.println("  subclass added: " + snippet(html)); Swarm.sleep(2000); return true;
   }
 
   static String verdict(Map<Integer, Long> got, long e, long s, String expItems, String expExp) {

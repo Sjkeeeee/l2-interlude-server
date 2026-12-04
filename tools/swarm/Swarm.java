@@ -324,7 +324,7 @@ public class Swarm {
       try { sleep(300 + rnd.nextInt(700)); int[] it = item(false, true);
         if (it != null) { int cnt = it[1] == 57 ? 1 + rnd.nextInt(Math.max(1, Math.min(it[2], 5000))) : 1 + rnd.nextInt(Math.max(1, Math.min(it[2], 10))); c.send(buf(13).put((byte) 0x16).putInt(0).putInt(it[0]).putInt(cnt)); inc("trade.item_added"); }
         sleep(800 + rnd.nextInt(800)); if (rnd.nextInt(20) == 0) { c.send(buf(5).put((byte) 0x17).putInt(0)); inc("trade.declined"); } else c.send(buf(5).put((byte) 0x17).putInt(1));
-      } catch (IOException e) { }
+      } catch (IOException | NullPointerException e) { inc("trade.side_lost_conn"); } // the bot relogged meanwhile
     }
     boolean store() throws IOException {
       int[] it = item(true, false); if (it == null) return false; move();

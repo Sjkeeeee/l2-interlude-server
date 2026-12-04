@@ -85,8 +85,14 @@ for qid in IDS:
         qitems |= set(arr['_items'][:-1]); items, exps = rewards(saga_src, {**consts(saga_src)[0], **c}, qitems)
         items = [(arr['_items'][-1] if i == '_items[11]' else i, n) for i, n in items]
     else:
-        m = re.search(r'getPlayerClass\(\)\s*!=\s*PlayerClass\.([A-Z_]+)', src) or re.search(r'getPlayerClass\(\)\s*==\s*PlayerClass\.([A-Z_]+)', src)
+        m = re.search(r'(?:getPlayerClass\(\)|playerClass)\s*[!=]=\s*PlayerClass\.([A-Z_]+)', src)
         cls = pc.get(m[1], 0) if m else -1
+        if cls < 0:  # numeric class ids: classId != 0x01
+            m = re.search(r'classId\s*!=\s*(0x[0-9a-fA-F]+|\d+)', src)
+            if m: cls = int(m[1], 0)
+        if cls < 0:  # race-restricted 1st-class tests: pick that race's 1st fighter class
+            m = re.search(r'getRace\(\)\s*!=\s*Race\.([A-Z_]+)', src)
+            if m: cls = {'HUMAN': 1, 'ELF': 19, 'DARK_ELF': 32, 'ORC': 45, 'DWARF': 54}.get(m[1], -1)
         lv = re.search(r'getLevel\(\)\s*<\s*(\d+)', src); lvl = int(lv[1]) if lv else 40
         start = ids_of('addStartNpc', src, c, arr); talk = ids_of('addTalkId', src, c, arr); kill = ids_of('addKillId', src, c, arr)
         items, exps = rewards(src, c, qitems)
