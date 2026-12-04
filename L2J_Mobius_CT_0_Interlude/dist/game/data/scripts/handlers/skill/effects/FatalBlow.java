@@ -64,10 +64,11 @@ public class FatalBlow extends AbstractEffect
 		}
 		
 		final boolean ss = skill.useSoulShot() && effector.isChargedShot(ShotType.SOULSHOTS);
-		final byte shld = Formulas.calcShldUse(effector, effected, skill);
+		final boolean crit = Formulas.calcCrit(effector, effected, skill);
+		// Interlude: the critical hit is rolled before the shield, and a critical hit triples the block chance (aCis rev 409 Pdam/Blow handlers).
+		final byte shld = Formulas.calcShldUse(effector, effected, skill, true, crit);
 		double damage = Formulas.calcBlowDamage(effector, effected, skill, shld, ss);
 		
-		final boolean crit = Formulas.calcCrit(effector, effected, skill);
 		if (crit)
 		{
 			damage *= 2;
