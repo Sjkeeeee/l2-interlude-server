@@ -6,7 +6,7 @@
 		<skill skillName="Toughness" skillId="134" skillLevel="1" getLevel="1" autoGet="true" />
 		<skill skillName="Common Craft" skillId="1322" skillLevel="1" getLevel="1" autoGet="true" />
 
-		<skill skillName="Create Common Item" skillId="1320" skillLevel="1" getLevel="5" autoGet="true" />
+		<skill skillName="Create Common Item" skillId="1320" skillLevel="1" getLevel="1" autoGet="true" />
 		<skill skillName="Weapon Mastery" skillId="141" skillLevel="1" getLevel="5" levelUpSp="190" learnedByNpc="true" />
 		<skill skillName="Armor Mastery" skillId="142" skillLevel="1" getLevel="5" levelUpSp="190" learnedByNpc="true" />
 		<skill skillName="Power Strike" skillId="3" skillLevel="1" getLevel="5" levelUpSp="60" learnedByNpc="true" />

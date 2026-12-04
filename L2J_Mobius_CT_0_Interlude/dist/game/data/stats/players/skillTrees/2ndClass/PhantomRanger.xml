@@ -274,7 +274,7 @@
 		<skill skillName="Sting" skillId="223" skillLevel="41" getLevel="66" levelUpSp="210000" learnedByNpc="true" />
 		<skill skillName="Fatal Counter" skillId="314" skillLevel="7" getLevel="66" levelUpSp="210000" learnedByNpc="true" />
 		<skill skillName="Fatal Counter" skillId="314" skillLevel="8" getLevel="66" levelUpSp="210000" learnedByNpc="true" />
-		<skill skillName="Quiver of Arrow: Grade A" skillId="323" skillLevel="1" getLevel="66" levelUpSp="210000" learnedByNpc="true" />
+		<skill skillName="Quiver of Arrow: Grade A" skillId="323" skillLevel="1" getLevel="66" levelUpSp="410000" learnedByNpc="true" />
 		<skill skillName="Freezing Strike" skillId="105" skillLevel="20" getLevel="66" levelUpSp="410000" learnedByNpc="true" />
 		<skill skillName="Vicious Stance" skillId="312" skillLevel="16" getLevel="66" levelUpSp="410000" learnedByNpc="true" />
 		<skill skillName="Confusion" skillId="2" skillLevel="15" getLevel="66" levelUpSp="410000" learnedByNpc="true" />

@@ -278,10 +278,10 @@
 		<skill skillName="Sleep" skillId="1069" skillLevel="30" getLevel="62" levelUpSp="80000" learnedByNpc="true" />
 		<skill skillName="Curse Death Link" skillId="1159" skillLevel="9" getLevel="62" levelUpSp="80000" learnedByNpc="true" />
 		<skill skillName="Curse Death Link" skillId="1159" skillLevel="10" getLevel="62" levelUpSp="80000" learnedByNpc="true" />
-		<skill skillName="Mass Slow" skillId="1298" skillLevel="1" getLevel="62" levelUpSp="80000" learnedByNpc="true">
+		<skill skillName="Mass Slow" skillId="1298" skillLevel="1" getLevel="62" levelUpSp="170000" learnedByNpc="true">
 			<item id="5811" count="1" /> <!-- Spellbook: Mass Slow -->
 		</skill>
-		<skill skillName="Mass Slow" skillId="1298" skillLevel="2" getLevel="62" levelUpSp="80000" learnedByNpc="true" />
+		<skill skillName="Mass Slow" skillId="1298" skillLevel="2" getLevel="62" levelUpSp="170000" learnedByNpc="true" />
 		<skill skillName="Higher Mana Gain" skillId="285" skillLevel="21" getLevel="62" levelUpSp="170000" learnedByNpc="true" />
 		<skill skillName="Corpse Burst" skillId="1155" skillLevel="9" getLevel="62" levelUpSp="170000" learnedByNpc="true" />
 		<skill skillName="Curse: Weakness" skillId="1164" skillLevel="13" getLevel="62" levelUpSp="170000" learnedByNpc="true" />
@@ -344,8 +344,8 @@
 		<skill skillName="Sleep" skillId="1069" skillLevel="34" getLevel="66" levelUpSp="130000" learnedByNpc="true" />
 		<skill skillName="Curse Death Link" skillId="1159" skillLevel="13" getLevel="66" levelUpSp="130000" learnedByNpc="true" />
 		<skill skillName="Curse Death Link" skillId="1159" skillLevel="14" getLevel="66" levelUpSp="130000" learnedByNpc="true" />
-		<skill skillName="Mass Slow" skillId="1298" skillLevel="5" getLevel="66" levelUpSp="130000" learnedByNpc="true" />
-		<skill skillName="Mass Slow" skillId="1298" skillLevel="6" getLevel="66" levelUpSp="130000" learnedByNpc="true" />
+		<skill skillName="Mass Slow" skillId="1298" skillLevel="5" getLevel="66" levelUpSp="270000" learnedByNpc="true" />
+		<skill skillName="Mass Slow" skillId="1298" skillLevel="6" getLevel="66" levelUpSp="270000" learnedByNpc="true" />
 		<skill skillName="Higher Mana Gain" skillId="285" skillLevel="23" getLevel="66" levelUpSp="270000" learnedByNpc="true" />
 		<skill skillName="Boost Mana" skillId="213" skillLevel="7" getLevel="66" levelUpSp="270000" learnedByNpc="true" />
 		<skill skillName="Corpse Burst" skillId="1155" skillLevel="11" getLevel="66" levelUpSp="270000" learnedByNpc="true" />

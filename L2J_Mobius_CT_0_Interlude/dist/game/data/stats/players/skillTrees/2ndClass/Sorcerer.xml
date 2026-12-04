@@ -123,8 +123,8 @@
 		<skill skillName="Anti Magic" skillId="146" skillLevel="22" getLevel="52" levelUpSp="31000" learnedByNpc="true" />
 		<skill skillName="Anti Magic" skillId="146" skillLevel="23" getLevel="52" levelUpSp="31000" learnedByNpc="true" />
 		<skill skillName="Anti Magic" skillId="146" skillLevel="24" getLevel="52" levelUpSp="31000" learnedByNpc="true" />
-		<skill skillName="Higher Mana Gain" skillId="285" skillLevel="15" getLevel="52" levelUpSp="31000" learnedByNpc="true" />
-		<skill skillName="Higher Mana Gain" skillId="285" skillLevel="16" getLevel="52" levelUpSp="31000" learnedByNpc="true" />
+		<skill skillName="Higher Mana Gain" skillId="285" skillLevel="15" getLevel="52" levelUpSp="47000" learnedByNpc="true" />
+		<skill skillName="Higher Mana Gain" skillId="285" skillLevel="16" getLevel="52" levelUpSp="47000" learnedByNpc="true" />
 		<skill skillName="Sleep" skillId="1069" skillLevel="19" getLevel="52" levelUpSp="31000" learnedByNpc="true" />
 		<skill skillName="Sleep" skillId="1069" skillLevel="20" getLevel="52" levelUpSp="31000" learnedByNpc="true" />
 		<skill skillName="Sleep" skillId="1069" skillLevel="21" getLevel="52" levelUpSp="31000" learnedByNpc="true" />

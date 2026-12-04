@@ -26,10 +26,10 @@
 		</skill>
 		<skill skillName="Necromancy" skillId="434" skillLevel="1" getLevel="78" levelUpSp="16000000" learnedByNpc="true" />
 
-		<skill skillName="Day of Doom" skillId="1422" skillLevel="1" getLevel="80" levelUpSp="75000000" learnedByNpc="true">
+		<skill skillName="Day of Doom" skillId="1422" skillLevel="1" getLevel="80" levelUpSp="150000000" learnedByNpc="true">
 			<item id="8902" count="1" /> <!-- Ancient Spellbook: Day of Doom -->
 		</skill>
-		<skill skillName="Gehenna" skillId="1423" skillLevel="1" getLevel="80" levelUpSp="75000000" learnedByNpc="true">
+		<skill skillName="Gehenna" skillId="1423" skillLevel="1" getLevel="80" levelUpSp="150000000" learnedByNpc="true">
 			<item id="8903" count="1" /> <!-- Ancient Spellbook: Gehenna -->
 		</skill>
 	</skillTree>

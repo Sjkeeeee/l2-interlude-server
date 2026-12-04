@@ -313,21 +313,21 @@
 		<skill skillName="Heavy Armor Mastery" skillId="253" skillLevel="30" getLevel="62" levelUpSp="91000" learnedByNpc="true" />
 		<skill skillName="Heavy Armor Mastery" skillId="253" skillLevel="31" getLevel="62" levelUpSp="91000" learnedByNpc="true" />
 		<skill skillName="Boost HP" skillId="211" skillLevel="6" getLevel="62" levelUpSp="182000" learnedByNpc="true" />
-		<skill skillName="Steal Essence" skillId="1245" skillLevel="8" getLevel="62" levelUpSp="182000" learnedByNpc="true" />
+		<skill skillName="Steal Essence" skillId="1245" skillLevel="8" getLevel="62" levelUpSp="180000" learnedByNpc="true" />
 		<skill skillName="Dreaming Spirit" skillId="1097" skillLevel="14" getLevel="62" levelUpSp="180000" learnedByNpc="true" />
-		<skill skillName="The Heart of Pa'agrio" skillId="1256" skillLevel="7" getLevel="62" levelUpSp="182000" learnedByNpc="true" />
-		<skill skillName="Fear" skillId="1092" skillLevel="13" getLevel="62" levelUpSp="182000" learnedByNpc="true" />
-		<skill skillName="Madness" skillId="1105" skillLevel="12" getLevel="62" levelUpSp="182000" learnedByNpc="true" />
-		<skill skillName="Seal of Binding" skillId="1208" skillLevel="11" getLevel="62" levelUpSp="182000" learnedByNpc="true" />
-		<skill skillName="Seal of Chaos" skillId="1096" skillLevel="10" getLevel="62" levelUpSp="182000" learnedByNpc="true" />
-		<skill skillName="Seal of Slow" skillId="1099" skillLevel="9" getLevel="62" levelUpSp="182000" learnedByNpc="true" />
-		<skill skillName="Seal of Winter" skillId="1104" skillLevel="8" getLevel="62" levelUpSp="182000" learnedByNpc="true" />
-		<skill skillName="Seal of Scourge" skillId="1247" skillLevel="8" getLevel="62" levelUpSp="182000" learnedByNpc="true" />
-		<skill skillName="Seal of Mirage" skillId="1213" skillLevel="7" getLevel="62" levelUpSp="182000" learnedByNpc="true" />
-		<skill skillName="Soul Guard" skillId="1283" skillLevel="7" getLevel="62" levelUpSp="182000" learnedByNpc="true" />
-		<skill skillName="Seal of Silence" skillId="1246" skillLevel="6" getLevel="62" levelUpSp="182000" learnedByNpc="true" />
-		<skill skillName="Seal of Suspension" skillId="1248" skillLevel="6" getLevel="62" levelUpSp="182000" learnedByNpc="true" />
-		<skill skillName="Seal of Poison" skillId="1209" skillLevel="5" getLevel="62" levelUpSp="182000" learnedByNpc="true" />
+		<skill skillName="The Heart of Pa'agrio" skillId="1256" skillLevel="7" getLevel="62" levelUpSp="180000" learnedByNpc="true" />
+		<skill skillName="Fear" skillId="1092" skillLevel="13" getLevel="62" levelUpSp="180000" learnedByNpc="true" />
+		<skill skillName="Madness" skillId="1105" skillLevel="12" getLevel="62" levelUpSp="180000" learnedByNpc="true" />
+		<skill skillName="Seal of Binding" skillId="1208" skillLevel="11" getLevel="62" levelUpSp="180000" learnedByNpc="true" />
+		<skill skillName="Seal of Chaos" skillId="1096" skillLevel="10" getLevel="62" levelUpSp="180000" learnedByNpc="true" />
+		<skill skillName="Seal of Slow" skillId="1099" skillLevel="9" getLevel="62" levelUpSp="180000" learnedByNpc="true" />
+		<skill skillName="Seal of Winter" skillId="1104" skillLevel="8" getLevel="62" levelUpSp="180000" learnedByNpc="true" />
+		<skill skillName="Seal of Scourge" skillId="1247" skillLevel="8" getLevel="62" levelUpSp="180000" learnedByNpc="true" />
+		<skill skillName="Seal of Mirage" skillId="1213" skillLevel="7" getLevel="62" levelUpSp="180000" learnedByNpc="true" />
+		<skill skillName="Soul Guard" skillId="1283" skillLevel="7" getLevel="62" levelUpSp="180000" learnedByNpc="true" />
+		<skill skillName="Seal of Silence" skillId="1246" skillLevel="6" getLevel="62" levelUpSp="180000" learnedByNpc="true" />
+		<skill skillName="Seal of Suspension" skillId="1248" skillLevel="6" getLevel="62" levelUpSp="180000" learnedByNpc="true" />
+		<skill skillName="Seal of Poison" skillId="1209" skillLevel="5" getLevel="62" levelUpSp="180000" learnedByNpc="true" />
 
 		<skill skillName="Hammer Crush" skillId="260" skillLevel="24" getLevel="64" levelUpSp="100000" learnedByNpc="true" />
 		<skill skillName="Hammer Crush" skillId="260" skillLevel="25" getLevel="64" levelUpSp="100000" learnedByNpc="true" />

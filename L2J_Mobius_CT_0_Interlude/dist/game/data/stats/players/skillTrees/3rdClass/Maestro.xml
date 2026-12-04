@@ -5,10 +5,10 @@
 		<skill skillName="Wisdom" skillId="328" skillLevel="1" getLevel="76" levelUpSp="10000000" learnedByNpc="true" />
 		<skill skillName="Health" skillId="329" skillLevel="1" getLevel="76" levelUpSp="10000000" learnedByNpc="true" />
 
-		<skill skillName="Skill Mastery" skillId="330" skillLevel="1" getLevel="77" levelUpSp="12500000" learnedByNpc="true" />
-		<skill skillName="Riposte Stance" skillId="340" skillLevel="1" getLevel="77" levelUpSp="12500000" learnedByNpc="true" />
-		<skill skillName="Armor Crush" skillId="362" skillLevel="1" getLevel="77" levelUpSp="12500000" learnedByNpc="true" />
-		<skill skillName="Battle Force" skillId="426" skillLevel="1" getLevel="77" levelUpSp="12500000" learnedByNpc="true" />
+		<skill skillName="Skill Mastery" skillId="330" skillLevel="1" getLevel="77" levelUpSp="12250000" learnedByNpc="true" />
+		<skill skillName="Riposte Stance" skillId="340" skillLevel="1" getLevel="77" levelUpSp="12250000" learnedByNpc="true" />
+		<skill skillName="Armor Crush" skillId="362" skillLevel="1" getLevel="77" levelUpSp="12250000" learnedByNpc="true" />
+		<skill skillName="Battle Force" skillId="426" skillLevel="1" getLevel="77" levelUpSp="12250000" learnedByNpc="true" />
 
 		<skill skillName="Parry Stance" skillId="339" skillLevel="1" getLevel="78" levelUpSp="16000000" learnedByNpc="true" />
 		<skill skillName="Earthquake" skillId="347" skillLevel="1" getLevel="78" levelUpSp="16000000" learnedByNpc="true" />

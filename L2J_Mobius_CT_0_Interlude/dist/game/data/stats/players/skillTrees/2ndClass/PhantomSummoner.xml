@@ -141,43 +141,43 @@
 		<skill skillName="Mass Summon Phantom Cubic" skillId="1330" skillLevel="3" getLevel="52" levelUpSp="100000" learnedByNpc="true" />
 		<skill skillName="Wind Shackle" skillId="1206" skillLevel="9" getLevel="52" levelUpSp="100000" learnedByNpc="true" />
 
-		<skill skillName="Weapon Mastery" skillId="249" skillLevel="22" getLevel="56" levelUpSp="33000" learnedByNpc="true" />
-		<skill skillName="Weapon Mastery" skillId="249" skillLevel="23" getLevel="56" levelUpSp="33000" learnedByNpc="true" />
-		<skill skillName="Weapon Mastery" skillId="249" skillLevel="24" getLevel="56" levelUpSp="33000" learnedByNpc="true" />
-		<skill skillName="Robe Mastery" skillId="234" skillLevel="21" getLevel="56" levelUpSp="33000" learnedByNpc="true" />
-		<skill skillName="Robe Mastery" skillId="234" skillLevel="22" getLevel="56" levelUpSp="33000" learnedByNpc="true" />
-		<skill skillName="Robe Mastery" skillId="234" skillLevel="23" getLevel="56" levelUpSp="33000" learnedByNpc="true" />
-		<skill skillName="Light Armor Mastery" skillId="258" skillLevel="13" getLevel="56" levelUpSp="33000" learnedByNpc="true" />
-		<skill skillName="Light Armor Mastery" skillId="258" skillLevel="14" getLevel="56" levelUpSp="33000" learnedByNpc="true" />
-		<skill skillName="Light Armor Mastery" skillId="258" skillLevel="15" getLevel="56" levelUpSp="33000" learnedByNpc="true" />
-		<skill skillName="Anti Magic" skillId="146" skillLevel="25" getLevel="56" levelUpSp="33000" learnedByNpc="true" />
-		<skill skillName="Anti Magic" skillId="146" skillLevel="26" getLevel="56" levelUpSp="33000" learnedByNpc="true" />
-		<skill skillName="Anti Magic" skillId="146" skillLevel="27" getLevel="56" levelUpSp="33000" learnedByNpc="true" />
-		<skill skillName="Servitor Heal" skillId="1127" skillLevel="25" getLevel="56" levelUpSp="33000" learnedByNpc="true" />
-		<skill skillName="Servitor Heal" skillId="1127" skillLevel="26" getLevel="56" levelUpSp="33000" learnedByNpc="true" />
-		<skill skillName="Servitor Heal" skillId="1127" skillLevel="27" getLevel="56" levelUpSp="33000" learnedByNpc="true" />
-		<skill skillName="Servitor Recharge" skillId="1126" skillLevel="15" getLevel="56" levelUpSp="50000" learnedByNpc="true" />
-		<skill skillName="Servitor Recharge" skillId="1126" skillLevel="16" getLevel="56" levelUpSp="50000" learnedByNpc="true" />
-		<skill skillName="Boost Mana" skillId="213" skillLevel="5" getLevel="56" levelUpSp="100000" learnedByNpc="true" />
-		<skill skillName="Fast Spell Casting" skillId="228" skillLevel="3" getLevel="56" levelUpSp="100000" learnedByNpc="true" />
+		<skill skillName="Weapon Mastery" skillId="249" skillLevel="22" getLevel="56" levelUpSp="35000" learnedByNpc="true" />
+		<skill skillName="Weapon Mastery" skillId="249" skillLevel="23" getLevel="56" levelUpSp="35000" learnedByNpc="true" />
+		<skill skillName="Weapon Mastery" skillId="249" skillLevel="24" getLevel="56" levelUpSp="35000" learnedByNpc="true" />
+		<skill skillName="Robe Mastery" skillId="234" skillLevel="21" getLevel="56" levelUpSp="35000" learnedByNpc="true" />
+		<skill skillName="Robe Mastery" skillId="234" skillLevel="22" getLevel="56" levelUpSp="35000" learnedByNpc="true" />
+		<skill skillName="Robe Mastery" skillId="234" skillLevel="23" getLevel="56" levelUpSp="35000" learnedByNpc="true" />
+		<skill skillName="Light Armor Mastery" skillId="258" skillLevel="13" getLevel="56" levelUpSp="35000" learnedByNpc="true" />
+		<skill skillName="Light Armor Mastery" skillId="258" skillLevel="14" getLevel="56" levelUpSp="35000" learnedByNpc="true" />
+		<skill skillName="Light Armor Mastery" skillId="258" skillLevel="15" getLevel="56" levelUpSp="35000" learnedByNpc="true" />
+		<skill skillName="Anti Magic" skillId="146" skillLevel="25" getLevel="56" levelUpSp="35000" learnedByNpc="true" />
+		<skill skillName="Anti Magic" skillId="146" skillLevel="26" getLevel="56" levelUpSp="35000" learnedByNpc="true" />
+		<skill skillName="Anti Magic" skillId="146" skillLevel="27" getLevel="56" levelUpSp="35000" learnedByNpc="true" />
+		<skill skillName="Servitor Heal" skillId="1127" skillLevel="25" getLevel="56" levelUpSp="35000" learnedByNpc="true" />
+		<skill skillName="Servitor Heal" skillId="1127" skillLevel="26" getLevel="56" levelUpSp="35000" learnedByNpc="true" />
+		<skill skillName="Servitor Heal" skillId="1127" skillLevel="27" getLevel="56" levelUpSp="35000" learnedByNpc="true" />
+		<skill skillName="Servitor Recharge" skillId="1126" skillLevel="15" getLevel="56" levelUpSp="53000" learnedByNpc="true" />
+		<skill skillName="Servitor Recharge" skillId="1126" skillLevel="16" getLevel="56" levelUpSp="53000" learnedByNpc="true" />
+		<skill skillName="Boost Mana" skillId="213" skillLevel="5" getLevel="56" levelUpSp="105000" learnedByNpc="true" />
+		<skill skillName="Fast Spell Casting" skillId="228" skillLevel="3" getLevel="56" levelUpSp="105000" learnedByNpc="true" />
 		<skill skillName="Cubic Mastery" skillId="143" skillLevel="2" getLevel="56" levelUpSp="100000" learnedByNpc="true" />
-		<skill skillName="Summon Shadow" skillId="1128" skillLevel="9" getLevel="56" levelUpSp="100000" learnedByNpc="true" />
-		<skill skillName="Summon Silhouette" skillId="1228" skillLevel="9" getLevel="56" levelUpSp="100000" learnedByNpc="true" />
-		<skill skillName="Summon Soulless" skillId="1278" skillLevel="5" getLevel="56" levelUpSp="100000" learnedByNpc="true" />
-		<skill skillName="Mighty Servitor" skillId="1146" skillLevel="3" getLevel="56" levelUpSp="100000" learnedByNpc="true" />
-		<skill skillName="Servitor Physical Shield" skillId="1140" skillLevel="3" getLevel="56" levelUpSp="100000" learnedByNpc="true" />
-		<skill skillName="Transfer Pain" skillId="1262" skillLevel="3" getLevel="56" levelUpSp="100000" learnedByNpc="true" />
-		<skill skillName="Summon Spark Cubic" skillId="1281" skillLevel="5" getLevel="56" levelUpSp="100000" learnedByNpc="true" />
-		<skill skillName="Summon Nightshade" skillId="1333" skillLevel="1" getLevel="56" levelUpSp="100000" learnedByNpc="true">
+		<skill skillName="Summon Shadow" skillId="1128" skillLevel="9" getLevel="56" levelUpSp="105000" learnedByNpc="true" />
+		<skill skillName="Summon Silhouette" skillId="1228" skillLevel="9" getLevel="56" levelUpSp="105000" learnedByNpc="true" />
+		<skill skillName="Summon Soulless" skillId="1278" skillLevel="5" getLevel="56" levelUpSp="105000" learnedByNpc="true" />
+		<skill skillName="Mighty Servitor" skillId="1146" skillLevel="3" getLevel="56" levelUpSp="105000" learnedByNpc="true" />
+		<skill skillName="Servitor Physical Shield" skillId="1140" skillLevel="3" getLevel="56" levelUpSp="105000" learnedByNpc="true" />
+		<skill skillName="Transfer Pain" skillId="1262" skillLevel="3" getLevel="56" levelUpSp="105000" learnedByNpc="true" />
+		<skill skillName="Summon Spark Cubic" skillId="1281" skillLevel="5" getLevel="56" levelUpSp="105000" learnedByNpc="true" />
+		<skill skillName="Summon Nightshade" skillId="1333" skillLevel="1" getLevel="56" levelUpSp="105000" learnedByNpc="true">
 			<item id="7643" count="1" /> <!-- Spellbook - Summon Nightshade -->
 		</skill>
-		<skill skillName="Betray" skillId="1380" skillLevel="1" getLevel="56" levelUpSp="100000" learnedByNpc="true">
+		<skill skillName="Betray" skillId="1380" skillLevel="1" getLevel="56" levelUpSp="105000" learnedByNpc="true">
 			<item id="8380" count="1" /> <!-- Spellbook: Betray -->
 		</skill>
-		<skill skillName="Summon Friend" skillId="1403" skillLevel="1" getLevel="56" levelUpSp="100000" learnedByNpc="true">
+		<skill skillName="Summon Friend" skillId="1403" skillLevel="1" getLevel="56" levelUpSp="105000" learnedByNpc="true">
 			<item id="8616" count="1" /> <!-- Spellbook: Summon Friend -->
 		</skill>
-		<skill skillName="Wind Shackle" skillId="1206" skillLevel="10" getLevel="56" levelUpSp="100000" learnedByNpc="true" />
+		<skill skillName="Wind Shackle" skillId="1206" skillLevel="10" getLevel="56" levelUpSp="105000" learnedByNpc="true" />
 
 		<skill skillName="Weapon Mastery" skillId="249" skillLevel="25" getLevel="58" levelUpSp="65000" learnedByNpc="true" />
 		<skill skillName="Weapon Mastery" skillId="249" skillLevel="26" getLevel="58" levelUpSp="65000" learnedByNpc="true" />
