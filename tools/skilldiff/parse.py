@@ -209,6 +209,8 @@ def parse_mobius(path):
                     b = sk.find(block)
                     if b is None:
                         continue
+                    # base effects on an enchant level use the last base level; enchantNeffects use the enchant index
+                    fidx = idx if block.startswith('enchant') else base_idx
                     for ef in b.findall('effect'):
                         effects.append(ef.get('name'))
                         funcs += ['eff:' + x for x in mob_funcs(ef, tables, fidx)]

@@ -716,7 +716,7 @@
 		<abnormalType>ALL_SPEED_DOWN</abnormalType>
 		<activateRate>40</activateRate>
 		<affectLimit>10-10</affectLimit>
-		<affectRange>200</affectRange>
+		<affectRange>150</affectRange>
 		<basicProperty>MEN</basicProperty>
 		<effectPoint>-669</effectPoint>
 		<hitTime>3000</hitTime>
@@ -759,7 +759,7 @@
 		<abnormalType>ALL_ATTACK_DOWN</abnormalType>
 		<activateRate>40</activateRate>
 		<affectLimit>10-10</affectLimit>
-		<affectRange>200</affectRange>
+		<affectRange>150</affectRange>
 		<basicProperty>MEN</basicProperty>
 		<effectPoint>-669</effectPoint>
 		<hitTime>3000</hitTime> <!-- Epilogue Modification -->
@@ -1061,11 +1061,13 @@
 		<!-- Level 169 (+29 Time): Allows you to temporarily avoid a monster's first strike. However, your fighting ability is significantly decreased while the effect lasts. Enchant Time: the skill duration is increased. -->
 		<!-- Level 170 (+30 Time): Allows you to temporarily avoid a monster's first strike. However, your fighting ability is significantly decreased while the effect lasts. Enchant Time: the skill duration is increased. -->
 		<table name="#amount">0.55 0.7 0.85</table>
-		<table name="#magicLevel">58 66 74</table>
+		<table name="#magicLevel">58 58 66</table>
 		<table name="#mpConsume">27 31 34</table>
 		<table name="#rEvas">12 8 4</table>
 		<table name="#ench1MpConsume">33 32 32 31 31 30 30 29 28 28 27 27 26 26 25 24 24 23 23 22 22 21 20 20 19 19 18 18 17 17</table>
 		<table name="#ench2AbnormalTimes">124 128 132 136 140 144 148 152 156 160 164 168 172 176 180 184 188 192 196 200 204 208 212 216 220 224 228 232 236 240</table>
+		<table name="#ench1MagicLevel">76 76 76 76 76 76 77 77 77 77 77 77 78 78 78 78 78 78 79 79 79 79 79 79 80 80 80 80 80 80</table>
+		<table name="#ench2MagicLevel">76 76 76 76 76 76 77 77 77 77 77 77 78 78 78 78 78 78 79 79 79 79 79 79 80 80 80 80 80 80</table>
 		<icon>icon.skill0411</icon>
 		<operateType>A2</operateType>
 		<targetType>SELF</targetType>
@@ -1080,6 +1082,8 @@
 		<reuseDelay>120000</reuseDelay>
 		<enchant1 name="mpConsume">#ench1MpConsume</enchant1>
 		<enchant2 name="abnormalTime">#ench2AbnormalTimes</enchant2>
+		<enchant1 name="magicLevel">#ench1MagicLevel</enchant1>
+		<enchant2 name="magicLevel">#ench2MagicLevel</enchant2>
 		<effects>
 			<effect name="SilentMove">
 				<sub stat="rEvas">#rEvas</sub>
@@ -1252,7 +1256,7 @@
 		<table name="#abnormalLevels">1 2 3 4 5 6 7 8</table>
 		<table name="#accCombat">1 1 2 2 2 3 3 3</table>
 		<table name="#magicLevel">60 62 64 66 68 70 72 74</table>
-		<table name="#mpConsume">28 29 30 31 32 33 34 34</table>
+		<table name="#mpConsume">28 29 30 31 32 33 34 35</table>
 		<table name="#pAtk">124 134 145 155 166 177 188 199</table>
 		<icon>icon.skill0414</icon>
 		<operateType>A2</operateType>
@@ -1533,7 +1537,7 @@
 	<skill id="422" levels="3" name="Polearm Accuracy">
 		<!-- Increases your Accuracy when using a spear. While in use, MP is continuously consumed. -->
 		<table name="#accCombat">2 3 4</table>
-		<table name="#magicLevel">35 55 65</table>
+		<table name="#magicLevel">35 50 65</table>
 		<table name="#mpConsume">11 13 14</table>
 		<icon>icon.skill0422</icon>
 		<operateType>T</operateType>
@@ -1650,6 +1654,8 @@
 		<magicLevel>77</magicLevel>
 		<mpPerChanneling>15</mpPerChanneling>
 		<reuseDelay>30000</reuseDelay>
+		<mpConsume>None</mpConsume>
+		<mpInitialConsume>12</mpInitialConsume>
 	</skill>
 	<skill id="427" levels="1" name="Spell Force">
 		<!-- Transfers your magical powers to a party member. The effect can be cancelled if you incur damage. -->
@@ -1666,6 +1672,8 @@
 		<magicLevel>77</magicLevel>
 		<mpPerChanneling>15</mpPerChanneling>
 		<reuseDelay>30000</reuseDelay>
+		<mpConsume>None</mpConsume>
+		<mpInitialConsume>12</mpInitialConsume>
 	</skill>
 	<skill id="428" levels="1" name="Inner Rhythm">
 		<!-- MP consumption for singing and dancing is decreased. -->
@@ -1716,7 +1724,7 @@
 		<icon>icon.skill0431</icon>
 		<operateType>P</operateType>
 		<targetType>SELF</targetType>
-		<magicLevel>1</magicLevel>
+		<magicLevel>78</magicLevel>
 		<effects>
 			<effect name="Buff">
 				<add stat="pAtk">
@@ -1858,7 +1866,7 @@
 		<isMagic>1</isMagic> <!-- Magic Skill -->
 		<itemConsumeCount>1</itemConsumeCount>
 		<itemConsumeId>8873</itemConsumeId> <!-- Phoenix Blood -->
-		<magicLevel>-1</magicLevel>
+		<magicLevel>79</magicLevel>
 		<mpConsume>200</mpConsume>
 		<mpInitialConsume>50</mpInitialConsume>
 		<reuseDelay>3600000</reuseDelay>
@@ -2245,6 +2253,7 @@
 		<table name="#itemConsumeCount">5 6 7 7 8 8 9 9 10 10</table>
 		<table name="#magicLevel">55 58 60 62 64 66 68 70 72 74</table>
 		<table name="#mpConsume">50 53 55 58 59 61 63 65 67 68</table>
+		<table name="#ench2MagicLevel">76 76 76 77 77 77 78 78 78 79 79 79 80 80 80 81 81 81 82 82 82 83 83 83 84 84 84 85 85 85</table>
 		<icon>icon.skill0450</icon>
 		<operateType>A1</operateType>
 		<targetType>ONE</targetType>
@@ -2262,6 +2271,7 @@
 		<enchant1 name="magicLevel">#enchMagicLvl</enchant1>
 		<enchant1 name="mpConsume">#ench1MpConsume</enchant1>
 		<enchant2 name="magicLvl">#enchMagicLvl</enchant2>
+		<enchant2 name="magicLevel">#ench2MagicLevel</enchant2>
 		<conditions msgId="113" addName="1">
 			<target race="DIVINE" />
 		</conditions>
@@ -2418,6 +2428,7 @@
 		<mpInitialConsume>36</mpInitialConsume>
 		<power>200</power>
 		<reuseDelay>1800000</reuseDelay>
+		<affectRange>180</affectRange>
 		<conditions msg="You need Battle Force Lv.2 or higher.">
 			<player active_effect_id_lvl="5104,2" />
 		</conditions>
@@ -2444,6 +2455,7 @@
 		<mpInitialConsume>36</mpInitialConsume>
 		<power>200</power>
 		<reuseDelay>1800000</reuseDelay>
+		<affectRange>180</affectRange>
 		<conditions msg="You need Battle Force Lv.2 or higher.">
 			<player active_effect_id_lvl="5104,2" />
 		</conditions>
@@ -2469,6 +2481,7 @@
 		<mpInitialConsume>36</mpInitialConsume>
 		<power>200</power>
 		<reuseDelay>1800000</reuseDelay>
+		<affectRange>180</affectRange>
 		<conditions msg="You need Battle Force Lv.2 or higher.">
 			<player active_effect_id_lvl="5104,2" />
 		</conditions>
@@ -2494,6 +2507,7 @@
 		<mpInitialConsume>36</mpInitialConsume>
 		<power>200</power>
 		<reuseDelay>1800000</reuseDelay>
+		<affectRange>180</affectRange>
 		<conditions msg="You need Battle Force Lv.2 or higher.">
 			<player active_effect_id_lvl="5104,2" />
 		</conditions>
@@ -2519,6 +2533,7 @@
 		<mpInitialConsume>36</mpInitialConsume>
 		<power>200</power>
 		<reuseDelay>1800000</reuseDelay>
+		<affectRange>180</affectRange>
 		<conditions msg="You need Battle Force Lv.2 or higher.">
 			<player active_effect_id_lvl="5104,2" />
 		</conditions>
@@ -2544,6 +2559,7 @@
 		<mpInitialConsume>36</mpInitialConsume>
 		<power>200</power>
 		<reuseDelay>1800000</reuseDelay>
+		<affectRange>180</affectRange>
 		<conditions msg="You need Battle Force Lv.2 or higher.">
 			<player active_effect_id_lvl="5104,2" />
 		</conditions>
@@ -2569,6 +2585,7 @@
 		<mpInitialConsume>36</mpInitialConsume>
 		<power>200</power>
 		<reuseDelay>1800000</reuseDelay>
+		<affectRange>180</affectRange>
 		<conditions msg="You need Battle Force Lv.2 or higher.">
 			<player active_effect_id_lvl="5104,2" />
 		</conditions>

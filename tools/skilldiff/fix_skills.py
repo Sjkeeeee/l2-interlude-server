@@ -191,6 +191,10 @@ def main():
         fields = sys.argv[sys.argv.index('--fields') + 1].split(',')
     dry = '--dry' in sys.argv
     a, m = sk['acis'], sk['mobius']
+    from diff import mp_total
+    for side in (a, m):
+        for r in side.values():
+            r['mpTotal'] = mp_total(r)
     todo = collections.defaultdict(set)  # id -> fields
     disputed = set()
     for x in diff['skillDiffs']:

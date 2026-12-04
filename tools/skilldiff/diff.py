@@ -88,6 +88,10 @@ def main():
                 continue
             if f == 'power' and (va is None or vm is None):
                 continue
+            if f == 'abnTime' and (rm.get('operate') == 'T' or ra.get('operate') == 'TOGGLE'):
+                continue  # aCis toggles carry their mana tick period as effect time
+            if f == 'abnTime' and isinstance(va, (int, float)) and isinstance(vm, (int, float)) and abs(va - vm) <= 1:
+                continue  # over-time effects: aCis ticks x period (21) against Mobius total (20)
             if f == 'blowChance' and isinstance(va, (int, float)) and isinstance(vm, (int, float)) and va == vm * 10:
                 continue
             # missing on one side with a neutral default
@@ -143,4 +147,5 @@ def main():
     print('enchant diffs:', collections.Counter(d['kind'] for d in ediffs))
 
 
-main()
+if __name__ == "__main__":
+    main()

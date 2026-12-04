@@ -88,4 +88,5 @@ def main():
     print('report', sys.argv[3], len(L), 'lines')
 
 
-main()
+if __name__ == "__main__":
+    main()

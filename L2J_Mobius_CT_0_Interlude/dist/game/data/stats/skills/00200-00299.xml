@@ -125,7 +125,7 @@
 	</skill>
 	<skill id="209" levels="45" name="Dagger Mastery">
 		<!-- Increases P. Atk. when using a dagger. -->
-		<table name="#magicLevel">20 24 26 28 30 32 34 36 38 39 40 41 42 43 44 54 46 47 48 49 50 51 52 53 54 55 56 57 58 59 60 61 62 63 64 65 66 67 68 69 70 71 72 73 74</table>
+		<table name="#magicLevel">20 24 26 28 30 32 34 36 38 39 40 41 42 43 44 45 46 47 48 49 50 51 52 53 54 55 56 57 58 59 60 61 62 63 64 65 66 67 68 69 70 71 72 73 74</table>
 		<table name="#pAtk">3.6 6 7.4 9 10.8 12.8 15.1 17.6 20.3 21.8 23.4 25 26.6 28.4 30.2 32.1 34.1 36.1 38.2 40.4 42.7 45 47.4 49.9 52.4 55 57.7 60.4 63.2 66.1 69 71.9 74.9 78 81.1 84.2 87.3 90.5 93.7 96.8 100 103.2 106.4 109.6 112.8</table>
 		<icon>icon.skill0209</icon>
 		<operateType>P</operateType>
@@ -142,7 +142,7 @@
 	</skill>
 	<skill id="210" levels="45" name="Fist Mastery">
 		<!-- Increases P. Atk. when using a hand-to-hand combat weapon. -->
-		<table name="#magicLevel">20 24 26 28 30 32 34 36 38 39 40 41 42 43 44 54 46 47 48 49 50 51 52 53 54 55 56 57 58 59 60 61 62 63 64 65 66 67 68 69 70 71 72 73 74</table>
+		<table name="#magicLevel">20 24 26 28 30 32 34 36 38 39 40 41 42 43 44 45 46 47 48 49 50 51 52 53 54 55 56 57 58 59 60 61 62 63 64 65 66 67 68 69 70 71 72 73 74</table>
 		<table name="#pAtk">4.5 7.3 8.9 10.7 12.8 15.1 17.7 20.5 23.7 25.4 27.1 29 30.9 32.9 35 37.1 39.4 41.7 44.1 46.6 49.2 51.9 54.6 57.5 60.4 63.3 66.4 69.5 72.7 76 79.3 82.7 86.1 89.6 93.1 96.6 100.2 103.8 107.5 111.1 114.8 118.4 122.1 125.7 129.3</table>
 		<icon>icon.skill0210</icon>
 		<operateType>P</operateType>
@@ -2309,6 +2309,8 @@
 		<!-- Level 170 (+30 Cost): Temporarily increases Speed of party members. Continuous singing consumes additional MP while singing/dancing effects remain. Enchant Cost: MP consumption is decreased. -->
 		<table name="#ench1AbnormalTimes">125 131 136 142 147 153 158 164 169 175 180 186 191 197 202 208 213 219 224 230 235 241 246 252 257 263 268 274 279 285</table>
 		<table name="#ench2MpConsume">58 57 56 55 53 52 51 50 48 47 46 45 43 42 41 40 39 37 36 35 34 32 31 30 29 27 26 25 24 22</table>
+		<table name="#ench1MagicLevel">76 76 76 77 77 77 78 78 78 79 79 79 80 80 80 81 81 81 82 82 82 83 83 83 84 84 84 85 85 85</table>
+		<table name="#ench2MagicLevel">76 76 76 77 77 77 78 78 78 79 79 79 80 80 80 81 81 81 82 82 82 83 83 83 84 84 84 85 85 85</table>
 		<icon>icon.skill0268</icon>
 		<operateType>A2</operateType>
 		<targetType>PARTY</targetType>
@@ -2326,6 +2328,8 @@
 		<enchant1 name="aggroPoints">655</enchant1>
 		<enchant2 name="aggroPoints">655</enchant2>
 		<enchant2 name="mpConsume">#ench2MpConsume</enchant2>
+		<enchant1 name="magicLevel">#ench1MagicLevel</enchant1>
+		<enchant2 name="magicLevel">#ench2MagicLevel</enchant2>
 		<effects>
 			<effect name="Buff">
 				<add stat="runSpd">20</add>
@@ -3142,7 +3146,7 @@
 		<abnormalLevel>1</abnormalLevel>
 		<abnormalTime>120</abnormalTime>
 		<abnormalType>DANCE_OF_LIGHT</abnormalType>
-		<affectRange>1000</affectRange>
+		<affectRange>900</affectRange>
 		<effectPoint>408</effectPoint>
 		<element>4</element> <!-- Holy -->
 		<hitTime>2500</hitTime>
@@ -3659,6 +3663,7 @@
 		<table name="#npcIds">14799 14800 14801 14802 14803 14804 14805</table>
 		<table name="#ench1expPenalty">0.86 0.87 0.88 0.89 0.90 0.91 0.92 0.93 0.94 0.95 0.96 0.97 0.98 0.99 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1</table>
 		<table name="#enchNpcIds">14806 14807 14808 14809 14810 14811 14812 14813 14814 14815 14816 14817 14818 14819 14820 14821 14822 14823 14824 14825 14826 14827 14828 14829 14830 14831 14832 14833 14834 14835</table>
+		<table name="#ench1MagicLevel">76 76 76 77 77 77 78 78 78 79 79 79 80 80 80 81 81 81 82 82 82 83 83 83 84 84 84 85 85 85</table>
 		<icon>icon.skill0283</icon>
 		<operateType>A1</operateType>
 		<targetType>SELF</targetType>
@@ -3670,6 +3675,7 @@
 		<mpConsume>#mpConsume</mpConsume>
 		<mpInitialConsume>#mpInitialConsume</mpInitialConsume>
 		<reuseDelay>20000</reuseDelay>
+		<enchant1 name="magicLevel">#ench1MagicLevel</enchant1>
 		<conditions>
 			<player canSummon="true" />
 		</conditions>
@@ -3858,7 +3864,7 @@
 		<table name="#affectRange">500 700 900</table>
 		<table name="#effectPoints">-136 -175 -189</table>
 		<table name="#magicLevel">43 55 60</table>
-		<table name="#mpConsume">57 75 83</table>
+		<table name="#mpConsume">57 75 89</table>
 		<icon>icon.skill0286</icon>
 		<operateType>A1</operateType>
 		<targetType>AURA</targetType>
@@ -4350,6 +4356,7 @@
 		<!-- Level 129 (+29 Power): Summons a siege weapon capable of movement in general mode and of remote attack in siege mode in which the weapon is in immobile state. Switching modes takes 30 seconds. Summoning requires 120 Crystals: B-Grade. For each additional minute 30 Gemstones: B-Grade will be consumed. Enchant Power: the servitor's power is increased. -->
 		<!-- Level 130 (+30 Power): Summons a siege weapon capable of movement in general mode and of remote attack in siege mode in which the weapon is in immobile state. Switching modes takes 30 seconds. Summoning requires 120 Crystals: B-Grade. For each additional minute 30 Gemstones: B-Grade will be consumed. Enchant Power: the servitor's power is increased. -->
 		<table name="#enchNpcIds">14769 14770 14771 14772 14773 14774 14775 14776 14777 14778 14779 14780 14781 14782 14783 14784 14785 14786 14787 14788 14789 14790 14791 14792 14793 14794 14795 14796 14797 14798</table>
+		<table name="#ench1MagicLevel">76 76 76 77 77 77 78 78 78 79 79 79 80 80 80 81 81 81 82 82 82 83 83 83 84 84 84 85 85 85</table>
 		<icon>icon.skill0299</icon>
 		<operateType>A1</operateType>
 		<targetType>SELF</targetType>
@@ -4360,6 +4367,7 @@
 		<magicLevel>58</magicLevel>
 		<mpInitialConsume>530</mpInitialConsume>
 		<reuseDelay>20000</reuseDelay>
+		<enchant1 name="magicLevel">#ench1MagicLevel</enchant1>
 		<conditions>
 			<and>
 				<player canSummon="true" />
