@@ -229,13 +229,7 @@
 		</collision>
 	</npc>
 	<npc id="29006" level="50" type="GrandBoss" name="Core">
-		<parameters>
-			<minions name="Privates">
-				<npc id="29008" count="3" respawnTime="360" weightPoint="1" />
-				<npc id="29011" count="4" respawnTime="360" weightPoint="1" />
-				<npc id="29007" count="10" respawnTime="360" weightPoint="1" />
-			</minions>
-		</parameters>
+		<!-- Core minions (10 Death Knights, 3 Doom Wraiths, 4 Susceptors) are spawned by ai/bosses/Core; listing them here too spawned every minion twice. -->
 		<race>CONSTRUCT</race>
 		<sex>MALE</sex>
 		<acquire exp="2041407" sp="153786" />
