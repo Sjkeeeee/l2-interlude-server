@@ -1167,17 +1167,21 @@ public class Formulas
 	 * @param target
 	 * @return {@code true} if hit missed (target evaded), {@code false} otherwise.
 	 */
+	/**
+	 * Interlude hit chance in per mille for a given accuracy minus evasion difference (condition bonuses included).<br>
+	 * Ported from aCis rev 409 (net.sf.l2j.gameserver.skills.Formulas#calcHitMiss): (90 + 2 * diff) * 10, clamped to 300..980.
+	 * @param diff accuracy minus evasion plus condition bonuses
+	 * @return the hit chance in per mille
+	 */
+	public static int calcHitChance(int diff)
+	{
+		return Math.clamp((90 + (2 * diff)) * 10, 300, 980);
+	}
+	
 	public static boolean calcHitMiss(Creature attacker, Creature target)
 	{
-		int chance = (80 + (2 * (attacker.getAccuracy() - target.getEvasionRate(attacker)))) * 10;
-		
-		// Get additional bonus from the conditions when you are attacking.
-		chance *= HitConditionBonusData.getInstance().getConditionBonus(attacker, target);
-		
-		chance = Math.max(chance, 200);
-		chance = Math.min(chance, 980);
-		
-		return chance < Rnd.get(1000);
+		final int diff = (attacker.getAccuracy() - target.getEvasionRate(attacker)) + HitConditionBonusData.getInstance().getConditionDiffBonus(attacker, target);
+		return calcHitChance(diff) < Rnd.get(1000);
 	}
 	
 	/**
