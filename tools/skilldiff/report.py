@@ -63,16 +63,17 @@ def main():
     for c, n in per.most_common():
         w('| %s | %d |' % (c, n))
     w('\n## Ключевые PvP и боевые скиллы\n')
-    w('| Скилл | Поле | Уровни | aCis | Mobius |')
-    w('|---|---|---|---|---|')
+    w('Вердикт: «спорно» = L2jBrasil согласен с Mobius, правка не делалась; «aCis» = расхождение осталось (другая механика в движке или поле не правится автоматически).\n')
+    w('| Скилл | Поле | Уровни | aCis | Mobius | Вердикт |')
+    w('|---|---|---|---|---|---|')
     grp = collections.OrderedDict()
     for x in base:
         if x['id'] in KEY:
-            k = (x['id'], x['field'], fmt(x['acis']), fmt(x['mobius']))
+            k = (x['id'], x['field'], fmt(x['acis']), fmt(x['mobius']), 'спорно' if x.get('verdict') == 'disputed' else 'aCis')
             grp.setdefault(k, []).append(x['lvl'])
-    for (sid, f, va, vm), lv in sorted(grp.items(), key=lambda i: (i[0][0], i[0][1])):
+    for (sid, f, va, vm, vd), lv in sorted(grp.items(), key=lambda i: (i[0][0], i[0][1])):
         lvs = '%d–%d' % (min(lv), max(lv)) if len(lv) > 1 else str(lv[0])
-        w('| %s (%d) | %s | %s | %s | %s |' % (KEY[sid], sid, f, lvs, va[:60], vm[:60]))
+        w('| %s (%d) | %s | %s | %s | %s | %s |' % (KEY[sid], sid, f, lvs, va[:60], vm[:60], vd))
     w('\n## Деревья классов\n')
     tc = collections.Counter(x['kind'] for x in d['treeDiffs'])
     w('Расхождений: ' + ', '.join('%s %d' % kv for kv in tc.items()) + '.\n')
