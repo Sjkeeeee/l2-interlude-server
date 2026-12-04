@@ -725,10 +725,30 @@ public class NpcTemplate extends CreatureTemplate
 		return null;
 	}
 	
+	/**
+	 * Number of levels of raid boss drops penalty starting earlier than normal monsters:<br>
+	 * aCis rev 409 (Monster#calculateLevelMultiplier) starts the penalty 3 levels above a raid boss and 6 levels above a monster.
+	 */
+	public static final int RAID_DROP_LEVEL_PENALTY_SHIFT = 3;
+	
+	/**
+	 * Level difference used by the drop level gap penalty. For raid bosses the difference is moved by {@link #RAID_DROP_LEVEL_PENALTY_SHIFT},
+	 * so with the Interlude defaults (5-10 levels) a raid boss penalty runs from 3 to 7 levels, as in aCis rev 409.
+	 * @param victimLevel the victim level
+	 * @param killerLevel the killer level
+	 * @param raid true if the victim is a raid boss
+	 * @return victim level - killer level, lowered by the raid shift when the killer is higher
+	 */
+	public static int getDropLevelDifference(int victimLevel, int killerLevel, boolean raid)
+	{
+		final int levelDifference = victimLevel - killerLevel;
+		return (raid && (levelDifference < 0)) ? levelDifference - RAID_DROP_LEVEL_PENALTY_SHIFT : levelDifference;
+	}
+	
 	private List<ItemHolder> calculateGroupDrops(Creature victim, Creature killer)
 	{
 		// level difference calculations
-		final int levelDifference = victim.getLevel() - killer.getLevel();
+		final int levelDifference = getDropLevelDifference(victim.getLevel(), killer.getLevel(), victim.isRaid());
 		final double levelGapChanceToDropAdena = MathUtil.scaleToRange(levelDifference, -RatesConfig.DROP_ADENA_MAX_LEVEL_DIFFERENCE, -RatesConfig.DROP_ADENA_MIN_LEVEL_DIFFERENCE, RatesConfig.DROP_ADENA_MIN_LEVEL_GAP_CHANCE, 100d);
 		final double levelGapChanceToDrop = MathUtil.scaleToRange(levelDifference, -RatesConfig.DROP_ITEM_MAX_LEVEL_DIFFERENCE, -RatesConfig.DROP_ITEM_MIN_LEVEL_DIFFERENCE, RatesConfig.DROP_ITEM_MIN_LEVEL_GAP_CHANCE, 100d);
 		
@@ -923,7 +943,7 @@ public class NpcTemplate extends CreatureTemplate
 		final List<DropHolder> dropList = dropType == DropType.SPOIL ? _dropListSpoil : _dropListDeath;
 		
 		// level difference calculations
-		final int levelDifference = victim.getLevel() - killer.getLevel();
+		final int levelDifference = getDropLevelDifference(victim.getLevel(), killer.getLevel(), victim.isRaid());
 		final double levelGapChanceToDropAdena = MathUtil.scaleToRange(levelDifference, -RatesConfig.DROP_ADENA_MAX_LEVEL_DIFFERENCE, -RatesConfig.DROP_ADENA_MIN_LEVEL_DIFFERENCE, RatesConfig.DROP_ADENA_MIN_LEVEL_GAP_CHANCE, 100d);
 		final double levelGapChanceToDrop = MathUtil.scaleToRange(levelDifference, -RatesConfig.DROP_ITEM_MAX_LEVEL_DIFFERENCE, -RatesConfig.DROP_ITEM_MIN_LEVEL_DIFFERENCE, RatesConfig.DROP_ITEM_MIN_LEVEL_GAP_CHANCE, 100d);
 		
