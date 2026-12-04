@@ -732,13 +732,11 @@ public class Formulas
 		
 		damage *= calcAttackTraitBonus(attacker, target);
 		
-		// Weapon random damage.
+		// Weapon random damage, applied once (Interlude; aCis rev 409 applies a single rndMul).
 		if (((skill == null) && PlayerConfig.RANDOMIZE_AUTO_ATTACK_DAMAGE) || ((skill != null) && PlayerConfig.RANDOMIZE_PHYSICAL_SKILL_DAMAGE))
 		{
 			damage *= attacker.getRandomDamageMultiplier();
 		}
-		
-		damage *= attacker.getRandomDamageMultiplier();
 		if ((shld > 0) && PlayerConfig.ALT_GAME_SHIELD_BLOCKS)
 		{
 			damage -= target.getShldDef();
