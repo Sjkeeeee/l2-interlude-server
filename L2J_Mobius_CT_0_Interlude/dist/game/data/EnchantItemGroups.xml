@@ -1,31 +1,87 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <list xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="xsd/enchantItemGroups.xsd">
-	<!-- General armor enchant group. -->
+	<!-- Interlude rates, following aCis rev 409 (players.properties and AbstractEnchantPacket#getChance), retail values not confirmed: -->
+	<!-- armor and jewels 0.66^(current - 2) after the safe enchant, fighter weapons 70% (35% from +15), magic weapons 40% (20% from +15), no enchant limit. -->
+	
+	<!-- General armor enchant group. Safe up to +3. -->
 	<enchantRateGroup name="ARMOR_GROUP">
 		<current enchant="0-2" chance="100" />
-		<current enchant="3-15" chance="66" />
-		<current enchant="16-65535" chance="0" />
+		<current enchant="3" chance="66.0000" />
+		<current enchant="4" chance="43.5600" />
+		<current enchant="5" chance="28.7496" />
+		<current enchant="6" chance="18.9747" />
+		<current enchant="7" chance="12.5233" />
+		<current enchant="8" chance="8.2654" />
+		<current enchant="9" chance="5.4552" />
+		<current enchant="10" chance="3.6004" />
+		<current enchant="11" chance="2.3763" />
+		<current enchant="12" chance="1.5683" />
+		<current enchant="13" chance="1.0351" />
+		<current enchant="14" chance="0.6832" />
+		<current enchant="15" chance="0.4509" />
+		<current enchant="16" chance="0.2976" />
+		<current enchant="17" chance="0.1964" />
+		<current enchant="18" chance="0.1296" />
+		<current enchant="19" chance="0.0856" />
+		<current enchant="20" chance="0.0565" />
+		<current enchant="21" chance="0.0373" />
+		<current enchant="22" chance="0.0246" />
+		<current enchant="23" chance="0.0162" />
+		<current enchant="24" chance="0.0107" />
+		<current enchant="25" chance="0.0071" />
+		<current enchant="26" chance="0.0047" />
+		<current enchant="27" chance="0.0031" />
+		<current enchant="28" chance="0.0020" />
+		<current enchant="29" chance="0.0013" />
+		<current enchant="30" chance="0.0009" />
+		<current enchant="31-65535" chance="0" />
 	</enchantRateGroup>
 
-	<!-- General full armor enchant group. -->
+	<!-- General full armor enchant group. Safe up to +4. -->
 	<enchantRateGroup name="FULL_ARMOR_GROUP">
 		<current enchant="0-3" chance="100" />
-		<current enchant="4-15" chance="66" />
-		<current enchant="16-65535" chance="0" />
+		<current enchant="4" chance="43.5600" />
+		<current enchant="5" chance="28.7496" />
+		<current enchant="6" chance="18.9747" />
+		<current enchant="7" chance="12.5233" />
+		<current enchant="8" chance="8.2654" />
+		<current enchant="9" chance="5.4552" />
+		<current enchant="10" chance="3.6004" />
+		<current enchant="11" chance="2.3763" />
+		<current enchant="12" chance="1.5683" />
+		<current enchant="13" chance="1.0351" />
+		<current enchant="14" chance="0.6832" />
+		<current enchant="15" chance="0.4509" />
+		<current enchant="16" chance="0.2976" />
+		<current enchant="17" chance="0.1964" />
+		<current enchant="18" chance="0.1296" />
+		<current enchant="19" chance="0.0856" />
+		<current enchant="20" chance="0.0565" />
+		<current enchant="21" chance="0.0373" />
+		<current enchant="22" chance="0.0246" />
+		<current enchant="23" chance="0.0162" />
+		<current enchant="24" chance="0.0107" />
+		<current enchant="25" chance="0.0071" />
+		<current enchant="26" chance="0.0047" />
+		<current enchant="27" chance="0.0031" />
+		<current enchant="28" chance="0.0020" />
+		<current enchant="29" chance="0.0013" />
+		<current enchant="30" chance="0.0009" />
+		<current enchant="31-65535" chance="0" />
 	</enchantRateGroup>
 
 	<!-- General fighter weapon enchant group. -->
 	<enchantRateGroup name="FIGHTER_WEAPON_GROUP">
 		<current enchant="0-2" chance="100" />
-		<current enchant="3-15" chance="66" />
-		<current enchant="16-65535" chance="0" />
+		<current enchant="3-14" chance="70" />
+		<current enchant="15-65535" chance="35" />
 	</enchantRateGroup>
 
 	<!-- General mage weapon enchant group. -->
 	<enchantRateGroup name="MAGE_WEAPON_GROUP">
 		<current enchant="0-2" chance="100" />
-		<current enchant="3-15" chance="66" />
-		<current enchant="16-65535" chance="0" />
+		<current enchant="3-14" chance="40" />
+		<current enchant="15-65535" chance="20" />
 	</enchantRateGroup>
 
 	<!-- Default scrolls enchanting route line. -->

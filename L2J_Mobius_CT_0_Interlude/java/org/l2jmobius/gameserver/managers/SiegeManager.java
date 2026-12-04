@@ -129,9 +129,9 @@ public class SiegeManager
 		
 		// Siege configurations.
 		_siegeCycle = siegeConfig.getInt("SiegeCycle", 2);
-		_attackerMaxClans = siegeConfig.getInt("AttackerMaxClans", 500);
-		_attackerRespawnDelay = siegeConfig.getInt("AttackerRespawn", 0);
-		_defenderMaxClans = siegeConfig.getInt("DefenderMaxClans", 500);
+		_attackerMaxClans = siegeConfig.getInt("AttackerMaxClans", 10);
+		_attackerRespawnDelay = siegeConfig.getInt("AttackerRespawn", 10000);
+		_defenderMaxClans = siegeConfig.getInt("DefenderMaxClans", 10);
 		_flagMaxCount = siegeConfig.getInt("MaxFlags", 1);
 		_siegeClanMinLevel = siegeConfig.getInt("SiegeClanMinLevel", 5);
 		_siegeLength = siegeConfig.getInt("SiegeLength", 120);

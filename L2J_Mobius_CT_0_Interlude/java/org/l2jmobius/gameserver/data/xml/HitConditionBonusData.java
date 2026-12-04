@@ -109,6 +109,47 @@ public class HitConditionBonusData implements IXmlReader
 	 * @param target the attacked character.
 	 * @return the bonus of the attacker against the target.
 	 */
+	/**
+	 * Interlude hit condition bonus, added to the accuracy minus evasion difference instead of multiplying the chance.<br>
+	 * Same rule as aCis rev 409 (net.sf.l2j.gameserver.skills.Formulas#calcHitMiss), with the values of hitConditionBonus.xml.
+	 * @param attacker the attacking character.
+	 * @param target the attacked character.
+	 * @return the bonus to add to the accuracy and evasion difference.
+	 */
+	public int getConditionDiffBonus(Creature attacker, Creature target)
+	{
+		int bonus = 0;
+		final int diffZ = attacker.getZ() - target.getZ();
+		if (diffZ > 50)
+		{
+			bonus += highBonus;
+		}
+		else if (diffZ < -50)
+		{
+			bonus += lowBonus;
+		}
+		
+		if (GameTimeTaskManager.getInstance().isNight())
+		{
+			bonus += darkBonus;
+		}
+		
+		if (attacker.isBehind(target))
+		{
+			bonus += backBonus;
+		}
+		else if (attacker.isInFrontOf(target))
+		{
+			bonus += frontBonus;
+		}
+		else
+		{
+			bonus += sideBonus;
+		}
+		
+		return bonus;
+	}
+	
 	public double getConditionBonus(Creature attacker, Creature target)
 	{
 		double mod = 100;

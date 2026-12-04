@@ -22,6 +22,8 @@ mysql-data/
 # Logs
 logs/
 **/log/
+# Java package org.l2jmobius.log is source code, not logs.
+!L2J_Mobius_CT_0_Interlude/java/org/l2jmobius/log/
 *.log
 
 # Generated gameserver registration — do not commit

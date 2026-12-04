@@ -98,6 +98,9 @@ public class Formulas
 	
 	private static final byte MELEE_ATTACK_RANGE = 40;
 	
+	/** Interlude magic critical damage multiplier, for PvE and PvP alike (aCis rev 409 uses 4). */
+	public static final double MAGIC_CRITICAL_DAMAGE_MULTIPLIER = 4;
+	
 	/**
 	 * Return the period between 2 regeneration task (3s for Creature, 5 min for Door).
 	 * @param creature
@@ -732,13 +735,11 @@ public class Formulas
 		
 		damage *= calcAttackTraitBonus(attacker, target);
 		
-		// Weapon random damage.
+		// Weapon random damage, applied once (Interlude; aCis rev 409 applies a single rndMul).
 		if (((skill == null) && PlayerConfig.RANDOMIZE_AUTO_ATTACK_DAMAGE) || ((skill != null) && PlayerConfig.RANDOMIZE_PHYSICAL_SKILL_DAMAGE))
 		{
 			damage *= attacker.getRandomDamageMultiplier();
 		}
-		
-		damage *= attacker.getRandomDamageMultiplier();
 		if ((shld > 0) && PlayerConfig.ALT_GAME_SHIELD_BLOCKS)
 		{
 			damage -= target.getShldDef();
@@ -892,7 +893,7 @@ public class Formulas
 		}
 		else if (mcrit)
 		{
-			damage *= attacker.isPlayer() && target.isPlayer() ? 2.5 : 3;
+			damage *= MAGIC_CRITICAL_DAMAGE_MULTIPLIER; // Interlude x4 (was High Five x2.5 PvP / x3 PvE).
 			damage *= attacker.calcStat(Stat.MAGIC_CRIT_DMG, 1, null, null);
 			
 			if (attacker.isPlayable())
@@ -1007,7 +1008,7 @@ public class Formulas
 		}
 		else if (mcrit)
 		{
-			damage *= 3;
+			damage *= MAGIC_CRITICAL_DAMAGE_MULTIPLIER; // Interlude x4, as aCis rev 409 cubic calcMagicDam.
 		}
 		
 		damage *= calcAttributeBonus(owner, target, skill);
@@ -1166,17 +1167,21 @@ public class Formulas
 	 * @param target
 	 * @return {@code true} if hit missed (target evaded), {@code false} otherwise.
 	 */
+	/**
+	 * Interlude hit chance in per mille for a given accuracy minus evasion difference (condition bonuses included).<br>
+	 * Ported from aCis rev 409 (net.sf.l2j.gameserver.skills.Formulas#calcHitMiss): (90 + 2 * diff) * 10, clamped to 300..980.
+	 * @param diff accuracy minus evasion plus condition bonuses
+	 * @return the hit chance in per mille
+	 */
+	public static int calcHitChance(int diff)
+	{
+		return Math.clamp((90 + (2 * diff)) * 10, 300, 980);
+	}
+	
 	public static boolean calcHitMiss(Creature attacker, Creature target)
 	{
-		int chance = (80 + (2 * (attacker.getAccuracy() - target.getEvasionRate(attacker)))) * 10;
-		
-		// Get additional bonus from the conditions when you are attacking.
-		chance *= HitConditionBonusData.getInstance().getConditionBonus(attacker, target);
-		
-		chance = Math.max(chance, 200);
-		chance = Math.min(chance, 980);
-		
-		return chance < Rnd.get(1000);
+		final int diff = (attacker.getAccuracy() - target.getEvasionRate(attacker)) + HitConditionBonusData.getInstance().getConditionDiffBonus(attacker, target);
+		return calcHitChance(diff) < Rnd.get(1000);
 	}
 	
 	/**
@@ -1191,6 +1196,31 @@ public class Formulas
 	 * @return
 	 */
 	public static byte calcShldUse(Creature attacker, Creature target, Skill skill, boolean sendSysMsg)
+	{
+		return calcShldUse(attacker, target, skill, sendSysMsg, false);
+	}
+	
+	/**
+	 * Interlude shield block multiplier, ported from aCis rev 409 (net.sf.l2j.gameserver.skills.Formulas#calcShldUse): x3 against bows and x3 against critical hits.
+	 * @param isBow the attacker uses a bow
+	 * @param isCrit the hit is critical
+	 * @return the multiplier applied to the shield block rate
+	 */
+	public static double getShieldRateMultiplier(boolean isBow, boolean isCrit)
+	{
+		return (isBow ? 3 : 1) * (isCrit ? 3 : 1);
+	}
+	
+	/**
+	 * Shield defense roll (Interlude rules from aCis rev 409).
+	 * @param attacker the attacker
+	 * @param target the target, whose shield is checked
+	 * @param skill the skill used, if any
+	 * @param sendSysMsg send the shield system message to the target
+	 * @param isCrit the hit is critical (block rate x3)
+	 * @return 0 failed, 1 succeed, 2 perfect block
+	 */
+	public static byte calcShldUse(Creature attacker, Creature target, Skill skill, boolean sendSysMsg, boolean isCrit)
 	{
 		if ((skill != null) && skill.ignoreShield())
 		{
@@ -1217,18 +1247,17 @@ public class Formulas
 		
 		byte shldSuccess = SHIELD_DEFENSE_FAILED;
 		
-		// If attacker use bow and target wear shield, shield block rate is multiplied by 1.3 (30%).
+		// Interlude: block rate x3 against bows and x3 against critical hits (aCis rev 409).
 		final Weapon atWeapon = attacker.getActiveWeaponItem();
-		if ((atWeapon != null) && (atWeapon.getItemType() == WeaponType.BOW))
-		{
-			shldRate *= 1.3;
-		}
+		shldRate *= getShieldRateMultiplier((atWeapon != null) && (atWeapon.getItemType() == WeaponType.BOW), isCrit);
 		
-		if ((shldRate > 0) && ((100 - PlayerConfig.ALT_PERFECT_SHLD_BLOCK) < Rnd.get(100)))
+		// One roll for both results, as in aCis rev 409: perfect block below AltPerfectShieldBlockRate, normal block below the block rate.
+		final int chance = Rnd.get(100);
+		if (chance < PlayerConfig.ALT_PERFECT_SHLD_BLOCK)
 		{
 			shldSuccess = SHIELD_DEFENSE_PERFECT_BLOCK;
 		}
-		else if (shldRate > Rnd.get(100))
+		else if (chance < shldRate)
 		{
 			shldSuccess = SHIELD_DEFENSE_SUCCEED;
 		}
@@ -1265,6 +1294,11 @@ public class Formulas
 		return calcShldUse(attacker, target, null, true);
 	}
 	
+	public static byte calcShldUse(Creature attacker, Creature target, boolean isCrit)
+	{
+		return calcShldUse(attacker, target, null, true, isCrit);
+	}
+	
 	public static boolean calcMagicAffected(Creature actor, Creature target, Skill skill)
 	{
 		// TODO: CHECK/FIX THIS FORMULA UP!!
@@ -1298,6 +1332,42 @@ public class Formulas
 	}
 	
 	/**
+	 * Interlude resisting stat modifier for debuffs, ported from aCis rev 409 (net.sf.l2j.gameserver.skills.Formulas#calcSkillStatModifier).<br>
+	 * CON resists stun, bleed and poison type skills, MEN resists magic debuffs: 2 - sqrt(stat bonus). Other stats do not modify the chance.
+	 * @param property the skill basic property
+	 * @param statBonus the target bonus for that stat (BaseStat.calcBonus)
+	 * @param isMagic the skill is magic
+	 * @return the modifier, never below 0
+	 */
+	public static double getDebuffStatModifier(BaseStat property, double statBonus, boolean isMagic)
+	{
+		double multiplier = 1;
+		if ((property == BaseStat.CON) || ((property == BaseStat.MEN) && isMagic))
+		{
+			multiplier = 2 - Math.sqrt(statBonus);
+		}
+		return Math.max(0, multiplier);
+	}
+	
+	/**
+	 * Interlude level modifier for debuffs, ported from aCis rev 409 (net.sf.l2j.gameserver.skills.Formulas#getLevelModifier).
+	 * @param attackerLevel the skill magic level, or the attacker level
+	 * @param lvlDepend the skill level dependency (Mobius lvlBonusRate)
+	 * @param targetLevel the target level
+	 * @return 1 when the skill does not depend on level, otherwise 1 + 0.5% per level above or 1% per level below
+	 */
+	public static double getDebuffLevelModifier(int attackerLevel, int lvlDepend, int targetLevel)
+	{
+		if (lvlDepend == 0)
+		{
+			return 1;
+		}
+		
+		final int delta = (attackerLevel + lvlDepend) - targetLevel;
+		return 1 + ((delta < 0 ? 0.01 : 0.005) * delta);
+	}
+	
+	/**
 	 * Calculates the effect landing success.
 	 * @param attacker the attacker
 	 * @param target the target
@@ -1327,68 +1397,34 @@ public class Formulas
 			return true;
 		}
 		
-		int magicLevel = skill.getMagicLevel();
-		if (magicLevel <= -1)
+		// Interlude: a perfect shield block stops the debuff (aCis rev 409 calcSkillSuccess). Independent roll, without system message.
+		if (skill.isDebuff() && (calcShldUse(attacker, target, skill, false) == SHIELD_DEFENSE_PERFECT_BLOCK))
 		{
-			magicLevel = target.getLevel() + 3;
+			final SystemMessage sm = new SystemMessage(SystemMessageId.S1_HAS_RESISTED_YOUR_S2);
+			sm.addString(target.getName());
+			sm.addSkillName(skill);
+			attacker.sendPacket(sm);
+			return false;
 		}
 		
-		int targetBaseStat = 0;
-		switch (skill.getBasicProperty())
-		{
-			case STR:
-			{
-				targetBaseStat = target.getSTR();
-				break;
-			}
-			case DEX:
-			{
-				targetBaseStat = target.getDEX();
-				break;
-			}
-			case CON:
-			{
-				targetBaseStat = target.getCON();
-				break;
-			}
-			case INT:
-			{
-				targetBaseStat = target.getINT();
-				break;
-			}
-			case MEN:
-			{
-				targetBaseStat = target.getMEN();
-				break;
-			}
-			case WIT:
-			{
-				targetBaseStat = target.getWIT();
-				break;
-			}
-		}
-		
-		final double baseMod = ((((((magicLevel - target.getLevel()) + 3) * skill.getLvlBonusRate()) + activateRate) + 30.0) - targetBaseStat);
-		final double elementMod = calcAttributeBonus(attacker, target, skill);
+		// Interlude landing formula, ported from aCis rev 409 (net.sf.l2j.gameserver.skills.Formulas#calcSkillSuccess):
+		// rate = base chance * stat modifier * vulnerability * M.Atk modifier * level modifier.
+		// The Mobius activateRate is used as the aCis effect power, basicProperty picks the resisting stat, lvlBonusRate plays the aCis lvlDepend role,
+		// and the Mobius trait and debuff vulnerability stats stand for the aCis vulnerability stats.
+		final double statMod = getDebuffStatModifier(skill.getBasicProperty(), skill.getBasicProperty() == BaseStat.NONE ? 1 : skill.getBasicProperty().calcBonus(target), skill.isMagic());
 		final double traitMod = calcGeneralTraitBonus(attacker, target, skill.getTraitType(), false);
 		final double buffDebuffMod = 1 + (target.calcStat(skill.isDebuff() ? Stat.DEBUFF_VULN : Stat.BUFF_VULN, 1, null, null) / 100);
 		double mAtkMod = 1;
-		
 		if (skill.isMagic())
 		{
 			final double mAtk = attacker.getMAtk(null, null);
-			double val = 0;
-			if (attacker.isChargedShot(ShotType.BLESSED_SPIRITSHOTS))
-			{
-				val = mAtk * 3.0; // 3.0 is the blessed spiritshot multiplier.
-			}
-			
-			val += mAtk;
-			val = (Math.sqrt(val) / target.getMDef(null, null)) * 11.0;
-			mAtkMod = val;
+			final double val = attacker.isChargedShot(ShotType.BLESSED_SPIRITSHOTS) ? mAtk * 4.0 : mAtk;
+			mAtkMod = (Math.sqrt(val) / target.getMDef(null, null)) * 11.0;
 		}
 		
-		final double rate = baseMod * elementMod * traitMod * mAtkMod * buffDebuffMod;
+		final int attackerLevel = skill.getMagicLevel() > 0 ? skill.getMagicLevel() : attacker.getLevel();
+		final double lvlMod = getDebuffLevelModifier(attackerLevel, skill.getLvlBonusRate(), target.getLevel());
+		final double rate = activateRate * statMod * traitMod * buffDebuffMod * mAtkMod * lvlMod;
 		final double finalRate = traitMod > 0 ? Math.clamp(rate, skill.getMinChance(), skill.getMaxChance()) : 0;
 		
 		if (finalRate <= Rnd.get(100))
@@ -1737,22 +1773,49 @@ public class Formulas
 		return creature.calcStat(Stat.FALL, (fallHeight * creature.getMaxHp()) / 1000, null, null);
 	}
 	
+	/** Interlude blow chance cap in percent (aCis rev 409: 800 / 1000, Backstab 1000 / 1000). */
+	public static final double BLOW_CHANCE_CAP = 80;
+	
+	/**
+	 * Interlude blow position multiplier, ported from aCis rev 409 (net.sf.l2j.gameserver.skills.Formulas#calcBlowRate).
+	 * @param behind attacker is behind the target
+	 * @param front attacker is in front of the target
+	 * @return 1.15 behind, 1.1 on the side, 1 in front
+	 */
+	public static double getBlowPositionMultiplier(boolean behind, boolean front)
+	{
+		return behind ? 1.15 : (front ? 1 : 1.1);
+	}
+	
+	/**
+	 * Interlude blow land chance in percent, ported from aCis rev 409 (net.sf.l2j.gameserver.skills.Formulas#calcBlowRate).<br>
+	 * aCis keeps the base rate in per mille and doubles it; Mobius blowChance is in percent, so the same formula is blowChance * 2 * DEX bonus * blow rate stat * position, capped at 80% (100% for Backstab).
+	 * @param blowChance the skill blow chance in percent
+	 * @param dexMod the DEX bonus of the attacker
+	 * @param blowRateMul the blow rate stat multiplier of the attacker
+	 * @param behind attacker is behind the target
+	 * @param front attacker is in front of the target
+	 * @param isBackstab the skill is Backstab
+	 * @return the chance in percent
+	 */
+	public static double calcBlowChance(double blowChance, double dexMod, double blowRateMul, boolean behind, boolean front, boolean isBackstab)
+	{
+		final double rate = blowChance * 2 * dexMod * blowRateMul * getBlowPositionMultiplier(behind, front);
+		return Math.min(rate, isBackstab ? 100 : BLOW_CHANCE_CAP);
+	}
+	
 	public static boolean calcBlowSuccess(Creature creature, Creature target, Skill skill)
 	{
-		final double dexMod = BaseStat.DEX.calcBonus(creature);
-		
-		// Apply DEX Mod.
 		final double blowChance = skill.getBlowChance();
+		if (blowChance <= 0)
+		{
+			return false;
+		}
 		
-		// Apply Position Bonus (TODO: values are unconfirmed, possibly custom, remove or update when confirmed).
-		final double sideMod = (creature.isInFrontOf(target)) ? 1 : (creature.isBehind(target)) ? 2 : 1.5;
-		
-		// Apply all mods.
-		final double baseRate = blowChance * dexMod * sideMod;
-		
-		// Apply blow rates
-		final double rate = creature.calcStat(Stat.BLOW_RATE, baseRate, target, null);
-		return Rnd.get(100) < rate;
+		final double dexMod = BaseStat.DEX.calcBonus(creature);
+		final double blowRateMul = creature.calcStat(Stat.BLOW_RATE, 1, target, null);
+		final double rate = calcBlowChance(blowChance, dexMod, blowRateMul, creature.isBehind(target), creature.isInFrontOf(target), skill.getId() == 30);
+		return (Rnd.get(1000) / 10.0) < rate;
 	}
 	
 	public static List<BuffInfo> calcStealEffects(Creature target, int amount)
@@ -1908,48 +1971,47 @@ public class Formulas
 	}
 	
 	/**
-	 * Calculates karma lost upon death.
-	 * @param player
-	 * @param finalExp
-	 * @return the amount of karma player has lost.
+	 * Calculates karma lost upon experience gain (Interlude).<br>
+	 * Ported from aCis rev 409 (net.sf.l2j.gameserver.skills.Formulas#calculateKarmaLost): exp / karmaModifier / 15.
+	 * @param player the player
+	 * @param finalExp the experience gained
+	 * @return the karma points to remove
 	 */
 	public static int calculateKarmaLost(Player player, long finalExp)
 	{
 		final double karmaLossMod = KarmaLossData.getInstance().getModifier(player.getLevel());
 		if (finalExp > 0) // Received experience.
 		{
-			return (int) ((Math.abs(finalExp / RatesConfig.RATE_KARMA_LOST) / karmaLossMod) / 30);
+			return (int) ((Math.abs(finalExp / RatesConfig.RATE_KARMA_LOST) / karmaLossMod) / 15);
 		}
 		
-		return (int) ((Math.abs(finalExp) / karmaLossMod) / 30);
+		return (int) ((Math.abs(finalExp) / karmaLossMod) / 15);
 	}
 	
 	/**
-	 * Calculates karma gain upon playable kill.</br>
-	 * Updated to High Five on 10.09.2014 by Zealar tested in retail.
-	 * @param pkCount
-	 * @param isSummon
+	 * Calculates karma gain upon playable kill (Interlude).<br>
+	 * Ported from aCis rev 409 (net.sf.l2j.gameserver.skills.Formulas#calculateKarmaGain).<br>
+	 * aCis receives the PK count after the kill was counted, while Mobius callers pass it before the increase, so it is adjusted here. Killing a summon does not increase the PK count and gives a quarter of the karma.
+	 * @param pkCount the PK count before this kill
+	 * @param isSummon true if the victim is a summon
 	 * @return karma points that will be added to the player.
 	 */
 	public static int calculateKarmaGain(int pkCount, boolean isSummon)
 	{
-		int result = 43200;
-		if (isSummon)
+		final int pk = isSummon ? pkCount : pkCount + 1;
+		int result = 14400;
+		if (pk < 100)
 		{
-			result = (int) ((((pkCount * 0.375) + 1) * 60) * 4) - 150;
-			if (result > 10800)
-			{
-				return 10800;
-			}
+			result = (int) (((((pk - 1) * 0.5) + 1) * 60) * 4);
+		}
+		else if (pk < 180)
+		{
+			result = (int) (((((pk + 1) * 0.125) + 37.5) * 60) * 4);
 		}
 		
-		if (pkCount < 99)
+		if (isSummon)
 		{
-			result = (int) ((((pkCount * 0.5) + 1) * 60) * 12);
-		}
-		else if (pkCount < 180)
-		{
-			result = (int) ((((pkCount * 0.125) + 37.75) * 60) * 12);
+			result = ((pk & 3) + result) >> 2;
 		}
 		
 		return result;

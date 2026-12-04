@@ -88,7 +88,7 @@ public class OlympiadConfig
 		OLYMPIAD_NONCLASSED_RITEM_C = config.getInt("OlympiadNonClassedRewItemCount", 30);
 		OLYMPIAD_COMP_RITEM = config.getInt("OlympiadCompRewItem", 6651);
 		OLYMPIAD_GP_PER_POINT = config.getInt("OlympiadGPPerPoint", 1000);
-		OLYMPIAD_HERO_POINTS = config.getInt("OlympiadHeroPoints", 100);
+		OLYMPIAD_HERO_POINTS = config.getInt("OlympiadHeroPoints", 300);
 		OLYMPIAD_MAX_POINTS = config.getInt("OlympiadMaxPoints", 10);
 		OLYMPIAD_LOG_FIGHTS = config.getBoolean("OlympiadLogFights", false);
 		OLYMPIAD_SHOW_MONTHLY_WINNERS = config.getBoolean("OlympiadShowMonthlyWinners", true);
@@ -107,7 +107,7 @@ public class OlympiadConfig
 		{
 			LIST_OLY_RESTRICTED_ITEMS.clear();
 		}
-		OLYMPIAD_DISABLE_BLESSED_SPIRITSHOTS = config.getBoolean("OlympiadDisableBlessedSpiritShots", true);
+		OLYMPIAD_DISABLE_BLESSED_SPIRITSHOTS = config.getBoolean("OlympiadDisableBlessedSpiritShots", false);
 		OLYMPIAD_ENCHANT_LIMIT = config.getInt("OlympiadEnchantLimit", -1);
 		OLYMPIAD_WAIT_TIME = config.getInt("OlympiadWaitTime", 120);
 		if ((OLYMPIAD_WAIT_TIME != 120) && (OLYMPIAD_WAIT_TIME != 60) && (OLYMPIAD_WAIT_TIME != 30) && (OLYMPIAD_WAIT_TIME != 15) && (OLYMPIAD_WAIT_TIME != 5))

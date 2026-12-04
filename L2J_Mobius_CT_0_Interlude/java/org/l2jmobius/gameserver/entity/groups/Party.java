@@ -69,10 +69,12 @@ public class Party extends AbstractPlayerGroup
 {
 	private static final Logger LOGGER = Logger.getLogger(Party.class.getName());
 	
+	// Interlude party exp/sp bonus, indexed by member count - 1 (1 to 9 members).
+	// Values ported from aCis rev 409 (net.sf.l2j.gameserver.model.group.Party BONUS_EXP_SP).
 	// @formatter:off
 	private static final double[] BONUS_EXP_SP =
 	{
-		1.0, 1.10, 1.20, 1.30, 1.40, 1.50, 2.0, 2.10, 2.20
+		1.0, 1.30, 1.39, 1.50, 1.54, 1.58, 1.63, 1.67, 1.71
 	};
 	// @formatter:on
 	
