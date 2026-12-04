@@ -824,7 +824,7 @@
 		<targetType>CORPSE_MOB</targetType>
 		<castRange>40</castRange>
 		<effectRange>400</effectRange>
-		<hitTime>15000</hitTime>
+		<hitTime>1500</hitTime>
 		<isMagic>1</isMagic> <!-- Magic Skill -->
 		<itemConsumeCount>#itemConsumeCount</itemConsumeCount>
 		<itemConsumeId>1459</itemConsumeId> <!-- Crystal: C-Grade -->
@@ -1729,7 +1729,7 @@
 		<targetType>CORPSE_MOB</targetType>
 		<castRange>40</castRange>
 		<effectRange>400</effectRange>
-		<hitTime>15000</hitTime>
+		<hitTime>1500</hitTime>
 		<isMagic>1</isMagic> <!-- Magic Skill -->
 		<itemConsumeCount>3</itemConsumeCount>
 		<itemConsumeId>1458</itemConsumeId> <!-- Crystal: D-Grade -->
@@ -2394,7 +2394,7 @@
 		<basicProperty>MEN</basicProperty>
 		<castRange>600</castRange>
 		<effectPoint>-100</effectPoint>
-		<effectRange>900</effectRange>
+		<effectRange>1100</effectRange>
 		<hitTime>4000</hitTime>
 		<isDebuff>true</isDebuff>
 		<isMagic>1</isMagic> <!-- Magic Skill -->

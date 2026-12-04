@@ -91,9 +91,11 @@ def parse_acis(path):
                         funcs += ['eff:' + x for x in acis_funcs(ef, tables, fidx)]
                         t = resolve(ef.get('time'), tables, fidx)
                         c = resolve(ef.get('count'), tables, fidx) or 1
+                        if t is None and ef.get('count') is not None:
+                            t = 1
                         if t is not None and not abn:
                             try:
-                                abn['abnTime'] = t * c if isinstance(c, int) and c > 1 and (ef.get('name') in ('DamOverTime', 'ManaDamOverTime', 'HealOverTime', 'ManaHealOverTime', 'CombatPointHealOverTime', 'RelaxEffect', 'SilentMove', 'ChanceSkillTrigger')) else t
+                                abn['abnTime'] = t * c if isinstance(c, int) and c > 1 else t
                             except TypeError:
                                 abn['abnTime'] = t
                             abn['abnType'] = (ef.get('stackType') or '').upper() or None
@@ -120,13 +122,19 @@ def parse_acis(path):
                     'nextDanceCost': s.get('nextDanceCost'),
                     'effects': sorted(effects),
                     'funcs': sorted(funcs),
+                    'baseCritRate': s.get('baseCritRate'),
+                    'lethal1': s.get('lethal1'),
+                    'lethal2': s.get('lethal2'),
                 }
                 if stype in DAMAGE_TYPES or stype in HEAL_TYPES:
                     rec['power'] = power
                 elif power is not None:
                     rec['landRate'] = power
                 if s.get('baseLandRate') is not None:
-                    rec['landRate'] = s.get('baseLandRate')
+                    if stype == 'BLOW':
+                        rec['blowChance'] = s.get('baseLandRate')
+                    else:
+                        rec['landRate'] = s.get('baseLandRate')
                 rec.update(abn)
                 if s.get('abnormalLvl') is not None:
                     rec['abnLevel'] = s.get('abnormalLvl')
@@ -151,7 +159,10 @@ def mob_funcs(node, tables, idx):
     res = []
     for f in node:
         if f.tag in FUNC_OPS:
-            val = f.get('val') if f.get('val') is not None else (f.text or '')
+            val = f.get('val')
+            if val is None:
+                v = f.find('value')
+                val = v.text if v is not None else (f.text or '')
             res.append('%s:%s:%s' % (f.tag.lower(), (f.get('stat') or '').lower(), resolve(val, tables, idx)))
     return sorted(res)
 
@@ -159,7 +170,7 @@ def mob_funcs(node, tables, idx):
 SIMPLE = {'operateType': 'operate', 'targetType': 'target', 'magicLevel': 'magicLevel', 'hitTime': 'castTime', 'coolTime': 'coolTime',
           'reuseDelay': 'reuse', 'mpConsume': 'mpConsume', 'mpInitialConsume': 'mpInitial', 'hpConsume': 'hpConsume', 'castRange': 'castRange',
           'effectRange': 'effectRange', 'affectRange': 'radius', 'abnormalTime': 'abnTime', 'abnormalType': 'abnType', 'abnormalLevel': 'abnLevel',
-          'activateRate': 'landRate', 'power': 'power', 'isMagic': 'isMagic', 'isDance': 'isDance', 'nextDanceCost': 'nextDanceCost', 'magicType': 'magicType'}
+          'activateRate': 'landRate', 'power': 'power', 'isMagic': 'isMagic', 'isDance': 'isDance', 'nextDanceCost': 'nextDanceCost', 'magicType': 'magicType', 'baseCritRate': 'baseCritRate', 'blowChance': 'blowChance'}
 
 
 def parse_mobius(path):
@@ -188,16 +199,35 @@ def parse_mobius(path):
                         rec[key] = resolve(en.text or '', tables, idx)
                 effects, funcs = [], []
                 eff_power = None
-                for block in ('effects', 'selfEffects', 'startEffects', 'channelingEffects', 'endEffects'):
+                eff_chance = None
+                eff_time = None
+                blocks = ['effects', 'selfEffects', 'startEffects', 'channelingEffects', 'endEffects']
+                if route and sk.find('enchant%deffects' % route) is not None:
+                    blocks[0] = 'enchant%deffects' % route
+                fidx = idx if route else base_idx
+                for block in blocks:
                     b = sk.find(block)
                     if b is None:
                         continue
                     for ef in b.findall('effect'):
                         effects.append(ef.get('name'))
-                        funcs += ['eff:' + x for x in mob_funcs(ef, tables, base_idx if not route else levels)]
+                        funcs += ['eff:' + x for x in mob_funcs(ef, tables, fidx)]
                         p = ef.find('power')
-                        if p is not None and eff_power is None:
-                            eff_power = mob_value(p, tables, base_idx)
+                        if p is not None and (eff_power is None or ef.get('name') not in ('HealOverTime', 'DamOverTime', 'ManaHealOverTime', 'CpHealOverTime')):
+                            eff_power = mob_value(p, tables, fidx)
+                        c = ef.find('chance')
+                        if c is not None and eff_chance is None:
+                            eff_chance = mob_value(c, tables, fidx)
+                        if ef.get('abnormalTime') and eff_time is None:
+                            eff_time = resolve(ef.get('abnormalTime'), tables, fidx)
+                        for tag, key in (('fullLethal', 'lethal2'), ('halfLethal', 'lethal1')):
+                            e = ef.find(tag)
+                            if e is not None:
+                                rec[key] = mob_value(e, tables, fidx)
+                if rec.get('landRate') is None and eff_chance is not None:
+                    rec['landRate'] = eff_chance
+                if rec.get('abnTime') is None and eff_time is not None:
+                    rec['abnTime'] = eff_time
                 funcs += mob_funcs(sk, tables, base_idx)
                 if rec.get('power') is None and eff_power is not None:
                     rec['power'] = eff_power

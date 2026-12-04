@@ -1178,7 +1178,7 @@
 		<hitTime>2000</hitTime>
 		<magicLevel>#magicLevel</magicLevel>
 		<mpConsume>#mpConsume</mpConsume>
-		<reuseDelay>180000</reuseDelay>
+		<reuseDelay>10000</reuseDelay>
 		<enchant1 name="magicLevel">#enchMagicLvl</enchant1>
 		<enchant1 name="abnormalLevel">#ench1abnormalLevel</enchant1>
 		<enchant2 name="magicLevel">#enchMagicLvl</enchant2>
@@ -1860,7 +1860,7 @@
 		<itemConsumeId>1461</itemConsumeId> <!-- Crystal: A-Grade -->
 		<magicLevel>66</magicLevel>
 		<mpConsume>366</mpConsume>
-		<reuseDelay>1800000</reuseDelay>
+		<reuseDelay>600000</reuseDelay>
 		<conditions msgId="129">
 			<and>
 				<player invSize="10" />
@@ -2351,7 +2351,7 @@
 		<baseCritRate>10</baseCritRate>
 		<castRange>600</castRange>
 		<effectPoint>-340</effectPoint>
-		<effectRange>1100</effectRange>
+		<effectRange>1000</effectRange>
 		<hitTime>1500</hitTime>
 		<hpConsume>50</hpConsume>
 		<magicLevel>78</magicLevel>

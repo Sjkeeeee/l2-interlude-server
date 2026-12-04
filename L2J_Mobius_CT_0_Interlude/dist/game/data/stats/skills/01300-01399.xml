@@ -1064,6 +1064,7 @@
 		<targetType>SELF</targetType>
 		<isMagic>2</isMagic> <!-- Static Skill -->
 		<magicLevel>1</magicLevel>
+		<hitTime>500</hitTime>
 		<effects>
 			<effect name="OpenDwarfRecipeBook" />
 		</effects>
@@ -1075,6 +1076,7 @@
 		<targetType>SELF</targetType>
 		<isMagic>2</isMagic> <!-- Static Skill -->
 		<magicLevel>1</magicLevel>
+		<hitTime>500</hitTime>
 		<effects>
 			<effect name="OpenCommonRecipeBook" />
 		</effects>
@@ -2916,7 +2918,7 @@
 		<affectRange>200</affectRange>
 		<castRange>500</castRange>
 		<effectPoint>#effectPoints</effectPoint>
-		<effectRange>900</effectRange>
+		<effectRange>1000</effectRange>
 		<hitTime>6000</hitTime> <!-- Epilogue Modification -->
 		<isMagic>1</isMagic> <!-- Magic Skill -->
 		<magicLevel>#magicLevel</magicLevel>
@@ -3762,9 +3764,9 @@
 		<abnormalLevel>#abnormalLevels</abnormalLevel>
 		<abnormalTime>1200</abnormalTime>
 		<abnormalType>CHEAP_MAGIC</abnormalType>
-		<castRange>600</castRange>
+		<castRange>400</castRange>
 		<effectPoint>#effectPoints</effectPoint>
-		<effectRange>1100</effectRange>
+		<effectRange>900</effectRange>
 		<hitTime>4000</hitTime>
 		<isMagic>1</isMagic> <!-- Magic Skill -->
 		<itemConsumeCount>#itemConsumeCount</itemConsumeCount>
@@ -3864,7 +3866,7 @@
 		<targetType>ONE</targetType>
 		<castRange>900</castRange>
 		<effectPoint>-100</effectPoint>
-		<effectRange>1250</effectRange>
+		<effectRange>1400</effectRange>
 		<hitTime>4000</hitTime>
 		<isMagic>1</isMagic> <!-- Magic Skill -->
 		<isPvPOnly>true</isPvPOnly>

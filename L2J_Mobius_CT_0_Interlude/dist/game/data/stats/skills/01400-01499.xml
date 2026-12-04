@@ -87,7 +87,7 @@
 		<targetType>ONE</targetType>
 		<castRange>900</castRange>
 		<effectPoint>#effectPoints</effectPoint>
-		<effectRange>1100</effectRange>
+		<effectRange>1400</effectRange>
 		<hitTime>4000</hitTime>
 		<isMagic>1</isMagic> <!-- Magic Skill -->
 		<itemConsumeCount>#itemConsumeCount</itemConsumeCount>
@@ -431,7 +431,7 @@
 		<magicLevel>79</magicLevel>
 		<mpConsume>115</mpConsume>
 		<mpInitialConsume>29</mpInitialConsume>
-		<reuseDelay>300000</reuseDelay>
+		<reuseDelay>20000</reuseDelay>
 		<conditions>
 			<player canSummon="true" />
 		</conditions>
@@ -456,7 +456,7 @@
 		<magicLevel>79</magicLevel>
 		<mpConsume>115</mpConsume>
 		<mpInitialConsume>29</mpInitialConsume>
-		<reuseDelay>300000</reuseDelay>
+		<reuseDelay>20000</reuseDelay>
 		<conditions>
 			<player canSummon="true" />
 		</conditions>
@@ -483,7 +483,7 @@
 		<magicLevel>79</magicLevel>
 		<mpConsume>115</mpConsume>
 		<mpInitialConsume>29</mpInitialConsume>
-		<reuseDelay>300000</reuseDelay>
+		<reuseDelay>20000</reuseDelay>
 		<conditions>
 			<player canSummon="true" />
 		</conditions>
@@ -503,7 +503,7 @@
 		<targetType>ONE</targetType>
 		<castRange>600</castRange>
 		<effectPoint>455</effectPoint>
-		<effectRange>900</effectRange>
+		<effectRange>1100</effectRange>
 		<hitTime>4000</hitTime>
 		<isMagic>1</isMagic> <!-- Magic Skill -->
 		<itemConsumeCount>1</itemConsumeCount>
@@ -511,7 +511,7 @@
 		<magicLevel>78</magicLevel>
 		<mpConsume>46</mpConsume>
 		<mpInitialConsume>12</mpInitialConsume>
-		<reuseDelay>120000</reuseDelay>
+		<reuseDelay>32000</reuseDelay>
 		<effects>
 			<effect name="DispelByCategory">
 				<slot>debuff</slot>
@@ -582,7 +582,7 @@
 		<magicLevel>79</magicLevel>
 		<mpConsume>23</mpConsume>
 		<mpInitialConsume>4</mpInitialConsume>
-		<reuseDelay>15000</reuseDelay>
+		<reuseDelay>30000</reuseDelay>
 		<effects>
 			<effect name="SkillTurning">
 				<chance>50</chance>
@@ -672,7 +672,7 @@
 		<magicLevel>78</magicLevel>
 		<mpConsume>227</mpConsume>
 		<mpInitialConsume>57</mpInitialConsume>
-		<reuseDelay>120000</reuseDelay>
+		<reuseDelay>1200000</reuseDelay>
 		<effects>
 			<effect name="Buff">
 				<sub stat="cancelVuln">30</sub>
@@ -697,7 +697,7 @@
 		<magicLevel>79</magicLevel>
 		<mpConsume>227</mpConsume>
 		<mpInitialConsume>57</mpInitialConsume>
-		<reuseDelay>120000</reuseDelay>
+		<reuseDelay>1200000</reuseDelay>
 		<effects>
 			<effect name="Buff">
 				<add stat="maxCp">800</add>
@@ -830,7 +830,7 @@
 		<magicLevel>64</magicLevel>
 		<mpConsume>48</mpConsume>
 		<mpInitialConsume>12</mpInitialConsume>
-		<reuseDelay>1800000</reuseDelay>
+		<reuseDelay>2400000</reuseDelay>
 		<effects>
 			<effect name="Invincible" />
 			<effect name="Buff">

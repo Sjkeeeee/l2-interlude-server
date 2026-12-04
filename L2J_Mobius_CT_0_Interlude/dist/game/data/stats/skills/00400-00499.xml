@@ -91,7 +91,7 @@
 		<castRange>40</castRange>
 		<coolTime>200</coolTime>
 		<effectPoint>#effectPoints</effectPoint>
-		<effectRange>90</effectRange>
+		<effectRange>400</effectRange>
 		<element>4</element> <!-- Holy -->
 		<elementPower>20</elementPower>
 		<hitTime>1300</hitTime>
@@ -209,7 +209,7 @@
 		<castRange>40</castRange>
 		<coolTime>200</coolTime>
 		<effectPoint>#effectPoints</effectPoint>
-		<effectRange>90</effectRange>
+		<effectRange>400</effectRange>
 		<element>5</element> <!-- Dark -->
 		<elementPower>20</elementPower>
 		<hitTime>1300</hitTime>
@@ -315,7 +315,7 @@
 		<basicProperty>MEN</basicProperty>
 		<castRange>150</castRange>
 		<effectPoint>#effectPoints</effectPoint>
-		<effectRange>300</effectRange>
+		<effectRange>500</effectRange>
 		<hitTime>2000</hitTime>
 		<isDebuff>true</isDebuff>
 		<lvlBonusRate>2</lvlBonusRate>
@@ -413,7 +413,7 @@
 		<basicProperty>MEN</basicProperty>
 		<castRange>600</castRange>
 		<effectPoint>#effectPoints</effectPoint>
-		<effectRange>900</effectRange>
+		<effectRange>1100</effectRange>
 		<hitTime>2000</hitTime>
 		<isDebuff>true</isDebuff>
 		<lvlBonusRate>2</lvlBonusRate>
@@ -1644,7 +1644,7 @@
 		<castRange>400</castRange>
 		<channelingSkillId>5104</channelingSkillId>
 		<effectPoint>1</effectPoint>
-		<effectRange>600</effectRange>
+		<effectRange>1400</effectRange>
 		<hitTime>15000</hitTime>
 		<isMagic>2</isMagic> <!-- Static Skill -->
 		<magicLevel>77</magicLevel>
@@ -1660,7 +1660,7 @@
 		<castRange>400</castRange>
 		<channelingSkillId>5105</channelingSkillId>
 		<effectPoint>1</effectPoint>
-		<effectRange>600</effectRange>
+		<effectRange>1400</effectRange>
 		<hitTime>15000</hitTime>
 		<isMagic>2</isMagic> <!-- Static Skill -->
 		<magicLevel>77</magicLevel>
@@ -1838,7 +1838,7 @@
 		<lvlBonusRate>1</lvlBonusRate>
 		<magicLevel>79</magicLevel>
 		<mpConsume>54</mpConsume>
-		<reuseDelay>240000</reuseDelay>
+		<reuseDelay>480000</reuseDelay>
 		<trait>DERANGEMENT</trait>
 		<effects>
 			<effect name="Mute" />
@@ -1896,7 +1896,7 @@
 		<hitTime>1500</hitTime>
 		<magicLevel>78</magicLevel>
 		<mpConsume>57</mpConsume>
-		<reuseDelay>120000</reuseDelay>
+		<reuseDelay>600000</reuseDelay>
 		<effects>
 			<effect name="CpHeal">
 				<power>1000</power>
@@ -2015,7 +2015,7 @@
 		<hitTime>2000</hitTime>
 		<magicLevel>79</magicLevel>
 		<mpConsume>43</mpConsume>
-		<reuseDelay>300000</reuseDelay>
+		<reuseDelay>600000</reuseDelay>
 		<effects>
 			<effect name="TriggerSkillByDamageReceived">
 				<attackerType>Playable</attackerType>
@@ -2250,10 +2250,10 @@
 		<targetType>ONE</targetType>
 		<castRange>150</castRange>
 		<effectPoint>#effectPoints</effectPoint>
-		<effectRange>300</effectRange>
+		<effectRange>650</effectRange>
 		<element>5</element> <!-- Dark -->
 		<elementPower>20</elementPower>
-		<hitTime>4000</hitTime>
+		<hitTime>2000</hitTime>
 		<itemConsumeCount>#itemConsumeCount</itemConsumeCount>
 		<itemConsumeId>1785</itemConsumeId> <!-- Soul Ore -->
 		<magicLevel>#magicLevel</magicLevel>
@@ -2366,7 +2366,7 @@
 		<lvlBonusRate>1</lvlBonusRate>
 		<magicLevel>#magicLevel</magicLevel>
 		<mpConsume>55</mpConsume>
-		<reuseDelay>13000</reuseDelay>
+		<reuseDelay>12000</reuseDelay>
 		<trait>SHOCK</trait>
 		<enchant1 name="magicLevel">#enchMagicLvl</enchant1>
 		<conditions msgId="113" addName="1">
@@ -2391,10 +2391,10 @@
 		<operateType>A1</operateType>
 		<targetType>SELF</targetType>
 		<effectPoint>1</effectPoint>
-		<hitTime>4000</hitTime>
+		<hitTime>3000</hitTime>
 		<magicLevel>60</magicLevel>
 		<mpConsume>60</mpConsume>
-		<reuseDelay>6000</reuseDelay>
+		<reuseDelay>30000</reuseDelay>
 		<effects>
 			<effect name="DispelBySlot">
 				<dispel>ROOT_PHYSICALLY,3</dispel>
@@ -2592,7 +2592,7 @@
 		<hitTime>3000</hitTime>
 		<magicLevel>#magicLevel</magicLevel>
 		<mpConsume>#mpConsume</mpConsume>
-		<reuseDelay>30000</reuseDelay>
+		<reuseDelay>12000</reuseDelay>
 		<conditions msgId="113" addName="1">
 			<player Charges="#chargeConsume" /> <!-- Level 2 3 Focused Force charge required. -->
 		</conditions>

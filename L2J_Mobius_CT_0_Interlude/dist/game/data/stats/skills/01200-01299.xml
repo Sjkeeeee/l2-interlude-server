@@ -1190,7 +1190,7 @@
 		<basicProperty>MEN</basicProperty>
 		<castRange>#castRange</castRange>
 		<effectPoint>#effectPoints</effectPoint>
-		<effectRange>#effectRange</effectRange>
+		<effectRange>1400</effectRange>
 		<element>3</element> <!-- Earth -->
 		<elementPower>20</elementPower>
 		<hitTime>1500</hitTime>
@@ -1312,7 +1312,7 @@
 		<basicProperty>MEN</basicProperty>
 		<castRange>#castRange</castRange>
 		<effectPoint>#effectPoints</effectPoint>
-		<effectRange>#effectRange</effectRange>
+		<effectRange>1400</effectRange>
 		<hitTime>1500</hitTime>
 		<isDebuff>true</isDebuff>
 		<isMagic>1</isMagic> <!-- Magic Skill -->

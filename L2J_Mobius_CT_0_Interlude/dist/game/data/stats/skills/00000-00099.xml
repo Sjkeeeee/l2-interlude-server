@@ -2538,9 +2538,9 @@
 		<mpConsume>3</mpConsume>
 		<reuseDelay>500</reuseDelay>
 		<enchant1 name="magicLevel">#enchMagicLvl</enchant1>
-		<enchant1 name="reuseDelay">0</enchant1>
+		<enchant1 name="reuseDelay">500</enchant1>
 		<enchant2 name="magicLevel">#enchMagicLvl</enchant2>
-		<enchant2 name="reuseDelay">0</enchant2>
+		<enchant2 name="reuseDelay">500</enchant2>
 		<conditions>
 			<player canSweep="true" />
 		</conditions>
@@ -3069,7 +3069,7 @@
 		<enchant1 name="effectRange">#ench1effectRange</enchant1>
 		<enchant1 name="magicLevel">#enchMagicLvl</enchant1>
 		<enchant1 name="mpConsume">#ench1mpConsume</enchant1>
-		<enchant1 name="reuseDelay">2000</enchant1>
+		<enchant1 name="reuseDelay">10000</enchant1>
 		<effects>
 			<effect name="AddHate">
 				<power>500</power>
@@ -3491,7 +3491,7 @@
 		<basicProperty>MEN</basicProperty>
 		<castRange>600</castRange>
 		<effectPoint>-100</effectPoint>
-		<effectRange>900</effectRange>
+		<effectRange>1100</effectRange>
 		<hitTime>3000</hitTime>
 		<isMagic>1</isMagic> <!-- Magic Skill -->
 		<lvlBonusRate>1</lvlBonusRate>

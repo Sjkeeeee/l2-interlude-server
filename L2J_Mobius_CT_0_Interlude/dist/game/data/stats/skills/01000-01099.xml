@@ -3187,7 +3187,7 @@
 		<mpConsume>#mpConsume</mpConsume>
 		<mpInitialConsume>#mpInitialConsume</mpInitialConsume>
 		<removedOnDamage>true</removedOnDamage>
-		<reuseDelay>6000</reuseDelay>
+		<reuseDelay>10000</reuseDelay>
 		<trait>SLEEP</trait>
 		<enchant1 name="activateRate">#ench1ActivateRates</enchant1>
 		<enchant1 name="magicLevel">#enchMagicLvl</enchant1>
@@ -4292,7 +4292,7 @@
 		<basicProperty>MEN</basicProperty>
 		<castRange>600</castRange>
 		<effectPoint>-100</effectPoint>
-		<effectRange>900</effectRange>
+		<effectRange>1100</effectRange>
 		<hitTime>4000</hitTime>
 		<isDebuff>true</isDebuff>
 		<isMagic>1</isMagic> <!-- Magic Skill -->

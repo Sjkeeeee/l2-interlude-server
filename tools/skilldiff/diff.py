@@ -1,13 +1,31 @@
 #!/usr/bin/env python3
-"""Diffs parsed aCis vs Mobius skills and trees. Usage: diff.py <skills.json> <trees.json> <outdir>
+"""Diffs parsed aCis vs Mobius skills and trees. Usage: diff.py <skills.json> <trees.json> <outdir> [ref.json]
+ref.json: a second Interlude dataset in the old L2J format (L2jBrasil, GPL-3.0) parsed like aCis; where it agrees with Mobius
+against aCis the difference is marked 'disputed' and left alone by the fixer.
 Writes diff.json (all differences) and prints counts. Player skills = skill ids found in any class skill tree of either server."""
 import json, os, sys, collections
 
 TARGET_MAP = {'ALLY': 'PARTY_CLAN', 'SUMMON': 'SERVITOR', 'CORPSE_PLAYER': 'PC_BODY', 'CORPSE_ALLY': 'CORPSE_CLAN', 'PARTY_OTHER': 'PARTY_NOTME',
               'UNDEAD': 'ONE', 'AURA_UNDEAD': 'AURA'}
 OPERATE_MAP = {'ACTIVE': 'A', 'PASSIVE': 'P', 'TOGGLE': 'T'}
-FIELDS = ['power', 'landRate', 'castTime', 'coolTime', 'reuse', 'mpConsume', 'mpInitial', 'hpConsume', 'castRange', 'effectRange', 'radius',
-          'abnTime', 'abnType', 'abnLevel', 'magicLevel', 'target', 'operate', 'funcs']
+FIELDS = ['power', 'landRate', 'castTime', 'coolTime', 'reuse', 'mpTotal', 'hpConsume', 'castRange', 'effectRange', 'radius',
+          'abnTime', 'abnType', 'abnLevel', 'magicLevel', 'target', 'operate', 'funcs', 'baseCritRate', 'blowChance', 'lethal1', 'lethal2']
+DEBUFF_TYPES = {'DEBUFF', 'STUN', 'ROOT', 'SLEEP', 'PARALYZE', 'FEAR', 'MUTE', 'CONFUSION', 'AGGDEBUFF', 'CANCEL', 'NEGATE', 'WEAKNESS', 'POISON', 'BLEED',
+                'ERASE', 'BETRAY', 'MAGE_BANE', 'WARRIOR_BANE', 'CANCEL_DEBUFF', 'AGGREDUCE_CHAR', 'AGGREMOVE', 'DOT', 'MDOT', 'UNSUMMON_ENEMY_PET', 'SPOIL', 'SOW'}
+
+
+STAT_MAP = {'catkadd': 'critdmgadd', 'rcrit': 'critrate', 'gainhp': 'healeffect', 'gainmp': 'manacharge', 'catk': 'critdmg', 'catkpos': 'critdmgpos',
+            'skillmastery': 'skillcritical'}
+
+
+def norm_func(f):
+    op, stat, val = f.split(':', 2)
+    stat = STAT_MAP.get(stat, stat)
+    if op == 'addmul':
+        op = 'sub' if stat.endswith('vuln') else 'add'
+    elif op == 'subdiv':
+        op = 'add' if stat.endswith('vuln') else 'sub'
+    return '%s:%s:%s' % (op, stat, val)
 
 
 def norm(field, v):
@@ -21,12 +39,25 @@ def norm(field, v):
         return str(v).upper()
     if field == 'funcs':
         # stat functions only; Mobius and aCis name effects differently, so effect names are not compared
-        return sorted(x.replace('eff:', '') for x in v)
+        return sorted(norm_func(x.replace('eff:', '')) for x in v)
     return v
+
+
+def mp_total(r):
+    if r.get('mpConsume') is None and r.get('mpInitial') is None:
+        return None
+    try:
+        return (r.get('mpConsume') or 0) + (r.get('mpInitial') or 0)
+    except TypeError:
+        return None
 
 
 def main():
     sk = json.load(open(sys.argv[1]))
+    ref = json.load(open(sys.argv[4])) if len(sys.argv) > 4 else {}
+    for side in (sk['acis'], sk['mobius'], ref):
+        for r in side.values():
+            r['mpTotal'] = mp_total(r)
     tr = json.load(open(sys.argv[2]))
     a, m = sk['acis'], sk['mobius']
     player = set()
@@ -53,8 +84,14 @@ def main():
                 continue
             if va == vm:
                 continue
+            if f == 'landRate' and (ra.get('skillType') not in DEBUFF_TYPES or va is None or vm is None):
+                continue
+            if f == 'power' and (va is None or vm is None):
+                continue
+            if f == 'blowChance' and isinstance(va, (int, float)) and isinstance(vm, (int, float)) and va == vm * 10:
+                continue
             # missing on one side with a neutral default
-            if f in ('coolTime', 'mpInitial', 'hpConsume', 'mpConsume', 'reuse', 'castTime', 'radius') and (va in (None, 0)) and (vm in (None, 0)):
+            if f in ('coolTime', 'mpTotal', 'hpConsume', 'reuse', 'castTime', 'radius') and (va in (None, 0)) and (vm in (None, 0)):
                 continue
             if f == 'castRange' and {va, vm} <= {None, -1, 0}:
                 continue
@@ -62,7 +99,12 @@ def main():
                 continue
             if isinstance(va, (int, float)) and isinstance(vm, (int, float)) and abs(va - vm) < 1e-6:
                 continue
-            diffs.append({'id': sid, 'lvl': lvl, 'name': ra.get('name'), 'field': f, 'acis': va, 'mobius': vm, 'player': sid in player, 'skillType': ra.get('skillType')})
+            vr = norm(f, ref[k].get(f)) if k in ref else None
+            verdict = 'acis'
+            if k in ref and vr == vm and vr != va:
+                verdict = 'disputed'  # the second Interlude reference agrees with Mobius
+            diffs.append({'id': sid, 'lvl': lvl, 'name': ra.get('name'), 'field': f, 'acis': va, 'mobius': vm, 'ref': vr, 'verdict': verdict,
+                          'player': sid in player, 'skillType': ra.get('skillType')})
     tdiffs = []
     for cid in sorted(set(tr['acis']) | set(tr['mobius']), key=int):
         ta, tm = tr['acis'].get(cid, {}), tr['mobius'].get(cid, {})
