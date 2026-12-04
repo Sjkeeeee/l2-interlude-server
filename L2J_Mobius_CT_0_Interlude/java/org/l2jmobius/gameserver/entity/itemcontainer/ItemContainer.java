@@ -678,7 +678,9 @@ public abstract class ItemContainer
 					// If stackable item is found in inventory just add to current quantity.
 					if (item.isStackable() && (getItemByItemId(item.getId()) != null))
 					{
-						addItem(ItemProcessType.RESTORE, item, owner, null);
+						// The duplicate row is deleted right away, so the merged stack is saved as well: containers without an owner
+						// (freight of an offline character) are never saved by deleteMe and the merged count was lost.
+						addItem(ItemProcessType.RESTORE, item, owner, null).updateDatabase(true);
 					}
 					else
 					{

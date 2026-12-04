@@ -188,6 +188,10 @@ public class RequestPackageSend extends ClientPacket
 				continue;
 			}
 			
+			// The freight of the receiver is a temporary container without owner: deleteMe() below does not save it, and with
+			// LazyItemsUpdate the stack merged by transferItem kept its old count in the database (the sent items were lost).
+			newItem.updateDatabase(true);
+			
 			if ((oldItem.getCount() > 0) && (oldItem != newItem))
 			{
 				playerIU.addModifiedItem(oldItem);
