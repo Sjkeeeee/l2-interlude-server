@@ -27,10 +27,12 @@ public class L2TestClient {
 
   public static void main(String[] a) throws Exception {
     String host = a[0], account = a[1], password = a[2], charName = a[3];
+    myName = charName;
     String mode = a.length > 4 ? a[4] : "0";
     int qaSeconds = mode.startsWith("qa:") ? Integer.parseInt(mode.substring(3)) : 0;
     String look = mode.startsWith("look:") ? mode.substring(5).replace(':', ' ') : null;
-    int burst = (qaSeconds > 0) || (look != null) ? 0 : Integer.parseInt(mode);
+    String aggro = mode.startsWith("aggro:") ? mode.substring(6).replace(':', ' ') : null;
+    int burst = (qaSeconds > 0) || (look != null) || (aggro != null) ? 0 : Integer.parseInt(mode);
     long t0 = System.currentTimeMillis();
 
     // ---------- Login server ----------
@@ -119,7 +121,9 @@ public class L2TestClient {
       g.send(buf(19).put((byte) 0x0d).putInt(0).putShort((short) 0).putInt(0).putInt(0).putInt(0));
       g.waitFor(0x15);
       g.send(buf(1 + 104).put((byte) 0x03).put(new byte[104]));
-      g.waitFor(0x04);
+      ByteBuffer ui = g.waitFor(0x04);
+      ui.getInt(); ui.getInt(); ui.getInt(); ui.getInt();
+      myObjectId = ui.getInt();
       System.out.println("[game] in world (" + (System.currentTimeMillis() - t0) + " ms)");
 
       if (burst > 0) {
@@ -146,6 +150,7 @@ public class L2TestClient {
       }
       if (qaSeconds > 0) queenAntCheck(g, s, qaSeconds, "-21610 181594 -5734");
       if (look != null) queenAntCheck(g, s, 0, look);
+      if (aggro != null) aggroCheck(g, s, aggro);
       g.send(buf(1).put((byte) 0x09)); // Logout
       try { g.read(); } catch (IOException ignored) {}
       System.out.println("[game] logout (" + (System.currentTimeMillis() - t0) + " ms)");
@@ -156,9 +161,55 @@ public class L2TestClient {
     ByteBuffer b = buf(512).put((byte) 0x5b); putString(b, cmd); g.send(b);
   }
 
+  static int myObjectId;
+
+  /** GM only: level 45, teleport to x y z, drop invulnerability for the given seconds and log which monsters attack us and when. */
+  static void aggroCheck(Game g, Socket s, String args) throws IOException {
+    String[] v = args.split(" ");
+    String where = v[0] + " " + v[1] + " " + v[2];
+    int seconds = Integer.parseInt(v[3]);
+    s.setSoTimeout(500);
+    g.send(buf(18).put((byte) 0x04).putInt(myObjectId).putInt(0).putInt(0).putInt(0).put((byte) 0)); // target self
+    pause(1500); adminCommand(g, "visible"); adminCommand(g, "res " + myName); // a test character killed in an earlier run comes back first
+    pause(1500); adminCommand(g, "set_level 45");
+    pause(1500); adminCommand(g, "move_to " + where);
+    Map<Integer, Integer> npcs = new HashMap<>();
+    Map<Integer, Long> firstHit = new TreeMap<>();
+    long appeared = 0, end = Long.MAX_VALUE;
+    while (System.currentTimeMillis() < end) {
+      ByteBuffer m;
+      try { m = g.read(); } catch (java.net.SocketTimeoutException e) { continue; }
+      int op = m.get() & 0xff;
+      if (System.getenv("L2TC_DEBUG") != null && op == 0x4a) { int p0 = m.position(); m.getInt(); m.getInt(); System.out.println("[aggro] " + readString(m) + ": " + readString(m)); m.position(p0); }
+      if (System.getenv("L2TC_DEBUG") != null && op == 0x64) { int p0 = m.position(); System.out.println("[aggro] sysmsg " + m.getInt()); m.position(p0); }
+      if (op == 0x28 && appeared == 0) {
+        g.send(buf(1).put((byte) 0x30));
+        pause(1000); adminCommand(g, "invul"); // invulnerability off: GMs under invul get no aggro
+        // A short step ends the login spawn protection (PlayerSpawnProtection), which also blocks aggro.
+        int x = Integer.parseInt(v[0]), y = Integer.parseInt(v[1]), z = Integer.parseInt(v[2]);
+        g.send(buf(29).put((byte) 0x01).putInt(x + 40).putInt(y).putInt(z).putInt(x).putInt(y).putInt(z).putInt(1));
+        appeared = System.currentTimeMillis(); end = appeared + seconds * 1000L;
+      } else if (op == 0x16) { int obj = m.getInt(); npcs.put(obj, m.getInt() - 1000000); }
+      else if (op == 0x05 && appeared > 0) {
+        int attacker = m.getInt(), target = m.getInt();
+        if (target == myObjectId && npcs.containsKey(attacker)) firstHit.putIfAbsent(attacker, System.currentTimeMillis() - appeared);
+      }
+    }
+    adminCommand(g, "invul"); pause(1500); adminCommand(g, "heal");
+    s.setSoTimeout(15000);
+    Map<String, Integer> who = new TreeMap<>();
+    for (int obj : firstHit.keySet()) who.merge(String.valueOf(npcs.get(obj)), 1, Integer::sum);
+    long first = firstHit.values().stream().min(Long::compare).orElse(-1L);
+    System.out.println("[aggro] " + firstHit.size() + " monsters attacked us within " + seconds + " s, first after " + first + " ms, by npc id: " + who);
+  }
+
+  static String myName = "";
+
+  static void pause(long ms) { try { Thread.sleep(ms); } catch (InterruptedException e) { Thread.currentThread().interrupt(); } }
+
   static void queenAntCheck(Game g, Socket s, int seconds, String where) throws IOException {
     s.setSoTimeout(500);
-    adminCommand(g, "visible");
+    adminCommand(g, "visible"); adminCommand(g, "res " + myName); // a test character killed in an earlier run comes back first
     try { Thread.sleep(1500); } catch (InterruptedException e) { return; } 
     adminCommand(g, "move_to " + where);
     Map<Integer, Integer> npcs = new HashMap<>(); // objectId -> npcId
