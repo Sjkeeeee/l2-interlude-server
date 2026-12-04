@@ -1,0 +1,13 @@
+item	additionalName	513
+item	armor_type	1
+item	extra_item	47
+item	name	1084
+item	type	92
+npc	extra_npc	2
+npc	name	12
+skill	castRange	88
+skill	extra_level	49
+skill	extra_skill	11
+skill	hitTime	61
+skill	hpConsume	6
+skill	mp	2134
