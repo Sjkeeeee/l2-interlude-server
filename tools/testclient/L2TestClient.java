@@ -222,7 +222,7 @@ public class L2TestClient {
     Map<String, Integer> casts = new TreeMap<>();
     Map<Integer, Integer> deaths = new TreeMap<>();
     long t0 = System.currentTimeMillis(), nextAt = t0 + 1000;
-    int myHits = 0;
+    int myHits = 0; int watchObj = 0; long castSent = 0;
     int step = 0; int waitNpc = 0; long waitUntil = 0; int[] attackObj = null; long attackUntil = 0, nextAttack = 0;
     while (true) {
       long now = System.currentTimeMillis();
@@ -243,6 +243,14 @@ public class L2TestClient {
           else { attackObj = o; attackUntil = until; }
           nextAt = until;
         }
+        else if (st.equals("tself")) { g.send(buf(18).put((byte) 0x04).putInt(myObjectId).putInt(0).putInt(0).putInt(0).put((byte) 0)); nextAt = now + 800; }
+        else if (st.startsWith("tgt:")) { // tgt:npcId, select the last seen npc of that id as target
+          int[] o = lastById.get(Integer.parseInt(st.substring(4)));
+          if (o == null) System.out.println("[script] npc not seen, cannot target");
+          else { g.send(buf(18).put((byte) 0x04).putInt(o[0]).putInt(o[1]).putInt(o[2]).putInt(o[3]).put((byte) 0)); watchObj = o[0]; }
+          nextAt = now + 800;
+        }
+        else if (st.startsWith("cast:")) { castSent = now; g.send(buf(10).put((byte) 0x2f).putInt(Integer.parseInt(st.substring(5))).putInt(1).put((byte) 0)); nextAt = now + 300; } // RequestMagicSkillUse, ctrl pressed
         else if (st.startsWith("act:")) {
           int[] o = lastById.get(Integer.parseInt(st.substring(4)));
           if (o == null) System.out.println("[script] npc not seen, cannot click");
@@ -261,10 +269,12 @@ public class L2TestClient {
         npcs.put(obj, npcId); lastById.put(npcId, new int[] {obj, x, y, z});
       }
       else if (op == 0x06) { int obj = m.getInt(); Integer id = npcs.get(obj); if (id != null) { deaths.merge(id, 1, Integer::sum); System.out.println("[die] +" + rel + "s npc " + id); } else if (obj == myObjectId) System.out.println("[die] +" + rel + "s our character died"); }
+      else if (op == 0x48 && m.getInt(1) == myObjectId) { m.getInt(); m.getInt(); int skill = m.getInt(), lvl = m.getInt(), hit = m.getInt(), reuse = m.getInt(); System.out.println("[mycast] +" + rel + "s skill " + skill + " lvl " + lvl + " hitTime " + hit + " ms, reuse " + reuse + " ms (" + (System.currentTimeMillis() - castSent) + " ms after request)"); }
+      else if (op == 0x0e) { int obj = m.getInt(), n = m.getInt(); for (int i = 0; i < n; i++) { int at = m.getInt(), val = m.getInt(); if (at == 9 && (obj == watchObj || obj == myObjectId)) System.out.println("[hp] +" + rel + "s " + (obj == myObjectId ? "self" : "target") + " HP " + val); } }
       else if (op == 0x48) { int caster = m.getInt(); m.getInt(); int skill = m.getInt(); Integer id = npcs.get(caster); if (id != null) { String k = id + "/" + skill; if (!casts.containsKey(k)) System.out.println("[cast] +" + rel + "s npc " + id + " skill " + skill); casts.merge(k, 1, Integer::sum); } }
       else if (op == 0x4a) { m.getInt(); m.getInt(); System.out.println("[say] +" + rel + "s " + readString(m) + ": " + readString(m)); }
       else if (op == 0x0f) { m.getInt(); String h = readString(m); System.out.println("[html] +" + rel + "s " + h.replaceAll("<[^>]+>", " ").replaceAll("\\s+", " ").trim()); }
-      else if (op == 0x64) { System.out.println("[sysmsg] +" + rel + "s " + m.getInt()); }
+      else if (op == 0x64) { int id = m.getInt(), n = m.getInt(); StringBuilder pr = new StringBuilder(); for (int i = 0; i < n && m.remaining() >= 8; i++) { int t = m.getInt(); if (t == 0) pr.append(' ').append(readString(m)); else if (t == 1 || t == 4 || t == 5) pr.append(' ').append(m.getInt()); else if (t == 2 || t == 3) { pr.append(' ').append(m.getInt()); } else if (t == 6) pr.append(' ').append(m.getLong()); else break; } System.out.println("[sysmsg] +" + rel + "s " + id + pr); }
       else if (op == 0x05) { if (m.getInt() == myObjectId) myHits++; }
     }
     System.out.println("[script] our attack animations: " + myHits);
