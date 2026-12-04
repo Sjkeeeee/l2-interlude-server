@@ -1197,6 +1197,31 @@ public class Formulas
 	 */
 	public static byte calcShldUse(Creature attacker, Creature target, Skill skill, boolean sendSysMsg)
 	{
+		return calcShldUse(attacker, target, skill, sendSysMsg, false);
+	}
+	
+	/**
+	 * Interlude shield block multiplier, ported from aCis rev 409 (net.sf.l2j.gameserver.skills.Formulas#calcShldUse): x3 against bows and x3 against critical hits.
+	 * @param isBow the attacker uses a bow
+	 * @param isCrit the hit is critical
+	 * @return the multiplier applied to the shield block rate
+	 */
+	public static double getShieldRateMultiplier(boolean isBow, boolean isCrit)
+	{
+		return (isBow ? 3 : 1) * (isCrit ? 3 : 1);
+	}
+	
+	/**
+	 * Shield defense roll (Interlude rules from aCis rev 409).
+	 * @param attacker the attacker
+	 * @param target the target, whose shield is checked
+	 * @param skill the skill used, if any
+	 * @param sendSysMsg send the shield system message to the target
+	 * @param isCrit the hit is critical (block rate x3)
+	 * @return 0 failed, 1 succeed, 2 perfect block
+	 */
+	public static byte calcShldUse(Creature attacker, Creature target, Skill skill, boolean sendSysMsg, boolean isCrit)
+	{
 		if ((skill != null) && skill.ignoreShield())
 		{
 			return 0;
@@ -1222,18 +1247,17 @@ public class Formulas
 		
 		byte shldSuccess = SHIELD_DEFENSE_FAILED;
 		
-		// If attacker use bow and target wear shield, shield block rate is multiplied by 1.3 (30%).
+		// Interlude: block rate x3 against bows and x3 against critical hits (aCis rev 409).
 		final Weapon atWeapon = attacker.getActiveWeaponItem();
-		if ((atWeapon != null) && (atWeapon.getItemType() == WeaponType.BOW))
-		{
-			shldRate *= 1.3;
-		}
+		shldRate *= getShieldRateMultiplier((atWeapon != null) && (atWeapon.getItemType() == WeaponType.BOW), isCrit);
 		
-		if ((shldRate > 0) && ((100 - PlayerConfig.ALT_PERFECT_SHLD_BLOCK) < Rnd.get(100)))
+		// One roll for both results, as in aCis rev 409: perfect block below AltPerfectShieldBlockRate, normal block below the block rate.
+		final int chance = Rnd.get(100);
+		if (chance < PlayerConfig.ALT_PERFECT_SHLD_BLOCK)
 		{
 			shldSuccess = SHIELD_DEFENSE_PERFECT_BLOCK;
 		}
-		else if (shldRate > Rnd.get(100))
+		else if (chance < shldRate)
 		{
 			shldSuccess = SHIELD_DEFENSE_SUCCEED;
 		}
@@ -1268,6 +1292,11 @@ public class Formulas
 	public static byte calcShldUse(Creature attacker, Creature target)
 	{
 		return calcShldUse(attacker, target, null, true);
+	}
+	
+	public static byte calcShldUse(Creature attacker, Creature target, boolean isCrit)
+	{
+		return calcShldUse(attacker, target, null, true, isCrit);
 	}
 	
 	public static boolean calcMagicAffected(Creature actor, Creature target, Skill skill)

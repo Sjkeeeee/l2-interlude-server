@@ -1296,11 +1296,11 @@ public abstract class Creature extends WorldObject
 		// Check if hit isn't missed.
 		if (!miss1)
 		{
-			// Calculate if shield defense is efficient.
-			shld1 = Formulas.calcShldUse(this, target);
-			
-			// Calculate if hit is critical.
+			// Calculate if hit is critical (before the shield roll, critical hits triple the block rate in Interlude).
 			crit1 = Formulas.calcCrit(this, target);
+			
+			// Calculate if shield defense is efficient.
+			shld1 = Formulas.calcShldUse(this, target, crit1);
 			
 			// Calculate physical damages.
 			damage1 = (int) Formulas.calcPhysDam(this, target, null, shld1, crit1, attack.hasSoulshot());
@@ -1373,11 +1373,11 @@ public abstract class Creature extends WorldObject
 		// Check if hit 1 isn't missed.
 		if (!miss1)
 		{
-			// Calculate if shield defense is efficient against hit 1.
-			shld1 = Formulas.calcShldUse(this, target);
-			
-			// Calculate if hit 1 is critical.
+			// Calculate if hit 1 is critical (before the shield roll, critical hits triple the block rate in Interlude).
 			crit1 = Formulas.calcCrit(this, target);
+			
+			// Calculate if shield defense is efficient against hit 1.
+			shld1 = Formulas.calcShldUse(this, target, crit1);
 			
 			// Calculate physical damages of hit 1.
 			damage1 = (int) Formulas.calcPhysDam(this, target, null, shld1, crit1, attack.hasSoulshot());
@@ -1387,11 +1387,11 @@ public abstract class Creature extends WorldObject
 		// Check if hit 2 isn't missed.
 		if (!miss2)
 		{
-			// Calculate if shield defense is efficient against hit 2.
-			shld2 = Formulas.calcShldUse(this, target);
-			
-			// Calculate if hit 2 is critical.
+			// Calculate if hit 2 is critical (before the shield roll, critical hits triple the block rate in Interlude).
 			crit2 = Formulas.calcCrit(this, target);
+			
+			// Calculate if shield defense is efficient against hit 2.
+			shld2 = Formulas.calcShldUse(this, target, crit2);
 			
 			// Calculate physical damages of hit 2.
 			damage2 = (int) Formulas.calcPhysDam(this, target, null, shld2, crit2, attack.hasSoulshot());
@@ -1537,11 +1537,11 @@ public abstract class Creature extends WorldObject
 		// Check if hit isn't missed.
 		if (!miss1)
 		{
-			// Calculate if shield defense is efficient.
-			shld1 = Formulas.calcShldUse(this, target);
-			
-			// Calculate if hit is critical.
+			// Calculate if hit is critical (before the shield roll, critical hits triple the block rate in Interlude).
 			crit1 = Formulas.calcCrit(this, target);
+			
+			// Calculate if shield defense is efficient.
+			shld1 = Formulas.calcShldUse(this, target, crit1);
 			
 			// Calculate physical damages
 			damage1 = (int) Formulas.calcPhysDam(this, target, null, shld1, crit1, attack.hasSoulshot());

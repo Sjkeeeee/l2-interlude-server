@@ -322,7 +322,7 @@ public class PlayerConfig
 		SUBCLASS_STORE_SKILL_COOLTIME = config.getBoolean("SubclassStoreSkillCooltime", false);
 		SUMMON_STORE_SKILL_COOLTIME = config.getBoolean("SummonStoreSkillCooltime", true);
 		ALT_GAME_SHIELD_BLOCKS = config.getBoolean("AltShieldBlocks", false);
-		ALT_PERFECT_SHLD_BLOCK = config.getInt("AltPerfectShieldBlockRate", 10);
+		ALT_PERFECT_SHLD_BLOCK = config.getInt("AltPerfectShieldBlockRate", 5);
 		EFFECT_TICK_RATIO = config.getLong("EffectTickRatio", 666);
 		FAKE_DEATH_UNTARGET = config.getBoolean("FakeDeathUntarget", false);
 		FAKE_DEATH_DAMAGE_STAND = config.getBoolean("FakeDeathDamageStand", true);
