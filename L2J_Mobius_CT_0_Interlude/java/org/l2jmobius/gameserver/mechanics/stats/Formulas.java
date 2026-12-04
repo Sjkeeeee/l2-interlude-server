@@ -668,7 +668,8 @@ public class Formulas
 	{
 		final boolean isPvP = attacker.isPlayable() && target.isPlayable();
 		final boolean isPvE = attacker.isPlayable() && target.isAttackable();
-		final double proximityBonus = attacker.isBehind(target) ? 1.2 : attacker.isInFrontOf(target) ? 1 : 1.1; // Behind: +20% - Side: +10%
+		// Interlude position bonus (aCis rev 409 Formulas#getPosMul): auto attacks only, smaller on critical hits.
+		final double proximityBonus = (skill == null) ? getPhysicalPositionMultiplier(attacker.isBehind(target), attacker.isInFrontOf(target), crit) : 1;
 		double damage = attacker.getPAtk(target);
 		double defence = target.getPDef(attacker);
 		
@@ -700,10 +701,20 @@ public class Formulas
 		damage = (skill != null) ? ((damage * ssBoost) + skill.getPower(attacker, target, isPvP, isPvE)) : (damage * ssBoost);
 		if (crit)
 		{
-			// H5 Damage Formula
-			damage = 2 * attacker.calcStat(Stat.CRITICAL_DAMAGE, 1, target, skill) * attacker.calcStat(Stat.CRITICAL_DAMAGE_POS, 1, target, skill) * target.calcStat(Stat.DEFENCE_CRITICAL_DAMAGE, 1, target, null) * ((76 * damage * proximityBonus) / defence);
-			damage += ((attacker.calcStat(Stat.CRITICAL_DAMAGE_ADD, 0, target, skill) * 77) / defence);
-			damage += target.calcStat(Stat.DEFENCE_CRITICAL_DAMAGE_ADD, 0, target, skill);
+			// Interlude critical damage, as in aCis rev 409 (calcPhysicalAttackDamage and calcPhysicalSkillDamage).
+			if (skill == null)
+			{
+				// Auto attack: (2 x P.Atk x crit damage stats x position + crit damage add) x 77 / P.Def. The soulshot doubles the whole hit.
+				final double critMul = 2 * attacker.calcStat(Stat.CRITICAL_DAMAGE, 1, target, null) * attacker.calcStat(Stat.CRITICAL_DAMAGE_POS, 1, target, null) * target.calcStat(Stat.DEFENCE_CRITICAL_DAMAGE, 1, target, null);
+				final double critAdd = attacker.calcStat(Stat.CRITICAL_DAMAGE_ADD, 0, target, null) * ssBoost;
+				damage = (((damage * critMul * proximityBonus) + critAdd) * PHYSICAL_DAMAGE_COEFFICIENT) / defence;
+				damage += target.calcStat(Stat.DEFENCE_CRITICAL_DAMAGE_ADD, 0, target, null);
+			}
+			else
+			{
+				// Physical skill: a plain x2, critical damage stats do not apply.
+				damage = (2 * PHYSICAL_DAMAGE_COEFFICIENT * damage) / defence;
+			}
 			
 			if (skill == null)
 			{
@@ -730,7 +741,7 @@ public class Formulas
 		}
 		else
 		{
-			damage = (76 * damage * proximityBonus) / defence;
+			damage = (PHYSICAL_DAMAGE_COEFFICIENT * damage * proximityBonus) / defence;
 		}
 		
 		damage *= calcAttackTraitBonus(attacker, target);
@@ -1782,6 +1793,31 @@ public class Formulas
 	 * @param front attacker is in front of the target
 	 * @return 1.15 behind, 1.1 on the side, 1 in front
 	 */
+	/**
+	 * Interlude physical damage coefficient (aCis rev 409 uses 77, the H5 formula used 76).
+	 */
+	public static final double PHYSICAL_DAMAGE_COEFFICIENT = 77;
+	
+	/**
+	 * Position multiplier of auto attack damage, as in aCis rev 409 Formulas#getPosMul.
+	 * @param behind true if the attacker is behind the target
+	 * @param front true if the attacker is in front of the target
+	 * @param crit true for a critical hit
+	 * @return 1.2 behind, 1.05 on the side, 1 in front; 1.1 and 1.025 for critical hits
+	 */
+	public static double getPhysicalPositionMultiplier(boolean behind, boolean front, boolean crit)
+	{
+		if (behind)
+		{
+			return crit ? 1.1 : 1.2;
+		}
+		if (!front)
+		{
+			return crit ? 1.025 : 1.05;
+		}
+		return 1;
+	}
+	
 	public static double getBlowPositionMultiplier(boolean behind, boolean front)
 	{
 		return behind ? 1.15 : (front ? 1 : 1.1);
