@@ -94,7 +94,7 @@
 		<set name="for_npc" val="true" />
 		<stats>
 			<stat type="critRate">8</stat>
-			<stat type="accCombat">-3.75</stat>
+			<stat type="accCombat">-3</stat>
 			<stat type="pAtkSpd">325</stat>
 			<stat type="randomDamage">10</stat>
 			<stat type="pAtkRange">80</stat>
@@ -152,7 +152,7 @@
 		<set name="for_npc" val="true" />
 		<stats>
 			<stat type="critRate">8</stat>
-			<stat type="accCombat">-3.75</stat>
+			<stat type="accCombat">-3</stat>
 			<stat type="pAtkSpd">325</stat>
 			<stat type="randomDamage">10</stat>
 			<stat type="pAtkRange">80</stat>
@@ -224,7 +224,7 @@
 		<set name="for_npc" val="true" />
 		<stats>
 			<stat type="critRate">4</stat>
-			<stat type="accCombat">4.75</stat>
+			<stat type="accCombat">4</stat>
 			<stat type="pAtkSpd">379</stat>
 			<stat type="randomDamage">20</stat>
 			<stat type="pAtkRange">40</stat>
@@ -244,7 +244,7 @@
 		<set name="for_npc" val="true" />
 		<stats>
 			<stat type="critRate">4</stat>
-			<stat type="accCombat">4.75</stat>
+			<stat type="accCombat">4</stat>
 			<stat type="pAtkSpd">379</stat>
 			<stat type="randomDamage">20</stat>
 			<stat type="pAtkRange">40</stat>
@@ -264,7 +264,7 @@
 		<set name="for_npc" val="true" />
 		<stats>
 			<stat type="critRate">8</stat>
-			<stat type="accCombat">-3.75</stat>
+			<stat type="accCombat">-3</stat>
 			<stat type="pAtkSpd">325</stat>
 			<stat type="randomDamage">10</stat>
 			<stat type="pAtkRange">80</stat>
@@ -303,7 +303,7 @@
 		<set name="for_npc" val="true" />
 		<stats>
 			<stat type="critRate">4</stat>
-			<stat type="accCombat">4.75</stat>
+			<stat type="accCombat">4</stat>
 			<stat type="pAtkSpd">325</stat>
 			<stat type="randomDamage">5</stat>
 			<stat type="pAtkRange">40</stat>
@@ -342,7 +342,7 @@
 		<set name="for_npc" val="true" />
 		<stats>
 			<stat type="critRate">4</stat>
-			<stat type="accCombat">4.75</stat>
+			<stat type="accCombat">4</stat>
 			<stat type="pAtkSpd">379</stat>
 			<stat type="randomDamage">20</stat>
 			<stat type="pAtkRange">40</stat>
@@ -383,7 +383,7 @@
 		<set name="for_npc" val="true" />
 		<stats>
 			<stat type="critRate">12</stat>
-			<stat type="accCombat">-3.75</stat>
+			<stat type="accCombat">-3</stat>
 			<stat type="pAtkSpd">293</stat>
 			<stat type="randomDamage">5</stat>
 			<stat type="pAtkRange">500</stat>
@@ -403,7 +403,7 @@
 		<set name="for_npc" val="true" />
 		<stats>
 			<stat type="critRate">8</stat>
-			<stat type="accCombat">-3.75</stat>
+			<stat type="accCombat">-3</stat>
 			<stat type="pAtkSpd">325</stat>
 			<stat type="randomDamage">10</stat>
 			<stat type="pAtkRange">80</stat>

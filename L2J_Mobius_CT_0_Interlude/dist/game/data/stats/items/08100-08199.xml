@@ -556,7 +556,7 @@
 			<stat type="pAtk">190</stat>
 			<stat type="mAtk">83</stat>
 			<stat type="critRate">4</stat>
-			<stat type="accCombat">4.75</stat>
+			<stat type="accCombat">4</stat>
 			<stat type="pAtkSpd">325</stat>
 			<stat type="randomDamage">20</stat>
 			<stat type="pAtkRange">40</stat>
@@ -585,7 +585,7 @@
 			<stat type="pAtk">190</stat>
 			<stat type="mAtk">83</stat>
 			<stat type="critRate">4</stat>
-			<stat type="accCombat">4.75</stat>
+			<stat type="accCombat">4</stat>
 			<stat type="pAtkSpd">325</stat>
 			<stat type="randomDamage">20</stat>
 			<stat type="pAtkRange">40</stat>
@@ -614,7 +614,7 @@
 			<stat type="pAtk">190</stat>
 			<stat type="mAtk">83</stat>
 			<stat type="critRate">4</stat>
-			<stat type="accCombat">4.75</stat>
+			<stat type="accCombat">4</stat>
 			<stat type="pAtkSpd">325</stat>
 			<stat type="randomDamage">20</stat>
 			<stat type="pAtkRange">40</stat>
@@ -643,7 +643,7 @@
 			<stat type="pAtk">169</stat>
 			<stat type="mAtk">76</stat>
 			<stat type="critRate">4</stat>
-			<stat type="accCombat">4.75</stat>
+			<stat type="accCombat">4</stat>
 			<stat type="pAtkSpd">325</stat>
 			<stat type="randomDamage">20</stat>
 			<stat type="pAtkRange">40</stat>
@@ -672,7 +672,7 @@
 			<stat type="pAtk">169</stat>
 			<stat type="mAtk">76</stat>
 			<stat type="critRate">4</stat>
-			<stat type="accCombat">4.75</stat>
+			<stat type="accCombat">4</stat>
 			<stat type="pAtkSpd">325</stat>
 			<stat type="randomDamage">20</stat>
 			<stat type="pAtkRange">40</stat>
@@ -701,7 +701,7 @@
 			<stat type="pAtk">169</stat>
 			<stat type="mAtk">76</stat>
 			<stat type="critRate">4</stat>
-			<stat type="accCombat">4.75</stat>
+			<stat type="accCombat">4</stat>
 			<stat type="pAtkSpd">325</stat>
 			<stat type="randomDamage">20</stat>
 			<stat type="pAtkRange">40</stat>
@@ -730,7 +730,7 @@
 			<stat type="pAtk">259</stat>
 			<stat type="mAtk">107</stat>
 			<stat type="critRate">4</stat>
-			<stat type="accCombat">4.75</stat>
+			<stat type="accCombat">4</stat>
 			<stat type="pAtkSpd">325</stat>
 			<stat type="randomDamage">20</stat>
 			<stat type="pAtkRange">40</stat>
@@ -759,7 +759,7 @@
 			<stat type="pAtk">259</stat>
 			<stat type="mAtk">107</stat>
 			<stat type="critRate">4</stat>
-			<stat type="accCombat">4.75</stat>
+			<stat type="accCombat">4</stat>
 			<stat type="pAtkSpd">325</stat>
 			<stat type="randomDamage">20</stat>
 			<stat type="pAtkRange">40</stat>
@@ -788,7 +788,7 @@
 			<stat type="pAtk">259</stat>
 			<stat type="mAtk">107</stat>
 			<stat type="critRate">4</stat>
-			<stat type="accCombat">4.75</stat>
+			<stat type="accCombat">4</stat>
 			<stat type="pAtkSpd">325</stat>
 			<stat type="randomDamage">20</stat>
 			<stat type="pAtkRange">40</stat>
@@ -818,7 +818,7 @@
 			<stat type="pAtk">213</stat>
 			<stat type="mAtk">91</stat>
 			<stat type="critRate">4</stat>
-			<stat type="accCombat">4.75</stat>
+			<stat type="accCombat">4</stat>
 			<stat type="pAtkSpd">325</stat>
 			<stat type="randomDamage">20</stat>
 			<stat type="pAtkRange">40</stat>
@@ -847,7 +847,7 @@
 			<stat type="pAtk">213</stat>
 			<stat type="mAtk">91</stat>
 			<stat type="critRate">4</stat>
-			<stat type="accCombat">4.75</stat>
+			<stat type="accCombat">4</stat>
 			<stat type="pAtkSpd">325</stat>
 			<stat type="randomDamage">20</stat>
 			<stat type="pAtkRange">40</stat>
@@ -876,7 +876,7 @@
 			<stat type="pAtk">213</stat>
 			<stat type="mAtk">91</stat>
 			<stat type="critRate">4</stat>
-			<stat type="accCombat">4.75</stat>
+			<stat type="accCombat">4</stat>
 			<stat type="pAtkSpd">325</stat>
 			<stat type="randomDamage">20</stat>
 			<stat type="pAtkRange">40</stat>
@@ -905,7 +905,7 @@
 			<stat type="pAtk">236</stat>
 			<stat type="mAtk">99</stat>
 			<stat type="critRate">4</stat>
-			<stat type="accCombat">4.75</stat>
+			<stat type="accCombat">4</stat>
 			<stat type="pAtkSpd">325</stat>
 			<stat type="randomDamage">20</stat>
 			<stat type="pAtkRange">40</stat>
@@ -934,7 +934,7 @@
 			<stat type="pAtk">236</stat>
 			<stat type="mAtk">99</stat>
 			<stat type="critRate">4</stat>
-			<stat type="accCombat">4.75</stat>
+			<stat type="accCombat">4</stat>
 			<stat type="pAtkSpd">325</stat>
 			<stat type="randomDamage">20</stat>
 			<stat type="pAtkRange">40</stat>
@@ -963,7 +963,7 @@
 			<stat type="pAtk">236</stat>
 			<stat type="mAtk">99</stat>
 			<stat type="critRate">4</stat>
-			<stat type="accCombat">4.75</stat>
+			<stat type="accCombat">4</stat>
 			<stat type="pAtkSpd">325</stat>
 			<stat type="randomDamage">20</stat>
 			<stat type="pAtkRange">40</stat>
@@ -992,7 +992,7 @@
 			<stat type="pAtk">282</stat>
 			<stat type="mAtk">114</stat>
 			<stat type="critRate">4</stat>
-			<stat type="accCombat">4.75</stat>
+			<stat type="accCombat">4</stat>
 			<stat type="pAtkSpd">325</stat>
 			<stat type="randomDamage">20</stat>
 			<stat type="pAtkRange">40</stat>
@@ -1021,7 +1021,7 @@
 			<stat type="pAtk">282</stat>
 			<stat type="mAtk">114</stat>
 			<stat type="critRate">4</stat>
-			<stat type="accCombat">4.75</stat>
+			<stat type="accCombat">4</stat>
 			<stat type="pAtkSpd">325</stat>
 			<stat type="randomDamage">20</stat>
 			<stat type="pAtkRange">40</stat>
@@ -1050,7 +1050,7 @@
 			<stat type="pAtk">282</stat>
 			<stat type="mAtk">114</stat>
 			<stat type="critRate">4</stat>
-			<stat type="accCombat">4.75</stat>
+			<stat type="accCombat">4</stat>
 			<stat type="pAtkSpd">325</stat>
 			<stat type="randomDamage">20</stat>
 			<stat type="pAtkRange">40</stat>
@@ -1080,7 +1080,7 @@
 			<stat type="pAtk">125</stat>
 			<stat type="mAtk">111</stat>
 			<stat type="critRate">4</stat>
-			<stat type="accCombat">4.75</stat>
+			<stat type="accCombat">4</stat>
 			<stat type="pAtkSpd">379</stat>
 			<stat type="randomDamage">20</stat>
 			<stat type="pAtkRange">40</stat>
@@ -1110,7 +1110,7 @@
 			<stat type="pAtk">125</stat>
 			<stat type="mAtk">111</stat>
 			<stat type="critRate">4</stat>
-			<stat type="accCombat">4.75</stat>
+			<stat type="accCombat">4</stat>
 			<stat type="pAtkSpd">379</stat>
 			<stat type="randomDamage">20</stat>
 			<stat type="pAtkRange">40</stat>
@@ -1140,7 +1140,7 @@
 			<stat type="pAtk">125</stat>
 			<stat type="mAtk">111</stat>
 			<stat type="critRate">4</stat>
-			<stat type="accCombat">4.75</stat>
+			<stat type="accCombat">4</stat>
 			<stat type="pAtkSpd">379</stat>
 			<stat type="randomDamage">20</stat>
 			<stat type="pAtkRange">40</stat>
@@ -1170,7 +1170,7 @@
 			<stat type="pAtk">140</stat>
 			<stat type="mAtk">122</stat>
 			<stat type="critRate">4</stat>
-			<stat type="accCombat">4.75</stat>
+			<stat type="accCombat">4</stat>
 			<stat type="pAtkSpd">379</stat>
 			<stat type="randomDamage">20</stat>
 			<stat type="pAtkRange">40</stat>
@@ -1200,7 +1200,7 @@
 			<stat type="pAtk">140</stat>
 			<stat type="mAtk">122</stat>
 			<stat type="critRate">4</stat>
-			<stat type="accCombat">4.75</stat>
+			<stat type="accCombat">4</stat>
 			<stat type="pAtkSpd">379</stat>
 			<stat type="randomDamage">20</stat>
 			<stat type="pAtkRange">40</stat>
@@ -1230,7 +1230,7 @@
 			<stat type="pAtk">140</stat>
 			<stat type="mAtk">122</stat>
 			<stat type="critRate">4</stat>
-			<stat type="accCombat">4.75</stat>
+			<stat type="accCombat">4</stat>
 			<stat type="pAtkSpd">379</stat>
 			<stat type="randomDamage">20</stat>
 			<stat type="pAtkRange">40</stat>
@@ -1260,7 +1260,7 @@
 			<stat type="pAtk">155</stat>
 			<stat type="mAtk">132</stat>
 			<stat type="critRate">4</stat>
-			<stat type="accCombat">4.75</stat>
+			<stat type="accCombat">4</stat>
 			<stat type="pAtkSpd">379</stat>
 			<stat type="randomDamage">20</stat>
 			<stat type="pAtkRange">40</stat>
@@ -1290,7 +1290,7 @@
 			<stat type="pAtk">155</stat>
 			<stat type="mAtk">132</stat>
 			<stat type="critRate">4</stat>
-			<stat type="accCombat">4.75</stat>
+			<stat type="accCombat">4</stat>
 			<stat type="pAtkSpd">379</stat>
 			<stat type="randomDamage">20</stat>
 			<stat type="pAtkRange">40</stat>
@@ -1320,7 +1320,7 @@
 			<stat type="pAtk">155</stat>
 			<stat type="mAtk">132</stat>
 			<stat type="critRate">4</stat>
-			<stat type="accCombat">4.75</stat>
+			<stat type="accCombat">4</stat>
 			<stat type="pAtkSpd">379</stat>
 			<stat type="randomDamage">20</stat>
 			<stat type="pAtkRange">40</stat>
@@ -1350,7 +1350,7 @@
 			<stat type="pAtk">170</stat>
 			<stat type="mAtk">143</stat>
 			<stat type="critRate">4</stat>
-			<stat type="accCombat">4.75</stat>
+			<stat type="accCombat">4</stat>
 			<stat type="pAtkSpd">379</stat>
 			<stat type="randomDamage">20</stat>
 			<stat type="pAtkRange">40</stat>
@@ -1380,7 +1380,7 @@
 			<stat type="pAtk">170</stat>
 			<stat type="mAtk">143</stat>
 			<stat type="critRate">4</stat>
-			<stat type="accCombat">4.75</stat>
+			<stat type="accCombat">4</stat>
 			<stat type="pAtkSpd">379</stat>
 			<stat type="randomDamage">20</stat>
 			<stat type="pAtkRange">40</stat>
@@ -1411,7 +1411,7 @@
 			<stat type="pAtk">170</stat>
 			<stat type="mAtk">143</stat>
 			<stat type="critRate">4</stat>
-			<stat type="accCombat">4.75</stat>
+			<stat type="accCombat">4</stat>
 			<stat type="pAtkSpd">379</stat>
 			<stat type="randomDamage">20</stat>
 			<stat type="pAtkRange">40</stat>
@@ -1441,7 +1441,7 @@
 			<stat type="pAtk">186</stat>
 			<stat type="mAtk">152</stat>
 			<stat type="critRate">4</stat>
-			<stat type="accCombat">4.75</stat>
+			<stat type="accCombat">4</stat>
 			<stat type="pAtkSpd">379</stat>
 			<stat type="randomDamage">20</stat>
 			<stat type="pAtkRange">40</stat>
@@ -1471,7 +1471,7 @@
 			<stat type="pAtk">186</stat>
 			<stat type="mAtk">152</stat>
 			<stat type="critRate">4</stat>
-			<stat type="accCombat">4.75</stat>
+			<stat type="accCombat">4</stat>
 			<stat type="pAtkSpd">379</stat>
 			<stat type="randomDamage">20</stat>
 			<stat type="pAtkRange">40</stat>
@@ -1501,7 +1501,7 @@
 			<stat type="pAtk">186</stat>
 			<stat type="mAtk">152</stat>
 			<stat type="critRate">4</stat>
-			<stat type="accCombat">4.75</stat>
+			<stat type="accCombat">4</stat>
 			<stat type="pAtkSpd">379</stat>
 			<stat type="randomDamage">20</stat>
 			<stat type="pAtkRange">40</stat>

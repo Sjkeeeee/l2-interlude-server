@@ -19,9 +19,9 @@
 		<set name="is_magic_weapon" val="true" />
 		<stats>
 			<stat type="pAtk">189</stat>
-			<stat type="mAtk">145</stat>
+			<stat type="mAtk">132</stat>
 			<stat type="critRate">4</stat>
-			<stat type="accCombat">4.75</stat>
+			<stat type="accCombat">4</stat>
 			<stat type="pAtkSpd">325</stat>
 			<stat type="randomDamage">20</stat>
 			<stat type="pAtkRange">40</stat>
@@ -49,9 +49,9 @@
 		<set name="is_magic_weapon" val="true" />
 		<stats>
 			<stat type="pAtk">189</stat>
-			<stat type="mAtk">145</stat>
+			<stat type="mAtk">132</stat>
 			<stat type="critRate">4</stat>
-			<stat type="accCombat">4.75</stat>
+			<stat type="accCombat">4</stat>
 			<stat type="pAtkSpd">325</stat>
 			<stat type="randomDamage">20</stat>
 			<stat type="pAtkRange">40</stat>
@@ -79,9 +79,9 @@
 		<set name="is_magic_weapon" val="true" />
 		<stats>
 			<stat type="pAtk">189</stat>
-			<stat type="mAtk">145</stat>
+			<stat type="mAtk">132</stat>
 			<stat type="critRate">4</stat>
-			<stat type="accCombat">4.75</stat>
+			<stat type="accCombat">4</stat>
 			<stat type="pAtkSpd">325</stat>
 			<stat type="randomDamage">20</stat>
 			<stat type="pAtkRange">40</stat>
@@ -110,7 +110,7 @@
 			<stat type="pAtk">207</stat>
 			<stat type="mAtk">143</stat>
 			<stat type="critRate">4</stat>
-			<stat type="accCombat">4.75</stat>
+			<stat type="accCombat">4</stat>
 			<stat type="pAtkSpd">325</stat>
 			<stat type="randomDamage">20</stat>
 			<stat type="pAtkRange">40</stat>
@@ -136,7 +136,7 @@
 			<stat type="pAtk">207</stat>
 			<stat type="mAtk">143</stat>
 			<stat type="critRate">4</stat>
-			<stat type="accCombat">4.75</stat>
+			<stat type="accCombat">4</stat>
 			<stat type="pAtkSpd">325</stat>
 			<stat type="randomDamage">20</stat>
 			<stat type="pAtkRange">40</stat>
@@ -165,7 +165,7 @@
 			<stat type="pAtk">207</stat>
 			<stat type="mAtk">143</stat>
 			<stat type="critRate">4</stat>
-			<stat type="accCombat">4.75</stat>
+			<stat type="accCombat">4</stat>
 			<stat type="pAtkSpd">325</stat>
 			<stat type="randomDamage">20</stat>
 			<stat type="pAtkRange">40</stat>
