@@ -1807,6 +1807,11 @@ public class Formulas
 	public static final double PHYSICAL_DAMAGE_COEFFICIENT = 77;
 	
 	/**
+	 * Chance in percent of a Backstab from the front (aCis rev 409: 30 / 1000).
+	 */
+	public static final double BACKSTAB_FRONT_CHANCE = 3;
+	
+	/**
 	 * Position multiplier of auto attack damage, as in aCis rev 409 Formulas#getPosMul.
 	 * @param behind true if the attacker is behind the target
 	 * @param front true if the attacker is in front of the target
@@ -1844,6 +1849,12 @@ public class Formulas
 	 */
 	public static double calcBlowChance(double blowChance, double dexMod, double blowRateMul, boolean behind, boolean front, boolean isBackstab)
 	{
+		// Interlude: Backstab from the front lands with a flat 3% (aCis rev 409 Formulas#calcBlowRate: 30 / 1000).
+		if (isBackstab && front)
+		{
+			return BACKSTAB_FRONT_CHANCE;
+		}
+		
 		final double rate = blowChance * 2 * dexMod * blowRateMul * getBlowPositionMultiplier(behind, front);
 		return Math.min(rate, isBackstab ? 100 : BLOW_CHANCE_CAP);
 	}

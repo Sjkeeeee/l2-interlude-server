@@ -40,7 +40,8 @@ public class Backstab extends AbstractEffect
 	@Override
 	public boolean calcSuccess(Creature effector, Creature effected, Skill skill)
 	{
-		return !effector.isInFrontOf(effected) && !Formulas.calcPhysicalSkillEvasion(effector, effected, skill) && Formulas.calcBlowSuccess(effector, effected, skill);
+		// Interlude: Backstab from the front is not refused, it lands with a flat 3% chance (see Formulas#calcBlowChance, aCis rev 409).
+		return !Formulas.calcPhysicalSkillEvasion(effector, effected, skill) && Formulas.calcBlowSuccess(effector, effected, skill);
 	}
 	
 	@Override
