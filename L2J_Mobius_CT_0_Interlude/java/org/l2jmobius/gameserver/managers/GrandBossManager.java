@@ -227,6 +227,19 @@ public class GrandBossManager
 		}
 	}
 	
+	/**
+	 * Adds a GrandBoss under an explicit grand boss slot id, for bosses that wake up as a different npc version (e.g. Interlude Antharas 29066-29068 stored as 29019).
+	 * @param bossId the grand boss slot id
+	 * @param boss the boss instance
+	 */
+	public void addBoss(int bossId, GrandBoss boss)
+	{
+		if (boss != null)
+		{
+			BOSSES.put(bossId, boss);
+		}
+	}
+	
 	public GrandBoss getBoss(int bossId)
 	{
 		return BOSSES.get(bossId);

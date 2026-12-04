@@ -146,6 +146,168 @@ public class Valakas extends Script
 	private static final String EVT_BROADCAST_SPAWN = "VALAKAS_BROADCAST_SPAWN";
 	private static final String EVT_UNLOCK = "VALAKAS_UNLOCK";
 	private static final String EVT_REMOVE_PLAYERS = "VALAKAS_REMOVE_PLAYERS";
+	private static final String EVT_LAVASAURUS_CHECK = "VALAKAS_LAVASAURUS_CHECK";
+	
+	// Interlude (aCis 409): Elderly Lavasaurus helpers, 2% chance per hit, spawned at the lair points closest to the attacker.
+	private static final int LAVASAURUS = 29029;
+	private static final int LAVASAURUS_CHANCE = 2;
+	private static final long LAVASAURUS_CHECK_DELAY = 60000L;
+	private static final Location[] LAVASAURUS_POS_LIST_1 =
+	{
+		new Location(211936, -117568, -1264),
+		new Location(212224, -117696, -1264),
+		new Location(212484, -117860, -1264),
+		new Location(212800, -118080, -1199),
+		new Location(213124, -118088, -1280),
+		new Location(213424, -118160, -1264),
+		new Location(213732, -118192, -1248),
+		new Location(214656, -117792, -1183),
+		new Location(214916, -117552, -1264),
+		new Location(215104, -117344, -1280),
+		new Location(215364, -117248, -1264),
+		new Location(215440, -117072, -1248),
+		new Location(215512, -116868, -1264),
+		new Location(215560, -116736, -1264),
+		new Location(215684, -116616, -1232),
+		new Location(215824, -116464, -1199),
+		new Location(215956, -116304, -1199),
+		new Location(216048, -116128, -1240),
+		new Location(216112, -115904, -1228),
+		new Location(214000, -118240, -1251),
+		new Location(214160, -118240, -1248),
+		new Location(216208, -115680, -1252),
+		new Location(216288, -115440, -1232),
+		new Location(216288, -115120, -1244),
+		new Location(216352, -114816, -1199),
+		new Location(216328, -114472, -1199),
+		new Location(216288, -114128, -1199),
+		new Location(216248, -113760, -1256),
+		new Location(216172, -113476, -1244),
+		new Location(216144, -113232, -1254),
+		new Location(215904, -113088, -1228),
+		new Location(215840, -112688, -1248),
+		new Location(215728, -112384, -1199),
+		new Location(215480, -112288, -1248),
+		new Location(215260, -112192, -1264),
+		new Location(215184, -111920, -1261),
+		new Location(214896, -111712, -1264),
+		new Location(214640, -111520, -1199),
+		new Location(214400, -111472, -1392),
+		new Location(214176, -111408, -1264),
+		new Location(213944, -111360, -1248),
+		new Location(213728, -111216, -1264),
+		new Location(213464, -111160, -1264),
+		new Location(213288, -111328, -1248),
+		new Location(213132, -111504, -1264),
+		new Location(212928, -111608, -1280),
+		new Location(212680, -111632, -1264),
+		new Location(212492, -111392, -1199),
+		new Location(212240, -111264, -1258),
+		new Location(211996, -111308, -1251),
+		new Location(211744, -111412, -1248),
+		new Location(211472, -111392, -1248),
+		new Location(211272, -111512, -1232),
+		new Location(211268, -111768, -1199),
+		new Location(211296, -112048, -1280),
+		new Location(211120, -112072, -1264),
+		new Location(210868, -112184, -1276),
+		new Location(210608, -112292, -1248),
+		new Location(210200, -112576, -1280),
+		new Location(210055, -112568, -1264),
+		new Location(209880, -112924, -1312),
+		new Location(209744, -113216, -1309),
+		new Location(209528, -113404, -1312),
+		new Location(209616, -113712, -1323),
+		new Location(209656, -114044, -1328),
+		new Location(209760, -114240, -1328),
+		new Location(209880, -114472, -1312),
+		new Location(209792, -114752, -1296),
+		new Location(209728, -115008, -1296),
+		new Location(209824, -115232, -1296),
+		new Location(209948, -115504, -1280),
+		new Location(210128, -115760, -1280),
+		new Location(210228, -116064, -1248),
+		new Location(210448, -116272, -1248),
+		new Location(210660, -116416, -1248),
+		new Location(210800, -116624, -1199),
+		new Location(210588, -116772, -1199),
+		new Location(210720, -117072, -1232),
+		new Location(210912, -117248, -1216),
+		new Location(211104, -117408, -1223),
+		new Location(211252, -117552, -1227),
+		new Location(211488, -117632, -1199),
+		new Location(214256, -118240, -1248),
+		new Location(214432, -118176, -1242),
+		new Location(214640, -118064, -1183),
+		new Location(214704, -117976, -1244)
+	};
+	private static final Location[] LAVASAURUS_POS_LIST_2 =
+	{
+		new Location(212256, -118096, -1280),
+		new Location(212576, -118272, -1280),
+		new Location(212896, -118384, -1289),
+		new Location(213200, -118400, -1296),
+		new Location(213584, -118496, -1276),
+		new Location(213872, -118448, -1264),
+		new Location(214224, -118416, -1285),
+		new Location(214480, -118416, -1270),
+		new Location(214704, -118304, -1274),
+		new Location(214960, -118048, -1264),
+		new Location(215424, -117984, -1255),
+		new Location(215264, -117568, -1264),
+		new Location(215824, -117504, -1248),
+		new Location(215600, -117648, -1255),
+		new Location(215728, -117056, -1258),
+		new Location(216000, -116752, -1248),
+		new Location(216160, -116320, -1264),
+		new Location(216384, -116000, -1264),
+		new Location(216368, -115696, -1288),
+		new Location(216512, -115312, -1284),
+		new Location(216496, -114976, -1289),
+		new Location(216496, -114560, -1242),
+		new Location(216592, -114224, -1277),
+		new Location(216464, -113984, -1289),
+		new Location(216416, -113616, -1285),
+		new Location(216352, -113216, -1280),
+		new Location(216192, -112944, -1259),
+		new Location(216112, -112560, -1280),
+		new Location(215904, -112288, -1264),
+		new Location(215680, -111936, -1248),
+		new Location(215408, -111888, -1271),
+		new Location(215440, -111488, -1258),
+		new Location(214976, -111440, -1264),
+		new Location(214672, -111136, -1280),
+		new Location(214304, -111248, -1280),
+		new Location(214032, -110848, -1264),
+		new Location(213440, -110768, -1260),
+		new Location(213760, -110640, -1240),
+		new Location(213056, -111104, -1273),
+		new Location(212672, -111008, -1264),
+		new Location(212256, -111088, -1280),
+		new Location(211920, -111168, -1287),
+		new Location(211504, -111200, -1283),
+		new Location(210912, -111536, -1264),
+		new Location(211008, -111888, -1280),
+		new Location(210528, -111728, -1275),
+		new Location(210320, -112160, -1272),
+		new Location(209888, -112048, -1291),
+		new Location(209904, -112528, -1296),
+		new Location(209536, -112880, -1328),
+		new Location(209280, -113280, -1328),
+		new Location(209296, -113696, -1344),
+		new Location(209280, -114016, -1344),
+		new Location(209360, -114272, -1338),
+		new Location(209376, -114512, -1322),
+		new Location(209376, -114752, -1306),
+		new Location(209456, -115104, -1296),
+		new Location(209296, -115520, -1264),
+		new Location(209600, -115680, -1273),
+		new Location(209600, -116048, -1264),
+		new Location(209856, -116128, -1272),
+		new Location(209648, -116352, -1264),
+		new Location(209952, -116336, -1264),
+		new Location(210112, -116416, -1264)
+	};
 	private static final String EVT_SPAWN_STEP_1 = "VALAKAS_SPAWN_1";
 	private static final String EVT_SPAWN_STEP_2 = "VALAKAS_SPAWN_2";
 	private static final String EVT_SPAWN_STEP_3 = "VALAKAS_SPAWN_3";
@@ -193,6 +355,7 @@ public class Valakas extends Script
 	
 	// Runtime state.
 	private GrandBoss _valakas;
+	private final List<Npc> _lavasaurs = new java.util.concurrent.CopyOnWriteArrayList<>();
 	private Playable _currentTarget;
 	private long _lastAttackTime;
 	
@@ -201,6 +364,7 @@ public class Valakas extends Script
 		addAttackId(VALAKAS);
 		addKillId(VALAKAS);
 		addSpawnId(VALAKAS);
+		addKillId(LAVASAURUS);
 		addSpellFinishedId(VALAKAS);
 		
 		final GrandBossManager bossManager = GrandBossManager.getInstance();
@@ -261,6 +425,22 @@ public class Valakas extends Script
 		if (event == null)
 		{
 			return super.onEvent(null, npc, player);
+		}
+		
+		if ((npc != null) && EVT_LAVASAURUS_CHECK.equals(event))
+		{
+			// aCis ValakasPrivateLavasaurus: removed once it is no longer attacking or casting.
+			if (npc.isDead() || (!npc.isInCombat() && !npc.isCastingNow()))
+			{
+				cancelQuestTimer(EVT_LAVASAURUS_CHECK, npc, null);
+				_lavasaurs.remove(npc);
+				if (!npc.isDead())
+				{
+					npc.deleteMe();
+				}
+			}
+			
+			return super.onEvent(event, npc, player);
 		}
 		
 		if (npc != null)
@@ -451,6 +631,73 @@ public class Valakas extends Script
 		}
 		
 		_lastAttackTime = System.currentTimeMillis();
+		
+		if (getRandom(100) < LAVASAURUS_CHANCE)
+		{
+			spawnLavasaurs(npc, attacker, LAVASAURUS_POS_LIST_1);
+			spawnLavasaurs(npc, attacker, LAVASAURUS_POS_LIST_2);
+		}
+	}
+	
+	/**
+	 * Interlude (aCis 409): one Lavasaurus at the closest point of the list, and a second one at the next closest point with 50% chance.
+	 * @param valakas Valakas instance.
+	 * @param attacker the player who hit Valakas.
+	 * @param positions the candidate spawn points.
+	 */
+	private void spawnLavasaurs(Npc valakas, Player attacker, Location[] positions)
+	{
+		Location closest = null;
+		Location second = null;
+		double closestDistance = Double.MAX_VALUE;
+		double secondDistance = Double.MAX_VALUE;
+		for (Location location : positions)
+		{
+			final double distance = attacker.calculateDistance3D(location);
+			if (distance < closestDistance)
+			{
+				second = closest;
+				secondDistance = closestDistance;
+				closest = location;
+				closestDistance = distance;
+			}
+			else if (distance < secondDistance)
+			{
+				second = location;
+				secondDistance = distance;
+			}
+		}
+		
+		spawnLavasaurus(closest, attacker);
+		if (getRandom(100) < 50)
+		{
+			spawnLavasaurus(second, attacker);
+		}
+	}
+	
+	private void spawnLavasaurus(Location location, Player attacker)
+	{
+		if (location == null)
+		{
+			return;
+		}
+		
+		final Npc lavasaurus = addSpawn(LAVASAURUS, location, false, 0);
+		lavasaurus.asAttackable().addDamageHate(attacker, 0, 1000000);
+		lavasaurus.getAI().setIntentionAttack(attacker);
+		_lavasaurs.add(lavasaurus);
+		startQuestTimer(EVT_LAVASAURUS_CHECK, LAVASAURUS_CHECK_DELAY, lavasaurus, null, true);
+	}
+	
+	private void despawnLavasaurs()
+	{
+		for (Npc lavasaurus : _lavasaurs)
+		{
+			cancelQuestTimer(EVT_LAVASAURUS_CHECK, lavasaurus, null);
+			lavasaurus.deleteMe();
+		}
+		
+		_lavasaurs.clear();
 	}
 	
 	@Override
@@ -460,6 +707,15 @@ public class Valakas extends Script
 		{
 			return;
 		}
+		
+		if (npc.getId() == LAVASAURUS)
+		{
+			cancelQuestTimer(EVT_LAVASAURUS_CHECK, npc, null);
+			_lavasaurs.remove(npc);
+			return;
+		}
+		
+		despawnLavasaurs();
 		
 		cancelQuestTimer(EVT_REGEN_TICK, npc, null);
 		cancelQuestTimer(EVT_SKILL_TICK, npc, null);
@@ -562,6 +818,7 @@ public class Valakas extends Script
 			npc.teleToLocation(LOC_VALAKAS_REGEN);
 			bossManager.setStatus(VALAKAS, STATUS_DORMANT);
 			npc.setCurrentHpMp(npc.getMaxHp(), npc.getMaxMp());
+			despawnLavasaurs();
 			
 			if (ZONE_LAIR != null)
 			{

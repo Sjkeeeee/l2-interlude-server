@@ -16,7 +16,7 @@ import org.l2jmobius.commons.crypt.NewCrypt;
  * Minimal Interlude test client (protocol 746) for the box: login server handshake, game server login,
  * character creation/selection, EnterWorld, then an optional order test that sends N chat packets in one
  * TCP write and checks that the server echoes them back in the same order.
- * Usage: java -cp GameServer.jar:. L2TestClient <host> <account> <password> <charName> [chatBurst | qa:seconds | look:x:y:z]
+ * Usage: java -cp GameServer.jar:. L2TestClient <host> <account> <password> <charName> [chatBurst | qa:seconds | look:x:y:z | aggro:x:y:z:seconds | script:step|step...]
  * The qa mode needs a GM character (test server only): it teleports to the Queen Ant nest, counts her minions,
  * attacks her for the given time and counts the skills she and her nurses cast (MagicSkillUse packets).
  * The look mode (GM only) teleports to x y z and prints the NPC ids seen there.
@@ -32,7 +32,8 @@ public class L2TestClient {
     int qaSeconds = mode.startsWith("qa:") ? Integer.parseInt(mode.substring(3)) : 0;
     String look = mode.startsWith("look:") ? mode.substring(5).replace(':', ' ') : null;
     String aggro = mode.startsWith("aggro:") ? mode.substring(6).replace(':', ' ') : null;
-    int burst = (qaSeconds > 0) || (look != null) || (aggro != null) ? 0 : Integer.parseInt(mode);
+    String script = mode.startsWith("script:") ? mode.substring(7) : null;
+    int burst = (qaSeconds > 0) || (look != null) || (aggro != null) || (script != null) ? 0 : Integer.parseInt(mode);
     long t0 = System.currentTimeMillis();
 
     // ---------- Login server ----------
@@ -151,6 +152,7 @@ public class L2TestClient {
       if (qaSeconds > 0) queenAntCheck(g, s, qaSeconds, "-21610 181594 -5734");
       if (look != null) queenAntCheck(g, s, 0, look);
       if (aggro != null) aggroCheck(g, s, aggro);
+      if (script != null) runScript(g, s, script);
       g.send(buf(1).put((byte) 0x09)); // Logout
       try { g.read(); } catch (IOException ignored) {}
       System.out.println("[game] logout (" + (System.currentTimeMillis() - t0) + " ms)");
@@ -204,6 +206,67 @@ public class L2TestClient {
   }
 
   static String myName = "";
+
+  /**
+   * GM only: runs steps separated by '|' while logging what the server shows: a:cmd (admin command), w:ms (wait),
+   * seen:npcId:ms (wait until that npc is visible), act:npcId (click the last seen npc of that id: target, then talk),
+   * b:bypass (RequestBypassToServer). Prints teleports, new npc ids, npc deaths, npc skill casts, chat, html and system messages.
+   */
+  static void runScript(Game g, Socket s, String script) throws IOException {
+    s.setSoTimeout(200);
+    String[] steps = script.split("\\|");
+    Map<Integer, Integer> npcs = new HashMap<>(); // objectId -> npcId
+    Map<Integer, int[]> lastById = new HashMap<>(); // npcId -> {objectId, x, y, z}
+    Map<String, Integer> casts = new TreeMap<>();
+    Map<Integer, Integer> deaths = new TreeMap<>();
+    long t0 = System.currentTimeMillis(), nextAt = t0 + 1000;
+    int myHits = 0;
+    int step = 0; int waitNpc = 0; long waitUntil = 0; int[] attackObj = null; long attackUntil = 0, nextAttack = 0;
+    while (true) {
+      long now = System.currentTimeMillis();
+      if (waitNpc != 0 && (lastById.containsKey(waitNpc) || now > waitUntil)) { System.out.println("[script] npc " + waitNpc + (lastById.containsKey(waitNpc) ? " seen" : " NOT seen")); waitNpc = 0; nextAt = now + 500; }
+      if (waitNpc == 0 && now >= nextAt) {
+        if (step >= steps.length) break;
+        String st = steps[step++]; System.out.println("[script] +" + (now - t0) / 1000 + "s " + st);
+        if (st.startsWith("a:")) { adminCommand(g, st.substring(2)); nextAt = now + 1200; }
+        else if (st.startsWith("w:")) nextAt = now + Long.parseLong(st.substring(2));
+        else if (st.startsWith("seen:")) { String[] v = st.split(":"); waitNpc = Integer.parseInt(v[1]); waitUntil = now + Long.parseLong(v[2]); }
+        else if (st.startsWith("b:")) { ByteBuffer b = buf(512).put((byte) 0x21); putString(b, st.substring(2)); g.send(b); nextAt = now + 1500; }
+        else if (st.startsWith("atk:")) { // atk:npcId:seconds, attack requests every 2 s
+          String[] v = st.split(":"); int[] o = lastById.get(Integer.parseInt(v[1])); long until = now + Long.parseLong(v[2]) * 1000L;
+          if (o == null) System.out.println("[script] npc not seen, cannot attack");
+          else { attackObj = o; attackUntil = until; }
+          nextAt = until;
+        }
+        else if (st.startsWith("act:")) {
+          int[] o = lastById.get(Integer.parseInt(st.substring(4)));
+          if (o == null) System.out.println("[script] npc not seen, cannot click");
+          else for (int i = 0; i < 2; i++) { g.send(buf(18).put((byte) 0x04).putInt(o[0]).putInt(o[1]).putInt(o[2]).putInt(o[3]).put((byte) 0)); pause(700); }
+          nextAt = now + 1500;
+        }
+      }
+      if (attackObj != null && now < attackUntil && now >= nextAttack) { g.send(buf(18).put((byte) 0x0a).putInt(attackObj[0]).putInt(attackObj[1]).putInt(attackObj[2]).putInt(attackObj[3]).put((byte) 0)); nextAttack = now + 2000; }
+      ByteBuffer m;
+      try { m = g.read(); } catch (java.net.SocketTimeoutException e) { continue; }
+      int op = m.get() & 0xff; long rel = (System.currentTimeMillis() - t0) / 1000;
+      if (op == 0x28) { int obj = m.getInt(), x = m.getInt(), y = m.getInt(), z = m.getInt(); if (obj == myObjectId) { System.out.println("[tele] +" + rel + "s server placed the character at " + x + " " + y + " " + z); g.send(buf(1).put((byte) 0x30)); } }
+      else if (op == 0x16) {
+        int obj = m.getInt(), npcId = m.getInt() - 1000000; m.getInt(); int x = m.getInt(), y = m.getInt(), z = m.getInt();
+        if (!lastById.containsKey(npcId)) System.out.println("[npc] +" + rel + "s first seen " + npcId + " at " + x + " " + y + " " + z);
+        npcs.put(obj, npcId); lastById.put(npcId, new int[] {obj, x, y, z});
+      }
+      else if (op == 0x06) { int obj = m.getInt(); Integer id = npcs.get(obj); if (id != null) { deaths.merge(id, 1, Integer::sum); System.out.println("[die] +" + rel + "s npc " + id); } else if (obj == myObjectId) System.out.println("[die] +" + rel + "s our character died"); }
+      else if (op == 0x48) { int caster = m.getInt(); m.getInt(); int skill = m.getInt(); Integer id = npcs.get(caster); if (id != null) { String k = id + "/" + skill; if (!casts.containsKey(k)) System.out.println("[cast] +" + rel + "s npc " + id + " skill " + skill); casts.merge(k, 1, Integer::sum); } }
+      else if (op == 0x4a) { m.getInt(); m.getInt(); System.out.println("[say] +" + rel + "s " + readString(m) + ": " + readString(m)); }
+      else if (op == 0x0f) { m.getInt(); String h = readString(m); System.out.println("[html] +" + rel + "s " + h.replaceAll("<[^>]+>", " ").replaceAll("\\s+", " ").trim()); }
+      else if (op == 0x64) { System.out.println("[sysmsg] +" + rel + "s " + m.getInt()); }
+      else if (op == 0x05) { if (m.getInt() == myObjectId) myHits++; }
+    }
+    System.out.println("[script] our attack animations: " + myHits);
+    s.setSoTimeout(15000);
+    System.out.println("[script] npc skill casts (npc/skill=count): " + casts);
+    System.out.println("[script] npc deaths by id: " + deaths);
+  }
 
   static void pause(long ms) { try { Thread.sleep(ms); } catch (InterruptedException e) { Thread.currentThread().interrupt(); } }
 

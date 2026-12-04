@@ -25,6 +25,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 
 import org.l2jmobius.commons.time.TimeUtil;
 import org.l2jmobius.gameserver.config.GrandBossConfig;
+import org.l2jmobius.gameserver.config.PlayerConfig;
 import org.l2jmobius.gameserver.data.xml.DoorData;
 import org.l2jmobius.gameserver.data.xml.SkillData;
 import org.l2jmobius.gameserver.entity.actor.Attackable;
@@ -1459,6 +1460,11 @@ public class Frintezza extends Script
 				{
 					htmltext = "<html><head><body>The Magic Force Field is currently inpenetrable. Something else is necessary.<br>(Frintezza's Magic Force Field Removal Scroll may be obtained by completing the \"Jouney to a Settlement\" quest.)</body></html>";
 				}
+				else if (player.getParty().getCommandChannel().getMembers().stream().anyMatch(member -> !member.isInsideRadius3D(npc, PlayerConfig.ALT_PARTY_RANGE)))
+				{
+					// Interlude (aCis FrintezzaTeleporter): every Command Channel member must stand next to the teleporter, nobody is left behind.
+					htmltext = "<html><body>All members of the Command Channel must be gathered near the Magic Force Field.</body></html>";
+				}
 				else
 				{
 					player.destroyItemByItemId(ItemProcessType.QUEST, 8073, 1, player, true);
@@ -1478,12 +1484,8 @@ public class Frintezza extends Script
 						
 						for (Player member : party.getMembers())
 						{
-							if ((member == null) || (member.getLevel() < 74))
-							{
-								continue;
-							}
-							
-							if (!member.isInsideRadius3D(npc, 700))
+							// Interlude: no level requirement (aCis / L2OFF).
+							if (member == null)
 							{
 								continue;
 							}
@@ -1494,6 +1496,9 @@ public class Frintezza extends Script
 								break;
 							}
 							
+							// Interlude (aCis): Breaking Arrows and Dewdrops of Destruction cannot be brought in from a previous attempt.
+							takeItems(member, 8192, -1);
+							takeItems(member, 8556, -1);
 							_playersInside.add(member);
 							_zone.allowPlayerEntry(member, 300);
 							member.teleToLocation(_invadeLoc[_locCycle][0] + getRandom(50), _invadeLoc[_locCycle][1] + getRandom(50), _invadeLoc[_locCycle][2]);

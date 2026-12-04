@@ -3587,7 +3587,7 @@
 			<height normal="300" />
 		</collision>
 	</npc>
-	<npc id="29068" level="85" type="GrandBoss" name="Antharas">
+	<npc id="29068" level="79" type="GrandBoss" name="Antharas"> <!-- Interlude: antharas_max is level 79 (level 85 is the Freya/H5 version). -->
 		<parameters>
 			<param name="ultra_respawn_time" value="3" />
 		</parameters>
