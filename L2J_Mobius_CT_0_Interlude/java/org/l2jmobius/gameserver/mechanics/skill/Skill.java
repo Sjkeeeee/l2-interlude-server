@@ -141,6 +141,7 @@ public class Skill
 	private final int _minChance;
 	private final int _maxChance;
 	private final int _blowChance;
+	private final double _ssBoost; // Interlude: soulshot multiplier of the skill power (aCis SSBoost)
 	
 	// Effecting area of the skill, in radius.
 	// The radius center varies according to the _targetType:
@@ -300,6 +301,7 @@ public class Skill
 		_minPledgeClass = set.getInt("minPledgeClass", 0);
 		_chargeConsume = set.getInt("chargeConsume", 0);
 		_blowChance = set.getInt("blowChance", 0);
+		_ssBoost = set.getDouble("ssBoost", 0);
 		_isHeroSkill = SkillTreeData.getInstance().isHeroSkill(_id, _level);
 		_isGMSkill = SkillTreeData.getInstance().isGMSkill(_id, _level);
 		_isSevenSigns = (_id > 4360) && (_id < 4367);
@@ -1684,5 +1686,12 @@ public class Skill
 	public boolean isPvPOnly()
 	{
 		return _isPvPOnly;
+	}
+	/**
+	 * @return the soulshot multiplier of the skill power, 0 when the skill has none
+	 */
+	public double getSsBoost()
+	{
+		return _ssBoost;
 	}
 }

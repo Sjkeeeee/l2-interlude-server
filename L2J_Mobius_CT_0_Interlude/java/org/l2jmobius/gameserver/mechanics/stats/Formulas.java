@@ -521,10 +521,20 @@ public class Formulas
 		return 1.5; // If all is true, then modifier will be 50% more.
 	}
 	
+	/**
+	 * Interlude blow damage (FatalBlow and Backstab), ported from aCis rev 409 Formulas#calcBlowDamage:<br>
+	 * ((P.Atk x ss 2 + power x ssBoost) x crit damage x random 95-105% x crit damage position / 2 x position x PvP x crit vulnerability x weapon vulnerability + crit damage add x 6) x (PvP ? 70 : 77) / P.Def.<br>
+	 * The skill critical (x2) is rolled by the effect. Position: behind 1.1, side 1.025, front 1.
+	 * @param attacker the attacker
+	 * @param target the target
+	 * @param skill the blow skill
+	 * @param shld the shield result
+	 * @param ss soulshot charged
+	 * @return the damage
+	 */
 	public static double calcBlowDamage(Creature attacker, Creature target, Skill skill, byte shld, boolean ss)
 	{
 		double defence = target.getPDef(attacker);
-		
 		switch (shld)
 		{
 			case SHIELD_DEFENSE_SUCCEED:
@@ -540,26 +550,33 @@ public class Formulas
 		
 		final boolean isPvP = attacker.isPlayable() && target.isPlayable();
 		final boolean isPvE = attacker.isPlayable() && target.isAttackable();
-		final double power = skill.getPower(isPvP, isPvE);
-		double damage = 0;
-		final double proximityBonus = attacker.isBehind(target) ? 1.2 : attacker.isInFrontOf(target) ? 1 : 1.1; // Behind: +20% - Side: +10% (TODO: values are unconfirmed, possibly custom, remove or update when confirmed);
-		final double ssboost = ss ? 1.458 : 1;
-		double pvpBonus = 1;
+		double attackPower = attacker.getPAtk(target);
+		double skillPower = skill.getPower(isPvP, isPvE);
+		final double addCritPower = attacker.calcStat(Stat.CRITICAL_DAMAGE_ADD, 0, target, skill) * 6;
+		if (ss)
+		{
+			attackPower *= 2;
+			if (skill.getSsBoost() > 0)
+			{
+				skillPower *= skill.getSsBoost();
+			}
+		}
 		
+		final double critDamMul = attacker.calcStat(Stat.CRITICAL_DAMAGE, 1, target, skill);
+		final double rndMul = Rnd.get(95, 105) / 100.0;
+		final double critDamPosMul = ((attacker.calcStat(Stat.CRITICAL_DAMAGE_POS, 1, target, skill) - 1) / 2) + 1; // Divided by 2 for blow types.
+		final double posMul = attacker.isBehind(target) ? 1.1 : (attacker.isInFrontOf(target) ? 1 : 1.025);
+		double pvpMul = 1;
 		if (isPvP)
 		{
-			// Damage bonuses in PvP fight
-			pvpBonus = attacker.calcStat(Stat.PVP_PHYS_SKILL_DMG, 1, null, null);
-			pvpBonus *= ClassBalanceConfig.PVP_BLOW_SKILL_DAMAGE_MULTIPLIERS[attacker.asPlayer().getPlayerClass().getId()];
-			
-			// Defense bonuses in PvP fight
+			pvpMul = attacker.calcStat(Stat.PVP_PHYS_SKILL_DMG, 1, null, null);
+			pvpMul *= ClassBalanceConfig.PVP_BLOW_SKILL_DAMAGE_MULTIPLIERS[attacker.asPlayer().getPlayerClass().getId()];
 			defence *= target.calcStat(Stat.PVP_PHYS_SKILL_DEF, 1, null, null);
 			defence *= ClassBalanceConfig.PVP_BLOW_SKILL_DEFENCE_MULTIPLIERS[target.asPlayer().getPlayerClass().getId()];
 		}
-		
-		if (isPvE)
+		else if (isPvE)
 		{
-			pvpBonus *= ClassBalanceConfig.PVE_BLOW_SKILL_DAMAGE_MULTIPLIERS[attacker.asPlayer().getPlayerClass().getId()];
+			pvpMul *= ClassBalanceConfig.PVE_BLOW_SKILL_DAMAGE_MULTIPLIERS[attacker.asPlayer().getPlayerClass().getId()];
 		}
 		
 		if (attacker.isAttackable() && target.isPlayable())
@@ -567,91 +584,28 @@ public class Formulas
 			defence *= ClassBalanceConfig.PVE_BLOW_SKILL_DEFENCE_MULTIPLIERS[target.asPlayer().getPlayerClass().getId()];
 		}
 		
-		// Initial damage
-		final double baseMod = ((77 * (power + (attacker.getPAtk(target) * ssboost))) / defence);
+		final double critVuln = target.calcStat(Stat.DEFENCE_CRITICAL_DAMAGE, 1, target, skill);
+		final double weaponVuln = calcWeaponTraitBonus(attacker, target); // dagger vulnerability
 		
-		// Critical
-		final double criticalMod = (attacker.calcStat(Stat.CRITICAL_DAMAGE, 1, target, skill));
-		final double criticalModPos = (((attacker.calcStat(Stat.CRITICAL_DAMAGE_POS, 1, target, skill) - 1) / 2) + 1);
-		final double criticalVulnMod = (target.calcStat(Stat.DEFENCE_CRITICAL_DAMAGE, 1, target, skill));
-		final double criticalAddMod = ((attacker.getStat().calcStat(Stat.CRITICAL_DAMAGE_ADD, 0) * 6.1 * 77) / defence);
-		final double criticalAddVuln = target.calcStat(Stat.DEFENCE_CRITICAL_DAMAGE_ADD, 0, target, skill);
-		
-		// Trait, elements
-		final double weaponTraitMod = calcWeaponTraitBonus(attacker, target);
-		final double generalTraitMod = calcGeneralTraitBonus(attacker, target, skill.getTraitType(), false);
-		final double attributeMod = calcAttributeBonus(attacker, target, skill);
-		
-		// Random weapon damage for physical skills (blow).
-		final double weaponMod = PlayerConfig.RANDOMIZE_PHYSICAL_SKILL_DAMAGE ? attacker.getRandomDamageMultiplier() : 1.0;
-		
-		damage = (baseMod * criticalMod * criticalModPos * criticalVulnMod * proximityBonus * pvpBonus) + criticalAddMod + criticalAddVuln;
-		damage *= weaponTraitMod;
-		damage *= generalTraitMod;
-		damage *= attributeMod;
-		damage *= weaponMod;
-		
+		double damage = (((attackPower + skillPower) * critDamMul * rndMul * critDamPosMul * posMul * pvpMul * critVuln * weaponVuln) + addCritPower) * (isPvP ? 70.0 : 77.0) / defence;
+		damage += target.calcStat(Stat.DEFENCE_CRITICAL_DAMAGE_ADD, 0, target, skill);
+		damage *= calcGeneralTraitBonus(attacker, target, skill.getTraitType(), false);
+		damage *= calcAttributeBonus(attacker, target, skill);
 		return Math.max(damage, 1);
 	}
 	
+	/**
+	 * Interlude has no separate Backstab formula: aCis rev 409 handles Backstab (id 30) in the Blow handler, so it uses {@link #calcBlowDamage}.
+	 * @param attacker the attacker
+	 * @param target the target
+	 * @param skill the skill
+	 * @param shld the shield result
+	 * @param ss soulshot charged
+	 * @return the damage
+	 */
 	public static double calcBackstabDamage(Creature attacker, Creature target, Skill skill, byte shld, boolean ss)
 	{
-		double defence = target.getPDef(attacker);
-		
-		switch (shld)
-		{
-			case SHIELD_DEFENSE_SUCCEED:
-			{
-				defence += target.getShldDef();
-				break;
-			}
-			case SHIELD_DEFENSE_PERFECT_BLOCK: // perfect block
-			{
-				return 1;
-			}
-		}
-		
-		final boolean isPvP = attacker.isPlayable() && target.isPlayer();
-		final boolean isPvE = attacker.isPlayable() && target.isAttackable();
-		double damage = 0;
-		final double proximityBonus = attacker.isBehind(target) ? 1.2 : attacker.isInFrontOf(target) ? 1 : 1.1; // Behind: +20% - Side: +10%
-		final double ssboost = ss ? 1.458 : 1;
-		double pvpBonus = 1;
-		
-		if (isPvP)
-		{
-			// Damage bonuses in PvP fight
-			pvpBonus = attacker.calcStat(Stat.PVP_PHYS_SKILL_DMG, 1, null, null);
-			pvpBonus *= ClassBalanceConfig.PVP_PHYSICAL_SKILL_DAMAGE_MULTIPLIERS[attacker.asPlayer().getPlayerClass().getId()];
-			
-			// Defense bonuses in PvP fight
-			defence *= target.calcStat(Stat.PVP_PHYS_SKILL_DEF, 1, null, null);
-			defence *= ClassBalanceConfig.PVP_PHYSICAL_SKILL_DEFENCE_MULTIPLIERS[target.asPlayer().getPlayerClass().getId()];
-		}
-		
-		// Initial damage
-		final double baseMod = ((77 * (skill.getPower(isPvP, isPvE) + attacker.getPAtk(target))) / defence) * ssboost;
-		
-		// Critical
-		final double criticalMod = (attacker.calcStat(Stat.CRITICAL_DAMAGE, 1, target, skill));
-		final double criticalModPos = (((attacker.calcStat(Stat.CRITICAL_DAMAGE_POS, 1, target, skill) - 1) / 2) + 1);
-		final double criticalVulnMod = (target.calcStat(Stat.DEFENCE_CRITICAL_DAMAGE, 1, target, skill));
-		final double criticalAddMod = ((attacker.calcStat(Stat.CRITICAL_DAMAGE_ADD, 0, target, skill) * 6.1 * 77) / defence);
-		final double criticalAddVuln = target.calcStat(Stat.DEFENCE_CRITICAL_DAMAGE_ADD, 0, target, skill);
-		
-		// Trait, elements
-		final double generalTraitMod = calcGeneralTraitBonus(attacker, target, skill.getTraitType(), false);
-		final double attributeMod = calcAttributeBonus(attacker, target, skill);
-		
-		// Random weapon damage for physical skills (backstab).
-		final double weaponMod = PlayerConfig.RANDOMIZE_PHYSICAL_SKILL_DAMAGE ? attacker.getRandomDamageMultiplier() : 1.0;
-		
-		damage = (baseMod * criticalMod * criticalModPos * criticalVulnMod * proximityBonus * pvpBonus) + criticalAddMod + criticalAddVuln;
-		damage *= generalTraitMod;
-		damage *= attributeMod;
-		damage *= weaponMod;
-		
-		return Math.max(damage, 1);
+		return calcBlowDamage(attacker, target, skill, shld, ss);
 	}
 	
 	/**
@@ -698,7 +652,20 @@ public class Formulas
 		
 		// Add soulshot boost.
 		final int ssBoost = ss ? 2 : 1;
-		damage = (skill != null) ? ((damage * ssBoost) + skill.getPower(attacker, target, isPvP, isPvE)) : (damage * ssBoost);
+		// Interlude (aCis rev 409 calcPhysicalSkillDamage): a soulshot multiplies P.Atk by 2.04 and the skill power by the skill ssBoost.
+		if (skill != null)
+		{
+			double skillPower = skill.getPower(attacker, target, isPvP, isPvE);
+			if (ss && (skill.getSsBoost() > 0))
+			{
+				skillPower *= skill.getSsBoost();
+			}
+			damage = (damage * (ss ? 2.04 : 1)) + skillPower;
+		}
+		else
+		{
+			damage *= ssBoost;
+		}
 		if (crit)
 		{
 			// Interlude critical damage, as in aCis rev 409 (calcPhysicalAttackDamage and calcPhysicalSkillDamage).
@@ -1864,6 +1831,49 @@ public class Formulas
 		
 		final double rate = blowChance * 2 * dexMod * blowRateMul * getBlowPositionMultiplier(behind, front);
 		return Math.min(rate, isBackstab ? 100 : BLOW_CHANCE_CAP);
+	}
+	
+	/**
+	 * Interlude lethal strike chance, ported from aCis rev 409 Formulas#calcLethalRate.<br>
+	 * With a magic level, delta = (magic level + attacker level) / 2 - 1 - target level: delta >= -3 gives rate x attacker level / target level, -9..-4 gives rate / delta x -3, lower gives rate / 15.<br>
+	 * Without a magic level the rate is rate x attacker level / target level. The result is in per mille: rate x 10.
+	 * @param attacker the attacker
+	 * @param target the target
+	 * @param baseRate the lethal chance of the skill in percent
+	 * @param magicLevel the magic level of the skill
+	 * @return the chance in per mille
+	 */
+	public static double getLethalRate(Creature attacker, Creature target, double baseRate, int magicLevel)
+	{
+		final int attackerLevel = attacker.getLevel();
+		final int targetLevel = Math.max(1, target.getLevel());
+		double editedRate;
+		if (magicLevel > 0)
+		{
+			final int delta = (((magicLevel + attackerLevel) / 2) - 1) - targetLevel;
+			if (delta >= -3)
+			{
+				editedRate = (baseRate * attackerLevel) / targetLevel;
+			}
+			else if (delta >= -9)
+			{
+				editedRate = (baseRate / delta) * -3;
+			}
+			else
+			{
+				editedRate = baseRate / 15;
+			}
+		}
+		else
+		{
+			editedRate = (baseRate * attackerLevel) / targetLevel;
+		}
+		return editedRate * 10;
+	}
+	
+	public static boolean calcLethalRate(Creature attacker, Creature target, double baseRate, int magicLevel)
+	{
+		return getLethalRate(attacker, target, baseRate, magicLevel) > Rnd.get(1000);
 	}
 	
 	public static boolean calcBlowSuccess(Creature creature, Creature target, Skill skill)

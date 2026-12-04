@@ -107,6 +107,7 @@
 		<table name="#enchMagicLvl">76 76 76 77 77 77 78 78 78 79 79 79 80 80 80 81 81 81 82 82 82 83 83 83 84 84 84 85 85 85</table>
 		<icon>icon.skill0001</icon>
 		<operateType>A1</operateType>
+		<ssBoost>2</ssBoost>
 		<targetType>ONE</targetType>
 		<castRange>40</castRange>
 		<coolTime>167</coolTime>
@@ -170,6 +171,7 @@
 		<table name="#power">25 27 30 39 42 46 60 65 70</table>
 		<icon>icon.skill0003</icon>
 		<operateType>A1</operateType>
+		<ssBoost>2</ssBoost>
 		<targetType>ONE</targetType>
 		<castRange>40</castRange>
 		<coolTime>720</coolTime>
@@ -1479,8 +1481,9 @@
 		<table name="#enchMagicLvl">76 76 76 77 77 77 78 78 78 79 79 79 80 80 80 81 81 81 82 82 82 83 83 83 84 84 84 85 85 85</table>
 		<icon>icon.skill0019</icon>
 		<operateType>A1</operateType>
+		<ssBoost>2</ssBoost>
 		<targetType>ONE</targetType>
-		<baseCritRate>20</baseCritRate>
+		<baseCritRate>15</baseCritRate>
 		<castRange>900</castRange>
 		<coolTime>1000</coolTime>
 		<effectPoint>#effectPoints</effectPoint>
@@ -1663,6 +1666,7 @@
 		<table name="#enchMagicLvl">76 76 76 77 77 77 78 78 78 79 79 79 80 80 80 81 81 81 82 82 82 83 83 83 84 84 84 85 85 85</table>
 		<icon>icon.skill0024</icon>
 		<operateType>A1</operateType>
+		<ssBoost>2</ssBoost>
 		<targetType>AREA</targetType>
 		<affectLimit>5-12</affectLimit>
 		<affectRange>150</affectRange>
@@ -2002,6 +2006,7 @@
 		<table name="#power">29 31 34 45 49 54 69 76 82 105 113 123 143 154 166 193 207 222 256 274 293 334 357 380</table>
 		<icon>icon.skill0029</icon>
 		<operateType>A1</operateType>
+		<ssBoost>2</ssBoost>
 		<targetType>ONE</targetType>
 		<castRange>40</castRange>
 		<coolTime>296</coolTime>
@@ -2128,8 +2133,9 @@
 		<table name="#enchMagicLvl">76 76 76 77 77 77 78 78 78 79 79 79 80 80 80 81 81 81 82 82 82 83 83 83 84 84 84 85 85 85</table>
 		<icon>icon.skill0030</icon>
 		<operateType>A1</operateType>
+		<ssBoost>1.5</ssBoost>
 		<targetType>ONE</targetType>
-		<baseCritRate>20</baseCritRate>
+		<baseCritRate>15</baseCritRate>
 		<blowChance>30</blowChance>
 		<castRange>40</castRange>
 		<coolTime>720</coolTime>
@@ -2152,8 +2158,7 @@
 		<effects>
 			<effect name="Backstab" />
 			<effect name="Lethal">
-				<fullLethal>4</fullLethal>
-				<halfLethal>1</halfLethal>
+				<halfLethal>7</halfLethal>
 			</effect>
 		</effects>
 	</skill>
@@ -2457,6 +2462,7 @@
 		<table name="#enchMagicLvl">76 76 76 77 77 77 78 78 78 79 79 79 80 80 80 81 81 81 82 82 82 83 83 83 84 84 84 85 85 85</table>
 		<icon>icon.skill0036</icon>
 		<operateType>A1</operateType>
+		<ssBoost>2</ssBoost>
 		<targetType>AURA</targetType>
 		<affectLimit>6-12</affectLimit>
 		<affectRange>150</affectRange>
@@ -2842,6 +2848,7 @@
 		<table name="#enchMagicLvl">76 76 76 77 77 77 78 78 78 79 79 79 80 80 80 81 81 81 82 82 82 83 83 83 84 84 84 85 85 85</table>
 		<icon>icon.skill0048</icon>
 		<operateType>A2</operateType>
+		<ssBoost>2</ssBoost>
 		<targetType>AURA</targetType>
 		<abnormalLevel>1</abnormalLevel>
 		<abnormalTime>9</abnormalTime>
@@ -3272,6 +3279,7 @@
 		<table name="#power">65 71 78 102 112 122 158 172 187 239 258 279 326 352 379 440 472 507 584 625 669 763 814 865</table>
 		<icon>icon.skill0056</icon>
 		<operateType>A1</operateType>
+		<ssBoost>2</ssBoost>
 		<targetType>ONE</targetType>
 		<castRange>700</castRange>
 		<coolTime>800</coolTime>
@@ -4125,6 +4133,7 @@
 		<table name="#enchMagicLvl">76 76 76 77 77 77 78 78 78 79 79 79 80 80 80 81 81 81 82 82 82 83 83 83 84 84 84 85 85 85</table>
 		<icon>icon.skill0081</icon>
 		<operateType>A3</operateType>
+		<ssBoost>2</ssBoost>
 		<targetType>ONE</targetType>
 		<abnormalLevel>1</abnormalLevel>
 		<abnormalTime>9</abnormalTime>
@@ -4291,6 +4300,7 @@
 		<table name="#enchMagicLvl">76 76 76 77 77 77 78 78 78 79 79 79 80 80 80 81 81 81 82 82 82 83 83 83 84 84 84 85 85 85</table>
 		<icon>icon.skill0084</icon>
 		<operateType>A2</operateType>
+		<ssBoost>2</ssBoost>
 		<targetType>AURA</targetType>
 		<abnormalLevel>#abnormalLevels</abnormalLevel>
 		<abnormalTime>30</abnormalTime>
@@ -4959,6 +4969,7 @@
 		<table name="#power">229 284 321 382 432</table>
 		<icon>icon.skill0098</icon>
 		<operateType>A1</operateType>
+		<ssBoost>2</ssBoost>
 		<targetType>ONE</targetType>
 		<abnormalLevel>1</abnormalLevel>
 		<abnormalTime>20</abnormalTime> <!-- Epilogue Modification -->
