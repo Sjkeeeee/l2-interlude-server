@@ -112,7 +112,9 @@ public class L2TestClient {
         g.send(buf(1).put((byte) 0x0e));
         g.waitFor(0x17);
         ByteBuffer cc = buf(256).put((byte) 0x0b); putString(cc, charName);
-        cc.putInt(0).putInt(0).putInt(0).putInt(21).putInt(40).putInt(43).putInt(25).putInt(30).putInt(11).putInt(0).putInt(0).putInt(0);
+        int newClass = Integer.getInteger("l2tc.class", 0); // base class of a new character, e.g. 10 = human mystic (race follows from the class)
+        int newRace = (newClass < 18) ? 0 : (newClass < 31) ? 1 : (newClass < 44) ? 2 : (newClass < 53) ? 3 : 4;
+        cc.putInt(newRace).putInt(0).putInt(newClass).putInt(21).putInt(40).putInt(43).putInt(25).putInt(30).putInt(11).putInt(0).putInt(0).putInt(0);
         g.send(cc);
         ByteBuffer res = g.waitFor(0x19, 0x1a);
         if ((res.get(0) & 0xff) == 0x1a) throw new IOException("CharCreateFail reason " + res.getInt());

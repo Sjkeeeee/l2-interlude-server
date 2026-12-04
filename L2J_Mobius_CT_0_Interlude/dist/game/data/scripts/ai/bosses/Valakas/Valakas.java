@@ -692,7 +692,7 @@ public class Valakas extends Script
 		// aCis: hit hard from above (more than 3% of max HP and twice the ground damage, or more than 5% overall), Valakas runs to the closest flee point.
 		if (!_fleeing)
 		{
-			final double percent = ((_airDamage + _groundDamage) / npc.getMaxHp()) * 100;
+			final double percent = (((double) _airDamage + _groundDamage) / npc.getMaxHp()) * 100;
 			if (((percent > 3) && (_airDamage > (_groundDamage * 2))) || (percent > 5))
 			{
 				_airDamage = 0;
@@ -704,7 +704,7 @@ public class Valakas extends Script
 		}
 		
 		// aCis: more than 1% of max HP taken, mostly from behind: ready the rear attack (enables Rear Strike).
-		if (!_rearAttackReady && (((_rearCheckDamage / npc.getMaxHp()) * 100) > 1) && (_rearDamage > (_rearCheckDamage - _rearDamage)))
+		if (!_rearAttackReady && ((((double) _rearCheckDamage / npc.getMaxHp()) * 100) > 1) && (_rearDamage > (_rearCheckDamage - _rearDamage)))
 		{
 			_rearDamage = 0;
 			_rearCheckDamage = 0;
