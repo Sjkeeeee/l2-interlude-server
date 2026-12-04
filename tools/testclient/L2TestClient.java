@@ -369,8 +369,12 @@ public class L2TestClient {
   }
 
   static byte[] readFrame(DataInputStream in) throws IOException {
-    int lo = in.readUnsignedByte(), hi = in.readUnsignedByte();
-    byte[] d = new byte[(lo | hi << 8) - 2]; in.readFully(d); return d;
+    // A read timeout may only interrupt before the first byte; once a frame has started it is read to the end (else the stream desyncs).
+    int lo = in.readUnsignedByte(), hi = -1;
+    while (hi < 0) { try { hi = in.readUnsignedByte(); } catch (java.net.SocketTimeoutException e) { } }
+    byte[] d = new byte[(lo | hi << 8) - 2]; int off = 0;
+    while (off < d.length) { try { int n = in.read(d, off, d.length - off); if (n < 0) throw new java.io.EOFException(); off += n; } catch (java.net.SocketTimeoutException e) { } }
+    return d;
   }
   static void sendLogin(OutputStream out, NewCrypt crypt, ByteBuffer b) throws IOException {
     int len = b.position(); int size = ((len + 4 + 7) / 8) * 8;
