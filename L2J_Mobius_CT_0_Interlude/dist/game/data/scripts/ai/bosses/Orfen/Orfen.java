@@ -103,7 +103,10 @@ public class Orfen extends Script
 	private static final int RIBA_IREN_ORFEN_HEAL_CHANCE = 9;
 	
 	// Skill holders.
-	private static final SkillHolder PARALYSIS = new SkillHolder(4064, 1);
+	private static final SkillHolder PARALYSIS = new SkillHolder(4063, 1); // Single target, used on a pulled player (aCis rev 409).
+	private static final SkillHolder PARALYSIS_AREA = new SkillHolder(4064, 1); // Area paralysis, 20% on attack.
+	private static final SkillHolder HINDER_STRIDER = new SkillHolder(4258, 1);
+	private static final int PARALYSIS_AREA_CHANCE = 20; // Percent.
 	private static final SkillHolder BLOW = new SkillHolder(4067, 4);
 	private static final SkillHolder ORFEN_HEAL = new SkillHolder(4516, 1);
 	
@@ -399,6 +402,12 @@ public class Orfen extends Script
 		final int npcId = npc.getId();
 		if (npcId == ORFEN_NPC_ID)
 		{
+			if (attacker.isMounted() && !attacker.isAffectedBySkill(HINDER_STRIDER.getSkillId()) && !npc.isCastingNow())
+			{
+				npc.setTarget(attacker);
+				npc.doCast(HINDER_STRIDER.getSkill());
+			}
+			
 			if (!_hasTeleported && ((npc.getCurrentHp() - damage) < (npc.getMaxHp() * ORFEN_TELEPORT_HP_FRACTION)))
 			{
 				_hasTeleported = true;
@@ -414,6 +423,15 @@ public class Orfen extends Script
 				attacker.teleToLocation(npc.getLocation());
 				npc.setTarget(attacker);
 				npc.doCast(PARALYSIS.getSkill());
+			}
+			else if (!npc.isCastingNow() && !npc.isSkillDisabled(PARALYSIS_AREA.getSkill()) && (getRandom(100) < PARALYSIS_AREA_CHANCE))
+			{
+				final Creature target = (isSummon && (attacker.getSummon() != null)) ? attacker.getSummon() : attacker;
+				if (npc.isInsideRadius2D(target, PARALYSIS_AREA.getSkill().getCastRange()))
+				{
+					npc.setTarget(target);
+					npc.doCast(PARALYSIS_AREA.getSkill());
+				}
 			}
 		}
 		else if ((npcId == RIBA_IREN_NPC_ID) && !npc.isCastingNow() && ((npc.getCurrentHp() - damage) < (npc.getMaxHp() * RIBA_IREN_HEAL_HP_FRACTION)))
