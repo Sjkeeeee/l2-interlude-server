@@ -22,6 +22,7 @@ package org.l2jmobius.commons.network.packet;
 
 import java.lang.Thread.UncaughtExceptionHandler;
 import java.util.concurrent.LinkedBlockingQueue;
+import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 import java.util.logging.Level;
@@ -33,7 +34,12 @@ import org.l2jmobius.commons.network.ConnectionConfig;
 
 /**
  * Thread-pool-based executor for incoming network packets.<br>
- * Received packets are submitted here after successful parsing so that their {@link ReadablePacket#run()} logic executes off the I/O thread.
+ * Received packets are submitted here after successful parsing so that their {@link ReadablePacket#run()} logic executes off the I/O thread.<br>
+ * <br>
+ * <b>Per-client order:</b> packets are not submitted to the pool one by one. Each client has a {@link ClientPacketQueue}; the first packet of an idle client
+ * starts one drain task that runs the packets of that client one after the other, in the order they were received. Packets of one client never run
+ * at the same time, packets of different clients still run in parallel. A drain task runs at most {@link ConnectionConfig#packetsPerRun} packets and then
+ * goes back to the end of the pool queue, so one busy client cannot hold a pool thread. No thread ever waits for a lock here.
  * @param <T> the client type associated with the packets being executed
  * @author Mobius
  */
@@ -42,6 +48,8 @@ public class PacketExecutor<T extends Client<Connection<T>>>
 	private static final Logger LOGGER = Logger.getLogger(PacketExecutor.class.getName());
 	
 	private final ThreadPoolExecutor _executor;
+	private final int _queueLimit;
+	private final int _packetsPerRun;
 	
 	/**
 	 * Creates an executor sized according to {@link ConnectionConfig#threadPoolSize}.
@@ -50,29 +58,134 @@ public class PacketExecutor<T extends Client<Connection<T>>>
 	public PacketExecutor(ConnectionConfig config)
 	{
 		_executor = new ThreadPoolExecutor(config.threadPoolSize, Integer.MAX_VALUE, 1, TimeUnit.MINUTES, new LinkedBlockingQueue<>(), new PacketThreadFactory("PacketExecutor", config.threadPriority));
+		_queueLimit = config.clientPacketQueueSize;
+		_packetsPerRun = Math.max(1, config.packetsPerRun);
 	}
 	
 	/**
-	 * Submits a packet for execution on a worker thread.
+	 * Adds a packet to the queue of its client and starts the drain task of that client if none is running.
 	 * @param packet the packet to execute
 	 */
 	public void execute(ReadablePacket<T> packet)
 	{
-		try
+		final T client = packet.getClient();
+		if (client == null)
 		{
-			_executor.execute(new PacketRunnable<>(packet));
+			submit(new SinglePacketTask(packet));
+			return;
 		}
-		catch (Exception e)
+		
+		final ClientPacketQueue queue = client.getPacketQueue();
+		if (!queue.offer(packet, _queueLimit))
 		{
-			LOGGER.log(Level.WARNING, "Failed to submit " + packet.getClass().getSimpleName(), e);
+			// Same reaction as aCis on a queue overflow: the packet is dropped.
+			final int overflows = queue.getOverflows();
+			if ((overflows == 1) || ((overflows % 100) == 0))
+			{
+				LOGGER.warning("Packet queue of " + client + " is full (" + _queueLimit + " packets), dropped " + packet.getClass().getSimpleName() + " (" + overflows + " dropped so far).");
+			}
+			return;
+		}
+		
+		if (queue.tryClaim())
+		{
+			if (!submit(new DrainTask(queue)))
+			{
+				queue.release();
+			}
 		}
 	}
 	
-	private static class PacketRunnable<T extends Client<Connection<T>>> implements Runnable
+	private boolean submit(Runnable task)
 	{
-		private final ReadablePacket<T> _packet;
+		try
+		{
+			_executor.execute(task);
+			return true;
+		}
+		catch (RejectedExecutionException e)
+		{
+			LOGGER.log(Level.WARNING, "Failed to submit packet task.", e);
+			return false;
+		}
+	}
+	
+	private static void runPacket(ReadablePacket<?> packet)
+	{
+		try
+		{
+			packet.run();
+		}
+		catch (Throwable t)
+		{
+			final Thread currentThread = Thread.currentThread();
+			final UncaughtExceptionHandler handler = currentThread.getUncaughtExceptionHandler();
+			if (handler != null)
+			{
+				handler.uncaughtException(currentThread, t);
+			}
+			else
+			{
+				LOGGER.log(Level.SEVERE, "Uncaught exception in " + packet.getClass().getSimpleName(), t);
+			}
+		}
+	}
+	
+	/**
+	 * Runs the packets of one client in order. Only one instance per client exists at a time (claimed with {@link ClientPacketQueue#tryClaim()}).
+	 */
+	private class DrainTask implements Runnable
+	{
+		private final ClientPacketQueue _queue;
 		
-		public PacketRunnable(ReadablePacket<T> packet)
+		public DrainTask(ClientPacketQueue queue)
+		{
+			_queue = queue;
+		}
+		
+		@Override
+		public void run()
+		{
+			int processed = 0;
+			while (true)
+			{
+				final ReadablePacket<?> packet = _queue.poll();
+				if (packet == null)
+				{
+					_queue.release();
+					
+					// A packet added between poll() and release() found the task still claimed and did not start a new one: take it over here.
+					if (_queue.isEmpty() || !_queue.tryClaim())
+					{
+						return;
+					}
+					continue;
+				}
+				
+				runPacket(packet);
+				
+				// Fairness: after a batch the task goes to the end of the pool queue, still claimed, so the order of this client is kept.
+				if (++processed >= _packetsPerRun)
+				{
+					if (!_queue.isEmpty())
+					{
+						if (!submit(this))
+						{
+							_queue.release();
+						}
+						return;
+					}
+					processed = 0;
+				}
+			}
+		}
+	}
+	
+	private static class SinglePacketTask implements Runnable
+	{
+		private final ReadablePacket<?> _packet;
+		
+		public SinglePacketTask(ReadablePacket<?> packet)
 		{
 			_packet = packet;
 		}
@@ -80,23 +193,7 @@ public class PacketExecutor<T extends Client<Connection<T>>>
 		@Override
 		public void run()
 		{
-			try
-			{
-				_packet.run();
-			}
-			catch (Throwable t)
-			{
-				final Thread currentThread = Thread.currentThread();
-				final UncaughtExceptionHandler handler = currentThread.getUncaughtExceptionHandler();
-				if (handler != null)
-				{
-					handler.uncaughtException(currentThread, t);
-				}
-				else
-				{
-					LOGGER.log(Level.SEVERE, "Uncaught exception in " + _packet.getClass().getSimpleName(), t);
-				}
-			}
+			runPacket(_packet);
 		}
 	}
 }

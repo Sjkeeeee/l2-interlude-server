@@ -121,9 +121,9 @@ public class RequestBuySeed extends ClientPacket
 			return;
 		}
 		
-		int totalPrice = 0;
+		long totalPrice = 0; // long: the treasury total and the weight were int.
 		int slots = 0;
-		int totalWeight = 0;
+		long totalWeight = 0;
 		
 		final Map<Integer, SeedProduction> productInfo = new HashMap<>();
 		for (ItemHolder ih : _items)
@@ -136,7 +136,7 @@ public class RequestBuySeed extends ClientPacket
 			}
 			
 			// Calculate price
-			totalPrice += (sp.getPrice() * ih.getCount());
+			totalPrice += ((long) sp.getPrice() * ih.getCount());
 			if (totalPrice > MAX_ADENA)
 			{
 				PunishmentManager.handleIllegalPlayerAction(player, "Warning!! Character " + player.getName() + " of account " + player.getAccountName() + " tried to purchase over " + MAX_ADENA + " adena worth of goods.", GeneralConfig.DEFAULT_PUNISH);
@@ -146,7 +146,7 @@ public class RequestBuySeed extends ClientPacket
 			
 			// Calculate weight
 			final ItemTemplate template = ItemData.getInstance().getTemplate(ih.getId());
-			totalWeight += ih.getCount() * template.getWeight();
+			totalWeight += (long) ih.getCount() * template.getWeight();
 			
 			// Calculate slots
 			if (!template.isStackable())
@@ -209,7 +209,7 @@ public class RequestBuySeed extends ClientPacket
 			castle.addToTreasuryNoTax(totalPrice);
 			
 			final SystemMessage sm = new SystemMessage(SystemMessageId.S1_ADENA_DISAPPEARED);
-			sm.addInt(totalPrice);
+			sm.addInt((int) totalPrice);
 			player.sendPacket(sm);
 			
 			if (GeneralConfig.ALT_MANOR_SAVE_ALL_ACTIONS)
