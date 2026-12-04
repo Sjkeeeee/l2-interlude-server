@@ -42,6 +42,7 @@
 		<table name="#npcIds">14702 14703 14704 14705 14706</table>
 		<table name="#ench1expPenalty">0.72 0.74 0.76 0.78 0.8 0.82 0.84 0.86 0.88 0.9 0.92 0.94 0.96 0.98 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1</table>
 		<table name="#enchNpcIds">14707 14708 14709 14710 14711 14712 14713 14714 14715 14716 14717 14718 14719 14720 14721 14722 14723 14724 14725 14726 14727 14728 14729 14730 14731 14732 14733 14734 14735 14736</table>
+		<table name="#ench1MagicLevel">76 76 76 77 77 77 78 78 78 79 79 79 80 80 80 81 81 81 82 82 82 83 83 83 84 84 84 85 85 85</table>
 		<icon>icon.skill0301</icon>
 		<operateType>A1</operateType>
 		<targetType>SELF</targetType>
@@ -51,6 +52,7 @@
 		<magicLevel>#magicLevel</magicLevel>
 		<mpConsume>#mpConsume</mpConsume>
 		<reuseDelay>20000</reuseDelay>
+		<enchant1 name="magicLevel">#ench1MagicLevel</enchant1>
 		<conditions>
 			<player canSummon="true" />
 		</conditions>
@@ -1165,7 +1167,7 @@
 		<table name="#pAtk">124 134 145 155 166 177 188 199</table>
 		<table name="#ench1abnormalLevel">9 9 9 9 10 10 10 10 10 11 11 11 11 11 12 12 12 12 12 13 13 13 13 13 14 14 14 14 14 15</table>
 		<table name="#ench1pAtk">202 204 205 207 208 210 211 213 215 216 218 219 221 222 224 225 226 227 228 230 231 233 235 236 238 239 241 242 244 246</table>
-		<table name="#ench2MpConsume">34 33 32 31 31 30 29 28 28 27 26 25 25 24 23 22 21 21 20 19 18 18 17 16 15 15 14 13 12 12</table>
+		<table name="#ench2MpConsume">33 33 32 32 32 31 31 30 30 29 29 28 28 28 27 27 26 26 25 25 25 24 24 23 23 22 22 21 20 20</table>
 		<table name="#ench2abnormalTime">119 116 114 112 110 108 106 104 102 100 98 96 94 92 90 88 86 84 82 80 78 76 74 72 70 68 66 64 62 60</table>
 		<table name="#enchMagicLvl">76 76 76 77 77 77 78 78 78 79 79 79 80 80 80 81 81 81 82 82 82 83 83 83 84 84 84 85 85 85</table>
 		<icon>icon.skill0313</icon>
@@ -1178,12 +1180,12 @@
 		<hitTime>2000</hitTime>
 		<magicLevel>#magicLevel</magicLevel>
 		<mpConsume>#mpConsume</mpConsume>
-		<reuseDelay>180000</reuseDelay>
+		<reuseDelay>10000</reuseDelay>
 		<enchant1 name="magicLevel">#enchMagicLvl</enchant1>
 		<enchant1 name="abnormalLevel">#ench1abnormalLevel</enchant1>
 		<enchant2 name="magicLevel">#enchMagicLvl</enchant2>
 		<enchant2 name="mpConsume">#ench2MpConsume</enchant2>
-		<enchant2 name="abnormalTime">#ench2abnormalTime</enchant2>
+		<enchant2 name="abnormalTime">120</enchant2>
 		<enchant2 name="abnormalLevel">8</enchant2>
 		<conditions msgId="113" addName="1">
 			<using kind="BOW" />
@@ -1715,7 +1717,7 @@
 		<table name="#effectPoints">-307 -311 -314 -317 -320 -323 -326 -328 -331 -333</table>
 		<table name="#magicLevel">65 66 67 68 69 70 71 72 73 74</table>
 		<table name="#mpConsume">67 68 69 70 71 72 73 74 75 76</table>
-		<table name="#power">2751 2850 2850 3050 3151 3252 3353 3453 3553 3653</table>
+		<table name="#power">2751 2850 2950 3050 3151 3252 3353 3453 3553 3653</table>
 		<icon>icon.skill0321</icon>
 		<operateType>A3</operateType>
 		<targetType>ONE</targetType>
@@ -1816,7 +1818,7 @@
 		<!-- Level 170 (+30 Cost): Increases one's shield defense rate. Continuously consumes MP. Enchant Cost: the MP consumption and current MP of one's skill are decreased. -->
 		<table name="#magicLevel">64 66 68 70 72 74</table>
 		<table name="#mpInitialConsume">12 13 13 13 14 14</table>
-		<table name="#sDef">446 469 491 514 537 560</table>
+		<table name="#sDef">446 468 491 514 537 560</table>
 		<table name="#ench1sDef">565 569 573 577 582 586 590 594 599 603 607 611 616 620 624 628 632 637 641 645 649 654 658 662 666 671 675 679 683 688</table>
 		<table name="#ench2mpConsume">13 13 13 12 12 12 11 11 11 10 10 10 9 9 9 8 8 8 7 7 7 6 6 6 5 5 5 4 4 4</table>
 		<table name="#ench2val">0.39 0.39 0.39 0.38 0.38 0.38 0.37 0.37 0.37 0.36 0.36 0.36 0.35 0.35 0.35 0.34 0.34 0.34 0.33 0.33 0.33 0.32 0.32 0.32 0.31 0.31 0.31 0.3 0.3 0.3</table>
@@ -1860,7 +1862,7 @@
 		<itemConsumeId>1461</itemConsumeId> <!-- Crystal: A-Grade -->
 		<magicLevel>66</magicLevel>
 		<mpConsume>366</mpConsume>
-		<reuseDelay>1800000</reuseDelay>
+		<reuseDelay>600000</reuseDelay>
 		<conditions msgId="129">
 			<and>
 				<player invSize="10" />
@@ -2351,7 +2353,7 @@
 		<baseCritRate>10</baseCritRate>
 		<castRange>600</castRange>
 		<effectPoint>-340</effectPoint>
-		<effectRange>1100</effectRange>
+		<effectRange>1000</effectRange>
 		<hitTime>1500</hitTime>
 		<hpConsume>50</hpConsume>
 		<magicLevel>78</magicLevel>
@@ -2441,10 +2443,10 @@
 		<reuseDelay>10000</reuseDelay>
 		<effects>
 			<effect name="Buff">
-				<mul stat="mReuse">0.7</mul>
-				<mul stat="pReuse">0.7</mul>
-				<mul stat="magicalMpConsumeRate">0.95</mul>
-				<mul stat="physicalMpConsumeRate">0.95</mul>
+				<mul stat="mReuse">0.8</mul>
+				<mul stat="pReuse">0.8</mul>
+				<mul stat="magicalMpConsumeRate">0.9</mul>
+				<mul stat="physicalMpConsumeRate">0.9</mul>
 			</effect>
 		</effects>
 	</skill>
@@ -2716,7 +2718,7 @@
 		<abnormalTime>9</abnormalTime>
 		<abnormalType>STUN</abnormalType>
 		<abnormalVisualEffect>STUN</abnormalVisualEffect>
-		<activateRate>50</activateRate>
+		<activateRate>60</activateRate>
 		<basicProperty>CON</basicProperty>
 		<castRange>40</castRange>
 		<effectPoint>-360</effectPoint>
@@ -2931,7 +2933,7 @@
 		</conditions>
 		<effects>
 			<effect name="Buff">
-				<mul stat="mCritRate">2</mul>
+				<mul stat="mCritRate">3</mul>
 			</effect>
 		</effects>
 	</skill>

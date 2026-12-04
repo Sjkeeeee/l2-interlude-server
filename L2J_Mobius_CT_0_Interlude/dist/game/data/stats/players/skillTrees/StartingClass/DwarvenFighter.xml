@@ -6,7 +6,7 @@
 		<skill skillName="Dwarven Craft" skillId="1321" skillLevel="1" getLevel="1" autoGet="true" />
 		<skill skillName="Common Craft" skillId="1322" skillLevel="1" getLevel="1" autoGet="true" />
 
-		<skill skillName="Create Common Item" skillId="1320" skillLevel="1" getLevel="5" autoGet="true" />
+		<skill skillName="Create Common Item" skillId="1320" skillLevel="1" getLevel="1" autoGet="true" />
 		<skill skillName="Expand Dwarven Craft" skillId="1368" skillLevel="1" getLevel="5" learnedByNpc="true">
 			<item id="7609" count="2000" /> <!-- Proof of Catching a Fish -->
 		</skill>

@@ -313,6 +313,8 @@
 		<table name="#ench1Power">3225 3254 3283 3312 3340 3369 3398 3427 3456 3484 3513 3542 3571 3600 3628 3657 3686 3715 3744 3772 3801 3830 3859 3888 3916 3945 3974 4003 4032 4061</table>
 		<table name="#ench2MpConsume">115 113 111 110 108 106 104 103 101 99 98 96 94 92 91 89 87 86 84 82 81 79 77 75 74 72 70 69 67 65</table>
 		<table name="#enchantMagicLvl">76 76 76 77 77 77 78 78 78 79 79 79 80 80 80 81 81 81 82 82 82 82 83 83 83 84 84 85 85 85</table>
+		<table name="#ench1MagicLevel">76 76 76 77 77 77 78 78 78 79 79 79 80 80 80 81 81 81 82 82 82 83 83 83 84 84 84 85 85 85</table>
+		<table name="#ench2MagicLevel">76 76 76 77 77 77 78 78 78 79 79 79 80 80 80 81 81 81 82 82 82 83 83 83 84 84 84 85 85 85</table>
 		<icon>icon.skill0005</icon>
 		<operateType>A1</operateType>
 		<targetType>ONE</targetType>
@@ -330,6 +332,8 @@
 		<enchant1 name="power">#ench1Power</enchant1>
 		<enchant2 name="magicLvl">#enchantMagicLvl</enchant2>
 		<enchant2 name="mpConsume">#ench2MpConsume</enchant2>
+		<enchant1 name="magicLevel">#ench1MagicLevel</enchant1>
+		<enchant2 name="magicLevel">#ench2MagicLevel</enchant2>
 		<conditions msgId="113" addName="1">
 			<and>
 				<using kind="DUAL" /> <!-- Requires a dualsword weapon -->
@@ -754,6 +758,7 @@
 		<table name="#ench1Power">461 465 469 474 478 482 486 490 494 498 502 506 511 515 519 523 527 531 535 539 543 548 552 556 560 564 568 572 576 581</table>
 		<table name="#ench2MpConsume">99 99 98 98 97 97 96 96 96 95 95 94 94 93 93 92 92 91 91 90 90 89 89 88 88 87 87 86 86 85</table>
 		<table name="#enchMagicLvl">76 76 76 77 77 77 78 78 78 79 79 79 80 80 80 81 81 81 82 82 82 83 83 83 84 84 84 85 85 85</table>
+		<table name="#ench1Power2">461 465 469 474 478 482 486 490 494 498 502 506 511 515 519 523 527 531 535 539 543 548 552 556 560 564 568 572 576 581</table>
 		<icon>icon.skill0009</icon>
 		<operateType>A1</operateType>
 		<targetType>FRONT_AREA</targetType>
@@ -775,6 +780,7 @@
 		<enchant1 name="magicLevel">#enchMagicLvl</enchant1>
 		<enchant2 name="magicLevel">#enchMagicLvl</enchant2>
 		<enchant2 name="mpConsume">#ench2MpConsume</enchant2>
+		<enchant1 name="power">#ench1Power2</enchant1>
 		<conditions msgId="113" addName="1">
 			<and>
 				<using kind="DUAL,SWORD,BLUNT" /> <!-- Requires a sword, blunt weapon or dualsword weapon -->
@@ -915,6 +921,7 @@
 		<!-- Level 129 (+29 Power): Summons siege weapon. Summoning requires 300 Crystals: C-Grade and each additional minute consumes an additional 70 Gemstones: C-Grade. Enchant Power: the servitor's power is increased. -->
 		<!-- Level 130 (+30 Power): Summons siege weapon. Summoning requires 300 Crystals: C-Grade and each additional minute consumes an additional 70 Gemstones: C-Grade. Enchant Power: the servitor's power is increased. -->
 		<table name="#enchNpcId">14738 14739 14740 14741 14742 14743 14744 14745 14746 14747 14748 14749 14750 14751 14752 14753 14754 14755 14756 14757 14758 14759 14760 14761 14762 14763 14764 14765 14766 14767</table>
+		<table name="#ench1MagicLevel">76 76 76 77 77 77 78 78 78 79 79 79 80 80 80 81 81 81 82 82 82 83 83 83 84 84 84 85 85 85</table>
 		<icon>icon.skill0013</icon>
 		<operateType>A1</operateType>
 		<targetType>SELF</targetType>
@@ -925,6 +932,7 @@
 		<magicLevel>49</magicLevel>
 		<mpInitialConsume>530</mpInitialConsume>
 		<reuseDelay>20000</reuseDelay>
+		<enchant1 name="magicLevel">#ench1MagicLevel</enchant1>
 		<conditions>
 			<and>
 				<player canSummon="true" />
@@ -1320,6 +1328,8 @@
 		<table name="#enchantMagicLvl">76 76 76 77 77 77 78 78 78 79 79 79 80 80 80 81 81 81 82 82 82 82 83 83 83 84 84 85 85 85</table>
 		<table name="#power">1078 1107 1136 1166 1195 1224 1254 1283 1312 1342 1371 1400 1428 1457 1485 1513 1541 1568 1595 1621 1647 1672 1697 1721 1745 1768 1790 1811 1831 1851 1870 1888 1905 1921 1936 1950 1963</table>
 		<table name="#ench1Power">2008 2054 2099 2145 2190 2236 2281 2327 2372 2418 2463 2509 2554 2600 2645 2691 2736 2782 2827 2873 2918 2964 3009 3055 3100 3146 3191 3237 3282 3328</table>
+		<table name="#ench1MagicLevel">76 76 76 77 77 77 78 78 78 79 79 79 80 80 80 81 81 81 82 82 82 83 83 83 84 84 84 85 85 85</table>
+		<table name="#ench2MagicLevel">76 76 76 77 77 77 78 78 78 79 79 79 80 80 80 81 81 81 82 82 82 83 83 83 84 84 84 85 85 85</table>
 		<icon>icon.skill0018</icon>
 		<operateType>A2</operateType>
 		<targetType>AURA</targetType>
@@ -1339,6 +1349,8 @@
 		<enchant1 name="power">#ench1Power</enchant1>
 		<enchant2 name="magicLvl">#enchantMagicLvl</enchant2>
 		<enchant2 name="mpConsume">#ench2MpConsume</enchant2>
+		<enchant1 name="magicLevel">#ench1MagicLevel</enchant1>
+		<enchant2 name="magicLevel">#ench2MagicLevel</enchant2>
 		<effects>
 			<effect name="TargetMe">
 				<chance>60</chance>
@@ -1723,6 +1735,7 @@
 		<table name="#npcIds">14663 14664 14665 14666 14667 14668 14669 14670 14671</table>
 		<table name="#ench1expPenalty">0.86 0.87 0.88 0.89 0.90 0.91 0.92 0.93 0.94 0.95 0.96 0.97 0.98 0.99 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1</table>
 		<table name="#enchNpcId">14672 14673 14674 14675 14676 14677 14678 14679 14680 14681 14682 14683 14684 14685 14686 14687 14688 14689 14690 14691 14692 14693 14694 14695 14696 14697 14698 14699 14700 14701</table>
+		<table name="#ench1MagicLevel">76 76 76 77 77 77 78 78 78 79 79 79 80 80 80 81 81 81 82 82 82 83 83 83 84 84 84 85 85 85</table>
 		<icon>icon.skill0025</icon>
 		<operateType>A1</operateType>
 		<targetType>SELF</targetType>
@@ -1732,6 +1745,7 @@
 		<magicLevel>#magicLevel</magicLevel>
 		<mpConsume>#mpConsume</mpConsume>
 		<reuseDelay>20000</reuseDelay>
+		<enchant1 name="magicLevel">#ench1MagicLevel</enchant1>
 		<conditions>
 			<player canSummon="true" />
 		</conditions>
@@ -1913,6 +1927,8 @@
 		<table name="#ench2MpConsume">68 67 66 66 65 64 64 63 62 62 61 60 60 59 58 58 57 56 56 55 54 54 53 52 52 51 50 50 49 48</table>
 		<table name="#power">655 679 703 752 777 803 855 882 909 965 993 1021 1078 1107 1136 1166 1195 1224 1254 1283 1312 1342 1371 1400 1428 1457 1485 1513 1541 1568 1595 1621 1647 1672 1697 1721 1745 1768 1790 1811 1831 1851 1870 1888 1905 1921 1936 1950 1963</table>
 		<table name="#ench1Power">2008 2054 2099 2145 2190 2236 2281 2327 2372 2418 2463 2509 2554 2600 2645 2691 2736 2782 2827 2873 2918 2964 3009 3055 3100 3146 3191 3237 3282 3328</table>
+		<table name="#ench1MagicLevel">76 76 76 77 77 77 78 78 78 79 79 79 80 80 80 81 81 81 82 82 82 83 83 83 84 84 84 85 85 85</table>
+		<table name="#ench2MagicLevel">76 76 76 77 77 77 78 78 78 79 79 79 80 80 80 81 81 81 82 82 82 83 83 83 84 84 84 85 85 85</table>
 		<icon>icon.skill0028</icon>
 		<operateType>A2</operateType>
 		<targetType>ONE</targetType>
@@ -1932,6 +1948,8 @@
 		<enchant1 name="power">#ench1Power</enchant1>
 		<enchant2 name="magicLvl">#enchantMagicLvl</enchant2>
 		<enchant2 name="mpConsume">#ench2MpConsume</enchant2>
+		<enchant1 name="magicLevel">#ench1MagicLevel</enchant1>
+		<enchant2 name="magicLevel">#ench2MagicLevel</enchant2>
 		<effects>
 			<effect name="TargetMe">
 				<chance>60</chance>
@@ -2152,7 +2170,7 @@
 		<table name="#itemConsumeCount">2 3 4 4 5 6 6 7</table> <!-- Epilogue Modification -->
 		<table name="#magicLevel">40 46 52 58 62 66 70 74</table>
 		<table name="#mpConsume">28 33 38 43 46 49 52 55</table>
-		<table name="#mpInitialConsume">7 8 10 11 12 12 13 14</table>
+		<table name="#mpInitialConsume">7 9 10 11 12 13 13 14</table>
 		<icon>icon.skill0033</icon>
 		<operateType>A1</operateType>
 		<targetType>SELF</targetType>
@@ -2538,9 +2556,9 @@
 		<mpConsume>3</mpConsume>
 		<reuseDelay>500</reuseDelay>
 		<enchant1 name="magicLevel">#enchMagicLvl</enchant1>
-		<enchant1 name="reuseDelay">0</enchant1>
+		<enchant1 name="reuseDelay">500</enchant1>
 		<enchant2 name="magicLevel">#enchMagicLvl</enchant2>
-		<enchant2 name="reuseDelay">0</enchant2>
+		<enchant2 name="reuseDelay">500</enchant2>
 		<conditions>
 			<player canSweep="true" />
 		</conditions>
@@ -2684,7 +2702,7 @@
 		<table name="#drain">105 113 122 131 140 150 159 169 180 190 201 211 222 232 243</table>
 		<table name="#magicLevel">40 43 46 49 52 55 58 60 62 64 66 68 70 72 74</table>
 		<table name="#mpConsume">28 30 33 35 38 40 43 44 46 48 49 51 52 53 55</table>
-		<table name="#mpInitialConsume">7 8 8 9 10 10 11 11 12 12 12 13 13 13 14</table>
+		<table name="#mpInitialConsume">7 8 9 9 10 10 11 11 12 12 13 13 13 14 14</table>
 		<table name="#ench2MpConsume">55 54 54 53 53 52 51 50 50 49 49 48 48 47 46 45 45 44 44 43 43 42 42 41 41 40 40 39 39 38</table>
 		<table name="#enchDrain">245 248 251 253 255 258 261 263 266 269 271 274 276 279 282 285 288 290 293 296 299 301 304 307 309 312 314 317 320 322</table>
 		<table name="#enchMagicLvl">76 76 76 77 77 77 78 78 78 79 79 79 80 80 80 81 81 81 82 82 82 83 83 83 84 84 84 85 85 85</table>
@@ -2819,7 +2837,7 @@
 		<table name="#mpConsume">55 56 58 59 60 62 64 66 67 69 71 73 75 76 77 79 81 83 85 87 88 90 92 93 95 96 98 100 101 103 105 106 108 109 111 112 113</table>
 		<table name="#power">351 373 396 420 445 471 499 527 557 587 619 652 686 720 756 794 832 871 911 952 993 1036 1080 1124 1169 1214 1261 1307 1354 1402 1449 1497 1545 1593 1641 1688 1735</table>
 		<table name="#ench1ActivateRates">50 51 52 53 54 55 56 57 58 59 60 61 62 63 64 65 66 67 68 68 69 70 71 72 73 74 75 76 77 78</table>
-		<table name="#ench2MpConsume">111 109 107 105 103 101 99 98 96 94 92 90 88 86 85 83 81 79 77 75 73 71 70 68 66 64 62 60 58 57</table>
+		<table name="#ench2MpConsume">82 80 79 77 76 74 73 71 70 68 67 66 64 63 61 60 58 57 55 54 52 51 49 48 46 45 43 42 40 39</table>
 		<table name="#ench2Power">1750 1766 1781 1797 1813 1828 1844 1860 1875 1891 1906 1922 1938 1953 1969 1985 2000 2016 2032 2047 2063 2078 2094 2110 2125 2141 2157 2172 2188 2204</table>
 		<table name="#enchMagicLvl">76 76 76 77 77 77 78 78 78 79 79 79 80 80 80 81 81 81 82 82 82 83 83 83 84 84 84 85 85 85</table>
 		<icon>icon.skill0048</icon>
@@ -2956,7 +2974,7 @@
 		<table name="#power">47 49 51 53 55 57 59 61 63 66 67 68 70 71 72 74 75 77 78 79 80 82 83 84 85 87</table>
 		<table name="#ench1Power">87 88 88 89 89 90 90 91 91 92 92 93 93 94 94 95 95 96 96 97 97 98 98 99 99 100 100 101 102 102</table>
 		<table name="#ench2MpConsume">27 27 26 26 25 25 25 24 24 24 23 23 22 22 22 21 21 20 20 20 19 19 19 18 18 17 17 17 16 16</table>
-		<table name="#ench2mpInitialConsume">7 7 6 6 6 6 6 6 6 6 6 6 5 5 5 5 5 5 5 5 5 5 5 4 4 4 4 4 4 4</table>
+		<table name="#ench2mpInitialConsume">6 6 6 6 6 6 6 6 6 6 5 5 5 5 5 5 5 5 5 5 4 4 4 4 4 4 4 4 4 4</table>
 		<table name="#enchMagicLvl">76 76 76 77 77 77 78 78 78 79 79 79 80 80 80 81 81 81 82 82 82 83 83 83 84 84 84 85 85 85</table>
 		<icon>icon.skill0049</icon>
 		<operateType>A1</operateType>
@@ -3069,7 +3087,7 @@
 		<enchant1 name="effectRange">#ench1effectRange</enchant1>
 		<enchant1 name="magicLevel">#enchMagicLvl</enchant1>
 		<enchant1 name="mpConsume">#ench1mpConsume</enchant1>
-		<enchant1 name="reuseDelay">2000</enchant1>
+		<enchant1 name="reuseDelay">10000</enchant1>
 		<effects>
 			<effect name="AddHate">
 				<power>500</power>
@@ -3487,11 +3505,11 @@
 		<abnormalTime>10</abnormalTime>
 		<abnormalType>TURN_FLEE</abnormalType>
 		<abnormalVisualEffect>TURN_FLEE</abnormalVisualEffect>
-		<activateRate>40</activateRate>
+		<activateRate>80</activateRate>
 		<basicProperty>MEN</basicProperty>
 		<castRange>600</castRange>
 		<effectPoint>-100</effectPoint>
-		<effectRange>900</effectRange>
+		<effectRange>1100</effectRange>
 		<hitTime>3000</hitTime>
 		<isMagic>1</isMagic> <!-- Magic Skill -->
 		<lvlBonusRate>1</lvlBonusRate>
@@ -3513,7 +3531,7 @@
 		<!-- Level 6: Summons a Life Cubic. The Life Cubic uses magic to regenerate HP to its owner and party members. Requires 12 Crystals: D-Grade. -->
 		<!-- Level 7: Summons a Life Cubic. The Life Cubic uses magic to regenerate HP to its owner and party members. Requires 13 Crystals: D-Grade. -->
 		<table name="#itemConsumeCount">6 7 8 9 11 12 13</table> <!-- Epilogue Modification -->
-		<table name="#magicLevel">42 49 53 60 64 68 72</table>
+		<table name="#magicLevel">42 49 55 60 64 68 72</table>
 		<table name="#mpConsume">30 35 40 44 48 51 53</table>
 		<table name="#mpInitialConsume">8 9 10 11 12 13 14</table>
 		<table name="#enchMagicLvl">76 76 76 77 77 77 78 78 78 79 79 79 80 80 80 81 81 81 82 82 82 83 83 83 84 84 84 85 85 85</table>
@@ -4294,7 +4312,7 @@
 		<trait>POISON</trait>
 		<enchant1 name="activateRate">#ench1ActivateRates</enchant1>
 		<enchant1 name="magicLevel">#enchMagicLvl</enchant1>
-		<enchant2 name="abnormalTime">#ench2AbnormalTimes</enchant2>
+		<enchant2 name="abnormalTime">30</enchant2>
 		<enchant2 name="magicLevel">#enchMagicLvl</enchant2>
 		<enchant2 name="mpConsume">#ench2MpConsume</enchant2>
 		<conditions msgId="113" addName="1">
@@ -4907,7 +4925,7 @@
 		<operateType>A2</operateType>
 		<targetType>AREA</targetType>
 		<abnormalLevel>3</abnormalLevel>
-		<abnormalTime>15</abnormalTime>
+		<abnormalTime>60</abnormalTime>
 		<abnormalType>PA_DOWN</abnormalType>
 		<activateRate>40</activateRate>
 		<affectLimit>10-10</affectLimit>
@@ -4943,7 +4961,7 @@
 		<operateType>A1</operateType>
 		<targetType>ONE</targetType>
 		<abnormalLevel>1</abnormalLevel>
-		<abnormalTime>2</abnormalTime> <!-- Epilogue Modification -->
+		<abnormalTime>20</abnormalTime> <!-- Epilogue Modification -->
 		<abnormalType>SILENCE</abnormalType>
 		<abnormalVisualEffect>SILENCE</abnormalVisualEffect>
 		<activateRate>60</activateRate>

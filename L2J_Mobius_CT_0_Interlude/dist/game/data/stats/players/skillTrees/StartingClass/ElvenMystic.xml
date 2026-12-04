@@ -10,7 +10,7 @@
 		<skill skillName="Wind Strike" skillId="1177" skillLevel="1" getLevel="1" autoGet="true" />
 		<skill skillName="Self Heal" skillId="1216" skillLevel="1" getLevel="1" autoGet="true" />
 
-		<skill skillName="Create Common Item" skillId="1320" skillLevel="1" getLevel="5" autoGet="true" />
+		<skill skillName="Create Common Item" skillId="1320" skillLevel="1" getLevel="1" autoGet="true" />
 
 		<skill skillName="Weapon Mastery" skillId="249" skillLevel="1" getLevel="7" levelUpSp="520" learnedByNpc="true" />
 		<skill skillName="Armor Mastery" skillId="244" skillLevel="1" getLevel="7" levelUpSp="520" learnedByNpc="true" />

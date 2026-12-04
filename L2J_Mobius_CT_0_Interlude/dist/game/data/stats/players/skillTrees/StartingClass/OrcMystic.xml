@@ -10,7 +10,7 @@
 		<skill skillName="Common Craft" skillId="1322" skillLevel="1" getLevel="1" autoGet="true" />
 		<skill skillName="Soul Cry" skillId="1001" skillLevel="1" getLevel="1" autoGet="true" />
 
-		<skill skillName="Create Common Item" skillId="1320" skillLevel="1" getLevel="5" autoGet="true" />
+		<skill skillName="Create Common Item" skillId="1320" skillLevel="1" getLevel="1" autoGet="true" />
 
 		<skill skillName="Weapon Mastery" skillId="250" skillLevel="1" getLevel="7" levelUpSp="520" learnedByNpc="true" />
 		<skill skillName="Robe Mastery" skillId="251" skillLevel="1" getLevel="7" levelUpSp="260" learnedByNpc="true" />

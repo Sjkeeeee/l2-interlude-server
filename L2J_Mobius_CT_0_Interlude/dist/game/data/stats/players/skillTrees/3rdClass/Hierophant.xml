@@ -23,10 +23,10 @@
 		</skill>
 		<skill skillName="Divine Lore" skillId="436" skillLevel="1" getLevel="78" levelUpSp="21340000" learnedByNpc="true" />
 
-		<skill skillName="Mystic Immunity" skillId="1411" skillLevel="1" getLevel="79" levelUpSp="40000000" learnedByNpc="true">
+		<skill skillName="Mystic Immunity" skillId="1411" skillLevel="1" getLevel="79" levelUpSp="80000000" learnedByNpc="true">
 			<item id="8883" count="1" /> <!-- Spellbook: Mystic Immunity -->
 		</skill>
-		<skill skillName="Spell Turning" skillId="1412" skillLevel="1" getLevel="79" levelUpSp="40000000" learnedByNpc="true">
+		<skill skillName="Spell Turning" skillId="1412" skillLevel="1" getLevel="79" levelUpSp="80000000" learnedByNpc="true">
 			<item id="8884" count="1" /> <!-- Spellbook: Spell Turning -->
 		</skill>
 	</skillTree>

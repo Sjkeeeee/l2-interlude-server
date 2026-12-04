@@ -184,24 +184,24 @@
 		<skill skillName="Infernal Form" skillId="423" skillLevel="1" getLevel="58" levelUpSp="223000" learnedByNpc="true" />
 		<skill skillName="War Frenzy" skillId="424" skillLevel="1" getLevel="58" levelUpSp="223000" learnedByNpc="true" />
 
-		<skill skillName="Fist Mastery" skillId="210" skillLevel="30" getLevel="60" levelUpSp="132000" learnedByNpc="true" />
-		<skill skillName="Fist Mastery" skillId="210" skillLevel="31" getLevel="60" levelUpSp="132000" learnedByNpc="true" />
-		<skill skillName="Light Armor Mastery" skillId="233" skillLevel="32" getLevel="60" levelUpSp="132000" learnedByNpc="true" />
-		<skill skillName="Light Armor Mastery" skillId="233" skillLevel="33" getLevel="60" levelUpSp="132000" learnedByNpc="true" />
-		<skill skillName="Force Blaster" skillId="54" skillLevel="34" getLevel="60" levelUpSp="132000" learnedByNpc="true" />
-		<skill skillName="Force Blaster" skillId="54" skillLevel="35" getLevel="60" levelUpSp="132000" learnedByNpc="true" />
-		<skill skillName="Burning Fist" skillId="280" skillLevel="22" getLevel="60" levelUpSp="132000" learnedByNpc="true" />
-		<skill skillName="Burning Fist" skillId="280" skillLevel="23" getLevel="60" levelUpSp="132000" learnedByNpc="true" />
-		<skill skillName="Soul Breaker" skillId="281" skillLevel="22" getLevel="60" levelUpSp="132000" learnedByNpc="true" />
-		<skill skillName="Soul Breaker" skillId="281" skillLevel="23" getLevel="60" levelUpSp="132000" learnedByNpc="true" />
-		<skill skillName="Force Burst" skillId="17" skillLevel="19" getLevel="60" levelUpSp="132000" learnedByNpc="true" />
-		<skill skillName="Force Burst" skillId="17" skillLevel="20" getLevel="60" levelUpSp="132000" learnedByNpc="true" />
-		<skill skillName="Force Storm" skillId="35" skillLevel="13" getLevel="60" levelUpSp="132000" learnedByNpc="true" />
-		<skill skillName="Force Storm" skillId="35" skillLevel="14" getLevel="60" levelUpSp="132000" learnedByNpc="true" />
-		<skill skillName="Hurricane Assault" skillId="284" skillLevel="25" getLevel="60" levelUpSp="132000" learnedByNpc="true" />
-		<skill skillName="Hurricane Assault" skillId="284" skillLevel="26" getLevel="60" levelUpSp="132000" learnedByNpc="true" />
+		<skill skillName="Fist Mastery" skillId="210" skillLevel="30" getLevel="60" levelUpSp="145000" learnedByNpc="true" />
+		<skill skillName="Fist Mastery" skillId="210" skillLevel="31" getLevel="60" levelUpSp="145000" learnedByNpc="true" />
+		<skill skillName="Light Armor Mastery" skillId="233" skillLevel="32" getLevel="60" levelUpSp="145000" learnedByNpc="true" />
+		<skill skillName="Light Armor Mastery" skillId="233" skillLevel="33" getLevel="60" levelUpSp="145000" learnedByNpc="true" />
+		<skill skillName="Force Blaster" skillId="54" skillLevel="34" getLevel="60" levelUpSp="145000" learnedByNpc="true" />
+		<skill skillName="Force Blaster" skillId="54" skillLevel="35" getLevel="60" levelUpSp="145000" learnedByNpc="true" />
+		<skill skillName="Burning Fist" skillId="280" skillLevel="22" getLevel="60" levelUpSp="145000" learnedByNpc="true" />
+		<skill skillName="Burning Fist" skillId="280" skillLevel="23" getLevel="60" levelUpSp="145000" learnedByNpc="true" />
+		<skill skillName="Soul Breaker" skillId="281" skillLevel="22" getLevel="60" levelUpSp="145000" learnedByNpc="true" />
+		<skill skillName="Soul Breaker" skillId="281" skillLevel="23" getLevel="60" levelUpSp="145000" learnedByNpc="true" />
+		<skill skillName="Force Burst" skillId="17" skillLevel="19" getLevel="60" levelUpSp="145000" learnedByNpc="true" />
+		<skill skillName="Force Burst" skillId="17" skillLevel="20" getLevel="60" levelUpSp="145000" learnedByNpc="true" />
+		<skill skillName="Force Storm" skillId="35" skillLevel="13" getLevel="60" levelUpSp="145000" learnedByNpc="true" />
+		<skill skillName="Force Storm" skillId="35" skillLevel="14" getLevel="60" levelUpSp="145000" learnedByNpc="true" />
+		<skill skillName="Hurricane Assault" skillId="284" skillLevel="25" getLevel="60" levelUpSp="145000" learnedByNpc="true" />
+		<skill skillName="Hurricane Assault" skillId="284" skillLevel="26" getLevel="60" levelUpSp="145000" learnedByNpc="true" />
 		<skill skillName="Cripple" skillId="95" skillLevel="13" getLevel="60" levelUpSp="264000" learnedByNpc="true" />
-		<skill skillName="Focused Force" skillId="50" skillLevel="5" getLevel="60" levelUpSp="264000" learnedByNpc="true" />
+		<skill skillName="Focused Force" skillId="50" skillLevel="5" getLevel="60" levelUpSp="290000" learnedByNpc="true" />
 		<skill skillName="Break Duress" skillId="461" skillLevel="1" getLevel="60" levelUpSp="264000" learnedByNpc="true" />
 
 		<skill skillName="Fist Mastery" skillId="210" skillLevel="32" getLevel="62" levelUpSp="200000" learnedByNpc="true" />
@@ -242,24 +242,24 @@
 		<skill skillName="Cripple" skillId="95" skillLevel="15" getLevel="64" levelUpSp="480000" learnedByNpc="true" />
 		<skill skillName="Punch of Doom" skillId="81" skillLevel="2" getLevel="64" levelUpSp="480000" learnedByNpc="true" />
 
-		<skill skillName="Fist Mastery" skillId="210" skillLevel="36" getLevel="66" levelUpSp="250000" learnedByNpc="true" />
-		<skill skillName="Fist Mastery" skillId="210" skillLevel="37" getLevel="66" levelUpSp="250000" learnedByNpc="true" />
-		<skill skillName="Light Armor Mastery" skillId="233" skillLevel="38" getLevel="66" levelUpSp="250000" learnedByNpc="true" />
-		<skill skillName="Light Armor Mastery" skillId="233" skillLevel="39" getLevel="66" levelUpSp="250000" learnedByNpc="true" />
-		<skill skillName="Force Blaster" skillId="54" skillLevel="40" getLevel="66" levelUpSp="250000" learnedByNpc="true" />
-		<skill skillName="Force Blaster" skillId="54" skillLevel="41" getLevel="66" levelUpSp="250000" learnedByNpc="true" />
-		<skill skillName="Burning Fist" skillId="280" skillLevel="28" getLevel="66" levelUpSp="250000" learnedByNpc="true" />
-		<skill skillName="Burning Fist" skillId="280" skillLevel="29" getLevel="66" levelUpSp="250000" learnedByNpc="true" />
-		<skill skillName="Soul Breaker" skillId="281" skillLevel="28" getLevel="66" levelUpSp="250000" learnedByNpc="true" />
-		<skill skillName="Soul Breaker" skillId="281" skillLevel="29" getLevel="66" levelUpSp="250000" learnedByNpc="true" />
-		<skill skillName="Force Burst" skillId="17" skillLevel="25" getLevel="66" levelUpSp="250000" learnedByNpc="true" />
-		<skill skillName="Force Burst" skillId="17" skillLevel="26" getLevel="66" levelUpSp="250000" learnedByNpc="true" />
-		<skill skillName="Force Storm" skillId="35" skillLevel="19" getLevel="66" levelUpSp="250000" learnedByNpc="true" />
-		<skill skillName="Force Storm" skillId="35" skillLevel="20" getLevel="66" levelUpSp="250000" learnedByNpc="true" />
-		<skill skillName="Hurricane Assault" skillId="284" skillLevel="31" getLevel="66" levelUpSp="250000" learnedByNpc="true" />
-		<skill skillName="Hurricane Assault" skillId="284" skillLevel="32" getLevel="66" levelUpSp="250000" learnedByNpc="true" />
+		<skill skillName="Fist Mastery" skillId="210" skillLevel="36" getLevel="66" levelUpSp="270000" learnedByNpc="true" />
+		<skill skillName="Fist Mastery" skillId="210" skillLevel="37" getLevel="66" levelUpSp="270000" learnedByNpc="true" />
+		<skill skillName="Light Armor Mastery" skillId="233" skillLevel="38" getLevel="66" levelUpSp="270000" learnedByNpc="true" />
+		<skill skillName="Light Armor Mastery" skillId="233" skillLevel="39" getLevel="66" levelUpSp="270000" learnedByNpc="true" />
+		<skill skillName="Force Blaster" skillId="54" skillLevel="40" getLevel="66" levelUpSp="270000" learnedByNpc="true" />
+		<skill skillName="Force Blaster" skillId="54" skillLevel="41" getLevel="66" levelUpSp="270000" learnedByNpc="true" />
+		<skill skillName="Burning Fist" skillId="280" skillLevel="28" getLevel="66" levelUpSp="270000" learnedByNpc="true" />
+		<skill skillName="Burning Fist" skillId="280" skillLevel="29" getLevel="66" levelUpSp="270000" learnedByNpc="true" />
+		<skill skillName="Soul Breaker" skillId="281" skillLevel="28" getLevel="66" levelUpSp="270000" learnedByNpc="true" />
+		<skill skillName="Soul Breaker" skillId="281" skillLevel="29" getLevel="66" levelUpSp="270000" learnedByNpc="true" />
+		<skill skillName="Force Burst" skillId="17" skillLevel="25" getLevel="66" levelUpSp="270000" learnedByNpc="true" />
+		<skill skillName="Force Burst" skillId="17" skillLevel="26" getLevel="66" levelUpSp="270000" learnedByNpc="true" />
+		<skill skillName="Force Storm" skillId="35" skillLevel="19" getLevel="66" levelUpSp="270000" learnedByNpc="true" />
+		<skill skillName="Force Storm" skillId="35" skillLevel="20" getLevel="66" levelUpSp="270000" learnedByNpc="true" />
+		<skill skillName="Hurricane Assault" skillId="284" skillLevel="31" getLevel="66" levelUpSp="270000" learnedByNpc="true" />
+		<skill skillName="Hurricane Assault" skillId="284" skillLevel="32" getLevel="66" levelUpSp="270000" learnedByNpc="true" />
 		<skill skillName="Cripple" skillId="95" skillLevel="16" getLevel="66" levelUpSp="500000" learnedByNpc="true" />
-		<skill skillName="Focused Force" skillId="50" skillLevel="6" getLevel="66" levelUpSp="500000" learnedByNpc="true" />
+		<skill skillName="Focused Force" skillId="50" skillLevel="6" getLevel="66" levelUpSp="540000" learnedByNpc="true" />
 		<skill skillName="Zealot" skillId="420" skillLevel="2" getLevel="66" levelUpSp="500000" learnedByNpc="true" />
 		<skill skillName="Infernal Form" skillId="423" skillLevel="2" getLevel="66" levelUpSp="500000" learnedByNpc="true" />
 		<skill skillName="War Frenzy" skillId="424" skillLevel="2" getLevel="66" levelUpSp="500000" learnedByNpc="true" />

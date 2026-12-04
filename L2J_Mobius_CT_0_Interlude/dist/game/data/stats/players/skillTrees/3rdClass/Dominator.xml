@@ -26,10 +26,10 @@
 			<item id="8887" count="1" /> <!-- Amulet: Pa'agrio's Emblem -->
 		</skill>
 
-		<skill skillName="Victories of Pa'agrio" skillId="1414" skillLevel="1" getLevel="79" levelUpSp="40000000" learnedByNpc="true">
+		<skill skillName="Victories of Pa'agrio" skillId="1414" skillLevel="1" getLevel="79" levelUpSp="80000000" learnedByNpc="true">
 			<item id="8886" count="1" /> <!-- Amulet: Victories of Pa'agrio -->
 		</skill>
-		<skill skillName="Pa'agrio's Fist" skillId="1416" skillLevel="1" getLevel="79" levelUpSp="40000000" learnedByNpc="true">
+		<skill skillName="Pa'agrio's Fist" skillId="1416" skillLevel="1" getLevel="79" levelUpSp="80000000" learnedByNpc="true">
 			<item id="8888" count="1" /> <!-- Amulet: Pa'agrio's Fist -->
 		</skill>
 

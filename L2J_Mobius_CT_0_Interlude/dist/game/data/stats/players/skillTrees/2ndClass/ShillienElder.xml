@@ -128,39 +128,39 @@
 		<skill skillName="Kiss of Eva" skillId="1073" skillLevel="2" getLevel="52" levelUpSp="113000" learnedByNpc="true" />
 		<skill skillName="Greater Empower" skillId="1059" skillLevel="3" getLevel="52" levelUpSp="113000" learnedByNpc="true" />
 
-		<skill skillName="Weapon Mastery" skillId="249" skillLevel="22" getLevel="56" levelUpSp="39000" learnedByNpc="true" />
-		<skill skillName="Weapon Mastery" skillId="249" skillLevel="23" getLevel="56" levelUpSp="39000" learnedByNpc="true" />
-		<skill skillName="Weapon Mastery" skillId="249" skillLevel="24" getLevel="56" levelUpSp="39000" learnedByNpc="true" />
-		<skill skillName="Robe Mastery" skillId="235" skillLevel="21" getLevel="56" levelUpSp="39000" learnedByNpc="true" />
-		<skill skillName="Robe Mastery" skillId="235" skillLevel="22" getLevel="56" levelUpSp="39000" learnedByNpc="true" />
-		<skill skillName="Robe Mastery" skillId="235" skillLevel="23" getLevel="56" levelUpSp="39000" learnedByNpc="true" />
-		<skill skillName="Light Armor Mastery" skillId="236" skillLevel="21" getLevel="56" levelUpSp="39000" learnedByNpc="true" />
-		<skill skillName="Light Armor Mastery" skillId="236" skillLevel="22" getLevel="56" levelUpSp="39000" learnedByNpc="true" />
-		<skill skillName="Light Armor Mastery" skillId="236" skillLevel="23" getLevel="56" levelUpSp="39000" learnedByNpc="true" />
-		<skill skillName="Anti Magic" skillId="146" skillLevel="25" getLevel="56" levelUpSp="39000" learnedByNpc="true" />
-		<skill skillName="Anti Magic" skillId="146" skillLevel="26" getLevel="56" levelUpSp="39000" learnedByNpc="true" />
-		<skill skillName="Anti Magic" skillId="146" skillLevel="27" getLevel="56" levelUpSp="39000" learnedByNpc="true" />
-		<skill skillName="Dryad Root" skillId="1201" skillLevel="22" getLevel="56" levelUpSp="39000" learnedByNpc="true" />
-		<skill skillName="Dryad Root" skillId="1201" skillLevel="23" getLevel="56" levelUpSp="39000" learnedByNpc="true" />
-		<skill skillName="Dryad Root" skillId="1201" skillLevel="24" getLevel="56" levelUpSp="39000" learnedByNpc="true" />
-		<skill skillName="Greater Group Heal" skillId="1219" skillLevel="7" getLevel="56" levelUpSp="39000" learnedByNpc="true" />
-		<skill skillName="Greater Group Heal" skillId="1219" skillLevel="8" getLevel="56" levelUpSp="39000" learnedByNpc="true" />
-		<skill skillName="Greater Group Heal" skillId="1219" skillLevel="9" getLevel="56" levelUpSp="39000" learnedByNpc="true" />
-		<skill skillName="Greater Heal" skillId="1217" skillLevel="7" getLevel="56" levelUpSp="39000" learnedByNpc="true" />
-		<skill skillName="Greater Heal" skillId="1217" skillLevel="8" getLevel="56" levelUpSp="39000" learnedByNpc="true" />
-		<skill skillName="Greater Heal" skillId="1217" skillLevel="9" getLevel="56" levelUpSp="39000" learnedByNpc="true" />
-		<skill skillName="Recharge" skillId="1013" skillLevel="13" getLevel="56" levelUpSp="59000" learnedByNpc="true" />
-		<skill skillName="Recharge" skillId="1013" skillLevel="14" getLevel="56" levelUpSp="59000" learnedByNpc="true" />
-		<skill skillName="Boost Mana" skillId="213" skillLevel="5" getLevel="56" levelUpSp="118000" learnedByNpc="true" />
-		<skill skillName="Fast Spell Casting" skillId="228" skillLevel="3" getLevel="56" levelUpSp="118000" learnedByNpc="true" />
-		<skill skillName="Wind Shackle" skillId="1206" skillLevel="10" getLevel="56" levelUpSp="118000" learnedByNpc="true" />
-		<skill skillName="Guidance" skillId="1240" skillLevel="3" getLevel="56" levelUpSp="118000" learnedByNpc="true" />
-		<skill skillName="Death Whisper" skillId="1242" skillLevel="3" getLevel="56" levelUpSp="118000" learnedByNpc="true" />
-		<skill skillName="Mental Shield" skillId="1035" skillLevel="4" getLevel="56" levelUpSp="118000" learnedByNpc="true" />
-		<skill skillName="Mana Burn" skillId="1398" skillLevel="1" getLevel="56" levelUpSp="118000" learnedByNpc="true">
+		<skill skillName="Weapon Mastery" skillId="249" skillLevel="22" getLevel="56" levelUpSp="42000" learnedByNpc="true" />
+		<skill skillName="Weapon Mastery" skillId="249" skillLevel="23" getLevel="56" levelUpSp="42000" learnedByNpc="true" />
+		<skill skillName="Weapon Mastery" skillId="249" skillLevel="24" getLevel="56" levelUpSp="42000" learnedByNpc="true" />
+		<skill skillName="Robe Mastery" skillId="235" skillLevel="21" getLevel="56" levelUpSp="42000" learnedByNpc="true" />
+		<skill skillName="Robe Mastery" skillId="235" skillLevel="22" getLevel="56" levelUpSp="42000" learnedByNpc="true" />
+		<skill skillName="Robe Mastery" skillId="235" skillLevel="23" getLevel="56" levelUpSp="42000" learnedByNpc="true" />
+		<skill skillName="Light Armor Mastery" skillId="236" skillLevel="21" getLevel="56" levelUpSp="42000" learnedByNpc="true" />
+		<skill skillName="Light Armor Mastery" skillId="236" skillLevel="22" getLevel="56" levelUpSp="42000" learnedByNpc="true" />
+		<skill skillName="Light Armor Mastery" skillId="236" skillLevel="23" getLevel="56" levelUpSp="42000" learnedByNpc="true" />
+		<skill skillName="Anti Magic" skillId="146" skillLevel="25" getLevel="56" levelUpSp="42000" learnedByNpc="true" />
+		<skill skillName="Anti Magic" skillId="146" skillLevel="26" getLevel="56" levelUpSp="42000" learnedByNpc="true" />
+		<skill skillName="Anti Magic" skillId="146" skillLevel="27" getLevel="56" levelUpSp="42000" learnedByNpc="true" />
+		<skill skillName="Dryad Root" skillId="1201" skillLevel="22" getLevel="56" levelUpSp="42000" learnedByNpc="true" />
+		<skill skillName="Dryad Root" skillId="1201" skillLevel="23" getLevel="56" levelUpSp="42000" learnedByNpc="true" />
+		<skill skillName="Dryad Root" skillId="1201" skillLevel="24" getLevel="56" levelUpSp="42000" learnedByNpc="true" />
+		<skill skillName="Greater Group Heal" skillId="1219" skillLevel="7" getLevel="56" levelUpSp="42000" learnedByNpc="true" />
+		<skill skillName="Greater Group Heal" skillId="1219" skillLevel="8" getLevel="56" levelUpSp="42000" learnedByNpc="true" />
+		<skill skillName="Greater Group Heal" skillId="1219" skillLevel="9" getLevel="56" levelUpSp="42000" learnedByNpc="true" />
+		<skill skillName="Greater Heal" skillId="1217" skillLevel="7" getLevel="56" levelUpSp="42000" learnedByNpc="true" />
+		<skill skillName="Greater Heal" skillId="1217" skillLevel="8" getLevel="56" levelUpSp="42000" learnedByNpc="true" />
+		<skill skillName="Greater Heal" skillId="1217" skillLevel="9" getLevel="56" levelUpSp="42000" learnedByNpc="true" />
+		<skill skillName="Recharge" skillId="1013" skillLevel="13" getLevel="56" levelUpSp="63000" learnedByNpc="true" />
+		<skill skillName="Recharge" skillId="1013" skillLevel="14" getLevel="56" levelUpSp="63000" learnedByNpc="true" />
+		<skill skillName="Boost Mana" skillId="213" skillLevel="5" getLevel="56" levelUpSp="125000" learnedByNpc="true" />
+		<skill skillName="Fast Spell Casting" skillId="228" skillLevel="3" getLevel="56" levelUpSp="125000" learnedByNpc="true" />
+		<skill skillName="Wind Shackle" skillId="1206" skillLevel="10" getLevel="56" levelUpSp="125000" learnedByNpc="true" />
+		<skill skillName="Guidance" skillId="1240" skillLevel="3" getLevel="56" levelUpSp="125000" learnedByNpc="true" />
+		<skill skillName="Death Whisper" skillId="1242" skillLevel="3" getLevel="56" levelUpSp="125000" learnedByNpc="true" />
+		<skill skillName="Mental Shield" skillId="1035" skillLevel="4" getLevel="56" levelUpSp="125000" learnedByNpc="true" />
+		<skill skillName="Mana Burn" skillId="1398" skillLevel="1" getLevel="56" levelUpSp="125000" learnedByNpc="true">
 			<item id="8398" count="1" /> <!-- Spellbook: Mana Burn -->
 		</skill>
-		<skill skillName="Erase" skillId="1395" skillLevel="1" getLevel="56" levelUpSp="118000" learnedByNpc="true">
+		<skill skillName="Erase" skillId="1395" skillLevel="1" getLevel="56" levelUpSp="125000" learnedByNpc="true">
 			<item id="8395" count="1" /> <!-- Spellbook: Erase -->
 		</skill>
 		<skill skillName="Invocation" skillId="1430" skillLevel="1" getLevel="56" levelUpSp="118000" learnedByNpc="true">
@@ -194,29 +194,29 @@
 			<item id="8392" count="1" /> <!-- Spellbook: Holy Resistance -->
 		</skill>
 
-		<skill skillName="Greater Heal" skillId="1217" skillLevel="13" getLevel="60" levelUpSp="67000" learnedByNpc="true" />
-		<skill skillName="Greater Heal" skillId="1217" skillLevel="14" getLevel="60" levelUpSp="67000" learnedByNpc="true" />
-		<skill skillName="Greater Heal" skillId="1217" skillLevel="15" getLevel="60" levelUpSp="67000" learnedByNpc="true" />
-		<skill skillName="Greater Group Heal" skillId="1219" skillLevel="13" getLevel="60" levelUpSp="67000" learnedByNpc="true" />
-		<skill skillName="Greater Group Heal" skillId="1219" skillLevel="14" getLevel="60" levelUpSp="67000" learnedByNpc="true" />
-		<skill skillName="Greater Group Heal" skillId="1219" skillLevel="15" getLevel="60" levelUpSp="67000" learnedByNpc="true" />
-		<skill skillName="Weapon Mastery" skillId="249" skillLevel="27" getLevel="60" levelUpSp="100000" learnedByNpc="true" />
-		<skill skillName="Weapon Mastery" skillId="249" skillLevel="28" getLevel="60" levelUpSp="100000" learnedByNpc="true" />
-		<skill skillName="Robe Mastery" skillId="235" skillLevel="26" getLevel="60" levelUpSp="100000" learnedByNpc="true" />
-		<skill skillName="Robe Mastery" skillId="235" skillLevel="27" getLevel="60" levelUpSp="100000" learnedByNpc="true" />
-		<skill skillName="Anti Magic" skillId="146" skillLevel="30" getLevel="60" levelUpSp="100000" learnedByNpc="true" />
-		<skill skillName="Anti Magic" skillId="146" skillLevel="31" getLevel="60" levelUpSp="100000" learnedByNpc="true" />
-		<skill skillName="Light Armor Mastery" skillId="236" skillLevel="26" getLevel="60" levelUpSp="100000" learnedByNpc="true" />
-		<skill skillName="Light Armor Mastery" skillId="236" skillLevel="27" getLevel="60" levelUpSp="100000" learnedByNpc="true" />
-		<skill skillName="Recharge" skillId="1013" skillLevel="17" getLevel="60" levelUpSp="100000" learnedByNpc="true" />
-		<skill skillName="Recharge" skillId="1013" skillLevel="18" getLevel="60" levelUpSp="100000" learnedByNpc="true" />
-		<skill skillName="Boost Mana" skillId="213" skillLevel="6" getLevel="60" levelUpSp="200000" learnedByNpc="true" />
-		<skill skillName="Fast Mana Recovery" skillId="229" skillLevel="5" getLevel="60" levelUpSp="200000" learnedByNpc="true" />
-		<skill skillName="Dryad Root" skillId="1201" skillLevel="26" getLevel="60" levelUpSp="200000" learnedByNpc="true" />
-		<skill skillName="Wind Shackle" skillId="1206" skillLevel="12" getLevel="60" levelUpSp="200000" learnedByNpc="true" />
-		<skill skillName="Concentration" skillId="1078" skillLevel="5" getLevel="60" levelUpSp="200000" learnedByNpc="true" />
-		<skill skillName="Mana Burn" skillId="1398" skillLevel="3" getLevel="60" levelUpSp="200000" learnedByNpc="true" />
-		<skill skillName="Erase" skillId="1395" skillLevel="3" getLevel="60" levelUpSp="200000" learnedByNpc="true" />
+		<skill skillName="Greater Heal" skillId="1217" skillLevel="13" getLevel="60" levelUpSp="71000" learnedByNpc="true" />
+		<skill skillName="Greater Heal" skillId="1217" skillLevel="14" getLevel="60" levelUpSp="71000" learnedByNpc="true" />
+		<skill skillName="Greater Heal" skillId="1217" skillLevel="15" getLevel="60" levelUpSp="71000" learnedByNpc="true" />
+		<skill skillName="Greater Group Heal" skillId="1219" skillLevel="13" getLevel="60" levelUpSp="71000" learnedByNpc="true" />
+		<skill skillName="Greater Group Heal" skillId="1219" skillLevel="14" getLevel="60" levelUpSp="71000" learnedByNpc="true" />
+		<skill skillName="Greater Group Heal" skillId="1219" skillLevel="15" getLevel="60" levelUpSp="71000" learnedByNpc="true" />
+		<skill skillName="Weapon Mastery" skillId="249" skillLevel="27" getLevel="60" levelUpSp="107000" learnedByNpc="true" />
+		<skill skillName="Weapon Mastery" skillId="249" skillLevel="28" getLevel="60" levelUpSp="107000" learnedByNpc="true" />
+		<skill skillName="Robe Mastery" skillId="235" skillLevel="26" getLevel="60" levelUpSp="107000" learnedByNpc="true" />
+		<skill skillName="Robe Mastery" skillId="235" skillLevel="27" getLevel="60" levelUpSp="107000" learnedByNpc="true" />
+		<skill skillName="Anti Magic" skillId="146" skillLevel="30" getLevel="60" levelUpSp="107000" learnedByNpc="true" />
+		<skill skillName="Anti Magic" skillId="146" skillLevel="31" getLevel="60" levelUpSp="107000" learnedByNpc="true" />
+		<skill skillName="Light Armor Mastery" skillId="236" skillLevel="26" getLevel="60" levelUpSp="107000" learnedByNpc="true" />
+		<skill skillName="Light Armor Mastery" skillId="236" skillLevel="27" getLevel="60" levelUpSp="107000" learnedByNpc="true" />
+		<skill skillName="Recharge" skillId="1013" skillLevel="17" getLevel="60" levelUpSp="107000" learnedByNpc="true" />
+		<skill skillName="Recharge" skillId="1013" skillLevel="18" getLevel="60" levelUpSp="107000" learnedByNpc="true" />
+		<skill skillName="Boost Mana" skillId="213" skillLevel="6" getLevel="60" levelUpSp="214000" learnedByNpc="true" />
+		<skill skillName="Fast Mana Recovery" skillId="229" skillLevel="5" getLevel="60" levelUpSp="214000" learnedByNpc="true" />
+		<skill skillName="Dryad Root" skillId="1201" skillLevel="26" getLevel="60" levelUpSp="214000" learnedByNpc="true" />
+		<skill skillName="Wind Shackle" skillId="1206" skillLevel="12" getLevel="60" levelUpSp="214000" learnedByNpc="true" />
+		<skill skillName="Concentration" skillId="1078" skillLevel="5" getLevel="60" levelUpSp="214000" learnedByNpc="true" />
+		<skill skillName="Mana Burn" skillId="1398" skillLevel="3" getLevel="60" levelUpSp="214000" learnedByNpc="true" />
+		<skill skillName="Erase" skillId="1395" skillLevel="3" getLevel="60" levelUpSp="214000" learnedByNpc="true" />
 		<skill skillName="Invocation" skillId="1430" skillLevel="2" getLevel="60" levelUpSp="200000" learnedByNpc="true" />
 
 		<skill skillName="Weapon Mastery" skillId="249" skillLevel="29" getLevel="62" levelUpSp="150000" learnedByNpc="true" />
@@ -242,25 +242,25 @@
 		<skill skillName="Mana Burn" skillId="1398" skillLevel="4" getLevel="62" levelUpSp="310000" learnedByNpc="true" />
 		<skill skillName="Erase" skillId="1395" skillLevel="4" getLevel="62" levelUpSp="310000" learnedByNpc="true" />
 
-		<skill skillName="Weapon Mastery" skillId="249" skillLevel="31" getLevel="64" levelUpSp="180000" learnedByNpc="true" />
-		<skill skillName="Weapon Mastery" skillId="249" skillLevel="32" getLevel="64" levelUpSp="180000" learnedByNpc="true" />
-		<skill skillName="Robe Mastery" skillId="235" skillLevel="30" getLevel="64" levelUpSp="180000" learnedByNpc="true" />
-		<skill skillName="Robe Mastery" skillId="235" skillLevel="31" getLevel="64" levelUpSp="180000" learnedByNpc="true" />
-		<skill skillName="Anti Magic" skillId="146" skillLevel="34" getLevel="64" levelUpSp="180000" learnedByNpc="true" />
-		<skill skillName="Anti Magic" skillId="146" skillLevel="35" getLevel="64" levelUpSp="180000" learnedByNpc="true" />
-		<skill skillName="Light Armor Mastery" skillId="236" skillLevel="30" getLevel="64" levelUpSp="180000" learnedByNpc="true" />
-		<skill skillName="Light Armor Mastery" skillId="236" skillLevel="31" getLevel="64" levelUpSp="180000" learnedByNpc="true" />
-		<skill skillName="Recharge" skillId="1013" skillLevel="21" getLevel="64" levelUpSp="180000" learnedByNpc="true" />
-		<skill skillName="Recharge" skillId="1013" skillLevel="22" getLevel="64" levelUpSp="180000" learnedByNpc="true" />
-		<skill skillName="Greater Heal" skillId="1217" skillLevel="18" getLevel="64" levelUpSp="180000" learnedByNpc="true" />
-		<skill skillName="Greater Heal" skillId="1217" skillLevel="19" getLevel="64" levelUpSp="180000" learnedByNpc="true" />
-		<skill skillName="Greater Group Heal" skillId="1219" skillLevel="18" getLevel="64" levelUpSp="180000" learnedByNpc="true" />
-		<skill skillName="Greater Group Heal" skillId="1219" skillLevel="19" getLevel="64" levelUpSp="180000" learnedByNpc="true" />
-		<skill skillName="Fast HP Recovery" skillId="212" skillLevel="5" getLevel="64" levelUpSp="370000" learnedByNpc="true" />
-		<skill skillName="Dryad Root" skillId="1201" skillLevel="28" getLevel="64" levelUpSp="370000" learnedByNpc="true" />
-		<skill skillName="Wind Shackle" skillId="1206" skillLevel="14" getLevel="64" levelUpSp="370000" learnedByNpc="true" />
-		<skill skillName="Mana Burn" skillId="1398" skillLevel="5" getLevel="64" levelUpSp="370000" learnedByNpc="true" />
-		<skill skillName="Erase" skillId="1395" skillLevel="5" getLevel="64" levelUpSp="370000" learnedByNpc="true" />
+		<skill skillName="Weapon Mastery" skillId="249" skillLevel="31" getLevel="64" levelUpSp="200000" learnedByNpc="true" />
+		<skill skillName="Weapon Mastery" skillId="249" skillLevel="32" getLevel="64" levelUpSp="200000" learnedByNpc="true" />
+		<skill skillName="Robe Mastery" skillId="235" skillLevel="30" getLevel="64" levelUpSp="200000" learnedByNpc="true" />
+		<skill skillName="Robe Mastery" skillId="235" skillLevel="31" getLevel="64" levelUpSp="200000" learnedByNpc="true" />
+		<skill skillName="Anti Magic" skillId="146" skillLevel="34" getLevel="64" levelUpSp="200000" learnedByNpc="true" />
+		<skill skillName="Anti Magic" skillId="146" skillLevel="35" getLevel="64" levelUpSp="200000" learnedByNpc="true" />
+		<skill skillName="Light Armor Mastery" skillId="236" skillLevel="30" getLevel="64" levelUpSp="200000" learnedByNpc="true" />
+		<skill skillName="Light Armor Mastery" skillId="236" skillLevel="31" getLevel="64" levelUpSp="200000" learnedByNpc="true" />
+		<skill skillName="Recharge" skillId="1013" skillLevel="21" getLevel="64" levelUpSp="200000" learnedByNpc="true" />
+		<skill skillName="Recharge" skillId="1013" skillLevel="22" getLevel="64" levelUpSp="200000" learnedByNpc="true" />
+		<skill skillName="Greater Heal" skillId="1217" skillLevel="18" getLevel="64" levelUpSp="200000" learnedByNpc="true" />
+		<skill skillName="Greater Heal" skillId="1217" skillLevel="19" getLevel="64" levelUpSp="200000" learnedByNpc="true" />
+		<skill skillName="Greater Group Heal" skillId="1219" skillLevel="18" getLevel="64" levelUpSp="200000" learnedByNpc="true" />
+		<skill skillName="Greater Group Heal" skillId="1219" skillLevel="19" getLevel="64" levelUpSp="200000" learnedByNpc="true" />
+		<skill skillName="Fast HP Recovery" skillId="212" skillLevel="5" getLevel="64" levelUpSp="400000" learnedByNpc="true" />
+		<skill skillName="Dryad Root" skillId="1201" skillLevel="28" getLevel="64" levelUpSp="400000" learnedByNpc="true" />
+		<skill skillName="Wind Shackle" skillId="1206" skillLevel="14" getLevel="64" levelUpSp="400000" learnedByNpc="true" />
+		<skill skillName="Mana Burn" skillId="1398" skillLevel="5" getLevel="64" levelUpSp="400000" learnedByNpc="true" />
+		<skill skillName="Erase" skillId="1395" skillLevel="5" getLevel="64" levelUpSp="400000" learnedByNpc="true" />
 		<skill skillName="Invocation" skillId="1430" skillLevel="3" getLevel="64" levelUpSp="370000" learnedByNpc="true" />
 
 		<skill skillName="Weapon Mastery" skillId="249" skillLevel="33" getLevel="66" levelUpSp="270000" learnedByNpc="true" />
@@ -284,26 +284,26 @@
 		<skill skillName="Erase" skillId="1395" skillLevel="6" getLevel="66" levelUpSp="540000" learnedByNpc="true" />
 		<skill skillName="Holy Resistance" skillId="1392" skillLevel="2" getLevel="66" levelUpSp="540000" learnedByNpc="true" />
 
-		<skill skillName="Weapon Mastery" skillId="249" skillLevel="35" getLevel="68" levelUpSp="280000" learnedByNpc="true" />
-		<skill skillName="Weapon Mastery" skillId="249" skillLevel="36" getLevel="68" levelUpSp="280000" learnedByNpc="true" />
-		<skill skillName="Robe Mastery" skillId="235" skillLevel="34" getLevel="68" levelUpSp="280000" learnedByNpc="true" />
-		<skill skillName="Robe Mastery" skillId="235" skillLevel="35" getLevel="68" levelUpSp="280000" learnedByNpc="true" />
-		<skill skillName="Anti Magic" skillId="146" skillLevel="38" getLevel="68" levelUpSp="280000" learnedByNpc="true" />
-		<skill skillName="Anti Magic" skillId="146" skillLevel="39" getLevel="68" levelUpSp="280000" learnedByNpc="true" />
-		<skill skillName="Light Armor Mastery" skillId="236" skillLevel="34" getLevel="68" levelUpSp="280000" learnedByNpc="true" />
-		<skill skillName="Light Armor Mastery" skillId="236" skillLevel="35" getLevel="68" levelUpSp="280000" learnedByNpc="true" />
-		<skill skillName="Recharge" skillId="1013" skillLevel="25" getLevel="68" levelUpSp="280000" learnedByNpc="true" />
-		<skill skillName="Recharge" skillId="1013" skillLevel="26" getLevel="68" levelUpSp="280000" learnedByNpc="true" />
-		<skill skillName="Greater Heal" skillId="1217" skillLevel="22" getLevel="68" levelUpSp="280000" learnedByNpc="true" />
-		<skill skillName="Greater Heal" skillId="1217" skillLevel="23" getLevel="68" levelUpSp="280000" learnedByNpc="true" />
-		<skill skillName="Greater Group Heal" skillId="1219" skillLevel="22" getLevel="68" levelUpSp="280000" learnedByNpc="true" />
-		<skill skillName="Greater Group Heal" skillId="1219" skillLevel="23" getLevel="68" levelUpSp="280000" learnedByNpc="true" />
-		<skill skillName="Fast Mana Recovery" skillId="229" skillLevel="6" getLevel="68" levelUpSp="550000" learnedByNpc="true" />
-		<skill skillName="Dryad Root" skillId="1201" skillLevel="30" getLevel="68" levelUpSp="550000" learnedByNpc="true" />
-		<skill skillName="Wind Shackle" skillId="1206" skillLevel="16" getLevel="68" levelUpSp="550000" learnedByNpc="true" />
-		<skill skillName="Concentration" skillId="1078" skillLevel="6" getLevel="68" levelUpSp="550000" learnedByNpc="true" />
-		<skill skillName="Mana Burn" skillId="1398" skillLevel="7" getLevel="68" levelUpSp="550000" learnedByNpc="true" />
-		<skill skillName="Erase" skillId="1395" skillLevel="7" getLevel="68" levelUpSp="550000" learnedByNpc="true" />
+		<skill skillName="Weapon Mastery" skillId="249" skillLevel="35" getLevel="68" levelUpSp="300000" learnedByNpc="true" />
+		<skill skillName="Weapon Mastery" skillId="249" skillLevel="36" getLevel="68" levelUpSp="300000" learnedByNpc="true" />
+		<skill skillName="Robe Mastery" skillId="235" skillLevel="34" getLevel="68" levelUpSp="300000" learnedByNpc="true" />
+		<skill skillName="Robe Mastery" skillId="235" skillLevel="35" getLevel="68" levelUpSp="300000" learnedByNpc="true" />
+		<skill skillName="Anti Magic" skillId="146" skillLevel="38" getLevel="68" levelUpSp="300000" learnedByNpc="true" />
+		<skill skillName="Anti Magic" skillId="146" skillLevel="39" getLevel="68" levelUpSp="300000" learnedByNpc="true" />
+		<skill skillName="Light Armor Mastery" skillId="236" skillLevel="34" getLevel="68" levelUpSp="300000" learnedByNpc="true" />
+		<skill skillName="Light Armor Mastery" skillId="236" skillLevel="35" getLevel="68" levelUpSp="300000" learnedByNpc="true" />
+		<skill skillName="Recharge" skillId="1013" skillLevel="25" getLevel="68" levelUpSp="300000" learnedByNpc="true" />
+		<skill skillName="Recharge" skillId="1013" skillLevel="26" getLevel="68" levelUpSp="300000" learnedByNpc="true" />
+		<skill skillName="Greater Heal" skillId="1217" skillLevel="22" getLevel="68" levelUpSp="300000" learnedByNpc="true" />
+		<skill skillName="Greater Heal" skillId="1217" skillLevel="23" getLevel="68" levelUpSp="300000" learnedByNpc="true" />
+		<skill skillName="Greater Group Heal" skillId="1219" skillLevel="22" getLevel="68" levelUpSp="300000" learnedByNpc="true" />
+		<skill skillName="Greater Group Heal" skillId="1219" skillLevel="23" getLevel="68" levelUpSp="300000" learnedByNpc="true" />
+		<skill skillName="Fast Mana Recovery" skillId="229" skillLevel="6" getLevel="68" levelUpSp="590000" learnedByNpc="true" />
+		<skill skillName="Dryad Root" skillId="1201" skillLevel="30" getLevel="68" levelUpSp="590000" learnedByNpc="true" />
+		<skill skillName="Wind Shackle" skillId="1206" skillLevel="16" getLevel="68" levelUpSp="590000" learnedByNpc="true" />
+		<skill skillName="Concentration" skillId="1078" skillLevel="6" getLevel="68" levelUpSp="590000" learnedByNpc="true" />
+		<skill skillName="Mana Burn" skillId="1398" skillLevel="7" getLevel="68" levelUpSp="590000" learnedByNpc="true" />
+		<skill skillName="Erase" skillId="1395" skillLevel="7" getLevel="68" levelUpSp="590000" learnedByNpc="true" />
 		<skill skillName="Invocation" skillId="1430" skillLevel="4" getLevel="68" levelUpSp="550000" learnedByNpc="true" />
 
 		<skill skillName="Weapon Mastery" skillId="249" skillLevel="37" getLevel="70" levelUpSp="390000" learnedByNpc="true" />
@@ -326,26 +326,26 @@
 		<skill skillName="Mana Burn" skillId="1398" skillLevel="8" getLevel="70" levelUpSp="780000" learnedByNpc="true" />
 		<skill skillName="Erase" skillId="1395" skillLevel="8" getLevel="70" levelUpSp="780000" learnedByNpc="true" />
 
-		<skill skillName="Weapon Mastery" skillId="249" skillLevel="39" getLevel="72" levelUpSp="540000" learnedByNpc="true" />
-		<skill skillName="Weapon Mastery" skillId="249" skillLevel="40" getLevel="72" levelUpSp="540000" learnedByNpc="true" />
-		<skill skillName="Robe Mastery" skillId="235" skillLevel="38" getLevel="72" levelUpSp="540000" learnedByNpc="true" />
-		<skill skillName="Robe Mastery" skillId="235" skillLevel="39" getLevel="72" levelUpSp="540000" learnedByNpc="true" />
-		<skill skillName="Anti Magic" skillId="146" skillLevel="42" getLevel="72" levelUpSp="540000" learnedByNpc="true" />
-		<skill skillName="Anti Magic" skillId="146" skillLevel="43" getLevel="72" levelUpSp="540000" learnedByNpc="true" />
-		<skill skillName="Light Armor Mastery" skillId="236" skillLevel="38" getLevel="72" levelUpSp="540000" learnedByNpc="true" />
-		<skill skillName="Light Armor Mastery" skillId="236" skillLevel="39" getLevel="72" levelUpSp="540000" learnedByNpc="true" />
-		<skill skillName="Recharge" skillId="1013" skillLevel="29" getLevel="72" levelUpSp="540000" learnedByNpc="true" />
-		<skill skillName="Recharge" skillId="1013" skillLevel="30" getLevel="72" levelUpSp="540000" learnedByNpc="true" />
-		<skill skillName="Greater Heal" skillId="1217" skillLevel="26" getLevel="72" levelUpSp="540000" learnedByNpc="true" />
-		<skill skillName="Greater Heal" skillId="1217" skillLevel="27" getLevel="72" levelUpSp="540000" learnedByNpc="true" />
-		<skill skillName="Greater Group Heal" skillId="1219" skillLevel="26" getLevel="72" levelUpSp="540000" learnedByNpc="true" />
-		<skill skillName="Greater Group Heal" skillId="1219" skillLevel="27" getLevel="72" levelUpSp="540000" learnedByNpc="true" />
-		<skill skillName="Boost Mana" skillId="213" skillLevel="8" getLevel="72" levelUpSp="1070000" learnedByNpc="true" />
-		<skill skillName="Dryad Root" skillId="1201" skillLevel="32" getLevel="72" levelUpSp="1070000" learnedByNpc="true" />
-		<skill skillName="Wind Shackle" skillId="1206" skillLevel="18" getLevel="72" levelUpSp="1070000" learnedByNpc="true" />
-		<skill skillName="Vampiric Rage" skillId="1268" skillLevel="4" getLevel="72" levelUpSp="1070000" learnedByNpc="true" />
-		<skill skillName="Mana Burn" skillId="1398" skillLevel="9" getLevel="72" levelUpSp="1070000" learnedByNpc="true" />
-		<skill skillName="Erase" skillId="1395" skillLevel="9" getLevel="72" levelUpSp="1070000" learnedByNpc="true" />
+		<skill skillName="Weapon Mastery" skillId="249" skillLevel="39" getLevel="72" levelUpSp="580000" learnedByNpc="true" />
+		<skill skillName="Weapon Mastery" skillId="249" skillLevel="40" getLevel="72" levelUpSp="580000" learnedByNpc="true" />
+		<skill skillName="Robe Mastery" skillId="235" skillLevel="38" getLevel="72" levelUpSp="580000" learnedByNpc="true" />
+		<skill skillName="Robe Mastery" skillId="235" skillLevel="39" getLevel="72" levelUpSp="580000" learnedByNpc="true" />
+		<skill skillName="Anti Magic" skillId="146" skillLevel="42" getLevel="72" levelUpSp="580000" learnedByNpc="true" />
+		<skill skillName="Anti Magic" skillId="146" skillLevel="43" getLevel="72" levelUpSp="580000" learnedByNpc="true" />
+		<skill skillName="Light Armor Mastery" skillId="236" skillLevel="38" getLevel="72" levelUpSp="580000" learnedByNpc="true" />
+		<skill skillName="Light Armor Mastery" skillId="236" skillLevel="39" getLevel="72" levelUpSp="580000" learnedByNpc="true" />
+		<skill skillName="Recharge" skillId="1013" skillLevel="29" getLevel="72" levelUpSp="580000" learnedByNpc="true" />
+		<skill skillName="Recharge" skillId="1013" skillLevel="30" getLevel="72" levelUpSp="580000" learnedByNpc="true" />
+		<skill skillName="Greater Heal" skillId="1217" skillLevel="26" getLevel="72" levelUpSp="580000" learnedByNpc="true" />
+		<skill skillName="Greater Heal" skillId="1217" skillLevel="27" getLevel="72" levelUpSp="580000" learnedByNpc="true" />
+		<skill skillName="Greater Group Heal" skillId="1219" skillLevel="26" getLevel="72" levelUpSp="580000" learnedByNpc="true" />
+		<skill skillName="Greater Group Heal" skillId="1219" skillLevel="27" getLevel="72" levelUpSp="580000" learnedByNpc="true" />
+		<skill skillName="Boost Mana" skillId="213" skillLevel="8" getLevel="72" levelUpSp="1150000" learnedByNpc="true" />
+		<skill skillName="Dryad Root" skillId="1201" skillLevel="32" getLevel="72" levelUpSp="1150000" learnedByNpc="true" />
+		<skill skillName="Wind Shackle" skillId="1206" skillLevel="18" getLevel="72" levelUpSp="1150000" learnedByNpc="true" />
+		<skill skillName="Vampiric Rage" skillId="1268" skillLevel="4" getLevel="72" levelUpSp="1150000" learnedByNpc="true" />
+		<skill skillName="Mana Burn" skillId="1398" skillLevel="9" getLevel="72" levelUpSp="1150000" learnedByNpc="true" />
+		<skill skillName="Erase" skillId="1395" skillLevel="9" getLevel="72" levelUpSp="1150000" learnedByNpc="true" />
 		<skill skillName="Invocation" skillId="1430" skillLevel="5" getLevel="72" levelUpSp="1070000" learnedByNpc="true" />
 
 		<skill skillName="Weapon Mastery" skillId="249" skillLevel="41" getLevel="74" levelUpSp="820000" learnedByNpc="true" />

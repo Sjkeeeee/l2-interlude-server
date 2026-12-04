@@ -13,7 +13,7 @@
 		<skill skillName="Sonic Rage" skillId="345" skillLevel="1" getLevel="78" levelUpSp="16000000" learnedByNpc="true" />
 		<skill skillName="Eye of Slayer" skillId="360" skillLevel="1" getLevel="78" levelUpSp="16000000" learnedByNpc="true" />
 		<skill skillName="Master of Combat" skillId="430" skillLevel="1" getLevel="78" levelUpSp="16000000" learnedByNpc="true" />
-		<skill skillName="Braveheart" skillId="440" skillLevel="1" getLevel="78" levelUpSp="16000000" learnedByNpc="true" />
+		<skill skillName="Braveheart" skillId="440" skillLevel="1" getLevel="78" levelUpSp="12800000" learnedByNpc="true" />
 
 		<skill skillName="Sonic Barrier" skillId="442" skillLevel="1" getLevel="79" levelUpSp="80000000" learnedByNpc="true" />
 

@@ -183,7 +183,7 @@
 		<skill skillName="Shackle" skillId="403" skillLevel="1" getLevel="55" levelUpSp="138000" learnedByNpc="true" />
 		<skill skillName="Tribunal" skillId="400" skillLevel="1" getLevel="55" levelUpSp="138000" learnedByNpc="true" />
 
-		<skill skillName="Sword Blunt Mastery" skillId="217" skillLevel="27" getLevel="58" levelUpSp="67000" learnedByNpc="true" />
+		<skill skillName="Sword Blunt Mastery" skillId="217" skillLevel="27" getLevel="58" levelUpSp="47000" learnedByNpc="true" />
 		<skill skillName="Sword Blunt Mastery" skillId="217" skillLevel="28" getLevel="58" levelUpSp="67000" learnedByNpc="true" />
 		<skill skillName="Sword Blunt Mastery" skillId="217" skillLevel="29" getLevel="58" levelUpSp="67000" learnedByNpc="true" />
 		<skill skillName="Heavy Armor Mastery" skillId="232" skillLevel="34" getLevel="58" levelUpSp="67000" learnedByNpc="true" />
@@ -418,7 +418,7 @@
 		<skill skillName="Sacrifice" skillId="69" skillLevel="25" getLevel="74" levelUpSp="760000" learnedByNpc="true" />
 		<skill skillName="Sanctuary" skillId="97" skillLevel="11" getLevel="74" levelUpSp="1530000" learnedByNpc="true" />
 		<skill skillName="Final Fortress" skillId="291" skillLevel="11" getLevel="74" levelUpSp="1530000" learnedByNpc="true" />
-		<skill skillName="Shield Fortress" skillId="322" skillLevel="6" getLevel="74" levelUpSp="1900000" learnedByNpc="true" />
+		<skill skillName="Shield Fortress" skillId="322" skillLevel="6" getLevel="74" levelUpSp="1530000" learnedByNpc="true" />
 		<skill skillName="Banish Undead" skillId="405" skillLevel="10" getLevel="74" levelUpSp="1530000" learnedByNpc="true" />
 		<skill skillName="Shackle" skillId="403" skillLevel="10" getLevel="74" levelUpSp="1530000" learnedByNpc="true" />
 		<skill skillName="Tribunal" skillId="400" skillLevel="10" getLevel="74" levelUpSp="1530000" learnedByNpc="true" />
