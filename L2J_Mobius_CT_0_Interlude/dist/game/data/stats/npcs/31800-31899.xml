@@ -1209,7 +1209,7 @@
 			<height normal="22.4" />
 		</collision>
 	</npc>
-	<npc id="31842" level="70" type="Folk" name="Teleportation Cubic">
+	<npc id="31842" level="70" type="Folk" name="Teleport Cube">
 		<parameters>
 			<param name="MoveAroundSocial" value="0" />
 			<param name="MoveAroundSocial1" value="0" />
@@ -1238,7 +1238,7 @@
 			<height normal="80" />
 		</collision>
 	</npc>
-	<npc id="31843" level="70" type="Teleporter" name="Teleportation Cubic">
+	<npc id="31843" level="70" type="Teleporter" name="Teleport Cube">
 		<parameters>
 			<param name="MoveAroundSocial" value="0" />
 			<param name="MoveAroundSocial1" value="0" />
@@ -1733,7 +1733,7 @@
 			<height normal="24" />
 		</collision>
 	</npc>
-	<npc id="31859" level="70" type="Folk" name="Teleportation Cubic">
+	<npc id="31859" level="70" type="Folk" name="Teleport Cube">
 		<parameters>
 			<param name="MoveAroundSocial" value="0" />
 			<param name="MoveAroundSocial1" value="0" />
@@ -1762,7 +1762,7 @@
 			<height normal="80" />
 		</collision>
 	</npc>
-	<npc id="31860" level="70" type="Folk" name="Buzz the Cat" title="Event Manager">
+	<npc id="31860" level="70" type="Folk" name="Sprockets the Cat" title="Event Manager">
 		<parameters>
 			<param name="MoveAroundSocial" value="0" />
 			<param name="MoveAroundSocial1" value="0" />

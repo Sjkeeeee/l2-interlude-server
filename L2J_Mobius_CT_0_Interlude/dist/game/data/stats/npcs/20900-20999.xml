@@ -5032,7 +5032,7 @@
 			<height normal="33" />
 		</collision>
 	</npc>
-	<npc id="20977" level="65" type="Monster" name="Elmoradan's Lady">
+	<npc id="20977" level="65" type="Monster" name="Elmo-Aden's Lady">
 		<parameters>
 			<param name="MoveAroundSocial" value="0" />
 			<param name="MoveAroundSocial1" value="0" />

@@ -3025,7 +3025,7 @@
 			<height normal="31" grown="37.5" />
 		</collision>
 	</npc>
-	<npc id="20347" level="55" type="Monster" name="Doom Wraith">
+	<npc id="20347" level="55" type="Monster" name="Death Wraith">
 		<parameters>
 			<param name="MoveAroundSocial" value="80" />
 			<param name="MoveAroundSocial1" value="80" />

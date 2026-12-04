@@ -352,7 +352,7 @@
 			<height normal="31" grown="36" />
 		</collision>
 	</npc>
-	<npc id="29008" level="55" type="Monster" name="Doom Wraith">
+	<npc id="29008" level="55" type="Monster" name="Death Wraith">
 		<parameters>
 			<param name="MoveAroundSocial" value="80" />
 			<param name="MoveAroundSocial1" value="80" />
@@ -1595,7 +1595,7 @@
 			<height normal="335" />
 		</collision>
 	</npc>
-	<npc id="29029" level="83" type="Monster" name="Elderly Lavasaurus" title="Family of Valakas">
+	<npc id="29029" level="83" type="Monster" name="Lavasaurus Elder" title="Family of Valakas">
 		<race>CONSTRUCT</race>
 		<sex>MALE</sex>
 		<stats str="40" int="21" dex="30" wit="20" con="43" men="10">

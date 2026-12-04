@@ -194,7 +194,7 @@
 			<height normal="23" />
 		</collision>
 	</npc>
-	<npc id="32107" level="70" type="Folk" name="Teleportation Cubic">
+	<npc id="32107" level="70" type="Folk" name="Teleport Cube">
 		<parameters>
 			<param name="MoveAroundSocial" value="0" />
 			<param name="MoveAroundSocial1" value="0" />
@@ -801,7 +801,7 @@
 			<height normal="10" />
 		</collision>
 	</npc>
-	<npc id="32130" level="70" type="Folk" name="Strategist Lucien" title="Event Manager">
+	<npc id="32130" level="70" type="Folk" name="Looney the Cat" title="Event Manager">
 		<parameters>
 			<param name="MoveAroundSocial" value="80" />
 			<param name="MoveAroundSocial1" value="80" />

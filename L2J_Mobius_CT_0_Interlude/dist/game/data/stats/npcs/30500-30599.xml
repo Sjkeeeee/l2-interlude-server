@@ -591,7 +591,7 @@
 			<height normal="17.5" />
 		</collision>
 	</npc>
-	<npc id="30521" level="70" type="Warehouse" name="Murdoc" title="Warehouse Keeper">
+	<npc id="30521" level="70" type="Warehouse" name="Murdoc" title="Warehouse Freightman">
 		<parameters>
 			<param name="MoveAroundSocial" value="0" />
 			<param name="MoveAroundSocial1" value="150" />
@@ -1778,7 +1778,7 @@
 			<height normal="23.5" />
 		</collision>
 	</npc>
-	<npc id="30563" level="70" type="Warehouse" name="Imantu" title="Warehouse Keeper">
+	<npc id="30563" level="70" type="Warehouse" name="Imantu" title="Warehouse Freightman">
 		<parameters>
 			<param name="MoveAroundSocial" value="0" />
 			<param name="MoveAroundSocial1" value="180" />

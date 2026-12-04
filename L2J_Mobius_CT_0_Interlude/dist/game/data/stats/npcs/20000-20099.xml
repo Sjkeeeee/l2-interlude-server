@@ -3000,7 +3000,7 @@
 			<height normal="20" />
 		</collision>
 	</npc>
-	<npc id="20038" level="18" type="Monster" name="Venomous Spider">
+	<npc id="20038" level="18" type="Monster" name="Poison Spider">
 		<parameters>
 			<param name="MoveAroundSocial" value="80" />
 			<param name="MoveAroundSocial1" value="80" />

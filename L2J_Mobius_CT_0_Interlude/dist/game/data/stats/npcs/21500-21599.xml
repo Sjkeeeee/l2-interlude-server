@@ -697,7 +697,7 @@
 			<height normal="36" />
 		</collision>
 	</npc>
-	<npc id="21509" level="67" type="Monster" name="Splinter Stakato Worker">
+	<npc id="21509" level="67" type="Monster" name="Splinter Stakato Walker">
 		<parameters>
 			<param name="MoveAroundSocial" value="70" />
 			<param name="MoveAroundSocial1" value="70" />
@@ -1210,7 +1210,7 @@
 			<height normal="36" />
 		</collision>
 	</npc>
-	<npc id="21514" level="71" type="Monster" name="Needle Stakato Worker">
+	<npc id="21514" level="71" type="Monster" name="Needle Stakato Walker">
 		<parameters>
 			<param name="MoveAroundSocial" value="70" />
 			<param name="MoveAroundSocial1" value="70" />
