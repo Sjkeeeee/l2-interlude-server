@@ -37,6 +37,7 @@ public class QuestBot {
       if (only != null && !only.contains(s[0])) continue;
       if (eof) { res.println(s[0] + "\t" + s[2] + "\tSKIP\tconnection lost"); continue; }
       String r; try { r = play(s, (long) (minutes * 60000)); } catch (Exception e) { r = "FAIL\texception " + e; }
+      try { if (cond(Integer.parseInt(s[0])) >= 0) admin("setcharquest " + charName + " " + s[1] + " state DELETE", 800); } catch (Exception e) { } // leave no quest in progress for the next scenario
       res.println(s[0] + "\t" + s[2] + "\t" + r); log.println("== " + s[0] + " " + s[2] + " -> " + r);
     }
     c.logout(); Swarm.sleep(1500); System.exit(0);
@@ -143,7 +144,7 @@ public class QuestBot {
     html = null; c.target(obj); Swarm.sleep(300); c.action(obj);
     for (int i = 0; i < 30 && html == null; i++) Swarm.sleep(100);
     for (int hop = 0; hop < 3 && html != null && !html.contains(qn + " "); hop++) {
-      Matcher q = Pattern.compile("bypass (?:-h )?(Script|npc_\\d+_Quest(?: " + Pattern.quote(qn) + ")?|(?:Quest|Script) " + Pattern.quote(qn) + ")\"").matcher(html); String link = null;
+      Matcher q = Pattern.compile("bypass (?:-h )?(Script|npc_\\d+_(?:Quest|Script)(?: " + Pattern.quote(qn) + ")?|(?:Quest|Script) " + Pattern.quote(qn) + ")\"").matcher(html); String link = null;
       while (q.find()) if (link == null || q.group(1).contains(qn)) link = q.group(1);
       if (link == null) break;
       html = null; c.bypass(link); for (int i = 0; i < 30 && html == null; i++) Swarm.sleep(100);
