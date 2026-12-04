@@ -20,23 +20,21 @@
  */
 package ai.bosses.Valakas;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.logging.Logger;
 
 import org.l2jmobius.commons.time.TimeUtil;
+import org.l2jmobius.gameserver.ai.Intention;
 import org.l2jmobius.gameserver.config.GrandBossConfig;
 import org.l2jmobius.gameserver.data.xml.SkillData;
 import org.l2jmobius.gameserver.entity.Location;
-import org.l2jmobius.gameserver.entity.World;
 import org.l2jmobius.gameserver.entity.actor.Npc;
-import org.l2jmobius.gameserver.entity.actor.Playable;
+import org.l2jmobius.gameserver.entity.actor.Creature;
 import org.l2jmobius.gameserver.entity.actor.Player;
 import org.l2jmobius.gameserver.entity.actor.enums.player.MountType;
 import org.l2jmobius.gameserver.entity.actor.instance.GrandBoss;
 import org.l2jmobius.gameserver.entity.zone.type.BossZone;
 import org.l2jmobius.gameserver.entity.zone.type.NoRestartZone;
-import org.l2jmobius.gameserver.geoengine.GeoEngine;
 import org.l2jmobius.gameserver.managers.GrandBossManager;
 import org.l2jmobius.gameserver.managers.ZoneManager;
 import org.l2jmobius.gameserver.mechanics.script.Script;
@@ -71,35 +69,52 @@ public class Valakas extends Script
 	
 	// Skills.
 	private static final int SKILL_REGEN_ID = 4691;
-	private static final SkillHolder SKILL_LAVA_SKIN = new SkillHolder(4680, 1);
 	private static final SkillHolder SKILL_ANTI_STRIDER = new SkillHolder(4258, 1);
 	
-	private static final SkillHolder[] SKILL_TABLE_REGULAR =
-	{
-		new SkillHolder(4681, 1), // Valakas Trample.
-		new SkillHolder(4682, 1), // Valakas Trample.
-		new SkillHolder(4683, 1), // Valakas Dragon Breath.
-		new SkillHolder(4689, 1), // Valakas Fear (level 1 used only).
-	};
+	// Interlude (aCis 409 / L2OFF valakas AI) combat skills.
+	private static final SkillHolder POWER_UP = new SkillHolder(4680, 1); // After fleeing from flying attackers.
+	private static final SkillHolder NORMAL_ATTACK_LEFT = new SkillHolder(4681, 1);
+	private static final SkillHolder NORMAL_ATTACK_RIGHT = new SkillHolder(4682, 1);
+	private static final SkillHolder BREATH_LOW = new SkillHolder(4683, 1);
+	private static final SkillHolder BREATH_HIGH = new SkillHolder(4684, 1); // Against targets high above (flying, ledges).
+	private static final SkillHolder REAR_STRIKE = new SkillHolder(4685, 1);
+	private static final SkillHolder READY_REAR_ATTACK = new SkillHolder(4687, 1);
+	private static final SkillHolder REAR_THROW = new SkillHolder(4688, 1);
+	private static final SkillHolder FEAR = new SkillHolder(4689, 1);
+	private static final SkillHolder METEOR = new SkillHolder(4690, 1);
 	
-	private static final SkillHolder[] SKILL_TABLE_LOW_HP =
+	// Interlude (aCis 409) AI constants.
+	private static final int HATE_FORGET_RANGE = 5000;
+	private static final int AIR_Z_DIFFERENCE = 200;
+	private static final int[] CLERIC_GROUP = // aCis "@cleric_group".
 	{
-		new SkillHolder(4681, 1), // Valakas Trample.
-		new SkillHolder(4682, 1), // Valakas Trample.
-		new SkillHolder(4683, 1), // Valakas Dragon Breath.
-		new SkillHolder(4689, 1), // Valakas Fear (level 1 used only).
-		new SkillHolder(4690, 1), // Valakas Meteor Storm.
+		10, // Human Mystic.
+		15, // Cleric.
+		16, // Bishop.
+		17, // Prophet.
+		25, // Elven Mystic.
+		29, // Elven Oracle.
+		30, // Elven Elder.
+		38, // Dark Mystic.
+		42, // Shillien Oracle.
+		43, // Shillien Elder.
+		97, // Cardinal.
+		98, // Hierophant.
+		105, // Eva's Saint.
 	};
-	
-	private static final SkillHolder[] SKILL_TABLE_AOE =
+	private static final Location[] FLEE_POINTS =
 	{
-		new SkillHolder(4683, 1), // Valakas Dragon Breath.
-		new SkillHolder(4684, 1), // Valakas Dragon Breath.
-		new SkillHolder(4685, 1), // Valakas Tail Stomp.
-		new SkillHolder(4686, 1), // Valakas Tail Stomp.
-		new SkillHolder(4688, 1), // Valakas Stun.
-		new SkillHolder(4689, 1), // Valakas Fear (level 1 used only).
-		new SkillHolder(4690, 1), // Valakas Meteor Storm.
+		new Location(212496, -114480, -1636),
+		new Location(213360, -114144, -1636),
+		new Location(213424, -114816, -1636),
+		new Location(212560, -115264, -1636),
+		new Location(212896, -114592, -1636),
+		new Location(215488, -115216, -1648),
+		new Location(215424, -113984, -1636),
+		new Location(211792, -112112, -1636),
+		new Location(210608, -112816, -1636),
+		new Location(211520, -116816, -1636),
+		new Location(212608, -117280, -1636)
 	};
 	
 	// Status.
@@ -332,6 +347,7 @@ public class Valakas extends Script
 	private static final long INACTIVITY_TIMEOUT = 900000L; // 15 minutes.
 	private static final long REGEN_TICK_DELAY = 60000L;
 	private static final long SKILL_TICK_DELAY = 2000L;
+	private static final long FLEE_TIMEOUT = 15000L;
 	private static final long TELEPORT_CUBE_LIFETIME = 900000L;
 	private static final long BROADCAST_SPAWN_DELAY = 100L;
 	private static final long SPAWN_STEP_1_DELAY = 1700L;
@@ -356,7 +372,19 @@ public class Valakas extends Script
 	// Runtime state.
 	private GrandBoss _valakas;
 	private final List<Npc> _lavasaurs = new java.util.concurrent.CopyOnWriteArrayList<>();
-	private Playable _currentTarget;
+	// aCis hate slots: _c_quest2.._c_quest4 / _i_quest2.._i_quest4.
+	private final Creature[] _hateTarget = new Creature[3];
+	private final int[] _hateValue = new int[3];
+	// aCis _i_ai0 (damage from above), _i_ai1 (damage from the ground), _i_ai2 (fleeing).
+	private int _airDamage;
+	private int _groundDamage;
+	private boolean _fleeing;
+	private Location _fleePoint;
+	private long _fleeStart;
+	// aCis _i_ai3 (damage from behind), _i_ai4 (ground damage), _i_quest0 (rear attack readied).
+	private int _rearDamage;
+	private int _rearCheckDamage;
+	private boolean _rearAttackReady;
 	private long _lastAttackTime;
 	
 	private Valakas()
@@ -366,6 +394,8 @@ public class Valakas extends Script
 		addSpawnId(VALAKAS);
 		addKillId(LAVASAURUS);
 		addSpellFinishedId(VALAKAS);
+		addCreatureSeeId(VALAKAS);
+		addMoveFinishedId(VALAKAS);
 		
 		final GrandBossManager bossManager = GrandBossManager.getInstance();
 		final StatSet info = bossManager.getStatSet(VALAKAS);
@@ -400,6 +430,7 @@ public class Valakas extends Script
 			
 			if (status == STATUS_FIGHTING)
 			{
+				setHome(_valakas, LOC_VALAKAS_LAIR);
 				_lastAttackTime = System.currentTimeMillis();
 				startQuestTimer(EVT_REGEN_TICK, REGEN_TICK_DELAY, _valakas, null, true);
 				startQuestTimer(EVT_SKILL_TICK, SKILL_TICK_DELAY, _valakas, null, true);
@@ -600,7 +631,7 @@ public class Valakas extends Script
 	}
 	
 	@Override
-	public void onAttack(Npc npc, Player attacker, int damage, boolean isSummon)
+	public void onAttack(Npc npc, Player attacker, int damage, boolean isSummon, Skill skill)
 	{
 		if ((npc == null) || (attacker == null))
 		{
@@ -632,11 +663,113 @@ public class Valakas extends Script
 		
 		_lastAttackTime = System.currentTimeMillis();
 		
+		// aCis: damage from above (flying or ledges) and from the ground; damage from behind readies the rear attack.
+		if (attacker.getZ() < (npc.getZ() + AIR_Z_DIFFERENCE))
+		{
+			if (!_fleeing)
+			{
+				_groundDamage += damage;
+			}
+			
+			if (!_rearAttackReady)
+			{
+				_rearCheckDamage += damage;
+				final double direction = relativeDirection(npc, attacker);
+				if ((direction > (180 - 30)) && (direction < (180 + 30)))
+				{
+					_rearDamage += damage;
+				}
+			}
+		}
+		else if (!_fleeing)
+		{
+			_airDamage += damage;
+		}
+		
 		if (getRandom(100) < LAVASAURUS_CHANCE)
 		{
 			spawnLavasaurs(npc, attacker, LAVASAURUS_POS_LIST_1);
 			spawnLavasaurs(npc, attacker, LAVASAURUS_POS_LIST_2);
 		}
+		
+		// aCis: hit hard from above (more than 3% of max HP and twice the ground damage, or more than 5% overall), Valakas runs to the closest flee point.
+		if (!_fleeing)
+		{
+			final double percent = (((double) _airDamage + _groundDamage) / npc.getMaxHp()) * 100;
+			if (((percent > 3) && (_airDamage > (_groundDamage * 2))) || (percent > 5))
+			{
+				_airDamage = 0;
+				_groundDamage = 0;
+				_fleeing = true;
+				_fleePoint = closestFleePoint(npc);
+				_fleeStart = System.currentTimeMillis();
+				npc.asAttackable().clearAggroList();
+				npc.getAI().setIntentionMoveTo(_fleePoint);
+			}
+		}
+		
+		// aCis: more than 1% of max HP taken, mostly from behind: ready the rear attack (enables Rear Strike).
+		if (!_rearAttackReady && ((((double) _rearCheckDamage / npc.getMaxHp()) * 100) > 1) && (_rearDamage > (_rearCheckDamage - _rearDamage)))
+		{
+			_rearDamage = 0;
+			_rearCheckDamage = 0;
+			_rearAttackReady = true;
+			castOn(npc, npc, READY_REAR_ATTACK);
+		}
+		
+		// aCis: hate. Plain hits weigh damage x 1000, skills less the more HP Valakas has.
+		final double hpRatio = npc.getCurrentHp() / npc.getMaxHp();
+		final double divider = (skill == null) ? 1 : (hpRatio < 0.25) ? 30 : (hpRatio < 0.5) ? 50 : (hpRatio < 0.75) ? 100 : 150;
+		refreshHate(attacker, (int) ((damage / divider) * 1000));
+		
+		if (isFree(npc))
+		{
+			chooseTargetAndCast(npc);
+		}
+	}
+	
+	@Override
+	public void onCreatureSee(Npc npc, Creature creature)
+	{
+		final Player player = creature.isPlayable() ? creature.asPlayer() : null;
+		if ((player == null) || (GrandBossManager.getInstance().getStatus(VALAKAS) != STATUS_FIGHTING) || npc.isInvul())
+		{
+			return;
+		}
+		
+		// aCis: healers get extra hate, more the lower Valakas HP is.
+		int value = 1;
+		if (isCleric(player))
+		{
+			final double hpRatio = npc.getCurrentHp() / npc.getMaxHp();
+			value = (hpRatio < 0.25) ? 10 : (hpRatio < 0.5) ? 6 : (hpRatio < 0.75) ? 3 : 2;
+		}
+		
+		refreshHate(creature, value * 1000);
+		if (isFree(npc))
+		{
+			chooseTargetAndCast(npc);
+		}
+	}
+	
+	@Override
+	public void onMoveFinished(Npc npc)
+	{
+		if (_fleeing)
+		{
+			endFlee(npc);
+		}
+	}
+	
+	/**
+	 * aCis: arrived at the flee point, Valakas powers up and fights again.
+	 * @param npc Valakas instance.
+	 */
+	private void endFlee(Npc npc)
+	{
+		_fleeing = false;
+		_fleePoint = null;
+		castOn(npc, npc, POWER_UP);
 	}
 	
 	/**
@@ -716,6 +849,7 @@ public class Valakas extends Script
 		}
 		
 		despawnLavasaurs();
+		resetCombatState();
 		
 		cancelQuestTimer(EVT_REGEN_TICK, npc, null);
 		cancelQuestTimer(EVT_SKILL_TICK, npc, null);
@@ -759,11 +893,28 @@ public class Valakas extends Script
 			return;
 		}
 		
-		startQuestTimer(EVT_SKILL_TICK, 1000L, npc, null);
+		if (!npc.isInvul() && (GrandBossManager.getInstance().getStatus(VALAKAS) == STATUS_FIGHTING))
+		{
+			chooseTargetAndCast(npc);
+		}
 		
 		if ((ZONE_GROUND != null) && !ZONE_GROUND.isCharacterInZone(npc) && (_valakas != null))
 		{
 			_valakas.teleToLocation(LOC_VALAKAS_LAIR);
+		}
+	}
+	
+	/**
+	 * Moves the spawn point of Valakas. The Attackable AI teleports a monster back to its spawn point when its attack times out,
+	 * which sent an awake Valakas back to the hidden position he was spawned at, outside the lair.
+	 * @param npc Valakas instance.
+	 * @param location new spawn point.
+	 */
+	private static void setHome(Npc npc, Location location)
+	{
+		if ((npc != null) && (npc.getSpawn() != null))
+		{
+			npc.getSpawn().setXYZ(location);
 		}
 	}
 	
@@ -789,8 +940,10 @@ public class Valakas extends Script
 	 */
 	private void handleEncounterStart(Npc npc)
 	{
+		resetCombatState();
 		_lastAttackTime = System.currentTimeMillis();
 		npc.teleToLocation(LOC_VALAKAS_LAIR);
+		setHome(npc, LOC_VALAKAS_LAIR);
 		
 		startQuestTimer(EVT_BROADCAST_SPAWN, BROADCAST_SPAWN_DELAY, npc, null);
 		startQuestTimer(EVT_SPAWN_STEP_1, SPAWN_STEP_1_DELAY, npc, null);
@@ -816,9 +969,11 @@ public class Valakas extends Script
 		{
 			npc.getAI().setIntentionIdle();
 			npc.teleToLocation(LOC_VALAKAS_REGEN);
+			setHome(npc, LOC_VALAKAS_REGEN);
 			bossManager.setStatus(VALAKAS, STATUS_DORMANT);
 			npc.setCurrentHpMp(npc.getMaxHp(), npc.getMaxMp());
 			despawnLavasaurs();
+			resetCombatState();
 			
 			if (ZONE_LAIR != null)
 			{
@@ -1020,118 +1175,273 @@ public class Valakas extends Script
 	}
 	
 	/**
-	 * Core AI: selects targets, chooses skill and handles movement / casting decisions.
+	 * Fallback tick (Mobius does not report self-targeted casts as finished): picks the next skill when Valakas is free.
 	 * @param npc Valakas instance.
 	 */
 	private void callSkillAI(Npc npc)
 	{
-		if ((npc == null) || npc.isInvul() || npc.isCastingNow())
+		if ((npc == null) || npc.isInvul())
 		{
 			return;
 		}
 		
-		if ((_currentTarget == null) || _currentTarget.isDead() || !npc.isInSurroundingRegion(_currentTarget) || (getRandom(10) == 0))
+		// Players keep hitting a fleeing Valakas and the Attackable AI turns him on them: keep him running to the flee point,
+		// and end the flight on arrival (onMoveFinished does not fire when the move was interrupted) or after 15 seconds.
+		if (_fleeing)
 		{
-			_currentTarget = getRandomTarget(npc);
-		}
-		
-		if (_currentTarget == null)
-		{
-			if (getRandom(10) == 0)
+			if ((_fleePoint == null) || (npc.calculateDistance2D(_fleePoint) < 150) || ((System.currentTimeMillis() - _fleeStart) > FLEE_TIMEOUT))
 			{
-				final int currentX = npc.getX();
-				final int currentY = npc.getY();
-				final int currentZ = npc.getZ();
-				final int nextX = currentX + getRandom(-1400, 1400);
-				final int nextY = currentY + getRandom(-1400, 1400);
-				
-				if (GeoEngine.getInstance().canMoveToTarget(currentX, currentY, currentZ, nextX, nextY, currentZ, npc.getInstanceId()))
-				{
-					npc.getAI().setIntentionMoveTo(new Location(nextX, nextY, currentZ));
-				}
+				endFlee(npc);
+			}
+			else if (npc.getAI().getIntention() != Intention.MOVE_TO)
+			{
+				npc.getAI().setIntentionMoveTo(_fleePoint);
 			}
 			return;
 		}
 		
-		final SkillHolder chosenHolder = getRandomSkill(npc);
-		final Skill chosenSkill = (chosenHolder != null) ? chosenHolder.getSkill() : null;
-		if (chosenSkill == null)
+		if (!isFree(npc))
 		{
 			return;
 		}
 		
-		final int baseRange = chosenSkill.getCastRange();
-		final int effectiveRange = (baseRange < 600) ? 600 : baseRange;
-		if (LocationUtil.checkIfInRange(effectiveRange, npc, _currentTarget, true))
+		chooseTargetAndCast(npc);
+	}
+	
+	/**
+	 * aCis: Valakas acts only when it is not already casting or running to a flee point.
+	 * @param npc Valakas instance.
+	 * @return {@code true} if a new skill can be chosen.
+	 */
+	private boolean isFree(Npc npc)
+	{
+		if (npc.isCastingNow() || _fleeing)
 		{
-			npc.getAI().setIntentionIdle();
-			npc.setCastingNow(true);
-			npc.setTarget(_currentTarget);
-			npc.doCast(chosenSkill);
+			return false;
+		}
+		
+		final Intention intention = npc.getAI().getIntention();
+		return (intention != Intention.CAST) && (intention != Intention.MOVE_TO);
+	}
+	
+	/**
+	 * aCis hate update: the attacker's own slot is raised, otherwise it replaces one of the three slots.
+	 * @param creature the attacker or the healer seen.
+	 * @param value the hate value.
+	 */
+	private void refreshHate(Creature creature, int value)
+	{
+		for (int i = 0; i < 3; i++)
+		{
+			if (_hateTarget[i] == creature)
+			{
+				if ((value + 1000) > _hateValue[i])
+				{
+					_hateValue[i] = value + getRandom(3000);
+				}
+				return;
+			}
+		}
+		
+		int slot;
+		if (_hateValue[0] > _hateValue[1])
+		{
+			slot = 1;
+		}
+		else if (_hateValue[0] == _hateValue[1])
+		{
+			slot = getRandomBoolean() ? 0 : 1;
 		}
 		else
 		{
-			npc.getAI().setIntentionFollow(_currentTarget);
-			npc.setCastingNow(false);
+			slot = 0;
 		}
+		
+		if (_hateValue[slot] > _hateValue[2])
+		{
+			slot = 2;
+		}
+		else if (_hateValue[slot] == _hateValue[2])
+		{
+			slot = getRandomBoolean() ? slot : 2;
+		}
+		
+		_hateValue[slot] = value + getRandom(3000);
+		_hateTarget[slot] = creature;
 	}
 	
 	/**
-	 * Selects a random skill based on HP and nearby players.
+	 * aCis: takes the most hated creature (forgetting dead ones and those farther than 5000), lowers its hate to 500 with 70% chance, and casts by HP stage.
 	 * @param npc Valakas instance.
-	 * @return skill holder or {@code null}.
 	 */
-	private SkillHolder getRandomSkill(Npc npc)
+	private void chooseTargetAndCast(Npc npc)
 	{
-		if (npc == null)
+		for (int i = 0; i < 3; i++)
 		{
-			return null;
+			final Creature target = _hateTarget[i];
+			if ((target == null) || target.isDead() || (npc.calculateDistance3D(target) > HATE_FORGET_RANGE))
+			{
+				_hateValue[i] = 0;
+			}
+		}
+		
+		int slot = (_hateValue[0] > _hateValue[1]) ? 0 : 1;
+		if (_hateValue[2] > _hateValue[slot])
+		{
+			slot = 2;
+		}
+		
+		if (_hateValue[slot] <= 0)
+		{
+			return;
+		}
+		
+		final Creature target = _hateTarget[slot];
+		if (getRandom(100) < 70)
+		{
+			_hateValue[slot] = 500;
 		}
 		
 		final double hpRatio = npc.getCurrentHp() / npc.getMaxHp();
-		final int hpPercent = (int) (hpRatio * 100);
-		
-		if ((hpPercent < 75) && (getRandom(150) == 0) && !npc.isAffectedBySkill(SKILL_LAVA_SKIN.getSkillId()))
+		if (hpRatio < 0.25)
 		{
-			return SKILL_LAVA_SKIN;
+			castSkills(npc, target, 20, 15, 15, 10, 35, 20, 15);
 		}
-		
-		final int nearbyPlayers = World.getVisibleObjectsInRange(npc, Player.class, 1200).size();
-		if (nearbyPlayers >= 20)
+		else if (hpRatio < 0.5)
 		{
-			return getRandomEntry(SKILL_TABLE_AOE);
+			castSkills(npc, target, 5, 10, 10, 10, 20, 5, 10);
 		}
-		
-		if (hpPercent > 50)
+		else if (hpRatio < 0.75)
 		{
-			return getRandomEntry(SKILL_TABLE_REGULAR);
+			castSkills(npc, target, 0, 5, 5, 10, 15, 0, 5);
 		}
-		
-		return getRandomEntry(SKILL_TABLE_LOW_HP);
+		else
+		{
+			castSkills(npc, target, 0, 10, 5, 10, 15, 0, 10);
+		}
 	}
 	
 	/**
-	 * Selects a random valid playable target in Valakas surroundings.
-	 * @param npc Valakas instance.
-	 * @return target or {@code null}.
+	 * aCis valakasCastSkills: Meteor, Fear, Rear Strike (only once readied) and Rear Throw against targets in the tail cone, Breath, else a paw attack by side. Targets high above get Meteor, Fear or the high Breath.
 	 */
-	private Playable getRandomTarget(Npc npc)
+	private void castSkills(Npc npc, Creature target, int meteorChance, int fearChance, int rearStrikeChance, int rearThrowChance, int breathChance, int airMeteorChance, int airFearChance)
 	{
-		if (npc == null)
+		final double direction = relativeDirection(npc, target);
+		final double distance = npc.calculateDistance3D(target);
+		final boolean tailCone = ((distance < 1423) && (direction < (180 + 8)) && (direction > (180 - 8))) || ((distance < 802) && (direction < (180 + 14)) && (direction > (180 - 14)));
+		
+		if (target.getZ() < (npc.getZ() + AIR_Z_DIFFERENCE))
 		{
-			return null;
+			if (getRandom(100) < meteorChance)
+			{
+				castOn(npc, npc, METEOR);
+			}
+			else if (getRandom(100) < fearChance)
+			{
+				castOn(npc, target, FEAR);
+			}
+			else if ((getRandom(100) < rearStrikeChance) && tailCone && _rearAttackReady)
+			{
+				castOn(npc, target, REAR_STRIKE);
+			}
+			else if ((getRandom(100) < rearThrowChance) && tailCone)
+			{
+				castOn(npc, target, REAR_THROW);
+			}
+			else if (getRandom(100) < breathChance)
+			{
+				castOn(npc, target, BREATH_LOW);
+			}
+			else if ((direction > 0) && (direction <= 180))
+			{
+				castOn(npc, target, NORMAL_ATTACK_RIGHT);
+			}
+			else
+			{
+				castOn(npc, target, NORMAL_ATTACK_LEFT);
+			}
+		}
+		else if (getRandom(100) < airMeteorChance)
+		{
+			castOn(npc, npc, METEOR);
+		}
+		else if (getRandom(100) < airFearChance)
+		{
+			castOn(npc, target, FEAR);
+		}
+		else
+		{
+			castOn(npc, target, BREATH_HIGH);
+		}
+	}
+	
+	private void castOn(Npc npc, Creature target, SkillHolder holder)
+	{
+		final Skill skill = holder.getSkill();
+		if ((skill == null) || !npc.checkDoCastConditions(skill))
+		{
+			return;
 		}
 		
-		final List<Playable> candidates = new ArrayList<>();
-		World.forEachVisibleObject(npc, Playable.class, playable ->
+		npc.setTarget(target);
+		npc.getAI().setIntentionCast(skill, target);
+	}
+	
+	/**
+	 * Direction of the target seen from Valakas, relative to where Valakas faces: 0 is in front, 180 is behind.
+	 */
+	private static double relativeDirection(Npc npc, Creature target)
+	{
+		final double angle = LocationUtil.calculateAngleFrom(npc, target) - LocationUtil.convertHeadingToDegree(npc.getHeading());
+		return ((angle % 360) + 360) % 360;
+	}
+	
+	private static Location closestFleePoint(Npc npc)
+	{
+		Location closest = FLEE_POINTS[0];
+		double closestDistance = Double.MAX_VALUE;
+		for (Location location : FLEE_POINTS)
 		{
-			if ((playable != null) && !playable.isDead() && !playable.isInvisible() && !playable.isPet() && playable.isPlayable())
+			final double distance = npc.calculateDistance3D(location);
+			if (distance < closestDistance)
 			{
-				candidates.add(playable);
+				closest = location;
+				closestDistance = distance;
 			}
-		});
+		}
 		
-		return getRandomEntry(candidates);
+		return closest;
+	}
+	
+	private static boolean isCleric(Player player)
+	{
+		final int classId = player.getPlayerClass().getId();
+		for (int id : CLERIC_GROUP)
+		{
+			if (id == classId)
+			{
+				return true;
+			}
+		}
+		
+		return false;
+	}
+	
+	private void resetCombatState()
+	{
+		for (int i = 0; i < 3; i++)
+		{
+			_hateTarget[i] = null;
+			_hateValue[i] = 0;
+		}
+		
+		_airDamage = 0;
+		_groundDamage = 0;
+		_fleeing = false;
+		_fleePoint = null;
+		_rearDamage = 0;
+		_rearCheckDamage = 0;
+		_rearAttackReady = false;
 	}
 	
 	@Override
