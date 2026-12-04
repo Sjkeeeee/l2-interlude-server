@@ -231,7 +231,10 @@ public class L2TestClient {
         if (st.startsWith("a:")) { adminCommand(g, st.substring(2)); nextAt = now + 1200; }
         else if (st.startsWith("w:")) nextAt = now + Long.parseLong(st.substring(2));
         else if (st.startsWith("seen:")) { String[] v = st.split(":"); waitNpc = Integer.parseInt(v[1]); waitUntil = now + Long.parseLong(v[2]); }
-        else if (st.startsWith("b:")) { ByteBuffer b = buf(512).put((byte) 0x21); putString(b, st.substring(2)); g.send(b); nextAt = now + 1500; }
+        else if (st.startsWith("b:")) { // b:bypass, "{obj:npcId}" is replaced by the object id of the last seen npc with that id
+          String bp = st.substring(2); java.util.regex.Matcher om = java.util.regex.Pattern.compile("\\{obj:(\\d+)\\}").matcher(bp);
+          while (om.find()) { int[] o = lastById.get(Integer.parseInt(om.group(1))); bp = bp.replace(om.group(), String.valueOf(o == null ? 0 : o[0])); om = java.util.regex.Pattern.compile("\\{obj:(\\d+)\\}").matcher(bp); }
+          ByteBuffer b = buf(512).put((byte) 0x21); putString(b, bp); g.send(b); nextAt = now + 1500; }
         else if (st.startsWith("atk:")) { // atk:npcId:seconds, attack requests every 2 s
           String[] v = st.split(":"); int[] o = lastById.get(Integer.parseInt(v[1])); long until = now + Long.parseLong(v[2]) * 1000L;
           if (o == null) System.out.println("[script] npc not seen, cannot attack");

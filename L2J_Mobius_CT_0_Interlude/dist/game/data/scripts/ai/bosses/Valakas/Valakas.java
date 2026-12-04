@@ -427,6 +427,7 @@ public class Valakas extends Script
 			
 			if (status == STATUS_FIGHTING)
 			{
+				setHome(_valakas, LOC_VALAKAS_LAIR);
 				_lastAttackTime = System.currentTimeMillis();
 				startQuestTimer(EVT_REGEN_TICK, REGEN_TICK_DELAY, _valakas, null, true);
 				startQuestTimer(EVT_SKILL_TICK, SKILL_TICK_DELAY, _valakas, null, true);
@@ -889,6 +890,20 @@ public class Valakas extends Script
 	}
 	
 	/**
+	 * Moves the spawn point of Valakas. The Attackable AI teleports a monster back to its spawn point when its attack times out,
+	 * which sent an awake Valakas back to the hidden position he was spawned at, outside the lair.
+	 * @param npc Valakas instance.
+	 * @param location new spawn point.
+	 */
+	private static void setHome(Npc npc, Location location)
+	{
+		if ((npc != null) && (npc.getSpawn() != null))
+		{
+			npc.getSpawn().setXYZ(location);
+		}
+	}
+	
+	/**
 	 * Spawns dormant Valakas and initializes boss status to DORMANT.
 	 */
 	private void spawnDormantValakas()
@@ -913,6 +928,7 @@ public class Valakas extends Script
 		resetCombatState();
 		_lastAttackTime = System.currentTimeMillis();
 		npc.teleToLocation(LOC_VALAKAS_LAIR);
+		setHome(npc, LOC_VALAKAS_LAIR);
 		
 		startQuestTimer(EVT_BROADCAST_SPAWN, BROADCAST_SPAWN_DELAY, npc, null);
 		startQuestTimer(EVT_SPAWN_STEP_1, SPAWN_STEP_1_DELAY, npc, null);
@@ -938,6 +954,7 @@ public class Valakas extends Script
 		{
 			npc.getAI().setIntentionIdle();
 			npc.teleToLocation(LOC_VALAKAS_REGEN);
+			setHome(npc, LOC_VALAKAS_REGEN);
 			bossManager.setStatus(VALAKAS, STATUS_DORMANT);
 			npc.setCurrentHpMp(npc.getMaxHp(), npc.getMaxMp());
 			despawnLavasaurs();
