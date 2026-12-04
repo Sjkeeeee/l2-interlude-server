@@ -78,7 +78,7 @@ for qid in IDS:
     if not f: continue
     src = open(f).read(); cname = os.path.basename(f)[:-5]; c, arr = consts(src)
     title = re.search(r'super\(\d+,\s*"([^"]*)"', src)[1]
-    qitems = set(ids_of('registerQuestItems', src, c, arr))
+    qitems = set(ids_of('registerQuestItems', src, c, arr)) | set(x for x in arr.get('_questItemIds', []) if x)
     if 'extends AbstractSagaQuest' in src:
         cls, lvl = arr['_prevClass'][0], 76
         talk = [x for x in arr['_npc'] if x]; start = talk[:1]; kill = [x for x in arr['_mob'] if x]

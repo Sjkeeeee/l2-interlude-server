@@ -26,7 +26,7 @@ public enum CrystalType
 	D(1, 1458, 11, 90),
 	C(2, 1459, 6, 45),
 	B(3, 1460, 11, 67),
-	A(4, 1461, 20, 145),
+	A(4, 1461, 19, 144), // Interlude enchant bonus (aCis, L2J C6): armor 19, weapon 144
 	S(5, 1462, 25, 250);
 	
 	private final int _level;

@@ -287,7 +287,7 @@ public class Swarm {
 
     boolean move() throws IOException {
       int tx = HX + rnd.nextInt(700) - 350, ty = HY + rnd.nextInt(700) - 350; st.moveSent = System.currentTimeMillis(); c.move(tx, ty, HZ);
-      int sx = c.x, sy = c.y; sleep(4000);
+      int sx = c.x, sy = c.y; sleep(4000); st.moveSent = 0; // only an echo within 4 s counts (a stale timestamp inflated the max)
       if (sx == c.x && sy == c.y && Math.hypot(tx - sx, ty - sy) > 100) { inc("move.stuck"); return false; } return true;
     }
     boolean fight() throws IOException {

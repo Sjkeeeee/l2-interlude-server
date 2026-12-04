@@ -338,6 +338,11 @@ public class AdminShowQuests implements IAdminCommandHandler
 	{
 		QuestState qs = target.getQuestState(val[0]);
 		final String[] outval = new String[3];
+		if ((qs == null) && !(val[1].equals("state") && (val[2].equals("CREATE") || val[2].equals("CC"))))
+		{
+			actor.sendSysMessage(target.getName() + " has no state for quest " + val[0] + ".");
+			return;
+		}
 		if (val[1].equals("state"))
 		{
 			switch (val[2])
