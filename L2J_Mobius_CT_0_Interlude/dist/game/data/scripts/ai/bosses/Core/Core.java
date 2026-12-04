@@ -81,7 +81,8 @@ public class Core extends Script
 	
 	// Timing constants.
 	private static final long MILLIS_PER_HOUR = 3600000L;
-	private static final int MINION_RESPAWN_DELAY_MS = 60000;
+	private static final int MINION_RESPAWN_BASE_SECONDS = 280; // Interlude (aCis rev 409): 280-320 seconds.
+	private static final int MINION_RESPAWN_VARIATION_SECONDS = 40;
 	private static final int MINION_DESPAWN_DELAY_MS = 20000;
 	private static final int TELEPORT_CUBE_DESPAWN_MS = 900000;
 	
@@ -110,8 +111,6 @@ public class Core extends Script
 		addMinionSpawn(MINION_DOOM_WRAITH_ID, new Location(17113, 110970, -6648));
 		addMinionSpawn(MINION_DOOM_WRAITH_ID, new Location(17496, 110880, -6648));
 		addMinionSpawn(MINION_DOOM_WRAITH_ID, new Location(18061, 110990, -6648));
-		addMinionSpawn(MINION_DOOM_WRAITH_ID, new Location(18384, 110698, -6648));
-		addMinionSpawn(MINION_DOOM_WRAITH_ID, new Location(17993, 111458, -6584));
 		
 		addMinionSpawn(MINION_SUSCEPTOR_ID, new Location(17297, 111470, -6584));
 		addMinionSpawn(MINION_SUSCEPTOR_ID, new Location(17893, 110198, -6648));
@@ -424,10 +423,11 @@ public class Core extends Script
 		else if ((GrandBossManager.getInstance().getStatus(CORE_NPC_ID) == STATUS_ALIVE) && _minions.remove(npc))
 		{
 			final int respawnId = _respawnIdGenerator.getAndIncrement();
-			final Location respawnLocation = new Location(npc.getX(), npc.getY(), npc.getZ());
+			// Respawn on the original post, not where the minion was killed.
+			final Location respawnLocation = (npc.getSpawn() != null) ? new Location(npc.getSpawn().getX(), npc.getSpawn().getY(), npc.getSpawn().getZ()) : new Location(npc.getX(), npc.getY(), npc.getZ());
 			
 			_pendingRespawns.put(respawnId, new MinionRespawnData(npcId, respawnLocation));
-			startQuestTimer(EVENT_SPAWN_MINION_PREFIX + respawnId, MINION_RESPAWN_DELAY_MS, null, null);
+			startQuestTimer(EVENT_SPAWN_MINION_PREFIX + respawnId, (MINION_RESPAWN_BASE_SECONDS + getRandom(MINION_RESPAWN_VARIATION_SECONDS)) * 1000L, null, null);
 		}
 	}
 	
