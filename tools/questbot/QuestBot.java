@@ -183,7 +183,7 @@ public class QuestBot {
   /** Kill the target (visible one first, else //spawn_once next to us) until quest items or cond stop changing. */
   static boolean hunt(int qid, int mob, Set<Integer> qitems) throws IOException {
     boolean any = false; int fruitless = 0;
-    for (int k = 0; k < 40 && fruitless < 5 && !eof; k++) {
+    for (int k = 0; k < 60 && fruitless < 20 && !eof; k++) // low drop chances (10%) need ~20 tries {
       int cond0 = cond(qid); Map<Integer, Long> inv0 = counts();
       int obj = visible(mob);
       if (obj == 0) { c.target(c.myObj); Swarm.sleep(200); admin("spawn_once " + mob + " 1", 900); for (int i = 0; i < 20 && (obj = visible(mob)) == 0; i++) Swarm.sleep(100); }
