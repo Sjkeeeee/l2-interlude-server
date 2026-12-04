@@ -1482,29 +1482,37 @@ public class Formulas
 			return true;
 		}
 		
-		// Calculate BaseRate.
+		// Interlude cubic landing formula, ported from aCis rev 409 (Formulas#calcCubicSkillSuccess): the same rule as player debuffs,
+		// with the cubic power as M.Atk and the owner's blessed spiritshot state for the x4 boost.
+		final Player owner = attacker.getOwner();
+		final double statMod = getDebuffStatModifier(skill.getBasicProperty(), skill.getBasicProperty().calcBonus(target), skill.isMagic());
+		final double traitMod = calcGeneralTraitBonus(owner, target, skill.getTraitType(), false);
+		final double buffDebuffMod = 1 + (target.calcStat(skill.isDebuff() ? Stat.DEBUFF_VULN : Stat.BUFF_VULN, 1, null, null) / 100);
+		double mAtkMod = 1;
+		if (skill.isMagic())
+		{
+			mAtkMod = getCubicMAtkModifier(attacker.getCubicPower(), owner.isChargedShot(ShotType.BLESSED_SPIRITSHOTS), target.getMDef(null, null));
+		}
+		
+		final int attackerLevel = skill.getMagicLevel() > 0 ? skill.getMagicLevel() : owner.getLevel();
+		final double lvlMod = getDebuffLevelModifier(attackerLevel, skill.getLvlBonusRate(), target.getLevel());
 		final double baseRate = activateRate > 0 ? activateRate : skill.getPower();
-		final double statMod = skill.getBasicProperty().calcBonus(target);
-		double rate = (baseRate / statMod);
-		
-		// Resist Modifier.
-		final double resMod = calcGeneralTraitBonus(attacker.getOwner(), target, skill.getTraitType(), false);
-		rate *= resMod;
-		
-		// Lvl Bonus Modifier.
-		final double lvlBonusMod = calcLvlBonusMod(attacker.getOwner(), target, skill);
-		rate *= lvlBonusMod;
-		
-		// Element Modifier.
-		final double elementMod = calcAttributeBonus(attacker.getOwner(), target, skill);
-		rate *= elementMod;
-		
-		// Add Matk/Mdef Bonus (TODO: Pending)
-		
-		// Check the Rate Limits.
-		final double finalRate = Math.clamp(rate, skill.getMinChance(), skill.getMaxChance());
+		final double rate = baseRate * statMod * traitMod * buffDebuffMod * mAtkMod * lvlMod;
+		final double finalRate = traitMod > 0 ? Math.clamp(rate, skill.getMinChance(), skill.getMaxChance()) : 0;
 		
 		return (Rnd.get(100) < finalRate);
+	}
+	
+	/**
+	 * M.Atk modifier of debuff landing (aCis rev 409): sqrt(M.Atk, x4 with blessed spiritshots) / M.Def x 11.
+	 * @param mAtk the attacker M.Atk (cubic power for cubics)
+	 * @param bss true with a blessed spiritshot charged
+	 * @param mDef the target M.Def
+	 * @return the modifier
+	 */
+	public static double getCubicMAtkModifier(double mAtk, boolean bss, double mDef)
+	{
+		return (Math.sqrt(bss ? mAtk * 4.0 : mAtk) / mDef) * 11.0;
 	}
 	
 	public static boolean calcMagicSuccess(Creature attacker, Creature target, Skill skill)

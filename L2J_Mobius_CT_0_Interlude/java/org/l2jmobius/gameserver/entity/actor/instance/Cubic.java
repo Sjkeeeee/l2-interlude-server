@@ -557,7 +557,7 @@ public class Cubic
 			
 			if (skill.hasNegativeEffect())
 			{
-				final boolean acted = Formulas.calcCubicSkillSuccess(this, target, skill, Formulas.SHIELD_DEFENSE_FAILED);
+				final boolean acted = Formulas.calcCubicSkillSuccess(this, target, skill, Formulas.calcShldUse(_owner, target, skill, false));
 				if (!acted)
 				{
 					_owner.sendPacket(SystemMessageId.YOUR_ATTACK_HAS_FAILED);
@@ -676,7 +676,7 @@ public class Cubic
 				continue;
 			}
 			
-			if (skill.hasEffectType(EffectType.STUN, EffectType.PARALYZE, EffectType.ROOT) && Formulas.calcCubicSkillSuccess(this, target, skill, Formulas.SHIELD_DEFENSE_FAILED))
+			if (skill.hasEffectType(EffectType.STUN, EffectType.PARALYZE, EffectType.ROOT) && Formulas.calcCubicSkillSuccess(this, target, skill, Formulas.calcShldUse(_owner, target, skill, false)))
 			{
 				// Apply effects
 				applyCubicEffects(skill, target);
@@ -692,7 +692,7 @@ public class Cubic
 				}
 			}
 			
-			if (skill.hasEffectType(EffectType.AGGRESSION) && Formulas.calcCubicSkillSuccess(this, target, skill, Formulas.SHIELD_DEFENSE_FAILED))
+			if (skill.hasEffectType(EffectType.AGGRESSION) && Formulas.calcCubicSkillSuccess(this, target, skill, Formulas.calcShldUse(_owner, target, skill, false)))
 			{
 				if (target.isAttackable())
 				{
