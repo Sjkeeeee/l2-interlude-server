@@ -94,6 +94,15 @@ public class SetPrivateStoreListBuy extends ClientPacket
 			return;
 		}
 		
+		// A store opened during a trade or a craft left the same items in two lists at once.
+		if ((player.getActiveTradeList() != null) || player.isCrafting() || (player.getActiveEnchantItemId() != Player.ID_NONE))
+		{
+			player.sendPacket(SystemMessageId.YOU_ARE_ALREADY_TRADING_WITH_SOMEONE);
+			player.setPrivateStoreType(PrivateStoreType.NONE);
+			player.broadcastUserInfo();
+			return;
+		}
+		
 		if (AttackStanceTaskManager.getInstance().hasAttackStanceTask(player) || player.isInDuel())
 		{
 			player.sendPacket(SystemMessageId.WHILE_YOU_ARE_ENGAGED_IN_COMBAT_YOU_CANNOT_OPERATE_A_PRIVATE_STORE_OR_PRIVATE_WORKSHOP);

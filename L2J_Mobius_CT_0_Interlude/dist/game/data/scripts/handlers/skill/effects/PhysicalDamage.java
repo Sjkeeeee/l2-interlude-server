@@ -75,7 +75,6 @@ public class PhysicalDamage extends AbstractEffect
 		
 		int damage = 0;
 		final boolean ss = skill.isPhysical() && effector.isChargedShot(ShotType.SOULSHOTS);
-		final byte shld = Formulas.calcShldUse(effector, effected, skill);
 		
 		// Physical damage critical rate is only affected by STR.
 		boolean crit = false;
@@ -83,6 +82,9 @@ public class PhysicalDamage extends AbstractEffect
 		{
 			crit = Formulas.calcCrit(effector, effected, skill);
 		}
+		
+		// Interlude: the critical hit is rolled before the shield, and a critical hit triples the block chance (aCis rev 409 Pdam/Blow handlers).
+		final byte shld = Formulas.calcShldUse(effector, effected, skill, true, crit);
 		
 		damage = (int) Formulas.calcPhysDam(effector, effected, skill, shld, crit, ss);
 		

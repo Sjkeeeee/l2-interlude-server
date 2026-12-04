@@ -134,8 +134,8 @@ public class RequestEnchantItem extends ClientPacket
 		
 		synchronized (item)
 		{
-			// Last validation check.
-			if ((item.getOwnerId() != player.getObjectId()) || !item.isEnchantable())
+			// Last validation check (a private warehouse item keeps the same owner id, so the inventory is checked as well).
+			if ((item.getOwnerId() != player.getObjectId()) || (player.getInventory().getItemByObjectId(item.getObjectId()) != item) || !item.isEnchantable())
 			{
 				player.setActiveEnchantItemId(Player.ID_NONE);
 				player.sendPacket(new EnchantResult(0));

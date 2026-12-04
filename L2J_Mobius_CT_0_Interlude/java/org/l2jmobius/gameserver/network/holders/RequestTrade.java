@@ -86,6 +86,6 @@ public class RequestTrade
 			return false;
 		}
 		
-		return (_objectId != ((RequestTrade) obj)._objectId);
+		return (_objectId == ((RequestTrade) obj)._objectId); // Was !=, so a Set accepted the same objectId twice.
 	}
 }

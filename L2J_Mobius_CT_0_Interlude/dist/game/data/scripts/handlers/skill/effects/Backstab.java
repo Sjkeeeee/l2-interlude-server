@@ -40,7 +40,8 @@ public class Backstab extends AbstractEffect
 	@Override
 	public boolean calcSuccess(Creature effector, Creature effected, Skill skill)
 	{
-		return !effector.isInFrontOf(effected) && !Formulas.calcPhysicalSkillEvasion(effector, effected, skill) && Formulas.calcBlowSuccess(effector, effected, skill);
+		// Interlude: Backstab from the front is not refused, it lands with a flat 3% chance (see Formulas#calcBlowChance, aCis rev 409).
+		return !Formulas.calcPhysicalSkillEvasion(effector, effected, skill) && Formulas.calcBlowSuccess(effector, effected, skill);
 	}
 	
 	@Override
@@ -64,11 +65,13 @@ public class Backstab extends AbstractEffect
 		}
 		
 		final boolean ss = skill.useSoulShot() && effector.isChargedShot(ShotType.SOULSHOTS);
-		final byte shld = Formulas.calcShldUse(effector, effected, skill);
+		// Crit rate base crit rate for skill, modified with STR bonus
+		final boolean crit = Formulas.calcCrit(effector, effected, skill);
+		// Interlude: the critical hit is rolled before the shield, and a critical hit triples the block chance (aCis rev 409 Pdam/Blow handlers).
+		final byte shld = Formulas.calcShldUse(effector, effected, skill, true, crit);
 		double damage = Formulas.calcBackstabDamage(effector, effected, skill, shld, ss);
 		
-		// Crit rate base crit rate for skill, modified with STR bonus
-		if (Formulas.calcCrit(effector, effected, skill))
+		if (crit)
 		{
 			damage *= 2;
 		}

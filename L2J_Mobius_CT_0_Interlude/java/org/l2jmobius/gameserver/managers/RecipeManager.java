@@ -637,9 +637,27 @@ public class RecipeManager
 			
 			if (remove)
 			{
+				final List<RecipeItemInfo> destroyed = new ArrayList<>();
 				for (RecipeItemInfo tmp : materials)
 				{
-					inv.destroyItemByItemId(ItemProcessType.FEE, tmp.getItemId(), tmp.getQuantity(), _target, _player);
+					// The result was ignored: if a material left the inventory between the check above and here
+					// (warehouse, trade or pet packet running at the same time), the item was still created.
+					if (inv.destroyItemByItemId(ItemProcessType.FEE, tmp.getItemId(), tmp.getQuantity(), _target, _player) == null)
+					{
+						for (RecipeItemInfo back : destroyed)
+						{
+							inv.addItem(ItemProcessType.REFUND, back.getItemId(), back.getQuantity(), _target, _player);
+						}
+						
+						sm = new SystemMessage(SystemMessageId.YOU_ARE_MISSING_S2_S1_REQUIRED_TO_CREATE_THAT);
+						sm.addItemName(tmp.getItemId());
+						sm.addInt(tmp.getQuantity());
+						_target.sendPacket(sm);
+						abort();
+						return null;
+					}
+					
+					destroyed.add(tmp);
 					if (tmp.getQuantity() > 1)
 					{
 						sm = new SystemMessage(SystemMessageId.S2_S1_HAS_DISAPPEARED);

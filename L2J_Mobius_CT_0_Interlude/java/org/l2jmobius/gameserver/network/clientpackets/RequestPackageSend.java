@@ -59,7 +59,7 @@ public class RequestPackageSend extends ClientPacket
 		{
 			final int objId = readInt();
 			final int cnt = readInt();
-			if ((objId < 1) || (cnt < 0))
+			if ((objId < 1) || (cnt < 1)) // cnt 0 was accepted.
 			{
 				_items = null;
 				return;
@@ -100,8 +100,8 @@ public class RequestPackageSend extends ClientPacket
 			return;
 		}
 		
-		// Check for active trade list.
-		if (player.getActiveTradeList() != null)
+		// Check for active trade list, private store and death.
+		if ((player.getActiveTradeList() != null) || player.isInStoreMode() || player.isAlikeDead())
 		{
 			return;
 		}

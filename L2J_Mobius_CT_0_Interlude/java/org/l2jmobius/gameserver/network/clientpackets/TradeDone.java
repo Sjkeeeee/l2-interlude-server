@@ -98,6 +98,14 @@ public class TradeDone extends ClientPacket
 				return;
 			}
 			
+			// No exchange with a dead, teleporting or store owner partner (states could change after the trade window opened).
+			final Player partner = trade.getPartner();
+			if (player.isAlikeDead() || partner.isAlikeDead() || player.isTeleporting() || partner.isTeleporting() || player.isInStoreMode() || partner.isInStoreMode())
+			{
+				player.cancelActiveTrade();
+				return;
+			}
+			
 			trade.confirm();
 		}
 		else

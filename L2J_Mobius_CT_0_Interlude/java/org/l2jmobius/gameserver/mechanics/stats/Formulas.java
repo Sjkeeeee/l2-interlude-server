@@ -668,7 +668,8 @@ public class Formulas
 	{
 		final boolean isPvP = attacker.isPlayable() && target.isPlayable();
 		final boolean isPvE = attacker.isPlayable() && target.isAttackable();
-		final double proximityBonus = attacker.isBehind(target) ? 1.2 : attacker.isInFrontOf(target) ? 1 : 1.1; // Behind: +20% - Side: +10%
+		// Interlude position bonus (aCis rev 409 Formulas#getPosMul): auto attacks only, smaller on critical hits.
+		final double proximityBonus = (skill == null) ? getPhysicalPositionMultiplier(attacker.isBehind(target), attacker.isInFrontOf(target), crit) : 1;
 		double damage = attacker.getPAtk(target);
 		double defence = target.getPDef(attacker);
 		
@@ -700,10 +701,20 @@ public class Formulas
 		damage = (skill != null) ? ((damage * ssBoost) + skill.getPower(attacker, target, isPvP, isPvE)) : (damage * ssBoost);
 		if (crit)
 		{
-			// H5 Damage Formula
-			damage = 2 * attacker.calcStat(Stat.CRITICAL_DAMAGE, 1, target, skill) * attacker.calcStat(Stat.CRITICAL_DAMAGE_POS, 1, target, skill) * target.calcStat(Stat.DEFENCE_CRITICAL_DAMAGE, 1, target, null) * ((76 * damage * proximityBonus) / defence);
-			damage += ((attacker.calcStat(Stat.CRITICAL_DAMAGE_ADD, 0, target, skill) * 77) / defence);
-			damage += target.calcStat(Stat.DEFENCE_CRITICAL_DAMAGE_ADD, 0, target, skill);
+			// Interlude critical damage, as in aCis rev 409 (calcPhysicalAttackDamage and calcPhysicalSkillDamage).
+			if (skill == null)
+			{
+				// Auto attack: (2 x P.Atk x crit damage stats x position + crit damage add) x 77 / P.Def. The soulshot doubles the whole hit.
+				final double critMul = 2 * attacker.calcStat(Stat.CRITICAL_DAMAGE, 1, target, null) * attacker.calcStat(Stat.CRITICAL_DAMAGE_POS, 1, target, null) * target.calcStat(Stat.DEFENCE_CRITICAL_DAMAGE, 1, target, null);
+				final double critAdd = attacker.calcStat(Stat.CRITICAL_DAMAGE_ADD, 0, target, null) * ssBoost;
+				damage = (((damage * critMul * proximityBonus) + critAdd) * PHYSICAL_DAMAGE_COEFFICIENT) / defence;
+				damage += target.calcStat(Stat.DEFENCE_CRITICAL_DAMAGE_ADD, 0, target, null);
+			}
+			else
+			{
+				// Physical skill: a plain x2, critical damage stats do not apply.
+				damage = (2 * PHYSICAL_DAMAGE_COEFFICIENT * damage) / defence;
+			}
 			
 			if (skill == null)
 			{
@@ -730,7 +741,7 @@ public class Formulas
 		}
 		else
 		{
-			damage = (76 * damage * proximityBonus) / defence;
+			damage = (PHYSICAL_DAMAGE_COEFFICIENT * damage * proximityBonus) / defence;
 		}
 		
 		damage *= calcAttackTraitBonus(attacker, target);
@@ -1471,29 +1482,37 @@ public class Formulas
 			return true;
 		}
 		
-		// Calculate BaseRate.
+		// Interlude cubic landing formula, ported from aCis rev 409 (Formulas#calcCubicSkillSuccess): the same rule as player debuffs,
+		// with the cubic power as M.Atk and the owner's blessed spiritshot state for the x4 boost.
+		final Player owner = attacker.getOwner();
+		final double statMod = getDebuffStatModifier(skill.getBasicProperty(), skill.getBasicProperty().calcBonus(target), skill.isMagic());
+		final double traitMod = calcGeneralTraitBonus(owner, target, skill.getTraitType(), false);
+		final double buffDebuffMod = 1 + (target.calcStat(skill.isDebuff() ? Stat.DEBUFF_VULN : Stat.BUFF_VULN, 1, null, null) / 100);
+		double mAtkMod = 1;
+		if (skill.isMagic())
+		{
+			mAtkMod = getCubicMAtkModifier(attacker.getCubicPower(), owner.isChargedShot(ShotType.BLESSED_SPIRITSHOTS), target.getMDef(null, null));
+		}
+		
+		final int attackerLevel = skill.getMagicLevel() > 0 ? skill.getMagicLevel() : owner.getLevel();
+		final double lvlMod = getDebuffLevelModifier(attackerLevel, skill.getLvlBonusRate(), target.getLevel());
 		final double baseRate = activateRate > 0 ? activateRate : skill.getPower();
-		final double statMod = skill.getBasicProperty().calcBonus(target);
-		double rate = (baseRate / statMod);
-		
-		// Resist Modifier.
-		final double resMod = calcGeneralTraitBonus(attacker.getOwner(), target, skill.getTraitType(), false);
-		rate *= resMod;
-		
-		// Lvl Bonus Modifier.
-		final double lvlBonusMod = calcLvlBonusMod(attacker.getOwner(), target, skill);
-		rate *= lvlBonusMod;
-		
-		// Element Modifier.
-		final double elementMod = calcAttributeBonus(attacker.getOwner(), target, skill);
-		rate *= elementMod;
-		
-		// Add Matk/Mdef Bonus (TODO: Pending)
-		
-		// Check the Rate Limits.
-		final double finalRate = Math.clamp(rate, skill.getMinChance(), skill.getMaxChance());
+		final double rate = baseRate * statMod * traitMod * buffDebuffMod * mAtkMod * lvlMod;
+		final double finalRate = traitMod > 0 ? Math.clamp(rate, skill.getMinChance(), skill.getMaxChance()) : 0;
 		
 		return (Rnd.get(100) < finalRate);
+	}
+	
+	/**
+	 * M.Atk modifier of debuff landing (aCis rev 409): sqrt(M.Atk, x4 with blessed spiritshots) / M.Def x 11.
+	 * @param mAtk the attacker M.Atk (cubic power for cubics)
+	 * @param bss true with a blessed spiritshot charged
+	 * @param mDef the target M.Def
+	 * @return the modifier
+	 */
+	public static double getCubicMAtkModifier(double mAtk, boolean bss, double mDef)
+	{
+		return (Math.sqrt(bss ? mAtk * 4.0 : mAtk) / mDef) * 11.0;
 	}
 	
 	public static boolean calcMagicSuccess(Creature attacker, Creature target, Skill skill)
@@ -1566,13 +1585,20 @@ public class Formulas
 			}
 		}
 		
-		if (mcrit)
-		{
-			damage *= 3;
-			attacker.sendPacket(SystemMessageId.MAGIC_CRITICAL_HIT);
-		}
+		// Interlude: mana burn cannot be a magic critical hit (aCis rev 409 Formulas#calcManaDam has no critical multiplier).
+		damage *= getManaBurnCriticalMultiplier(mcrit);
 		
 		return damage;
+	}
+	
+	/**
+	 * Critical multiplier of mana burn. The H5 formula used x3, Interlude (aCis rev 409) has no mana burn critical hit.
+	 * @param mcrit true if a magic critical hit was rolled
+	 * @return always 1
+	 */
+	public static double getManaBurnCriticalMultiplier(boolean mcrit)
+	{
+		return 1;
 	}
 	
 	public static double calculateSkillResurrectRestorePercent(double baseRestorePercent, Creature caster)
@@ -1782,6 +1808,36 @@ public class Formulas
 	 * @param front attacker is in front of the target
 	 * @return 1.15 behind, 1.1 on the side, 1 in front
 	 */
+	/**
+	 * Interlude physical damage coefficient (aCis rev 409 uses 77, the H5 formula used 76).
+	 */
+	public static final double PHYSICAL_DAMAGE_COEFFICIENT = 77;
+	
+	/**
+	 * Chance in percent of a Backstab from the front (aCis rev 409: 30 / 1000).
+	 */
+	public static final double BACKSTAB_FRONT_CHANCE = 3;
+	
+	/**
+	 * Position multiplier of auto attack damage, as in aCis rev 409 Formulas#getPosMul.
+	 * @param behind true if the attacker is behind the target
+	 * @param front true if the attacker is in front of the target
+	 * @param crit true for a critical hit
+	 * @return 1.2 behind, 1.05 on the side, 1 in front; 1.1 and 1.025 for critical hits
+	 */
+	public static double getPhysicalPositionMultiplier(boolean behind, boolean front, boolean crit)
+	{
+		if (behind)
+		{
+			return crit ? 1.1 : 1.2;
+		}
+		if (!front)
+		{
+			return crit ? 1.025 : 1.05;
+		}
+		return 1;
+	}
+	
 	public static double getBlowPositionMultiplier(boolean behind, boolean front)
 	{
 		return behind ? 1.15 : (front ? 1 : 1.1);
@@ -1800,6 +1856,12 @@ public class Formulas
 	 */
 	public static double calcBlowChance(double blowChance, double dexMod, double blowRateMul, boolean behind, boolean front, boolean isBackstab)
 	{
+		// Interlude: Backstab from the front lands with a flat 3% (aCis rev 409 Formulas#calcBlowRate: 30 / 1000).
+		if (isBackstab && front)
+		{
+			return BACKSTAB_FRONT_CHANCE;
+		}
+		
 		final double rate = blowChance * 2 * dexMod * blowRateMul * getBlowPositionMultiplier(behind, front);
 		return Math.min(rate, isBackstab ? 100 : BLOW_CHANCE_CAP);
 	}

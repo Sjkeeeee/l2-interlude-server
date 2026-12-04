@@ -52,6 +52,15 @@ public class RequestBuyItem extends ClientPacket
 	private int _listId;
 	private List<ItemHolder> _items = null;
 	
+	/**
+	 * @param subTotal the running total of the purchase, summed as long
+	 * @return true if the total is above MAX_ADENA or negative
+	 */
+	public static boolean isTotalOverflow(long subTotal)
+	{
+		return (subTotal > MAX_ADENA) || (subTotal < 0);
+	}
+	
 	@Override
 	protected void readImpl()
 	{
@@ -159,7 +168,9 @@ public class RequestBuyItem extends ClientPacket
 			}
 		}
 		
-		int subTotal = 0;
+		// long: the int sum of several lines wrapped (1.5e9 + 1.5e9 + 1.294967396e9 = 100 adena) and only
+		// a negative final value was refused, so three expensive lines could be bought for a few adena.
+		long subTotal = 0;
 		
 		// Check for buylist validity and calculates summary values.
 		long slots = 0;
@@ -217,8 +228,8 @@ public class RequestBuyItem extends ClientPacket
 			
 			// First calculate price per item with tax, then multiply by count.
 			price = (int) (price * (1 + castleTaxRate + baseTaxRate));
-			subTotal += i.getCount() * price;
-			if (subTotal > MAX_ADENA)
+			subTotal += (long) i.getCount() * price;
+			if (isTotalOverflow(subTotal))
 			{
 				PunishmentManager.handleIllegalPlayerAction(player, "Warning!! Character " + player.getName() + " of account " + player.getAccountName() + " tried to purchase over " + MAX_ADENA + " adena worth of goods.", GeneralConfig.DEFAULT_PUNISH);
 				return;
@@ -246,7 +257,7 @@ public class RequestBuyItem extends ClientPacket
 		}
 		
 		// Charge buyer and add tax to castle treasury if not owned by npc clan.
-		if ((subTotal < 0) || !player.reduceAdena(ItemProcessType.BUY, subTotal, player.getLastFolkNPC(), false))
+		if ((subTotal < 0) || !player.reduceAdena(ItemProcessType.BUY, (int) subTotal, player.getLastFolkNPC(), false))
 		{
 			player.sendPacket(SystemMessageId.YOU_DO_NOT_HAVE_ENOUGH_ADENA);
 			player.sendPacket(ActionFailed.STATIC_PACKET);

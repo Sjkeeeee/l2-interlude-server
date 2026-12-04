@@ -314,6 +314,18 @@ public abstract class ItemContainer
 	}
 	
 	/**
+	 * @param itemId the item id of the stack
+	 * @param current the current count of the stack
+	 * @param add the count to add
+	 * @return true if current + add would exceed the maximum count of the stack (MAX_ADENA for adena, Integer.MAX_VALUE otherwise)
+	 */
+	public static boolean isStackOverflow(int itemId, long current, long add)
+	{
+		final long max = itemId == Inventory.ADENA_ID ? Inventory.MAX_ADENA : Integer.MAX_VALUE;
+		return (add > 0) && ((current + add) > max);
+	}
+	
+	/**
 	 * Transfers item to another inventory
 	 * @param process ItemProcessType identifier of process triggering this action
 	 * @param objectId Item Identifier of the item to be transfered
@@ -350,6 +362,18 @@ public abstract class ItemContainer
 			if (count > sourceitem.getCount())
 			{
 				count = sourceitem.getCount();
+			}
+			
+			// A zero or negative count created empty items or, through changeCount(-count), increased the source stack.
+			if (count < 1)
+			{
+				return null;
+			}
+			
+			// The target stack would be clamped at its maximum by changeCount and the rest of the items lost: refuse instead.
+			if ((targetitem != null) && isStackOverflow(targetitem.getId(), targetitem.getCount(), count))
+			{
+				return null;
 			}
 			
 			// If possible, move entire item object.
@@ -424,6 +448,12 @@ public abstract class ItemContainer
 	 */
 	public Item destroyItem(ItemProcessType process, Item item, int count, Player actor, Object reference)
 	{
+		// A negative count went to item.changeCount(-count) and increased the stack instead of reducing it.
+		if (count < 0)
+		{
+			return null;
+		}
+		
 		synchronized (item)
 		{
 			// Adjust item quantity

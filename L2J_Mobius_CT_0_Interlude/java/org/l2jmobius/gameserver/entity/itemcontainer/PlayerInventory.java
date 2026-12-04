@@ -530,8 +530,8 @@ public class PlayerInventory extends Inventory
 			_ancientAdena = null;
 		}
 		
-		// Notify to scripts
-		if (EventDispatcher.getInstance().hasListener(EventType.ON_PLAYER_ITEM_TRANSFER, item.getTemplate()))
+		// Notify to scripts (a refused transfer returns null and threw a NullPointerException here, in the middle of a trade).
+		if ((item != null) && EventDispatcher.getInstance().hasListener(EventType.ON_PLAYER_ITEM_TRANSFER, item.getTemplate()))
 		{
 			EventDispatcher.getInstance().notifyEventAsync(new OnPlayerItemTransfer(actor, item, target), item.getTemplate());
 		}

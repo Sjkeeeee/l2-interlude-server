@@ -51,6 +51,27 @@ public class MultiSellChoose extends ClientPacket
 	private int _entryId;
 	private int _amount;
 	
+	/**
+	 * Overflow check of a multisell count, as in aCis rev 409 (count > Integer.MAX_VALUE / amount).
+	 * @param count the ingredient or product count of one exchange
+	 * @param amount the number of exchanges requested by the client
+	 * @return true if count * amount does not fit in an int (or a value is not positive)
+	 */
+	public static boolean isCountOverflow(int count, int amount)
+	{
+		return (count < 0) || (amount < 1) || (count > (Integer.MAX_VALUE / amount));
+	}
+	
+	/**
+	 * @param a first count
+	 * @param b second count
+	 * @return true if a + b does not fit in an int
+	 */
+	public static boolean isSumOverflow(int a, int b)
+	{
+		return (a < 0) || (b < 0) || (a > (Integer.MAX_VALUE - b));
+	}
+	
 	@Override
 	protected void readImpl()
 	{
@@ -121,9 +142,16 @@ public class MultiSellChoose extends ClientPacket
 				
 				final PlayerInventory inv = player.getInventory();
 				int slots = 0;
-				int weight = 0;
+				long weight = 0; // long: count * amount * weight overflowed int and passed the weight check.
 				for (Ingredient e : entry.getProducts())
 				{
+					// Products are checked like ingredients (aCis rev 409 checks ingredients with count > Integer.MAX_VALUE / amount).
+					if (isCountOverflow(e.getItemCount(), _amount))
+					{
+						player.sendPacket(SystemMessageId.YOU_HAVE_EXCEEDED_THE_QUANTITY_THAT_CAN_BE_INPUTTED);
+						return;
+					}
+					
 					if (e.getItemId() < 0)
 					{
 						continue;
@@ -138,7 +166,7 @@ public class MultiSellChoose extends ClientPacket
 						slots++;
 					}
 					
-					weight += e.getItemCount() * _amount * e.getWeight();
+					weight += (long) e.getItemCount() * _amount * e.getWeight();
 				}
 				
 				if (!inv.validateWeight(weight))
@@ -172,7 +200,7 @@ public class MultiSellChoose extends ClientPacket
 						// this happens if 1 list entry has the same ingredient twice (example 2 swords = 1 dual)
 						if ((ex.getItemId() == e.getItemId()) && (ex.getEnchantLevel() == e.getEnchantLevel()))
 						{
-							if ((ex.getItemCount() + e.getItemCount()) > Integer.MAX_VALUE)
+							if (isSumOverflow(ex.getItemCount(), e.getItemCount()))
 							{
 								player.sendPacket(SystemMessageId.YOU_HAVE_EXCEEDED_THE_QUANTITY_THAT_CAN_BE_INPUTTED);
 								return;
@@ -197,7 +225,9 @@ public class MultiSellChoose extends ClientPacket
 				// now check if the player has sufficient items in the inventory to cover the ingredients' expences
 				for (Ingredient e : ingredientsList)
 				{
-					if ((e.getItemCount() * _amount) > Integer.MAX_VALUE)
+					// The old check (count * amount > Integer.MAX_VALUE) was computed in int and could never be true:
+					// a wrapped negative count passed the inventory check and destroyItem then added items instead of taking them.
+					if (isCountOverflow(e.getItemCount(), _amount))
 					{
 						player.sendPacket(SystemMessageId.YOU_HAVE_EXCEEDED_THE_QUANTITY_THAT_CAN_BE_INPUTTED);
 						return;

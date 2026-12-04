@@ -35,6 +35,7 @@ import org.l2jmobius.gameserver.entity.itemcontainer.ItemContainer;
 import org.l2jmobius.gameserver.entity.itemcontainer.PlayerWarehouse;
 import org.l2jmobius.gameserver.network.PacketLogger;
 import org.l2jmobius.gameserver.network.SystemMessageId;
+import org.l2jmobius.gameserver.network.serverpackets.ActionFailed;
 import org.l2jmobius.gameserver.network.serverpackets.EnchantResult;
 import org.l2jmobius.gameserver.network.serverpackets.InventoryUpdate;
 import org.l2jmobius.gameserver.network.serverpackets.StatusUpdate;
@@ -96,6 +97,13 @@ public class SendWareHouseDepositList extends ClientPacket
 		final ItemContainer warehouse = player.getActiveWarehouse();
 		if ((warehouse == null) || (player.getActiveTradeList() != null))
 		{
+			return;
+		}
+		
+		// No warehouse while a private store is open or dead (items of the store list could be moved away).
+		if (player.isInStoreMode() || player.isAlikeDead())
+		{
+			player.sendPacket(ActionFailed.STATIC_PACKET);
 			return;
 		}
 		
