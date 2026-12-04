@@ -13,7 +13,7 @@ cp $REPO/build/dist/libs/GameServer.jar $R/libs/
 cp $M/dist/game/data/stats/items/*.xml $R/game/data/stats/items/
 cp -r $M/dist/game/data/scripts/quests/Q00232_TestOfTheLord $R/game/data/scripts/quests/
 cp $M/dist/game/data/scripts/handlers/chat/commands/admin/AdminShowQuests.java $R/game/data/scripts/handlers/chat/commands/admin/
-sudo -n mysql l2jmobiusinterlude -e "UPDATE characters SET accesslevel=100 WHERE char_name IN ('SwBot001','SwBot002','SwBot003','SwBot004')"
+sudo -n mysql l2jmobiusinterlude -e "UPDATE characters SET accesslevel=100 WHERE char_name IN ('SwBot001','SwBot002','SwBot003','SwBot004','SwBot005')"
 javac -cp $R/libs/GameServer.jar -d $A/swarm/cls $REPO/tools/swarm/Swarm.java $REPO/tools/swarm/CrystalBot.java && javac -cp $R/libs/GameServer.jar:$A/swarm/cls -d $A/swarm/cls $HERE/QuestBot.java
 python3 $REPO/tools/swarm/swarmdb.py seed 7
 bash $A/geodata/boot.sh phaseb
@@ -27,7 +27,7 @@ for k in 1 2 3 4; do
   java -cp $CP QuestBot $OUT/quest/scenarios.tsv swbot00$k SwBot00$k $A/swarm/botpass $OUT/q$k $QM $L > $OUT/q$k.out 2>&1 &
 done
 python3 $REPO/tools/swarm/swarmdb.py watch $OUT 1500 &
-java -cp $CP Swarm mode=open bots=100 first=5 seed=7 minutes=20 passfile=$A/swarm/botpass out=$OUT/swarm gm=pr3test:Pr3Test1:$A/pr3/testpass
+java -cp $CP Swarm mode=open bots=100 first=6 seed=7 minutes=20 passfile=$A/swarm/botpass out=$OUT/swarm gm=swbot005:SwBot005:$A/swarm/botpass
 wait
 cat $OUT/q*/results.tsv | sort -n > $OUT/quest-results.tsv
 echo "SEVERE: $(grep -c '<level>SEVERE' $R/game/log/java0.log)"
