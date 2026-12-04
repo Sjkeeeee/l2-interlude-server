@@ -116,6 +116,12 @@ public class TradeRequest extends ClientPacket
 			return;
 		}
 		
+		if (player.isAlikeDead() || partner.isAlikeDead() || player.isTeleporting() || partner.isTeleporting())
+		{
+			player.sendPacket(ActionFailed.STATIC_PACKET);
+			return;
+		}
+		
 		if (player.isProcessingTransaction())
 		{
 			player.sendPacket(SystemMessageId.YOU_ARE_ALREADY_TRADING_WITH_SOMEONE);

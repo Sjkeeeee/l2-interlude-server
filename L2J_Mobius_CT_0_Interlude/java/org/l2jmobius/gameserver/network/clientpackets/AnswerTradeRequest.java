@@ -40,6 +40,23 @@ public class AnswerTradeRequest extends ClientPacket
 		_response = readInt();
 	}
 	
+	private static boolean isTradeAllowed(Player player, Player partner)
+	{
+		for (Player p : new Player[]
+		{
+			player,
+			partner
+		})
+		{
+			if (p.isInStoreMode() || p.isAlikeDead() || p.isTeleporting() || (p.getActiveTradeList() != null) || p.isCrafting())
+			{
+				return false;
+			}
+		}
+		
+		return player.calculateDistance3D(partner) <= 150;
+	}
+	
 	@Override
 	protected void runImpl()
 	{
@@ -74,7 +91,8 @@ public class AnswerTradeRequest extends ClientPacket
 			return;
 		}
 		
-		if ((_response == 1) && !partner.isRequestExpired())
+		// The states are checked again: the request may have been sent before a private store was opened, a death or a teleport.
+		if ((_response == 1) && !partner.isRequestExpired() && isTradeAllowed(player, partner))
 		{
 			player.startTrade(partner);
 		}
