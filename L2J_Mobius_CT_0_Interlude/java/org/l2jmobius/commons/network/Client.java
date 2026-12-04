@@ -30,6 +30,7 @@ import org.l2jmobius.commons.network.buffer.ReadBuffer;
 import org.l2jmobius.commons.network.buffer.WriteBuffer;
 import org.l2jmobius.commons.network.handler.ReadHandler;
 import org.l2jmobius.commons.network.handler.WriteHandler;
+import org.l2jmobius.commons.network.packet.ClientPacketQueue;
 import org.l2jmobius.commons.network.packet.WritablePacket;
 import org.l2jmobius.commons.network.pool.ResourcePool;
 
@@ -58,6 +59,7 @@ public abstract class Client<T extends Connection<?>>
 	private final AtomicBoolean _closing = new AtomicBoolean();
 	private final AtomicInteger _estimateQueueSize = new AtomicInteger();
 	private final AtomicInteger _dataSentSize = new AtomicInteger();
+	private final ClientPacketQueue _packetQueue = new ClientPacketQueue();
 	
 	// Read-side state (accessed only on the single async-read thread for this client).
 	private boolean _readingPayload;
@@ -384,6 +386,14 @@ public abstract class Client<T extends Connection<?>>
 	public boolean isConnected()
 	{
 		return _connection.isOpen() && !_closing.get();
+	}
+	
+	/**
+	 * @return the queue of received packets waiting to be executed, in order, one at a time
+	 */
+	public ClientPacketQueue getPacketQueue()
+	{
+		return _packetQueue;
 	}
 	
 	/**

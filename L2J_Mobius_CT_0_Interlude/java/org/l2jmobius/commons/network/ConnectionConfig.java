@@ -50,6 +50,8 @@ public class ConnectionConfig
 	public boolean dropPackets;
 	public int dropPacketThreshold;
 	public int threadPriority;
+	public int clientPacketQueueSize;
+	public int packetsPerRun;
 	public boolean autoExpandPoolCapacity;
 	
 	/**
@@ -80,6 +82,8 @@ public class ConnectionConfig
 		initBufferPoolFactor = networkConfig.getFloat("BufferPool.InitFactor", 0);
 		dropPackets = networkConfig.getBoolean("DropPackets", dropPackets);
 		dropPacketThreshold = networkConfig.getInt("DropPacketThreshold", 250);
+		clientPacketQueueSize = networkConfig.getInt("ClientPacketQueueSize", 1000);
+		packetsPerRun = networkConfig.getInt("PacketsPerRun", 32);
 		resourcePool.setBufferSegmentSize(networkConfig.getInt("BufferSegmentSize", resourcePool.getSegmentSize()));
 		
 		// Set up custom buffer pools from properties.
