@@ -1,0 +1,20 @@
+L2Mobius-Interlude-Windows package - pinned versions
+====================================================
+Server        : L2J_Mobius CT_0_Interlude, git 01d12ca512f414848737b5b70fdfed8eb16e3149 (2026-12-01)
+                https://gitlab.com/MobiusDevelopment/L2J_Mobius
+                built with Eclipse Temurin 27.0.1.1+4 + Ant 1.10.15
+Protocol      : 746 (Interlude)
+Java runtime  : Eclipse Temurin 27.0.1.1+4 x64 (downloaded by install.bat)
+  file        : OpenJDK27U-jdk_x64_windows_hotspot_27.0.1.1_4.zip
+  size        : 142778498 bytes
+  SHA256      : e3e9ac4d0f9213ae8b79021063bcfe3111aabf42b94b9a28e836fe75e719fd87
+  URL         : https://github.com/adoptium/temurin27-binaries/releases/download/jdk-27.0.1.1%2B4/OpenJDK27U-jdk_x64_windows_hotspot_27.0.1.1_4.zip
+  fallback    : https://api.adoptium.net/v3/binary/version/jdk-27.0.1.1%2B4/windows/x64/jdk/hotspot/normal/eclipse
+Database      : MariaDB 11.8.9 Windows x64 zip (downloaded by install.bat)
+  file        : mariadb-11.8.9-winx64.zip
+  size        : 97016251 bytes
+  SHA256      : 830c46727d9278eae212ae3eca44eeb9e71b2a68704e95f344a64fba7b1963f5
+  URL         : https://archive.mariadb.org/mariadb-11.8.9/winx64-packages/mariadb-11.8.9-winx64.zip
+  fallback    : https://downloads.mariadb.org/rest-api/mariadb/11.8.9/mariadb-11.8.9-winx64.zip
+DB            : l2jmobiusinterlude, user l2j / l2j_local
+Libs          : HikariCP 7.0.2, mysql-connector-j 9.5.0, slf4j 2.0.17

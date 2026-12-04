@@ -1,0 +1,70 @@
+# Build output
+bin/
+**/bin/
+build/
+out/
+coverage/
+target/
+*.class
+GameServer.jar
+LoginServer.jar
+DatabaseInstaller.jar
+
+# Windows portable runtime (Java, MariaDB) and database files
+runtime/
+**/runtime/
+*.ibd
+ibdata*
+ib_logfile*
+aria_log*
+mysql-data/
+
+# Logs
+logs/
+**/log/
+*.log
+
+# Generated gameserver registration — do not commit
+hexid.txt
+**/hexid.txt
+
+# Geodata binaries only (do not ignore Java package geoengine/geodata)
+L2J_Mobius_CT_0_Interlude/dist/game/data/geodata/*
+!L2J_Mobius_CT_0_Interlude/dist/game/data/geodata/Readme.txt
+!L2J_Mobius_CT_0_Interlude/dist/game/data/geodata/README.txt
+!L2J_Mobius_CT_0_Interlude/dist/game/data/geodata/readme.txt
+*.l2j
+
+# Official Lineage II / NCSoft client files — never add these
+*.u
+*.utx
+*.ukx
+*.unr
+*.usx
+*.uax
+*.uexp
+*.uasset
+l2.exe
+l2.bin
+systextures/
+staticini/
+
+# Secrets and local env
+.env
+.env.*
+*.pem
+id_rsa
+id_rsa.pub
+*.p12
+*.pfx
+credentials*
+!docs/**
+
+# OS / IDE
+Thumbs.db
+Desktop.ini
+.DS_Store
+.idea/
+*.iml
+.vscode/
+*.swp
