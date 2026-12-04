@@ -244,11 +244,13 @@ def main():
                 continue
             ok = True
             if base != cur:
-                if f == 'mpTotal':
+                if f == 'mpTotal' and re.search(r'<operateType>T<|mpPerChanneling|MpConsumePerLevel|ManaHealOverTime|ChannelingTick', blk.t):
+                    ok = False  # toggles/channeling: aCis mpConsume is the tick cost, Mobius stores it elsewhere
+                elif f == 'mpTotal':
                     ai = [a['%d-%d' % (sid, l)].get('mpInitial') for l in range(1, levels + 1)]
                     mi = [m['%d-%d' % (sid, l)].get('mpInitial') or 0 for l in range(1, levels + 1)]
                     if all(v is not None for v in ai):
-                        ok = blk.set_top('mpConsume', [a['%d-%d' % (sid, l)].get('mpConsume') for l in range(1, levels + 1)]) and blk.set_top('mpInitialConsume', ai)
+                        ok = blk.set_top('mpConsume', [a['%d-%d' % (sid, l)].get('mpConsume') or 0 for l in range(1, levels + 1)]) and blk.set_top('mpInitialConsume', ai)
                     else:
                         cons = [t - i for t, i in zip(base, mi)]
                         ok = min(cons) >= 0 and blk.set_top('mpConsume', cons)
@@ -287,7 +289,7 @@ def main():
                     wi = [a['%d-%d' % (sid, start + i)].get('mpInitial') for i in range(n)]
                     hi = [m['%d-%d' % (sid, start + i)].get('mpInitial') or 0 for i in range(n)]
                     if None not in wi:
-                        blk.set_enchant(r, 'mpConsume', [a['%d-%d' % (sid, start + i)].get('mpConsume') for i in range(n)])
+                        blk.set_enchant(r, 'mpConsume', [a['%d-%d' % (sid, start + i)].get('mpConsume') or 0 for i in range(n)])
                         blk.set_enchant(r, 'mpInitialConsume', wi)
                     else:
                         blk.set_enchant(r, 'mpConsume', [t - i for t, i in zip(want, hi)])

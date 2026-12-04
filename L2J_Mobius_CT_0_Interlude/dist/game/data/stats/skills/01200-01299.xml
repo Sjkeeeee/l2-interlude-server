@@ -4776,7 +4776,7 @@
 	<skill id="1262" levels="5" name="Transfer Pain">
 		<!-- Transfers part of one's damage to a servitor. MP will be consumed continuously. -->
 		<table name="#magicLevel">40 48 56 58 70</table>
-		<table name="#mpInitialConsume">7 9 11 12 13</table>
+		<table name="#mpInitialConsume">7 9 11 11 13</table>
 		<table name="#power">10 20 30 40 50</table>
 		<icon>icon.skill1262</icon>
 		<operateType>T</operateType>
@@ -4784,7 +4784,6 @@
 		<abnormalVisualEffect>NONE</abnormalVisualEffect>
 		<magicLevel>#magicLevel</magicLevel>
 		<mpInitialConsume>#mpInitialConsume</mpInitialConsume>
-		<mpConsume>None</mpConsume>
 		<effects>
 			<effect name="MpConsumePerLevel" ticks="5">
 				<power>0.2</power>

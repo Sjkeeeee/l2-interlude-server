@@ -1654,8 +1654,6 @@
 		<magicLevel>77</magicLevel>
 		<mpPerChanneling>15</mpPerChanneling>
 		<reuseDelay>30000</reuseDelay>
-		<mpConsume>None</mpConsume>
-		<mpInitialConsume>12</mpInitialConsume>
 	</skill>
 	<skill id="427" levels="1" name="Spell Force">
 		<!-- Transfers your magical powers to a party member. The effect can be cancelled if you incur damage. -->
@@ -1672,8 +1670,6 @@
 		<magicLevel>77</magicLevel>
 		<mpPerChanneling>15</mpPerChanneling>
 		<reuseDelay>30000</reuseDelay>
-		<mpConsume>None</mpConsume>
-		<mpInitialConsume>12</mpInitialConsume>
 	</skill>
 	<skill id="428" levels="1" name="Inner Rhythm">
 		<!-- MP consumption for singing and dancing is decreased. -->
