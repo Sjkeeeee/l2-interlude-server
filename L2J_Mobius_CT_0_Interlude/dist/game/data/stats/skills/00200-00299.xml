@@ -3903,7 +3903,7 @@
 				<PARALYZE>#traits</PARALYZE>
 			</effect>
 			<effect name="Buff">
-				<sub stat="cancelVuln">60</sub>
+				<sub stat="cancelVuln">40</sub>
 			</effect>
 		</effects>
 	</skill>

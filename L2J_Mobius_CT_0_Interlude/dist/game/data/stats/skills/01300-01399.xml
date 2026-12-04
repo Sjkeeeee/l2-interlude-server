@@ -1760,7 +1760,7 @@
 				<power>24</power>
 				<add stat="cancelVuln">30</add>
 				<mul stat="magicalMpConsumeRate">1.3</mul>
-				<mul stat="physicalMpConsumeRate">1.1</mul>
+				<mul stat="physicalMpConsumeRate">1.3</mul>
 				<add stat="debuffVuln">30</add>
 			</effect>
 		</effects>
@@ -2183,7 +2183,7 @@
 		<effects>
 			<effect name="Buff">
 				<add stat="waterRes">20</add>
-				<add stat="fireRes">30</add>
+				<add stat="fireRes">20</add>
 				<add stat="windRes">20</add>
 				<add stat="earthRes">20</add>
 			</effect>
@@ -3754,8 +3754,8 @@
 		<enchant2 name="magicLevel">#enchMagicLvl</enchant2>
 		<effects>
 			<effect name="Debuff">
-				<mul stat="magicalMpConsumeRate">#mpConsumeRate</mul>
-				<mul stat="physicalMpConsumeRate">#mpConsumeRate</mul>
+				<mul stat="magicalMpConsumeRate">3</mul>
+				<mul stat="physicalMpConsumeRate">3</mul>
 			</effect>
 		</effects>
 	</skill>
@@ -3770,7 +3770,7 @@
 		<table name="#magicLevel">58 66 74</table>
 		<table name="#mpConsume">43 50 55</table>
 		<table name="#mpInitialConsume">11 12 14</table>
-		<table name="#MpConsumeRate">0.9 0.85 0.8</table>
+		<table name="#MpConsumeRate">0.96 0.93 0.9</table>
 		<icon>icon.skill1397</icon>
 		<operateType>A2</operateType>
 		<targetType>ONE</targetType>

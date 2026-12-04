@@ -1818,7 +1818,7 @@
 		<!-- Level 170 (+30 Cost): Increases one's shield defense rate. Continuously consumes MP. Enchant Cost: the MP consumption and current MP of one's skill are decreased. -->
 		<table name="#magicLevel">64 66 68 70 72 74</table>
 		<table name="#mpInitialConsume">12 13 13 13 14 14</table>
-		<table name="#sDef">446 469 491 514 537 560</table>
+		<table name="#sDef">446 468 491 514 537 560</table>
 		<table name="#ench1sDef">565 569 573 577 582 586 590 594 599 603 607 611 616 620 624 628 632 637 641 645 649 654 658 662 666 671 675 679 683 688</table>
 		<table name="#ench2mpConsume">13 13 13 12 12 12 11 11 11 10 10 10 9 9 9 8 8 8 7 7 7 6 6 6 5 5 5 4 4 4</table>
 		<table name="#ench2val">0.39 0.39 0.39 0.38 0.38 0.38 0.37 0.37 0.37 0.36 0.36 0.36 0.35 0.35 0.35 0.34 0.34 0.34 0.33 0.33 0.33 0.32 0.32 0.32 0.31 0.31 0.31 0.3 0.3 0.3</table>
@@ -2443,10 +2443,10 @@
 		<reuseDelay>10000</reuseDelay>
 		<effects>
 			<effect name="Buff">
-				<mul stat="mReuse">0.7</mul>
-				<mul stat="pReuse">0.7</mul>
-				<mul stat="magicalMpConsumeRate">0.95</mul>
-				<mul stat="physicalMpConsumeRate">0.95</mul>
+				<mul stat="mReuse">0.8</mul>
+				<mul stat="pReuse">0.8</mul>
+				<mul stat="magicalMpConsumeRate">0.9</mul>
+				<mul stat="physicalMpConsumeRate">0.9</mul>
 			</effect>
 		</effects>
 	</skill>
@@ -2933,7 +2933,7 @@
 		</conditions>
 		<effects>
 			<effect name="Buff">
-				<mul stat="mCritRate">2</mul>
+				<mul stat="mCritRate">3</mul>
 			</effect>
 		</effects>
 	</skill>

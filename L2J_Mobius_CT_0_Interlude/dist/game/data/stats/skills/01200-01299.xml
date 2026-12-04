@@ -3060,7 +3060,7 @@
 		<!-- Level 169 (+29 Cost): Temporarily increases critical attack. Enchant Cost: MP consumption is decreased. Effect 3. -->
 		<!-- Level 170 (+30 Cost): Temporarily increases critical attack. Enchant Cost: MP consumption is decreased. Effect 3. -->
 		<table name="#abnormalLevels">1 2 3</table>
-		<table name="#cAtk">1.3 1.32 1.35</table>
+		<table name="#cAtk">1.3 1.325 1.35</table>
 		<table name="#effectPoints">379 457 532</table>
 		<table name="#magicLevel">40 48 56</table>
 		<table name="#mpConsume">28 35 42</table>
@@ -4107,7 +4107,7 @@
 		<!-- Level 169 (+29 Cost): Temporarily increases your party member's critical damage amount. Enchant Cost: MP consumption is decreased. Effect 3. -->
 		<!-- Level 170 (+30 Cost): Temporarily increases your party member's critical damage amount. Enchant Cost: MP consumption is decreased. Effect 3. -->
 		<table name="#abnormalLevels">1 2 3</table>
-		<table name="#cAtk">1.3 1.32 1.35</table>
+		<table name="#cAtk">1.3 1.325 1.35</table>
 		<table name="#effectPoints">418 495 532</table>
 		<table name="#magicLevel">44 52 56</table>
 		<table name="#mpConsume">123 150 163</table>
@@ -6764,7 +6764,7 @@
 		<enchant2 name="magicLevel">#enchMagicLvl</enchant2>
 		<effects>
 			<effect name="Debuff">
-				<mul stat="runSpd">0.55</mul>
+				<mul stat="runSpd">0.5</mul>
 			</effect>
 		</effects>
 	</skill>

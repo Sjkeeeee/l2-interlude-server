@@ -963,7 +963,7 @@
 		<!-- Level 169 (+29 Time): Temporarily increases the chance of making a deadly attack. Usable when equipped with a dagger. Enchant Time: the duration of the character's skill usage is increased. Effect 3. -->
 		<!-- Level 170 (+30 Time): Temporarily increases the chance of making a deadly attack. Usable when equipped with a dagger. Enchant Time: the duration of the character's skill usage is increased. Effect 3. -->
 		<table name="#abnormalLevels">1 2 3</table>
-		<table name="#blowRate">1.2 1.25 1.3</table>
+		<table name="#blowRate">1.2 1.3 1.4</table>
 		<table name="#effectPoints">243 418 495</table>
 		<table name="#magicLevel">58 66 74</table>
 		<table name="#mpConsume">27 31 34</table>
@@ -1301,7 +1301,7 @@
 		<table name="#effectPoints">243 418 495</table>
 		<table name="#magicLevel">58 66 74</table>
 		<table name="#mpConsume">27 31 34</table>
-		<table name="#PhysicalMpConsumeRate">0.7 0.6 0.5</table>
+		<table name="#PhysicalMpConsumeRate">0.9 0.8 0.7</table>
 		<icon>icon.skill0415</icon>
 		<operateType>A2</operateType>
 		<targetType>SELF</targetType>
@@ -1368,7 +1368,7 @@
 	<skill id="418" levels="3" name="Quiver of Holding">
 		<!-- Increases your weight capacity. -->
 		<table name="#magicLevel">58 66 74</table>
-		<table name="#weightLimit">1.5 1.75 2</table>
+		<table name="#weightLimit">1.3 1.4 1.5</table>
 		<icon>icon.skill0418</icon>
 		<operateType>P</operateType>
 		<targetType>SELF</targetType>

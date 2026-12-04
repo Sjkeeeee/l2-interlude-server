@@ -3949,7 +3949,7 @@
 		<enchant2 name="mpInitialConsume">#ench2mpInitialConsume</enchant2>
 		<effects>
 			<effect name="Debuff">
-				<sub stat="fireRes">25</sub>
+				<sub stat="fireRes">30</sub>
 				<add stat="waterRes">15</add>
 			</effect>
 		</effects>
@@ -4425,7 +4425,7 @@
 		<!-- Level 169 (+29 Cost): Instantly decreases Accuracy of nearby enemies. Enchant Cost: MP consumption is decreased. Effect 3. -->
 		<!-- Level 170 (+30 Cost): Instantly decreases Accuracy of nearby enemies. Enchant Cost: MP consumption is decreased. Effect 3. -->
 		<table name="#abnormalLevels">2 2 3 3 3 3 3 3 3 3 3 3 3 3 3 3</table>
-		<table name="#Acc">6 6 8 8 8 8 8 8 8 8 8 8 8 8 8 8</table>
+		<table name="#Acc">12 12 13 13 13 13 13 13 13 13 13 13 13 13 13 13</table>
 		<table name="#effectPoints">-285 -331 -379 -418 -457 -495 -532 -549 -566 -582 -597 -611 -624 -635 -646 -655</table>
 		<table name="#magicLevel">30 35 40 44 48 52 56 58 60 62 64 66 68 70 72 74</table>
 		<table name="#mpConsume">16 18 42 47 52 56 61 64 66 69 71 74 76 78 80 82</table>
@@ -4649,7 +4649,7 @@
 		<table name="#magicLevel">35 40 44 48 52 56 58 60 62 64 66 68 70 72 74</table>
 		<table name="#mpConsume">36 42 47 52 56 61 64 66 69 71 74 76 78 80 82</table>
 		<table name="#mpInitialConsume">9 11 12 13 14 16 16 17 18 18 19 19 20 20 21</table>
-		<table name="#runSpd">0.7 0.55 0.55 0.55 0.55 0.55 0.55 0.55 0.55 0.55 0.55 0.55 0.55 0.55 0.55</table>
+		<table name="#runSpd">0.7 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5</table>
 		<table name="#ench1ActivateRates">41 42 44 45 46 48 49 50 52 53 54 56 57 58 60 61 62 64 65 66 68 69 70 72 73 74 76 77 78 80</table>
 		<table name="#ench2ActivateRates">41 42 42 43 44 44 45 46 46 47 47 48 49 49 50 51 51 52 53 53 54 54 55 56 56 57 58 58 59 60</table>
 		<table name="#ench2mpConsume">81 80 79 78 77 76 75 74 73 72 71 70 69 68 67 66 65 65 64 63 62 61 60 59 58 57 56 55 54 53</table>

@@ -614,7 +614,7 @@
 				<mul stat="mAtkSpd">1.2</mul>
 				<mul stat="mDef">1.3</mul>
 				<mul stat="mAtk">1.3</mul>
-				<mul stat="maxMp">1.15</mul>
+				<mul stat="maxMp">1.2</mul>
 				<mul stat="magicalMpConsumeRate">0.8</mul>
 			</effect>
 		</effects>
@@ -1204,7 +1204,7 @@
 		<staticReuse>true</staticReuse>
 		<effects>
 			<effect name="Paralyze">
-				<mul stat="pDef">0.1</mul>
+				<mul stat="pDef">0.2</mul>
 			</effect>
 			<effect name="ManaHealOverTime" ticks="5">
 				<power>#mhot</power>
