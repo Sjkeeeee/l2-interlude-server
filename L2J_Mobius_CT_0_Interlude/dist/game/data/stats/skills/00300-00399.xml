@@ -2210,7 +2210,7 @@
 		<element>4</element> <!-- Holy -->
 		<elementPower>20</elementPower>
 		<hitTime>1800</hitTime>
-		<hpConsume>1215</hpConsume>
+		<hpConsume>1216</hpConsume>
 		<magicLevel>78</magicLevel>
 		<reuseDelay>1200000</reuseDelay>
 		<effects>

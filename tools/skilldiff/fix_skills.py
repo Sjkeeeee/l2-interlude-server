@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Moves Mobius skill values to aCis 409 for player class skills (verdict 'acis' in diff.json only).
 
-Usage: fix_skills.py <diff.json> <skills.json> <mobius skills dir> [--fields f1,f2] [--dry]
+Usage: fix_skills.py <diff.json> <skills.json> <mobius skills dir> [--fields f1,f2] [--decisions decisions.json [--only-decided]] [--dry]
 Handles scalar fields at skill level (top level elements, tables, enchant overrides) plus power / activate rate / abnormal time
 stored inside the first damage, heal or debuff effect, and stat function values whose (op, stat) pair exists on both sides.
 Everything it cannot place safely is written to fix_skipped.json for the report.
@@ -200,10 +200,17 @@ def main():
     for x in diff['skillDiffs']:
         if x['player'] and x['verdict'] == 'disputed':
             disputed.add((x['id'], x['field']))
+    # --decisions decisions.json (decide.py): disputed pairs the third source settled for aCis are applied too
+    decided = set()
+    if '--decisions' in sys.argv:
+        decided = {(d['id'], d['field']) for d in json.load(open(sys.argv[sys.argv.index('--decisions') + 1])) if d['verdict'] == 'acis'}
+        disputed -= decided
     for x in diff['skillDiffs']:
-        if not (x['player'] and x['verdict'] == 'acis' and x['field'] in fields):
+        if not (x['player'] and (x['verdict'] == 'acis' or (x['verdict'] == 'disputed' and (x['id'], x['field']) in decided)) and x['field'] in fields):
             continue
         if (x['id'], x['field']) in disputed:
+            continue
+        if '--only-decided' in sys.argv and (x['id'], x['field']) not in decided:
             continue
         if x['field'] == 'abnTime' and isinstance(x['acis'], (int, float)) and isinstance(x['mobius'], (int, float)) and abs(x['acis'] - x['mobius']) <= 1:
             continue

@@ -1518,7 +1518,7 @@
 		<operateType>A1</operateType>
 		<targetType>SELF</targetType>
 		<effectPoint>#effectPoints</effectPoint>
-		<hitTime>1000</hitTime>
+		<hitTime>4000</hitTime>
 		<isMagic>1</isMagic> <!-- Magic Skill -->
 		<magicLevel>#magicLevel</magicLevel>
 		<mpConsume>#mpConsume</mpConsume>
@@ -2012,7 +2012,7 @@
 		<coolTime>296</coolTime>
 		<effectPoint>#effectPoints</effectPoint>
 		<effectRange>400</effectRange>
-		<hitTime>1600</hitTime>
+		<hitTime>1604</hitTime>
 		<magicLevel>#magicLevel</magicLevel>
 		<mpConsume>#mpConsume</mpConsume>
 		<nextActionAttack>true</nextActionAttack>
@@ -2622,7 +2622,7 @@
 		<!-- Level 7: Recover HP. Power 203. -->
 		<!-- Level 8: Recover HP. Power 211. -->
 		<!-- Level 9: Recover HP. Power 219. -->
-		<table name="#amount">143 150 157 172 179 187 203 211 219</table>
+		<table name="#amount">143 150 157 171 179 187 203 211 219</table>
 		<table name="#effectPoints">204 214 224 245 256 267 289 301 313</table>
 		<table name="#magicLevel">26 27 28 30 31 32 34 35 36</table>
 		<table name="#mpConsume">60 63 66 70 70 74 79 82 86</table>
@@ -3414,7 +3414,7 @@
 		<!-- Level 168 (+28 Cost): Regenerates one's HP. Enchant Cost: MP consumption is decreased. Power 546. -->
 		<!-- Level 169 (+29 Cost): Regenerates one's HP. Enchant Cost: MP consumption is decreased. Power 546. -->
 		<!-- Level 170 (+30 Cost): Regenerates one's HP. Enchant Cost: MP consumption is decreased. Power 546. -->
-		<table name="#amount">71 75 80 95 100 106 118 124 130 143 150 157 172 179 187 203 211 219 236 245 254 262 271 281 290 299 308 318 327 337 346 356 365 375 384 393 403 412 421 430 439 448 457 466 474 482 490 498 506 513 520 527 534 540 546</table>
+		<table name="#amount">71 75 80 95 100 106 118 124 130 143 150 157 171 179 187 203 211 219 236 245 254 262 271 281 290 299 308 318 327 337 346 356 365 375 384 393 403 412 421 430 439 448 457 466 474 482 490 498 506 513 520 527 534 540 546</table>
 		<table name="#effectPoints">101 107 114 135 143 151 168 176 185 204 214 224 245 256 267 289 301 313 337 349 362 375 388 401 414 427 440 454 467 481 494 508 521 535 549 562 575 589 602 615 628 640 653 665 677 689 700 711 722 733 743 753 763 772 780</table>
 		<table name="#magicLevel">13 14 15 18 19 20 22 23 24 26 27 28 30 31 32 34 35 36 38 39 40 41 42 43 44 45 46 47 48 49 50 51 52 53 54 55 56 57 58 59 60 61 62 63 64 65 66 67 68 69 70 71 72 73 74</table>
 		<table name="#mpConsume">32 34 36 42 45 47 49 52 55 60 63 66 70 70 73 79 82 85 92 95 97 97 101 104 107 111 114 118 121 125 127 127 131 134 138 141 144 148 151 154 156 156 159 162 165 168 171 174 177 179 182 184 186 189 191</table>

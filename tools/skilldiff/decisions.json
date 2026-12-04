@@ -1,0 +1,2381 @@
+[
+{
+"id": 9,
+"name": "Sonic Buster",
+"field": "effectRange",
+"levels": 94,
+"wikiAcis": 0,
+"wikiMobius": 93,
+"wikiOther": 1,
+"verdict": "mobius",
+"why": "вики = Mobius/L2jBrasil (93 ур.)",
+"example": [
+1,
+500,
+400,
+400.0
+]
+},
+{
+"id": 11,
+"name": "Trick",
+"field": "reuse",
+"levels": 12,
+"wikiAcis": 0,
+"wikiMobius": 12,
+"wikiOther": 0,
+"verdict": "mobius",
+"why": "вики = Mobius/L2jBrasil (12 ур.)",
+"example": [
+1,
+30000,
+20000,
+20000
+]
+},
+{
+"id": 12,
+"name": "Switch",
+"field": "landRate",
+"levels": 14,
+"wikiAcis": 0,
+"wikiMobius": 0,
+"wikiOther": 14,
+"verdict": "mobius",
+"why": "вики не даёт значения/третье значение — большинство Mobius+L2jBrasil",
+"example": [
+1,
+150,
+80,
+0.0
+]
+},
+{
+"id": 12,
+"name": "Switch",
+"field": "reuse",
+"levels": 14,
+"wikiAcis": 0,
+"wikiMobius": 14,
+"wikiOther": 0,
+"verdict": "mobius",
+"why": "вики = Mobius/L2jBrasil (14 ур.)",
+"example": [
+1,
+22000,
+12000,
+12000
+]
+},
+{
+"id": 15,
+"name": "Charm",
+"field": "mpTotal",
+"levels": 2,
+"wikiAcis": 0,
+"wikiMobius": 0,
+"wikiOther": 2,
+"verdict": "mobius",
+"why": "вики не даёт значения/третье значение — большинство Mobius+L2jBrasil",
+"example": null
+},
+{
+"id": 16,
+"name": "Mortal Blow",
+"field": "radius",
+"levels": 24,
+"wikiAcis": 0,
+"wikiMobius": 24,
+"wikiOther": 0,
+"verdict": "mobius",
+"why": "вики = Mobius/L2jBrasil (24 ур.)",
+"example": [
+1,
+40,
+null,
+0.0
+]
+},
+{
+"id": 18,
+"name": "Aura of Hate",
+"field": "abnTime",
+"levels": 97,
+"wikiAcis": 96,
+"wikiMobius": 0,
+"wikiOther": 1,
+"verdict": "mobius",
+"why": "в вики и aCis времени нет; у Mobius служебное abnormalTime эффекта, не меняем",
+"example": [
+1,
+null,
+3,
+0.0
+]
+},
+{
+"id": 21,
+"name": "Poison Recovery",
+"field": "castTime",
+"levels": 3,
+"wikiAcis": 3,
+"wikiMobius": 0,
+"wikiOther": 0,
+"verdict": "acis",
+"why": "вики = aCis (3 ур.)",
+"example": [
+1,
+4000,
+1000,
+4000
+]
+},
+{
+"id": 24,
+"name": "Burst Shot",
+"field": "mpTotal",
+"levels": 91,
+"wikiAcis": 0,
+"wikiMobius": 0,
+"wikiOther": 91,
+"verdict": "mobius",
+"why": "вики не даёт значения/третье значение — большинство Mobius+L2jBrasil",
+"example": null
+},
+{
+"id": 28,
+"name": "Aggression",
+"field": "abnTime",
+"levels": 109,
+"wikiAcis": 107,
+"wikiMobius": 0,
+"wikiOther": 2,
+"verdict": "mobius",
+"why": "в вики и aCis времени нет; у Mobius служебное abnormalTime эффекта, не меняем",
+"example": [
+1,
+null,
+3,
+0.0
+]
+},
+{
+"id": 29,
+"name": "Iron Punch",
+"field": "castTime",
+"levels": 24,
+"wikiAcis": 24,
+"wikiMobius": 0,
+"wikiOther": 0,
+"verdict": "acis",
+"why": "вики = aCis (24 ур.)",
+"example": [
+1,
+1604,
+1600,
+1604
+]
+},
+{
+"id": 29,
+"name": "Iron Punch",
+"field": "mpTotal",
+"levels": 24,
+"wikiAcis": 0,
+"wikiMobius": 0,
+"wikiOther": 24,
+"verdict": "mobius",
+"why": "вики не даёт значения/третье значение — большинство Mobius+L2jBrasil",
+"example": null
+},
+{
+"id": 45,
+"name": "Divine Heal",
+"field": "power",
+"levels": 1,
+"wikiAcis": 1,
+"wikiMobius": 0,
+"wikiOther": 0,
+"verdict": "acis",
+"why": "вики = aCis (1 ур.)",
+"example": [
+4,
+171,
+172,
+171.0
+]
+},
+{
+"id": 51,
+"name": "Lure",
+"field": "castRange",
+"levels": 30,
+"wikiAcis": 0,
+"wikiMobius": 29,
+"wikiOther": 1,
+"verdict": "mobius",
+"why": "вики = Mobius/L2jBrasil (29 ур.)",
+"example": [
+101,
+400,
+406,
+406.0
+]
+},
+{
+"id": 51,
+"name": "Lure",
+"field": "effectRange",
+"levels": 30,
+"wikiAcis": 0,
+"wikiMobius": 29,
+"wikiOther": 1,
+"verdict": "mobius",
+"why": "вики = Mobius/L2jBrasil (29 ур.)",
+"example": [
+101,
+900,
+906,
+906.0
+]
+},
+{
+"id": 58,
+"name": "Elemental Heal",
+"field": "power",
+"levels": 1,
+"wikiAcis": 1,
+"wikiMobius": 0,
+"wikiOther": 0,
+"verdict": "acis",
+"why": "вики = aCis (1 ур.)",
+"example": [
+13,
+171,
+172,
+171.0
+]
+},
+{
+"id": 65,
+"name": "Horror",
+"field": "abnTime",
+"levels": 13,
+"wikiAcis": 0,
+"wikiMobius": 13,
+"wikiOther": 0,
+"verdict": "mobius",
+"why": "вики = Mobius/L2jBrasil (13 ур.)",
+"example": [
+1,
+20,
+10,
+10.0
+]
+},
+{
+"id": 72,
+"name": "Iron Will",
+"field": "abnTime",
+"levels": 30,
+"wikiAcis": 0,
+"wikiMobius": 30,
+"wikiOther": 0,
+"verdict": "mobius",
+"why": "вики = Mobius/L2jBrasil (30 ур.)",
+"example": [
+101,
+1200,
+1240,
+1240.0
+]
+},
+{
+"id": 92,
+"name": "Shield Stun",
+"field": "coolTime",
+"levels": 112,
+"wikiAcis": 0,
+"wikiMobius": 111,
+"wikiOther": 1,
+"verdict": "mobius",
+"why": "вики = Mobius/L2jBrasil (111 ур.)",
+"example": [
+1,
+400,
+300,
+300
+]
+},
+{
+"id": 92,
+"name": "Shield Stun",
+"field": "mpTotal",
+"levels": 2,
+"wikiAcis": 0,
+"wikiMobius": 0,
+"wikiOther": 2,
+"verdict": "mobius",
+"why": "вики не даёт значения/третье значение — большинство Mobius+L2jBrasil",
+"example": null
+},
+{
+"id": 101,
+"name": "Stunning Shot",
+"field": "effectRange",
+"levels": 100,
+"wikiAcis": 0,
+"wikiMobius": 99,
+"wikiOther": 1,
+"verdict": "mobius",
+"why": "вики = Mobius/L2jBrasil (99 ур.)",
+"example": [
+1,
+1300,
+1400,
+1400.0
+]
+},
+{
+"id": 101,
+"name": "Stunning Shot",
+"field": "magicLevel",
+"levels": 4,
+"wikiAcis": 4,
+"wikiMobius": 0,
+"wikiOther": 0,
+"verdict": "acis",
+"why": "вики = aCis (4 ур.)",
+"example": [
+122,
+83,
+82,
+83.0
+]
+},
+{
+"id": 103,
+"name": "Corpse Plague",
+"field": "radius",
+"levels": 4,
+"wikiAcis": 0,
+"wikiMobius": 0,
+"wikiOther": 4,
+"verdict": "mobius",
+"why": "вики не даёт значения/третье значение — большинство Mobius+L2jBrasil",
+"example": [
+1,
+400,
+200,
+150.0
+]
+},
+{
+"id": 106,
+"name": "Veil",
+"field": "funcs",
+"levels": 14,
+"wikiAcis": 0,
+"wikiMobius": 0,
+"wikiOther": 14,
+"verdict": "mobius",
+"why": "вики не даёт значения/третье значение — большинство Mobius+L2jBrasil",
+"example": null
+},
+{
+"id": 121,
+"name": "Battle Roar",
+"field": "power",
+"levels": 36,
+"wikiAcis": 0,
+"wikiMobius": 0,
+"wikiOther": 36,
+"verdict": "mobius",
+"why": "вики не даёт значения/третье значение — большинство Mobius+L2jBrasil",
+"example": null
+},
+{
+"id": 123,
+"name": "Spirit Barrier",
+"field": "funcs",
+"levels": 30,
+"wikiAcis": 0,
+"wikiMobius": 0,
+"wikiOther": 30,
+"verdict": "mobius",
+"why": "вики не даёт значения/третье значение — большинство Mobius+L2jBrasil",
+"example": null
+},
+{
+"id": 223,
+"name": "Sting",
+"field": "magicLevel",
+"levels": 1,
+"wikiAcis": 1,
+"wikiMobius": 0,
+"wikiOther": 0,
+"verdict": "acis",
+"why": "вики = aCis (1 ур.)",
+"example": [
+28,
+53,
+54,
+53.0
+]
+},
+{
+"id": 245,
+"name": "Wild Sweep",
+"field": "radius",
+"levels": 15,
+"wikiAcis": 0,
+"wikiMobius": 0,
+"wikiOther": 15,
+"verdict": "mobius",
+"why": "вики не даёт значения/третье значение — большинство Mobius+L2jBrasil",
+"example": [
+1,
+150,
+80,
+0.0
+]
+},
+{
+"id": 254,
+"name": "Spoil",
+"field": "landRate",
+"levels": 60,
+"wikiAcis": 0,
+"wikiMobius": 59,
+"wikiOther": 1,
+"verdict": "mobius",
+"why": "вики = Mobius/L2jBrasil (59 ур.)",
+"example": [
+101,
+100,
+1,
+1.0
+]
+},
+{
+"id": 279,
+"name": "Lightning Strike",
+"field": "abnLevel",
+"levels": 65,
+"wikiAcis": 64,
+"wikiMobius": 0,
+"wikiOther": 1,
+"verdict": "acis",
+"why": "вики = aCis (64 ур.)",
+"example": [
+1,
+1,
+null,
+1.0
+]
+},
+{
+"id": 286,
+"name": "Provoke",
+"field": "magicLevel",
+"levels": 3,
+"wikiAcis": 3,
+"wikiMobius": 0,
+"wikiOther": 0,
+"verdict": "acis",
+"why": "вики = aCis (3 ур.)",
+"example": [
+1,
+43,
+null,
+43.0
+]
+},
+{
+"id": 291,
+"name": "Final Fortress",
+"field": "funcs",
+"levels": 8,
+"wikiAcis": 0,
+"wikiMobius": 0,
+"wikiOther": 8,
+"verdict": "mobius",
+"why": "вики не даёт значения/третье значение — большинство Mobius+L2jBrasil",
+"example": null
+},
+{
+"id": 302,
+"name": "Spoil Festival",
+"field": "landRate",
+"levels": 31,
+"wikiAcis": 0,
+"wikiMobius": 31,
+"wikiOther": 0,
+"verdict": "mobius",
+"why": "вики = Mobius/L2jBrasil (31 ур.)",
+"example": [
+101,
+100,
+0,
+0.0
+]
+},
+{
+"id": 312,
+"name": "Vicious Stance",
+"field": "mpTotal",
+"levels": 21,
+"wikiAcis": 0,
+"wikiMobius": 0,
+"wikiOther": 21,
+"verdict": "mobius",
+"why": "вики не даёт значения/третье значение — большинство Mobius+L2jBrasil",
+"example": null
+},
+{
+"id": 341,
+"name": "Touch of Life",
+"field": "hpConsume",
+"levels": 1,
+"wikiAcis": 1,
+"wikiMobius": 0,
+"wikiOther": 0,
+"verdict": "acis",
+"why": "вики = aCis (1 ур.)",
+"example": [
+1,
+1216,
+1215,
+1216.0
+]
+},
+{
+"id": 345,
+"name": "Sonic Rage",
+"field": "effectRange",
+"levels": 1,
+"wikiAcis": 0,
+"wikiMobius": 1,
+"wikiOther": 0,
+"verdict": "mobius",
+"why": "вики = Mobius/L2jBrasil (1 ур.)",
+"example": [
+1,
+1000,
+1100,
+1100.0
+]
+},
+{
+"id": 400,
+"name": "Tribunal",
+"field": "abnTime",
+"levels": 70,
+"wikiAcis": 0,
+"wikiMobius": 69,
+"wikiOther": 1,
+"verdict": "mobius",
+"why": "вики = Mobius/L2jBrasil (69 ур.)",
+"example": [
+1,
+10,
+30,
+30.0
+]
+},
+{
+"id": 401,
+"name": "Judgment",
+"field": "abnTime",
+"levels": 70,
+"wikiAcis": 0,
+"wikiMobius": 69,
+"wikiOther": 1,
+"verdict": "mobius",
+"why": "вики = Mobius/L2jBrasil (69 ур.)",
+"example": [
+1,
+10,
+30,
+30.0
+]
+},
+{
+"id": 401,
+"name": "Judgment",
+"field": "funcs",
+"levels": 47,
+"wikiAcis": 0,
+"wikiMobius": 0,
+"wikiOther": 47,
+"verdict": "mobius",
+"why": "вики не даёт значения/третье значение — большинство Mobius+L2jBrasil",
+"example": null
+},
+{
+"id": 402,
+"name": "Arrest",
+"field": "magicLevel",
+"levels": 28,
+"wikiAcis": 0,
+"wikiMobius": 27,
+"wikiOther": 1,
+"verdict": "mobius",
+"why": "вики = Mobius/L2jBrasil (27 ур.)",
+"example": [
+141,
+74,
+76,
+76.0
+]
+},
+{
+"id": 403,
+"name": "Shackle",
+"field": "magicLevel",
+"levels": 28,
+"wikiAcis": 0,
+"wikiMobius": 27,
+"wikiOther": 1,
+"verdict": "mobius",
+"why": "вики = Mobius/L2jBrasil (27 ур.)",
+"example": [
+141,
+74,
+76,
+76.0
+]
+},
+{
+"id": 404,
+"name": "Mass Shackling",
+"field": "magicLevel",
+"levels": 28,
+"wikiAcis": 0,
+"wikiMobius": 27,
+"wikiOther": 1,
+"verdict": "mobius",
+"why": "вики = Mobius/L2jBrasil (27 ур.)",
+"example": [
+141,
+74,
+76,
+76.0
+]
+},
+{
+"id": 405,
+"name": "Banish Undead",
+"field": "castRange",
+"levels": 70,
+"wikiAcis": 0,
+"wikiMobius": 40,
+"wikiOther": 30,
+"verdict": "mobius",
+"why": "вики = Mobius/L2jBrasil (40 ур.)",
+"example": [
+1,
+null,
+150,
+150.0
+]
+},
+{
+"id": 405,
+"name": "Banish Undead",
+"field": "radius",
+"levels": 70,
+"wikiAcis": 0,
+"wikiMobius": 40,
+"wikiOther": 30,
+"verdict": "mobius",
+"why": "вики = Mobius/L2jBrasil (40 ур.)",
+"example": [
+1,
+150,
+null,
+0.0
+]
+},
+{
+"id": 407,
+"name": "Psycho Symphony",
+"field": "funcs",
+"levels": 3,
+"wikiAcis": 0,
+"wikiMobius": 0,
+"wikiOther": 3,
+"verdict": "mobius",
+"why": "вики не даёт значения/третье значение — большинство Mobius+L2jBrasil",
+"example": null
+},
+{
+"id": 408,
+"name": "Demonic Blade Dance",
+"field": "funcs",
+"levels": 10,
+"wikiAcis": 0,
+"wikiMobius": 0,
+"wikiOther": 10,
+"verdict": "mobius",
+"why": "вики не даёт значения/третье значение — большинство Mobius+L2jBrasil",
+"example": null
+},
+{
+"id": 412,
+"name": "Sand Bomb",
+"field": "funcs",
+"levels": 3,
+"wikiAcis": 0,
+"wikiMobius": 0,
+"wikiOther": 3,
+"verdict": "mobius",
+"why": "вики не даёт значения/третье значение — большинство Mobius+L2jBrasil",
+"example": null
+},
+{
+"id": 423,
+"name": "Infernal Form",
+"field": "abnTime",
+"levels": 3,
+"wikiAcis": 0,
+"wikiMobius": 3,
+"wikiOther": 0,
+"verdict": "mobius",
+"why": "вики = Mobius/L2jBrasil (3 ур.)",
+"example": [
+1,
+120,
+300,
+300.0
+]
+},
+{
+"id": 423,
+"name": "Infernal Form",
+"field": "reuse",
+"levels": 3,
+"wikiAcis": 0,
+"wikiMobius": 0,
+"wikiOther": 3,
+"verdict": "mobius",
+"why": "вики не даёт значения/третье значение — большинство Mobius+L2jBrasil",
+"example": [
+1,
+6000,
+10000,
+15000
+]
+},
+{
+"id": 435,
+"name": "Summon Lore",
+"field": "funcs",
+"levels": 1,
+"wikiAcis": 0,
+"wikiMobius": 0,
+"wikiOther": 1,
+"verdict": "mobius",
+"why": "вики не даёт значения/третье значение — большинство Mobius+L2jBrasil",
+"example": null
+},
+{
+"id": 442,
+"name": "Sonic Barrier",
+"field": "reuse",
+"levels": 1,
+"wikiAcis": 0,
+"wikiMobius": 0,
+"wikiOther": 1,
+"verdict": "mobius",
+"why": "вики не даёт значения/третье значение — большинство Mobius+L2jBrasil",
+"example": [
+1,
+1800000,
+900000,
+3600000
+]
+},
+{
+"id": 445,
+"name": "Mirage",
+"field": "mpTotal",
+"levels": 1,
+"wikiAcis": 0,
+"wikiMobius": 0,
+"wikiOther": 1,
+"verdict": "mobius",
+"why": "вики не даёт значения/третье значение — большинство Mobius+L2jBrasil",
+"example": null
+},
+{
+"id": 446,
+"name": "Dodge",
+"field": "mpTotal",
+"levels": 1,
+"wikiAcis": 0,
+"wikiMobius": 0,
+"wikiOther": 1,
+"verdict": "mobius",
+"why": "вики не даёт значения/третье значение — большинство Mobius+L2jBrasil",
+"example": null
+},
+{
+"id": 447,
+"name": "Counterattack",
+"field": "mpTotal",
+"levels": 1,
+"wikiAcis": 0,
+"wikiMobius": 0,
+"wikiOther": 1,
+"verdict": "mobius",
+"why": "вики не даёт значения/третье значение — большинство Mobius+L2jBrasil",
+"example": null
+},
+{
+"id": 450,
+"name": "Banish Seraph",
+"field": "reuse",
+"levels": 70,
+"wikiAcis": 0,
+"wikiMobius": 0,
+"wikiOther": 70,
+"verdict": "mobius",
+"why": "вики не даёт значения/третье значение — большинство Mobius+L2jBrasil",
+"example": [
+1,
+16000,
+20000,
+15000
+]
+},
+{
+"id": 461,
+"name": "Break Duress",
+"field": "magicLevel",
+"levels": 1,
+"wikiAcis": 0,
+"wikiMobius": 1,
+"wikiOther": 0,
+"verdict": "mobius",
+"why": "вики = Mobius/L2jBrasil (1 ур.)",
+"example": [
+2,
+68,
+66,
+66.0
+]
+},
+{
+"id": 1003,
+"name": "Pa'agrian Gift",
+"field": "radius",
+"levels": 63,
+"wikiAcis": 0,
+"wikiMobius": 0,
+"wikiOther": 63,
+"verdict": "mobius",
+"why": "вики не даёт значения/третье значение — большинство Mobius+L2jBrasil",
+"example": [
+1,
+400,
+900,
+1000.0
+]
+},
+{
+"id": 1004,
+"name": "The Wisdom of Pa'agrio",
+"field": "radius",
+"levels": 63,
+"wikiAcis": 0,
+"wikiMobius": 0,
+"wikiOther": 63,
+"verdict": "mobius",
+"why": "вики не даёт значения/третье значение — большинство Mobius+L2jBrasil",
+"example": [
+1,
+400,
+900,
+1000.0
+]
+},
+{
+"id": 1005,
+"name": "Blessings of Pa'agrio",
+"field": "radius",
+"levels": 63,
+"wikiAcis": 0,
+"wikiMobius": 0,
+"wikiOther": 63,
+"verdict": "mobius",
+"why": "вики не даёт значения/третье значение — большинство Mobius+L2jBrasil",
+"example": [
+1,
+400,
+900,
+1000.0
+]
+},
+{
+"id": 1008,
+"name": "The Glory of Pa'agrio",
+"field": "radius",
+"levels": 63,
+"wikiAcis": 0,
+"wikiMobius": 0,
+"wikiOther": 63,
+"verdict": "mobius",
+"why": "вики не даёт значения/третье значение — большинство Mobius+L2jBrasil",
+"example": [
+1,
+400,
+900,
+1000.0
+]
+},
+{
+"id": 1028,
+"name": "Might of Heaven",
+"field": "mpTotal",
+"levels": 1,
+"wikiAcis": 0,
+"wikiMobius": 0,
+"wikiOther": 1,
+"verdict": "mobius",
+"why": "вики не даёт значения/третье значение — большинство Mobius+L2jBrasil",
+"example": null
+},
+{
+"id": 1069,
+"name": "Sleep",
+"field": "abnTime",
+"levels": 102,
+"wikiAcis": 0,
+"wikiMobius": 101,
+"wikiOther": 1,
+"verdict": "mobius",
+"why": "вики = Mobius/L2jBrasil (101 ур.)",
+"example": [
+1,
+15,
+30,
+30.0
+]
+},
+{
+"id": 1069,
+"name": "Sleep",
+"field": "landRate",
+"levels": 72,
+"wikiAcis": 0,
+"wikiMobius": 71,
+"wikiOther": 1,
+"verdict": "mobius",
+"why": "вики = Mobius/L2jBrasil (71 ур.)",
+"example": [
+1,
+70,
+80,
+80.0
+]
+},
+{
+"id": 1071,
+"name": "Surrender To Water",
+"field": "castRange",
+"levels": 3,
+"wikiAcis": 0,
+"wikiMobius": 3,
+"wikiOther": 0,
+"verdict": "mobius",
+"why": "вики = Mobius/L2jBrasil (3 ур.)",
+"example": [
+1,
+750,
+900,
+900.0
+]
+},
+{
+"id": 1074,
+"name": "Surrender To Wind",
+"field": "abnTime",
+"levels": 74,
+"wikiAcis": 0,
+"wikiMobius": 73,
+"wikiOther": 1,
+"verdict": "mobius",
+"why": "вики = Mobius/L2jBrasil (73 ур.)",
+"example": [
+1,
+15,
+30,
+30.0
+]
+},
+{
+"id": 1074,
+"name": "Surrender To Wind",
+"field": "castRange",
+"levels": 3,
+"wikiAcis": 0,
+"wikiMobius": 3,
+"wikiOther": 0,
+"verdict": "mobius",
+"why": "вики = Mobius/L2jBrasil (3 ур.)",
+"example": [
+1,
+750,
+900,
+900.0
+]
+},
+{
+"id": 1075,
+"name": "Peace",
+"field": "landRate",
+"levels": 14,
+"wikiAcis": 0,
+"wikiMobius": 0,
+"wikiOther": 14,
+"verdict": "mobius",
+"why": "вики не даёт значения/третье значение — большинство Mobius+L2jBrasil",
+"example": [
+1,
+30,
+40,
+0.0
+]
+},
+{
+"id": 1075,
+"name": "Peace",
+"field": "magicLevel",
+"levels": 15,
+"wikiAcis": 15,
+"wikiMobius": 0,
+"wikiOther": 0,
+"verdict": "acis",
+"why": "вики = aCis (15 ур.)",
+"example": [
+1,
+35,
+null,
+35.0
+]
+},
+{
+"id": 1077,
+"name": "Focus",
+"field": "magicLevel",
+"levels": 3,
+"wikiAcis": 3,
+"wikiMobius": 0,
+"wikiOther": 0,
+"verdict": "acis",
+"why": "вики = aCis (3 ур.)",
+"example": [
+1,
+25,
+null,
+25.0
+]
+},
+{
+"id": 1078,
+"name": "Concentration",
+"field": "magicLevel",
+"levels": 6,
+"wikiAcis": 6,
+"wikiMobius": 0,
+"wikiOther": 0,
+"verdict": "acis",
+"why": "вики = aCis (6 ур.)",
+"example": [
+1,
+20,
+null,
+20.0
+]
+},
+{
+"id": 1083,
+"name": "Surrender To Fire",
+"field": "abnTime",
+"levels": 77,
+"wikiAcis": 0,
+"wikiMobius": 76,
+"wikiOther": 1,
+"verdict": "mobius",
+"why": "вики = Mobius/L2jBrasil (76 ур.)",
+"example": [
+1,
+15,
+30,
+30.0
+]
+},
+{
+"id": 1083,
+"name": "Surrender To Fire",
+"field": "effectRange",
+"levels": 3,
+"wikiAcis": 0,
+"wikiMobius": 3,
+"wikiOther": 0,
+"verdict": "mobius",
+"why": "вики = Mobius/L2jBrasil (3 ур.)",
+"example": [
+1,
+1400,
+1250,
+1250.0
+]
+},
+{
+"id": 1085,
+"name": "Acumen",
+"field": "magicLevel",
+"levels": 3,
+"wikiAcis": 3,
+"wikiMobius": 0,
+"wikiOther": 0,
+"verdict": "acis",
+"why": "вики = aCis (3 ур.)",
+"example": [
+1,
+20,
+null,
+20.0
+]
+},
+{
+"id": 1086,
+"name": "Haste",
+"field": "magicLevel",
+"levels": 2,
+"wikiAcis": 2,
+"wikiMobius": 0,
+"wikiOther": 0,
+"verdict": "acis",
+"why": "вики = aCis (2 ур.)",
+"example": [
+1,
+44,
+null,
+44.0
+]
+},
+{
+"id": 1087,
+"name": "Agility",
+"field": "abnLevel",
+"levels": 1,
+"wikiAcis": 0,
+"wikiMobius": 1,
+"wikiOther": 0,
+"verdict": "mobius",
+"why": "вики = Mobius/L2jBrasil (1 ур.)",
+"example": [
+142,
+2,
+3,
+3.0
+]
+},
+{
+"id": 1087,
+"name": "Agility",
+"field": "magicLevel",
+"levels": 3,
+"wikiAcis": 3,
+"wikiMobius": 0,
+"wikiOther": 0,
+"verdict": "acis",
+"why": "вики = aCis (3 ур.)",
+"example": [
+1,
+25,
+null,
+25.0
+]
+},
+{
+"id": 1092,
+"name": "Fear",
+"field": "abnTime",
+"levels": 19,
+"wikiAcis": 0,
+"wikiMobius": 19,
+"wikiOther": 0,
+"verdict": "mobius",
+"why": "вики = Mobius/L2jBrasil (19 ур.)",
+"example": [
+1,
+20,
+10,
+10.0
+]
+},
+{
+"id": 1096,
+"name": "Seal of Chaos",
+"field": "landRate",
+"levels": 76,
+"wikiAcis": 0,
+"wikiMobius": 45,
+"wikiOther": 31,
+"verdict": "mobius",
+"why": "вики = Mobius/L2jBrasil (45 ур.)",
+"example": [
+1,
+40,
+60,
+60.0
+]
+},
+{
+"id": 1099,
+"name": "Seal of Slow",
+"field": "landRate",
+"levels": 30,
+"wikiAcis": 30,
+"wikiMobius": 0,
+"wikiOther": 0,
+"verdict": "acis",
+"why": "вики = aCis (30 ур.)",
+"example": [
+101,
+40,
+41,
+40.0
+]
+},
+{
+"id": 1104,
+"name": "Seal of Winter",
+"field": "landRate",
+"levels": 44,
+"wikiAcis": 0,
+"wikiMobius": 43,
+"wikiOther": 1,
+"verdict": "mobius",
+"why": "вики = Mobius/L2jBrasil (43 ур.)",
+"example": [
+1,
+40,
+60,
+60.0
+]
+},
+{
+"id": 1105,
+"name": "Madness",
+"field": "abnTime",
+"levels": 18,
+"wikiAcis": 0,
+"wikiMobius": 0,
+"wikiOther": 18,
+"verdict": "mobius",
+"why": "вики не даёт значения/третье значение — большинство Mobius+L2jBrasil",
+"example": [
+1,
+30,
+20,
+0.0
+]
+},
+{
+"id": 1108,
+"name": "Seal of Flame",
+"field": "magicLevel",
+"levels": 4,
+"wikiAcis": 4,
+"wikiMobius": 0,
+"wikiOther": 0,
+"verdict": "acis",
+"why": "вики = aCis (4 ур.)",
+"example": [
+1,
+48,
+null,
+48.0
+]
+},
+{
+"id": 1139,
+"name": "Servitor Magic Shield",
+"field": "magicLevel",
+"levels": 2,
+"wikiAcis": 2,
+"wikiMobius": 0,
+"wikiOther": 0,
+"verdict": "acis",
+"why": "вики = aCis (2 ур.)",
+"example": [
+1,
+44,
+null,
+44.0
+]
+},
+{
+"id": 1140,
+"name": "Servitor Physical Shield",
+"field": "magicLevel",
+"levels": 3,
+"wikiAcis": 3,
+"wikiMobius": 0,
+"wikiOther": 0,
+"verdict": "acis",
+"why": "вики = aCis (3 ур.)",
+"example": [
+1,
+40,
+null,
+40.0
+]
+},
+{
+"id": 1141,
+"name": "Servitor Haste",
+"field": "magicLevel",
+"levels": 2,
+"wikiAcis": 2,
+"wikiMobius": 0,
+"wikiOther": 0,
+"verdict": "acis",
+"why": "вики = aCis (2 ур.)",
+"example": [
+1,
+44,
+null,
+44.0
+]
+},
+{
+"id": 1144,
+"name": "Fast Servitor",
+"field": "magicLevel",
+"levels": 2,
+"wikiAcis": 2,
+"wikiMobius": 0,
+"wikiOther": 0,
+"verdict": "acis",
+"why": "вики = aCis (2 ур.)",
+"example": [
+1,
+35,
+null,
+35.0
+]
+},
+{
+"id": 1145,
+"name": "Bright Servitor",
+"field": "magicLevel",
+"levels": 3,
+"wikiAcis": 3,
+"wikiMobius": 0,
+"wikiOther": 0,
+"verdict": "acis",
+"why": "вики = aCis (3 ур.)",
+"example": [
+1,
+35,
+null,
+35.0
+]
+},
+{
+"id": 1146,
+"name": "Mighty Servitor",
+"field": "magicLevel",
+"levels": 3,
+"wikiAcis": 3,
+"wikiMobius": 0,
+"wikiOther": 0,
+"verdict": "acis",
+"why": "вики = aCis (3 ур.)",
+"example": [
+1,
+35,
+null,
+35.0
+]
+},
+{
+"id": 1157,
+"name": "Body To Mind",
+"field": "magicLevel",
+"levels": 5,
+"wikiAcis": 5,
+"wikiMobius": 0,
+"wikiOther": 0,
+"verdict": "acis",
+"why": "вики = aCis (5 ур.)",
+"example": [
+1,
+25,
+null,
+25.0
+]
+},
+{
+"id": 1163,
+"name": "Curse Discord",
+"field": "abnTime",
+"levels": 14,
+"wikiAcis": 14,
+"wikiMobius": 0,
+"wikiOther": 0,
+"verdict": "mobius",
+"why": "в вики и aCis времени нет; у Mobius служебное abnormalTime эффекта, не меняем",
+"example": [
+1,
+null,
+20,
+0.0
+]
+},
+{
+"id": 1169,
+"name": "Curse Fear",
+"field": "abnTime",
+"levels": 14,
+"wikiAcis": 0,
+"wikiMobius": 14,
+"wikiOther": 0,
+"verdict": "mobius",
+"why": "вики = Mobius/L2jBrasil (14 ур.)",
+"example": [
+1,
+20,
+10,
+10.0
+]
+},
+{
+"id": 1169,
+"name": "Curse Fear",
+"field": "magicLevel",
+"levels": 14,
+"wikiAcis": 0,
+"wikiMobius": 14,
+"wikiOther": 0,
+"verdict": "mobius",
+"why": "вики = Mobius/L2jBrasil (14 ур.)",
+"example": [
+1,
+14,
+40,
+40.0
+]
+},
+{
+"id": 1170,
+"name": "Anchor",
+"field": "castTime",
+"levels": 73,
+"wikiAcis": 0,
+"wikiMobius": 72,
+"wikiOther": 1,
+"verdict": "mobius",
+"why": "вики = Mobius/L2jBrasil (72 ур.)",
+"example": [
+1,
+4000,
+6000,
+6000
+]
+},
+{
+"id": 1170,
+"name": "Anchor",
+"field": "reuse",
+"levels": 2,
+"wikiAcis": 0,
+"wikiMobius": 0,
+"wikiOther": 2,
+"verdict": "mobius",
+"why": "вики не даёт значения/третье значение — большинство Mobius+L2jBrasil",
+"example": [
+1,
+120000,
+180000,
+90000
+]
+},
+{
+"id": 1182,
+"name": "Resist Aqua",
+"field": "magicLevel",
+"levels": 3,
+"wikiAcis": 3,
+"wikiMobius": 0,
+"wikiOther": 0,
+"verdict": "acis",
+"why": "вики = aCis (3 ур.)",
+"example": [
+1,
+25,
+null,
+25.0
+]
+},
+{
+"id": 1184,
+"name": "Ice Bolt",
+"field": "funcs",
+"levels": 6,
+"wikiAcis": 0,
+"wikiMobius": 0,
+"wikiOther": 6,
+"verdict": "mobius",
+"why": "вики не даёт значения/третье значение — большинство Mobius+L2jBrasil",
+"example": null
+},
+{
+"id": 1189,
+"name": "Resist Wind",
+"field": "magicLevel",
+"levels": 3,
+"wikiAcis": 3,
+"wikiMobius": 0,
+"wikiOther": 0,
+"verdict": "acis",
+"why": "вики = aCis (3 ур.)",
+"example": [
+1,
+35,
+null,
+35.0
+]
+},
+{
+"id": 1191,
+"name": "Resist Fire",
+"field": "magicLevel",
+"levels": 3,
+"wikiAcis": 3,
+"wikiMobius": 0,
+"wikiOther": 0,
+"verdict": "acis",
+"why": "вики = aCis (3 ур.)",
+"example": [
+1,
+30,
+null,
+30.0
+]
+},
+{
+"id": 1209,
+"name": "Seal of Poison",
+"field": "landRate",
+"levels": 6,
+"wikiAcis": 0,
+"wikiMobius": 6,
+"wikiOther": 0,
+"verdict": "mobius",
+"why": "вики = Mobius/L2jBrasil (6 ур.)",
+"example": [
+1,
+40,
+60,
+60.0
+]
+},
+{
+"id": 1213,
+"name": "Seal of Mirage",
+"field": "abnTime",
+"levels": 13,
+"wikiAcis": 0,
+"wikiMobius": 0,
+"wikiOther": 13,
+"verdict": "mobius",
+"why": "вики не даёт значения/третье значение — большинство Mobius+L2jBrasil",
+"example": [
+1,
+30,
+20,
+0.0
+]
+},
+{
+"id": 1224,
+"name": "Surrender To Poison",
+"field": "abnTime",
+"levels": 77,
+"wikiAcis": 0,
+"wikiMobius": 76,
+"wikiOther": 1,
+"verdict": "mobius",
+"why": "вики = Mobius/L2jBrasil (76 ур.)",
+"example": [
+1,
+15,
+30,
+30.0
+]
+},
+{
+"id": 1229,
+"name": "Chant of Life",
+"field": "abnLevel",
+"levels": 1,
+"wikiAcis": 0,
+"wikiMobius": 1,
+"wikiOther": 0,
+"verdict": "mobius",
+"why": "вики = Mobius/L2jBrasil (1 ур.)",
+"example": [
+143,
+3,
+18,
+18.0
+]
+},
+{
+"id": 1229,
+"name": "Chant of Life",
+"field": "mpTotal",
+"levels": 1,
+"wikiAcis": 0,
+"wikiMobius": 0,
+"wikiOther": 1,
+"verdict": "mobius",
+"why": "вики не даёт значения/третье значение — большинство Mobius+L2jBrasil",
+"example": null
+},
+{
+"id": 1240,
+"name": "Guidance",
+"field": "abnLevel",
+"levels": 1,
+"wikiAcis": 0,
+"wikiMobius": 1,
+"wikiOther": 0,
+"verdict": "mobius",
+"why": "вики = Mobius/L2jBrasil (1 ур.)",
+"example": [
+142,
+2,
+3,
+3.0
+]
+},
+{
+"id": 1249,
+"name": "The Vision of Pa'agrio",
+"field": "abnLevel",
+"levels": 1,
+"wikiAcis": 0,
+"wikiMobius": 1,
+"wikiOther": 0,
+"verdict": "mobius",
+"why": "вики = Mobius/L2jBrasil (1 ур.)",
+"example": [
+142,
+2,
+3,
+3.0
+]
+},
+{
+"id": 1249,
+"name": "The Vision of Pa'agrio",
+"field": "radius",
+"levels": 63,
+"wikiAcis": 0,
+"wikiMobius": 0,
+"wikiOther": 63,
+"verdict": "mobius",
+"why": "вики не даёт значения/третье значение — большинство Mobius+L2jBrasil",
+"example": [
+1,
+400,
+900,
+1000.0
+]
+},
+{
+"id": 1250,
+"name": "Under the Protection of Pa'agrio",
+"field": "radius",
+"levels": 63,
+"wikiAcis": 0,
+"wikiMobius": 0,
+"wikiOther": 63,
+"verdict": "mobius",
+"why": "вики не даёт значения/третье значение — большинство Mobius+L2jBrasil",
+"example": [
+1,
+400,
+900,
+1000.0
+]
+},
+{
+"id": 1252,
+"name": "Chant of Evasion",
+"field": "abnLevel",
+"levels": 1,
+"wikiAcis": 0,
+"wikiMobius": 1,
+"wikiOther": 0,
+"verdict": "mobius",
+"why": "вики = Mobius/L2jBrasil (1 ур.)",
+"example": [
+142,
+2,
+3,
+3.0
+]
+},
+{
+"id": 1260,
+"name": "The Tact of Pa'agrio",
+"field": "abnLevel",
+"levels": 1,
+"wikiAcis": 0,
+"wikiMobius": 1,
+"wikiOther": 0,
+"verdict": "mobius",
+"why": "вики = Mobius/L2jBrasil (1 ур.)",
+"example": [
+142,
+2,
+3,
+3.0
+]
+},
+{
+"id": 1260,
+"name": "The Tact of Pa'agrio",
+"field": "radius",
+"levels": 63,
+"wikiAcis": 0,
+"wikiMobius": 0,
+"wikiOther": 63,
+"verdict": "mobius",
+"why": "вики не даёт значения/третье значение — большинство Mobius+L2jBrasil",
+"example": [
+1,
+400,
+900,
+1000.0
+]
+},
+{
+"id": 1272,
+"name": "Word of Fear",
+"field": "abnTime",
+"levels": 13,
+"wikiAcis": 0,
+"wikiMobius": 0,
+"wikiOther": 13,
+"verdict": "mobius",
+"why": "вики не даёт значения/третье значение — большинство Mobius+L2jBrasil",
+"example": [
+1,
+20,
+10,
+0.0
+]
+},
+{
+"id": 1282,
+"name": "Pa'agrian Haste",
+"field": "radius",
+"levels": 62,
+"wikiAcis": 0,
+"wikiMobius": 0,
+"wikiOther": 62,
+"verdict": "mobius",
+"why": "вики не даёт значения/третье значение — большинство Mobius+L2jBrasil",
+"example": [
+1,
+400,
+900,
+1000.0
+]
+},
+{
+"id": 1309,
+"name": "Chant of Eagle",
+"field": "abnLevel",
+"levels": 1,
+"wikiAcis": 0,
+"wikiMobius": 1,
+"wikiOther": 0,
+"verdict": "mobius",
+"why": "вики = Mobius/L2jBrasil (1 ур.)",
+"example": [
+142,
+2,
+3,
+3.0
+]
+},
+{
+"id": 1337,
+"name": "Curse of Abyss",
+"field": "abnTime",
+"levels": 1,
+"wikiAcis": 0,
+"wikiMobius": 1,
+"wikiOther": 0,
+"verdict": "mobius",
+"why": "вики = Mobius/L2jBrasil (1 ур.)",
+"example": [
+1,
+120,
+30,
+30.0
+]
+},
+{
+"id": 1344,
+"name": "Mass Warrior Bane",
+"field": "radius",
+"levels": 1,
+"wikiAcis": 0,
+"wikiMobius": 1,
+"wikiOther": 0,
+"verdict": "mobius",
+"why": "вики = Mobius/L2jBrasil (1 ур.)",
+"example": [
+1,
+300,
+200,
+200.0
+]
+},
+{
+"id": 1345,
+"name": "Mass Mage Bane",
+"field": "radius",
+"levels": 1,
+"wikiAcis": 0,
+"wikiMobius": 1,
+"wikiOther": 0,
+"verdict": "mobius",
+"why": "вики = Mobius/L2jBrasil (1 ур.)",
+"example": [
+1,
+300,
+200,
+200.0
+]
+},
+{
+"id": 1349,
+"name": "Final Servitor",
+"field": "abnLevel",
+"levels": 1,
+"wikiAcis": 0,
+"wikiMobius": 1,
+"wikiOther": 0,
+"verdict": "mobius",
+"why": "вики = Mobius/L2jBrasil (1 ур.)",
+"example": [
+1,
+1,
+2,
+2.0
+]
+},
+{
+"id": 1354,
+"name": "Arcane Protection",
+"field": "mpTotal",
+"levels": 1,
+"wikiAcis": 0,
+"wikiMobius": 0,
+"wikiOther": 1,
+"verdict": "mobius",
+"why": "вики не даёт значения/третье значение — большинство Mobius+L2jBrasil",
+"example": null
+},
+{
+"id": 1355,
+"name": "Prophecy of Water",
+"field": "effectRange",
+"levels": 1,
+"wikiAcis": 0,
+"wikiMobius": 1,
+"wikiOther": 0,
+"verdict": "mobius",
+"why": "вики = Mobius/L2jBrasil (1 ур.)",
+"example": [
+1,
+900,
+600,
+600.0
+]
+},
+{
+"id": 1358,
+"name": "Block Shield",
+"field": "abnLevel",
+"levels": 1,
+"wikiAcis": 0,
+"wikiMobius": 1,
+"wikiOther": 0,
+"verdict": "mobius",
+"why": "вики = Mobius/L2jBrasil (1 ур.)",
+"example": [
+1,
+100,
+10,
+10.0
+]
+},
+{
+"id": 1360,
+"name": "Mass Block Shield",
+"field": "abnLevel",
+"levels": 1,
+"wikiAcis": 0,
+"wikiMobius": 1,
+"wikiOther": 0,
+"verdict": "mobius",
+"why": "вики = Mobius/L2jBrasil (1 ур.)",
+"example": [
+1,
+100,
+10,
+10.0
+]
+},
+{
+"id": 1362,
+"name": "Chant of Spirit",
+"field": "radius",
+"levels": 1,
+"wikiAcis": 0,
+"wikiMobius": 1,
+"wikiOther": 0,
+"verdict": "mobius",
+"why": "вики = Mobius/L2jBrasil (1 ур.)",
+"example": [
+1,
+900,
+1000,
+1000.0
+]
+},
+{
+"id": 1364,
+"name": "The Eye of Pa'agrio",
+"field": "radius",
+"levels": 1,
+"wikiAcis": 0,
+"wikiMobius": 0,
+"wikiOther": 1,
+"verdict": "mobius",
+"why": "вики не даёт значения/третье значение — большинство Mobius+L2jBrasil",
+"example": [
+1,
+400,
+900,
+1000.0
+]
+},
+{
+"id": 1367,
+"name": "Seal of Disease",
+"field": "castRange",
+"levels": 1,
+"wikiAcis": 0,
+"wikiMobius": 1,
+"wikiOther": 0,
+"verdict": "mobius",
+"why": "вики = Mobius/L2jBrasil (1 ур.)",
+"example": [
+1,
+null,
+600,
+600.0
+]
+},
+{
+"id": 1367,
+"name": "Seal of Disease",
+"field": "effectRange",
+"levels": 1,
+"wikiAcis": 0,
+"wikiMobius": 1,
+"wikiOther": 0,
+"verdict": "mobius",
+"why": "вики = Mobius/L2jBrasil (1 ур.)",
+"example": [
+1,
+null,
+1100,
+1100.0
+]
+},
+{
+"id": 1381,
+"name": "Mass Fear",
+"field": "abnLevel",
+"levels": 5,
+"wikiAcis": 0,
+"wikiMobius": 0,
+"wikiOther": 5,
+"verdict": "mobius",
+"why": "вики не даёт значения/третье значение — большинство Mobius+L2jBrasil",
+"example": null
+},
+{
+"id": 1381,
+"name": "Mass Fear",
+"field": "abnType",
+"levels": 5,
+"wikiAcis": 0,
+"wikiMobius": 0,
+"wikiOther": 5,
+"verdict": "mobius",
+"why": "вики не даёт значения/третье значение — большинство Mobius+L2jBrasil",
+"example": null
+},
+{
+"id": 1383,
+"name": "Mass Surrender to Fire",
+"field": "abnTime",
+"levels": 5,
+"wikiAcis": 0,
+"wikiMobius": 5,
+"wikiOther": 0,
+"verdict": "mobius",
+"why": "вики = Mobius/L2jBrasil (5 ур.)",
+"example": [
+1,
+120,
+30,
+30.0
+]
+},
+{
+"id": 1384,
+"name": "Mass Surrender to Water",
+"field": "abnTime",
+"levels": 5,
+"wikiAcis": 0,
+"wikiMobius": 5,
+"wikiOther": 0,
+"verdict": "mobius",
+"why": "вики = Mobius/L2jBrasil (5 ур.)",
+"example": [
+1,
+120,
+30,
+30.0
+]
+},
+{
+"id": 1385,
+"name": "Mass Surrender to Wind",
+"field": "abnTime",
+"levels": 5,
+"wikiAcis": 0,
+"wikiMobius": 5,
+"wikiOther": 0,
+"verdict": "mobius",
+"why": "вики = Mobius/L2jBrasil (5 ур.)",
+"example": [
+1,
+120,
+30,
+30.0
+]
+},
+{
+"id": 1411,
+"name": "Mystic Immunity",
+"field": "abnType",
+"levels": 1,
+"wikiAcis": 0,
+"wikiMobius": 1,
+"wikiOther": 0,
+"verdict": "mobius",
+"why": "вики = Mobius/L2jBrasil (1 ур.)",
+"example": [
+1,
+"ABNORMAL_BUFF_INVINCIBILITY",
+"ABNORMAL_INVINCIBILITY",
+"abnormal_invincibility"
+]
+},
+{
+"id": 1411,
+"name": "Mystic Immunity",
+"field": "funcs",
+"levels": 1,
+"wikiAcis": 0,
+"wikiMobius": 0,
+"wikiOther": 1,
+"verdict": "mobius",
+"why": "вики не даёт значения/третье значение — большинство Mobius+L2jBrasil",
+"example": null
+},
+{
+"id": 1414,
+"name": "Victories of Pa'agrio",
+"field": "radius",
+"levels": 1,
+"wikiAcis": 1,
+"wikiMobius": 0,
+"wikiOther": 0,
+"verdict": "acis",
+"why": "вики = aCis (1 ур.)",
+"example": [
+1,
+1000,
+900,
+1000.0
+]
+},
+{
+"id": 1415,
+"name": "Pa'agrio's Emblem",
+"field": "abnLevel",
+"levels": 1,
+"wikiAcis": 1,
+"wikiMobius": 0,
+"wikiOther": 0,
+"verdict": "acis",
+"why": "вики = aCis (1 ур.)",
+"example": [
+1,
+2,
+1,
+2.0
+]
+},
+{
+"id": 1415,
+"name": "Pa'agrio's Emblem",
+"field": "radius",
+"levels": 1,
+"wikiAcis": 1,
+"wikiMobius": 0,
+"wikiOther": 0,
+"verdict": "acis",
+"why": "вики = aCis (1 ур.)",
+"example": [
+1,
+1000,
+900,
+1000.0
+]
+},
+{
+"id": 1416,
+"name": "Pa'agrio's Fist",
+"field": "radius",
+"levels": 1,
+"wikiAcis": 1,
+"wikiMobius": 0,
+"wikiOther": 0,
+"verdict": "acis",
+"why": "вики = aCis (1 ур.)",
+"example": [
+1,
+1000,
+900,
+1000.0
+]
+},
+{
+"id": 1417,
+"name": "Aura Flash",
+"field": "reuse",
+"levels": 65,
+"wikiAcis": 0,
+"wikiMobius": 0,
+"wikiOther": 65,
+"verdict": "mobius",
+"why": "вики не даёт значения/третье значение — большинство Mobius+L2jBrasil",
+"example": [
+1,
+12000,
+25000,
+15000
+]
+},
+{
+"id": 1419,
+"name": "Volcano",
+"field": "magicLevel",
+"levels": 1,
+"wikiAcis": 0,
+"wikiMobius": 1,
+"wikiOther": 0,
+"verdict": "mobius",
+"why": "вики = Mobius/L2jBrasil (1 ур.)",
+"example": [
+1,
+78,
+80,
+80.0
+]
+},
+{
+"id": 1420,
+"name": "Cyclone",
+"field": "magicLevel",
+"levels": 1,
+"wikiAcis": 0,
+"wikiMobius": 1,
+"wikiOther": 0,
+"verdict": "mobius",
+"why": "вики = Mobius/L2jBrasil (1 ур.)",
+"example": [
+1,
+78,
+80,
+80.0
+]
+},
+{
+"id": 1421,
+"name": "Raging Waves",
+"field": "magicLevel",
+"levels": 1,
+"wikiAcis": 0,
+"wikiMobius": 1,
+"wikiOther": 0,
+"verdict": "mobius",
+"why": "вики = Mobius/L2jBrasil (1 ур.)",
+"example": [
+1,
+78,
+80,
+80.0
+]
+},
+{
+"id": 1422,
+"name": "Day of Doom",
+"field": "magicLevel",
+"levels": 1,
+"wikiAcis": 0,
+"wikiMobius": 1,
+"wikiOther": 0,
+"verdict": "mobius",
+"why": "вики = Mobius/L2jBrasil (1 ур.)",
+"example": [
+1,
+78,
+80,
+80.0
+]
+},
+{
+"id": 1423,
+"name": "Gehenna",
+"field": "magicLevel",
+"levels": 1,
+"wikiAcis": 0,
+"wikiMobius": 1,
+"wikiOther": 0,
+"verdict": "mobius",
+"why": "вики = Mobius/L2jBrasil (1 ур.)",
+"example": [
+1,
+78,
+80,
+80.0
+]
+},
+{
+"id": 1424,
+"name": "Anti-Summoning Field",
+"field": "magicLevel",
+"levels": 1,
+"wikiAcis": 0,
+"wikiMobius": 1,
+"wikiOther": 0,
+"verdict": "mobius",
+"why": "вики = Mobius/L2jBrasil (1 ур.)",
+"example": [
+1,
+78,
+80,
+80.0
+]
+},
+{
+"id": 1425,
+"name": "Purification Field",
+"field": "magicLevel",
+"levels": 1,
+"wikiAcis": 0,
+"wikiMobius": 1,
+"wikiOther": 0,
+"verdict": "mobius",
+"why": "вики = Mobius/L2jBrasil (1 ур.)",
+"example": [
+1,
+78,
+80,
+80.0
+]
+},
+{
+"id": 1426,
+"name": "Miracle",
+"field": "magicLevel",
+"levels": 1,
+"wikiAcis": 0,
+"wikiMobius": 1,
+"wikiOther": 0,
+"verdict": "mobius",
+"why": "вики = Mobius/L2jBrasil (1 ур.)",
+"example": [
+1,
+78,
+80,
+80.0
+]
+},
+{
+"id": 1428,
+"name": "Mass Recharge",
+"field": "magicLevel",
+"levels": 1,
+"wikiAcis": 0,
+"wikiMobius": 1,
+"wikiOther": 0,
+"verdict": "mobius",
+"why": "вики = Mobius/L2jBrasil (1 ур.)",
+"example": [
+1,
+78,
+80,
+80.0
+]
+},
+{
+"id": 1428,
+"name": "Mass Recharge",
+"field": "radius",
+"levels": 1,
+"wikiAcis": 0,
+"wikiMobius": 1,
+"wikiOther": 0,
+"verdict": "mobius",
+"why": "вики = Mobius/L2jBrasil (1 ур.)",
+"example": [
+1,
+900,
+1000,
+1000.0
+]
+}
+]

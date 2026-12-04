@@ -94,9 +94,10 @@ for (sid, f), rows in sorted(groups.items()):
             nn += 1
         if ex is None:
             ex = (x['lvl'], x['acis'], x['mobius'], w)
-    if str(sid) not in wiki:
-        why = 'нет в вики'
-    if na > nm:
+    acis_none = all(x['acis'] is None for x in rows)
+    if na > nm and acis_none and f == 'abnTime':
+        verdict, why = 'mobius', 'в вики и aCis времени нет; у Mobius служебное abnormalTime эффекта, не меняем'
+    elif na > nm:
         verdict, why = 'acis', 'вики = aCis (%d ур.)' % na
     elif nm > 0:
         verdict, why = 'mobius', 'вики = Mobius/L2jBrasil (%d ур.)' % nm
