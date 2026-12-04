@@ -34,6 +34,7 @@ import org.l2jmobius.gameserver.entity.actor.Player;
 import org.l2jmobius.gameserver.entity.actor.enums.player.MountType;
 import org.l2jmobius.gameserver.entity.actor.instance.GrandBoss;
 import org.l2jmobius.gameserver.entity.zone.type.NoRestartZone;
+import org.l2jmobius.gameserver.managers.GlobalVariablesManager;
 import org.l2jmobius.gameserver.managers.GrandBossManager;
 import org.l2jmobius.gameserver.managers.ZoneManager;
 import org.l2jmobius.gameserver.mechanics.script.Script;
@@ -66,6 +67,20 @@ public class Antharas extends Script
 	private static final int ANTHARAS_BOMBER_ID = 29070; // Dragon Bomber.
 	private static final int ANTHARAS_HEART_ID = 13001; // Heart of Warding.
 	private static final int ANTHARAS_TELEPORT_CUBE_ID = 31859; // Teleportation Cubic.
+	// Interlude: three Antharas versions, chosen by the number of players who entered the nest (aCis HeartOfWarding).
+	private static final int ANTHARAS_WEAK_ID = 29066; // antharas_min (up to 90 entrants).
+	private static final int ANTHARAS_NORMAL_ID = 29067; // antharas_normal (up to 135 entrants).
+	private static final int ANTHARAS_STRONG_ID = 29068; // antharas_max (more than 135 entrants).
+	private static final int[] ANTHARAS_IDS =
+	{
+		ANTHARAS_NPC_ID,
+		ANTHARAS_WEAK_ID,
+		ANTHARAS_NORMAL_ID,
+		ANTHARAS_STRONG_ID
+	};
+	private static final int WEAK_MAX_ENTRANTS = 90;
+	private static final int NORMAL_MAX_ENTRANTS = 135;
+	private static final String VERSION_VARIABLE = "ANTHARAS_VERSION";
 	
 	// Invisible NPC spawn locations (fear phase).
 	private static final Map<Integer, Location> INVISIBLE_NPC_SPAWN_LOCATIONS = new HashMap<>();
@@ -99,8 +114,7 @@ public class Antharas extends Script
 	private static final SkillHolder ANTHARAS_JUMP = new SkillHolder(4106, 1); // Antharas Stun.
 	private static final SkillHolder ANTHARAS_TAIL_ATTACK = new SkillHolder(4107, 1); // Antharas Stun (tail).
 	private static final SkillHolder ANTHARAS_FEAR = new SkillHolder(4108, 1); // Antharas Terror.
-	private static final SkillHolder ANTHARAS_DEBUFF = new SkillHolder(4109, 1); // Curse of Antharas.
-	private static final SkillHolder ANTHARAS_MOUTH_ATTACK = new SkillHolder(4110, 2); // Breath Attack.
+	private static final SkillHolder ANTHARAS_MOUTH_ATTACK = new SkillHolder(4110, 1); // Breath Attack (Interlude AI uses level 1).
 	private static final SkillHolder ANTHARAS_BREATH_ATTACK = new SkillHolder(4111, 1); // Antharas Fossilization.
 	private static final SkillHolder ANTHARAS_NORMAL_ATTACK = new SkillHolder(4112, 1); // Ordinary Attack.
 	private static final SkillHolder ANTHARAS_NORMAL_ATTACK_EX = new SkillHolder(4113, 1); // Ordinary Attack (extra).
@@ -110,8 +124,6 @@ public class Antharas extends Script
 	private static final SkillHolder ANTHARAS_REGEN_PHASE_4 = new SkillHolder(4241, 1); // Antharas Regeneration.
 	private static final SkillHolder ANTHARAS_BOMBER_DISPEL = new SkillHolder(5042, 1); // NPC Dispel Bomb.
 	private static final SkillHolder ANTHARAS_ANTI_STRIDER = new SkillHolder(4258, 1); // Hinder Strider.
-	private static final SkillHolder ANTHARAS_FEAR_SHORT = new SkillHolder(5092, 1); // Antharas Terror (short).
-	private static final SkillHolder ANTHARAS_METEOR = new SkillHolder(5093, 1); // Antharas Meteor.
 	
 	// Zone.
 	private static final NoRestartZone ANTHARAS_NEST_ZONE = ZoneManager.getInstance().getZoneById(70050, NoRestartZone.class); // Antharas Nest zone.
@@ -146,6 +158,7 @@ public class Antharas extends Script
 	private static final String EVENT_DESPAWN_MINIONS = "DESPAWN_MINIONS";
 	private static final String EVENT_ABORT_FIGHT = "ABORT_FIGHT";
 	private static final String EVENT_MANAGE_SKILL = "MANAGE_SKILL";
+	private static final String EVENT_REARM_BEHEMOTH = "REARM_BEHEMOTH";
 	
 	// Teleport and position constants.
 	private static final Location ANTHARAS_IDLE_LOCATION = new Location(185708, 114298, -8221);
@@ -160,7 +173,8 @@ public class Antharas extends Script
 	
 	// Timing constants (milliseconds).
 	private static final long CHECK_ATTACK_INTERVAL = 60000L;
-	private static final long MINION_SPAWN_INTERVAL = 300000L;
+	private static final long MINION_SPAWN_INTERVAL = 120000L; // Interlude: Behemoth check every 2 minutes.
+	private static final long BEHEMOTH_REARM_TIME = 240 * 60000L; // Interlude: one Behemoth per 240 minutes.
 	private static final long REGEN_INTERVAL = 60000L;
 	private static final long INACTIVITY_LIMIT = 900000L;
 	private static final long TELEPORT_CUBE_DURATION = 900000L;
@@ -168,7 +182,6 @@ public class Antharas extends Script
 	private static final long FEAR_MOVE_FIRST_CHECK = 2000L;
 	private static final long FEAR_MOVE_RETRY_INTERVAL = 5000L;
 	private static final long FEAR_MOVE_FORCE_DELAY = 1000L;
-	private static final long FEAR_USED_DELAY = 7000L;
 	private static final int MAX_MOVE_RETRY_COUNT = 3;
 	
 	// Distance / range constants.
@@ -179,7 +192,8 @@ public class Antharas extends Script
 	private GrandBoss _antharasBoss = null;
 	private static long _lastAttackTime = 0;
 	private static int _minionCount = 0;
-	private static int _minionMultiplier = 0;
+	private static int _entrantCount = 0;
+	private static boolean _behemothSpawned = false;
 	private static int _moveRetryCount = 0;
 	private static int _sandStormState = 0;
 	private static Player _primaryAttacker = null;
@@ -198,12 +212,14 @@ public class Antharas extends Script
 		addTalkId(ANTHARAS_HEART_ID, ANTHARAS_TELEPORT_CUBE_ID);
 		addFirstTalkId(ANTHARAS_HEART_ID);
 		addSpawnId(INVISIBLE_NPC_SPAWN_LOCATIONS.keySet());
-		addSpawnId(ANTHARAS_NPC_ID);
+		addSpawnId(ANTHARAS_IDS);
 		addMoveFinishedId(ANTHARAS_BOMBER_ID);
 		addAggroRangeEnterId(ANTHARAS_BOMBER_ID);
-		addSpellFinishedId(ANTHARAS_NPC_ID);
-		addAttackId(ANTHARAS_NPC_ID, ANTHARAS_BOMBER_ID, ANTHARAS_BEHEMOTH_ID);
-		addKillId(ANTHARAS_NPC_ID, ANTHARAS_BEHEMOTH_ID);
+		addSpellFinishedId(ANTHARAS_IDS);
+		addAttackId(ANTHARAS_IDS);
+		addAttackId(ANTHARAS_BOMBER_ID, ANTHARAS_BEHEMOTH_ID);
+		addKillId(ANTHARAS_IDS);
+		addKillId(ANTHARAS_BEHEMOTH_ID);
 		
 		final StatSet antharasInfo = GrandBossManager.getInstance().getStatSet(ANTHARAS_NPC_ID);
 		final double currentHp = antharasInfo.getDouble("currentHP");
@@ -235,7 +251,7 @@ public class Antharas extends Script
 			}
 			case STATUS_IN_FIGHT:
 			{
-				_antharasBoss = (GrandBoss) addSpawn(ANTHARAS_NPC_ID, savedX, savedY, savedZ, savedHeading, false, 0);
+				_antharasBoss = (GrandBoss) addSpawn(GlobalVariablesManager.getInstance().getInt(VERSION_VARIABLE, ANTHARAS_NPC_ID), savedX, savedY, savedZ, savedHeading, false, 0);
 				_antharasBoss.setCurrentHpMp(currentHp, currentMp);
 				addBoss(_antharasBoss);
 				_lastAttackTime = System.currentTimeMillis();
@@ -292,9 +308,12 @@ public class Antharas extends Script
 					player.teleToLocation(179700 + getRandom(700), 113800 + getRandom(2100), -7709);
 					if (status != STATUS_WAITING)
 					{
+						_entrantCount = 0;
 						setStatus(STATUS_WAITING);
 						startQuestTimer(EVENT_SPAWN_ANTHARAS, GrandBossConfig.ANTHARAS_WAIT_TIME * 60000L, null, null);
 					}
+					
+					_entrantCount++;
 				}
 				
 				return htmlText;
@@ -311,6 +330,19 @@ public class Antharas extends Script
 					break;
 				}
 				
+				// Interlude: wake the version that matches the number of entrants.
+				final int versionId = (_entrantCount <= WEAK_MAX_ENTRANTS) ? ANTHARAS_WEAK_ID : (_entrantCount <= NORMAL_MAX_ENTRANTS) ? ANTHARAS_NORMAL_ID : ANTHARAS_STRONG_ID;
+				LOGGER.info(getClass().getSimpleName() + ": " + _entrantCount + " entrant(s), waking Antharas version " + versionId + ".");
+				_entrantCount = 0;
+				if (_antharasBoss.getId() != versionId)
+				{
+					cancelQuestTimer(EVENT_SET_REGEN, _antharasBoss, null);
+					_antharasBoss.deleteMe();
+					_antharasBoss = (GrandBoss) addSpawn(versionId, ANTHARAS_SPAWN_LOCATION, false, 0);
+					addBoss(_antharasBoss);
+				}
+				
+				GlobalVariablesManager.getInstance().set(VERSION_VARIABLE, versionId);
 				_antharasBoss.disableCoreAI(true);
 				_antharasBoss.setRandomWalking(false);
 				_antharasBoss.teleToLocation(ANTHARAS_SPAWN_LOCATION);
@@ -462,11 +494,7 @@ public class Antharas extends Script
 						
 						if (creature.isNpc())
 						{
-							if (creature.getId() == ANTHARAS_NPC_ID)
-							{
-								creature.teleToLocation(ANTHARAS_IDLE_LOCATION);
-							}
-							else
+							if (creature != _antharasBoss)
 							{
 								creature.deleteMe();
 							}
@@ -477,6 +505,7 @@ public class Antharas extends Script
 						}
 					}
 					
+					returnToIdle();
 					resetFightState();
 					cancelQuestTimer(EVENT_CHECK_ATTACK, npc, null);
 					cancelQuestTimer(EVENT_SPAWN_MINION, npc, null);
@@ -514,31 +543,13 @@ public class Antharas extends Script
 					break;
 				}
 				
-				if ((_minionMultiplier > 1) && (_minionCount < (100 - (_minionMultiplier * 2))))
-				{
-					for (int i = 0; i < _minionMultiplier; i++)
-					{
-						addSpawn(ANTHARAS_BEHEMOTH_ID, npc, true);
-						addSpawn(ANTHARAS_BEHEMOTH_ID, npc, true);
-					}
-					
-					_minionCount += _minionMultiplier * 2;
-				}
-				else if (_minionCount < 98)
+				// Interlude (aCis): a single Behemoth Dragon once Antharas drops below 50% HP, re-armed after 240 minutes. No Dragon Bomber waves.
+				if (!_behemothSpawned && (npc.getCurrentHp() < (npc.getMaxHp() * 0.5)))
 				{
 					addSpawn(ANTHARAS_BEHEMOTH_ID, npc, true);
-					addSpawn(ANTHARAS_BEHEMOTH_ID, npc, true);
-					_minionCount += 2;
-				}
-				else if (_minionCount < 99)
-				{
-					addSpawn(getRandomBoolean() ? ANTHARAS_BEHEMOTH_ID : ANTHARAS_BOMBER_ID, npc, true);
 					_minionCount++;
-				}
-				
-				if ((getRandom(100) > 10) && (_minionMultiplier < 4))
-				{
-					_minionMultiplier++;
+					_behemothSpawned = true;
+					startQuestTimer(EVENT_REARM_BEHEMOTH, BEHEMOTH_REARM_TIME, null, null);
 				}
 				
 				startQuestTimer(EVENT_SPAWN_MINION, MINION_SPAWN_INTERVAL, npc, null);
@@ -700,11 +711,7 @@ public class Antharas extends Script
 						
 						if (creature.isNpc())
 						{
-							if (creature.getId() == ANTHARAS_NPC_ID)
-							{
-								creature.teleToLocation(ANTHARAS_IDLE_LOCATION);
-							}
-							else
+							if (creature != _antharasBoss)
 							{
 								creature.deleteMe();
 							}
@@ -715,6 +722,7 @@ public class Antharas extends Script
 						}
 					}
 					
+					returnToIdle();
 					resetFightState();
 					if (player != null)
 					{
@@ -725,6 +733,11 @@ public class Antharas extends Script
 				{
 					player.sendMessage(getClass().getSimpleName() + ": You can't abort fight right now!");
 				}
+				break;
+			}
+			case EVENT_REARM_BEHEMOTH:
+			{
+				_behemothSpawned = false;
 				break;
 			}
 			case EVENT_MANAGE_SKILL:
@@ -770,7 +783,7 @@ public class Antharas extends Script
 				npc.doDie(attacker);
 			}
 		}
-		else if (npcId == ANTHARAS_NPC_ID)
+		else if (isAntharas(npcId))
 		{
 			_lastAttackTime = System.currentTimeMillis();
 			
@@ -817,7 +830,7 @@ public class Antharas extends Script
 	public void onKill(Npc npc, Player killer, boolean isSummon)
 	{
 		final int npcId = npc.getId();
-		if (npcId == ANTHARAS_NPC_ID)
+		if (isAntharas(npcId))
 		{
 			if ((killer == null) || !ANTHARAS_NEST_ZONE.isCharacterInZone(killer))
 			{
@@ -869,7 +882,7 @@ public class Antharas extends Script
 	@Override
 	public void onSpawn(Npc npc)
 	{
-		if (npc.getId() == ANTHARAS_NPC_ID)
+		if (isAntharas(npc.getId()))
 		{
 			final Attackable antharasAttackable = npc.asAttackable();
 			antharasAttackable.setCanReturnToSpawnPoint(false);
@@ -899,15 +912,7 @@ public class Antharas extends Script
 	@Override
 	public void onSpellFinished(Npc npc, Player player, Skill skill)
 	{
-		if (skill != null)
-		{
-			final int skillId = skill.getId();
-			if ((skillId == ANTHARAS_FEAR.getSkillId()) || (skillId == ANTHARAS_FEAR_SHORT.getSkillId()))
-			{
-				startQuestTimer(EVENT_TID_USED_FEAR, FEAR_USED_DELAY, npc, null);
-			}
-		}
-		
+		// Interlude: Terror does not trigger the later-chronicle sandstorm / Dragon Bomber phase.
 		startQuestTimer(EVENT_MANAGE_SKILL, 1000, npc, null);
 	}
 	
@@ -933,7 +938,46 @@ public class Antharas extends Script
 	
 	private void addBoss(GrandBoss grandBoss)
 	{
-		GrandBossManager.getInstance().addBoss(grandBoss);
+		// All versions share the 29019 grand boss slot (status, respawn, saved HP/location).
+		GrandBossManager.getInstance().addBoss(ANTHARAS_NPC_ID, grandBoss);
+	}
+	
+	private static boolean isAntharas(int npcId)
+	{
+		for (int id : ANTHARAS_IDS)
+		{
+			if (id == npcId)
+			{
+				return true;
+			}
+		}
+		
+		return false;
+	}
+	
+	/**
+	 * Puts the sleeping 29019 Antharas back in its idle spot, replacing an awakened Interlude version.
+	 */
+	private void returnToIdle()
+	{
+		if ((_antharasBoss != null) && (_antharasBoss.getId() != ANTHARAS_NPC_ID))
+		{
+			cancelQuestTimer(EVENT_SET_REGEN, _antharasBoss, null);
+			_antharasBoss.deleteMe();
+			_antharasBoss = null;
+		}
+		
+		if (_antharasBoss == null)
+		{
+			_antharasBoss = (GrandBoss) addSpawn(ANTHARAS_NPC_ID, ANTHARAS_IDLE_LOCATION, false, 0);
+			addBoss(_antharasBoss);
+		}
+		else
+		{
+			_antharasBoss.teleToLocation(ANTHARAS_IDLE_LOCATION);
+		}
+		
+		GlobalVariablesManager.getInstance().set(VERSION_VARIABLE, ANTHARAS_NPC_ID);
 	}
 	
 	private void setStatus(int status)
@@ -950,7 +994,7 @@ public class Antharas extends Script
 	{
 		_lastAttackTime = 0;
 		_minionCount = 0;
-		_minionMultiplier = 0;
+		_behemothSpawned = false;
 		_moveRetryCount = 0;
 		_sandStormState = 0;
 		_primaryAttacker = null;
@@ -1080,155 +1124,46 @@ public class Antharas extends Script
 			SkillHolder skillToCast = null;
 			boolean castOnTarget = false;
 			
-			if (npc.getCurrentHp() < (npc.getMaxHp() * 0.25))
+			// Interlude skill table (aCis 409 / L2OFF antaras AI): no Meteor (5093) or short Terror (5092).
+			final boolean frontCone = ((distanceToTarget < 1423) && (directionToTarget < 188) && (directionToTarget > 172)) || ((distanceToTarget < 802) && (directionToTarget < 194) && (directionToTarget > 166));
+			final boolean wideCone = ((distanceToTarget < 850) && (directionToTarget < 210) && (directionToTarget > 150)) || ((distanceToTarget < 425) && (directionToTarget < 270) && (directionToTarget > 90));
+			final double hpRatio = npc.getCurrentHp() / npc.getMaxHp();
+			if ((hpRatio < 0.25) && (getRandom(100) < 30))
 			{
-				if (getRandom(100) < 30)
-				{
-					castOnTarget = true;
-					skillToCast = ANTHARAS_MOUTH_ATTACK;
-				}
-				else if ((getRandom(100) < 80) && (((distanceToTarget < 1423) && (directionToTarget < 188) && (directionToTarget > 172)) || ((distanceToTarget < 802) && (directionToTarget < 194) && (directionToTarget > 166))))
-				{
-					skillToCast = ANTHARAS_TAIL_ATTACK;
-				}
-				else if ((getRandom(100) < 40) && (((distanceToTarget < 850) && (directionToTarget < 210) && (directionToTarget > 150)) || ((distanceToTarget < 425) && (directionToTarget < 270) && (directionToTarget > 90))))
-				{
-					skillToCast = ANTHARAS_DEBUFF;
-				}
-				else if ((getRandom(100) < 10) && (distanceToTarget < 1100))
-				{
-					skillToCast = ANTHARAS_JUMP;
-				}
-				else if (getRandom(100) < 10)
-				{
-					castOnTarget = true;
-					skillToCast = ANTHARAS_METEOR;
-				}
-				else if (getRandom(100) < 6)
-				{
-					castOnTarget = true;
-					skillToCast = ANTHARAS_BREATH_ATTACK;
-				}
-				else if (getRandomBoolean())
-				{
-					castOnTarget = true;
-					skillToCast = ANTHARAS_NORMAL_ATTACK_EX;
-				}
-				else if (getRandom(100) < 5)
-				{
-					castOnTarget = true;
-					skillToCast = getRandomBoolean() ? ANTHARAS_FEAR : ANTHARAS_FEAR_SHORT;
-				}
-				else
-				{
-					castOnTarget = true;
-					skillToCast = ANTHARAS_NORMAL_ATTACK;
-				}
+				castOnTarget = true;
+				skillToCast = ANTHARAS_MOUTH_ATTACK;
 			}
-			else if (npc.getCurrentHp() < (npc.getMaxHp() * 0.5))
-			{
-				if ((getRandom(100) < 80) && (((distanceToTarget < 1423) && (directionToTarget < 188) && (directionToTarget > 172)) || ((distanceToTarget < 802) && (directionToTarget < 194) && (directionToTarget > 166))))
-				{
-					skillToCast = ANTHARAS_TAIL_ATTACK;
-				}
-				else if ((getRandom(100) < 40) && (((distanceToTarget < 850) && (directionToTarget < 210) && (directionToTarget > 150)) || ((distanceToTarget < 425) && (directionToTarget < 270) && (directionToTarget > 90))))
-				{
-					skillToCast = ANTHARAS_DEBUFF;
-				}
-				else if ((getRandom(100) < 10) && (distanceToTarget < 1100))
-				{
-					skillToCast = ANTHARAS_JUMP;
-				}
-				else if (getRandom(100) < 7)
-				{
-					castOnTarget = true;
-					skillToCast = ANTHARAS_METEOR;
-				}
-				else if (getRandom(100) < 6)
-				{
-					castOnTarget = true;
-					skillToCast = ANTHARAS_BREATH_ATTACK;
-				}
-				else if (getRandomBoolean())
-				{
-					castOnTarget = true;
-					skillToCast = ANTHARAS_NORMAL_ATTACK_EX;
-				}
-				else if (getRandom(100) < 5)
-				{
-					castOnTarget = true;
-					skillToCast = getRandomBoolean() ? ANTHARAS_FEAR : ANTHARAS_FEAR_SHORT;
-				}
-				else
-				{
-					castOnTarget = true;
-					skillToCast = ANTHARAS_NORMAL_ATTACK;
-				}
-			}
-			else if (npc.getCurrentHp() < (npc.getMaxHp() * 0.75))
-			{
-				if ((getRandom(100) < 80) && (((distanceToTarget < 1423) && (directionToTarget < 188) && (directionToTarget > 172)) || ((distanceToTarget < 802) && (directionToTarget < 194) && (directionToTarget > 166))))
-				{
-					skillToCast = ANTHARAS_TAIL_ATTACK;
-				}
-				else if ((getRandom(100) < 10) && (distanceToTarget < 1100))
-				{
-					skillToCast = ANTHARAS_JUMP;
-				}
-				else if (getRandom(100) < 5)
-				{
-					castOnTarget = true;
-					skillToCast = ANTHARAS_METEOR;
-				}
-				else if (getRandom(100) < 6)
-				{
-					castOnTarget = true;
-					skillToCast = ANTHARAS_BREATH_ATTACK;
-				}
-				else if (getRandomBoolean())
-				{
-					castOnTarget = true;
-					skillToCast = ANTHARAS_NORMAL_ATTACK_EX;
-				}
-				else if (getRandom(100) < 5)
-				{
-					castOnTarget = true;
-					skillToCast = getRandomBoolean() ? ANTHARAS_FEAR : ANTHARAS_FEAR_SHORT;
-				}
-				else
-				{
-					castOnTarget = true;
-					skillToCast = ANTHARAS_NORMAL_ATTACK;
-				}
-			}
-			else if ((getRandom(100) < 80) && (((distanceToTarget < 1423) && (directionToTarget < 188) && (directionToTarget > 172)) || ((distanceToTarget < 802) && (directionToTarget < 194) && (directionToTarget > 166))))
+			else if ((getRandom(100) < 80) && frontCone)
 			{
 				skillToCast = ANTHARAS_TAIL_ATTACK;
 			}
-			else if (getRandom(100) < 3)
+			else if ((hpRatio < 0.5) && (getRandom(100) < 40) && wideCone)
+			{
+				skillToCast = ANTHARAS_TAIL_ATTACK;
+			}
+			else if ((hpRatio < 0.75) && (getRandom(100) < 10) && (distanceToTarget < 1100))
+			{
+				skillToCast = ANTHARAS_JUMP;
+			}
+			else if (getRandom(100) < 10)
 			{
 				castOnTarget = true;
-				skillToCast = ANTHARAS_METEOR;
+				skillToCast = ANTHARAS_FEAR;
 			}
 			else if (getRandom(100) < 6)
 			{
 				castOnTarget = true;
 				skillToCast = ANTHARAS_BREATH_ATTACK;
 			}
-			else if (getRandomBoolean())
+			else if (getRandom(100) < 50)
 			{
 				castOnTarget = true;
-				skillToCast = ANTHARAS_NORMAL_ATTACK_EX;
-			}
-			else if (getRandom(100) < 5)
-			{
-				castOnTarget = true;
-				skillToCast = getRandomBoolean() ? ANTHARAS_FEAR : ANTHARAS_FEAR_SHORT;
+				skillToCast = ANTHARAS_NORMAL_ATTACK;
 			}
 			else
 			{
 				castOnTarget = true;
-				skillToCast = ANTHARAS_NORMAL_ATTACK;
+				skillToCast = ANTHARAS_NORMAL_ATTACK_EX;
 			}
 			
 			if ((skillToCast != null) && npc.checkDoCastConditions(skillToCast.getSkill()))
