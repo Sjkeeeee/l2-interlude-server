@@ -242,7 +242,7 @@ public class L2TestClient {
         if (op == 0x64) { int p0 = m.position(); extra = "sysmsg " + m.getInt(); m.position(p0); }
         System.out.println("[qa] op 0x" + Integer.toHexString(op) + " len " + m.remaining() + " " + extra);
       }
-      if (op == 0x28 && !teleported) { teleported = true; g.send(buf(1).put((byte) 0x30)); } // TeleportToLocation -> Appearing
+      if (op == 0x28 && !teleported) { int tobj = m.getInt(), tx = m.getInt(), ty = m.getInt(), tz = m.getInt(); m.position(1); System.out.println("[tele] server placed the character at " + tx + " " + ty + " " + tz); teleported = true; g.send(buf(1).put((byte) 0x30)); } // TeleportToLocation -> Appearing
       else if (op == 0x16) {
         int obj = m.getInt(), npcId = m.getInt() - 1000000; m.getInt(); int x = m.getInt(), y = m.getInt(), z = m.getInt();
         npcs.put(obj, npcId);

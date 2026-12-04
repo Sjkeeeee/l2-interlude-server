@@ -285,5 +285,7 @@ Write-Host ''
 Write-Host '============================================================' -ForegroundColor Green
 Write-Host ' INSTALLATION COMPLETE' -ForegroundColor Green
 Write-Host ' Next: run  start_all.bat' -ForegroundColor Green
+if (Test-Path -LiteralPath (Join-Path $Root 'game\data\geodata\17_25.l2j')) { Write-Host ' Geodata: found in game\data\geodata' -ForegroundColor Green }
+else { Write-Host ' Geodata (walls, pathfinding) is optional: run  install_geodata.bat  (see README_RU.txt)' -ForegroundColor Yellow }
 Write-Host " Client: Login server 127.0.0.1 port 2106 (Interlude, protocol 746)" -ForegroundColor Green
 Write-Host '============================================================' -ForegroundColor Green

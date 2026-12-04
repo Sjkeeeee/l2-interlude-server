@@ -7,6 +7,7 @@ Usage (from anywhere):
 
 Writes L2Mobius-Interlude-Server.zip (compiled server + installer scripts,
 no Java/MariaDB, no geodata, no NCSoft client, no hexid.txt).
+Geodata ships separately: see build-geodata.py (zip parts) and install_geodata.bat.
 """
 from __future__ import annotations
 
@@ -28,6 +29,9 @@ DEFAULT_OUT = Path("/workspace/l2-windows-package")
 ROOT_SCRIPTS = (
     "install.bat",
     "install.ps1",
+    "install_geodata.bat",
+    "install_geodata.ps1",
+    "geodata-manifest.txt",
     "start_all.bat",
     "start_db.bat",
     "start_login.bat",
