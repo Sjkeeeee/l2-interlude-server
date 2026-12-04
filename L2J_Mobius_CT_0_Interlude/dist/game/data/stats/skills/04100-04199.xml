@@ -307,7 +307,7 @@
 		<effectRange>1500</effectRange>
 		<element>3</element> <!-- Earth -->
 		<elementPower>20</elementPower>
-		<hitTime>2300</hitTime> <!-- Epilogue Modification -->
+		<hitTime>3200</hitTime> <!-- Epilogue Modification -->
 		<isDebuff>true</isDebuff>
 		<lvlBonusRate>1</lvlBonusRate>
 		<magicLevel>85</magicLevel>

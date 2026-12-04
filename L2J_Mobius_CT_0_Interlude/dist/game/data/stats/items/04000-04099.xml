@@ -307,7 +307,7 @@
 			<stat type="pAtk">5</stat>
 			<stat type="mAtk">5</stat>
 			<stat type="critRate">12</stat>
-			<stat type="accCombat">-3.75</stat>
+			<stat type="accCombat">-3</stat>
 			<stat type="pAtkSpd">433</stat>
 			<stat type="randomDamage">5</stat>
 			<stat type="pAtkRange">40</stat>

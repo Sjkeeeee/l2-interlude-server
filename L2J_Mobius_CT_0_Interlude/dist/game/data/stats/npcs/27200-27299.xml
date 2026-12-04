@@ -2780,7 +2780,7 @@
 			<height normal="90" grown="109" />
 		</collision>
 	</npc>
-	<npc id="27282" level="81" type="Monster" name="Dark Angel Othiel" title="Quest Monster">
+	<npc id="27282" level="81" type="Monster" name="Reverse Angel Odiel" title="Quest Monster">
 		<parameters>
 			<param name="MoveAroundSocial" value="90" />
 			<param name="MoveAroundSocial1" value="98" />

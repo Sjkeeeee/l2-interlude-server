@@ -234,7 +234,7 @@
 	</skill>
 	<skill id="4207" levels="12" name="BOSS Power Shot">
 		<table name="#magicLevel">14 24 34 44 54 64 74 79 84 89 94 99</table>
-		<table name="#mpConsume">32 45 63 83 106 129 150 158 164 168 170 173</table>
+		<table name="#mpConsume">36 50 69 93 118 143 166 175 182 186 189 192</table>
 		<table name="#power">352 949 2607 6828 17184 33213 51007 59177 67888 77001 86359 95790</table>
 		<operateType>A1</operateType>
 		<targetType>ONE</targetType>

@@ -107,7 +107,7 @@
 		<set name="etcitem_type" val="MATERIAL" />
 		<set name="immediate_effect" val="true" />
 		<set name="material" val="LIQUID" />
-		<set name="weight" val="60" />
+		<set name="weight" val="30" />
 		<set name="price" val="50" />
 		<set name="is_stackable" val="true" />
 	</item>
@@ -117,7 +117,7 @@
 		<set name="etcitem_type" val="MATERIAL" />
 		<set name="immediate_effect" val="true" />
 		<set name="material" val="LIQUID" />
-		<set name="weight" val="60" />
+		<set name="weight" val="30" />
 		<set name="price" val="250" />
 		<set name="is_stackable" val="true" />
 	</item>
@@ -127,7 +127,7 @@
 		<set name="etcitem_type" val="MATERIAL" />
 		<set name="immediate_effect" val="true" />
 		<set name="material" val="LIQUID" />
-		<set name="weight" val="60" />
+		<set name="weight" val="30" />
 		<set name="price" val="1250" />
 		<set name="is_stackable" val="true" />
 	</item>
@@ -137,7 +137,7 @@
 		<set name="etcitem_type" val="MATERIAL" />
 		<set name="immediate_effect" val="true" />
 		<set name="material" val="LIQUID" />
-		<set name="weight" val="60" />
+		<set name="weight" val="30" />
 		<set name="price" val="200" />
 		<set name="is_stackable" val="true" />
 	</item>
@@ -147,7 +147,7 @@
 		<set name="etcitem_type" val="MATERIAL" />
 		<set name="immediate_effect" val="true" />
 		<set name="material" val="LIQUID" />
-		<set name="weight" val="60" />
+		<set name="weight" val="30" />
 		<set name="price" val="300" />
 		<set name="is_stackable" val="true" />
 	</item>
@@ -157,7 +157,7 @@
 		<set name="etcitem_type" val="MATERIAL" />
 		<set name="immediate_effect" val="true" />
 		<set name="material" val="LIQUID" />
-		<set name="weight" val="60" />
+		<set name="weight" val="30" />
 		<set name="price" val="500" />
 		<set name="is_stackable" val="true" />
 	</item>
@@ -167,7 +167,7 @@
 		<set name="etcitem_type" val="MATERIAL" />
 		<set name="immediate_effect" val="true" />
 		<set name="material" val="LIQUID" />
-		<set name="weight" val="60" />
+		<set name="weight" val="30" />
 		<set name="price" val="1000" />
 		<set name="is_stackable" val="true" />
 	</item>
@@ -177,7 +177,7 @@
 		<set name="etcitem_type" val="MATERIAL" />
 		<set name="immediate_effect" val="true" />
 		<set name="material" val="LIQUID" />
-		<set name="weight" val="60" />
+		<set name="weight" val="30" />
 		<set name="price" val="300" />
 		<set name="is_stackable" val="true" />
 	</item>
@@ -187,7 +187,7 @@
 		<set name="etcitem_type" val="MATERIAL" />
 		<set name="immediate_effect" val="true" />
 		<set name="material" val="LIQUID" />
-		<set name="weight" val="60" />
+		<set name="weight" val="30" />
 		<set name="price" val="450" />
 		<set name="is_stackable" val="true" />
 	</item>

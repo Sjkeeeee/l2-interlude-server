@@ -1673,7 +1673,7 @@
 			<height normal="23.5" />
 		</collision>
 	</npc>
-	<npc id="30664" level="70" type="Folk" name="Cain Flying Knife">
+	<npc id="30664" level="70" type="Folk" name="Kein Flying Knife">
 		<parameters>
 			<param name="MoveAroundSocial" value="0" />
 			<param name="MoveAroundSocial1" value="79" />
@@ -2297,7 +2297,7 @@
 			<height normal="17.5" />
 		</collision>
 	</npc>
-	<npc id="30686" level="70" type="Warehouse" name="Silva" title="Warehouse Keeper">
+	<npc id="30686" level="70" type="Warehouse" name="Silva" title="Warehouse Freightman">
 		<parameters>
 			<param name="MoveAroundSocial" value="0" />
 			<param name="MoveAroundSocial1" value="74" />
@@ -2440,7 +2440,7 @@
 			<height normal="23" />
 		</collision>
 	</npc>
-	<npc id="30691" level="70" type="Trainer" name="Aren Athebaldt" title="Master">
+	<npc id="30691" level="70" type="Trainer" name="Aren Athebalt" title="Master">
 		<parameters>
 			<param name="MoveAroundSocial" value="0" />
 			<param name="MoveAroundSocial1" value="130" />

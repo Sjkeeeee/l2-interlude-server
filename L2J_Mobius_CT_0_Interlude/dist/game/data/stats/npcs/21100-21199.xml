@@ -7235,7 +7235,7 @@
 			<height normal="37.5" />
 		</collision>
 	</npc>
-	<npc id="21183" level="72" type="Monster" name="Lilim Knight Commander">
+	<npc id="21183" level="72" type="Monster" name="Lilim Knight Banneret">
 		<parameters>
 			<param name="MoveAroundSocial" value="80" />
 			<param name="MoveAroundSocial1" value="80" />

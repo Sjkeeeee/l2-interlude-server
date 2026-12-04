@@ -1,0 +1,17 @@
+castRange	npc/item	aCis=Mobius	 68
+castRange	npc/item	no aCis	 1
+castRange	npc/item	three values	 17
+castRange	player	aCis=Mobius	 2
+hitTime	npc/item	aCis=Mobius	 48
+hitTime	npc/item	aCis=Mobius	toggle 2
+hitTime	npc/item	no aCis	 5
+hitTime	player	aCis=Mobius	 6
+hpConsume	npc/item	aCis=Mobius	 6
+mp	npc/item	aCis=Mobius	 666
+mp	npc/item	aCis=client (mixed levels/toggle)	 38
+mp	npc/item	three values	 246
+mp	player	aCis=Mobius	 1135
+mp	player	aCis=Mobius	toggle 2
+mp	player	aCis=client (mixed levels/toggle)	 14
+mp	player	aCis=client (mixed levels/toggle)	toggle 21
+mp	player	three values	 12

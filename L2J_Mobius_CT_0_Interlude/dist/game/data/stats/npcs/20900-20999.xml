@@ -5032,7 +5032,7 @@
 			<height normal="33" />
 		</collision>
 	</npc>
-	<npc id="20977" level="65" type="Monster" name="Elmoradan's Lady">
+	<npc id="20977" level="65" type="Monster" name="Elmo-Aden's Lady">
 		<parameters>
 			<param name="MoveAroundSocial" value="0" />
 			<param name="MoveAroundSocial1" value="0" />
@@ -5120,7 +5120,7 @@
 			<height normal="38" />
 		</collision>
 	</npc>
-	<npc id="20978" level="64" type="Monster" name="Elmoradan's Archer Escort">
+	<npc id="20978" level="64" type="Monster" name="Elmo-Aden's Archer Escort">
 		<parameters>
 			<param name="MoveAroundSocial" value="157" />
 			<param name="MoveAroundSocial1" value="157" />
@@ -5201,7 +5201,7 @@
 			<height normal="27" />
 		</collision>
 	</npc>
-	<npc id="20979" level="64" type="Monster" name="Elmoradan's Maid">
+	<npc id="20979" level="64" type="Monster" name="Elmo-Aden's Maid">
 		<parameters>
 			<param name="MoveAroundSocial" value="50" />
 			<param name="MoveAroundSocial1" value="50" />

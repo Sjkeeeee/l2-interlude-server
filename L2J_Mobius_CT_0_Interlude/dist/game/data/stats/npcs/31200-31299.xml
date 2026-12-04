@@ -755,7 +755,7 @@
 			<height normal="23" />
 		</collision>
 	</npc>
-	<npc id="31227" level="70" type="Folk" name="Buzz the Cat" title="Event Manager">
+	<npc id="31227" level="70" type="Folk" name="Sprockets the Cat" title="Event Manager">
 		<parameters>
 			<param name="MoveAroundSocial" value="0" />
 			<param name="MoveAroundSocial1" value="0" />
@@ -1522,7 +1522,7 @@
 			<height normal="28" />
 		</collision>
 	</npc>
-	<npc id="31255" level="70" type="Folk" name="Buzz the Cat" title="Event Manager">
+	<npc id="31255" level="70" type="Folk" name="Sprockets the Cat" title="Event Manager">
 		<parameters>
 			<param name="MoveAroundSocial" value="0" />
 			<param name="MoveAroundSocial1" value="0" />
@@ -1973,7 +1973,7 @@
 			<height normal="18" />
 		</collision>
 	</npc>
-	<npc id="31270" level="70" type="Warehouse" name="Stefano" title="Warehouse Keeper">
+	<npc id="31270" level="70" type="Warehouse" name="Stefano" title="Warehouse Freightman">
 		<parameters>
 			<param name="MoveAroundSocial" value="0" />
 			<param name="MoveAroundSocial1" value="88" />

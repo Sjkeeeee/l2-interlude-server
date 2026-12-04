@@ -345,7 +345,7 @@
 		<fanRange>0,0,80,150</fanRange>
 		<hitTime>1080</hitTime>
 		<magicLevel>90</magicLevel>
-		<mpConsume>84</mpConsume>
+		<mpConsume>94</mpConsume>
 		<nextActionAttack>true</nextActionAttack>
 		<power>2487</power>
 		<reuseDelay>17000</reuseDelay>

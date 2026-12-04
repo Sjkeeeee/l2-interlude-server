@@ -258,7 +258,7 @@
 			<height normal="120" />
 		</collision>
 	</npc>
-	<npc id="25206" level="75" type="Monster" name="Ashakiel's Blade" title="Raid Fighter">
+	<npc id="25206" level="75" type="Monster" name="Ashakia's Blade" title="Raid Fighter">
 		<parameters>
 			<skill name="PhysicalSpecial_a" id="4729" level="8" /> <!-- BOSS Mortal Blow -->
 		</parameters>
@@ -4150,7 +4150,7 @@
 			<height normal="63" />
 		</collision>
 	</npc>
-	<npc id="25293" level="78" type="RaidBoss" name="Hesti Guardian Deity of the Hot Springs" title="Raid Boss">
+	<npc id="25293" level="78" type="RaidBoss" name="Hestia, Guardian Deity of the Hot Springs" title="Raid Boss">
 		<parameters>
 			<minions name="Privates">
 				<npc id="25294" count="1" respawnTime="360" weightPoint="1" /> <!-- Fighter of Hestia -->

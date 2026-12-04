@@ -92,6 +92,7 @@
 		</effects>
 	</skill>
 	<skill id="7006" levels="13" name="The Love of Pa'agrio">
+		<table name="#mpConsume">272 272 272 272 272 272 272 272 272 272 272 272 265</table>
 		<!-- Greatly enhances alliance members' HP restoration. Effect 6. -->
 		<operateType>A2</operateType>
 		<targetType>SELF</targetType>
@@ -103,7 +104,7 @@
 		<effectRange>900</effectRange>
 		<hitTime>2500</hitTime>
 		<isMagic>1</isMagic> <!-- Magic Skill -->
-		<mpConsume>272</mpConsume>
+		<mpConsume>#mpConsume</mpConsume>
 		<reuseDelay>20000</reuseDelay>
 	</skill>
 	<skill id="7007" levels="4" name="Greater Seal of Flame">

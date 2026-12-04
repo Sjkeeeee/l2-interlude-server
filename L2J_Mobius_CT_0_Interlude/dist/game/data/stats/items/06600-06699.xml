@@ -21,7 +21,7 @@
 			<stat type="pAtk">281</stat>
 			<stat type="mAtk">132</stat>
 			<stat type="critRate">8</stat>
-			<stat type="accCombat">-3.75</stat>
+			<stat type="accCombat">-3</stat>
 			<stat type="pAtkSpd">325</stat>
 			<stat type="randomDamage">10</stat>
 			<stat type="pAtkRange">80</stat>
@@ -51,7 +51,7 @@
 			<stat type="pAtk">281</stat>
 			<stat type="mAtk">132</stat>
 			<stat type="critRate">8</stat>
-			<stat type="accCombat">-3.75</stat>
+			<stat type="accCombat">-3</stat>
 			<stat type="pAtkSpd">325</stat>
 			<stat type="randomDamage">10</stat>
 			<stat type="pAtkRange">80</stat>
@@ -81,7 +81,7 @@
 			<stat type="pAtk">342</stat>
 			<stat type="mAtk">132</stat>
 			<stat type="critRate">4</stat>
-			<stat type="accCombat">4.75</stat>
+			<stat type="accCombat">4</stat>
 			<stat type="pAtkSpd">325</stat>
 			<stat type="randomDamage">5</stat>
 			<stat type="pAtkRange">40</stat>
@@ -111,7 +111,7 @@
 			<stat type="pAtk">342</stat>
 			<stat type="mAtk">132</stat>
 			<stat type="critRate">4</stat>
-			<stat type="accCombat">4.75</stat>
+			<stat type="accCombat">4</stat>
 			<stat type="pAtkSpd">325</stat>
 			<stat type="randomDamage">5</stat>
 			<stat type="pAtkRange">40</stat>
@@ -141,7 +141,7 @@
 			<stat type="pAtk">342</stat>
 			<stat type="mAtk">132</stat>
 			<stat type="critRate">4</stat>
-			<stat type="accCombat">4.75</stat>
+			<stat type="accCombat">4</stat>
 			<stat type="pAtkSpd">325</stat>
 			<stat type="randomDamage">5</stat>
 			<stat type="pAtkRange">40</stat>
@@ -260,7 +260,7 @@
 			<stat type="pAtk">225</stat>
 			<stat type="mAtk">175</stat>
 			<stat type="critRate">4</stat>
-			<stat type="accCombat">4.75</stat>
+			<stat type="accCombat">4</stat>
 			<stat type="pAtkSpd">379</stat>
 			<stat type="randomDamage">20</stat>
 			<stat type="pAtkRange">40</stat>
@@ -291,7 +291,7 @@
 			<stat type="pAtk">225</stat>
 			<stat type="mAtk">175</stat>
 			<stat type="critRate">4</stat>
-			<stat type="accCombat">4.75</stat>
+			<stat type="accCombat">4</stat>
 			<stat type="pAtkSpd">379</stat>
 			<stat type="randomDamage">20</stat>
 			<stat type="pAtkRange">40</stat>
@@ -322,7 +322,7 @@
 			<stat type="pAtk">225</stat>
 			<stat type="mAtk">175</stat>
 			<stat type="critRate">4</stat>
-			<stat type="accCombat">4.75</stat>
+			<stat type="accCombat">4</stat>
 			<stat type="pAtkSpd">379</stat>
 			<stat type="randomDamage">20</stat>
 			<stat type="pAtkRange">40</stat>
@@ -354,8 +354,8 @@
 			<player isHero="true" />
 		</conditions>
 		<stats>
-			<stat type="pAtk">379</stat>
-			<stat type="mAtk">169</stat>
+			<stat type="pAtk">297</stat>
+			<stat type="mAtk">137</stat>
 			<stat type="critRate">8</stat>
 			<stat type="pAtkSpd">379</stat>
 			<stat type="randomDamage">10</stat>
@@ -389,8 +389,8 @@
 			<player isHero="true" />
 		</conditions>
 		<stats>
-			<stat type="pAtk">461</stat>
-			<stat type="mAtk">169</stat>
+			<stat type="pAtk">361</stat>
+			<stat type="mAtk">137</stat>
 			<stat type="critRate">8</stat>
 			<stat type="pAtkSpd">325</stat>
 			<stat type="randomDamage">10</stat>
@@ -423,10 +423,10 @@
 			<player isHero="true" />
 		</conditions>
 		<stats>
-			<stat type="pAtk">379</stat>
-			<stat type="mAtk">169</stat>
+			<stat type="pAtk">297</stat>
+			<stat type="mAtk">137</stat>
 			<stat type="critRate">4</stat>
-			<stat type="accCombat">4.75</stat>
+			<stat type="accCombat">4</stat>
 			<stat type="pAtkSpd">379</stat>
 			<stat type="randomDamage">20</stat>
 			<stat type="pAtkRange">40</stat>
@@ -459,10 +459,10 @@
 			<player isHero="true" />
 		</conditions>
 		<stats>
-			<stat type="pAtk">303</stat>
-			<stat type="mAtk">226</stat>
+			<stat type="pAtk">238</stat>
+			<stat type="mAtk">182</stat>
 			<stat type="critRate">4</stat>
-			<stat type="accCombat">4.75</stat>
+			<stat type="accCombat">4</stat>
 			<stat type="pAtkSpd">379</stat>
 			<stat type="randomDamage">20</stat>
 			<stat type="pAtkRange">40</stat>
@@ -495,10 +495,10 @@
 			<player isHero="true" />
 		</conditions>
 		<stats>
-			<stat type="pAtk">461</stat>
-			<stat type="mAtk">169</stat>
+			<stat type="pAtk">361</stat>
+			<stat type="mAtk">137</stat>
 			<stat type="critRate">4</stat>
-			<stat type="accCombat">4.75</stat>
+			<stat type="accCombat">4</stat>
 			<stat type="pAtkSpd">325</stat>
 			<stat type="randomDamage">20</stat>
 			<stat type="pAtkRange">40</stat>
@@ -531,10 +531,10 @@
 			<player isHero="true" />
 		</conditions>
 		<stats>
-			<stat type="pAtk">369</stat>
-			<stat type="mAtk">249</stat>
+			<stat type="pAtk">290</stat>
+			<stat type="mAtk">182</stat>
 			<stat type="critRate">4</stat>
-			<stat type="accCombat">4.75</stat>
+			<stat type="accCombat">4</stat>
 			<stat type="pAtkSpd">325</stat>
 			<stat type="randomDamage">20</stat>
 			<stat type="pAtkRange">40</stat>
@@ -567,10 +567,10 @@
 			<player isHero="true" />
 		</conditions>
 		<stats>
-			<stat type="pAtk">332</stat>
-			<stat type="mAtk">169</stat>
+			<stat type="pAtk">260</stat>
+			<stat type="mAtk">137</stat>
 			<stat type="critRate">12</stat>
-			<stat type="accCombat">-3.75</stat>
+			<stat type="accCombat">-3</stat>
 			<stat type="pAtkSpd">433</stat>
 			<stat type="randomDamage">5</stat>
 			<stat type="pAtkRange">40</stat>
@@ -603,10 +603,10 @@
 			<player isHero="true" />
 		</conditions>
 		<stats>
-			<stat type="pAtk">461</stat>
-			<stat type="mAtk">169</stat>
+			<stat type="pAtk">361</stat>
+			<stat type="mAtk">137</stat>
 			<stat type="critRate">4</stat>
-			<stat type="accCombat">4.75</stat>
+			<stat type="accCombat">4</stat>
 			<stat type="pAtkSpd">325</stat>
 			<stat type="randomDamage">5</stat>
 			<stat type="pAtkRange">40</stat>
@@ -641,10 +641,10 @@
 			<player isHero="true" />
 		</conditions>
 		<stats>
-			<stat type="pAtk">707</stat>
-			<stat type="mAtk">169</stat>
+			<stat type="pAtk">614</stat>
+			<stat type="mAtk">137</stat>
 			<stat type="critRate">12</stat>
-			<stat type="accCombat">-3.75</stat>
+			<stat type="accCombat">-3</stat>
 			<stat type="pAtkSpd">293</stat>
 			<stat type="randomDamage">5</stat>
 			<stat type="pAtkRange">500</stat>
@@ -677,8 +677,8 @@
 			<player isHero="true" />
 		</conditions>
 		<stats>
-			<stat type="pAtk">461</stat>
-			<stat type="mAtk">169</stat>
+			<stat type="pAtk">361</stat>
+			<stat type="mAtk">137</stat>
 			<stat type="critRate">8</stat>
 			<stat type="pAtkSpd">325</stat>
 			<stat type="randomDamage">10</stat>
@@ -712,10 +712,10 @@
 			<player isHero="true" />
 		</conditions>
 		<stats>
-			<stat type="pAtk">379</stat>
-			<stat type="mAtk">169</stat>
+			<stat type="pAtk">297</stat>
+			<stat type="mAtk">137</stat>
 			<stat type="critRate">8</stat>
-			<stat type="accCombat">-3.75</stat>
+			<stat type="accCombat">-3</stat>
 			<stat type="pAtkSpd">325</stat>
 			<stat type="randomDamage">10</stat>
 			<stat type="pAtkRange">80</stat>

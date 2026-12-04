@@ -1795,7 +1795,7 @@
 			<height normal="31" grown="37.5" />
 		</collision>
 	</npc>
-	<npc id="20527" level="4" type="Monster" name="Great Snow Wolf">
+	<npc id="20527" level="4" type="Monster" name="White Wolf">
 		<parameters>
 			<param name="MoveAroundSocial" value="60" />
 			<param name="MoveAroundSocial1" value="60" />
