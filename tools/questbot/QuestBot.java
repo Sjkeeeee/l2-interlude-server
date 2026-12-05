@@ -98,7 +98,9 @@ public class QuestBot {
       }
       boolean prog = false;
       // A: one kill of every target (quest-spawned saga mobs are visible and get killed first)
-      for (int mob : kill) if (hunt(qid, mob, qitems, 1)) { prog = true; break; }
+      Set<Integer> pm = productive.getOrDefault(qid + ":" + cond, Set.of());
+      List<Integer> mobs = new ArrayList<>(); for (int m : kill) if (pm.contains(m)) mobs.add(m); for (int m : kill) if (!pm.contains(m)) mobs.add(m);
+      for (int mob : mobs) if (hunt(qid, mob, qitems, pm.contains(mob) ? 6 : 1)) { prog = true; break; }
       if (prog) { stuck = 0; steps++; continue; }
       // B: GM-give the quest drop items one by one (the drop chances are checked statically); after each give talk to the NPC of the last step
       if (stuck == 0) {
@@ -111,7 +113,7 @@ public class QuestBot {
         if (prog) { if (doneResult != null) return doneResult; stuck = 0; continue; }
       }
       // C: grind (counter-only steps); second stuck round gives up
-      for (int mob : kill) if (hunt(qid, mob, qitems, stuck == 0 ? 8 : 20)) { prog = true; break; }
+      for (int mob : mobs) if (hunt(qid, mob, qitems, stuck == 0 ? 4 : 10)) { prog = true; break; }
       if (prog) { stuck = 0; steps++; continue; }
       if (++stuck >= 2) return "FAIL\t" + steps + " steps\tstuck at cond " + cond(qid) + " (no dialog, GM item give or kill advanced it; last: " + last + "; html: " + snippet(html) + ")";
       clicked.clear(); // second round: allow repeating dialogs
@@ -208,18 +210,22 @@ public class QuestBot {
     return tr.toString();
   }
 
-  /** Kill the target (visible one first, else //spawn_once next to us) until quest items or cond stop changing. */
+  static List<Integer> visibleAll(int npcId) { List<Integer> l = new ArrayList<>(); for (var e : npcs.entrySet()) if (e.getValue()[0] == npcId && !died.contains(e.getKey())) l.add(e.getKey()); return l; }
+  static final Map<String, Set<Integer>> productive = new HashMap<>();
+
+  /** Kill batches of the target: //spawn_once 6 next to us, then target + //kill each (never a radius kill: that would also kill the quest NPCs and other players).
+   *  patience = number of batches without a cond/quest item change before giving up. Returns true when the quest cond changed. */
   static boolean hunt(int qid, int mob, Set<Integer> qitems, int patience) throws IOException {
     boolean any = false; int fruitless = 0;
-    for (int k = 0; k < 60 && fruitless < patience && !eof; k++) {
+    for (int k = 0; k < 40 && fruitless < patience && !eof; k++) {
       int cond0 = cond(qid); Map<Integer, Long> inv0 = counts();
-      int obj = visible(mob);
-      if (obj == 0) { c.target(c.myObj); Swarm.sleep(200); admin("spawn_once " + mob + " 1", 900); for (int i = 0; i < 20 && (obj = visible(mob)) == 0; i++) Swarm.sleep(100); }
-      if (obj == 0) { log.println("[" + qid + "] could not spawn " + mob); return any; }
-      c.target(obj); Swarm.sleep(250); admin("kill", 700);
-      for (int i = 0; i < 20 && !died.contains(obj); i++) Swarm.sleep(100);
+      List<Integer> objs = visibleAll(mob);
+      if (objs.size() < 4) { c.target(c.myObj); Swarm.sleep(150); admin("spawn_once " + mob + " 6", 700); for (int i = 0; i < 25 && (objs = visibleAll(mob)).isEmpty(); i++) Swarm.sleep(100); }
+      if (objs.isEmpty()) { log.println("[" + qid + "] could not spawn " + mob); return any; }
+      for (int obj : objs) { c.target(obj); Swarm.sleep(100); c.admin("kill"); Swarm.sleep(200); }
+      Swarm.sleep(400);
       int nc = cond(qid); Map<Integer, Long> d = diff(inv0, counts()); d.keySet().retainAll(qitems);
-      if (nc != cond0 || !d.isEmpty()) { any = true; fruitless = 0; log.println("[" + qid + "] kill " + mob + " -> cond " + nc + " items " + d); if (nc != cond0) return true; }
+      if (nc != cond0 || !d.isEmpty()) { any = true; fruitless = 0; productive.computeIfAbsent(qid + ":" + cond0, x -> new LinkedHashSet<>()).add(mob); log.println("[" + qid + "] kills of " + mob + " -> cond " + nc + " items " + d); if (nc != cond0) return true; }
       else fruitless++;
     }
     return any;
