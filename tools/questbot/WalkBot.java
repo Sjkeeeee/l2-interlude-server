@@ -62,8 +62,9 @@ public class WalkBot {
       int cond = QuestBot.cond(qid);
       if ((cf == -1 && cond >= 0) || (cf >= 0 && cond >= 0 && cond > cf)) { log.println("[" + qid + "] skip " + sid + " (cond already " + cond + ")"); continue; } // behind us or another branch
       log.println("[" + qid + "] step " + st[2] + " " + sid + " " + type + " " + st[5] + "->" + st[6] + " cond " + cond);
-      if (st.length > 20) for (var q : items(st[20]).entrySet()) { long have = QuestBot.counts().getOrDefault(q.getKey(), 0L); // materials a player buys or farms outside the quest
-        if (!qitems.contains(q.getKey()) && have < q.getValue()) { c.target(c.myObj); Swarm.sleep(150); QuestBot.admin("create_item " + q.getKey() + " " + (q.getValue() - have), 500); if (q.getKey() != 57) notes.add("GM-supplied " + q.getKey() + " x" + (q.getValue() - have)); } }
+      if (st.length > 20 && !st[20].equals("-")) for (String rq : st[20].split(",")) { boolean force = rq.endsWith("f"); String[] rp = rq.replace("f", "").split(":"); var q = Map.entry(Integer.parseInt(rp[0]), Long.parseLong(rp[1]));
+        long have = QuestBot.counts().getOrDefault(q.getKey(), 0L); // materials a player buys or farms outside the quest ('f' = brought from outside even if registered)
+        if ((force || !qitems.contains(q.getKey())) && have < q.getValue()) { c.target(c.myObj); Swarm.sleep(150); QuestBot.admin("create_item " + q.getKey() + " " + (q.getValue() - have), 500); if (q.getKey() != 57) notes.add("GM-supplied " + q.getKey() + " x" + (q.getValue() - have)); } }
       Map<Integer, Long> inv0 = QuestBot.counts(); long e0 = QuestBot.exp, s0 = QuestBot.sp;
       String r;
       if (type.equals("kill")) r = kill(qid, st, qitems, Math.min(end, System.currentTimeMillis() + 240000));
