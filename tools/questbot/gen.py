@@ -97,11 +97,22 @@ for qid in IDS:
         start = ids_of('addStartNpc', src, c, arr); talk = ids_of('addTalkId', src, c, arr); kill = ids_of('addKillId', src, c, arr)
         items, exps = rewards(src, c, qitems)
     sub = 'isSubClassActive' in src
+    # how many of each quest item the script ever asks for (for QuestBot's GM "give" step): max N in comparisons/takeItems against the constant, default 1
+    gcount = {}
+    if 'extends AbstractSagaQuest' not in src:
+        for nm, iid in c.items():
+            if iid not in qitems: continue
+            ns = [1]
+            for m in re.finditer(r'\b' + nm + r'\b\s*\)\s*(>=|<=|==|!=|>|<)\s*(\d+)', src):
+                n = int(m[2]); ns.append(n + 1 if m[1] == '>' else n)
+            for m in re.finditer(r'(?:takeItems|giveItems)\(\s*(?:player\s*,\s*)?' + nm + r'\s*,\s*(\d+)', src): ns.append(int(m[1]))
+            gcount[iid] = min(max(ns), 500)
+    give = ','.join('%d:%d' % (i, gcount.get(i, 1)) for i in sorted(qitems))
     talk = list(dict.fromkeys(start + talk))
     loc = ','.join('%d:%d:%d:%d' % ((n,) + locs[n]) for n in talk if n in locs)
     fmt = lambda l: ','.join('%s:%s' % x for x in l)
     rows.append('\t'.join(map(str, [qid, cname, title, cls, lvl, int(sub), ','.join(map(str, start)), ','.join(map(str, talk)), ','.join(map(str, dict.fromkeys(kill))),
-                                    ','.join(map(str, sorted(qitems))), fmt(items) or '-', fmt(exps) or '-', loc or '-'])))
+                                    ','.join(map(str, sorted(qitems))), fmt(items) or '-', fmt(exps) or '-', loc or '-', give or '-'])))
     af = find(ADIR, qid, 'Q%03d_*.java') or find(ADIR, qid, 'Q%d_*.java')
     if af:
         asrc = open(af).read(); ac, aarr = consts(asrc)

@@ -80,39 +80,69 @@ public class QuestBot {
     if (dead) { admin("res", 1500); dead = false; }
     c.target(c.myObj); Swarm.sleep(300);
     if (cond(qid) >= 0) admin("setcharquest " + charName + " " + qn + " state DELETE", 800); // the admin command throws on a quest the character never had
+    // earlier scenarios leave their reward items (medallions, marks, ...) behind and the scripts refuse to start for a holder: delete them
+    for (String r : s[10].split(",")) { if (r.equals("-") || !r.contains(":")) continue; int rid; try { rid = Integer.parseInt(r.split(":")[0]); } catch (NumberFormatException e) { continue; } if (rid == 57) continue;
+      for (var e : new ArrayList<>(inv.entrySet())) if (e.getValue()[0] == rid) { log.println("  destroy reward item " + e.getValue()[0]); c.send(Swarm.buf(9).put((byte) 0x59).putInt(e.getKey()).putInt(e.getValue()[1])); Swarm.sleep(600); inv.remove(e.getKey()); } }
     if (cls >= 0) admin("setclass " + cls, 1500);
     admin("set_level " + lvl, 1500); admin("heal", 500);
     if (s[5].equals("1") && !subReady) { subReady = ensureSub(); if (!subReady) return "FAIL\t0 steps\tharness could not add a subclass"; admin("set_level " + lvl, 1500); }
-    long end = System.currentTimeMillis() + budget; Set<String> clicked = new HashSet<>(); boolean started = false; int stuck = 0, steps = 0, usedAt = -2; String last = "";
+    Map<Integer, Integer> give = new LinkedHashMap<>(); if (s.length > 13 && !s[13].equals("-")) for (String g : s[13].split(",")) { String[] v = g.split(":"); give.put(Integer.parseInt(v[0]), Integer.parseInt(v[1])); }
+    long end = System.currentTimeMillis() + budget; clicked = new HashSet<>(); started = false; steps = 0; last = ""; doneResult = null; lastNpc = talk.length > 0 ? talk[0] : 0; int stuck = 0, usedAt = -2;
     while (System.currentTimeMillis() < end && !eof) {
       int cond = cond(qid);
       if (cond >= 0) started = true;
-      boolean prog = false;
-      for (int npcId : talk) {
-        int obj = reach(npcId, locs.get(npcId)); if (obj == 0) continue;
-        Map<Integer, Long> inv0 = counts(); long e0 = exp, s0 = sp;
-        String r = converse(qid, qn, obj, npcId, clicked);
-        if (r == null) continue;
-        steps++; last = "cond " + cond + " npc " + npcId + ": " + r;
-        int nc = cond(qid);
-        if (started && nc < 0) { // left the quest list: completed (or aborted by the script)
-          Map<Integer, Long> got = diff(inv0, counts()); got.keySet().removeAll(qitems);
-          String rew = "items " + got + " exp " + (exp - e0) + " sp " + (sp - s0);
-          return "PASS\t" + steps + " steps\t" + rew + "\texpected items " + s[10] + " exp/sp " + s[11] + "\t" + verdict(got, exp - e0, sp - s0, s[10], s[11]);
-        }
-        if (nc != cond || !diff(inv0, counts()).isEmpty()) { prog = true; if (nc >= 0) started = true; log.println("[" + qid + "] progress " + last + " -> cond " + nc); break; }
-      }
-      if (prog) { stuck = 0; continue; }
+      if (talkRound(qid, qn, talk, locs, s, cond, 0)) { if (doneResult != null) return doneResult; stuck = 0; continue; }
       if (!started) return "FAIL\t" + steps + " steps\tcannot start: " + snippet(html);
       if (usedAt != cond) { usedAt = cond; // quest weapons must be equipped, boxes opened: use every quest item once per cond
         for (var e : new ArrayList<>(inv.entrySet())) if (qitems.contains(e.getValue()[0])) { log.println("[" + qid + "] use quest item " + e.getValue()[0]); c.send(Swarm.buf(9).put((byte) 0x14).putInt(e.getKey()).putInt(0)); Swarm.sleep(700); }
       }
-      for (int mob : kill) if (hunt(qid, mob, qitems, stuck == 0 ? 5 : 20)) { prog = true; break; } // quick pass first, patient pass (low drop chances) when stuck
+      boolean prog = false;
+      // A: one kill of every target (quest-spawned saga mobs are visible and get killed first)
+      Set<Integer> pm = productive.getOrDefault(qid + ":" + cond, Set.of());
+      List<Integer> mobs = new ArrayList<>(); for (int m : kill) if (pm.contains(m)) mobs.add(m); for (int m : kill) if (!pm.contains(m)) mobs.add(m);
+      for (int mob : mobs) if (hunt(qid, mob, qitems, pm.contains(mob) ? 6 : 1)) { prog = true; break; }
       if (prog) { stuck = 0; steps++; continue; }
-      if (++stuck >= 2) return "FAIL\t" + steps + " steps\tstuck at cond " + cond(qid) + " (no dialog or kill advanced it; last: " + last + "; html: " + snippet(html) + ")";
+      // B: GM-give the quest drop items one by one (the drop chances are checked statically); after each give talk to the NPC of the last step
+      if (stuck == 0) {
+        for (Map.Entry<Integer, Integer> g : give.entrySet()) {
+          if (counts().getOrDefault(g.getKey(), 0L) > 0 || given.contains(qid + ":" + cond + ":" + g.getKey())) continue;
+          given.add(qid + ":" + cond + ":" + g.getKey()); c.target(c.myObj); Swarm.sleep(150); admin("create_item " + g.getKey() + " " + g.getValue(), 500);
+          log.println("[" + qid + "] GM gave item " + g.getKey() + " x" + g.getValue()); clicked.clear();
+          if (talkRound(qid, qn, talk, locs, s, cond, lastNpc)) { prog = true; break; }
+        }
+        if (prog) { if (doneResult != null) return doneResult; stuck = 0; continue; }
+      }
+      // C: grind (counter-only steps); second stuck round gives up
+      for (int mob : mobs) if (hunt(qid, mob, qitems, stuck == 0 ? 4 : 10)) { prog = true; break; }
+      if (prog) { stuck = 0; steps++; continue; }
+      if (++stuck >= 2) return "FAIL\t" + steps + " steps\tstuck at cond " + cond(qid) + " (no dialog, GM item give or kill advanced it; last: " + last + "; html: " + snippet(html) + ")";
       clicked.clear(); // second round: allow repeating dialogs
     }
     return "FAIL\t" + steps + " steps\ttime budget used at cond " + cond(qid) + " (last: " + last + ")";
+  }
+
+  static Set<String> clicked, given = new HashSet<>(); static boolean started; static int steps, lastNpc; static String last, doneResult;
+
+  /** Talk to the quest NPCs (only `only` when non-zero, else lastNpc first, then the rest); true = quest progressed or completed (doneResult set when completed). */
+  static boolean talkRound(int qid, String qn, int[] talk, Map<Integer, int[]> locs, String[] s, int cond, int only) throws IOException {
+    Set<String> qitems = new HashSet<>(); for (int i : ints(s[9])) qitems.add(String.valueOf(i));
+    List<Integer> order = new ArrayList<>(); if (only != 0) order.add(only); else { if (lastNpc != 0) order.add(lastNpc); for (int n : talk) if (n != lastNpc) order.add(n); }
+    for (int npcId : order) {
+      int obj = reach(npcId, locs.get(npcId)); if (obj == 0) continue;
+      Map<Integer, Long> inv0 = counts(); long e0 = exp, s0 = sp;
+      String r = converse(qid, qn, obj, npcId, clicked);
+      if (r == null) continue;
+      steps++; last = "cond " + cond + " npc " + npcId + ": " + r;
+      int nc = cond(qid);
+      if (started && nc < 0) { // left the quest list: completed (or aborted by the script)
+        Map<Integer, Long> got = diff(inv0, counts()); got.keySet().removeIf(i -> qitems.contains(String.valueOf(i)));
+        String rew = "items " + got + " exp " + (exp - e0) + " sp " + (sp - s0);
+        doneResult = "PASS\t" + steps + " steps\t" + rew + "\texpected items " + s[10] + " exp/sp " + s[11] + "\t" + verdict(got, exp - e0, sp - s0, s[10], s[11]);
+        return true;
+      }
+      if (nc != cond || !diff(inv0, counts()).isEmpty()) { if (nc >= 0) started = true; lastNpc = npcId; log.println("[" + qid + "] progress " + last + " -> cond " + nc); return true; }
+    }
+    return false;
   }
 
   static boolean subReady;
@@ -180,18 +210,22 @@ public class QuestBot {
     return tr.toString();
   }
 
-  /** Kill the target (visible one first, else //spawn_once next to us) until quest items or cond stop changing. */
+  static List<Integer> visibleAll(int npcId) { List<Integer> l = new ArrayList<>(); for (var e : npcs.entrySet()) if (e.getValue()[0] == npcId && !died.contains(e.getKey())) l.add(e.getKey()); return l; }
+  static final Map<String, Set<Integer>> productive = new HashMap<>();
+
+  /** Kill batches of the target: //spawn_once 6 next to us, then target + //kill each (never a radius kill: that would also kill the quest NPCs and other players).
+   *  patience = number of batches without a cond/quest item change before giving up. Returns true when the quest cond changed. */
   static boolean hunt(int qid, int mob, Set<Integer> qitems, int patience) throws IOException {
     boolean any = false; int fruitless = 0;
-    for (int k = 0; k < 60 && fruitless < patience && !eof; k++) {
+    for (int k = 0; k < 40 && fruitless < patience && !eof; k++) {
       int cond0 = cond(qid); Map<Integer, Long> inv0 = counts();
-      int obj = visible(mob);
-      if (obj == 0) { c.target(c.myObj); Swarm.sleep(200); admin("spawn_once " + mob + " 1", 900); for (int i = 0; i < 20 && (obj = visible(mob)) == 0; i++) Swarm.sleep(100); }
-      if (obj == 0) { log.println("[" + qid + "] could not spawn " + mob); return any; }
-      c.target(obj); Swarm.sleep(250); admin("kill", 700);
-      for (int i = 0; i < 20 && !died.contains(obj); i++) Swarm.sleep(100);
+      List<Integer> objs = visibleAll(mob);
+      if (objs.size() < 4) { c.target(c.myObj); Swarm.sleep(150); admin("spawn_once " + mob + " 6", 700); for (int i = 0; i < 25 && (objs = visibleAll(mob)).isEmpty(); i++) Swarm.sleep(100); }
+      if (objs.isEmpty()) { log.println("[" + qid + "] could not spawn " + mob); return any; }
+      for (int obj : objs) { c.target(obj); Swarm.sleep(100); c.admin("kill"); Swarm.sleep(200); }
+      Swarm.sleep(400);
       int nc = cond(qid); Map<Integer, Long> d = diff(inv0, counts()); d.keySet().retainAll(qitems);
-      if (nc != cond0 || !d.isEmpty()) { any = true; fruitless = 0; log.println("[" + qid + "] kill " + mob + " -> cond " + nc + " items " + d); if (nc != cond0) return true; }
+      if (nc != cond0 || !d.isEmpty()) { any = true; fruitless = 0; productive.computeIfAbsent(qid + ":" + cond0, x -> new LinkedHashSet<>()).add(mob); log.println("[" + qid + "] kills of " + mob + " -> cond " + nc + " items " + d); if (nc != cond0) return true; }
       else fruitless++;
     }
     return any;
