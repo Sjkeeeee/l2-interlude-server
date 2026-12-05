@@ -53,6 +53,7 @@ public class WalkBot {
     for (String r : s[10].split(",")) { if (!r.contains(":")) continue; int rid; try { rid = Integer.parseInt(r.split(":")[0]); } catch (NumberFormatException e) { continue; } if (rid == 57) continue;
       for (var e : new ArrayList<>(QuestBot.inv.entrySet())) if (e.getValue()[0] == rid) { c.send(Swarm.buf(9).put((byte) 0x59).putInt(e.getKey()).putInt(e.getValue()[1])); Swarm.sleep(500); QuestBot.inv.remove(e.getKey()); } }
     QuestBot.admin("setclass " + cls, 1500); QuestBot.admin("set_level " + lvl, 1500); QuestBot.admin("heal", 500);
+    if (QuestBot.counts().getOrDefault(57, 0L) < 500000) { c.target(c.myObj); Swarm.sleep(150); QuestBot.admin("create_item 57 1000000", 500); } // fees / adena prerequisites
     long end = System.currentTimeMillis() + budget; int done = 0; boolean started = false; List<String> notes = new ArrayList<>(); String lastNpcXyz = null;
     for (String[] st : steps) {
       String sid = st[3], type = st[4]; int cf = condNum(st[5]), ct = condNum(st[6]); boolean optional = st[19].equals("1");
@@ -143,11 +144,12 @@ public class WalkBot {
     for (int sk : new int[] {dmg, ctrl}) if (sk > 0) { c.target(c.myObj); Swarm.sleep(150); QuestBot.admin("add_skill " + sk + " 1", 500); }
     if (at != null) QuestBot.admin("move_to " + at[0] + " " + at[1] + " " + at[2], 2500);
     int kills = 0, maxKills = 40 + (int) Math.min(160, drops.values().stream().mapToLong(Long::longValue).sum() * 6);
-    boolean single = Arrays.stream(mobs).allMatch(m -> m >= 27000 && m < 28000);
+    boolean single = Arrays.stream(mobs).allMatch(m -> m >= 27000 && m < 28000); int batch = 0;
+    boolean once = drops.isEmpty() && ct == cf; // spawn trigger / respawn sub-step: one kill is the step
     while (System.currentTimeMillis() < end && kills < maxKills && !QuestBot.eof) {
       if (done(qid, cf, ct, drops)) return null;
       List<Integer> objs = new ArrayList<>(); for (int m : mobs) objs.addAll(QuestBot.visibleAll(m));
-      if (objs.isEmpty()) { c.target(c.myObj); Swarm.sleep(150); QuestBot.admin("spawn_once " + mobs[kills % mobs.length] + " " + (single ? 1 : 4), 700); for (int i = 0; i < 25 && objs.isEmpty(); i++) { Swarm.sleep(100); for (int m : mobs) objs.addAll(QuestBot.visibleAll(m)); } }
+      if (objs.isEmpty()) { c.target(c.myObj); Swarm.sleep(150); QuestBot.admin("spawn_once " + mobs[batch++ % mobs.length] + " " + (single ? 1 : 4), 700); for (int i = 0; i < 25 && objs.isEmpty(); i++) { Swarm.sleep(100); for (int m : mobs) objs.addAll(QuestBot.visibleAll(m)); } }
       if (objs.isEmpty()) return "could not find or spawn " + st[11];
       for (int obj : objs) {
         c.target(obj); Swarm.sleep(150);
@@ -158,7 +160,8 @@ public class WalkBot {
         if (done(qid, cf, ct, drops)) break;
       }
       Swarm.sleep(500);
-      if (single && kills >= 6 && !done(qid, cf, ct, drops)) break;
+      if (once) { Swarm.sleep(1500); return null; }
+      if (single && kills >= 25 && !done(qid, cf, ct, drops)) break;
     }
     Swarm.sleep(1500); // the cond can arrive before the item (packet order): look again
     if (done(qid, cf, ct, drops)) return null;
