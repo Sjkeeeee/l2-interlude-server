@@ -25,13 +25,21 @@ public class WalkBot {
       int obj = QuestBot.reach(30120, new int[] {87058, 148634, -3392}); if (obj == 0) { notes.add("village master 30120 not reached"); return false; }
       QuestBot.html = null; c.target(obj); Swarm.sleep(300); c.action(obj); for (int i = 0; i < 30 && QuestBot.html == null; i++) Swarm.sleep(100);
       boolean ok = true;
+      if (t == 0) { // already has a subclass from an earlier run: switch to index 1 (or stay on it) instead of adding another
+        QuestBot.html = null; c.bypass("npc_" + obj + "_Subclass 5 1"); for (int i = 0; i < 40 && QuestBot.html == null; i++) Swarm.sleep(100);
+        String h = QuestBot.html == null ? "" : QuestBot.html;
+        if (h.contains("current subclass")) { notes.add("already on the subclass"); return true; }
+        if (h.isEmpty()) { Swarm.sleep(4000); notes.add("switched to the existing subclass"); return true; }
+        log.println("  subclass switch: " + QuestBot.snippet(h));
+        QuestBot.html = null; c.target(obj); Swarm.sleep(300); c.action(obj); for (int i = 0; i < 30 && QuestBot.html == null; i++) Swarm.sleep(100);
+      }
       for (String want : new String[] {"_Subclass 0", "_Subclass 1", "_Subclass 4 "}) {
         String link = null; if (QuestBot.html != null) for (String l : QuestBot.links(QuestBot.html)) if (l.contains(want)) { link = l; break; }
         if (link == null) { log.println("  subclass: no link " + want + " in " + QuestBot.snippet(QuestBot.html)); ok = false; break; }
         QuestBot.html = null; c.bypass(link); for (int i = 0; i < 40 && QuestBot.html == null; i++) Swarm.sleep(100);
       }
       log.println("  subclass try " + t + ": " + QuestBot.snippet(QuestBot.html));
-      if (ok && QuestBot.html != null && QuestBot.html.contains("Congratulations")) { notes.add("subclass added at village master"); Swarm.sleep(2000); return true; }
+      if (ok && QuestBot.html != null && QuestBot.html.contains("Congratulations")) { notes.add("subclass added at village master"); Swarm.sleep(5000); return true; }
     }
     return false;
   }

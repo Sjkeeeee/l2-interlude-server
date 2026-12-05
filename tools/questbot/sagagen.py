@@ -18,7 +18,7 @@ for qid in range(70, 101):
     name = re.search(r'super\(\d+,\s*"([^"]*)"', src)[1]; prev = arr(src, '_prevClass')[0]
     out.append('\t'.join(map(str, ['Q', qid, name, prev, 76])))
     L = lambda i: locs.get(n[i], '-')
-    req3 = '%d:1' % it[0] + (',%d:1f' % it[11] if it[11] else '')
+    req3 = '%d:1f' % it[0] + (',%d:1f' % it[11] if it[11] else '')
     S = [  # sid type cf ct npc npcxyz bypass via mobs drops give take mobxyz equip dmg ctrl optional req
         ('accept', 'event', 'created', 1, n[0], L(0), 'accept', '0-1', '-', '-', '%d:1' % it[10], '-', '-', '-'),
         ('npc2_first', 'event', 1, 2, n[2], L(2), '2-1', '-', '-', '-', '-', '-', '-', '-'),
