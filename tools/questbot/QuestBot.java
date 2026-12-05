@@ -107,7 +107,7 @@ public class QuestBot {
       if (usedAt != cond) { usedAt = cond; // quest weapons must be equipped, boxes opened: use every quest item once per cond
         for (var e : new ArrayList<>(inv.entrySet())) if (qitems.contains(e.getValue()[0])) { log.println("[" + qid + "] use quest item " + e.getValue()[0]); c.send(Swarm.buf(9).put((byte) 0x14).putInt(e.getKey()).putInt(0)); Swarm.sleep(700); }
       }
-      for (int mob : kill) if (hunt(qid, mob, qitems)) { prog = true; break; }
+      for (int mob : kill) if (hunt(qid, mob, qitems, stuck == 0 ? 5 : 20)) { prog = true; break; } // quick pass first, patient pass (low drop chances) when stuck
       if (prog) { stuck = 0; steps++; continue; }
       if (++stuck >= 2) return "FAIL\t" + steps + " steps\tstuck at cond " + cond(qid) + " (no dialog or kill advanced it; last: " + last + "; html: " + snippet(html) + ")";
       clicked.clear(); // second round: allow repeating dialogs
@@ -181,9 +181,9 @@ public class QuestBot {
   }
 
   /** Kill the target (visible one first, else //spawn_once next to us) until quest items or cond stop changing. */
-  static boolean hunt(int qid, int mob, Set<Integer> qitems) throws IOException {
+  static boolean hunt(int qid, int mob, Set<Integer> qitems, int patience) throws IOException {
     boolean any = false; int fruitless = 0;
-    for (int k = 0; k < 60 && fruitless < 20 && !eof; k++) { // low drop chances (10%) need ~20 tries
+    for (int k = 0; k < 60 && fruitless < patience && !eof; k++) {
       int cond0 = cond(qid); Map<Integer, Long> inv0 = counts();
       int obj = visible(mob);
       if (obj == 0) { c.target(c.myObj); Swarm.sleep(200); admin("spawn_once " + mob + " 1", 900); for (int i = 0; i < 20 && (obj = visible(mob)) == 0; i++) Swarm.sleep(100); }
