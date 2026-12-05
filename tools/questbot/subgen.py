@@ -98,9 +98,11 @@ Q = {
   ('teleport', 'event', 1, 2, 31740, 'TELEPORT', '', '', '', ''),
   ('lady_finish', 'deliver', 2, 'completed', 31745, '31745-05.htm', '', '', '7694:1', '')]),
 }
+# raid bosses cannot be GM-spawned twice (RaidBossSpawnManager): go to their DB spawn (raidboss_spawnlist) and kill the real one
+RAID = {'25035': '180968:12035:-2720', '25054': '113432:16403:3960', '25126': '116263:15916:6992', '25220': '113551:17083:-2120', '25325': '91008:-85904:-2736'}
 for qid, (name, cls, lvl, steps) in Q.items():
     print('\t'.join(map(str, ['Q', qid, name, cls, lvl])))
     for i, s in enumerate(steps):
         s = list(s) + [''] * (12 - len(s)); sid, typ, cf, ct, npc, byp, via, mobs, give, take, equip, req = s
         print('\t'.join(map(str, ['S', qid, i, sid, typ, cf, ct, npc, locs.get(npc, '-') if npc != '-' else '-', byp or '-', via or '-', mobs or '-',
-            (give if typ == 'kill' else '') or '-', (give if typ != 'kill' else '') or '-', take or '-', '-', equip or '-', '-', '-', 0, req or '-'])))
+            (give if typ == 'kill' else '') or '-', (give if typ != 'kill' else '') or '-', take or '-', RAID.get(mobs, '-'), equip or '-', '-', '-', 0, req or '-'])))

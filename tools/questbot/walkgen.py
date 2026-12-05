@@ -25,7 +25,8 @@ for f in sorted(glob.glob(YD + '/q*.yaml')):
         if s['type'] == 'other': continue
         p = s.get('prerequisites') or {}
         if isinstance(p, dict) and isinstance(p.get('min_level'), int): lv.append(p['min_level'])
-    out.append('\t'.join(map(str, ['Q', q['quest_id'], q['name'], q['source_class_ids'][0], max(lv) + 1])))
+    level = max(lv) + 1
+    out.append('\t'.join(map(str, ['Q', q['quest_id'], q['name'], q['source_class_ids'][0], level])))
     for i, s in enumerate(q['steps']):
         n = npcs.get(s.get('npc_id'), {}); sp = (n.get('spawns') or [None])[0]
         p = s.get('prerequisites') or {}
@@ -38,6 +39,6 @@ for f in sorted(glob.glob(YD + '/q*.yaml')):
         via = list(s.get('dialog_via') or []) + [x for x in (s.get('dialog_sequence') or []) if x != s.get('dialog_bypass')]
         out.append('\t'.join(map(str, ['S', q['quest_id'], i, s['id'], s['type'], s.get('cond_from'), s.get('cond_to'), s.get('npc_id') or '-', xyz(sp),
             s.get('dialog_bypass') or '-', ','.join(via) or '-', ','.join(map(str, s.get('mob_ids') or [])) or '-', il(s.get('drop_items')), il(s.get('give_items')), il(s.get('take_items')),
-            xyz(mx), eq, s.get('required_damage_skill_id') or '-', s.get('opening_control_skill_id') or '-', int(bool(s.get('optional'))), req(p)])))
+            xyz(mx), eq, s.get('required_damage_skill_id') or '-', s.get('opening_control_skill_id') or '-', int(bool(s.get('optional')) or (isinstance(p, dict) and isinstance(p.get('max_level'), int) and p['max_level'] < level)), req(p)])))
 open(OUT, 'w').write('\n'.join(out) + '\n')
 print(sum(l[0] == 'Q' for l in out), 'quests', sum(l[0] == 'S' for l in out), 'steps')

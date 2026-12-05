@@ -20,7 +20,7 @@ public class WalkBot {
   static boolean sub(List<String> notes) throws IOException {
     var c = QuestBot.c;
     for (int t = 0; t < 2; t++) {
-      if (t == 1) { c.target(c.myObj); Swarm.sleep(300); QuestBot.admin("setnoble", 800); notes.add("GM noble to add the subclass (234/235 not completed on this char)"); Swarm.sleep(3000); }
+      if (t == 1) { notes.add("subclass refused (234/235 not both completed on this char; //setnoble needs a confirm dialog, not used)"); return false; }
       c.target(c.myObj); Swarm.sleep(300); QuestBot.admin("set_level 76", 1500);
       int obj = QuestBot.reach(30120, new int[] {87058, 148634, -3392}); if (obj == 0) { notes.add("village master 30120 not reached"); return false; }
       QuestBot.html = null; c.target(obj); Swarm.sleep(300); c.action(obj); for (int i = 0; i < 30 && QuestBot.html == null; i++) Swarm.sleep(100);
@@ -88,7 +88,7 @@ public class WalkBot {
         if ((force || !qitems.contains(q.getKey())) && have < q.getValue()) { c.target(c.myObj); Swarm.sleep(150); QuestBot.admin("create_item " + q.getKey() + " " + (q.getValue() - have), 500); if (q.getKey() != 57) notes.add("GM-supplied " + q.getKey() + " x" + (q.getValue() - have)); } }
       Map<Integer, Long> inv0 = QuestBot.counts(); long e0 = QuestBot.exp, s0 = QuestBot.sp;
       String r;
-      if (type.equals("kill")) r = kill(qid, st, qitems, Math.min(end, System.currentTimeMillis() + 240000));
+      if (type.equals("kill")) r = kill(qid, st, qitems, Math.min(end, System.currentTimeMillis() + 420000));
       else if (type.equals("craft")) { for (var g : items(st[13]).entrySet()) { c.target(c.myObj); Swarm.sleep(150); QuestBot.admin("create_item " + g.getKey() + " " + g.getValue(), 500); } notes.add("craft " + sid + " GM-assisted"); r = null; }
       else r = talk(qid, s[1], st, ct);
       int nowc = QuestBot.cond(qid); if (nowc >= 0) started = true;
@@ -120,7 +120,7 @@ public class WalkBot {
       Swarm.sleep(attempt == 0 ? 400 : 2500);
       int nc = QuestBot.cond(qid); Map<Integer, Long> d = QuestBot.diff(inv0, QuestBot.counts());
       boolean gave = give.isEmpty() || give.keySet().stream().anyMatch(i -> d.getOrDefault(i, 0L) > 0), took = take.isEmpty() || take.keySet().stream().anyMatch(i -> d.getOrDefault(i, 0L) < 0);
-      boolean condOk = ct == -2 ? nc < 0 : (ct >= 0 && ct != cond0 ? nc == ct : true);
+      boolean condOk = ct == -2 ? nc < 0 : (ct >= 0 && ct != cond0 ? nc >= ct : true); // past ct = the dialog also did the next sub-step (it is then skipped)
       boolean anyChange = nc != cond0 || !d.isEmpty();
       log.println("[" + qid + "] talk " + npc + " " + tr + " -> cond " + nc + " items " + d);
       if (condOk && (gave || took || nc != cond0) && (anyChange || (give.isEmpty() && take.isEmpty() && ct == cond0))) return null;
@@ -167,12 +167,13 @@ public class WalkBot {
     if (!equip.equals("-")) for (var e : QuestBot.inv.entrySet()) if (e.getValue()[0] == Integer.parseInt(equip)) { c.send(Swarm.buf(9).put((byte) 0x14).putInt(e.getKey()).putInt(0)); Swarm.sleep(800); log.println("[" + qid + "] equip " + equip); }
     for (int sk : new int[] {dmg, ctrl}) if (sk > 0) { c.target(c.myObj); Swarm.sleep(150); QuestBot.admin("add_skill " + sk + " 1", 500); }
     if (at != null) QuestBot.admin("move_to " + at[0] + " " + at[1] + " " + at[2], 2500);
-    int kills = 0, maxKills = 40 + (int) Math.min(160, drops.values().stream().mapToLong(Long::longValue).sum() * 6);
+    int kills = 0, maxKills = 40 + (int) Math.min(300, drops.values().stream().mapToLong(Long::longValue).sum() * 8);
     boolean single = Arrays.stream(mobs).allMatch(m -> m >= 27000 && m < 28000); int batch = 0;
     boolean once = drops.isEmpty() && ct == cf; // spawn trigger / respawn sub-step: one kill is the step
     while (System.currentTimeMillis() < end && kills < maxKills && !QuestBot.eof) {
       if (done(qid, cf, ct, drops)) return null;
       List<Integer> objs = new ArrayList<>(); for (int m : mobs) objs.addAll(QuestBot.visibleAll(m));
+      if (objs.isEmpty() && Arrays.stream(mobs).anyMatch(m -> m >= 25000 && m < 26000)) for (int i = 0; i < 80 && objs.isEmpty(); i++) { Swarm.sleep(100); for (int m : mobs) objs.addAll(QuestBot.visibleAll(m)); } // raid at its DB spawn: give the knownlist time
       if (objs.isEmpty()) { c.target(c.myObj); Swarm.sleep(150); QuestBot.admin("spawn_once " + mobs[batch++ % mobs.length] + " " + (single ? 1 : 4), 700); for (int i = 0; i < 25 && objs.isEmpty(); i++) { Swarm.sleep(100); for (int m : mobs) objs.addAll(QuestBot.visibleAll(m)); } }
       if (objs.isEmpty()) return "could not find or spawn " + st[11];
       for (int obj : objs) {
@@ -185,7 +186,7 @@ public class WalkBot {
       }
       Swarm.sleep(500);
       if (once) { Swarm.sleep(1500); return null; }
-      if (single && kills >= 25 && !done(qid, cf, ct, drops)) break;
+      if (single && kills >= 40 && !done(qid, cf, ct, drops)) break;
     }
     Swarm.sleep(1500); // the cond can arrive before the item (packet order): look again
     if (done(qid, cf, ct, drops)) return null;
