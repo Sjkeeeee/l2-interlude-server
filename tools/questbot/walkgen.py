@@ -7,6 +7,15 @@ import glob, sys, yaml
 YD, OUT = sys.argv[1:3]
 def xyz(d): return '%d:%d:%d' % (d['x'], d['y'], d['z']) if d and d.get('x') is not None else '-'
 def il(l): return ','.join('%d:%d' % (i['id'], i.get('count', 1) or 1) for i in (l or []) if isinstance(i, dict) and 'id' in i) or '-'
+def req(p):
+    if not isinstance(p, dict): return '-'
+    r = []
+    for k in ('must_have_items', 'required_items'):
+        for i in p.get(k) or []:
+            if isinstance(i, dict) and 'id' in i: r.append('%d:%d' % (i['id'], i.get('count', 1) or 1))
+            elif isinstance(i, int): r.append('%d:1' % i)
+    if isinstance(p.get('min_adena'), int): r.append('57:%d' % p['min_adena'])
+    return ','.join(r) or '-'
 out = []
 for f in sorted(glob.glob(YD + '/q*.yaml')):
     q = yaml.safe_load(open(f))
@@ -29,6 +38,6 @@ for f in sorted(glob.glob(YD + '/q*.yaml')):
         via = list(s.get('dialog_via') or []) + [x for x in (s.get('dialog_sequence') or []) if x != s.get('dialog_bypass')]
         out.append('\t'.join(map(str, ['S', q['quest_id'], i, s['id'], s['type'], s.get('cond_from'), s.get('cond_to'), s.get('npc_id') or '-', xyz(sp),
             s.get('dialog_bypass') or '-', ','.join(via) or '-', ','.join(map(str, s.get('mob_ids') or [])) or '-', il(s.get('drop_items')), il(s.get('give_items')), il(s.get('take_items')),
-            xyz(mx), eq, s.get('required_damage_skill_id') or '-', s.get('opening_control_skill_id') or '-', int(bool(s.get('optional')))])))
+            xyz(mx), eq, s.get('required_damage_skill_id') or '-', s.get('opening_control_skill_id') or '-', int(bool(s.get('optional'))), req(p)])))
 open(OUT, 'w').write('\n'.join(out) + '\n')
 print(sum(l[0] == 'Q' for l in out), 'quests', sum(l[0] == 'S' for l in out), 'steps')

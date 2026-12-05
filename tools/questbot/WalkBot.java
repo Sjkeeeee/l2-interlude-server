@@ -15,7 +15,7 @@ public class WalkBot {
   // quests whose kill steps need a real hit before //kill (onAttack spawns/flags), skill per quest when the script checks one
   static final Set<Integer> REAL_HIT = Set.of(220, 223, 225, 229, 234, 216, 417);
   static final Map<Integer, Integer> SKILL = Map.of(227, 1031, 417, 254);
-  static PrintWriter log;
+  static PrintWriter log; static final List<String> gmNpc = new ArrayList<>();
 
   public static void main(String[] a) throws Exception {
     Map<Integer, String[]> head = new LinkedHashMap<>(); Map<Integer, List<String[]>> steps = new HashMap<>();
@@ -54,14 +54,16 @@ public class WalkBot {
       for (var e : new ArrayList<>(QuestBot.inv.entrySet())) if (e.getValue()[0] == rid) { c.send(Swarm.buf(9).put((byte) 0x59).putInt(e.getKey()).putInt(e.getValue()[1])); Swarm.sleep(500); QuestBot.inv.remove(e.getKey()); } }
     QuestBot.admin("setclass " + cls, 1500); QuestBot.admin("set_level " + lvl, 1500); QuestBot.admin("heal", 500);
     if (QuestBot.counts().getOrDefault(57, 0L) < 500000) { c.target(c.myObj); Swarm.sleep(150); QuestBot.admin("create_item 57 1000000", 500); } // fees / adena prerequisites
-    long end = System.currentTimeMillis() + budget; int done = 0; boolean started = false; List<String> notes = new ArrayList<>(); String lastNpcXyz = null;
+    long end = System.currentTimeMillis() + budget; int done = 0; boolean started = false; List<String> notes = new ArrayList<>(); gmNpc.clear(); String lastNpcXyz = null;
     for (String[] st : steps) {
       String sid = st[3], type = st[4]; int cf = condNum(st[5]), ct = condNum(st[6]); boolean optional = st[19].equals("1");
       if (type.equals("other") || optional) continue;
       if (System.currentTimeMillis() > end) return "FAIL\t" + done + " steps\ttime budget used before step " + sid + " (cond " + QuestBot.cond(qid) + ")" + tail(notes);
       int cond = QuestBot.cond(qid);
-      if (cf >= 0 && cond >= 0 && cond > cf && ct >= 0 && cond >= ct && cf != ct) { log.println("[" + qid + "] skip " + sid + " (cond already " + cond + ")"); continue; }
+      if ((cf == -1 && cond >= 0) || (cf >= 0 && cond >= 0 && cond > cf)) { log.println("[" + qid + "] skip " + sid + " (cond already " + cond + ")"); continue; } // behind us or another branch
       log.println("[" + qid + "] step " + st[2] + " " + sid + " " + type + " " + st[5] + "->" + st[6] + " cond " + cond);
+      if (st.length > 20) for (var q : items(st[20]).entrySet()) { long have = QuestBot.counts().getOrDefault(q.getKey(), 0L); // materials a player buys or farms outside the quest
+        if (!qitems.contains(q.getKey()) && have < q.getValue()) { c.target(c.myObj); Swarm.sleep(150); QuestBot.admin("create_item " + q.getKey() + " " + (q.getValue() - have), 500); if (q.getKey() != 57) notes.add("GM-supplied " + q.getKey() + " x" + (q.getValue() - have)); } }
       Map<Integer, Long> inv0 = QuestBot.counts(); long e0 = QuestBot.exp, s0 = QuestBot.sp;
       String r;
       if (type.equals("kill")) r = kill(qid, st, qitems, Math.min(end, System.currentTimeMillis() + 240000));
@@ -79,7 +81,7 @@ public class WalkBot {
     }
     return "FAIL\t" + done + " steps\tall steps played but the quest is still open at cond " + QuestBot.cond(qid) + tail(notes);
   }
-  static String tail(List<String> n) { return n.isEmpty() ? "" : "\t[" + String.join("; ", n) + "]"; }
+  static String tail(List<String> n) { List<String> a = new ArrayList<>(n); if (!gmNpc.isEmpty()) a.add("GM-spawned NPC " + gmNpc); return a.isEmpty() ? "" : "\t[" + String.join("; ", a) + "]"; }
 
   /** Talk step: returns null on success, else a reason. */
   static String talk(int qid, String qn, String[] st, int ct) throws IOException {
@@ -89,6 +91,7 @@ public class WalkBot {
     for (int attempt = 0; attempt < 3; attempt++) {
       int obj = QuestBot.reach(npc, loc);
       if (obj == 0) { for (int i = 0; i < 30 && (obj = QuestBot.visible(npc)) == 0; i++) Swarm.sleep(200); if (obj != 0) obj = QuestBot.reach(npc, null); }
+      if (obj == 0 && attempt == 0) { var c = QuestBot.c; c.target(c.myObj); Swarm.sleep(150); QuestBot.admin("spawn_once " + npc + " 1", 1200); for (int i = 0; i < 20 && (obj = QuestBot.visible(npc)) == 0; i++) Swarm.sleep(100); if (obj != 0) { gmNpc.add(npc + ""); obj = QuestBot.reach(npc, null); } }
       if (obj == 0) return "NPC " + npc + " not found" + (loc == null ? " (script-spawned, not present)" : " at " + st[8]);
       int cond0 = QuestBot.cond(qid); Map<Integer, Long> inv0 = QuestBot.counts();
       String tr = converse(qid, qn, obj, npc, want);
@@ -122,7 +125,6 @@ public class WalkBot {
       String pick = null;
       for (String w : want) for (String[] l : ls) if (pick == null && l[1].equals(w) && !clicked.contains(l[0])) pick = l[0];
       if (pick == null && want.isEmpty()) for (String[] l : ls) if (pick == null && !clicked.contains(l[0])) pick = l[0];
-      if (pick == null && !want.isEmpty() && depth > 0) break;
       if (pick == null) for (String[] l : ls) if (pick == null && !clicked.contains(l[0])) pick = l[0];
       if (pick == null) break;
       clicked.add(pick); QuestBot.html = null; c.bypass(pick); tr.append(" > ").append(pick.substring(pick.lastIndexOf(' ') + 1));
