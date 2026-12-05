@@ -15,6 +15,26 @@ public class WalkBot {
   // quests whose kill steps need a real hit before //kill (onAttack spawns/flags), skill per quest when the script checks one
   static final Set<Integer> REAL_HIT = Set.of(220, 223, 225, 229, 234, 216, 417);
   static final Map<Integer, Integer> SKILL = Map.of(227, 1031, 417, 254);
+  static final Set<Integer> SUBQ = Set.of(241, 242, 246, 247); static boolean subDone;
+  /** Possessor of a Precious Soul needs an active subclass: add one at a village master (Mimir's Elixir + Fate's Whisper completed earlier on this char; GM noble only as a fallback). */
+  static boolean sub(List<String> notes) throws IOException {
+    var c = QuestBot.c;
+    for (int t = 0; t < 2; t++) {
+      if (t == 1) { c.target(c.myObj); Swarm.sleep(300); QuestBot.admin("setnoble", 800); notes.add("GM noble to add the subclass (234/235 not completed on this char)"); Swarm.sleep(3000); }
+      c.target(c.myObj); Swarm.sleep(300); QuestBot.admin("set_level 76", 1500);
+      int obj = QuestBot.reach(30120, new int[] {87058, 148634, -3392}); if (obj == 0) { notes.add("village master 30120 not reached"); return false; }
+      QuestBot.html = null; c.target(obj); Swarm.sleep(300); c.action(obj); for (int i = 0; i < 30 && QuestBot.html == null; i++) Swarm.sleep(100);
+      boolean ok = true;
+      for (String want : new String[] {"_Subclass 0", "_Subclass 1", "_Subclass 4 "}) {
+        String link = null; if (QuestBot.html != null) for (String l : QuestBot.links(QuestBot.html)) if (l.contains(want)) { link = l; break; }
+        if (link == null) { log.println("  subclass: no link " + want + " in " + QuestBot.snippet(QuestBot.html)); ok = false; break; }
+        QuestBot.html = null; c.bypass(link); for (int i = 0; i < 40 && QuestBot.html == null; i++) Swarm.sleep(100);
+      }
+      log.println("  subclass try " + t + ": " + QuestBot.snippet(QuestBot.html));
+      if (ok && QuestBot.html != null && QuestBot.html.contains("Congratulations")) { notes.add("subclass added at village master"); Swarm.sleep(2000); return true; }
+    }
+    return false;
+  }
   static PrintWriter log; static final List<String> gmNpc = new ArrayList<>();
 
   public static void main(String[] a) throws Exception {
@@ -45,16 +65,17 @@ public class WalkBot {
   static int condNum(String v) { return v.equals("created") ? -1 : v.equals("completed") ? -2 : Integer.parseInt(v); }
 
   static String play(String[] h, List<String[]> steps, String[] s, long budget) throws IOException {
-    int qid = Integer.parseInt(h[1]), cls = Integer.parseInt(h[3]), lvl = Integer.parseInt(h[4]); var c = QuestBot.c;
+    List<String> notes0 = new ArrayList<>(); int qid = Integer.parseInt(h[1]), cls = Integer.parseInt(h[3]), lvl = Integer.parseInt(h[4]); var c = QuestBot.c;
     Set<Integer> qitems = new HashSet<>(); for (int i : QuestBot.ints(s[9])) qitems.add(i);
     if (QuestBot.dead) { QuestBot.admin("res", 1500); QuestBot.dead = false; }
     c.target(c.myObj); Swarm.sleep(300);
     if (QuestBot.cond(qid) >= 0) QuestBot.admin("setcharquest " + QuestBot.charName + " " + s[1] + " state DELETE", 800);
     for (String r : s[10].split(",")) { if (!r.contains(":")) continue; int rid; try { rid = Integer.parseInt(r.split(":")[0]); } catch (NumberFormatException e) { continue; } if (rid == 57) continue;
       for (var e : new ArrayList<>(QuestBot.inv.entrySet())) if (e.getValue()[0] == rid) { c.send(Swarm.buf(9).put((byte) 0x59).putInt(e.getKey()).putInt(e.getValue()[1])); Swarm.sleep(500); QuestBot.inv.remove(e.getKey()); } }
-    QuestBot.admin("setclass " + cls, 1500); QuestBot.admin("set_level " + lvl, 1500); QuestBot.admin("heal", 500);
+    if (SUBQ.contains(qid) && !subDone) { subDone = sub(notes0); }
+    if (cls >= 0) QuestBot.admin("setclass " + cls, 1500); QuestBot.admin("set_level " + lvl, 1500); QuestBot.admin("heal", 500);
     if (QuestBot.counts().getOrDefault(57, 0L) < 500000) { c.target(c.myObj); Swarm.sleep(150); QuestBot.admin("create_item 57 1000000", 500); } // fees / adena prerequisites
-    long end = System.currentTimeMillis() + budget; int done = 0; boolean started = false; List<String> notes = new ArrayList<>(); gmNpc.clear(); String lastNpcXyz = null;
+    long end = System.currentTimeMillis() + budget; int done = 0; boolean started = false; List<String> notes = new ArrayList<>(notes0); notes0.clear(); gmNpc.clear(); String lastNpcXyz = null;
     for (String[] st : steps) {
       String sid = st[3], type = st[4]; int cf = condNum(st[5]), ct = condNum(st[6]); boolean optional = st[19].equals("1");
       if (type.equals("other") || optional) continue;
