@@ -82,7 +82,7 @@ public class QuestBot {
     if (cond(qid) >= 0) admin("setcharquest " + charName + " " + qn + " state DELETE", 800); // the admin command throws on a quest the character never had
     // earlier scenarios leave their reward items (medallions, marks, ...) behind and the scripts refuse to start for a holder: delete them
     for (String r : s[10].split(",")) { if (r.equals("-") || !r.contains(":")) continue; int rid; try { rid = Integer.parseInt(r.split(":")[0]); } catch (NumberFormatException e) { continue; } if (rid == 57) continue;
-      for (var e : new ArrayList<>(inv.entrySet())) if (e.getValue()[0] == rid) { admin("delete_item " + e.getKey() + " " + e.getValue()[1], 500); inv.remove(e.getKey()); } }
+      for (var e : new ArrayList<>(inv.entrySet())) if (e.getValue()[0] == rid) { log.println("  destroy reward item " + e.getValue()[0]); c.send(Swarm.buf(9).put((byte) 0x59).putInt(e.getKey()).putInt(e.getValue()[1])); Swarm.sleep(600); inv.remove(e.getKey()); } }
     if (cls >= 0) admin("setclass " + cls, 1500);
     admin("set_level " + lvl, 1500); admin("heal", 500);
     if (s[5].equals("1") && !subReady) { subReady = ensureSub(); if (!subReady) return "FAIL\t0 steps\tharness could not add a subclass"; admin("set_level " + lvl, 1500); }
