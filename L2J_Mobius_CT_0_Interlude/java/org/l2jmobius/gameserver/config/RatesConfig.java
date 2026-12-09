@@ -239,5 +239,7 @@ public class RatesConfig
 			}
 			BOSS_DROP_LIST.add(new DropHolder(DropType.DROP, Integer.parseInt(s.split(",")[0]), Integer.parseInt(s.split(",")[1]), Integer.parseInt(s.split(",")[2]), (Double.parseDouble(s.split(",")[3]))));
 		}
+		
+		LOGGER.info("Rates: EXP x" + RATE_XP + ", SP x" + RATE_SP + ", drop chance x" + RATE_DEATH_DROP_CHANCE_MULTIPLIER + " amount x" + RATE_DEATH_DROP_AMOUNT_MULTIPLIER + ", adena amount x" + RATE_DROP_AMOUNT_BY_ID.get(57) + ", spoil chance x" + RATE_SPOIL_DROP_CHANCE_MULTIPLIER + " amount x" + RATE_SPOIL_DROP_AMOUNT_MULTIPLIER + ", raid chance x" + RATE_RAID_DROP_CHANCE_MULTIPLIER + ", quest reward EXP x" + RATE_QUEST_REWARD_XP + " SP x" + RATE_QUEST_REWARD_SP + " adena x" + RATE_QUEST_REWARD_ADENA);
 	}
 }
