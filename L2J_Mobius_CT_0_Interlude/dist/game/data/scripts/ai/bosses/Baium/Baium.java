@@ -848,7 +848,9 @@ public class Baium extends Script
 	 */
 	private void setRespawn(long respawnDelayMillis)
 	{
-		GrandBossManager.getInstance().getStatSet(BAIUM_NPC_ID).set("respawn_time", System.currentTimeMillis() + respawnDelayMillis);
+		final StatSet info = GrandBossManager.getInstance().getStatSet(BAIUM_NPC_ID);
+		info.set("respawn_time", System.currentTimeMillis() + respawnDelayMillis);
+		GrandBossManager.getInstance().setStatSet(BAIUM_NPC_ID, info); // Persist now: the timer was only kept in memory, so a crash before shutdown respawned the boss at once.
 	}
 	
 	/**

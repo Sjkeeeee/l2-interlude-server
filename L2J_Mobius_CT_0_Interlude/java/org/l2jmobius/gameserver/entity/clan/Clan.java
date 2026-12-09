@@ -2096,11 +2096,22 @@ public class Clan
 	
 	public synchronized void addReputationScore(int value)
 	{
+		// Interlude: clans below level 5 have no reputation score (aCis Clan.setReputationScore).
+		if (_level < 5)
+		{
+			return;
+		}
+		
 		setReputationScore(_reputationScore + value);
 	}
 	
 	public synchronized void takeReputationScore(int value)
 	{
+		if (_level < 5)
+		{
+			return;
+		}
+		
 		setReputationScore(_reputationScore - value);
 	}
 	

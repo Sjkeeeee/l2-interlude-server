@@ -987,7 +987,9 @@ public class Antharas extends Script
 	
 	private void setRespawn(long respawnTime)
 	{
-		GrandBossManager.getInstance().getStatSet(ANTHARAS_NPC_ID).set("respawn_time", System.currentTimeMillis() + respawnTime);
+		final StatSet info = GrandBossManager.getInstance().getStatSet(ANTHARAS_NPC_ID);
+		info.set("respawn_time", System.currentTimeMillis() + respawnTime);
+		GrandBossManager.getInstance().setStatSet(ANTHARAS_NPC_ID, info); // Persist now: the timer was only kept in memory, so a crash before shutdown respawned the boss at once.
 	}
 	
 	private void resetFightState()

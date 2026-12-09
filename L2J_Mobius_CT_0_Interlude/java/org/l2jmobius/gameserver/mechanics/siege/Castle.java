@@ -504,13 +504,15 @@ public class Castle extends AbstractResidence
 			final Clan oldOwner = ClanTable.getInstance().getClan(getOwnerId()); // Try to find clan instance.
 			if (oldOwner != null)
 			{
-				if (_formerOwner == null)
+				// During a siege the former owner is the owner at siege start (set by Siege.startSiege), not the first captor of an NPC castle.
+				if ((_formerOwner == null) && !getSiege().isInProgress())
 				{
 					_formerOwner = oldOwner;
-					if (PlayerConfig.REMOVE_CASTLE_CIRCLETS)
-					{
-						CastleManager.getInstance().removeCirclet(_formerOwner, getResidenceId());
-					}
+				}
+				
+				if (PlayerConfig.REMOVE_CASTLE_CIRCLETS && (oldOwner == _formerOwner))
+				{
+					CastleManager.getInstance().removeCirclet(oldOwner, getResidenceId());
 				}
 				
 				try
@@ -982,6 +984,11 @@ public class Castle extends AbstractResidence
 		}
 	}
 	
+	public void setFormerOwner(Clan clan)
+	{
+		_formerOwner = clan;
+	}
+	
 	public void updateClansReputation()
 	{
 		final Clan owner = ClanTable.getInstance().getClan(getOwnerId());
@@ -989,12 +996,12 @@ public class Castle extends AbstractResidence
 		{
 			if (_formerOwner != owner)
 			{
-				final int maxreward = Math.max(0, _formerOwner.getReputationScore());
+				// Interlude (aCis): the winner gets a fixed amount, not limited by the loser's score (that transfer is a later chronicle).
 				_formerOwner.takeReputationScore(FeatureConfig.LOOSE_CASTLE_POINTS);
 				if (owner != null)
 				{
-					owner.addReputationScore(Math.min(FeatureConfig.TAKE_CASTLE_POINTS, maxreward));
-					owner.broadcastToOnlineMembers(new SystemMessage(SystemMessageId.SINCE_YOUR_CLAN_EMERGED_VICTORIOUS_FROM_THE_SIEGE_S1_POINTS_HAVE_BEEN_ADDED_TO_YOUR_CLAN_S_REPUTATION_SCORE).addInt(Math.min(FeatureConfig.TAKE_CASTLE_POINTS, maxreward)));
+					owner.addReputationScore(FeatureConfig.TAKE_CASTLE_POINTS);
+					owner.broadcastToOnlineMembers(new SystemMessage(SystemMessageId.SINCE_YOUR_CLAN_EMERGED_VICTORIOUS_FROM_THE_SIEGE_S1_POINTS_HAVE_BEEN_ADDED_TO_YOUR_CLAN_S_REPUTATION_SCORE).addInt(FeatureConfig.TAKE_CASTLE_POINTS));
 				}
 				
 				_formerOwner.broadcastToOnlineMembers(new SystemMessage(SystemMessageId.SINCE_YOUR_CLAN_WAS_DEFEATED_IN_A_SIEGE_S1_POINTS_HAVE_BEEN_DEDUCTED_FROM_YOUR_CLAN_S_REPUTATION_SCORE_AND_GIVEN_TO_THE_OPPOSING_CLAN).addInt(FeatureConfig.LOOSE_CASTLE_POINTS));

@@ -3062,6 +3062,14 @@ public abstract class Creature extends WorldObject
 		return _isInvul || _isTeleporting || isAffected(EffectFlag.INVUL);
 	}
 	
+	/**
+	 * @return the invulnerable flag alone (setInvul), without teleport or effects
+	 */
+	public boolean isInvulFlag()
+	{
+		return _isInvul;
+	}
+	
 	public void setMortal(boolean value)
 	{
 		_isMortal = value;

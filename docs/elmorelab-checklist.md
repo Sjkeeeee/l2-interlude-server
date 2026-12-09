@@ -82,3 +82,55 @@ No server bug found in the quest scripts.
 | StrictSevenSigns | False | True | retail |
 | Rates | x1 | x1 (unchanged) | |
 | Left as is (no confirmed retail value): private store slots 4/3 sell, 5/4 buy (aCis 5/4); MaxRunSpeed 250, MaxEvasion 250, MaxPCrit 500, MaxMCrit 200 (old L2J Interlude caps); OlympiadWaitTime 120; offline trade on (custom, popular on x1); Random monster spawn offset 150 (Mobius); /time shows server time | | | OPEN |
+
+# Roadmap step 3: sieges, clan halls, epic bosses (live tests 9 Dec 2026, bot clients + GM chars)
+
+## 8. Castle sieges
+| Item | Status | Evidence / change |
+|---|---|---|
+| Siege day/hour | FIXED | SiegeSchedule.xml: Saturday 18:00 for Gludio, Dion, Innadril, Aden, Rune (1,2,5,8,9); Sunday 18:00 for Giran, Oren, Goddard, Schuttgart (3,4,6,7). Same as aCis Siege.setNextSiegeDate (Mobius had Sunday 16/20). Live: after //endsiege the next siege was set to Sat Dec 26 18:00 |
+| Lord changes the siege hour (16:00 or 20:00, once, within 24 h of the previous siege) | FIXED (new) | Chamberlain "Manage the next siege time" (siegetime-01..05 ported from aCis). Live: lord SgAtk 18:00 -> 20:00 OK, second try refused ("cannot be changed once it is set") |
+| Registration | OK | Clan level 3 refused (sysmsg 645), level 4 accepted; defender request pending -> approved by the owner (0xA5). Registration closes 24 h before |
+| Doors and walls HP/defence | FIXED | Doors.xml: 429 castle doors set to retail L2OFF / aCis values (outer gate 253200 HP, pDef 644, mDef 518; wall 543072; inner gate 126600). Mobius was 2.5x higher. Live: values on DoorStatusUpdate; attacking the gate lowers its HP |
+| HQ flag (skill 247) | OK | 300 Gemstone C used, flag 35062 spawned inside the HQ zone; refused outside it ("cannot set up a base here") |
+| Seal of Ruler (engrave) | OK | 180 s cast by the clan leader on the artifact, defenders warned (287), ownership changed mid-siege (285), //endsiege -> 291 victory |
+| Clan reputation at siege end | FIXED | Interlude/aCis: +1000 for the winner, -1000 for the clan that lost the castle, +500 for a successful defence. Mobius gave min(1500, loser's score), so 0 to the winner when the loser had 0 (seen live: "+0 points"). Mobius also never cleared the former owner, so a successful defence in the next siege counted as a capture (seen live: +1000 instead of +500). The former owner is now set at siege start. Clans below level 5 get no reputation (as in aCis) |
+| Taxes | FIXED | The tax rate set by the lord now applies from midnight, as the chamberlain text says (it applied at once before). The tax screen shows the real "tomorrow" rate. Live: set 12% -> today 0%, tomorrow 12% |
+| Treasury | OK | Live deposit 500k / withdraw 200k: vault shows 300,000 |
+| Chamberlain doors, crown | OK | Outer/inner gates open and close (DoorStatusUpdate), Lord's crown 6841 given once |
+| Mercenaries | FIXED | Ticket limits and Seal of Strife rules from aCis castles.xml: per-type limits (e.g. 5 sword mercenaries), Dawn/Dusk-only tickets. Placing only in Seal Validation, gives the right message. Live (Validation, Strife unclaimed): 5x 3960 placed, 6th refused (656); Dusk-only 6175 refused (1195); spacing check (657) |
+| Wyvern | OK | Wyvern Manager 35101: lord on a level 55 strider with 10 B crystals -> wyvern; without crystals refused (wyvernmanager-06) |
+| Siege guards / golems | OK (spawn) | Guards spawn from castle_siege_guards; golem/ballista combat not scripted beyond Mobius defaults |
+| Teleporter mercenary tickets, outer door upgrade prices (Mobius 3/4/5M vs aCis 300/400/500k) | OPEN | No reliable retail source; left as is |
+
+## 9. Manor (live run)
+| Item | Status | Evidence / change |
+|---|---|---|
+| Approve/refresh cycle | OK + FIXED | Live with a short cycle: lord set seeds (5016 x100 at 10) and crops (5073 x100 at 100) -> at approve the treasury paid 10500 (seed reference price + crop funds) -> at refresh they became the current period. Fixed: booting a few minutes after any full hour after 20:00 (e.g. 21:03) started in "approved" mode, so the lord could not edit that night. Fixed: a castle with too little money still ran the manor (wrong "&&") |
+| Buy seed, sow, harvest | OK | Bought 5 seeds for 50 adena from Manor Manager 35103. Sowing works (889) with a level-12 character; a level-76 character always fails, because the chance drops with the level gap, as in retail. Harvester targets the corpse. Selling crops to the manager: OPEN (not tested) |
+
+## 10. Olympiad (live match)
+| Item | Status | Evidence |
+|---|---|---|
+| Non-class match between two nobles (Duelist 78) | OK | Registration through the Grand Olympiad Manager. 120 s countdown, teleport to the stadium, 60 s preparation, fight, "OlyA wins", +3 / -3 points (1657/1658), back to town after 40 s. Minimum participants were set to 2 for the test only |
+
+## 11. Clan halls
+| Item | Status | Evidence / change |
+|---|---|---|
+| Auction minimum bids, lease, deposit | OK | Same as aCis clanHalls.xml |
+| Siege clan halls (Fortress of Resistance, Devastated Castle, Bandit Stronghold, Wild Beast Reserve, Fortress of the Dead, Rainbow Springs) | OK (code) | Scripts present, schedule "14;0;0;12;0" = aCis. Not run live (time budget) |
+| HP/MP/buff functions | FIXED | Feature.ini AltClanHallMpBuffFree True -> False: buffs cost the buffer's MP, as in retail |
+| Function fee levels | OPEN | Mobius uses the classic L2J level table, aCis uses its own deco table; left as is |
+| Fortresses | OK | Not present in CT_0 (no fortress manager) |
+
+## 12. Grand bosses
+| Boss | Status | Evidence / change |
+|---|---|---|
+| Respawn configs | OK | GrandBoss.ini = aCis (QA 36+-17, Core 60+-23, Orfen 48+-20, Zaken 60+-20, Baium 168+-48, Antharas/Valakas 264+-72, Frintezza 48+-24, Sailren 36+-24); van Halter raidboss_spawnlist 36 h +- 24 h = aCis |
+| Queen Ant, Core, Orfen, Zaken | OK | Live kill -> grandboss_data status DEAD and respawn time inside the random window (QA +39 h, Core +65 h, Orfen +67 h, Zaken +60 h). QA kill (level-42 GM): adena + 280/380/438/1125/851; Zaken kill (level 62): adena, 204, 633, Zaken's Earring 6659 |
+| Antharas, Baium | FIXED | The respawn time was only kept in memory (DB respawn_time NULL after the kill), so after a crash the boss came back at once (seen live: after a restart Baium was set back to alive). Now saved at death; GrandBossManager also saves the timer when the boss object is gone. Live: Baium kill -> respawn +136 h in the DB |
+| Valakas | OK | Kill -> DEAD, respawn +333 h saved |
+| Sailren | OK | Respawn saved in a global variable |
+| Entry, AI phases, teleport-out | OK (earlier PRs #7/#8) | Antharas 29066-68, Valakas AI, Frintezza entry already checked against aCis |
+| ServerStage seal/unseal | FIXED | Unsealing a stage no longer forces "mobile + AI on" on every boss: Npc keeps the script's own flags while sealed and puts them back. Before, Core/QA larva/nurses would start walking and a sleeping Antharas would wake. Live: Core stayed immobile through stage C -> D |
+| Deep-blue drop rule | NOTE | A level-80 GM killing QA or Orfen gets only adena: the drop chance falls with the level gap, as in aCis/retail |
