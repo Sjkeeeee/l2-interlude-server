@@ -1,0 +1,30 @@
+# Levelling routes of the race villages: which hunting zone (zones.tsv key) a phantom of the level
+# goes to from this home village, in the order players usually take them. Several rows may match a
+# level: one of them is picked. Below level 6 the monsters right around the race start come first.
+# via (optional): waypoints "x,y,z;x,y,z" walked in order before the zone (each leg is path-found).
+# Edit freely; //phantom_reload re-reads it.
+# town	fromLv	toLv	zoneKey	via
+talkingisland	3	8	einhovant-s-school-of-magic	
+talkingisland	5	8	talking-island-eastern-territory	
+talkingisland	9	12	obelisk-of-victory	
+talkingisland	10	13	singing-waterfall	
+talkingisland	12	15	talking-island-western-territory	
+talkingisland	15	19	elven-ruins	
+gludin	15	19	windmill-hill	
+elven	1	6	shadow-of-the-mother-tree	
+elven	7	10	starlight-waterfall	
+elven	9	17	elven-forest	
+elven	11	19	elven-fortress	
+darkelven	1	7	shilen-s-garden	
+darkelven	8	16	swampland	
+darkelven	10	16	black-rock-hill	
+orc	1	6	valley-of-heroes	
+orc	7	12	immortal-plateau-northern-region	
+orc	10	12	the-immortal-plateau	
+orc	13	15	frozen-waterfalls	
+orc	14	19	cave-of-trials	
+dwarven	2	6	frozen-valley	
+dwarven	6	13	western-mining-zone	
+dwarven	11	18	abandoned-coal-mines	
+dwarven	15	17	spine-mountains	
+dwarven	18	19	eastern-mining-zone	

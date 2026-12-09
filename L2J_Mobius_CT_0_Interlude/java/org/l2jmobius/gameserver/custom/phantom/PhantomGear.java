@@ -193,7 +193,8 @@ public final class PhantomGear
 	 */
 	public static boolean equipForLevel(Player player, boolean pay)
 	{
-		final int[] band = PhantomConfig.gearFor(kind(player), player.getLevel());
+		// Items above the grade of the server stage are never bought or worn.
+		final int[] band = java.util.Arrays.stream(PhantomConfig.gearFor(kind(player), player.getLevel())).filter(id -> !org.l2jmobius.gameserver.custom.stage.ServerStage.isItemLocked(id)).toArray();
 		if (band.length == 0)
 		{
 			return false;
@@ -267,7 +268,7 @@ public final class PhantomGear
 	
 	private static void topUp(Player player, int itemId, int wanted)
 	{
-		if (wanted <= 0)
+		if ((wanted <= 0) || org.l2jmobius.gameserver.custom.stage.ServerStage.isItemLocked(itemId))
 		{
 			return;
 		}

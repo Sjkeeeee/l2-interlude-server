@@ -40,9 +40,20 @@ public final class PhantomSpots
 	}
 	
 	/** A place to farm: an anchor monster position and the level band of the monsters around it. */
-	public record Spot(String key, String nameRu, Location anchor, int minLevel, int maxLevel)
+	public record Spot(String key, String nameRu, Location anchor, int minLevel, int maxLevel, List<Location> via)
+	{
+		public Spot(String key, String nameRu, Location anchor, int minLevel, int maxLevel)
+		{
+			this(key, nameRu, anchor, minLevel, maxLevel, List.of());
+		}
+	}
+	
+	/** A levelling route row of data/phantom/routes.tsv. */
+	public record Route(String town, int from, int to, String zoneKey, List<Location> via)
 	{
 	}
+	
+	private static final List<Route> ROUTES = new ArrayList<>();
 	
 	private static final Map<String, Zone> ZONES = new HashMap<>();
 	private static final List<SpotRule> RULES = new ArrayList<>();
@@ -93,7 +104,33 @@ public final class PhantomSpots
 				// Skip a broken row.
 			}
 		}
-		LOGGER.info("Phantoms: loaded " + ZONES.size() + " hunting zones and " + RULES.size() + " spot rules.");
+		ROUTES.clear();
+		for (String[] f : readTsv(Paths.get("./data/phantom/routes.tsv")))
+		{
+			// town fromLv toLv zoneKey via
+			if (f.length < 4)
+			{
+				continue;
+			}
+			try
+			{
+				final List<Location> via = new ArrayList<>();
+				if ((f.length > 4) && !f[4].isBlank())
+				{
+					for (String p : f[4].split(";"))
+					{
+						final String[] xyz = p.trim().split(",");
+						via.add(new Location(Integer.parseInt(xyz[0].trim()), Integer.parseInt(xyz[1].trim()), Integer.parseInt(xyz[2].trim())));
+					}
+				}
+				ROUTES.add(new Route(f[0].trim().toLowerCase(), Integer.parseInt(f[1].trim()), Integer.parseInt(f[2].trim()), f[3].trim(), via));
+			}
+			catch (Exception e)
+			{
+				// Skip a broken row.
+			}
+		}
+		LOGGER.info("Phantoms: loaded " + ZONES.size() + " hunting zones, " + RULES.size() + " spot rules and " + ROUTES.size() + " levelling routes.");
 	}
 	
 	private static List<String[]> readTsv(Path path)
@@ -155,6 +192,7 @@ public final class PhantomSpots
 			final String key = keys.remove(Rnd.get(keys.size()));
 			final Zone zone = ZONES.get(key);
 			final List<int[]> anchors = anchorsFor(zone, level);
+			anchors.removeIf(a -> org.l2jmobius.gameserver.custom.stage.ServerStage.isLocationClosed(a[0], a[1], a[2]) != null);
 			if (!anchors.isEmpty())
 			{
 				final int[] a = anchors.get(Rnd.get(anchors.size()));
@@ -174,6 +212,149 @@ public final class PhantomSpots
 		return fitting.isEmpty() ? null : fitting.get(Rnd.get(fitting.size()));
 	}
 	
+	/**
+	 * The natural route of a levelling player: monsters of the level around where it is (the newbie area of its race at first), then the hunting
+	 * zones nearest to it (the next area over), later any zone of the level, nearest ones first.
+	 * @param level the phantom level
+	 * @param archetype the combat archetype
+	 * @param x where it is now
+	 * @param y where it is now
+	 * @param z where it is now
+	 * @param attempt 0 for the first try; later tries widen the search
+	 * @return a spot, or null
+	 */
+	public static Spot pickNear(String town, int level, String archetype, int x, int y, int z, int attempt)
+	{
+		final int minLv = Math.max(1, level - PhantomConfig.FARM_LEVEL_BELOW);
+		final int maxLv = level + PhantomConfig.FARM_LEVEL_ABOVE;
+		Spot spot = null;
+		if (level < 6)
+		{
+			spot = local(level, minLv, maxLv, x, y, z, attempt);
+			if (spot == null)
+			{
+				spot = route(town, level, attempt);
+			}
+			if (spot == null)
+			{
+				spot = nearestZone(level, archetype, x, y, 30000, attempt);
+			}
+		}
+		else if (level < PhantomConfig.MAIN_TOWN_LEVEL)
+		{
+			spot = route(town, level, attempt);
+			if (spot == null)
+			{
+				spot = nearestZone(level, archetype, x, y, 30000, attempt);
+			}
+			if (spot == null)
+			{
+				spot = local(level, minLv, maxLv, x, y, z, attempt + 2);
+			}
+		}
+		else
+		{
+			spot = nearestZone(level, archetype, x, y, Integer.MAX_VALUE, attempt);
+		}
+		if (spot == null)
+		{
+			spot = pick(level, archetype);
+		}
+		return spot;
+	}
+	
+	/** A zone of the home village's levelling route (routes.tsv) for the level. */
+	private static Spot route(String town, int level, int attempt)
+	{
+		final List<Route> fit = new ArrayList<>();
+		for (Route r : ROUTES)
+		{
+			if (r.town().equals(town) && (level >= r.from()) && (level <= r.to()) && ZONES.containsKey(r.zoneKey()) && isOpen(ZONES.get(r.zoneKey())))
+			{
+				fit.add(r);
+			}
+		}
+		while (!fit.isEmpty())
+		{
+			final Route r = fit.remove(Rnd.get(fit.size()));
+			final Zone zone = ZONES.get(r.zoneKey());
+			final List<int[]> anchors = anchorsFor(zone, level);
+			anchors.removeIf(a -> PhantomWorld.isBad(a[0], a[1]) || (org.l2jmobius.gameserver.custom.stage.ServerStage.isLocationClosed(a[0], a[1], a[2]) != null));
+			if (!anchors.isEmpty())
+			{
+				final int[] a = anchors.get(Rnd.get(anchors.size()));
+				return new Spot(zone.key(), zone.nameRu(), new Location(a[0], a[1], a[2]), Math.max(1, level - PhantomConfig.FARM_LEVEL_BELOW), level + PhantomConfig.FARM_LEVEL_ABOVE, r.via());
+			}
+		}
+		return null;
+	}
+	
+	/** Monsters of the level around the point: a random one of the nearest few is the anchor (phantoms spread over the area). */
+	private static Spot local(int level, int minLv, int maxLv, int x, int y, int z, int attempt)
+	{
+		final int[] radii =
+		{
+			3000,
+			5500,
+			9000,
+			14000
+		};
+		for (int i = Math.min(attempt, radii.length - 1); i < radii.length; i++)
+		{
+			final List<PhantomWorld.Mob> mobs = PhantomWorld.mobsNear(x, y, z, radii[i], minLv, maxLv);
+			mobs.removeIf(m -> PhantomWorld.isBad(m.x(), m.y()));
+			if (mobs.size() < 4)
+			{
+				continue;
+			}
+			final PhantomWorld.Mob m = mobs.get(Rnd.get(Math.min(mobs.size(), 12 + (attempt * 6))));
+			final Location anchor = new Location(m.x(), m.y(), m.z());
+			if (!pointOpen(anchor))
+			{
+				continue;
+			}
+			return new Spot("local", null, anchor, minLv, maxLv);
+		}
+		return null;
+	}
+	
+	/** KB hunting zones for the level within maxDistance, one of the 3 nearest (nearest first on the first attempt). */
+	private static Spot nearestZone(int level, String archetype, int x, int y, int maxDistance, int attempt)
+	{
+		final List<String> keys = new ArrayList<>();
+		for (SpotRule r : RULES)
+		{
+			if ((level >= r.from()) && (level <= r.to()) && ("any".equals(r.archetype()) || r.archetype().equals(archetype)) && ZONES.containsKey(r.zoneKey()) && isOpen(ZONES.get(r.zoneKey())) && !keys.contains(r.zoneKey()))
+			{
+				keys.add(r.zoneKey());
+			}
+		}
+		for (Zone z : ZONES.values())
+		{
+			if ((level >= (z.minLevel() - 1)) && (level <= (z.maxLevel() + 2)) && isOpen(z) && !keys.contains(z.key()))
+			{
+				keys.add(z.key());
+			}
+		}
+		keys.removeIf(k -> Math.hypot(ZONES.get(k).center().getX() - x, ZONES.get(k).center().getY() - y) > maxDistance);
+		keys.sort(Comparator.comparingDouble(k -> Math.hypot(ZONES.get(k).center().getX() - x, ZONES.get(k).center().getY() - y)));
+		final int window = Math.min(keys.size(), 3 + attempt);
+		final List<String> near = new ArrayList<>(keys.subList(0, window));
+		while (!near.isEmpty())
+		{
+			final String key = near.remove(attempt == 0 ? 0 : Rnd.get(near.size()));
+			final Zone zone = ZONES.get(key);
+			final List<int[]> anchors = anchorsFor(zone, level);
+			anchors.removeIf(a -> PhantomWorld.isBad(a[0], a[1]) || (org.l2jmobius.gameserver.custom.stage.ServerStage.isLocationClosed(a[0], a[1], a[2]) != null));
+			if (!anchors.isEmpty())
+			{
+				final int[] a = anchors.get(Rnd.get(anchors.size()));
+				return new Spot(zone.key(), zone.nameRu(), new Location(a[0], a[1], a[2]), Math.max(1, level - PhantomConfig.FARM_LEVEL_BELOW), level + PhantomConfig.FARM_LEVEL_ABOVE);
+			}
+		}
+		return null;
+	}
+	
 	private static boolean isOpen(Zone zone)
 	{
 		return PhantomStage.zoneOpen(zone.key(), zone.minLevel());
@@ -182,6 +363,10 @@ public final class PhantomSpots
 	/** @return false if the point is within 4000 of the centre of a zone closed by the current stage. */
 	public static boolean pointOpen(Location loc)
 	{
+		if (org.l2jmobius.gameserver.custom.stage.ServerStage.isLocationClosed(loc.getX(), loc.getY(), loc.getZ()) != null)
+		{
+			return false;
+		}
 		if (!PhantomStage.enabled())
 		{
 			return true;

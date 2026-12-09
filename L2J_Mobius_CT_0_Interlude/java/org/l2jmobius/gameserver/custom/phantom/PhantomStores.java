@@ -106,7 +106,7 @@ public final class PhantomStores
 		// 1) Own materials and spare gear.
 		for (Item item : p.getInventory().getItems())
 		{
-			if (!item.isEquipped() && item.isTradeable() && !item.isQuestItem() && (item.getId() != PhantomGear.ADENA))
+			if (!item.isEquipped() && item.isTradeable() && !item.isQuestItem() && (item.getId() != PhantomGear.ADENA) && !org.l2jmobius.gameserver.custom.stage.ServerStage.isItemLocked(item.getId()))
 			{
 				final PhantomEconomy.Category c = PhantomEconomy.category(item.getId());
 				if ((c == PhantomEconomy.Category.MATERIAL) || (c == PhantomEconomy.Category.GEAR))
@@ -149,6 +149,10 @@ public final class PhantomStores
 			for (int i = 0; (i < 4) && !gear.isEmpty(); i++)
 			{
 				final int id = gear.get(Rnd.get(gear.size()));
+				if (org.l2jmobius.gameserver.custom.stage.ServerStage.isItemLocked(id))
+				{
+					continue;
+				}
 				final long cost = ((long) PhantomEconomy.basePrice(id) * PhantomConfig.SHOP_GEAR_STOCK_COST_PERCENT) / 100;
 				if ((cost <= budget) && PhantomEconomy.pay(p, cost))
 				{
@@ -176,6 +180,10 @@ public final class PhantomStores
 	/** Buy count items at the NPC price and list them; returns the adena spent. */
 	private static long stock(Player p, TradeList list, int itemId, int count, long budget)
 	{
+		if (org.l2jmobius.gameserver.custom.stage.ServerStage.isItemLocked(itemId))
+		{
+			return 0;
+		}
 		final int bought = PhantomEconomy.buy(p, itemId, count, budget);
 		if (bought <= 0)
 		{
@@ -203,6 +211,10 @@ public final class PhantomStores
 		for (int i = 0; (i < kinds) && (budget > 0); i++)
 		{
 			final int id = mats.get(Rnd.get(mats.size()));
+			if (org.l2jmobius.gameserver.custom.stage.ServerStage.isItemLocked(id))
+			{
+				continue;
+			}
 			final int price = PhantomEconomy.buyPrice(id);
 			final int count = (int) Math.min(Rnd.get(20, 200), budget / price);
 			if (count > 0)
@@ -314,11 +326,19 @@ public final class PhantomStores
 		final List<String> parts = new ArrayList<>();
 		for (TradeItem ti : list.getItems())
 		{
+			if (org.l2jmobius.gameserver.custom.stage.ServerStage.isItemLocked(ti.getItem().getId()))
+			{
+				continue; // never advertise what the stage does not allow
+			}
 			parts.add(shortName(ti.getItem().getId()) + " " + PhantomEconomy.shortPrice(ti.getPrice()));
 			if (parts.size() >= 3)
 			{
 				break;
 			}
+		}
+		if (parts.isEmpty())
+		{
+			return null;
 		}
 		final String items = String.join(", ", parts);
 		final String line = PhantomChat.line(buy ? "store_buy" : "store_sell", PhantomChat.persona(p), Map.of("items", items));
