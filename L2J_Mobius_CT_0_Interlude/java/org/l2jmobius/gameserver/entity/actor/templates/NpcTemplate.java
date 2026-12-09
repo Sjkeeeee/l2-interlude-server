@@ -859,6 +859,23 @@ public class NpcTemplate extends CreatureTemplate
 		return null;
 	}
 	
+	/**
+	 * Retail rates (aCis): when a rate pushes the chance above 100%, the whole part gives extra items and the remainder is rolled, so a x3 server gives 3x of a 100% item and 1.5x of a 50% item, not x9.
+	 * @param chance the final chance in percent (item chance * group chance * rate)
+	 * @return the amount multiplier, always 1 when the chance is 100% or lower (plain x1 servers)
+	 */
+	private static double getChanceOverflowMultiplier(double chance)
+	{
+		if (chance <= 100)
+		{
+			return 1;
+		}
+		
+		final double multiplier = chance / 100;
+		final int whole = (int) multiplier;
+		return whole + ((Rnd.nextDouble() < (multiplier - whole)) ? 1 : 0);
+	}
+	
 	private List<ItemHolder> calculateGroupDrops(Creature victim, Creature killer)
 	{
 		// level difference calculations
@@ -1198,6 +1215,9 @@ public class NpcTemplate extends CreatureTemplate
 				}
 			}
 			
+			// chance above 100% (rates) gives extra items
+			rateAmount *= getChanceOverflowMultiplier(chance);
+			
 			// finally
 			return new ItemHolder(itemId, (int) (Rnd.get(dropItem.getMin(), dropItem.getMax()) * rateAmount));
 		}
@@ -1335,6 +1355,9 @@ public class NpcTemplate extends CreatureTemplate
 						}
 					}
 					
+					// chance above 100% (rates) gives extra items
+					rateAmount *= getChanceOverflowMultiplier(dropItem.getChance() * rateChance);
+					
 					// finally
 					return new ItemHolder(itemId, (int) (Rnd.get(dropItem.getMin(), dropItem.getMax()) * rateAmount));
 				}
@@ -1369,6 +1392,9 @@ public class NpcTemplate extends CreatureTemplate
 					{
 						rateAmount *= PremiumSystemConfig.PREMIUM_RATE_SPOIL_AMOUNT;
 					}
+					
+					// chance above 100% (rates) gives extra items
+					rateAmount *= getChanceOverflowMultiplier(dropItem.getChance() * rateChance);
 					
 					// finally
 					return new ItemHolder(dropItem.getItemId(), (int) (Rnd.get(dropItem.getMin(), dropItem.getMax()) * rateAmount));

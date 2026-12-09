@@ -53,7 +53,7 @@ No server bug found in the quest scripts.
 | Monthly period, 18:00-00:00 daily, 6 min fights, 18 start points, +3 weekly, 5 classed / 9 non-classed, max 10 points, hero points 300 | OK | `Olympiad.ini` = aCis `events.properties`; boot log period/weekly change |
 | Hero selection (>= 9 fights, >= 1 win, by points) | OK | SQL in `Olympiad.java` |
 | Points per fight: at least 1 (aCis clamp), tie uses the match divider (3 classed / 5 non-classed) | FIXED | `OlympiadGame.java` |
-| Wait before teleport 120 s (aCis 30 s) | OPEN | Mobius only accepts 120/60/30/15/5; retail value not confirmed, left 120 |
+| Wait before teleport 120 s (aCis 30 s) | FIXED (step 4) | OlympiadWaitTime 30 as in aCis (Mobius accepts 120/60/30/15/5) |
 | Live match | OPEN | Needs two nobles online at 18:00-00:00 |
 
 ## 6. Basic services
@@ -81,7 +81,7 @@ No server bug found in the quest scripts.
 | MaximumFreightSlots | 200 | 20 | aCis |
 | StrictSevenSigns | False | True | retail |
 | Rates | x1 | x1 (unchanged) | |
-| Left as is (no confirmed retail value): private store slots 4/3 sell, 5/4 buy (aCis 5/4); MaxRunSpeed 250, MaxEvasion 250, MaxPCrit 500, MaxMCrit 200 (old L2J Interlude caps); OlympiadWaitTime 120; offline trade on (custom, popular on x1); Random monster spawn offset 150 (Mobius); /time shows server time | | | OPEN |
+| Left as is (no confirmed retail value): MaxRunSpeed 250, MaxEvasion 250, MaxPCrit 500, MaxMCrit 200 (old L2J Interlude caps); /time shows server time | | | OPEN |
 
 # Roadmap step 3: sieges, clan halls, epic bosses (live tests 9 Dec 2026, bot clients + GM chars)
 
@@ -134,3 +134,45 @@ No server bug found in the quest scripts.
 | Entry, AI phases, teleport-out | OK (earlier PRs #7/#8) | Antharas 29066-68, Valakas AI, Frintezza entry already checked against aCis |
 | ServerStage seal/unseal | FIXED | Unsealing a stage no longer forces "mobile + AI on" on every boss: Npc keeps the script's own flags while sealed and puts them back. Before, Core/QA larva/nurses would start walking and a sleeping Antharas would wake. Live: Core stayed immobile through stage C -> D |
 | Deep-blue drop rule | NOTE | A level-80 GM killing QA or Orfen gets only adena: the drop chance falls with the level gap, as in aCis/retail |
+
+## 13. Rates, balance and configs (roadmap step 4)
+Default is retail x1. Reference: aCis rev 409 configs. Presets: `config/presets/x1|x3|x7` + `apply_preset.bat/.ps1/.sh`.
+
+### Rates at x1 (Rates.ini, all reviewed)
+| Item | Value | Note |
+|---|---|---|
+| EXP, SP, party bonus, drop/spoil/raid/herb chance and amount, quest reward (EXP/SP/adena/items), quest item drop amount | 1 | Unchanged from retail. Adena amount 1, epic jewelry (6656-6662, 8191) fixed at 1 by item id |
+| Manor (RateDropManor), pet exp, sin eater, extractables, siege guard price, fishing | 1 | Retail |
+| DynamicExpRates.xml | all 1 | Disabled by itself (it only replaces RateXp when some level is not 1). Presets do not touch it |
+| Vitality | off | Player.ini EnableVitality False (not in Interlude) |
+| BossDropEnable | False | Custom extra boss drop off |
+
+### Non-retail features, state by default
+| Feature | State | Where |
+|---|---|---|
+| Champion mobs | OFF | Custom/ChampionMonsters.ini ChampionEnable False |
+| Wedding | OFF | Custom/Wedding.ini |
+| Premium / PC cafe points / vote-style bonuses | OFF | Custom/PremiumSystem.ini EnablePremiumSystem False, PcCafeEnabled False |
+| Custom community board (buffs, teleports, shop, premium) | OFF | CustomCommunityBoard False; the plain retail board `_bbshome` stays (EnableCommunityBoard True) |
+| Scheme buffer NPC, GM shop NPC, global gatekeeper, Nobless/Delevel masters, Rebirth, Transmog, Banking, Sell buffs, Free mounts, Faction (GvE), FakePlayers | OFF | The NPC templates in data/stats/npcs/custom are loaded but not spawned anywhere (only FakePlayers.xml spawns them, and that system is off); the matching .ini switches are False |
+| Auto-loot (items, adena, herbs, raids), AutoPlay, AutoPotions, offline play, captcha, PvP/PK item rewards, PvP announce, change password, online command | OFF | Player.ini AutoLoot* False; Custom/*.ini |
+| Free teleport | retail | Gatekeepers are free up to level 40 (MaxFreeTeleportLevel 40, as in Interlude); CommunityEnableTeleports only matters if the custom board is on |
+| Offline trade and offline craft | ON (kept on purpose) | Custom/OfflineTrade.ini. Common on x1 servers, no effect on balance. Set OfflineTradeEnable = False to remove it |
+| Random monster spawn offset (150 units) | FIXED -> OFF | Custom/RandomSpawns.ini EnableRandomMonsterSpawns False (mobs spawn on their retail points) |
+| Item auction | FIXED -> OFF | General.ini AltItemAuctionEnabled False (not in Interlude) |
+| Private store slots | FIXED | Player.ini 5 (dwarf) / 4 (others) for sell and buy, as aCis `MaxPvtStoreSlots` |
+| Olympiad wait before teleport | FIXED | Olympiad.ini OlympiadWaitTime 30 as aCis `OlyWaitTime` |
+| Seasonal events (Christmas, Heavy Medal, L2 Day) | OFF | Their `active` dates are in 2006/2007/2016, they never run |
+| Stat caps (MaxRunSpeed 250, MaxEvasion 250, MaxPCrit 500, MaxMCrit 200, MaxPAtk/MAtk) | left | As requested |
+
+### Drop scaling above x1 (code)
+At x1 the single-roll retail group logic (PR #22) runs. At any other rate the Mobius per-item logic runs: item chance x group chance x rate, so the expected drops per group are rate x retail (no extra multiplication). Problem found: a chance above 100% was just capped, so a 100% item at x3 still gave 1 item unless the amount rate was also raised, and raising both gave rate squared. Fixed in `NpcTemplate`: when item chance x rate exceeds 100%, the whole part gives that many copies and the remainder is rolled (aCis behaviour), for grouped drops, plain drops and spoil. At x1 nothing changes (chance never exceeds 100%). Presets therefore scale chance only; adena (always 100%) uses its own amount multiplier `DropAmountMultiplierByItemId 57,R`.
+
+### Presets
+| Preset | EXP/SP | Drop chance | Adena | Spoil chance | Quest reward EXP/SP/adena | Raid drop | Pet / sin eater exp |
+|---|---|---|---|---|---|---|---|
+| x1 (default) | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
+| x3 | 3 | 3 | 3 | 3 | 2 | 1 | 3 |
+| x7 | 7 | 7 | 7 | 5 | 3 | 1 | 7 |
+
+Presets only write keys of `Rates.ini` (merge, other keys and comments stay). Stage caps (`Custom/ServerStage.ini`) are never touched, so D/C/B/A/S level caps and grade locks work the same at every rate. Quest item drop amount stays 1 in all presets (Quest.giveItems also multiplies one-off quest items, which would break quest steps). The boot logs one line `Rates: EXP x.. SP x.. drop chance x..` for checking.
