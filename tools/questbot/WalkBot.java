@@ -87,6 +87,7 @@ public class WalkBot {
     for (String[] st : steps) {
       String sid = st[3], type = st[4]; int cf = condNum(st[5]), ct = condNum(st[6]); boolean optional = st[19].equals("1");
       if (type.equals("other") || optional) continue;
+      if (QuestBot.dead) { QuestBot.admin("res", 1500); QuestBot.dead = false; QuestBot.admin("heal", 500); }
       if (System.currentTimeMillis() > end) return "FAIL\t" + done + " steps\ttime budget used before step " + sid + " (cond " + QuestBot.cond(qid) + ")" + tail(notes);
       int cond = QuestBot.cond(qid);
       if ((cf == -1 && cond >= 0) || (cf >= 0 && cond >= 0 && cond > cf)) { log.println("[" + qid + "] skip " + sid + " (cond already " + cond + ")"); continue; } // behind us or another branch
@@ -182,6 +183,7 @@ public class WalkBot {
       if (done(qid, cf, ct, drops)) return null;
       List<Integer> objs = new ArrayList<>(); for (int m : mobs) objs.addAll(QuestBot.visibleAll(m));
       if (objs.isEmpty() && Arrays.stream(mobs).anyMatch(m -> m >= 25000 && m < 26000)) for (int i = 0; i < 80 && objs.isEmpty(); i++) { Swarm.sleep(100); for (int m : mobs) objs.addAll(QuestBot.visibleAll(m)); } // raid at its DB spawn: give the knownlist time
+      if (objs.isEmpty() && at != null && Arrays.stream(mobs).anyMatch(m -> m >= 25000 && m < 26000)) { c.target(c.myObj); Swarm.sleep(150); QuestBot.admin("spawnat " + mobs[0] + " " + at[0] + " " + at[1] + " " + at[2], 1000); log.println("  raid dead/not visible: GM //spawnat (raid respawn_time is in the future)"); for (int i = 0; i < 40 && objs.isEmpty(); i++) { Swarm.sleep(100); for (int m : mobs) objs.addAll(QuestBot.visibleAll(m)); } }
       if (objs.isEmpty()) { c.target(c.myObj); Swarm.sleep(150); QuestBot.admin("spawn_once " + mobs[batch++ % mobs.length] + " " + (single ? 1 : 4), 700); for (int i = 0; i < 25 && objs.isEmpty(); i++) { Swarm.sleep(100); for (int m : mobs) objs.addAll(QuestBot.visibleAll(m)); } }
       if (objs.isEmpty()) return "could not find or spawn " + st[11];
       for (int obj : objs) {
