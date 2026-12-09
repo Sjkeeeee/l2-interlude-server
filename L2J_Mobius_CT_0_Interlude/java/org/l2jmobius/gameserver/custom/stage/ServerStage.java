@@ -310,7 +310,16 @@ public final class ServerStage
 	 */
 	public static CrystalType itemGrade(int itemId)
 	{
-		return ITEM_GRADES.computeIfAbsent(itemId, ServerStage::computeGrade);
+		// Not computeIfAbsent: computeGrade can call itemGrade again (recipe -> product), and a nested
+		// computeIfAbsent on the same ConcurrentHashMap throws "Recursive update".
+		final CrystalType cached = ITEM_GRADES.get(itemId);
+		if (cached != null)
+		{
+			return cached;
+		}
+		final CrystalType grade = computeGrade(itemId);
+		ITEM_GRADES.put(itemId, grade);
+		return grade;
 	}
 	
 	private static CrystalType computeGrade(int itemId)
