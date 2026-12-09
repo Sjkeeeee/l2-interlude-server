@@ -70,10 +70,21 @@ public class RequestJoinParty extends ClientPacket
 		{
 			if ((target != requestor) && !target.isInParty())
 			{
+				final PartyDistributionType type = PartyDistributionType.findById(_partyDistributionTypeId);
+				if ((type != null) && !requestor.isInParty())
+				{
+					requestor.setPartyDistributionType(type);
+				}
 				final SystemMessage invited = new SystemMessage(SystemMessageId.YOU_HAVE_INVITED_S1_TO_YOUR_PARTY);
 				invited.addString(target.getName());
 				requestor.sendPacket(invited);
 				PhantomManager.getInstance().onPartyInvite(requestor, target);
+			}
+			else if (target.isInParty())
+			{
+				final SystemMessage sm = new SystemMessage(SystemMessageId.S1_IS_A_MEMBER_OF_ANOTHER_PARTY_AND_CANNOT_BE_INVITED);
+				sm.addString(target.getName());
+				requestor.sendPacket(sm);
 			}
 			return;
 		}

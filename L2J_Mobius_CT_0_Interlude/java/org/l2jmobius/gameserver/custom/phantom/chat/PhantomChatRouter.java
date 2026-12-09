@@ -137,6 +137,7 @@ public final class PhantomChatRouter
 		switch (event.kind())
 		{
 			case MENTION -> PhantomChat.say(event.phantom(), line);
+			case PARTY_MENTION -> PhantomChat.party(event.phantom(), line);
 			default -> PhantomChat.whisper(event.phantom(), event.sender(), line);
 		}
 	}

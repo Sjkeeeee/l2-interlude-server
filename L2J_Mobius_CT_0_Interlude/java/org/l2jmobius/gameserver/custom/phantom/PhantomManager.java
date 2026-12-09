@@ -123,6 +123,7 @@ public final class PhantomManager
 		_initialized = true;
 		PhantomSpots.load();
 		PhantomChat.load();
+		PhantomEconomy.load();
 		loadStored();
 		
 		// Chat hook: a live player writing a phantom's name nearby (or in shout / trade) is a direct address.
@@ -130,6 +131,7 @@ public final class PhantomManager
 		
 		PhantomTaskManager.getInstance().start();
 		ThreadPool.scheduleAtFixedRate(this::chatTick, 20_000L, PhantomConfig.CHAT_TICK_SEC * 1000L);
+		ThreadPool.scheduleAtFixedRate(PhantomClans::tick, 90_000L, 60_000L);
 		
 		if (PhantomConfig.STATS_LOG_MINUTES > 0)
 		{
@@ -189,6 +191,19 @@ public final class PhantomManager
 		return (player != null) && (player.getClient() == null) && getInstance()._active.containsKey(player.getObjectId());
 	}
 	
+	/** @return true for any character of the phantom account (online or stored). */
+	public boolean isPhantomCharacter(int objectId)
+	{
+		if (_active.containsKey(objectId))
+		{
+			return true;
+		}
+		synchronized (_stored)
+		{
+			return _stored.contains(objectId);
+		}
+	}
+	
 	public PhantomBrain getBrain(Player player)
 	{
 		return player == null ? null : _active.get(player.getObjectId());
@@ -244,11 +259,16 @@ public final class PhantomManager
 		}
 		final PhantomTaskManager tm = PhantomTaskManager.getInstance();
 		final PhantomChatRouter r = PhantomChatRouter.getInstance();
-		final List<String> lines = new ArrayList<>(4);
+		final List<String> lines = new ArrayList<>(9);
 		lines.add("Phantoms: " + stats());
 		lines.add("Phantoms: states=" + states + " kills=" + kills + " deaths=" + deaths + " pickups=" + pickups + " potions=" + potions + " trips=" + trips);
 		lines.add(String.format("Phantoms: decisions=%d, decision CPU %.2f%% of one core", tm.thinks.get(), tm.thinkLoad() * 100));
 		lines.add("Phantoms: chat ambient=" + r.ambientLines.get() + " template=" + r.templateReplies.get() + " llm=" + r.llmCalls.get() + " llmFallback=" + r.llmFallbacks.get() + " llmDenied=" + r.llmDenied.get() + " brain=" + PhantomConfig.CHAT_BRAIN + " (" + r.getLlmBrain().name() + " available=" + r.getLlmBrain().isAvailable() + ")");
+		lines.add("Phantoms: " + PhantomEconomy.stats());
+		lines.add("Phantoms: " + PhantomStores.stats());
+		lines.add("Phantoms: " + PhantomParty.stats());
+		lines.add("Phantoms: " + PhantomClans.stats());
+		lines.add("Phantoms: " + PhantomStage.status());
 		return lines;
 	}
 	
@@ -397,9 +417,10 @@ public final class PhantomManager
 		PhantomGear.changeClassIfDue(player);
 		PhantomGear.changeClassIfDue(player);
 		PhantomGear.learnSkills(player);
-		PhantomGear.equipForLevel(player);
-		PhantomGear.restock(player);
+		PhantomGear.equipForLevel(player, false);
+		// Starting adena first: the first supplies are bought from it (the free floor is only for broke phantoms).
 		player.addAdena(ItemProcessType.REWARD, Math.max(1000, level * 2000), null, false);
+		PhantomGear.restock(player);
 		if (!PhantomConfig.TITLES.isEmpty() && (Rnd.get(100) < PhantomConfig.TITLE_PERCENT))
 		{
 			player.setTitle(PhantomConfig.TITLES.get(Rnd.get(PhantomConfig.TITLES.size())));
@@ -524,6 +545,11 @@ public final class PhantomManager
 	{
 		despawn(-1);
 		loadStored();
+		final int clans = PhantomClans.destroyAll();
+		if (clans > 0)
+		{
+			LOGGER.info("Phantoms: purge disbanded " + clans + " phantom clans.");
+		}
 		final List<Integer> ids;
 		synchronized (_stored)
 		{
@@ -674,6 +700,47 @@ public final class PhantomManager
 				final String line = PhantomChat.line(Rnd.nextBoolean() ? "amb_trade" : "trade", PhantomChat.persona(p), Map.of());
 				PhantomChat.shout(p, ChatType.TRADE, line);
 			}
+			// Store owners advertise what their store really sells / buys.
+			final int adverts = chance(PhantomConfig.CHAT_TRADE_PER_MINUTE * perTick * PhantomConfig.SHOP_TRADE_CHAT_STORE_PERCENT / 100.0);
+			if (adverts > 0)
+			{
+				int n = 0;
+				for (PhantomBrain b : list)
+				{
+					if ((n < adverts) && PhantomStores.isOpen(b.getPlayer()))
+					{
+						final String line = PhantomStores.advert(b.getPlayer());
+						if (line != null)
+						{
+							PhantomChat.shout(b.getPlayer(), ChatType.TRADE, line);
+							n++;
+						}
+					}
+				}
+			}
+			// Party chat (groups and live parties) and clan chat.
+			final int party = chance(PhantomConfig.PARTY_CHAT_PER_MINUTE * perTick);
+			final int clan = chance(PhantomConfig.CLAN_CHAT_PER_MINUTE * perTick);
+			int np = 0;
+			int nc = 0;
+			for (PhantomBrain b : list)
+			{
+				if ((np >= party) && (nc >= clan))
+				{
+					break;
+				}
+				final Player p = b.getPlayer();
+				if ((np < party) && b.isFollowing() && p.isInParty())
+				{
+					PhantomParty.partyLine(p, Rnd.nextBoolean() ? "group_banter" : "amb_group_banter");
+					np++;
+				}
+				else if ((nc < clan) && (p.getClan() != null))
+				{
+					PhantomClans.chat(p);
+					nc++;
+				}
+			}
 		}
 		catch (Exception e)
 		{
@@ -701,15 +768,10 @@ public final class PhantomManager
 		PhantomChatRouter.getInstance().direct(new ChatEvent(ChatEvent.Kind.WHISPER, phantom, sender, text));
 	}
 	
-	/** Hook from RequestJoinParty: a player invited a phantom. Phase 1: the phantom declines (with a chat answer); accepting is phase 2. */
+	/** Hook from RequestJoinParty: a player invited a phantom; it accepts within reason (level gap, current activity) or declines with a chat answer. */
 	public void onPartyInvite(Player requestor, Player phantom)
 	{
-		ThreadPool.schedule(() ->
-		{
-			final SystemMessage sm = new SystemMessage(SystemMessageId.THE_PLAYER_DECLINED_TO_JOIN_YOUR_PARTY);
-			requestor.sendPacket(sm);
-		}, Rnd.get(1500, 4000));
-		PhantomChatRouter.getInstance().direct(new ChatEvent(ChatEvent.Kind.PARTY_INVITE, phantom, requestor, ""));
+		PhantomParty.onInvite(requestor, phantom);
 	}
 	
 	/** Global chat listener: a live player wrote a nearby phantom's name in general chat, or any phantom's name in shout / trade. */
@@ -721,6 +783,26 @@ public final class PhantomManager
 			return;
 		}
 		final ChatType type = event.getChatType();
+		if (type == ChatType.PARTY)
+		{
+			// A live player talking in a party with phantoms: one phantom member may answer (only when addressed by name or with a question).
+			final org.l2jmobius.gameserver.entity.groups.Party party = sender.getParty();
+			final String text = event.getText();
+			if ((party == null) || (text == null) || (text.length() < 2))
+			{
+				return;
+			}
+			final String lower = text.toLowerCase();
+			for (Player p : party.getMembers())
+			{
+				if (isPhantom(p) && (lower.contains(p.getName().toLowerCase()) || lower.contains("?")))
+				{
+					PhantomChatRouter.getInstance().direct(new ChatEvent(ChatEvent.Kind.PARTY_MENTION, p, sender, text));
+					return;
+				}
+			}
+			return;
+		}
 		if ((type != ChatType.GENERAL) && (type != ChatType.SHOUT) && (type != ChatType.TRADE))
 		{
 			return;

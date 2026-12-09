@@ -93,8 +93,53 @@ public final class PhantomConfig
 	public static int GROK_HISTORY_LINES;
 	public static int GROK_MAX_REPLY_CHARS;
 	
-	// Party invites from live players (phase 1: always declined politely).
+	// Economy: real adena flow with a safety floor.
+	public static int GEAR_PRICE_PERCENT;
+	public static int FLOOR_POTIONS;
+	public static int FLOOR_SOE;
+	
+	// Private stores.
+	public static boolean SHOP_ENABLED;
+	public static int SHOP_PERCENT;
+	public static int SHOP_MAX_PER_TOWN;
+	public static int SHOP_MIN_MINUTES;
+	public static int SHOP_MAX_MINUTES;
+	public static int SHOP_BUY_STORE_PERCENT;
+	public static int SHOP_STOCK_BUDGET_PERCENT;
+	public static int SHOP_GEAR_STOCK_COST_PERCENT;
+	public static int[] SHOP_PRICE_CONSUMABLE;
+	public static int[] SHOP_PRICE_MATERIAL;
+	public static int[] SHOP_PRICE_GEAR;
+	public static int[] SHOP_BUY_PRICE_MATERIAL;
+	public static int SHOP_TRADE_CHAT_STORE_PERCENT;
+	
+	// Party.
 	public static int PARTY_INVITE_ACCEPT_PERCENT;
+	public static int PARTY_MAX_LEVEL_GAP;
+	public static int PARTY_MIN_MINUTES;
+	public static int PARTY_MAX_MINUTES;
+	public static int PARTY_CHAT_PER_MINUTE;
+	public static int GROUP_PERCENT;
+	public static int GROUP_SIZE_MAX;
+	
+	// Clans.
+	public static boolean CLAN_ENABLED;
+	public static int CLAN_COUNT;
+	public static int CLAN_JOIN_PERCENT;
+	public static int CLAN_CHAT_PER_MINUTE;
+	public static int CLAN_MAX_LEVEL;
+	public static int CLAN_LEVEL_UP_ADENA;
+	
+	// Server stages (Erica style).
+	public static boolean STAGE_ENABLED;
+	public static String STAGE_MODE;
+	public static String STAGE_START_DATE;
+	public static int STAGE_DEFAULT;
+	public static int[] STAGE_DAYS;
+	public static String[] STAGE_NAMES;
+	public static int[] STAGE_LEVEL_CAPS;
+	public static int[] STAGE_CLAN_LEVEL_CAPS;
+	public static final Map<String, Integer> STAGE_ZONE_OPEN = new LinkedHashMap<>();
 	
 	private PhantomConfig()
 	{
@@ -140,7 +185,7 @@ public final class PhantomConfig
 		SUPPLY_SHOTS = c.getInt("SupplyShots", 500);
 		SUPPLY_POTIONS = c.getInt("SupplyPotions", 20);
 		SUPPLY_ARROWS = c.getInt("SupplyArrows", 1000);
-		SELL_LOOT_PERCENT = c.getInt("SellLootPercent", 50);
+		SELL_LOOT_PERCENT = c.getInt("SellLootPercent", 100);
 		CLASS_CHANGE_SECOND_LEVEL = c.getInt("SecondClassLevel", 20);
 		CLASS_CHANGE_THIRD_LEVEL = c.getInt("ThirdClassLevel", 40);
 		TITLE_PERCENT = c.getInt("TitlePercent", 10);
@@ -212,7 +257,7 @@ public final class PhantomConfig
 		CHAT_BRAIN = c.getString("ChatBrain", "template").trim().toLowerCase();
 		GROK_API_KEY = c.getString("GrokApiKey", "").trim();
 		GROK_API_URL = c.getString("GrokApiUrl", "https://api.x.ai/v1/chat/completions").trim();
-		GROK_MODEL = c.getString("GrokModel", "grok-4.3").trim();
+		GROK_MODEL = c.getString("GrokModel", "grok-4.20-0309-non-reasoning").trim();
 		GROK_TIMEOUT_MS = c.getInt("GrokTimeoutMs", 6000);
 		GROK_MAX_PER_PHANTOM_PER_MINUTE = c.getInt("GrokMaxCallsPerPhantomPerMinute", 2);
 		GROK_MAX_PER_PLAYER_PER_MINUTE = c.getInt("GrokMaxCallsPerPlayerPerMinute", 3);
@@ -220,7 +265,97 @@ public final class PhantomConfig
 		GROK_HISTORY_LINES = c.getInt("GrokHistoryLines", 4);
 		GROK_MAX_REPLY_CHARS = c.getInt("GrokMaxReplyChars", 90);
 		
-		PARTY_INVITE_ACCEPT_PERCENT = c.getInt("PartyInviteAcceptPercent", 0);
+		GEAR_PRICE_PERCENT = c.getInt("GearPricePercent", 50);
+		FLOOR_POTIONS = c.getInt("FloorPotions", 5);
+		FLOOR_SOE = c.getInt("FloorScrollsOfEscape", 1);
+		
+		SHOP_ENABLED = c.getBoolean("ShopEnabled", true);
+		SHOP_PERCENT = c.getInt("ShopPercent", 12);
+		SHOP_MAX_PER_TOWN = c.getInt("ShopMaxPerTown", 6);
+		SHOP_MIN_MINUTES = c.getInt("ShopMinMinutes", 10);
+		SHOP_MAX_MINUTES = Math.max(SHOP_MIN_MINUTES + 1, c.getInt("ShopMaxMinutes", 40));
+		SHOP_BUY_STORE_PERCENT = c.getInt("ShopBuyStorePercent", 30);
+		SHOP_STOCK_BUDGET_PERCENT = c.getInt("ShopStockBudgetPercent", 60);
+		SHOP_GEAR_STOCK_COST_PERCENT = c.getInt("ShopGearStockCostPercent", 60);
+		SHOP_PRICE_CONSUMABLE = range(c.getString("ShopPriceConsumable", "100,125"));
+		SHOP_PRICE_MATERIAL = range(c.getString("ShopPriceMaterial", "150,250"));
+		SHOP_PRICE_GEAR = range(c.getString("ShopPriceGear", "75,100"));
+		SHOP_BUY_PRICE_MATERIAL = range(c.getString("ShopBuyPriceMaterial", "60,90"));
+		SHOP_TRADE_CHAT_STORE_PERCENT = c.getInt("ShopTradeChatStorePercent", 70);
+		
+		PARTY_INVITE_ACCEPT_PERCENT = c.getInt("PartyInviteAcceptPercent", 60);
+		PARTY_MAX_LEVEL_GAP = c.getInt("PartyMaxLevelGap", 8);
+		PARTY_MIN_MINUTES = c.getInt("PartyMinMinutes", 15);
+		PARTY_MAX_MINUTES = Math.max(PARTY_MIN_MINUTES + 1, c.getInt("PartyMaxMinutes", 40));
+		PARTY_CHAT_PER_MINUTE = c.getInt("PartyChatPerMinute", 2);
+		GROUP_PERCENT = c.getInt("GroupPercent", 10);
+		GROUP_SIZE_MAX = Math.max(2, Math.min(9, c.getInt("GroupSizeMax", 3)));
+		
+		CLAN_ENABLED = c.getBoolean("ClanEnabled", true);
+		CLAN_COUNT = c.getInt("ClanCount", 4);
+		CLAN_JOIN_PERCENT = c.getInt("ClanJoinPercent", 35);
+		CLAN_CHAT_PER_MINUTE = c.getInt("ClanChatPerMinute", 2);
+		CLAN_MAX_LEVEL = c.getInt("ClanMaxLevel", 2);
+		CLAN_LEVEL_UP_ADENA = c.getInt("ClanLevelUpAdena", 650000);
+		
+		STAGE_ENABLED = c.getBoolean("StageEnabled", false);
+		STAGE_MODE = c.getString("StageMode", "manual").trim().toLowerCase();
+		STAGE_START_DATE = c.getString("StageStartDate", "").trim();
+		STAGE_DEFAULT = c.getInt("StageDefault", 1);
+		STAGE_DAYS = ints(c.getString("StageDays", "21,21,21,28"));
+		STAGE_NAMES = c.getString("StageNames", "C,B,Low A,Top A,S").split(",");
+		for (int i = 0; i < STAGE_NAMES.length; i++)
+		{
+			STAGE_NAMES[i] = STAGE_NAMES[i].trim();
+		}
+		STAGE_LEVEL_CAPS = ints(c.getString("StageLevelCaps", "51,60,68,76,0"));
+		STAGE_CLAN_LEVEL_CAPS = ints(c.getString("StageClanLevelCaps", "4,5,6,8,8"));
+		STAGE_ZONE_OPEN.clear();
+		for (String t : c.getString("StageZoneOpen", "").split("[,;]"))
+		{
+			final String[] kv = t.trim().split(":");
+			if (kv.length == 2)
+			{
+				try
+				{
+					STAGE_ZONE_OPEN.put(kv[0].trim(), Integer.parseInt(kv[1].trim()));
+				}
+				catch (NumberFormatException e)
+				{
+					// Skip a broken entry.
+				}
+			}
+		}
+	}
+	
+	private static int[] ints(String value)
+	{
+		final List<Integer> list = new ArrayList<>();
+		for (String s : value.split(","))
+		{
+			try
+			{
+				list.add(Integer.parseInt(s.trim()));
+			}
+			catch (NumberFormatException e)
+			{
+				// Skip.
+			}
+		}
+		return list.stream().mapToInt(Integer::intValue).toArray();
+	}
+	
+	/** "min,max" percent range. */
+	private static int[] range(String value)
+	{
+		final int[] v = ints(value);
+		final int min = v.length > 0 ? v[0] : 100;
+		final int max = v.length > 1 ? Math.max(min, v[1]) : min;
+		return new int[]
+		{
+			min,
+			max
+		};
 	}
 	
 	/**

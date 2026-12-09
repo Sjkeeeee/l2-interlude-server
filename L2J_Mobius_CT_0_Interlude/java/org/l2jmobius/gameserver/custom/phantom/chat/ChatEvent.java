@@ -20,8 +20,10 @@ public record ChatEvent(Kind kind, Player phantom, Player sender, String text)
 		WHISPER(true),
 		/** A live player wrote the phantom's name in nearby/shout/trade chat. Direct address. */
 		MENTION(true),
-		/** A live player invited the phantom to a party. Direct address. */
+		/** A live player invited the phantom to a party (text = the phantom's decision, see PhantomParty). Direct address. */
 		PARTY_INVITE(true),
+		/** A live party member wrote the phantom's name in party chat. Direct address, answered in party chat. */
+		PARTY_MENTION(true),
 		/** Background chatter, reactions (death, level up, greetings). Never goes to the LLM. */
 		AMBIENT(false);
 		

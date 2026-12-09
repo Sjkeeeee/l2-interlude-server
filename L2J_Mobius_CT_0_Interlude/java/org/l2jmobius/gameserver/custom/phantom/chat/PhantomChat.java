@@ -192,6 +192,26 @@ public final class PhantomChat
 		}
 	}
 	
+	/** Party chat. */
+	public static void party(Player phantom, String text)
+	{
+		if ((text == null) || text.isBlank() || (phantom.getParty() == null))
+		{
+			return;
+		}
+		phantom.getParty().broadcastPacket(new CreatureSay(phantom, ChatType.PARTY, phantom.getName(), cut(text)));
+	}
+	
+	/** Clan chat. */
+	public static void clan(Player phantom, String text)
+	{
+		if ((text == null) || text.isBlank() || (phantom.getClan() == null))
+		{
+			return;
+		}
+		phantom.getClan().broadcastToOnlineMembers(new CreatureSay(phantom, ChatType.CLAN, phantom.getName(), cut(text)));
+	}
+	
 	/** A private message from the phantom to a player. */
 	public static void whisper(Player phantom, Player target, String text)
 	{

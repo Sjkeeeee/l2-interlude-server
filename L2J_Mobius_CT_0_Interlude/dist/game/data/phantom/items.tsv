@@ -1,0 +1,1710 @@
+# id en ru kind shopPrice
+1	Short Sword	Короткий Меч	weapon	883
+2	Long Sword	Длинный Меч	weapon	149600
+3	Broadsword	Широкий Меч	weapon	14375
+4	Club	Дубина	weapon	883
+5	Mace	Булава	weapon	14375
+7	Apprentice's Rod	Жезл Новичка	weapon	883
+8	Willow Staff	Ивовый Посох	weapon	14375
+9	Cedar Staff	Кедровый Посох	weapon	62215
+11	Bone Dagger	Костяной Кинжал	weapon	883
+12	Knife	Нож	weapon	14375
+13	Short Bow	Короткий Лук	weapon	883
+14	Bow	Лук	weapon	14375
+15	Short Spear	Короткое Копье	weapon	149600
+16	Long Spear	Копье	weapon	268400
+17	Wooden Arrow	Деревянная Стрела	arrow	2
+18	Leather Shield	Кожаный Щит	weapon	44
+19	Small Shield	Маленький Щит	weapon	733
+20	Buckler	Баклер	weapon	3197
+21	Shirt	Рубаха	armor	169
+22	Leather Shirt	Кожаная Рубаха	armor	2794
+23	Wooden Breastplate	Деревянная Кираса	armor	9154
+24	Bone Breastplate	Костяная Кираса	armor	22330
+25	Piece Bone Breastplate	Составная Костяная Кираса	armor	34980
+26	Bronze Breastplate	Бронзовая Кираса	armor	54120
+27	Hard Leather Shirt	Рубаха из Толстой Кожи	armor	40590
+28	Pants	Бриджи	armor	105
+29	Leather Pants	Кожаные Бриджи	armor	1748
+30	Hard Leather Pants	Бриджи из Толстой Кожи	armor	5715
+31	Bone Gaiters	Костяные Набедренники	armor	13970
+32	Piece Bone Gaiters	Составные Костяные Набедренники	armor	21890
+33	Hard Leather Gaiters	Набедренники из Толстой Кожи	armor	25300
+34	Bronze Gaiters	Бронзовые Набедренники	armor	33770
+35	Cloth Shoes	Матерчатые Ботинки	armor	42
+36	Leather Sandals	Кожаные Сандалии	armor	42
+37	Leather Shoes	Кожаные Ботинки	armor	3047
+38	Low Boots	Простые Сапоги	armor	7447
+39	Boots	Сапоги	armor	13530
+40	Leather Boots	Кожаные Сапоги	armor	22990
+41	Cloth Cap	Матерчатая Шляпа	armor	63
+42	Leather Cap	Кожаная Шляпа	armor	1047
+43	Wooden Helmet	Деревянный Шлем	armor	4577
+44	Leather Helmet	Кожаный Шлем	armor	11220
+45	Bone Helmet	Костяной Шлем	armor	34430
+46	Bronze Helmet	Бронзовый Шлем	armor	55000
+47	Helmet	Шлем	armor	83820
+48	Short Gloves	Короткие Перчатки	armor	42
+49	Gloves	Перчатки	armor	3047
+50	Leather Gloves	Кожаные Перчатки	armor	7447
+51	Bracer	Наручи	armor	13530
+57	Adena	Адена	none	0
+58	Mithril Breastplate	Мифриловая Кираса	armor	201300
+59	Mithril Gaiters	Мифриловые Набедренники	armor	139700
+60	Composite Armor	Композитный Доспех	equipment	0
+61	Mithril Gloves	Мифриловые Перчатки	armor	0
+63	Gauntlets	Рукавицы	armor	55880
+64	Composite Boots	Композитные Сапоги	equipment	0
+66	Gladius	Гладиус	weapon	62215
+68	Falchion	Фальшион	weapon	268400
+69	Bastard Sword	Полуторный Меч	weapon	708400
+70	Claymore	Клеймор	weapon	0
+71	Flamberge	Фламберг	equipment	0
+72	Stormbringer	Громовержец	weapon	0
+78	Great Sword	Большой Меч	equipment	0
+79	Sword of Damascus	Дамаскус	equipment	0
+80	Tallum Blade	Клинок Таллума	equipment	0
+81	Dragon Slayer	Убийца Драконов	equipment	0
+83	Sword of Magic	Меч Магии	weapon	787600
+86	Tomahawk	Томагавк	weapon	708400
+87	Iron Hammer	Железный Молот	weapon	268400
+88	Morning Star	Моргенштерн	weapon	0
+90	Goat Head Staff	Рогатый Посох	weapon	1540000
+91	Heavy War Axe	Тяжелый Топор Войны	equipment	0
+93	Winged Spear	Крылатое Копье	weapon	1540000
+94	Bec de Corbin	Бердыш	equipment	0
+98	Halberd	Алебарда	equipment	0
+99	Apprentice's Spellbook	Книга Ученика	weapon	14375
+101	Scroll of Wisdom	Свиток Мудрости	weapon	449900
+102	Round Shield	Круглый Щит	weapon	7821
+107	Composite Shield	Композитный Щит	equipment	0
+112	Apprentice's Earring	Серьга Ученика	armor	56
+113	Mystic's Earring	Серьга Мистика	armor	932
+114	Earring of Strength	Серьга Силы	armor	4036
+115	Earring of Wisdom	Серьга Мудрости	armor	4036
+116	Magic Ring	Магическое Кольцо	armor	37
+118	Necklace of Magic	Ожерелье Магии	jewelry	75
+120	Sword of Reflection	Меч Отражения	weapon	0
+121	Sword of Watershadow	Меч Темной Воды	weapon	0
+123	Saber	Сабля	weapon	449900
+124	Two-Handed Sword	Двуручный Меч	weapon	1063700
+125	Spinebone Sword	Хребетный Меч	weapon	0
+126	Artisan's Sword	Меч Ремесленника	weapon	708400
+127	Crimson Sword	Багровый Меч	weapon	1063700
+128	Knight's Sword	Меч Рыцаря	weapon	0
+129	Sword of Revolution	Меч Революции	weapon	1540000
+130	Elven Sword	Меч Эльфов	weapon	1063700
+142	Keshanberk	Кешанберк	equipment	0
+144	Sword of Occult	Меч Оккультиста	weapon	787600
+148	Sword of Valhalla	Меч Вальхаллы	equipment	0
+150	Elemental Sword	Меч Стихий	equipment	0
+152	Heavy Chisel	Тяжелое Зубило	weapon	9280
+154	Dwarven Mace	Булава Гномов	weapon	62215
+155	Buzdygan	Палица	weapon	268400
+156	Hand Axe	Тесак	weapon	449900
+157	Spiked Club	Шипастая Дубина	weapon	1063700
+158	Tarbar	Тарбар	weapon	1540000
+167	Scalpel	Кирка	weapon	0
+172	Heavy Bone Club	Тяжелая Костяная Дубина	weapon	1540000
+176	Journeyman's Staff	Посох Наемника	weapon	149600
+177	Mage Staff	Магический Посох	weapon	268400
+178	Bone Staff	Костяной Посох	weapon	449900
+179	Mace of Prayer	Булава Послушника	weapon	708400
+182	Doom Hammer	Молот Рока	weapon	708400
+183	Mystic Staff	Посох Мистика	weapon	708400
+185	Staff of Mana	Посох Маны	weapon	708400
+186	Staff of Magic	Посох Магии	weapon	1063700
+195	Cursed Staff	Посох Проклятия	equipment	0
+212	Dasparion's Staff	Посох Даспариона	equipment	0
+215	Doom Dagger	Кинжал Рока	weapon	14375
+216	Dirk	Кортик	weapon	62215
+217	Shining Knife	Сверкающий Нож	weapon	0
+218	Throwing Knife	Метательный Нож	weapon	149600
+219	Sword Breaker	Мечелом	weapon	268400
+220	Crafted Dagger	Кованый Кинжал	weapon	449900
+222	Poniard Dagger	Трехгранный Кинжал	weapon	708400
+223	Kukuri	Кукри	weapon	1063700
+224	Maingauche	Дага	weapon	1540000
+225	Mithril Dagger	Мифриловый Кинжал	weapon	0
+231	Grace Dagger	Изящный Кинжал	equipment	0
+233	Dark Screamer	Кинжал Тьмы	equipment	0
+235	Bloody Orchid	Кровавая Орхидея	equipment	0
+236	Soul Separator	Душегуб	equipment	0
+238	Dagger of Mana	Кинжал Маны	weapon	1063700
+239	Mystic Knife	Нож Мистика	weapon	1063700
+241	Shilen Knife	Нож Шилен	weapon	1063700
+253	Spiked Gloves	Шипованные Перчатки	weapon	883
+254	Iron Gloves	Железные Перчатки	weapon	14375
+255	Fox Claw Gloves	Кастет Лисы	weapon	62215
+256	Cestus	Цестус	weapon	149600
+257	Viper's Fang	Клык Гадюки	weapon	268400
+258	Bagh-Nakh	Коготь Тигра	weapon	449900
+259	Single-Edged Jamadhr	Джамадхар	weapon	708400
+260	Triple-Edged Jamadhr	Трехгранный Джамадхар	weapon	1063700
+261	Bich'Hwa	Бичхва	weapon	1540000
+262	Scallop Jamadhr	Шипастый Джамадхар	weapon	0
+263	Chakram	Чакра	equipment	0
+265	Fisted Blade	Кастетные Клинки	equipment	0
+268	Bellion Cestus	Цестус Беллиона	equipment	0
+269	Blood Tornado	Кровавое Торнадо	equipment	0
+270	Dragon Grinder	Погибель Дракона	equipment	0
+271	Hunting Bow	Охотничий Лук	weapon	62215
+272	Forest Bow	Лесной Лук	weapon	149600
+273	Composition Bow	Композитный Лук	weapon	268400
+274	Strengthened Bow	Усиленный Лук	weapon	449900
+275	Long Bow	Длинный Лук	weapon	708400
+276	Elven Bow	Эльфийский Лук	weapon	708400
+278	Gastraphetes	Гастрафет	weapon	1063700
+279	Strengthened Long Bow	Усиленный Длинный Лук	weapon	1540000
+280	Light Crossbow	Легкий Лук	weapon	0
+284	Dark Elven Long Bow	Длинный Лук Темных Эльфов	equipment	0
+288	Carnage Bow	Кровавый Лук	equipment	0
+289	Soul Bow	Пронзатель Душ	equipment	0
+291	Trident	Трезубец	weapon	449900
+292	Pike	Гизарма	weapon	708400
+293	War Hammer	Молот Войны	weapon	1063700
+294	War Pick	Молот Смерти	weapon	1540000
+296	Dwarven Pike	Гизарма Гномов	weapon	1063700
+297	Glaive	Глефа	weapon	0
+300	Great Axe	Двуручный Топор	equipment	0
+305	Tallum Glaive	Глефа Таллума	equipment	0
+308	Buffalo's Horn	Рог Буйвола	weapon	883
+309	Tears of Eva	Слезы Евы	weapon	0
+310	Relic of The Saints	Реликвия Святых	weapon	149600
+312	Branch of Life	Ветвь Жизни	weapon	449900
+313	Temptation of Abyss	Искушение Бездны	weapon	0
+314	Proof of Revenge	Доказательство Возмездия	weapon	449900
+315	Divine Tome	Божественный Жезл	weapon	708400
+316	Blood of Saints	Кровь Святых	weapon	1063700
+317	Tome of Blood	Книга Крови	weapon	1063700
+318	Crucifix of Blood	Кровавое Распятие	weapon	1540000
+325	Horn of Glory	Рог Славы	weapon	0
+347	Ring Mail Breastplate	Кольчужная Кираса	armor	91850
+348	Scale Mail	Чешуйчатая Броня	armor	146300
+349	Compound Scale Mail	Составная Чешуйчатая Броня	armor	201300
+350	Dwarven Scale Mail	Чешуйчатая Броня Гномов	armor	201300
+351	Blast Plate	Закаленный Доспех	armor	223300
+352	Brigandine Tunic	Панцирная Туника	armor	328900
+353	Half Plate Armor	Полулаты	armor	0
+354	Chain Mail Shirt	Кольчужная Рубаха	equipment	0
+355	Dwarven Chain Mail Shirt	Кольчужная Рубаха Гномов	equipment	0
+356	Full Plate Armor	Полный Латный Доспех	equipment	0
+357	Zubei's Breastplate	Кираса Зубея	equipment	0
+358	Blue Wolf Breastplate	Кираса Синего Волка	equipment	0
+376	Iron Plate Gaiters	Железные Латные Набедренники	armor	57420
+377	Scale Gaiters	Чешуйчатые Набедренники	armor	91630
+378	Compound Scale Gaiters	Составные Чешуйчатые Набедренники	armor	139700
+379	Dwarven Scale Gaiters	Чешуйчатые Набедренники Гномов	armor	139700
+380	Plate Gaiters	Латные Набедренники	armor	0
+381	Chain Gaiters	Кольчужные Набедренники	equipment	0
+382	Dwarven Chain Gaiters	Кольчужные Набедренники Гномов	equipment	0
+390	Cotton Shirt	Хлопковая Рубаха	armor	22330
+391	Puma Skin Shirt	Рубаха из Шкуры Пумы	armor	68860
+392	Lion Skin Shirt	Рубаха из Шкуры Льва	armor	109890
+393	Mithril Banded Mail	Усиленная Мифрилом Броня	armor	167200
+394	Reinforced Leather Shirt	Укрепленная Кожаная Рубаха	armor	167200
+395	Manticore Skin Shirt	Рубаха из Шкуры Мантикоры	armor	246400
+396	Salamander Skin Mail	Рубаха из Кожи Саламандры	armor	0
+397	Mithril Shirt	Мифриловая Рубаха	equipment	0
+400	Theca Leather Armor	Кожаный Доспех Тека	equipment	0
+412	Cotton Pants	Хлопковые Бриджи	armor	13970
+413	Puma Skin Gaiters	Набедренники из Шкуры Пумы	armor	43010
+414	Lion Skin Gaiters	Набедренники из Шкуры Льва	armor	68750
+415	Mithril Banded Gaiters	Усиленные Мифрилом Набедренники	armor	104720
+416	Reinforced Leather Gaiters	Укрепленные Кожаные Набедренники	armor	104720
+417	Manticore Skin Gaiters	Набедренники из Шкуры Мантикоры	armor	154000
+418	Plated Leather Gaiters	Латные Кожаные Набедренники	equipment	0
+419	Rind Leather Gaiters	Набедренники из Грубой Кожи	equipment	0
+420	Theca Leather Gaiters	Кожаные Набедренники Тека	equipment	0
+426	Tunic	Туника	armor	169
+428	Feriotic Tunic	Ферритовая Туника	armor	2794
+429	Leather Tunic	Кожаная Туника	armor	9154
+432	Cursed Tunic	Проклятая Туника	armor	68860
+433	Elven Tunic	Туника Эльфов	armor	0
+434	White Tunic	Белая Туника	armor	109890
+435	Mystic's Tunic	Туника Мистика	armor	109890
+436	Tunic of Knowledge	Туника Знаний	armor	167200
+437	Mithril Tunic	Мифриловая Туника	armor	246400
+438	Sage's Rag	Накидка Мудреца	armor	0
+439	Karmian Tunic	Туника Кармиана	equipment	0
+440	Robe of Seal	Мантия Печати	equipment	0
+462	Stockings	Штаны	armor	105
+463	Feriotic Stockings	Ферритовые Штаны	armor	1748
+464	Leather Stockings	Кожаные Штаны	armor	5715
+465	Cursed Stockings	Проклятые Штаны	armor	43010
+466	Elven Stockings	Штаны Эльфов	armor	0
+467	Dark Stockings	Темные Штаны	armor	68750
+468	Mystic's Stockings	Штаны Мистика	armor	68750
+469	Stockings of Knowledge	Штаны Знаний	armor	104720
+470	Mithril Stockings	Мифриловые Штаны	armor	154000
+471	Karmian Stockings	Штаны Кармиана	equipment	0
+517	Composite Helmet	Композитный Шлем	equipment	0
+553	Iron Boots	Железные Ботинки	armor	55880
+554	Zubei's Boots	Сапоги Зубея	equipment	0
+604	Crafted Leather Gloves	Перчатки Выделанной Кожи	armor	22990
+605	Leather Gauntlets	Кожаные Рукавицы	armor	36630
+606	Rip Gauntlets	Рваные Рукавицы	armor	82170
+607	Ogre Power Gauntlets	Рукавицы Огра	armor	0
+608	Mithril Gauntlets	Мифриловые Рукавицы	equipment	0
+625	Bone Shield	Костяной Щит	weapon	14190
+626	Bronze Shield	Бронзовый Щит	weapon	24090
+627	Aspis	Аспис	weapon	38500
+628	Hoplon	Хоплон	weapon	58630
+629	Kite Shield	Треугольный Щит	weapon	86240
+630	Square Shield	Прямоугольный Щит	weapon	0
+631	Eldarake	Элдарейк	equipment	0
+632	Knight's Shield	Щит Рыцаря	equipment	0
+633	Zubei's Shield	Щит Зубея	equipment	0
+673	Avadon Shield	Щит Авадона	equipment	0
+729	Scroll: Enchant Weapon (Grade A)	Свиток: Зачаровать Оружие (А)	scroll	0
+730	Scroll: Enchant Armor (Grade A)	Свиток: Зачаровать Доспех (А)	scroll	0
+734	Haste Potion	Зелье Ускорения	potion	1320
+735	Potion of Alacrity	Зелье Быстрой Атаки	potion	2640
+736	Scroll of Escape	Свиток Телепорта	scroll	440
+737	Scroll of Resurrection	Свиток Воскрешения	scroll	2200
+845	Cat's Eye Earring	Серьга Кошачьего Глаза	armor	9779
+846	Coral Earring	Коралловая Серьга	armor	17600
+847	Red Crescent Earring	Серьга Багрового Полумесяца	armor	29590
+848	Enchanted Earring	Зачарованная Серьга	armor	46860
+849	Tiger's Eye Earring	Серьга Тигрового Глаза	armor	70730
+850	Elven Earring	Серьга Эльфов	armor	102740
+851	Omen Beast's Eye Earring	Серьга Зверя Знамения	armor	0
+852	Moonstone Earring	Серьга Лунного Камня	equipment	0
+853	Earring of Protection	Серьга Защиты	equipment	0
+854	Earring of Binding	Серьга Оков	equipment	0
+855	Nassen's Earring	Серьга Нассена	equipment	0
+856	Adamantite Earring	Адамантитовая Серьга	equipment	0
+875	Ring of Knowledge	Кольцо Знаний	armor	621
+876	Ring of Anguish	Кольцо Мучений	armor	2691
+877	Ring of Wisdom	Кольцо Мудрости	armor	6512
+878	Blue Coral Ring	Синее Коралловое Кольцо	armor	11770
+879	Enchanted Ring	Зачарованное Кольцо	armor	31240
+880	Black Pearl Ring	Кольцо из Черного Жемчуга	armor	47080
+881	Elven Ring	Кольцо Эльфов	armor	68530
+882	Mithril Ring	Мифриловое Кольцо	armor	0
+883	Aquastone Ring	Бирюзовое Кольцо	equipment	0
+884	Ring of Protection	Кольцо Защиты	equipment	0
+885	Ring of Ages	Кольцо Эпох	equipment	0
+886	Ring of Binding	Кольцо Оков	equipment	0
+887	Adamantite Ring	Адамантитовое Кольцо	equipment	0
+890	Ring of Devotion	Кольцо Преданности	armor	19800
+906	Necklace of Knowledge	Ожерелье Знаний	jewelry	1242
+907	Necklace of Anguish	Ожерелье Мучений	jewelry	5382
+908	Necklace of Wisdom	Ожерелье Мудрости	jewelry	13090
+909	Blue Diamond Necklace	Ожерелье с Синим Алмазом	jewelry	23430
+910	Necklace of Devotion	Ожерелье Преданности	jewelry	39490
+911	Enchanted Necklace	Зачарованное Ожерелье	jewelry	62480
+912	Near Forest Necklace	Ожерелье Подлеска	jewelry	94270
+913	Elven Necklace	Ожерелье Эльфов	jewelry	137500
+914	Necklace of Darkness	Ожерелье Тьмы	jewelry	0
+915	Aquastone Necklace	Бирюзовое Ожерелье	equipment	0
+917	Necklace of Mermaid	Ожерелье Русалки	equipment	0
+945	Skeleton Buckler	Баклер Скелета	weapon	0
+947	Scroll: Enchant Weapon (Grade B)	Свиток: Зачаровать Оружие (B)	scroll	0
+948	Scroll: Enchant Armor (Grade B)	Свиток: Зачаровать Доспех (B)	scroll	88000
+951	Scroll: Enchant Weapon (Grade C)	Свиток: Зачаровать Оружие (С)	scroll	0
+952	Scroll: Enchant Armor (Grade C)	Свиток: Зачаровать Доспех (С)	scroll	15000
+955	Scroll: Enchant Weapon (Grade D)	Свиток: Зачаровать Оружие (D)	scroll	0
+956	Scroll: Enchant Armor (Grade D)	Свиток: Зачаровать Доспех (D)	scroll	6600
+959	Scroll: Enchant Weapon (Grade S)	Свиток: Зачаровать Оружие (S)	scroll	0
+960	Scroll: Enchant Armor (Grade S)	Свиток: Зачаровать Доспех (S)	scroll	0
+1060	Lesser Healing Potion	Малое Зелье Исцеления	potion	99
+1061	Healing Potion	Зелье Исцеления	potion	363
+1100	Cotton Tunic	Хлопковая Туника	armor	2794
+1101	Tunic of Devotion	Туника Преданности	armor	22330
+1102	Tunic of Magic	Туника Мага	armor	40590
+1103	Cotton Stockings	Хлопковые Штаны	armor	1748
+1104	Stockings of Devotion	Штаны Преданности	armor	13970
+1105	Stockings of Magic	Штаны Мага	armor	25300
+1119	Short Leather Gloves	Короткие Кожаные Перчатки	armor	698
+1121	Apprentice's Shoes	Ботинки Ученика	armor	8
+1122	Cotton Shoes	Хлопковые Ботинки	armor	698
+1123	Blue Buckskin Boots	Голубые Замшевые Сапоги	armor	36630
+1124	Boots of Power	Сапоги Силы	armor	82170
+1125	Assault Boots	Штурмовые Сапоги	armor	0
+1129	Crude Leather Shoes	Ботинки из Грубой Кожи	armor	698
+1148	Hard Leather Helmet	Шлем из Толстой Кожи	armor	20240
+1333	Brandish	Тренировочный Двуручный Меч	weapon	62215
+1341	Bone Arrow	Костяная Стрела	arrow	3
+1342	Fine Steel Arrow	Железная Стрела	arrow	5
+1343	Silver Arrow	Серебряная Стрела	arrow	100
+1344	Mithril Arrow	Мифриловая Стрела	arrow	100
+1419	Blood Mark	Знак Крови	none	0
+1538	Blessed Scroll of Escape	Благословенный Свиток Телепорта	scroll	0
+1539	Greater Healing Potion	Большое Зелье Исцеления	potion	0
+1660	Cursed Maingauche	Проклятая Дага	weapon	1540000
+1661	Thief Key	Отмычка	none	1100
+1666	Recipe: Wooden Arrow	Рецепт: Деревянная Стрела	recipe	0
+1786	Recipe: Broad Sword	Рецепт: Широкий Меч	recipe	0
+1787	Recipe: Willow Staff	Рецепт: Ивовый Посох	recipe	0
+1788	Recipe: Bow	Рецепт: Лук	recipe	0
+1789	Recipe: Cedar Staff	Рецепт: Кедровый Посох	recipe	0
+1790	Recipe: Dirk	Рецепт: Кортик	recipe	0
+1791	Recipe: Brandish	Рецепт: Тренировочный Двуручный Меч	recipe	0
+1792	Recipe: Short Spear	Рецепт: Короткое Копье	recipe	0
+1793	Recipe: Sword of Reflection	Рецепт: Меч Отражения	recipe	0
+1794	Recipe: Forest Bow	Рецепт: Лесной Лук	recipe	0
+1795	Recipe:Leather Shoes	Рецепт: Кожаные Ботинки	recipe	0
+1796	Recipe: Leather Tunic	Рецепт: Кожаная Туника	recipe	0
+1797	Recipe: Leather Stockings	Рецепт: Кожаные Штаны	recipe	0
+1798	Recipe: Leather Helmet	Рецепт: Кожаный Шлем	recipe	0
+1799	Recipe: Leather Gloves	Рецепт: Кожаные Перчатки	recipe	0
+1800	Recipe: Piece Bone Breastplate	Рецепт: Составная Костяная Кираса	recipe	0
+1801	Recipe: Piece Bone Gaiters	Рецепт: Составные Костяные Набедренники	recipe	0
+1802	Recipe: Necklace of Anguish	Рецепт: Ожерелье Мучений	recipe	0
+1803	Recipe: Necklace of Wisdom	Рецепт: Ожерелье Мудрости	recipe	0
+1804	Recipe: Soulshot: D-Grade	Рецепт: Заряд Души: D-Ранг	recipe	0
+1805	Recipe: Soulshot: C-Grade	Рецепт: Заряд Души: C-Ранг	recipe	0
+1806	Recipe: Soulshot: B-Grade	Рецепт: Заряд Души: B-Ранг	recipe	0
+1807	Recipe: Soulshot: A-Grade	Рецепт: Заряд Души: A-Ранг	recipe	0
+1808	Recipe: Soulshot: S Grade	Рецепт: Заряд Души: S-Ранг	recipe	0
+1814	Recipe: Leather	Рецепт: Кожа	recipe	0
+1817	Recipe: Cord	Рецепт: Веревка	recipe	0
+1825	Recipe: Oriharukon	Рецепт: Орихарукон	recipe	0
+1829	Scroll of Escape: Clan Hall	Свиток Телепорта: Холл Клана	scroll	550
+1830	Scroll of Escape: Castle	Свиток Телепорта: Замок	scroll	550
+1831	Antidote	Противоядие	potion	82
+1832	Greater Antidote	Сильное Противоядие	potion	198
+1833	Bandage	Бинт	potion	82
+1834	Emergency Dressing	Большой Бинт	potion	198
+1864	Stem	Стебель	base	100
+1865	Varnish	Лак	base	100
+1866	Suede	Замша	base	100
+1867	Animal Skin	Шкура Животного	base	100
+1868	Thread	Нитки	base	100
+1869	Iron Ore	Железная Руда	base	100
+1870	Coal	Уголь	base	100
+1871	Charcoal	Древесный Уголь	base	100
+1872	Animal Bone	Кость Животного	base	100
+1873	Silver Nugget	Серебряный Слиток	base	100
+1874	Oriharukon Ore	Орихаруконовая Руда	base	100
+1875	Stone of Purity	Камень Чистоты	base	100
+1876	Mithril Ore	Мифриловая Руда	base	100
+1877	Adamantite Nugget	Адамантитовый Слиток	base	100
+1878	Braided Hemp	Плетеный Лен	resource	100
+1879	Cokes	Кокс	resource	100
+1880	Steel	Сталь	resource	100
+1881	Coarse Bone Powder	Грубый Костный Порошок	resource	100
+1882	Leather	Кожа	resource	100
+1884	Cord	Веревка	resource	100
+1885	High Grade Suede	Качественная Замша	resource	100
+1889	Compound Braid	Прочный Шнурок	resource	100
+1894	Crafted Leather	Выделанная Кожа	resource	100
+1895	Metallic Fiber	Металлическое Волокно	resource	100
+1896	Necklace of Anguish Chain	Цепочка Ожерелья Мучений	material	0
+1897	Necklace of Wisdom Chain	Цепочка Ожерелья Мудрости	material	0
+1898	Blue Diamond Necklace Gem	Камень Ожерелья с Синим Алмазом	material	0
+1899	Necklace of Devotion Chain	Цепочка Ожерелья Преданности	material	0
+1900	Enchanted Necklace Chain	Цепочка Зачарованного Ожерелья	material	0
+1901	Tiger's Eye Earring Stone	Камень Серьги Тигрового Глаза	material	0
+1902	Elven Earring Beads	Бусина Серьги Эльфов	material	0
+1903	Elven Ring Piece	Часть Кольца Эльфов	material	0
+1904	Elven Necklace Beads	Бусина Ожерелья Эльфов	material	0
+1905	Omen Beast's Eye Earring Gemstone	Камень Серьги Зверя Затмения	material	0
+1906	Mithril Ring Wire	Часть Мифрилового Кольца	material	0
+1907	Necklace of Darkness Gem	Часть Ожерелья Темного Камня	material	0
+1908	Moonstone Earring Wire	Часть Серьги Лунного Камня	part	0
+1909	Aquastone Ring Wire	Часть Бирюзового Кольца	part	0
+1910	Aquastone Necklace Chain	Цепочка Бирюзового Ожерелья	part	0
+1911	Earring of Protection Gemstone	Камень Серьги Защиты	part	0
+1912	Ring of Protection Gemstone	Камень Кольца Защиты	part	0
+1913	Necklace of Protection Gemstone	Камень Ожерелья Защиты	part	0
+1914	Earring of Binding Gemstone	Камень Серьги Оков	part	0
+1915	Ring of Ages Gemstone	Самоцвет Кольца Эпох	part	0
+1916	Necklace of Mermaid Teardrop	Камень Ожерелья из Слез Русалки	part	0
+1918	Nassen's Earring Gemstone	Самоцвет Серьги Нассена	part	0
+1920	Necklace of Binding Chain	Цепочка Ожерелья Оков	part	0
+1921	Leather Shoes Texture	Кожа для Кожаных Ботинок	material	0
+1922	Leather Tunic Pattern	Выкройка Кожаной Туники	material	0
+1923	Leather Stocking Pattern	Выкройка Кожаных Штанов	material	0
+1924	Leather Helmet Design	Выкройка Кожаного Шлема	material	0
+1925	Leather Gloves Lining	Подкладка Кожаных Перчаток	material	0
+1926	Piece Bone Breastplate Fragment	Часть Составной Костяной Кирасы	material	0
+1927	Hard Leather Shirt Pattern	Выкройка Рубахи из Толстой Кожи	material	0
+1928	Piece Bone Gaiters Fragment	Часть Составных Костяных Набедренников	material	0
+1929	Hard Leather Gaiters Material	Материал для Набедренников из Толстой Кожи	material	0
+1930	Boot Lining	Подкладка Сапог	material	0
+1931	Leather Boot Lining	Подкладка Кожаных Сапог	material	0
+1932	Bone Helmet Design	Выкройка Костяного Шлема	material	0
+1933	Dark Stocking Fabric	Материя для Темных Штанов	material	0
+1934	Crafted Leather Gloves Lining	Подкладка Перчаток Выделанной Кожи	material	0
+1935	Scale Mail Fragment	Часть Чешуйчатой Брони	material	0
+1936	White Tunic Pattern	Выкройка Белой Туники	material	0
+1937	Scale Gaiters Fragment	Часть Чешуйчатых Набедренников	material	0
+1938	Mithril Banded Mail Material	Материал Усиленной Мифрилом Брони	material	0
+1939	Mithril Banded Gaiters Material	Материал Усиленных Мифрилом Рукавиц	material	0
+1940	Iron Boots Design	Модель Железных Сапог	material	0
+1941	Brigandine Temper	Заготовка Панциря	material	0
+1942	Manticore Skin Shirt Texture	Материал Рубахи из Шкуры Мантикоры	material	0
+1943	Manticore Skin Gaiters Pattern	Выкройка Набедренников из Шкуры Мантикоры	material	0
+1944	Mithril Tunic Fabric	Материал Мифриловой Туники	material	0
+1945	Mithril Stocking Design	Выкройка Мифриловых Штанов	material	0
+1946	Rip Gauntlets Pattern	Выкройка Рваных Рукавиц	material	0
+1947	Kite Shield Fragment	Часть Треугольного Щита	material	0
+1948	Boots of Power Pattern	Модель Сапог Силы	material	0
+1949	Mithril Gloves Design	Выкройка Мифриловых Перчаток	material	0
+1950	Half Plate Temper	Заготовка Полулат	material	0
+1951	Plate Gaiters Part	Часть Латных Набедренников	material	0
+1952	Salamander Skin Mail Texture	Материал Рубахи из Кожи Саламандры	material	0
+1953	Sage's Rag Lining	Подкладка Накидки Мудреца	material	0
+1954	Karmian Stocking Design	Выкройка Штанов Кармиана	part	0
+1956	Square Shield Fragment	Часть Прямоугольного Щита	material	0
+1957	Assault Boots Part	Часть Штурмовых Сапог	material	0
+1958	Mithril Boots Design	Модель Мифриловых Сапог	part	0
+1959	Chain Mail Shirt Material	Материал Кольчужной Рубахи	part	0
+1960	Chain Gaiters Part	Часть Кольчужных Набедренников	part	0
+1961	Mithril Shirt Fabric	Материал Мифриловой Рубахи	part	0
+1962	Karmian Tunic Pattern	Выкройка Туники Кармиана	part	0
+1963	Ogre Power Gauntlets Part	Часть Рукавиц Огра	material	0
+1964	Eldarake Temper	Заготовка Элдарейка	part	0
+1966	Plated Leather Fragment	Часть Латного Кожаного Доспеха	part	0
+1967	Plated Leather Gaiters Material	Материал Латных Кожаных Рукавиц	part	0
+1968	Dwarven Chain Mail Shirt Material	Материал Кольчужной Рубахи Гномов	part	0
+1969	Dwarven Chain Gaiters Material	Материал Кольчужных Набедренников Гномов	part	0
+1970	Robe of Seal Fabric	Материал Мантии Печати	part	0
+1971	Great Helmet Material	Материал Большого Шлема	part	0
+1972	Knight's Shield Fragment	Фрагмент Щита Рыцаря	part	0
+1974	Crimson Boot Fabric	Материал Багровых Ботинок	part	0
+1975	Rind Leather Armor Design	Выкройка Доспеха из Грубой Кожи	part	0
+1976	Rind Leather Gaiters Material	Материал Набедренников из Грубой Кожи	part	0
+1977	Composite Armor Temper	Заготовка Композитного Доспеха	part	0
+1978	Tower Shield Fragment	Часть Башенного Щита	part	0
+1981	Mithril Gauntlets Design	Выкройка Мифриловых Рукавиц	part	0
+1983	Shining Circlet Pattern	Шаблон Сверкающей Диадемы	part	0
+1984	Theca Leather Armor Pattern	Выкройка Кожаного Доспеха Тека	part	0
+1985	Theca Leather Gaiters Pattern	Шаблон Кожаных Набедренников Тека	part	0
+1986	Full Plate Armor Temper	Заготовка Полного Латного Доспеха	part	0
+1987	Drake Leather Armor Texture	Материал Кожаного Доспеха Дрейка	part	0
+1988	Divine Tunic Fabric	Материя Туники Божества	part	0
+1989	Divine Stocking Pattern	Выкройка Штанов Божества	part	0
+2005	Broadsword Blade	Клинок Широкого Меча	material	0
+2006	Willow Staff Head	Навершие Ивового Посоха	material	0
+2007	Bow Shaft	Древко Лука	material	0
+2008	Cedar Staff Head	Навершие Кедрового Посоха	material	0
+2009	Dirk Blade	Клинок Кортика	material	0
+2010	Brandish Blade	Клинок Тренировочного Двуручного Меча	material	0
+2011	Short Spear Edge	Лезвие Короткого Копья	material	0
+2012	Sword of Reflection Blade	Клинок Меча Отражения	material	0
+2013	Forest Bow Shaft	Древко Лесного Лука	material	0
+2014	Iron Hammer Head	Навершие Железного Молота	material	0
+2015	Sword Breaker Edge	Лезвие Мечелома	material	0
+2016	Composition Bow Shaft	Древко Композитного Лука	material	0
+2017	Saber Blade	Клинок Сабли	material	0
+2018	Assassin Knife Edge	Лезвие Ножа Ассасина	material	0
+2019	Trident Edge	Лезвие Трезубца	material	0
+2020	Temptation of Abyss Piece	Часть Искушения Бездны	material	0
+2021	Spinebone Sword Blade	Клинок Хребетного Меча	material	0
+2022	Mace of Judgment Head	Навершие Булавы Правосудия	material	0
+2023	Conjuror's Staff Head	Навершие Посоха Заклинателя	material	0
+2024	Elven Bow Shaft	Древко Эльфийского Лука	material	0
+2025	Dwarven Trident Edge	Лезвие Трезубца Гномов	material	0
+2026	Two-Handed Sword Edge	Лезвие Двуручного Меча	material	0
+2027	Spiked Club Head	Навершие Шипованной Дубины	material	0
+2028	Shilen Knife Edge	Лезвие Ножа Шилен	material	0
+2029	Gastraphetes Shaft	Древко Гастрафета	material	0
+2030	Tome of Blood Page	Страница Книги Крови	material	0
+2031	Morning Star Head	Навершие Моргенштерна	material	0
+2032	Goat Head Staff Head	Навершие Рогатого Посоха	material	0
+2033	Winged Spear Blade	Клинок Крылатого Копья	material	0
+2034	Sword of Revolution Blade	Клинок Меча Революции	material	0
+2035	Tarbar Head	Навершие Тарбара	material	0
+2036	Skull Breaker Head	Навершие Череполома	material	0
+2037	Heavy Bone Club Head	Навершие Тяжелой Костяной Дубины	material	0
+2038	Maingauche Edge	Лезвие Даги	material	0
+2039	Bich'Hwa Edge	Лезвие Бичхвы	material	0
+2040	Strengthened Long Bow Shaft	Древко Усиленного Длинного Лука	material	0
+2041	War Pick Head	Навершие Молота Смерти	material	0
+2042	Crucifix of Blood Piece	Часть Кровавого Распятия	material	0
+2044	Cursed Maingauche Edge	Лезвие Проклятой Даги	material	0
+2047	Claymore Blade	Клинок Клеймора	material	0
+2048	Bonebreaker Head	Навершие Костолома	material	0
+2049	Atuba Hammer Head	Навершие Молота Атубы	material	0
+2050	Ghost Staff Head	Навершие Посоха Призрака	material	0
+2051	Staff of Life Shaft	Навершие Посоха Жизни	material	0
+2052	Mithril Dagger Blade	Клинок Мифрилового Кинжала	material	0
+2053	Scallop Jamadhr Edge	Лезвие Шипастого Джамадхара	material	0
+2054	Light Crossbow Shaft	Древко Легкого Лука	material	0
+2055	Glaive Edge	Лезвие Глефы	material	0
+2058	Atuba Mace Head	Навершие Булавы Атубы	material	0
+2059	Flamberge Blade	Клинок Фламберга	part	0
+2060	Stormbringer Blade	Клинок Громовержца	material	0
+2061	Big Hammer Head	Навершие Большого Молота	part	0
+2062	Scythe Edge	Лезвие Боевой Косы	material	0
+2063	Battle Axe Head	Навершие Боевого Топора	part	0
+2064	Silver Axe Head	Навершие Серебряного Топора	material	0
+2065	Skull Graver Head	Навершие Череподава	material	0
+2066	Heavy Doom Hammer Head	Навершие Тяжелого Молота Рока	part	0
+2067	Crystal Staff Head	Навершие Кристального Посоха	part	0
+2068	Stick of Faith Shaft	Древко Жезла Веры	material	0
+2069	Heavy Doom Axe Blade	Клинок Тяжелого Топора Рока	part	0
+2070	Cursed Dagger Blade	Клинок Проклятого Кинжала	part	0
+2072	Dark Elven Dagger Edge	Лезвие Кинжала Темных Эльфов	part	0
+2073	Chakram Edge	Лезвие Чакры	part	0
+2074	Crystallized Ice Bow Shaft	Древко Ледяного Лука	part	0
+2075	Orcish Glaive Blade	Клинок Глефы Орков	part	0
+2076	Body Slasher Blade	Клинок Кромсателя	part	0
+2077	Shamshir Blade	Клинок Шамшира	part	0
+2078	Katana Blade	Клинок Катаны	part	0
+2079	Bec De Corbin Blade	Клинок Бердыша	part	0
+2082	Cursed Staff Head	Навершие Проклятого Посоха	part	0
+2083	Stiletto Edge	Лезвие Стилета	part	0
+2084	Soulfire Dirk Blade	Клинок Кортика Духовного Пламени	part	0
+2085	Crossbow Shaft	Древко Арбалета	part	0
+2086	Elven Bow of Nobility Shaft	Древко Элитного Эльфийского Лука	part	0
+2088	Horn of Glory Fragment	Часть Рога Славы	material	0
+2089	Caliburs Edge	Лезвие Экскалибура	part	0
+2090	Delusional Blade	Клинок Меча Иллюзий	part	0
+2091	Tsurugi Blade	Клинок Цуруги	part	0
+2092	Homunkulus's Sword Blade	Клинок Меча Гомункула	part	0
+2095	Sword of Nightmare Blade	Клинок Меча Кошмаров	part	0
+2096	Sword of Whispering Death Blade	Клинок Меча Шепчущей Смерти	part	0
+2097	War Axe Blade	Клинок Топора Войны	part	0
+2098	Nirvana Axe Blade	Клинок Топора Нирваны	part	0
+2099	Stick of Eternity Shaft	Древко Жезла Вечности	part	0
+2100	Paradia Staff Head	Навершие Посоха Парадии	part	0
+2103	Sage's Staff Head	Навершие Посоха Мудреца	part	0
+2104	Club of Nature Head	Навершие Дубины Природы	part	0
+2106	Grace Dagger Edge	Лезвие Изящного Кинжала	part	0
+2107	Dark Screamer Edge	Лезвие Кинжала Тьмы	part	0
+2108	Fisted Blade Piece	Часть Кастетных Клинков	part	0
+2109	Akat Longbow Shaft	Древко Длинного Лука Аката	part	0
+2110	Heathen's Book Page	Страница Книги Безбожника	part	0
+2112	Pa'agrian Axe Blade	Клинок Топора Паагрио	part	0
+2113	Scorpion Blade	Клинок Скорпиона	part	0
+2114	Widowmaker Head	Навершие Селекционера	part	0
+2115	Samurai Longsword Blade	Клинок Длинного Меча Самурая	part	0
+2116	Deadman's Staff Head	Навершие Посоха Мертвеца	part	0
+2117	Ghoul's Staff Head	Навершие Посоха Вурдалака	part	0
+2119	Crystal Dagger Blade	Клинок Кристального Кинжала	part	0
+2120	Great Pata Blade	Клинок Большой Паты	part	0
+2121	Eminence Bow Shaft	Древко Лука Превосходства	part	0
+2122	Orcish Poleaxe Blade	Клинок Секиры Орков	part	0
+2135	Recipe: Braided Hemp	Рецепт: Плетеный Лен	recipe	0
+2136	Recipe: Cokes	Рецепт: Кокс	recipe	0
+2137	Recipe: Steel	Рецепт: Сталь	recipe	0
+2138	Recipe: Coarse Bone Powder (100%)	Рецепт: Грубый Костный Порошок	recipe	0
+2139	Recipe: Steel Mold	Рецепт: Стальная Заготовка	recipe	0
+2140	Recipe: High Grade Suede	Рецепт: Качественная Замша	recipe	0
+2141	Recipe: Silver Mold	Рецепт: Серебряная Заготовка	recipe	0
+2142	Recipe: Varnish of Purity	Рецепт: Очищенный Лак	recipe	0
+2143	Recipe: Synthetic Cokes	Рецепт: Синтетический Кокс	recipe	0
+2144	Recipe: Compound Braid	Рецепт: Прочный Шнурок	recipe	0
+2145	Recipe: Mithril Alloy	Рецепт: Мифриловый Сплав	recipe	0
+2146	Recipe: Artisan's frame	Рецепт: Заготовка Ремесленника	recipe	0
+2147	Recipe: Blacksmith's frame	Рецепт: Заготовка Кузнеца	recipe	0
+2148	Recipe: Crafted Leather	Рецепт: Выделанная Кожа	recipe	0
+2149	Recipe: Metallic Fiber	Рецепт: Металлическое Волокно	recipe	0
+2150	Recipe: Blue Diamond Necklace	Рецепт: Ожерелье с Синим Алмазом	recipe	0
+2151	Recipe: Necklace of Devotion	Рецепт: Ожерелье Преданности	recipe	0
+2152	Recipe: Enchanted Necklace	Рецепт: Зачарованное Ожерелье	recipe	0
+2153	Recipe: Tiger's Eye Earring	Рецепт: Серьга Тигрового Глаза	recipe	0
+2154	Recipe: Elven Earring	Рецепт: Серьга Эльфов	recipe	0
+2155	Recipe: Elven Ring	Рецепт: Кольцо Эльфов	recipe	0
+2156	Recipe: Elven Necklace	Рецепт: Ожерелье Эльфов	recipe	0
+2157	Recipe: Omen Beast's Eye Earring	Рецепт: Серьга Зверя Знамения	recipe	0
+2158	Recipe: Mithril Ring	Рецепт: Мифриловое Кольцо	recipe	0
+2159	Recipe: Necklace of Darkness	Рецепт: Ожерелье Тьмы	recipe	0
+2160	Recipe: Moonstone Earring	Рецепт: Серьга Лунного Света	recipe	0
+2161	Recipe: Aquastone Ring	Рецепт: Бирюзовое Кольцо	recipe	0
+2162	Recipe: Aquastone Necklace	Рецепт: Бирюзовое Ожерелье	recipe	0
+2163	Recipe: Earring of Protection	Рецепт: Серьга Защиты	recipe	0
+2164	Recipe: Ring of Protection	Рецепт: Кольцо Защиты	recipe	0
+2165	Recipe: Necklace of Protection	Рецепт: Ожерелье Защиты	recipe	0
+2166	Recipe: Earrings of Binding (100%)	Рецепт: Серьга Оков	recipe	0
+2167	Recipe: Ring of Ages	Рецепт: Кольцо Эпох	recipe	0
+2168	Recipe: Necklace of Mermaid	Рецепт: Ожерелье Русалки	recipe	0
+2169	Recipe: Necklace of Binding	Рецепт: Ожерелье Оков	recipe	0
+2170	Recipe: Nassen's Earring	Рецепт: Серьга Нассена	recipe	0
+2173	Recipe: Hard Leather Shirt	Рецепт: Рубаха из Толстой Кожи	recipe	0
+2174	Recipe: Hard Leather Gaiters	Рецепт: Набедренники из Толстой Кожи	recipe	0
+2175	Recipe: Boots	Рецепт: Сапоги	recipe	0
+2176	Recipe: Leather Boots	Рецепт: Кожаные Сапоги	recipe	0
+2177	Recipe: Bone Helmet	Рецепт: Костяной Шлем	recipe	0
+2178	Recipe: Dark Stockings	Рецепт: Темные Штаны	recipe	0
+2179	Recipe: Crafted Leather Gloves	Рецепт: Перчатки Выделанной Кожи	recipe	0
+2180	Recipe: Scale Mail	Рецепт: Чешуйчатая Броня	recipe	0
+2181	Recipe: White Tunic	Рецепт: Белая Туника	recipe	0
+2182	Recipe: Scale Gaiters	Рецепт: Чешуйчатые Набедренники	recipe	0
+2183	Recipe: Mithril Banded Mail	Рецепт: Усиленная Мифрилом Броня	recipe	0
+2184	Recipe: Mithril Banded Gaiters	Рецепт: Усиленные Мифрилом Набедренники	recipe	0
+2185	Recipe: Iron Boots	Рецепт: Железные Сапоги	recipe	0
+2186	Recipe: Brigandine Tunic	Рецепт: Панцирь	recipe	0
+2187	Recipe: Manticore Skin Shirt	Рецепт: Рубаха из Шкуры Мантикоры	recipe	0
+2188	Recipe: Manticore Skin Gaiters	Рецепт: Набедренники из Шкуры Мантикоры	recipe	0
+2189	Recipe: Mithril Tunic	Рецепт: Мифриловая Туника	recipe	0
+2190	Recipe: Mithril Stockings	Рецепт: Мифриловые Штаны	recipe	0
+2191	Recipe: RIP Gauntlets	Рецепт: Рваные Рукавицы	recipe	0
+2192	Recipe: Kite Shield	Рецепт: Треугольный Щит	recipe	0
+2193	Recipe: Boots of Power	Рецепт: Сапоги Силы	recipe	0
+2194	Recipe: Mithril Gloves	Рецепт: Мифриловые Перчатки	recipe	0
+2196	Recipe: Plate Gaiters	Рецепт: Латные Набедренники	recipe	0
+2197	Recipe: Salamander Skin Mail	Рецепт: Рубаха из Кожи Саламандры	recipe	0
+2198	Recipe: Sage's Rag	Рецепт: Накидка Мудреца	recipe	0
+2199	Recipe: Karmian Stockings	Рецепт: Штаны Кармиана	recipe	0
+2201	Recipe: Square Shield	Рецепт: Прямоугольный Щит	recipe	0
+2202	Recipe: Assault Boots	Рецепт: Штурмовые Сапоги	recipe	0
+2203	Recipe: Mithril Boots	Рецепт: Мифриловые Сапоги	recipe	0
+2204	Recipe: Chain Mail Shirt	Рецепт: Кольчужная Рубаха	recipe	0
+2205	Recipe: Chain Gaiters	Рецепт: Кольчужные Набедренники	recipe	0
+2206	Recipe: Mithril Shirt	Рецепт: Мифриловая Рубаха	recipe	0
+2208	Recipe: Ogre Power Gauntlets	Рецепт: Рукавицы Огра	recipe	0
+2209	Recipe: Eldarake	Рецепт: Элдарейк	recipe	0
+2211	Recipe: Plated Leather Armor	Рецепт: Латный Кожаный Доспех	recipe	0
+2212	Recipe: Plated Leather Gaiters	Рецепт: Латные Кожаные Набедренники	recipe	0
+2213	Recipe: Dwarven Chain Mail Shirt	Рецепт: Кольчужная Рубаха Гномов	recipe	0
+2214	Recipe: Dwarven Chain Gaiters	Рецепт: Кольчужные Набедренники Гномов	recipe	0
+2215	Recipe: Robe of Seal	Рецепт: Мантия Печати	recipe	0
+2216	Recipe: Great Helmet	Рецепт: Большой Шлем	recipe	0
+2217	Recipe: Knight's Shield	Рецепт: Рыцарский Щит	recipe	0
+2219	Recipe: Crimson Boots	Рецепт: Багровые Ботинки	recipe	0
+2220	Recipe: Rind Leather Armor	Рецепт: Доспех из Грубой Кожи	recipe	0
+2221	Recipe: Rind Leather Gaiters	Рецепт: Набедренники из Грубой Кожи	recipe	0
+2222	Recipe: Composite Armor	Рецепт: Композитный Доспех	recipe	0
+2223	Recipe: Tower Shield	Рецепт: Башенный Щит	recipe	0
+2224	Recipe: Demon's Tunic	Рецепт: Туника Демона	recipe	0
+2225	Recipe: Demon's Stockings	Рецепт: Штаны Демона	recipe	0
+2226	Recipe: Mithril Gauntlets	Рецепт: Мифриловые Рукавицы	recipe	0
+2228	Recipe: Shining Circlet	Рецепт: Сверкающая Диадема	recipe	0
+2229	Recipe: Theca Leather Armor	Рецепт: Кожаный Доспех Тека	recipe	0
+2230	Recipe: Theca Leather Gaiters	Рецепт: Кожаные Набедренники Тека	recipe	0
+2231	Recipe: Full Plate Armor	Рецепт: Полный Латный Доспех	recipe	0
+2232	Recipe: Drake Leather Armor	Рецепт: Кожаный Доспех Дрейка	recipe	0
+2233	Recipe: Divine Tunic	Рецепт: Туника Божества	recipe	0
+2250	Recipe: Bone Arrow	Рецепт: Костяная Стрела	recipe	0
+2251	Recipe: Steel Arrow	Рецепт: Стальная Стрела	recipe	0
+2252	Recipe: Iron Hammer	Рецепт: Железный Молот	recipe	0
+2253	Recipe: Sword Breaker	Рецепт: Мечелом	recipe	0
+2254	Recipe: Composition Bow	Рецепт: Композитный Лук	recipe	0
+2255	Recipe: Saber	Рецепт: Сабля	recipe	0
+2256	Recipe: Assassin Knife	Рецепт: Нож Ассасина	recipe	0
+2257	Recipe: Trident	Рецепт: Трезубец	recipe	0
+2258	Recipe: Temptation of Abyss	Рецепт: Искушение Бездны	recipe	0
+2259	Recipe: Spinebone Sword	Рецепт: Хребетный Меч	recipe	0
+2260	Recipe: Mace of Judgment	Рецепт: Булава Правосудия	recipe	0
+2261	Recipe: Conjuror's Staff	Рецепт: Посох Заклинателя	recipe	0
+2262	Recipe: Elven Bow	Рецепт: Эльфийский Лук	recipe	0
+2263	Recipe: Dwarven Trident	Рецепт: Трезубец Гномов	recipe	0
+2264	Recipe: Two-handed Sword	Рецепт: Двуручный Меч	recipe	0
+2265	Recipe: Spiked Club	Рецепт: Шипастая Дубина	recipe	0
+2266	Recipe: Shilen Knife	Рецепт: Нож Шилен	recipe	0
+2267	Recipe: Gastraphetes	Рецепт: Гастрафет	recipe	0
+2268	Recipe: Tome of Blood	Рецепт: Книга Крови	recipe	0
+2270	Recipe: Goat Head Staff	Рецепт: Рогатый Посох	recipe	0
+2271	Recipe: Winged Spear	Рецепт: Крылатое Копье	recipe	0
+2272	Recipe: Sword of Revolution	Рецепт: Меч Революции	recipe	0
+2273	Recipe: Tarbar	Рецепт: Тарбар	recipe	0
+2274	Recipe: Skull Breaker	Рецепт: Череполом	recipe	0
+2275	Recipe: Heavy Bone Club	Рецепт: Тяжелая Костяная Дубина	recipe	0
+2276	Recipe: Maingauche	Рецепт: Дага	recipe	0
+2277	Recipe: Bich'hwa	Рецепт: Бичхва	recipe	0
+2278	Recipe: Strengthened Long Bow	Рецепт: Усиленный Длинный Лук	recipe	0
+2279	Recipe: War Pick	Рецепт: Молот Смерти	recipe	0
+2280	Recipe: Crucifix of Blood	Рецепт: Кровавое Распятие	recipe	0
+2282	Recipe: Cursed Maingauche	Рецепт: Проклятая Дага	recipe	0
+2285	Recipe: Claymore	Рецепт: Клеймор	recipe	0
+2286	Recipe: Bonebreaker	Рецепт: Костолом	recipe	0
+2288	Recipe: Ghost Staff	Рецепт: Посох Призрака	recipe	0
+2290	Recipe: Mithril Dagger	Рецепт: Мифриловый Кинжал	recipe	0
+2291	Recipe: Scallop Jamadhr	Рецепт: Шипастый Джамадхар	recipe	0
+2292	Recipe: Light Crossbow	Рецепт: Легкий Лук	recipe	0
+2293	Recipe: Glaive	Рецепт: Глефа	recipe	0
+2296	Recipe: Atuba Mace	Рецепт: Булава Атубы	recipe	0
+2297	Recipe: Flamberge	Рецепт: Фламберг	recipe	0
+2299	Recipe: Big Hammer	Рецепт: Большой Молот	recipe	0
+2300	Recipe: Scythe	Рецепт: Боевая Коса	recipe	0
+2301	Recipe: Battle Axe	Рецепт: Боевой Топор	recipe	0
+2302	Recipe: Silver Axe	Рецепт: Серебряный Топор	recipe	0
+2304	Recipe: Heavy Doom Hammer	Рецепт: Тяжелый Молот Рока	recipe	0
+2305	Recipe: Crystal Staff	Рецепт: Кристальный Посох	recipe	0
+2306	Recipe: Stick of Faith	Рецепт: Жезл Веры	recipe	0
+2308	Recipe: Cursed Dagger	Рецепт: Проклятый Кинжал	recipe	0
+2310	Recipe: Dark Elven Dagger	Рецепт: Кинжал Темных Эльфов	recipe	0
+2311	Recipe: Chakram	Рецепт: Чакра	recipe	0
+2313	Recipe: Orcish Glaive	Рецепт: Глефа Орков	recipe	0
+2314	Recipe: Body Slasher	Рецепт: Кромсатель	recipe	0
+2316	Recipe: Katana	Рецепт: Катана	recipe	0
+2317	Recipe: Bec de Corbin	Рецепт: Бердыш	recipe	0
+2318	Recipe: Spirit Sword	Рецепт: Меч Духов	recipe	0
+2320	Recipe: Cursed Staff	Рецепт: Проклятый Посох	recipe	0
+2321	Recipe: Stiletto	Рецепт: Стилет	recipe	0
+2322	Recipe: Soulfire Dirk	Рецепт: Кортик Духовного Пламени	recipe	0
+2323	Recipe: Elemental Bow	Рецепт: Лук Стихии	recipe	0
+2324	Recipe: Elven Bow of Nobility	Рецепт: Элитный Эльфийский Лук	recipe	0
+2326	Recipe: Horn of Glory	Рецепт: Рог Славы	recipe	0
+2328	Recipe: Sword of Delusion	Рецепт: Меч Иллюзий	recipe	0
+2329	Recipe: Tsurugi	Рецепт: Цуруги	recipe	0
+2330	Recipe: Homunkulus's Sword	Рецепт: Меч Гомункула	recipe	0
+2333	Recipe: Sword of Nightmare	Рецепт: Меч Кошмаров	recipe	0
+2334	Recipe: Sword of Whispering Death	Рецепт: Меч Шепчущей Смерти	recipe	0
+2335	Recipe: War Axe	Рецепт: Топор Войны	recipe	0
+2336	Recipe: Nirvana Axe	Рецепт: Топор Нирваны	recipe	0
+2337	Recipe: Stick of Eternity	Рецепт: Жезл Вечности	recipe	0
+2338	Recipe: Paradia Staff	Рецепт: Посох Парадии	recipe	0
+2340	Recipe: Pa'agrian Hammer	Рецепт: Молот Паагрио	recipe	0
+2341	Recipe: Sage's Staff	Рецепт: Посох Мудреца	recipe	0
+2342	Recipe: Club of Nature	Рецепт: Дубина Природы	recipe	0
+2346	Recipe: Fisted Blade	Рецепт: Кастетные Клинки	recipe	0
+2347	Recipe: Akat Long Bow	Рецепт: Длинный Лук Аката	recipe	0
+2352	Recipe: Widow Maker	Рецепт: Селекционер	recipe	0
+2353	Recipe: Samurai Longsword	Рецепт: Длинный Меч Самурая	recipe	0
+2354	Recipe: Deadman's Staff	Рецепт: Посох Мертвеца	recipe	0
+2355	Recipe: Ghoul's Staff	Рецепт: Посох Вурдалака	recipe	0
+2356	Recipe: Demon's Staff	Рецепт: Посох Демона	recipe	0
+2357	Recipe: Crystal Dagger	Рецепт: Кристальный Кинжал	recipe	0
+2358	Recipe: Great Pata	Рецепт: Большая Пата	recipe	0
+2359	Recipe: Eminence Bow	Рецепт: Лук Превосходства	recipe	0
+2371	Fist of Butcher	Кастет Мясника	weapon	0
+2376	Avadon Breastplate	Кираса Авадона	equipment	0
+2377	Mithril Scale Gaiters	Мифриловые Чешуйчатые Набедренники	armor	0
+2378	Brigandine Gaiters	Панцирные Набедренники	armor	205700
+2380	Blue Wolf Gaiters	Набедренники Синего Волка	equipment	0
+2384	Zubei's Leather Shirt	Кожаная Рубаха Зубея	equipment	0
+2386	Wooden Gaiters	Деревянные Набедренники	armor	5715
+2387	Tempered Mithril Gaiters	Закаленные Мифриловые Набедренники	armor	0
+2388	Zubei's Leather Gaiters	Кожаные Набедренники Зубея	equipment	0
+2390	Avadon Leather Armor	Кожаный Доспех Авадона	equipment	0
+2391	Blue Wolf Leather Armor	Кожаный Доспех Синего Волка	equipment	0
+2392	Leather Armor of Doom	Кожаный Доспех Рока	equipment	0
+2397	Tunic of Zubei	Туника Зубея	equipment	0
+2402	Stockings of Zubei	Штаны Зубея	equipment	0
+2403	Blue Wolf Stockings	Штаны Синего Волка	equipment	0
+2406	Avadon Robe	Мантия Авадона	equipment	0
+2412	Plate Helmet	Латный Шлем	armor	0
+2413	Chain Hood	Кольчужный Капюшон	equipment	0
+2414	Full Plate Helmet	Полный Латный Шлем	equipment	0
+2422	Reinforced Leather Boots	Укрепленные Кожаные Сапоги	armor	0
+2423	Boots of Knowledge	Сапоги Знания	armor	0
+2427	Salamander Skin Boots	Сапоги из Кожи Саламандры	armor	0
+2428	Plate Boots	Латные Сапоги	armor	0
+2433	Boots of Seal	Сапоги Печати	equipment	0
+2437	Drake Leather Boots	Кожаные Сапоги Дрейка	equipment	0
+2438	Full Plate Boots	Полные Латные Сапоги	equipment	0
+2446	Reinforced Leather Gloves	Укрепленные Кожаные Перчатки	armor	0
+2447	Gloves of Knowledge	Перчатки Знания	armor	0
+2448	Manticore Skin Gloves	Перчатки из Шкуры Мантикоры	armor	0
+2449	Brigandine Gauntlets	Панцирные Рукавицы	armor	0
+2450	Elven Mithril Gloves	Мифриловые Перчатки Эльфов	armor	0
+2452	Reinforced Mithril Gloves	Укрепленные Мифриловые Перчатки	armor	0
+2461	Drake Leather Gloves	Кожаные Перчатки Дрейка	equipment	0
+2493	Brigandine Shield	Панцирный Щит	weapon	0
+2494	Plate Shield	Латный Щит	weapon	0
+2495	Chain Shield	Кольчужный Щит	equipment	0
+2496	Dwarven Chain Shield	Кольчужный Щит Гномов	equipment	0
+2497	Full Plate Shield	Полный Латный Щит	equipment	0
+2499	Elven Long Sword	Длинный Меч Эльфов	weapon	0
+2501	Bone Club	Костяная Дубина	weapon	0
+2504	Meteor Shower	Метеоритный Дождь	equipment	0
+2508	Cursed Bone	Проклятая Кость	material	360
+2917	Ring of Binding Gemstone	Самоцвет Кольца Оков	part	0
+2918	Mithril Scale Gaiters Material	Материал Мифриловых Чешуйчатых Набедренников	material	0
+2919	Brigandine Gaiters Material	Материал Панцирных Набедренников	material	0
+2922	Brigandine Helmet Design	Модель Панцирного Шлема	material	0
+2923	Manticore Skin Boot Lining	Подкладка Сапог из Шкуры Мантикоры	material	0
+2924	Brigandine Boots Design	Модель Панцирных Сапог	material	0
+2929	Brigandine Shield Fragment	Часть Панцирного Щита	material	0
+2930	Plate Helmet Design	Модель Латного Шлема	material	0
+2931	Salamander Skin Boot Lining	Подкладка Сапог из Кожи Саламандры	material	0
+2932	Plate Boots Design	Модель Латных Сапог	material	0
+2933	Sage's Worn Gloves Lining	Подкладка Потрепанных Перчаток Мудреца	material	0
+2934	Plate Shield Fragment	Часть Латного Щита	material	0
+2935	Tempered Mithril Gaiters Fragment	Часть Закаленных Мифриловых Набедренников	material	0
+2936	Chain Hood Pattern	Выкройка Кольчужного Капюшона	part	0
+2937	Chain Boots Part	Часть Кольчужных Сапог	part	0
+2938	Karmian Boots Fabric	Ткань Сапог Кармиана	part	0
+2939	Plate Leather Boot Lining	Подкладка Латных Кожаных Сапог	part	0
+2940	Dwarven Chain Boots Part	Часть Кольчужных Сапог Гномов	part	0
+2944	Karmian Gloves Fabric	Материя Перчаток Кармиана	part	0
+2945	Chain Shield Fragment	Часть Кольчужного Щита	part	0
+2946	Plate Leather Gloves Design	Выкройка Латных Кожаных Перчаток	part	0
+2947	Dwarven Chain Shield Fragment	Часть Кольчужного Щита Гномов	part	0
+2948	Rind Leather Boot Lining	Подкладка Сапог из Грубой Кожи	part	0
+2949	Dwarven Chain Gloves Design	Выкройка Кольчужных Перчаток Гномов	part	0
+2950	Gloves of Seal Pattern	Выкройка Перчаток Печати	part	0
+2951	Rind Leather Gloves Design	Выкройка Перчаток из Грубой Кожи	part	0
+2954	Theca Leather Boots Texture	Материал Кожаных Сапог Тека	part	0
+2955	Theca Leather Gloves Texture	Материал Кожаных Перчаток Тека	part	0
+2956	Composite Boots Part	Часть Композитных Сапог	part	0
+2957	Composite Helmet Design	Модель Композитного Шлема	part	0
+2959	Full Plate Helmet Design	Модель Полного Латного Шлема	part	0
+2960	Drake Leather Boots Design	Модель Кожаных Сапог Дрейка	part	0
+2961	Full Plate Boots Part	Часть Полных Латных Сапог	part	0
+2962	Drake Leather Gloves Design	Выкройка Кожаных Перчаток Дрейка	part	0
+2963	Full Plate Gauntlets Part	Часть Полных Латных Рукавиц	part	0
+2964	Divine Gloves Pattern	Выкройка Перчаток Божества	part	0
+2966	Full Plate Shield Fragment	Часть Полного Латного Щита	part	0
+2967	Elven Long Sword Blade	Клинок Длинного Меча Эльфов	material	0
+2968	Dwarven Warhammer Head	Навершие Молота Войны Гномов	part	0
+2969	Yaksa Mace Head	Навершие Булавы Якса	part	0
+2970	Recipe: Ring of Binding	Рецепт: Кольцо Оков	recipe	0
+2971	Recipe: Mithril Scale Gaiters	Рецепт: Мифриловые Чешуйчатые Набедренники	recipe	0
+2972	Recipe: Brigandine Gaiters	Рецепт: Панцирные Набедренники	recipe	0
+2975	Recipe: Brigandine Helmet	Рецепт: Панцирный Шлем	recipe	0
+2976	Recipe: Manticore Skin Boots	Рецепт: Сапоги из Шкуры Мантикоры	recipe	0
+2977	Recipe: Brigandine Boots	Рецепт: Панцирные Сапоги	recipe	0
+2978	Recipe: Elven Mithril Boots	Рецепт: Мифриловые Сапоги Эльфов	recipe	0
+2979	Recipe: Manticore Skin Gloves	Рецепт: Перчатки из Шкуры Мантикоры	recipe	0
+2980	Recipe: Brigandine Gauntlets	Рецепт: Панцирные Рукавицы	recipe	0
+2981	Recipe: Elven Mithril Gloves	Рецепт: Мифриловые Перчатки	recipe	0
+2982	Recipe: Brigandine Shield	Рецепт: Панцирный Щит	recipe	0
+2983	Recipe: Plate Helmet	Рецепт: Латный Шлем	recipe	0
+2984	Recipe: Salamander Skin Boots	Рецепт: Сапоги из Кожи Саламандры	recipe	0
+2985	Recipe: Plate Boots	Рецепт: Латные Сапоги	recipe	0
+2986	Recipe: Sage's Worn Gloves	Рецепт: Потрепанные Перчатки Мудреца	recipe	0
+2987	Recipe: Plate Shield	Рецепт: Латный Щит	recipe	0
+2988	Recipe: Tempered Mithril Gaiters	Рецепт: Закаленные Мифриловые Набедренники	recipe	0
+2989	Recipe: Chain Hood	Рецепт: Кольчужный Капюшон	recipe	0
+2990	Recipe: Chain Boots	Рецепт: Кольчужные Сапоги	recipe	0
+2991	Recipe: Karmian Boots	Рецепт: Сапоги Кармиана	recipe	0
+2992	Recipe: Plated Leather Boots	Рецепт: Латные Кожаные Сапоги	recipe	0
+2993	Recipe: Dwarven Chain Boots	Рецепт: Кольчужные Сапоги Гномов	recipe	0
+2994	Recipe: Boots of Seal	Рецепт: Сапоги Печати	recipe	0
+2995	Recipe: Reinforced Mithril Gloves	Рецепт: Укрепленные Мифриловые Перчатки	recipe	0
+2996	Recipe: Chain Gloves	Рецепт: Кольчужные Перчатки	recipe	0
+2997	Recipe: Karmian Gloves	Рецепт: Перчатки Кармиана	recipe	0
+2998	Recipe: Chain Shield	Рецепт: Кольчужный Щит	recipe	0
+2999	Recipe: Plated Leather Gloves	Рецепт: Латные Кожаные Перчатки	recipe	0
+3000	Recipe: Dwarven Chain Shield	Рецепт: Кольчужный Щит Гномов	recipe	0
+3001	Recipe: Rind Leather Boots	Рецепт: Сапоги из Грубой Кожи	recipe	0
+3002	Recipe: Dwarven Chain Gloves	Рецепт: Кольчужные Перчатки Гномов	recipe	0
+3003	Recipe: Gloves of Seal	Рецепт: Перчатки Печати	recipe	0
+3004	Recipe: Rind Leather Gloves	Рецепт: Перчатки из Грубой Кожи	recipe	0
+3005	Recipe: Demon's Boots	Рецепт: Сапоги Демона	recipe	0
+3006	Recipe: Demon's Gloves	Рецепт: Перчатки Демона	recipe	0
+3007	Recipe: Theca Leather Boots	Рецепт: Кожаные Сапоги Тека	recipe	0
+3008	Recipe: Theca Leather Gloves	Рецепт: Кожаные Перчатки Тека	recipe	0
+3009	Recipe: Composite Boots	Рецепт: Композитные Сапоги	recipe	0
+3010	Recipe: Composite Helmet	Рецепт: Композитный Шлем	recipe	0
+3012	Recipe: Full Plate Helmet	Рецепт: Полный Латный Шлем	recipe	0
+3013	Recipe: Drake Leather Boots	Рецепт: Кожаные Сапоги Дрейка	recipe	0
+3014	Recipe: Full Plate Boots	Рецепт: Полные Латные Сапоги	recipe	0
+3015	Recipe: Drake Leather Gloves	Рецепт: Кожаные Перчатки Дрейка	recipe	0
+3016	Recipe: Full Plate Gauntlets	Рецепт: Полные Латные Рукавицы	recipe	0
+3017	Recipe: Divine Gloves	Рецепт: Перчатки Божества	recipe	0
+3019	Recipe: Full Plate Shield	Рецепт: Полный Латный Щит	recipe	0
+3020	Recipe: Elven Long Sword	Рецепт: Длинный Меч Эльфов	recipe	0
+3021	Recipe: Dwarven War Hammer	Рецепт: Боевой Молот Гномов	recipe	0
+3022	Recipe: Yaksa Mace	Рецепт: Булава Яксы	recipe	0
+3032	Recipe: Spiritshot D	Рецепт: Заряд Духа: D-Ранг	recipe	0
+3034	Recipe: Spiritshot B	Рецепт: Заряд Духа: B-Ранг	recipe	0
+3035	Recipe: Spiritshot A	Рецепт: Заряд Духа: A-Ранг	recipe	0
+3036	Recipe: Spiritshot S	Рецепт: Заряд Духа: S-Ранг	recipe	0
+3039	Spellbook: Summon Storm Cubic	Книга Заклинаний: Призвать Штормовой Куб	spellbook	0
+3040	Spellbook: Summon Vampiric Cubic	Книга Заклинаний: Призвать Вампирический Куб	spellbook	0
+3041	Spellbook: Summon Phantom Cubic	Книга Заклинаний: Призвать Призрачный Куб	spellbook	0
+3042	Spellbook: Life Scavenge	Книга Заклинаний: Отделение Жизни	spellbook	0
+3043	Spellbook: Holy Strike	Книга Заклинаний: Святой Удар	spellbook	0
+3044	Spellbook: Horror	Книга Заклинаний: Ужас	spellbook	0
+3045	Spellbook: Summon Life Cubic	Книга Заклинаний: Призвать Оживляющий Куб	spellbook	0
+3046	Spellbook: Sacrifice	Книга Заклинаний: Жертвоприношение	spellbook	0
+3047	Spellbook: Iron Will	Книга Заклинаний: Железная Воля	spellbook	0
+3048	Spellbook: Reflect Damage	Книга Заклинаний: Отражение Урона	spellbook	0
+3049	Spellbook: Corpse Plague	Книга Заклинаний: Трупная Чума	spellbook	0
+3050	Spellbook: Hex	Книга Заклинаний: Сглаз	spellbook	0
+3051	Spellbook: Spirit Barrier	Книга Заклинаний: Стена Духа	spellbook	0
+3052	Spellbook: Hamstring	Книга Заклинаний: Увечье	spellbook	0
+3053	Spellbook: Holy Blessing	Книга Заклинаний: Святое Благословение	spellbook	0
+3054	Spellbook: Summon Viper Cubic	Книга Заклинаний: Призвать Змеиный Куб	spellbook	0
+3055	Spellbook: Lightning Strike		spellbook	0
+3056	Spellbook: Summon Dark Panther	Книга Заклинаний: Призвать Темную Пантеру	spellbook	0
+3057	Spellbook: Summon Reanimated Man	Книга Заклинаний: Призвать Воскрешенного	spellbook	0
+3058	Spellbook: Summon Corrupted Man	Книга Заклинаний: Призвать Порочного	spellbook	0
+3059	Spellbook: Corpse Burst	Книга Заклинаний: Взрыв Трупа	spellbook	0
+3060	Spellbook: Forget	Книга Заклинаний: Забывчивость	spellbook	0
+3061	Spellbook: Curse Discord	Книга Заклинаний: Проклятие: Раздор	spellbook	0
+3062	Spellbook: Curse Fear	Книга Заклинаний: Проклятие: Страх	spellbook	0
+3063	Spellbook: Anchor	Книга Заклинаний: Якорь	spellbook	0
+3064	Spellbook: Silence	Книга Заклинаний: Безмолвие	spellbook	0
+3065	Spellbook: Death Spike	Книга Заклинаний: Шип Смерти	spellbook	0
+3066	Spellbook: Curse Death Link	Книга Заклинаний: Проклятие Смертельной Связи	spellbook	0
+3067	Spellbook: Vampiric Claw	Книга Заклинаний: Коготь Вампира	spellbook	0
+3068	Spellbook: Vitalize	Книга Заклинаний: Оживление	spellbook	0
+3069	Spellbook: Repose	Книга Заклинаний: Упокоение	spellbook	0
+3070	Spellbook: Hold Undead	Книга Заклинаний: Остановить Нежить	spellbook	0
+3071	Spellbook: Requiem	Книга Заклинаний: Реквием	spellbook	0
+3072	Spellbook: Purify	Книга Заклинаний: Очищение	spellbook	0
+3073	Spellbook: Might of Heaven	Книга Заклинаний: Сила Небес	spellbook	0
+3074	Spellbook: Surrender to Wind	Книга Заклинаний: Предать Ветру	spellbook	0
+3075	Spellbook: Blazing Circle	Книга Заклинаний: Пылающий Круг	spellbook	0
+3076	Spellbook: Prominence	Книга Заклинаний: Протуберанец	spellbook	0
+3077	Spellbook: Blazing Skin	Книга Заклинаний: Пылающая Кожа	spellbook	0
+3078	Spellbook: Decay	Книга Заклинаний: Разложение	spellbook	0
+3079	Spellbook: Cancel	Книга Заклинаний: Отмена	spellbook	0
+3080	Spellbook: Sleeping Cloud	Книга Заклинаний: Усыпляющее Облако	spellbook	0
+3081	Spellbook: Aura Flare	Книга Заклинаний: Сияние Ауры	spellbook	0
+3082	Spellbook: Surrender to Water	Книга Заклинаний: Предать Воде	spellbook	0
+3083	Spellbook: Frost Wall	Книга Заклинаний: Стена Мороза	spellbook	0
+3084	Spellbook: Freezing Shackle	Книга Заклинаний: Замораживающие Оковы	spellbook	0
+3085	Spellbook: Hydro Blast	Книга Заклинаний: Волна Воды	spellbook	0
+3086	Spellbook: Frost Bolt	Книга Заклинаний: Заряд Мороза	spellbook	0
+3087	Spellbook: Ice Dagger	Книга Заклинаний: Ледяной Кинжал	spellbook	0
+3088	Spellbook: Freezing Skin	Книга Заклинаний: Леденящая Кожа	spellbook	0
+3089	Spellbook: Tempest	Книга Заклинаний: Буря	spellbook	0
+3090	Spellbook: Hurricane	Книга Заклинаний: Ураган	spellbook	0
+3091	Spellbook: Servitor Magic Shield	Книга Заклинаний: Магический Щит Слуги	spellbook	0
+3092	Spellbook: Servitor Physical Shield	Книга Заклинаний: Физический Щит Слуги	spellbook	0
+3093	Spellbook: Servitor Haste	Книга Заклинаний: Ускорение Слуги	spellbook	0
+3094	Spellbook: Invigor	Книга Заклинаний: Энергичность	spellbook	0
+3095	Spellbook: Magic Barrier	Книга Заклинаний: Магический Барьер	spellbook	0
+3096	Spellbook: Blessed Body	Книга Заклинаний: Благословение Тела	spellbook	0
+3097	Spellbook: Blessed Soul	Книга Заклинаний: Благословение Души	spellbook	0
+3098	Spellbook: Return	Книга Заклинаний: Возвращение	spellbook	0
+3099	Spellbook: Haste	Книга Заклинаний: Ускорение	spellbook	0
+3100	Spellbook: Guidance	Книга Заклинаний: Наведение	spellbook	0
+3101	Spellbook: Death Whisper	Книга Заклинаний: Шепот Смерти	spellbook	0
+3102	Spellbook: Bless Shield	Книга Заклинаний: Благословенный Щит	spellbook	0
+3103	Amulet: Pa'agrio's Wisdom	Амулет: Мудрость Паагрио	spellbook	0
+3104	Amulet: Pa'agrio's Glory	Амулет: Слава Паагрио	spellbook	0
+3105	Amulet: Seal of Winter	Амулет: Печать Зимы	spellbook	0
+3106	Amulet: Seal of Flame	Амулет: Печать Пламени	spellbook	0
+3107	Amulet: Seal of Gloom	Амулет: Печать Мрака	spellbook	0
+3108	Amulet: Seal of Mirage	Амулет: Печать Миражей	spellbook	0
+3109	Amulet: Seal of Silence	Амулет: Печать Безмолвия	spellbook	0
+3110	Amulet: Seal of Scourge	Амулет: Печать Наказания	spellbook	0
+3111	Amulet: Seal of Suspension	Амулет: Печать Отставания	spellbook	0
+3112	Amulet: Pa'agrio's Vision		spellbook	0
+3113	Amulet: Pa'agrio's Protection	Амулет: Защита Паагрио	spellbook	0
+3114	Amulet: Steal Essence	Амулет: Кража Сущности	spellbook	0
+3115	Amulet: Freezing Flame	Амулет: Замораживающее Пламя	spellbook	0
+3116	Amulet: Chant of Fury	Амулет: Напев Ярости	spellbook	0
+3117	Amulet: Chant of Evasion	Амулет: Напев Уклонения	spellbook	0
+3118	Amulet: Chant of Rage	Амулет: Напев Гнева	spellbook	0
+3429	Spellbook: Greater Heal	Книга Заклинаний: Великое Лечение	spellbook	0
+3430	Spellbook: Greater Battle Heal	Книга Заклинаний: Великое Боевое Лечение	spellbook	0
+3431	Spellbook: Greater Group Heal	Книга Заклинаний: Великое Групповое Лечение	spellbook	0
+3432	Spellbook: Remedy	Книга Заклинаний: Лекарство	spellbook	0
+3936	Blessed Scroll of Resurrection	Благословенный Свиток Воскрешения	scroll	0
+3940	Blueprint: Summon Siege Golem	Чертеж: Призвать Осадного Голема	spellbook	0
+3941	Spellbook: Mass Resurrection	Книга Заклинаний: Массовое Воскрешение	spellbook	0
+3942	Spellbook: Party Return	Книга Заклинаний: Групповое Возвращение	spellbook	0
+3953	Recipe: Blessed Spiritshot D	Рецепт: Благословенный Заряд Духа: D-Ранг	recipe	0
+3954	Recipe: Blessed Spiritshot C	Рецепт: Благословенный Заряд Духа: C-Ранг	recipe	0
+3955	Recipe: Blessed Spiritshot B	Рецепт: Благословенный Заряд Духа: B-Ранг	recipe	0
+3956	Recipe: Blessed Spiritshot A	Рецепт: Благословенный Заряд Духа: A-Ранг	recipe	0
+3957	Recipe: Blessed Spiritshot S	Рецепт: Благословенный Заряд Духа: S-Ранг	recipe	0
+4039	Mold Glue	Клей	base	100
+4040	Mold Lubricant	Смазка	base	100
+4041	Mold Hardener	Отвердитель Формы	base	100
+4042	Enria	Энрия	base	100
+4043	Asofe	Азоф	base	100
+4044	Thons	Тонс	base	100
+4049	Adamantite Earring Gemstone	Самоцвет Адамантитовой Серьги	part	100
+4050	Adamantite Ring Wire	Часть Адамантитового Кольца	part	100
+4051	Adamantite Necklace Chain	Цепочка Адамантитового Ожерелья	part	100
+4052	Earring of Black Ore Piece	Часть Черной Серьги	part	100
+4053	Ring of Black Ore Gemstone	Самоцвет Черного Кольца	part	100
+4054	Necklace of Black Ore Beads	Бусина Черного Ожерелья	part	100
+4055	Composite Shield Fragment	Часть Композитного Щита	part	0
+4056	Zubei's Breastplate Part	Часть Кирасы Зубея	part	100
+4057	Zubei's Gaiter Material	Материал Набедренников Зубея	part	100
+4064	Avadon Breastplate Part	Часть Кирасы Авадона	part	100
+4065	Avadon Gaiters Material	Материал Набедренников Авадона	part	100
+4066	Zubei's Leather Shirt Fabric	Материя Кожаной Рубахи Зубея	part	100
+4067	Zubei's Leather Gaiter Texture	Материал Кожаных Набедренников Зубея	part	100
+4068	Avadon Leather Armor Lining	Подкладка Кожаного Доспеха Авадона	part	100
+4069	Tunic of Zubei Fabric	Материя Туники Зубея	part	100
+4070	Stockings of Zubei Fabric	Материя Штанов Зубея	part	100
+4071	Avadon Robe Fabric	Материя Мантии Авадона	part	100
+4072	Avadon Circlet Pattern	Шаблон Венца Авадона	part	100
+4073	Avadon Gloves Part	Часть Перчаток Авадона	part	100
+4077	Doom Shield Fragment	Часть Щита Рока	part	100
+4078	Blue Wolf Breastplate Part	Часть Кирасы Синего Волка	part	100
+4080	Blue Wolf Gaiters Material	Материал Набедренников Синего Волка	part	100
+4081	Doom Plate Armor Temper	Заготовка Латного Доспеха Рока	part	100
+4082	Blue Wolf Leather Armor Texture	Материя Кожаного Доспеха Синего Волка	part	100
+4083	Leather Armor of Doom Design	Выкройка Кожаного Доспеха Рока	part	100
+4084	Blue Wolf Tunic Fabric	Материя Туники Синего Волка	part	100
+4085	Tunic of Doom Pattern	Выкройка Туники Рока	part	100
+4086	Blue Wolf Stockings Pattern	Выкройка Штанов Синего Волка	part	100
+4087	Stockings of Doom Pattern	Выкройка Штанов Рока	part	100
+4088	Blue Wolf Helmet Design	Модель Шлема Синего Волка	part	100
+4089	Doom Helmet Pattern	Модель Шлема Рока	part	100
+4090	Blue Wolf Boots Design	Модель Сапог Синего Волка	part	100
+4091	Doom Gloves Part	Часть Перчаток Рока	part	100
+4096	Blue Wolf Gloves Fabric	Материя Перчаток Синего Волка	part	100
+4097	Zubei's Boots Design	Модель Сапог Зубея	part	100
+4098	Avadon Boots Design	Модель Сапог Авадона	part	100
+4099	Doom Boots Part	Часть Сапог Рока	part	100
+4100	Zubei's Gauntlets Part	Часть Рукавиц Зубея	part	100
+4101	Zubei's Shield Fragment	Часть Щита Зубея	part	100
+4102	Zubei's Helmet Design	Модель Шлема Зубея	part	100
+4104	Great Sword Blade	Клинок Большого Меча	part	100
+4105	Heavy War Axe Head	Навершие Тяжелого Топора Войны	part	100
+4106	Sprite's Staff Head	Навершие Посоха Духа	part	100
+4107	Keshanberk Blade	Клинок Кешанберка	part	100
+4108	Sword of Valhalla Blade	Клинок Меча Вальхаллы	part	100
+4109	Kris Edge	Лезвие Криса	part	100
+4110	Hell Knife Edge	Лезвие Ножа Ада	part	100
+4111	Arthro Nail Blade	Клинок Когтя Артро	part	100
+4112	Dark Elven Longbow Shaft	Древко Длинного Лука Темных Эльфов	part	100
+4113	Great Axe Head	Навершие Двуручного Топора	part	100
+4114	Sword of Damascus Blade	Клинок Дамаскуса	part	100
+4115	Lance Blade	Клинок Пики	part	100
+4116	Deadman's Glory Stone	Камень Топора Мертвеца	part	100
+4117	Art of Battle Axe Blade	Клинок Топора Искусства Войны	part	100
+4118	Evil Spirit Head	Навершие Посоха Злых Духов	part	100
+4119	Demon Dagger Edge		part	100
+4120	Bellion Cestus Edge	Лезвие Цестуса Беллиона	part	100
+4121	Bow of Peril Shaft	Древко Лука Угрозы	part	100
+4122	Recipe: Maestro Holder	Рецепт: Тиски Мастера (100%)	recipe	0
+4123	Recipe: Maestro Anvil Lock	Рецепт: Замок Мастера (100%)	recipe	0
+4124	Recipe: Craftsman Mold	Рецепт: Заготовка Работника (100%)	recipe	0
+4125	Recipe: Maestro Mold	Рецепт: Заготовка Мастера (100%)	recipe	0
+4126	Recipe: Adamantite Earrings	Рецепт: Адамантитовая Серьга (100%)	recipe	100
+4127	Recipe: Adamantite Ring	Рецепт: Адамантитовое Кольцо (100%)	recipe	100
+4128	Recipe: Adamantite Necklace	Рецепт: Адамантитовое Ожерелье (100%)	recipe	100
+4129	Recipe: Earrings of Black Ore	Рецепт: Черная Серьга (100%)	recipe	100
+4130	Recipe: Ring of Black Ore	Рецепт: Черное Кольцо (100%)	recipe	100
+4131	Recipe: Necklace of Black Ore	Рецепт: Черное Ожерелье (100%)	recipe	100
+4132	Recipe: Composite Shield	Рецепт: Композитный Щит (100%)	recipe	0
+4133	Recipe: Zubei's Breastplate	Рецепт: Кираса Зубея (100%)	recipe	100
+4134	Recipe: Zubei's Gaiters	Рецепт: Набедренники Зубея (100%)	recipe	100
+4141	Recipe: Avadon Breastplate	Рецепт: Кираса Авадона (100%)	recipe	100
+4142	Recipe: Avadon Gaiters	Рецепт: Набедренники Авадона (100%)	recipe	100
+4143	Recipe: Zubei's Leather Shirt	Рецепт: Кожаная Рубаха Зубея (100%)	recipe	100
+4144	Recipe: Zubei's Leather Gaiters	Рецепт: Кожаные Набедренники Зубея (100%)	recipe	100
+4145	Recipe: Avadon Leather Armor	Рецепт: Кожаный Доспех Авадона (100%)	recipe	100
+4146	Recipe: Tunic of Zubei	Рецепт: Туника Зубея (100%)	recipe	100
+4147	Recipe: Stockings of Zubei	Рецепт: Штаны Зубея (100%)	recipe	100
+4148	Recipe: Avadon Robe	Рецепт: Мантия Авадона (100%)	recipe	100
+4149	Recipe: Avadon Circlet	Рецепт: Венец Авадона (100%)	recipe	100
+4150	Recipe: Avadon Gloves	Рецепт: Перчатки Авадона (100%)	recipe	100
+4154	Recipe: Doom Shield	Рецепт: Щит Рока (100%)	recipe	100
+4155	Recipe: Blue Wolf Breastplate	Рецепт: Кираса Синего Волка (100%)	recipe	100
+4157	Recipe: Blue Wolf Gaiters	Рецепт: Набедренники Синего Волка (100%)	recipe	100
+4158	Recipe: Doom Plate Armor	Рецепт: Латный Доспех Рока (100%)	recipe	100
+4159	Recipe: Blue Wolf Leather Armor	Рецепт: Кожаный Доспех Синего Волка (100%)	recipe	100
+4160	Recipe: Leather Armor of Doom	Рецепт: Кожаный Доспех Рока (100%)	recipe	100
+4161	Recipe: Blue Wolf Tunic	Рецепт: Туника Синего Волка (100%)	recipe	100
+4162	Recipe: Tunic of Doom	Рецепт: Туника Рока (100%)	recipe	100
+4163	Recipe: Blue Wolf Stockings	Рецепт: Штаны Синего Волка (100%)	recipe	100
+4164	Recipe: Stockings of Doom	Рецепт: Штаны Рока (100%)	recipe	100
+4165	Recipe: Blue Wolf Helmet	Рецепт: Шлем Синего Волка (100%)	recipe	100
+4166	Recipe: Doom Helmet	Рецепт: Шлем Рока (100%)	recipe	100
+4167	Recipe: Blue Wolf Boots	Рецепт: Сапоги Синего Волка (100%)	recipe	100
+4168	Recipe: Doom Gloves	Рецепт: Перчатки Рока (100%)	recipe	100
+4173	Recipe: Blue Wolf Gloves	Рецепт: Перчатки Синего Волка (100%)	recipe	100
+4174	Recipe: Zubei's Boots	Рецепт: Сапоги Зубея (100%)	recipe	100
+4175	Recipe: Avadon Boots	Рецепт: Сапоги Авадона (100%)	recipe	100
+4176	Recipe: Doom Boots	Рецепт: Сапоги Рока (100%)	recipe	100
+4177	Recipe: Zubei's Gauntlets	Рецепт: Рукавицы Зубея (100%)	recipe	100
+4178	Recipe: Zubei's Shield (100%)	Рецепт: Щит Зубея (100%)	recipe	100
+4179	Recipe: Zubei's Helmet	Рецепт: Шлем Зубея (100%)	recipe	100
+4180	Recipe: Silver Arrow	Рецепт: Серебряная Стрела (100%)	recipe	0
+4182	Recipe: Great Sword	Рецепт: Большой Меч (100%)	recipe	100
+4183	Recipe: Heavy War Axe	Рецепт: Тяжелый Топор Войны (100%)	recipe	100
+4184	Recipe: Sprite's Staff	Рецепт: Посох Духа (100%)	recipe	100
+4185	Recipe: Keshanberk	Рецепт: Кешанберк (100%)	recipe	100
+4186	Recipe: Sword of Valhalla	Рецепт: Меч Вальхаллы (100%)	recipe	100
+4187	Recipe: Kris	Рецепт: Крис (100%)	recipe	100
+4188	Recipe: Hell Knife	Рецепт: Нож Ада (100%)	recipe	100
+4189	Recipe: Arthro Nail	Рецепт: Коготь Артро (100%)	recipe	100
+4190	Recipe: Dark Elven Long Bow	Рецепт: Длинный Лук Темных Эльфов (100%)	recipe	100
+4191	Recipe: Great Axe	Рецепт: Двуручный Топор (100%)	recipe	100
+4192	Recipe: Sword of Damascus	Рецепт: Дамаскус (100%)	recipe	100
+4193	Recipe: Lance	Рецепт: Пика (100%)	recipe	100
+4194	Recipe: Deadman's Glory	Рецепт: Топор Мертвеца (100%)	recipe	100
+4195	Recipe: Art of Battle Axe	Рецепт: Топор Искусства Войны (100%)	recipe	100
+4196	Recipe: Staff of Evil Spirits	Рецепт: Посох Злых Духов (100%)	recipe	100
+4197	Recipe: Demon Dagger		recipe	100
+4198	Recipe: Bellion Cestus	Рецепт: Цестус Беллиона (100%)	recipe	100
+4199	Recipe: Bow of Peril	Рецепт: Лук Угрозы (100%)	recipe	100
+4200	Spellbook: Restore Life	Книга Заклинаний: Пробудить Жизнь	spellbook	0
+4201	Spellbook: Resist Shock	Книга Заклинаний: Сопротивление Оглушению	spellbook	0
+4203	Spellbook: Life Leech	Книга Заклинаний: Кровопийца	spellbook	0
+4204	Amulet: Pa'agrio's Tact	Амулет: Ритм Паагрио	spellbook	0
+4205	Amulet: Pa'agrio's Rage	Амулет: Ярость Паагрио	spellbook	0
+4206	Spellbook: Transfer Pain	Книга Заклинаний: Поделиться Болью	spellbook	0
+4207	Spellbook: Mana Regeneration	Книга Заклинаний: Регенерация Маны	spellbook	0
+4208	Spellbook: Curse Gloom	Книга Заклинаний: Проклятие: Мрак	spellbook	0
+4402	Blue Dimensional Stone	Синий Камень Иных Миров	none	0
+4438	Knuckle Duster Edge	Лезвие Кастета	part	0
+4439	Avadon Shield Fragment	Часть Щита Авадона	part	100
+4440	Recipe: Knuckle Duster	Рецепт: Кастет	recipe	0
+4441	Recipe: Avadon Shield	Рецепт: Щит Авадона	recipe	100
+4469	Dye of STR <Str+1 Con-1>		dye	0
+4470	Dye of STR <Str+1 Dex-1>		dye	0
+4472	Dye of CON <Con+1 Dex-1>		dye	0
+4553	Greater Dye of STR <Str+1 Con-1>		dye	0
+4554	Greater Dye of STR <Str+1 Dex-1>		dye	0
+4555	Greater Dye of CON <Con+1 Str-1>		dye	0
+4556	Greater Dye of CON <Con+1 Dex-1>		dye	0
+4557	Greater Dye of DEX <Dex+1 Str-1>		dye	0
+4558	Greater Dye of DEX <Dex+1 Con-1>		dye	0
+4560	Greater Dye of INT <Int+1 Wit-1>		dye	0
+4561	Greater Dye of MEN <Men+1 Int-1>		dye	0
+4562	Greater Dye of MEN <Men+1 Wit-1>		dye	0
+4563	Greater Dye of WIT <Wit+1 Int-1>	Новая Краска МДР <МДР+1 ИНТ-1>	dye	0
+4564	Greater Dye of WIT <Wit+1 Men-1>	Новая Краска МДР <МДР+1 ДУХ-1>	dye	0
+4589	Greater Dye of STR <Str+2 Con-2>		dye	0
+4590	Greater Dye of STR <Str+2 Dex-2>		dye	0
+4591	Greater Dye of CON <Con+2 Str-2>		dye	0
+4592	Greater Dye of CON <Con+2 Dex-2>		dye	0
+4593	Greater Dye of DEX <Dex+2 Str-2>		dye	0
+4594	Greater Dye of DEX <Dex+2 Con-2>		dye	0
+4595	Greater Dye of INT <Int+2 Men-2>		dye	0
+4596	Greater Dye of INT <Int+2 Wit-2>		dye	0
+4597	Greater Dye of MEN <Men+2 Int-2>		dye	0
+4598	Greater Dye of MEN <Men+2 Wit-2>		dye	0
+4599	Greater Dye of WIT <Wit+2 Int-2>	Новая Краска МДР <МДР+2 ИНТ-2>	dye	0
+4600	Greater Dye of WIT <Wit+2 Men-2>	Новая Краска МДР <МДР+2 ДУХ-2>	dye	0
+4601	Greater Dye of STR <Str+3 Con-3>		dye	0
+4602	Greater Dye of STR <Str+3 Dex-3>		dye	0
+4603	Greater Dye of CON <Con+3 Str-3>		dye	0
+4604	Greater Dye of CON <Con+3 Dex-3>		dye	0
+4605	Greater Dye of DEX <Dex+3 Str-3>		dye	0
+4606	Greater Dye of DEX <Dex+3 Con-3>		dye	0
+4607	Greater Dye of INT <Int+3 Men-3>		dye	0
+4608	Greater Dye of INT <Int+3 Wit-3>		dye	0
+4609	Greater Dye of MEN <Men+3 Int-3>		dye	0
+4610	Greater Dye of MEN <Men+3 Wit-3>		dye	0
+4611	Greater Dye of WIT <Wit+3 Int-3>	Новая Краска МДР <МДР+3 ИНТ-3>	dye	0
+4612	Greater Dye of WIT <Wit+3 Men-3>	Новая Краска МДР <МДР+3 ДУХ-3>	dye	0
+4613	Greater Dye of STR <Str+4 Con-4>		dye	0
+4614	Greater Dye of STR <Str+4 Dex-4>		dye	0
+4615	Greater Dye of CON <Con+4 Str-4>		dye	0
+4616	Greater Dye of CON <Con+4 Dex-4>		dye	0
+4617	Greater Dye of DEX <Dex+4 Str-4>		dye	0
+4618	Greater Dye of DEX <Dex+4 Con-4>		dye	0
+4619	Greater Dye of INT <Int+4 Men-4>		dye	0
+4620	Greater Dye of INT <Int+4 Wit-4>		dye	0
+4621	Greater Dye of MEN <Men+4 Int-4>		dye	0
+4622	Greater Dye of MEN <Men+4 Wit-4>		dye	0
+4623	Greater Dye of WIT <Wit+4 Int-4>	Новая Краска МДР <МДР+4 ИНТ-4>	dye	0
+4624	Greater Dye of WIT <Wit+4 Men-4>	Новая Краска МДР <МДР+4 ДУХ-4>	dye	0
+4911	Spellbook: Curse Disease	Книга Заклинаний: Проклятие: Болезнь	spellbook	0
+4912	Spellbook: Benediction	Книга Заклинаний: Благословение	spellbook	0
+4913	Spellbook: Word of Fear	Книга Заклинаний: Слово Страха	spellbook	0
+4914	Spellbook: Serenade of Eva	Книга Заклинаний: Серенада Евы	spellbook	0
+4915	Blueprint: Summon Wild Hog Cannon	Чертеж: Призвать Стального Вепря	spellbook	0
+4918	Spellbook: Summon Kai the Cat	Книга Заклинаний: Призвать Кая	spellbook	0
+4919	Spellbook: Summon Merrow the Unicorn	Книга Заклинаний: Призвать Мэрроу	spellbook	0
+4920	Spellbook: Summon Soulless	Книга Заклинаний: Призвать Самаэля	spellbook	0
+4921	Blueprint: Summon Big Boom	Чертеж: Призвать Гулкий Рокот	spellbook	0
+4922	Spellbook: Summon Binding Cubic	Книга Заклинаний: Призвать Связывающий Куб	spellbook	0
+4923	Spellbook: Summon Aqua Cubic	Книга Заклинаний: Призвать Водный Куб	spellbook	0
+4924	Spellbook: Summon Spark Cubic	Книга Заклинаний: Призвать Искрящийся Куб	spellbook	0
+4925	Amulet: Pa'agrio's Haste	Амулет: Ускорение Паагрио	spellbook	0
+4926	Amulet: Soul Guard	Амулет: Защита Души	spellbook	0
+4927	Amulet: Chant of Revenge	Амулет: Песнь Мщения	spellbook	0
+4928	Spellbook: Seed of Fire	Книга Заклинаний: Семя Огня	spellbook	0
+4929	Spellbook: Seed of Water	Книга Заклинаний: Семя Воды	spellbook	0
+4930	Spellbook: Seed of Wind	Книга Заклинаний: Семя Ветра	spellbook	0
+4931	Spellbook: Aura Symphony	Книга Заклинаний: Аура Симфонии	spellbook	0
+4932	Spellbook: Inferno	Книга Заклинаний: Инферно	spellbook	0
+4933	Spellbook: Blizzard	Книга Заклинаний: Снежная Буря	spellbook	0
+4934	Spellbook: Demon Wind	Книга Заклинаний: Дьявольский Ветер	spellbook	0
+4936	Recipe: Avadon Shield (60%)	Рецепт: Щит Авадона (60%)	recipe	100
+4937	Recipe: Adamantite Earrings (70%)	Рецепт: Адамантитовая Серьга (70%)	recipe	100
+4938	Recipe: Adamantite Ring (70%)	Рецепт: Адамантитовое Кольцо (70%)	recipe	100
+4939	Recipe: Adamantite Necklace (70%)	Рецепт: Адамантитовое Ожерелье (70%)	recipe	100
+4940	Recipe: Zubei's Breastplate (60%)	Рецепт: Кираса Зубея (60%)	recipe	100
+4941	Recipe: Zubei's Gaiters (60%)		recipe	100
+4944	Recipe: Avadon Breastplate (60%)	Рецепт: Кираса Авадона (60%)	recipe	100
+4945	Recipe: Avadon Gaiters (60%)	Рецепт: Набедренники Авадона(60%)	recipe	100
+4946	Recipe: Zubei's Leather Shirt (60%)	Рецепт: Кожаная Рубаха Зубея (60%)	recipe	100
+4947	Recipe: Zubei's Leather Gaiters (60%)	Рецепт: Кожаные Набедренники Зубея (60%)	recipe	100
+4948	Recipe: Avadon Leather Armor (60%)	Рецепт: Кожаный Доспех Авадона (60%)	recipe	100
+4949	Recipe: Tunic of Zubei (60%)	Рецепт: Туника Зубея (60%)	recipe	100
+4950	Recipe: Stockings of Zubei (60%)	Рецепт: Штаны Зубея (60%)	recipe	100
+4951	Recipe: Avadon Robe (60%)	Рецепт: Мантия Авадона (60%)	recipe	100
+4952	Recipe: Avadon Circlet (60%)	Рецепт: Венец Авадона (60%)	recipe	100
+4953	Recipe: Avadon Gloves (60%)	Рецепт: Перчатки Авадона (60%)	recipe	100
+4958	Recipe: Zubei's Boots (60%)	Рецепт: Сапоги Зубея (60%)	recipe	100
+4959	Recipe: Avadon Boots (60%)	Рецепт: Сапоги Авадона (60%)	recipe	100
+4960	Recipe: Zubei's Gauntlets (60%)	Рецепт: Рукавицы Зубея (60%)	recipe	100
+4961	Recipe: Zubei's Shield (60%)	Рецепт: Щит Зубея (60%)	recipe	100
+4962	Recipe: Zubei's Helmet (60%)	Рецепт: Шлем Зубея (60%)	recipe	100
+4963	Recipe: Great Sword (60%)	Рецепт: Большой Меч (60%)	recipe	100
+4964	Recipe: Heavy War Axe (60%)	Рецепт: Тяжелый Топор Войны (60%)	recipe	100
+4965	Recipe: Sprite's Staff (60%)	Рецепт: Посох Духа (60%)	recipe	100
+4966	Recipe: Keshanberk (60%)	Рецепт: Кешанберк (60%)	recipe	100
+4967	Recipe: Sword of Valhalla (60%)	Рецепт: Меч Вальхаллы (60%)	recipe	100
+4968	Recipe: Kris (60%)	Рецепт: Крис (60%)	recipe	100
+4969	Recipe: Hell Knife (60%)	Рецепт: Нож Ада (60%)	recipe	100
+4970	Recipe: Arthro Nail (60%)	Рецепт: Коготь Артро (60%)	recipe	100
+4971	Recipe: Dark Elven Long Bow (60%)	Рецепт: Длинный Лук Темных Эльфов (60%)	recipe	100
+4972	Recipe: Great Axe (60%)	Рецепт: Двуручный Топор (60%)	recipe	100
+4973	Recipe: Earring of Black Ore (70%)	Рецепт: Черная Серьга (70%)	recipe	100
+4974	Recipe: Ring of Black Ore (70%)	Рецепт: Черное Кольцо (70%)	recipe	100
+4975	Recipe: Necklace of Black Ore (70%)	Рецепт: Черное Ожерелье (70%)	recipe	100
+4980	Recipe: Doom Shield (60%)	Рецепт: Щит Рока (60%)	recipe	100
+4981	Recipe: Blue Wolf Breastplate (60%)	Рецепт: Кираса Синего Волка (60%)	recipe	100
+4982	Recipe: Blue Wolf Gaiters (60%)	Рецепт: Набедренники Синего Волка (60%)	recipe	100
+4983	Recipe: Doom Plate Armor (60%)	Рецепт: Латный Доспех Рока (60%)	recipe	100
+4984	Recipe: Blue Wolf Leather Armor (60%)	Рецепт: Кожаный Доспех Синего Волка (60%)	recipe	100
+4985	Recipe: Leather Armor of Doom (60%)	Рецепт: Кожаный Доспех Рока (60%)	recipe	100
+4986	Recipe: Blue Wolf Tunic (60%)	Рецепт: Туника Синего Волка (60%)	recipe	100
+4987	Recipe: Tunic of Doom (60%)	Рецепт: Туника Рока (60%)	recipe	100
+4988	Recipe: Blue Wolf Stockings (60%)	Рецепт: Штаны Синего Волка (60%)	recipe	100
+4989	Recipe: Stockings of Doom (60%)	Рецепт: Штаны Рока (60%)	recipe	100
+4990	Recipe: Blue Wolf Helmet (60%)	Рецепт: Шлем Синего Волка (60%)	recipe	100
+4991	Recipe: Doom Helmet (60%)	Рецепт: Шлем Рока (60%)	recipe	100
+4992	Recipe: Blue Wolf Boots (60%)	Рецепт: Сапоги Синего Волка (60%)	recipe	100
+4993	Recipe: Doom Gloves (60%)	Рецепт: Перчатки Рока (60%)	recipe	100
+4998	Recipe: Blue Wolf Gloves (60%)	Рецепт: Перчатки Синего Волка (60%)	recipe	100
+4999	Recipe: Doom Boots (60%)	Рецепт: Сапоги Рока (60%)	recipe	100
+5000	Recipe: Sword of Damascus (60%)	Рецепт: Дамаскус (60%)	recipe	100
+5001	Recipe: Lance (60%)	Рецепт: Пика (60%)	recipe	100
+5002	Recipe: Deadman's Glory (60%)	Рецепт: Топор Мертвеца (60%)	recipe	100
+5003	Recipe: Art of Battle Axe (60%)	Рецепт: Топор Искусства Войны (60%)	recipe	100
+5004	Recipe: Staff of Evil Spirits (60%)	Рецепт: Посох Злых Духов (60%)	recipe	100
+5005	Recipe: Demon Dagger (60%)		recipe	100
+5006	Recipe: Bellion Cestus (60%)	Рецепт: Цестус Беллиона (60%)	recipe	100
+5007	Recipe: Bow of Peril (60%)	Рецепт: Лук Угрозы (60%)	recipe	100
+5013	Spellbook: Elemental Assault	Книга Заклинаний: Стихийное Нападение	spellbook	0
+5014	Spellbook: Elemental Symphony	Книга Заклинаний: Стихийная Симфония	spellbook	0
+5015	Spellbook: Elemental Storm	Книга Заклинаний: Стихийный Шторм	spellbook	0
+5153	Recipe: Soulshot (D) Compressed Package (100%)	Рецепт: Пакет Зарядов Души D-Ранг (100%)	recipe	0
+5154	Recipe: Soulshot (C) Compressed Package (100%)	Рецепт: Пакет Зарядов Души C-Ранг (100%)	recipe	0
+5155	Recipe: Soulshot (B) Compressed Package (100%)	Рецепт: Пакет Зарядов Души B-Ранг (100%)	recipe	0
+5156	Recipe: Soulshot (A) Compressed Package (100%)	Рецепт: Пакет Зарядов Души A-Ранг (100%)	recipe	0
+5157	Recipe: Soulshot (S) Compressed Package (100%)	Рецепт: Пакет Зарядов Души S-Ранг (100%)	recipe	0
+5158	Recipe: Spiritshot (D) Compressed Package (100%)	Рецепт: Пакет Зарядов Духа D-Ранг (100%)	recipe	0
+5160	Recipe: Spiritshot (B) Compressed Package (100%)	Рецепт: Пакет Зарядов Духа B-Ранг (100%)	recipe	0
+5161	Recipe: Spiritshot (A) Compressed Package (100%)	Рецепт: Пакет Зарядов Духа A-Ранг (100%)	recipe	0
+5162	Recipe: Spiritshot (S) Compressed Package (100%)	Рецепт: Пакет Зарядов Духа S-Ранг (100%)	recipe	0
+5163	Recipe: Blessed Spiritshot (D) Compressed Package (100%)	Рецепт: Пакет Благословенных Зарядов Духа D-Ранг (100%)	recipe	0
+5166	Recipe: Blessed Spiritshot (A) Compressed Package (100%)	Рецепт: Пакет Благословенных Зарядов Духа A-Ранг (100%)	recipe	0
+5167	Recipe: Blessed Spiritshot (S) Compressed Package (100%)	Рецепт: Пакет Благословенных Зарядов Духа S-Ранг (100%)	recipe	0
+5220	Metal Hardener	Отвердитель Металла	resource	100
+5230	Recipe: Mithril Arrow (100%)	Рецепт: Мифриловая Стрела (100%)	recipe	0
+5231	Recipe: Metal Hardener (100%)	Рецепт: Отвердитель Металла (100%)	recipe	0
+5268	Recipe: Greater Soulshot (D) Compressed Package (100%)	Рецепт: Упаковка Зарядов Души: D-Ранг(100%)	recipe	0
+5269	Recipe: Greater Soulshot (C) Compressed Package(100%)	Рецепт: Упаковка Зарядов Души: C-Ранг(100%)	recipe	0
+5270	Recipe: Greater Soulshot (B) Compressed Package(100%)	Рецепт: Упаковка Зарядов Души: B-Ранг(100%)	recipe	0
+5271	Recipe: Greater Soulshot (A) Compressed Package(100%)	Рецепт: Упаковка Зарядов Души: A-Ранг(100%)	recipe	0
+5272	Recipe: Greater Soulshot (S) Compressed Package(100%)	Рецепт: Упаковка Зарядов Души: S-Ранг(100%)	recipe	0
+5273	Recipe: Greater Spiritshot (D) Compressed Package(100%)	Рецепт: Упаковка Зарядов Духа: D-Ранг(100%)	recipe	0
+5274	Recipe: Greater Spiritshot (C) Compressed Package(100%)	Рецепт: Упаковка Зарядов Духа: C-Ранг(100%)	recipe	0
+5275	Recipe: Greater Spiritshot (B) Compressed Package(100%)	Рецепт: Упаковка Зарядов Духа: B-Ранг(100%)	recipe	0
+5276	Recipe: Greater Spiritshot (A) Compressed Package(100%)	Рецепт: Упаковка Зарядов Духа: A-Ранг(100%)	recipe	0
+5277	Recipe: Greater Spiritshot (S) Compressed Package(100%)	Рецепт: Упаковка Зарядов Духа: S-Ранг(100%)	recipe	0
+5278	Recipe: Greater Blessed Spiritshot (D) Compressed Package(100%)	Рецепт: Упаковка Благословенных Зарядов Духа: D-Ранг(100%)	recipe	0
+5280	Recipe: Greater Blessed Spiritshot (B) Compressed Package(100%)	Рецепт: Упаковка Благословенных Зарядов Духа: B-Ранг(100%)	recipe	0
+5281	Recipe: Greater Blessed Spiritshot (A) Compressed Package(100%)	Рецепт: Упаковка Благословенных Зарядов Духа: A-Ранг(100%)	recipe	0
+5282	Recipe: Greater Blessed Spiritshot (S) Compressed Package(100%)	Рецепт: Упаковка Благословенных Зарядов Духа: S-Ранг(100%)	recipe	0
+5284	Zweihander	Цвайхандэр	weapon	268400
+5285	Heavy Sword	Тяжелый Меч	weapon	449900
+5287	Sealed Dark Crystal breastplate	Запечатанная Кираса Кристалла Тьмы	equipment	0
+5292	Sealed Dark Crystal Shield	Запечатанный Щит Кристалла Тьмы	equipment	0
+5297	Sealed Dark Crystal Leather Armor	Запечатанный Кожаный Доспех Кристалла Тьмы	equipment	0
+5298	Sealed Dark Crystal Leggings	Запечатанные Поножи Кристалла Тьмы	equipment	0
+5304	Sealed Tallum Tunic	Запечатанная Туника Таллума	equipment	0
+5305	Sealed Tallum Stockings	Запечатанные Штаны Таллума	equipment	0
+5308	Sealed Dark Crystal Robe	Запечатанная Мантия Кристалла Тьмы	equipment	0
+5312	Sealed Helm of Nightmare	Запечатанный Шлем Кошмаров	equipment	0
+5313	Sealed Gauntlets of Nightmare		equipment	0
+5314	Sealed Boots of Nightmare	Запечатанные Сапоги Кошмаров	equipment	0
+5315	Sealed Shield of Nightmare	Запечатанный Щит Кошмаров	equipment	0
+5317	Sealed Majestic Circlet	Запечатанная Диадема Величия	equipment	0
+5318	Sealed Majestic Gauntlets		equipment	0
+5320	Sealed Leather Armor of Nightmare	Запечатанный Кожаный Доспех Кошмаров	equipment	0
+5323	Sealed Majestic Leather Armor	Запечатанный Кожаный Доспех Величия	equipment	0
+5326	Sealed Nightmare Robe		equipment	0
+5332	Recipe: Sealed Dark Crystal Leather Armor(60%)	Рецепт: Запечатанный Кожаный Доспех Кристалла Тьмы (60%)	recipe	100
+5334	Recipe: Sealed Tallum Leather Armor(60%)	Рецепт: Запечатанный Кожаный Доспех Таллума (60%)	recipe	100
+5336	Recipe: Sealed Leather Armor of Nightmare(60%)	Рецепт: Запечатанный Кожаный Доспех Кошмаров (60%)	recipe	100
+5338	Recipe: Sealed Majestic Leather Armor(60%)	Рецепт: Запечатанный Кожаный Доспех Величия (60%)	recipe	100
+5340	Recipe: Sealed Dark Crystal Leggings(60%)	Рецепт: Запечатанные Поножи Кристалла Тьмы (60%)	recipe	100
+5346	Recipe: Sealed Tallum Tunic(60%)	Рецепт: Запечатанная Туника Таллума (60%)	recipe	100
+5348	Recipe: Sealed Dark Crystal Robe(60%)	Рецепт: Запечатанная Мантия Кристалла Тьмы (60%)	recipe	100
+5350	Recipe: Sealed Nightmare Robe(60%)		recipe	100
+5352	Recipe: Sealed Majestic Robe(60%)	Рецепт: Запечатанная Мантия Величия (60%)	recipe	100
+5354	Recipe: Sealed Tallum Stockings(60%)	Рецепт: Запечатанные Штаны Таллума (60%)	recipe	100
+5364	Recipe: Sealed Dark Crystal Shield(60%)	Рецепт: Запечатанный Щит Кристалла Тьмы (60%)	recipe	100
+5366	Recipe: Sealed Shield of Nightmare(60%)	Рецепт: Запечатанный Щит Кошмаров (60%)	recipe	100
+5368	Recipe: Sealed Dark Crystal Boots(60%)	Рецепт: Запечатанные Сапоги Кристалла Тьмы (60%)	recipe	100
+5370	Recipe: Sealed Tallum Boots(60%)	Рецепт: Запечатанные Сапоги Таллума (60%)	recipe	100
+5380	Recipe: Sealed Boots of Nightmare(60%)	Рецепт: Запечатанные Сапоги Кошмаров (60%)	recipe	100
+5382	Recipe: Sealed Majestic Boots(60%)	Рецепт: Запечатанные Сапоги Величия (60%)	recipe	100
+5392	Recipe: Sealed Dark Crystal Gloves(60%)	Рецепт: Запечатанные Перчатки Кристалла Тьмы (60%)	recipe	100
+5394	Recipe: Sealed Tallum Gloves(60%)	Рецепт: Запечатанные Перчатки Таллума (60%)	recipe	100
+5404	Recipe: Sealed Gauntlets of Nightmare(60%)		recipe	100
+5406	Recipe: Sealed Majestic Gauntlets(60%)		recipe	100
+5416	Recipe: Sealed Dark Crystal Breastplate(60%)	Рецепт: Запечатанная Кираса Кристалла Тьмы (60%)	recipe	100
+5418	Recipe: Sealed Tallum Plate Armor(60%)	Рецепт: Запечатанный Латный Доспех Таллума (60%)	recipe	100
+5420	Recipe: Sealed Armor of Nightmare(60%)	Рецепт: Запечатанный Доспех Кошмаров (60%)	recipe	100
+5422	Recipe: Sealed Majestic Plate Armor(60%)	Рецепт: Запечатанный Латный Доспех Величия (60%)	recipe	100
+5424	Recipe: Sealed Dark Crystal Gaiters(60%)	Рецепт: Запечатанные Набедренники Кристалла Тьмы (60%)	recipe	100
+5426	Recipe: Sealed Dark Crystal Helmet(60%)	Рецепт: Запечатанный Шлем Кристалла Тьмы (60%)	recipe	100
+5428	Recipe: Sealed Tallum Helmet(60%)	Рецепт: Запечатанный Шлем Таллума (60%)	recipe	100
+5430	Recipe: Sealed Helm of Nightmare(60%)	Рецепт: Запечатанный Шлем Кошмаров (60%)	recipe	100
+5432	Recipe: Sealed Majestic Circlet(60%)	Рецепт: Запечатанная Диадема Величия (60%)	recipe	100
+5434	Recipe: Dragon Slayer(60%)	Рецепт: Убийца Драконов (60%)	recipe	100
+5436	Recipe: Berserker Blade(100%)	Рецепт: Клинок Берсерка (100%)	recipe	0
+5437	Recipe: Heavy Sword(100%)	Рецепт: Тяжелый Меч (100%)	recipe	0
+5438	Recipe: Meteor Shower(60%)	Рецепт: Метеоритный Дождь (60%)	recipe	100
+5440	Recipe: Elysian(60%)	Рецепт: Элизиум (60%)	recipe	100
+5442	Recipe: Soul Bow(60%)	Рецепт: Пронзатель Душ (60%)	recipe	100
+5444	Recipe: Carnage Bow(60%)	Рецепт: Кровавый Лук (60%)	recipe	100
+5446	Recipe: Bloody Orchid(60%)	Рецепт: Кровавая Орхидея (60%)	recipe	100
+5448	Recipe: Soul Separator(60%)	Рецепт: Душегуб (60%)	recipe	100
+5450	Recipe: Dragon Grinder(60%)	Рецепт: Погибель Дракона (60%)	recipe	100
+5452	Recipe: Blood Tornado(60%)	Рецепт: Кровавое Торнадо (60%)	recipe	100
+5456	Recipe: Tallum Glaive(60%)	Рецепт: Глефа Таллума (60%)	recipe	100
+5458	Recipe: Halberd(60%)	Рецепт: Алебарда (60%)	recipe	100
+5460	Recipe: Dasparion's Staff(60%)	Рецепт: Посох Даспариона (60%)	recipe	100
+5462	Recipe: Branch of The Mother Tree(60%)	Рецепт: Ветвь Древа Жизни (60%)	recipe	100
+5464	Recipe: Dark Legion's Edge(60%)	Рецепт: Темный Легион (60%)	recipe	100
+5466	Recipe: Sword of Miracles(60%)	Рецепт: Легендарный Меч (60%)	recipe	100
+5468	Recipe: Elemental Sword(60%)	Рецепт: Меч Стихий (60%)	recipe	100
+5470	Recipe: Tallum Blade(60%)	Рецепт: Клинок Таллума (60%)	recipe	100
+5472	Recipe: Metallic Thread(100%)	Рецепт: Металлическая Нить (100%)	recipe	0
+5473	Recipe: Durable Metal Plate(100%)	Рецепт: Прочный Лист Стали (100%)	recipe	0
+5478	Sealed Dark Crystal Leather Armor Pattern	Выкройка Запечатанного Кожаного Доспеха Кристалла Тьмы	part	100
+5479	Sealed Tallum Leather Armor Pattern	Выкройка Запечатанного Кожаного Доспеха Таллума	part	100
+5480	Sealed Leather Armor of Nightmare Fabric	Материя Запечатанного Кожаного Доспеха Кошмаров	part	100
+5481	Sealed Majestic Leather Armor Fabric	Материя Запечатанного Кожаного Доспеха Величия	part	100
+5482	Sealed Dark Crystal Leggings Design	Выкройка Запечатанных Поножей Кристалла Тьмы	part	100
+5485	Sealed Tallum Tunic Texture	Материя Запечатанной Туники Таллума	part	100
+5486	Sealed Dark Crystal Robe Fabric	Материя Запечатанной Мантии Кристалла Тьмы	part	100
+5487	Sealed Nightmare Robe Fabric		part	100
+5488	Sealed Majestic Robe Fabric	Материя Запечатанной Мантии Величия	part	100
+5489	Sealed Tallum Stockings Fabric	Материя Запечатанных Штанов Таллума	part	100
+5494	Sealed Dark Crystal Shield Fragment	Часть Запечатанного Щита Кристалла Тьмы	part	100
+5495	Sealed Shield of Nightmare Fragment	Часть Запечатанного Щита Кошмаров	part	100
+5496	Sealed Dark Crystal Boots Lining	Подкладка Запечатанных Сапог Кристалла Тьмы	part	100
+5497	Sealed Tallum Boots Lining	Подкладка Запечатанных Сапог Таллума	part	100
+5502	Sealed Boots of Nightmare Lining	Подкладка Запечатанных Сапог Кошмаров	part	100
+5503	Sealed Majestic Boots Lining	Подкладка Запечатанных Сапог Величия	part	100
+5508	Sealed Dark Crystal Gloves Design	Выкройка Запечатанных Перчаток Кристалла Тьмы	part	100
+5509	Sealed Tallum Gloves Design	Выкройка Запечатанных Перчаток Таллума	part	100
+5514	Sealed Gauntlets of Nightmare Design		part	100
+5515	Sealed Majestic Gauntlets Design		part	100
+5520	Sealed Dark Crystal Breastplate Pattern	Выкройка Запечатанной Кирасы Кристалла Тьмы	part	100
+5521	Sealed Tallum Plate Armor Pattern	Выкройка Запечатанного Латного Доспеха Таллума	part	100
+5522	Sealed Armor of Nightmare Pattern	Выкройка Запечатанного Доспеха Кошмаров	part	100
+5523	Sealed Majestic Plate Armor Pattern	Выкройка Запечатанного Латного Доспеха Величия	part	100
+5524	Sealed Dark Crystal Gaiters Pattern	Выкройка Запечатанных Набедренников Кристалла Тьмы	part	100
+5525	Sealed Dark Crystal Helmet Design	Модель Запечатанного Шлема Кристалла Тьмы	part	100
+5526	Sealed Tallum Helm Design	Модель Запечатанного Шлема Таллума	part	100
+5527	Sealed Helm of Nightmare Design	Модель Запечатанного Шлема Кошмаров	part	100
+5528	Sealed Majestic Circlet Design	Модель Запечатанной Диадемы Величия	part	100
+5529	Dragon Slayer Edge	Лезвие Убийцы Драконов	part	100
+5530	Berserker Blade Edge	Лезвие Клинка Берсерка	part	0
+5531	Heavy Sword Edge	Лезвие Тяжелого Меча	material	0
+5532	Meteor Shower Head	Навершие Метеоритного Дождя	part	100
+5533	Elysian Head	Навершие Элизиума	part	100
+5534	Soul Bow Stave	Древко Пронзателя Душ	part	100
+5535	Carnage Bow Stave	Древко Кровавого Лука	part	100
+5536	Bloody Orchid Head	Навершие Кровавой Орхидеи	part	100
+5537	Soul Separator Head	Навершие Душегуба	part	100
+5538	Dragon Grinder Edge	Лезвие Погибели Дракона	part	100
+5539	Blood Tornado Edge	Лезвие Кровавого Торнадо	part	100
+5541	Tallum Glaive Edge	Лезвие Глефы Таллума	part	100
+5542	Halberd Edge	Лезвие Алебарда	part	100
+5543	Dasparion's Staff Edge	Навершие Посоха Даспариона	part	100
+5544	Branch of The Mother Tree Head	Навершие Ветви Древа Жизни	part	100
+5545	Dark Legion's Edge Blade	Клинок Темного Легиона	part	100
+5546	Sword of Miracles Edge	Лезвие Легендарного Меча	part	100
+5547	Elemental Sword Edge	Лезвие Меча Стихий	part	100
+5548	Tallum Blade Edge	Лезвие Клинка Таллума	part	100
+5549	Metallic Thread	Металлическая Нить	resource	100
+5550	Durable Metal Plate	Прочный Лист Стали	resource	100
+5809	Spellbook: Aqua Splash	Книга Заклинаний: Всплеск Воды	spellbook	0
+5810	Spellbook: Rain of Fire	Книга Заклинаний: Огненный Дождь	spellbook	0
+5811	Spellbook: Mass Slow	Книга Заклинаний: Массовое Замедление	spellbook	0
+5812	Spellbook: Servitor Empowerment	Книга Заклинаний: Помощь Слуге	spellbook	0
+5813	Spellbook: Servitor Cure	Книга Заклинаний: Излечить Слугу	spellbook	0
+5814	Spellbook: Servitor Blessing	Книга Заклинаний: Благословение Слуги	spellbook	0
+5815	Spellbook: Wild Magic	Книга Заклинаний: Дикая Магия	spellbook	0
+5816	Spellbook: Advanced Block	Книга Заклинаний: Усиленная Блокировка	spellbook	0
+6035	Magic Haste Potion	Зелье Ускорения Магии	potion	2640
+6036	Greater Magic Haste Potion	Большое Зелье Ускорения Магии	potion	0
+6037	Waking Scroll	Свиток Пробуждения	scroll	120
+6323	Sealed Phoenix Necklace	Запечатанное Ожерелье Феникса	equipment	0
+6324	Sealed Phoenix Earring	Запечатанная Серьга Феникса	equipment	0
+6325	Sealed Phoenix Ring	Запечатанное Кольцо Феникса	equipment	0
+6327	Sealed Majestic Earring	Запечатанная Серьга Величия	equipment	0
+6328	Sealed Majestic Ring	Запечатанное Кольцо Величия	equipment	0
+6329	Recipe: Sealed Phoenix Necklace(70%)	Рецепт: Запечатанное Ожерелье Феникса (70%)	recipe	100
+6331	Recipe: Sealed Phoenix Earring(70%)	Рецепт: Запечатанная Серьга Феникса (70%)	recipe	100
+6333	Recipe: Sealed Phoenix Ring(70%)	Рецепт: Запечатанное Кольцо Феникса (70%)	recipe	100
+6335	Recipe: Sealed Majestic Necklace(70%)	Рецепт: Запечатанное Ожерелье Величия (70%)	recipe	100
+6337	Recipe: Sealed Majestic Earring(70%)	Рецепт: Запечатанная Серьга Величия (70%)	recipe	100
+6339	Recipe: Sealed Majestic Ring(70%)	Рецепт: Запечатанное Кольцо Величия (70%)	recipe	100
+6341	Sealed Phoenix Earring Gemstone	Самоцвет Запечатанной Серьги Феникса	part	100
+6342	Sealed Majestic Earring Gemstone	Самоцвет Запечатанной Серьги Величия	part	100
+6343	Sealed Phoenix Necklace Beads	Бусина Запечатанного Ожерелья Феникса	part	100
+6344	Sealed Majestic Necklace Beads	Бусина Запечатанного Ожерелья Величия	part	100
+6345	Sealed Phoenix Ring Gemstone	Самоцвет Запечатанного Кольца Феникса	part	100
+6346	Sealed Majestic Ring Gemstone	Самоцвет Запечатанного Кольца Величия	part	100
+6350	Amulet: Pa'agrio's Honor	Амулет: Честь Паагрио	spellbook	0
+6351	Amulet: Ritual of Life	Амулет: Ритуал Жизни	spellbook	0
+6352	Spellbook: Prayer	Книга Заклинаний: Молитва	spellbook	0
+6360	Blue Seal Stone	Синий Камень Печати	none	0
+6361	Green Seal Stone	Зеленый Камень Печати	none	0
+6362	Red Seal Stone	Красный Камень Печати	none	0
+6364	Forgotten Blade	Забытый Клинок	equipment	0
+6367	Angel Slayer	Убийца Ангелов	equipment	0
+6370	Saint Spear	Святое Копье	weapon	0
+6371	Demon Splinter	Демон Одиночка	equipment	0
+6372	Heaven's Divider	Разделитель Небес	equipment	0
+6387	Blessed Scroll of Resurrection for Pets	Благословенный Свиток Воскрешения Питомцев	scroll	0
+6395	Amulet: Chant of Predator	Амулет: Напев Хищника	spellbook	0
+6396	Amulet: Chant of Eagle	Амулет: Напев Орла	spellbook	0
+6397	Amulet: Chant of Vampire	Амулет: Напев Вампира	spellbook	0
+6398	Spellbook: Body of Avatar	Книга Заклинаний: Инкарнация Тела	spellbook	0
+6520	Green Colored Lure	Зеленая Наживка - 2	lure	144
+6523	Purple Colored Lure	Фиолетовая Наживка - 2	lure	216
+6526	Yellow Colored Lure	Желтая Наживка - 2	lure	180
+6529	Baby Duck Rod	Удочка Утки	weapon	36000
+6530	Albatross Rod	Удочка Альбатроса	weapon	120000
+6531	Pelican Rod	Удочка Пеликана	weapon	480000
+6532	KingFisher Rod	Удочка Зимородка	weapon	1440000
+6533	Cygnus Pole	Удочка Лебедя	weapon	4800000
+6534	Triton Pole	Удочка Тритона	weapon	12000000
+6569	Blessed Scroll: Enchant Weapon (Grade A)	Благословенный Свиток: Зачаровать Оружие (A)	scroll	0
+6570	Blessed Scroll: Enchant Armor (Grade A)	Благословенный Свиток: Зачаровать Доспех (A)	scroll	0
+6571	Blessed Scroll: Enchant Weapon (Grade B)	Благословенный Свиток: Зачаровать Оружие (B)	scroll	0
+6572	Blessed Scroll: Enchant Armor (Grade B)	Благословенный Свиток: Зачаровать Доспех (B)	scroll	0
+6573	Blessed Scroll: Enchant Weapon (Grade C)	Благословенный Свиток: Зачаровать Оружие (C)	scroll	0
+6574	Blessed Scroll: Enchant Armor (Grade C)	Благословенный Свиток: Зачаровать Доспех (C)	scroll	0
+6575	Blessed Scroll: Enchant Weapon (Grade D)	Благословенный Свиток: Зачаровать Оружие (D)	scroll	0
+6576	Blessed Scroll: Enchant Armor (Grade D)	Благословенный Свиток: Зачаровать Доспех (D)	scroll	0
+6577	Blessed Scroll: Enchant Weapon (Grade S)	Благословенный Свиток: Зачаровать Оружие (S)	scroll	0
+6578	Blessed Scroll: Enchant Armor (Grade S)	Благословенный Свиток: Зачаровать Доспех (S)	scroll	0
+6652	Scroll: Protection of Valakas		scroll	0
+6654	Scroll: Flames of Valakas		scroll	0
+6655	Scroll: Slay Valakas		scroll	0
+6656	Earring of Antharas	Серьга Антараса	armor	0
+6657	Necklace of Valakas	Ожерелье Валакаса	jewelry	0
+6658	Ring of Baium	Кольцо Баюма	armor	0
+6659	Zaken's Earring	Серьга Закена	armor	0
+6660	Ring of Queen Ant	Кольцо Королевы Муравьев	armor	0
+6661	Earring of Orfen	Серьга Орфена	armor	0
+6662	Ring of Core	Кольцо Ядра	armor	0
+6666	Deluxe Chest Key - Grade 2	Ключ от Сундука Сокровищ - Ранг 2	none	0
+6667	Deluxe Chest Key - Grade 3	Ключ от Сундука Сокровищ - Ранг 3	none	0
+6668	Deluxe Chest Key - Grade 4	Ключ от Сундука Сокровищ - Ранг 4	none	0
+6669	Deluxe Chest Key - Grade 5	Ключ от Сундука Сокровищ - Ранг 5	none	0
+6670	Deluxe Chest Key - Grade 6	Ключ от Сундука Сокровищ - Ранг 6	none	0
+6671	Deluxe Chest Key - Grade 7	Ключ от Сундука Сокровищ - Ранг 7	none	0
+6672	Deluxe Chest Key - Grade 8	Ключ от Сундука Сокровищ - Ранг 8	none	0
+6674	Sealed Imperial Crusader Breastplate	Запечатанная Кираса Имперского Крестоносца	equipment	0
+6675	Sealed Imperial Crusader Gaiters	Запечатанные Набедренники Имперского Крестоносца	equipment	0
+6678	Sealed Imperial Crusader Shield	Запечатанный Щит Имперского Крестоносца	equipment	0
+6680	Sealed Draconic Leather Armor	Запечатанный Доспех из Драконьей Кожи	equipment	0
+6684	Sealed Major Arcana Robe	Запечатанная Мантия Тайн	equipment	0
+6688	Forgotten Blade Edge	Лезвие Забытого Клинка	part	0
+6689	Basalt Battlehammer Head	Навершие Базальтового Боевого Молота	part	0
+6690	Imperial Staff Head	Навершие Имперского Посоха	part	0
+6691	Angel Slayer Blade	Клинок Убийцы Ангелов	part	0
+6693	Dragon Hunter Axe Blade	Клинок Топора Охотника на Драконов	part	0
+6694	Saint Spear Blade	Клинок Святого Копья	material	0
+6695	Demon Splinter Blade	Клинок Демона Одиночки	part	0
+6696	Heavens Divider Edge	Лезвие Разделителя Небес	part	0
+6697	Arcana Mace Head	Навершие Посоха Тайн	part	0
+6698	Sealed Tateossian Earring Part	Часть Запечатанной Серьги Татеосса	part	0
+6699	Sealed Tateossian Ring Gem	Самоцвет Запечатанного Кольца Татеосса	part	0
+6700	Sealed Tateossian Necklace Chain	Цепочка Запечатанного Ожерелья Татеосса	part	0
+6701	Sealed Imperial Crusader Breastplate Part	Часть Запечатанной Кирасы Имперского Крестоносца	part	0
+6702	Sealed Imperial Crusader Gaiters Pattern	Выкройка Запечатанных Набедренников Имперского Крестоносца	part	0
+6703	Sealed Imperial Crusader Gauntlets Design	Выкройка Запечатанных Рукавиц Имперского Крестоносца	part	0
+6704	Sealed Imperial Crusader Boots Design	Выкройка Запечатанных Сапог Имперского Крестоносца	part	0
+6705	Sealed Imperial Crusader Shield Part	Часть Запечатанного Щита Имперского Крестоносца	part	0
+6706	Sealed Imperial Crusader Helmet Pattern	Модель Запечатанного Шлема Имперского Крестоносца	part	0
+6707	Sealed Draconic Leather Armor Part	Часть Запечатанного Доспеха из Драконьей Кожи	part	0
+6708	Sealed Draconic Leather Gloves Fabric	Материя Запечатанных Перчаток из Драконьей Кожи	part	0
+6709	Sealed Draconic Leather Boots Design	Модель Запечатанных Сапог из Драконьей Кожи	part	0
+6710	Sealed Draconic Leather Helmet Pattern	Модель Запечатанного Шлема из Драконьей Кожи	part	0
+6711	Sealed Major Arcana Robe Part	Часть Запечатанной Мантии Тайн	part	0
+6712	Sealed Major Arcana Gloves fabric	Материя Запечатанных Перчаток Тайн	part	0
+6713	Sealed Major Arcana Boots Design	Модель Запечатанных Сапог Тайн	part	0
+6714	Sealed Major Arcana Circlet Pattern	Модель Запечатанной Диадемы Тайн	part	0
+6724	Sealed Tateossian Earring	Запечатанная Серьга Татеосса	equipment	0
+6725	Sealed Tateossian Ring	Запечатанное Кольцо Татеосса	equipment	0
+6901	Recipe: Shining Arrow (100%)	Рецепт: Сверкающая Стрела (100%)	recipe	0
+7575	Draconic Bow	Лук Дракона	equipment	0
+7579	Draconic Bow Shaft	Древко Лука Дракона	part	0
+7638	Spellbook - Mass Summon Storm Cubic	Книга Заклинаний: Массовый Призыв Кубов Шторма	spellbook	0
+7639	Spellbook - Mass Summon Aqua Cubic	Книга Заклинаний: Массовый Призыв Кубов Воды	spellbook	0
+7640	Spellbook - Mass Summon Phantom Cubic		spellbook	0
+7641	Spellbook - Summon Feline Queen	Книга Заклинаний: Призвать Королеву Кошек	spellbook	0
+7642	Spellbook - Summon Unicorn Seraphim	Книга Заклинаний: Призвать Серафима	spellbook	0
+7643	Spellbook - Summon Nightshade	Книга Заклинаний: Призвать Молоха	spellbook	0
+7644	Spellbook - Summon Cursed Man	Книга Заклинаний: Призвать Проклятого	spellbook	0
+7645	Spellbook - Balance Life	Книга Заклинаний: Баланс Жизни	spellbook	0
+7646	Spellbook - Curse of Doom	Книга Заклинаний: Проклятие Судьбы	spellbook	0
+7647	Spellbook - Curse of Abyss	Книга Заклинаний: Проклятие Бездны	spellbook	0
+7648	Spellbook - Arcane Chaos	Книга Заклинаний: Тайный Хаос	spellbook	0
+7649	Spellbook - Fire Vortex	Книга Заклинаний: Огненный Вихрь	spellbook	0
+7650	Spellbook - Ice Vortex	Книга Заклинаний: Ледяной Вихрь	spellbook	0
+7651	Spellbook - Wind Vortex	Книга Заклинаний: Воздушный Вихрь	spellbook	0
+7652	Spellbook - Light Vortex	Книга Заклинаний: Вихрь Света	spellbook	0
+7653	Spellbook - Dark Vortex	Книга Заклинаний: Вихрь Тьмы	spellbook	0
+7654	Spellbook - Mass Warrior Bane	Книга Заклинаний: Массовый Бич Воителей	spellbook	0
+7655	Spellbook - Mass Mage Bane	Книга Заклинаний: Массовый Бич Магов	spellbook	0
+7656	Spellbook - Warrior Servitor	Книга Заклинаний: Слуга Воин	spellbook	0
+7657	Spellbook - Wizard Servitor	Книга Заклинаний: Слуга Волшебник	spellbook	0
+7658	Spellbook - Assassin Servitor	Книга Заклинаний: Слуга Убийца	spellbook	0
+7659	Spellbook - Final Servitor	Книга Заклинаний: Слуга Герой	spellbook	0
+7660	Spellbook - Warrior Bane	Книга Заклинаний: Бедствие Воинов	spellbook	0
+7661	Spellbook - Mage Bane	Книга Заклинаний: Бедствие Магов	spellbook	0
+7662	Spellbook - Elemental Protection	Книга Заклинаний: Защита от Стихий	spellbook	0
+7663	Spellbook - Divine Protection	Книга Заклинаний: Божественная Защита	spellbook	0
+7664	Spellbook - Arcane Protection	Книга Заклинаний: Тайная Защита	spellbook	0
+7665	Spellbook - Prophecy of Water	Книга Заклинаний: Пророчество Воды	spellbook	0
+7666	Spellbook - Prophecy of Fire	Книга Заклинаний: Пророчество Огня	spellbook	0
+7667	Spellbook - Prophecy of Wind	Книга Заклинаний: Пророчество Воздуха	spellbook	0
+7668	Spellbook - Block Shield	Книга Заклинаний: Блокировка Щита	spellbook	0
+7669	Spellbook - Block Wind Walk	Книга Заклинаний: Блокировка Легкой Походки	spellbook	0
+7670	Spellbook - Mass Block Shield	Книга Заклинаний: Массовая Блокировка Щита	spellbook	0
+7671	Spellbook - Mass Block Wind Walk	Книга Заклинаний: Массовая Блокировка Легкой Походки	spellbook	0
+7672	Amulet - Chant of Spirit	Амулет: Напев Духа	spellbook	0
+7673	Amulet - Chant of Victory	Амулет: Напев Победы	spellbook	0
+7674	Amulet - Pa'agrio's Eye	Амулет: Взгляд Паагрио	spellbook	0
+7675	Amulet - Pa'agrio's Soul	Амулет: Душа Паагрио	spellbook	0
+7676	Amulet - Seal of Despair	Амулет: Клеймо Отчаяния	spellbook	0
+7835	Amulet: Seal of Disease	Амулет: Клеймо Болезни	spellbook	0
+7899	Destroyer Hammer	Молот Разрушителя	equipment	0
+7910	Blessing of Darkness	Благословение Тьмы	none	0
+7911	Blessing of Sanctity	Благословение Света	none	0
+7916	Dark Crystal	Кристалл Тьмы	none	0
+7917	Sanctity Crystal	Кристалл Света	castle_guard	0
+8056	Key of Splendor Room	Ключ от Сверкающей Комнаты	quest	0
+8158	Skull of the Dead: C-Grade	Череп Мертвеца: C-Ранг	none	0
+8159	Skull of the Dead: B-Grade	Череп Мертвеца: B-Ранг	none	0
+8160	Skull of the Dead: A-Grade	Череп Мертвеца: A-Ранг	none	0
+8161	Dragon's Heart: C-Grade	Сердце Дракона: C-Ранг	none	0
+8162	Dragon's Heart: B-Grade	Сердце Дракона: B-Ранг	none	0
+8163	Dragon's Heart: A-Grade	Сердце Дракона: A-Ранг	none	0
+8164	Egg of Earth: C-Grade	Яйцо Земли: C-Ранг	none	0
+8165	Egg of Earth: B-Grade	Яйцо Земли: B-Ранг	none	0
+8166	Egg of Earth: A-Grade	Яйцо Земли: A-Ранг	none	0
+8167	False Nucleus of Life: C-Grade	Клетка Ложной Жизни: C-Ранг	none	0
+8168	False Nucleus of Life: B-Grade	Клетка Ложной Жизни: B-Ранг	none	0
+8169	False Nucleus of Life: A-Grade	Клетка Ложной Жизни: A-Ранг	none	0
+8170	Angel's Soul: C-Grade	Душа Ангела: C-Ранг	none	0
+8171	Angel's Soul: B-Grade	Душа Ангела: B-Ранг	none	0
+8172	Angel's Soul: A-Grade	Душа Ангела: A-Ранг	none	0
+8176	Destruction Tombstone	Могильная Стела Разрушения	none	0
+8273	Anteroom Key	Ключ от Комнаты Ожидания	none	0
+8274	Chapel Key	Ключ от Храма	none	0
+8275	Key of Darkness	Ключ Тьмы	none	0
+8295	Recipe: Titan Sword (100%)	Рецепт: Меч Титана (100%)	recipe	0
+8302	Recipe: Sword of Magic Fog (100%)	Рецепт: Меч Магического Тумана (100%)	recipe	0
+8307	Recipe: Priest Mace (100%)	Рецепт: Булава Жреца (100%)	recipe	0
+8311	Recipe: Kaim Vanul's Bones (100%)	Рецепт: Кости Каим Ванула (100%)	recipe	0
+8314	Recipe: Spiritual Eye (60%)	Рецепт: Глаз Духа (60%)	recipe	0
+8316	Recipe: Flaming Dragon Skull (60%)	Рецепт: Пылающий Череп Дракона (60%)	recipe	0
+8317	Recipe: Titan Hammer (100%)	Рецепт: Молот Титана (100%)	recipe	0
+8328	Titan Sword Blade	Лезвие Меча Титана	material	0
+8329	Pa'agrian Sword Blade	Лезвие Меча Паагрио	part	0
+8330	Guardian Sword Blade	Лезвие Меча Стража	part	0
+8331	Infernal Master Blade	Лезвие Мастера Инферно	part	0
+8333	Sword of Magic Fog Blade	Лезвие Меча Магического Тумана	material	0
+8336	Blade of the Wizard's Tear	Лезвие Слез Чародея	material	0
+8339	Spell Breaker Head	Навершие Рассеивателя Заклинаний	part	0
+8341	Spiritual Eye Piece	Осколок Глаза Духа	part	0
+8342	Flaming Dragon Skull Piece	Осколок Пылающего Черепа Дракона	part	0
+8346	Hammer Piece of Destroyer	Часть Молота Разрушителя	part	0
+8347	Ice Storm Hammer Head	Навершие Молота Ледяной Бури	part	0
+8349	Doom Crusher Head	Навершие Крушителя Рока	part	0
+8380	Spellbook: Betray	Книга Заклинаний: Предательство	spellbook	0
+8381	Spellbook: Mass Curse Fear	Книга Заклинаний: Массовый Страх	spellbook	0
+8382	Spellbook: Mass Curse Gloom	Книга Заклинаний: Массовый Мрак	spellbook	0
+8383	Spellbook: Mass Surrender to Fire	Книга Заклинаний: Всеобщее Предание Огню	spellbook	0
+8384	Spellbook: Mass Surrender to Water	Книга Заклинаний: Всеобщее Предание Воде	spellbook	0
+8385	Spellbook: Mass Surrender to Wind	Книга Заклинаний: Всеобщее Предание Воздуху	spellbook	0
+8386	Spellbook - Arcane Disruption	Книга Заклинаний: Тайное Разрушение	spellbook	0
+8387	Spellbook - Summon Cursed Bones	Книга Заклинаний: Призвать Проклятые Кости	spellbook	0
+8388	Spellbook: Greater Might	Книга Заклинаний: Великое Могущество	spellbook	0
+8389	Spellbook: Greater Shield	Книга Заклинаний: Великий Щит	spellbook	0
+8390	Amulet: War Chant	Амулет: Напев Войны	spellbook	0
+8391	Amulet: Earth Chant	Амулет: Напев Земли	spellbook	0
+8392	Spellbook: Holy Resistance	Книга Заклинаний: Устойчивость к Святости	spellbook	0
+8393	Spellbook: Unholy Resistance	Книга Заклинаний: Устойчивость к Тьме	spellbook	0
+8394	Spellbook: Trance	Книга Заклинаний: Транс	spellbook	0
+8395	Spellbook: Erase	Книга Заклинаний: Изгнание	spellbook	0
+8396	Spellbook: Magical Backfire	Книга Заклинаний: Магический Встречный Пожар	spellbook	0
+8397	Spellbook: Clarity	Книга Заклинаний: Чистота	spellbook	0
+8398	Spellbook: Mana Burn	Книга Заклинаний: Горение Маны	spellbook	0
+8399	Spellbook: Mana Storm	Книга Заклинаний: Шторм Маны	spellbook	0
+8400	Spellbook: Turn Undead	Книга Заклинаний: Испугать Нежить	spellbook	0
+8401	Spellbook: Major Heal	Книга Заклинаний: Основное Лечение	spellbook	0
+8402	Spellbook: Major Group Heal	Книга Заклинаний: Групповое Основное Лечение	spellbook	0
+8616	Spellbook: Summon Friend	Книга Заклинаний: Призвать Друга	spellbook	7500
+8619	Ancient Book - Divine Inspiration (Original Language Version)	Книга Древних - Божественное Вдохновение (Язык Оригинала)	none	0
+8620	Ancient Book - Divine Inspiration (Manuscript)	Книга Древних - Божественное Вдохновение (Манускрипт)	none	0
+8627	Elixir of Life (S-Grade)	Эликсир Жизни (S-Ранг)	potion	0
+8633	Elixir of Mental Strength (S-Grade)	Эликсир Ментальной Силы (S-Ранг)	potion	0
+8723	Life Stone: level 46	Камень Жизни: Уровень 46	none	0
+8724	Life Stone: level 49	Камень Жизни: Уровень 49	none	0
+8731	Life Stone: level 70	Камень Жизни: Уровень 70	none	0
+8732	Life Stone: level 76	Камень Жизни: Уровень 76	none	0
+8735	Mid-Grade Life Stone: level 52	Камень Жизни Среднего Ранга: Уровень 52	none	0
+8736	Mid-Grade Life Stone: level 55	Камень Жизни Среднего Ранга: Уровень 55	none	0
+8737	Mid-Grade Life Stone: level 58	Камень Жизни Среднего Ранга: Уровень 58	none	0
+8738	Mid-Grade Life Stone: level 61	Камень Жизни Среднего Ранга: Уровень 61	none	0
+8739	Mid-Grade Life Stone: level 64	Камень Жизни Среднего Ранга: Уровень 64	none	0
+8740	Mid-Grade Life Stone: level 67	Камень Жизни Среднего Ранга: Уровень 67	none	0
+8741	Mid-Grade Life Stone: level 70	Камень Жизни Среднего Ранга: Уровень 70	none	0
+8742	Mid-Grade Life Stone: level 76	Камень Жизни Среднего Ранга: Уровень 76	none	0
+8743	High-Grade Life Stone: level 46	Камень Жизни Высокого Ранга: Уровень 46	none	0
+8744	High-Grade Life Stone: level 49	Камень Жизни Высокого Ранга: Уровень 49	none	0
+8745	High-Grade Life Stone: level 52	Камень Жизни Высокого Ранга: Уровень 52	none	0
+8749	High-Grade Life Stone: level 64	Камень Жизни Высокого Ранга: Уровень 64	none	0
+8750	High-Grade Life Stone: level 67	Камень Жизни Высокого Ранга: Уровень 67	none	0
+8751	High-Grade Life Stone: level 70	Камень Жизни Высокого Ранга: Уровень 70	none	0
+8752	High-Grade Life Stone: level 76	Камень Жизни Высокого Ранга: Уровень 76	none	0
+8754	Top-Grade Life Stone: level 49	Камень Жизни Высшего Ранга: Уровень 49	none	0
+8755	Top-Grade Life Stone: level 52	Камень Жизни Высшего Ранга: Уровень 52	none	0
+8761	Top-Grade Life Stone: level 70	Камень Жизни Высшего Ранга: Уровень 70	none	0
+8762	Top-Grade Life Stone: level 76	Камень Жизни Высшего Ранга: Уровень 76	none	0
+8787	Sprigant's Fruit		none	0
+8877	Spellbook: Soul of the Phoenix	Книга Заклинаний: Душа Феникса	spellbook	0
+8880	Spellbook: Summon Spectral Knight	Книга Заклинаний: Призвать Призрачного Лорда	spellbook	0
+8883	Spellbook: Mystic Immunity	Книга Заклинаний: Мистический Иммунитет	spellbook	0
+8884	Spellbook: Spell Turning	Книга Заклинаний: Отмена Чтения Заклинаний	spellbook	0
+8888	Amulet: Pa'agrio's Fist	Амулет: Кулак Паагрио	spellbook	0
+8890	Spellbook: Summon Attractive Cubic	Книга Заклинаний: Призвать Заманивающий Куб	spellbook	9240
+8893	Ancient Tactical Manual: Symbol of Noise	Древняя Книга: Символ Шума	spellbook	0
+8894	Ancient Tactical Manual: Symbol of Resistance	Древняя Книга: Символ Сопротивления	spellbook	0
+8895	Ancient Tactical Manual: Symbol of Honor	Древняя Книга: Символ Чести	spellbook	0
+8896	Ancient Tactical Manual: Symbol of Energy	Древняя Книга: Символ Энергии	spellbook	0
+8897	Ancient Tactical Manual: Symbol of the Sniper	Древняя Книга: Символ Снайпера	spellbook	0
+8898	Ancient Tactical Manual: Symbol of the Assassin	Древняя Книга: Символ Убийцы	spellbook	0
+8899	Ancient Spellbook: Volcano	Древняя Книга: Вулкан	spellbook	0
+8902	Ancient Spellbook: Day of Doom	Древняя Книга: Судный День	spellbook	0
+8903	Ancient Spellbook: Gehenna	Древняя Книга: Геенна	spellbook	0
+8905	Ancient Spellbook: Purification Field	Древняя Книга: Поле Очищения	spellbook	0
+8906	Ancient Spellbook: Miracle	Древняя Книга: Чудо	spellbook	0
+8909	Blueprint: Summon Swoop Cannon	Чертеж: Призвать Штурмовое Орудие	spellbook	11520
+8945	Spellbook: Celestial Shield	Книга Заклинаний: Небесный Щит	spellbook	9720
+8946	Spellbook: Invocation	Книга Заклинаний: Медитация	spellbook	7500
+8954	Blue Primeval Crystal	Синий Первобытный Кристалл	scroll	0
+8955	Green Primeval Crystal	Зеленый Первобытный Кристалл	scroll	0
+8956	Red Primeval Crystal	Красный Первобытный Кристалл	scroll	0
+728	Mana Potion	Зелье Маны	etcitem	0
+1458	Crystal: D-Grade	Кристалл (D)	etcitem	100
+1459	Crystal: C-Grade	Кристалл (C)	etcitem	100
+1460	Crystal: B-Grade	Кристалл (B)	etcitem	100
+1461	Crystal: A-Grade	Кристалл (A)	etcitem	100
+1462	Crystal: S Grade	Кристалл (S)	etcitem	0
+1463	Soulshot: D-grade	Заряд Души (D)	etcitem	100
+1464	Soulshot: C-grade	Заряд Души (C)	etcitem	100
+1465	Soulshot: B-grade	Заряд Души (B)	etcitem	100
+1466	Soulshot: A-grade	Заряд Души (A)	etcitem	100
+1467	Soulshot: S-grade	Заряд Души (S)	etcitem	0
+1785	Soul Ore	Руда Души	etcitem	250
+1835	Soulshot: No Grade	Заряд Души (без грейда)	etcitem	7
+2509	Spiritshot: No Grade	Заряд Духа (без грейда)	etcitem	16
+2510	Spiritshot: D-grade	Заряд Духа (D)	etcitem	100
+2511	Spiritshot: C-grade	Заряд Духа (C)	etcitem	100
+2512	Spiritshot: B-grade	Заряд Духа (B)	etcitem	100
+2513	Spiritshot: A-grade	Заряд Духа (A)	etcitem	100
+2514	Spiritshot: S-grade	Заряд Духа (S)	etcitem	0
+3031	Spirit Ore	Руда Духа	etcitem	400
+3947	Blessed Spiritshot: No Grade	Благословенный Заряд Духа (без грейда)	etcitem	38
+3948	Blessed Spiritshot: D-Grade	Благословенный Заряд Духа (D)	etcitem	100
+3949	Blessed Spiritshot: C-Grade	Благословенный Заряд Духа (C)	etcitem	100
+3950	Blessed Spiritshot: B-Grade	Благословенный Заряд Духа (B)	etcitem	100
+3951	Blessed Spiritshot: A-Grade	Благословенный Заряд Духа (A)	etcitem	100
+3952	Blessed Spiritshot: S Grade	Благословенный Заряд Духа (S)	etcitem	0
+4037	Coin of Luck	Монета Удачи	etcitem	0
+5589	Energy Stone	Энергетический Камень	etcitem	100
+6407	Large Firework	Свадебное Платье	etcitem	0
+6408	Formal Wear	Свадебный Смокинг	armor	0
+6651	Noblesse Gate Pass	Пропуск Ноблесс	etcitem	0
+8615	Summoning Crystal	Сундук Ноблесс	etcitem	38500

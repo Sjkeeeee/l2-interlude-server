@@ -32,6 +32,7 @@ import org.l2jmobius.commons.database.DatabaseFactory;
 import org.l2jmobius.commons.util.Rnd;
 import org.l2jmobius.gameserver.config.custom.DualboxCheckConfig;
 import org.l2jmobius.gameserver.config.custom.OfflineTradeConfig;
+import org.l2jmobius.gameserver.custom.phantom.PhantomManager;
 import org.l2jmobius.gameserver.data.holders.SellBuffHolder;
 import org.l2jmobius.gameserver.entity.World;
 import org.l2jmobius.gameserver.entity.actor.Player;
@@ -79,7 +80,7 @@ public class OfflineTraderTable
 			{
 				try
 				{
-					if (pc.isInStoreMode() && ((pc.getClient() == null) || pc.getClient().isDetached()))
+					if (pc.isInStoreMode() && ((pc.getClient() == null) || pc.getClient().isDetached()) && !PhantomManager.isPhantom(pc))
 					{
 						stm3.setInt(1, pc.getObjectId()); // Char Id
 						stm3.setLong(2, pc.getOfflineStartTime());
@@ -346,6 +347,12 @@ public class OfflineTraderTable
 	
 	public synchronized void onTransaction(Player trader, boolean finished, boolean firstCall)
 	{
+		// Phantom players run their stores themselves: never saved as offline traders.
+		if (PhantomManager.isPhantom(trader))
+		{
+			return;
+		}
+		
 		try (Connection con = DatabaseFactory.getConnection();
 			PreparedStatement stm1 = con.prepareStatement(CLEAR_OFFLINE_TABLE_ITEMS_PLAYER);
 			PreparedStatement stm2 = con.prepareStatement(CLEAR_OFFLINE_TABLE_PLAYER);

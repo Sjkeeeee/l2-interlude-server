@@ -357,6 +357,7 @@
 	<admin command="phantom_goto" description="Teleport to a phantom: //phantom_goto name." accessLevel="100" />
 	<admin command="phantom_reload" description="Reload Phantom.ini and the phantom chat files." accessLevel="100" />
 	<admin command="phantom_purge" description="Despawn and DELETE all phantom characters." accessLevel="100" confirmDlg="true" />
+	<admin command="phantom_stage" description="Server stage (level cap, open zones): //phantom_stage [n|next]." accessLevel="100" />
 
 	<!-- ADMIN ONLINE -->
 	<admin command="online" description="Display a list of all currently online players." accessLevel="100" />

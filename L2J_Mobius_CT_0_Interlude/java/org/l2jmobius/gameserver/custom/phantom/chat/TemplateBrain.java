@@ -14,7 +14,9 @@ import java.util.regex.Pattern;
 import org.l2jmobius.gameserver.custom.phantom.PhantomBrain;
 import org.l2jmobius.gameserver.custom.phantom.PhantomGear;
 import org.l2jmobius.gameserver.custom.phantom.PhantomManager;
+import org.l2jmobius.gameserver.custom.phantom.PhantomParty;
 import org.l2jmobius.gameserver.custom.phantom.PhantomSpots;
+import org.l2jmobius.gameserver.custom.phantom.PhantomStores;
 import org.l2jmobius.gameserver.entity.actor.Player;
 
 /**
@@ -111,8 +113,15 @@ public class TemplateBrain implements PhantomChatBrain
 			}
 			case PARTY_INVITE:
 			{
-				final int diff = other == null ? 0 : other.getLevel() - me.getLevel();
-				section = diff > 10 ? "ru_party_low" : (diff < -10 ? "ru_party_high" : "ru_party_no");
+				// The decision was taken by PhantomParty (text = decision); "high" = the inviter is far above this phantom.
+				section = switch (event.text() == null ? "" : event.text())
+				{
+					case PhantomParty.ACCEPT -> "party_yes";
+					case PhantomParty.HIGH -> "ru_party_high";
+					case PhantomParty.LOW -> "ru_party_low";
+					case PhantomParty.FULL -> "ru_party_full";
+					default -> "ru_party_no";
+				};
 				break;
 			}
 			default:
@@ -141,6 +150,24 @@ public class TemplateBrain implements PhantomChatBrain
 				{
 					section = PhantomChat.has("ru_where_you") ? "ru_where_you" : "ru_where";
 					vars.put("facts", vars.get("loc"));
+				}
+				else if (section.equals("ru_party_no") && (other != null))
+				{
+					// Asked about a party: same rules as an invite, without the random part.
+					final String d = PhantomParty.decide(other, me);
+					if (!d.equals(PhantomParty.BUSY) && !d.equals(PhantomParty.FULL))
+					{
+						section = d.equals(PhantomParty.HIGH) ? "ru_party_high" : (d.equals(PhantomParty.LOW) ? "ru_party_low" : "ru_party_wait");
+					}
+				}
+				else if (section.equals("ru_price_dunno"))
+				{
+					final String facts = PhantomStores.priceFacts(me);
+					if (facts != null)
+					{
+						section = "ru_price";
+						vars.put("facts", facts);
+					}
 				}
 				else if (section.equals("ru_drop"))
 				{
