@@ -61,6 +61,9 @@ public final class PhantomManager
 {
 	private static final Logger LOGGER = Logger.getLogger(PhantomManager.class.getName());
 	
+	/** Character variable set on every phantom made by the fresh-start code (version 2). */
+	public static final String GEN_VAR = "PHANTOM_GEN";
+	
 	private static final Map<String, String> TOWN_RU = Map.ofEntries(Map.entry("talkingisland", "Говорящий остров"), Map.entry("gludin", "Глудин"), Map.entry("gludio", "Глудио"), Map.entry("dion", "Дион"), Map.entry("giran", "Гиран"), Map.entry("oren", "Орен"), Map.entry("aden", "Аден"), Map.entry("hunters", "Деревня охотников"), Map.entry("heine", "Хейн"), Map.entry("goddard", "Годдард"), Map.entry("rune", "Руна"), Map.entry("schuttgart", "Шутгарт"), Map.entry("elven", "Эльфийская деревня"), Map.entry("darkelven", "Деревня тёмных эльфов"), Map.entry("orc", "Деревня орков"), Map.entry("dwarven", "Деревня гномов"));
 	
 	private static final String[] SYL_A =
@@ -125,6 +128,7 @@ public final class PhantomManager
 		PhantomChat.load();
 		PhantomEconomy.load();
 		loadStored();
+		purgeLegacy();
 		
 		// Chat hook: a live player writing a phantom's name nearby (or in shout / trade) is a direct address.
 		Containers.Global().addListener(new ConsumerEventListener(Containers.Global(), EventType.ON_PLAYER_CHAT, (OnPlayerChat event) -> onPlayerChat(event), this));
@@ -148,10 +152,124 @@ public final class PhantomManager
 			}, period, period);
 		}
 		
+		if (PhantomConfig.DEBUG_TRACE_COUNT > 0)
+		{
+			ThreadPool.scheduleAtFixedRate(this::trace, 5000L, PhantomConfig.DEBUG_TRACE_SEC * 1000L);
+		}
+		
 		LOGGER.info("Phantoms: enabled, " + _stored.size() + " stored phantom characters (account " + PhantomConfig.ACCOUNT + ").");
 		if (PhantomConfig.AUTO_SPAWN_COUNT > 0)
 		{
-			ThreadPool.schedule(() -> spawn(PhantomConfig.AUTO_SPAWN_COUNT, null), PhantomConfig.AUTO_SPAWN_DELAY_SEC * 1000L);
+			ThreadPool.schedule(() -> openingWave(PhantomConfig.AUTO_SPAWN_COUNT), PhantomConfig.AUTO_SPAWN_DELAY_SEC * 1000L);
+		}
+	}
+	
+	/**
+	 * Characters of the phantom account made by the old code (random level and town, no {@link #GEN_VAR} mark) are not real progress: they are
+	 * deleted once so the server starts fresh (PurgeLegacyPhantoms).
+	 */
+	private void purgeLegacy()
+	{
+		if (!PhantomConfig.PURGE_LEGACY)
+		{
+			return;
+		}
+		int legacy = 0;
+		try (Connection con = DatabaseFactory.getConnection();
+			PreparedStatement ps = con.prepareStatement("SELECT COUNT(*) FROM characters c WHERE c.account_name=? AND NOT EXISTS (SELECT 1 FROM character_variables v WHERE v.charId=c.charId AND v.var=?)"))
+		{
+			ps.setString(1, PhantomConfig.ACCOUNT);
+			ps.setString(2, GEN_VAR);
+			try (ResultSet rs = ps.executeQuery())
+			{
+				if (rs.next())
+				{
+					legacy = rs.getInt(1);
+				}
+			}
+		}
+		catch (Exception e)
+		{
+			LOGGER.warning("Phantoms: legacy check failed: " + e.getMessage());
+			return;
+		}
+		if (legacy > 0)
+		{
+			final int n = purge();
+			LOGGER.info("Phantoms: " + legacy + " phantoms of the old version (random levels and towns) found: " + n + " phantom characters deleted, the server starts fresh.");
+		}
+	}
+	
+	/**
+	 * Server opening: phantoms log in like players on launch day. Stored ones (earlier days) come back where they logged out; the rest are new
+	 * level 1 characters at their race start. Most arrive within OpeningRampMinutes (more at the beginning), the rest trickle in over
+	 * OpeningTrickleMinutes.
+	 * @param count how many
+	 * @return how many were queued
+	 */
+	public int openingWave(int count)
+	{
+		final int room = Math.max(0, PhantomConfig.MAX_COUNT - _active.size() - _pending.get());
+		final int n = Math.min(count, room);
+		final long ramp = Math.max(10_000L, PhantomConfig.OPENING_RAMP_MINUTES * 60_000L);
+		final long trickle = Math.max(0L, PhantomConfig.OPENING_TRICKLE_MINUTES * 60_000L);
+		final int rampCount = trickle > 0 ? (int) Math.round(n * (PhantomConfig.OPENING_RAMP_PERCENT / 100.0)) : n;
+		final List<Long> delays = new ArrayList<>(n);
+		for (int i = 0; i < n; i++)
+		{
+			if (i < rampCount)
+			{
+				// Front-loaded: many right at the start, fewer towards the end of the ramp.
+				delays.add((long) (ramp * Math.pow(Rnd.nextDouble(), 1.8)));
+			}
+			else
+			{
+				delays.add(ramp + (long) (trickle * Rnd.nextDouble()));
+			}
+		}
+		Collections.sort(delays);
+		for (long delay : delays)
+		{
+			queue(null, 0, delay);
+		}
+		LOGGER.info("Phantoms: opening wave of " + n + " (" + rampCount + " within " + (ramp / 60_000) + " min, the rest over the next " + (trickle / 60_000) + " min).");
+		return n;
+	}
+	
+	private void queue(String town, int level, long delay)
+	{
+		_pending.incrementAndGet();
+		ThreadPool.schedule(() ->
+		{
+			try
+			{
+				spawnOne(town, level);
+			}
+			catch (Exception e)
+			{
+				_failed.incrementAndGet();
+				LOGGER.log(Level.WARNING, "Phantoms: spawn failed: " + e, e);
+			}
+			finally
+			{
+				_pending.decrementAndGet();
+			}
+		}, delay);
+	}
+	
+	/** Debug (DebugTraceCount): positions of the first phantoms (by object id) every DebugTraceSec, to check their paths. */
+	private void trace()
+	{
+		final List<Integer> ids = new ArrayList<>(_active.keySet());
+		Collections.sort(ids);
+		for (int i = 0; (i < ids.size()) && (i < PhantomConfig.DEBUG_TRACE_COUNT); i++)
+		{
+			final PhantomBrain b = _active.get(ids.get(i));
+			if (b != null)
+			{
+				final Player p = b.getPlayer();
+				LOGGER.info("Phantoms: trace " + p.getName() + " lv" + p.getLevel() + " " + b.getState() + " " + p.getX() + "," + p.getY() + "," + p.getZ() + (p.isMoving() ? " moving" : "") + (p.isSitting() ? " sitting" : "") + b.debug());
+			}
 		}
 	}
 	
@@ -269,6 +387,24 @@ public final class PhantomManager
 		lines.add("Phantoms: " + PhantomParty.stats());
 		lines.add("Phantoms: " + PhantomClans.stats());
 		lines.add("Phantoms: " + PhantomStage.status());
+		final Map<String, Integer> homes = new java.util.TreeMap<>();
+		final Map<Integer, Integer> levels = new java.util.TreeMap<>();
+		final Map<String, Integer> races = new java.util.TreeMap<>();
+		int stores = 0;
+		for (PhantomBrain b : _active.values())
+		{
+			final Player p = b.getPlayer();
+			homes.merge(b.getHomeTown(), 1, Integer::sum);
+			levels.merge(p.getLevel(), 1, Integer::sum);
+			races.merge(p.getRace() + (p.getPlayerClass().isMage() ? "/M" : "/F"), 1, Integer::sum);
+			if (p.isInStoreMode())
+			{
+				stores++;
+			}
+		}
+		lines.add("Phantoms: homes=" + homes + " stores=" + stores + " stuck=" + PhantomWorld.STUCK_COUNT.get() + " badPlaces=" + PhantomWorld.badCount());
+		lines.add("Phantoms: levels=" + levels);
+		lines.add("Phantoms: races=" + races);
 		return lines;
 	}
 	
@@ -280,40 +416,56 @@ public final class PhantomManager
 	// ------------------------------------------------------------------ spawn / despawn
 	
 	/**
-	 * Bring phantoms into the world, one every SpawnIntervalMs: stored ones first, then newly created characters.
+	 * Bring phantoms into the world, one every SpawnIntervalMs: stored ones first (where they logged out), then new level 1 characters at their race
+	 * start - like players joining.
 	 * @param count how many
-	 * @param town a town key from Towns, or null for random towns
+	 * @param town ignored unless level &gt; 0
 	 * @return how many were queued
 	 */
 	public int spawn(int count, String town)
+	{
+		return spawn(count, town, 0);
+	}
+	
+	/**
+	 * GM test spawn: with level &gt; 0, NEW characters of that level are created in the given (or a random) town; with level 0 it is the normal
+	 * join (stored first, then fresh newbies).
+	 * @param count how many
+	 * @param town a town key from Towns (only with a level), or null
+	 * @param level 0 for a normal join, otherwise the test level
+	 * @return how many were queued
+	 */
+	public int spawn(int count, String town, int level)
 	{
 		final int room = Math.max(0, PhantomConfig.MAX_COUNT - _active.size() - _pending.get());
 		final int n = Math.min(count, room);
 		for (int i = 0; i < n; i++)
 		{
-			_pending.incrementAndGet();
-			ThreadPool.schedule(() ->
-			{
-				try
-				{
-					spawnOne(town);
-				}
-				catch (Exception e)
-				{
-					_failed.incrementAndGet();
-					LOGGER.log(Level.WARNING, "Phantoms: spawn failed: " + e, e);
-				}
-				finally
-				{
-					_pending.decrementAndGet();
-				}
-			}, (long) i * PhantomConfig.SPAWN_INTERVAL_MS);
+			queue(town, level, (long) i * PhantomConfig.SPAWN_INTERVAL_MS);
 		}
 		return n;
 	}
 	
-	private void spawnOne(String town)
+	private void spawnOne(String town, int level)
 	{
+		if (level > 0)
+		{
+			// GM test: a new character of that level in a town.
+			final String townKey = (town != null) && PhantomConfig.TOWNS.containsKey(town) ? town : randomTown();
+			final Player player = create(level);
+			if (player == null)
+			{
+				_failed.incrementAndGet();
+				return;
+			}
+			_created.incrementAndGet();
+			final Location center = PhantomConfig.TOWNS.get(townKey);
+			final Location loc = randomPointNear(center, PhantomConfig.TOWN_RADIUS / 2);
+			player.setXYZInvisible(loc.getX(), loc.getY(), loc.getZ());
+			enterWorld(player, townKey, false);
+			return;
+		}
+		
 		Integer storedId = null;
 		if (PhantomConfig.RESUME_STORED)
 		{
@@ -329,8 +481,8 @@ public final class PhantomManager
 				}
 			}
 		}
-		final String townKey = (town != null) && PhantomConfig.TOWNS.containsKey(town) ? town : randomTown();
 		Player player = null;
+		boolean fresh = false;
 		if (storedId != null)
 		{
 			player = Player.load(storedId);
@@ -341,15 +493,18 @@ public final class PhantomManager
 		}
 		if (player == null)
 		{
-			player = create();
+			player = create(1);
 			if (player == null)
 			{
 				_failed.incrementAndGet();
 				return;
 			}
 			_created.incrementAndGet();
+			fresh = true;
 		}
-		enterWorld(player, townKey);
+		// Logs in where the character is (a new one at its race start point), home is the nearest town it may use.
+		final String home = PhantomWorld.nearestTown(player.getRace(), player.getLevel(), player.getX(), player.getY());
+		enterWorld(player, home, fresh);
 	}
 	
 	private static String randomTown()
@@ -358,8 +513,8 @@ public final class PhantomManager
 		return names.get(Rnd.get(names.size()));
 	}
 	
-	/** A new character on the phantom account: random base class and look, a level in LevelMin..LevelMax, professions, skills and gear. */
-	private Player create()
+	/** @return a starting class by the race weights (RaceWeights) and MysticPercent; dwarves are fighters only. */
+	private static PlayerClass pickStartingClass()
 	{
 		final List<PlayerClass> bases = new ArrayList<>();
 		for (PlayerClass pc : PlayerClass.values())
@@ -369,7 +524,58 @@ public final class PhantomManager
 				bases.add(pc);
 			}
 		}
-		final PlayerClass base = bases.get(Rnd.get(bases.size()));
+		int total = 0;
+		for (int w : PhantomConfig.RACE_WEIGHTS.values())
+		{
+			total += w;
+		}
+		org.l2jmobius.gameserver.entity.actor.enums.creature.Race race = null;
+		if (total > 0)
+		{
+			int roll = Rnd.get(total);
+			for (Map.Entry<org.l2jmobius.gameserver.entity.actor.enums.creature.Race, Integer> e : PhantomConfig.RACE_WEIGHTS.entrySet())
+			{
+				roll -= e.getValue();
+				if (roll < 0)
+				{
+					race = e.getKey();
+					break;
+				}
+			}
+		}
+		final boolean mystic = Rnd.get(100) < PhantomConfig.MYSTIC_PERCENT;
+		final List<PlayerClass> fit = new ArrayList<>();
+		for (PlayerClass pc : bases)
+		{
+			if (((race == null) || (pc.getRace() == race)) && (pc.isMage() == mystic))
+			{
+				fit.add(pc);
+			}
+		}
+		if (fit.isEmpty())
+		{
+			for (PlayerClass pc : bases)
+			{
+				if ((race == null) || (pc.getRace() == race))
+				{
+					fit.add(pc);
+				}
+			}
+		}
+		final List<PlayerClass> from = fit.isEmpty() ? bases : fit;
+		return from.get(Rnd.get(from.size()));
+	}
+	
+	/**
+	 * A new character on the phantom account, made like CharacterCreate makes a player's: starting class (race weights), random name and look,
+	 * the race start point, the initial equipment, starting adena and skills of the template. Level 1 for normal spawns; a GM test level also
+	 * gets professions, gear and supplies for that level.
+	 * @param level 1, or a GM test level
+	 * @return the loaded character (offline, not in the world yet), or null
+	 */
+	private Player create(int level)
+	{
+		final PlayerClass base = pickStartingClass();
 		final PlayerTemplate template = PlayerTemplateData.getInstance().getTemplate(base);
 		final String name = generateName();
 		if (name == null)
@@ -392,6 +598,10 @@ public final class PhantomManager
 			return null;
 		}
 		World.addObject(player);
+		if (org.l2jmobius.gameserver.config.PlayerConfig.STARTING_ADENA > 0)
+		{
+			player.addAdena(ItemProcessType.REWARD, org.l2jmobius.gameserver.config.PlayerConfig.STARTING_ADENA, null, false);
+		}
 		final Location creation = template.getCreationPoint();
 		player.setXYZInvisible(creation.getX(), creation.getY(), creation.getZ());
 		
@@ -408,25 +618,24 @@ public final class PhantomManager
 			}
 		}
 		
-		final int level = Rnd.get(PhantomConfig.LEVEL_MIN, PhantomConfig.LEVEL_MAX);
 		if (level > 1)
 		{
+			// GM test spawn only.
 			player.addExpAndSp(ExperienceData.getInstance().getExpForLevel(level) - player.getExp(), 0);
+			PhantomGear.changeClassIfDue(player);
+			PhantomGear.changeClassIfDue(player);
+			PhantomGear.learnSkills(player);
+			PhantomGear.equipForLevel(player, false);
+			player.addAdena(ItemProcessType.REWARD, level * 2000, null, false);
+			PhantomGear.restock(player);
 		}
-		// Professions like a player who did the class quests (one step at a time).
-		PhantomGear.changeClassIfDue(player);
-		PhantomGear.changeClassIfDue(player);
-		PhantomGear.learnSkills(player);
-		PhantomGear.equipForLevel(player, false);
-		// Starting adena first: the first supplies are bought from it (the free floor is only for broke phantoms).
-		player.addAdena(ItemProcessType.REWARD, Math.max(1000, level * 2000), null, false);
-		PhantomGear.restock(player);
-		if (!PhantomConfig.TITLES.isEmpty() && (Rnd.get(100) < PhantomConfig.TITLE_PERCENT))
+		else
 		{
-			player.setTitle(PhantomConfig.TITLES.get(Rnd.get(PhantomConfig.TITLES.size())));
+			PhantomGear.learnSkills(player);
 		}
 		player.setCurrentHpMp(player.getMaxHp(), player.getMaxMp());
 		player.setCurrentCp(player.getMaxCp());
+		player.getVariables().set(GEN_VAR, 2);
 		// Same as CharacterCreate: store, leave the world, and log in again from the database.
 		final int objectId = player.getObjectId();
 		player.setOnlineStatus(true, false);
@@ -466,24 +675,32 @@ public final class PhantomManager
 		return null;
 	}
 	
-	private void enterWorld(Player player, String town)
+	private void enterWorld(Player player, String town, boolean fresh)
 	{
-		final Location center = PhantomConfig.TOWNS.get(town);
-		final Location loc = randomPointNear(center, PhantomConfig.TOWN_RADIUS / 2);
 		if (player.isDead())
 		{
+			// Logged out dead: "to village".
 			player.doRevive();
+			final Location loc = randomPointNear(PhantomConfig.TOWNS.get(town), PhantomConfig.TOWN_RADIUS / 2);
+			player.setXYZInvisible(loc.getX(), loc.getY(), loc.getZ());
 		}
 		player.setOnlineStatus(true, false);
 		player.setRunning();
 		player.standUp();
-		player.spawnMe(loc.getX(), loc.getY(), loc.getZ());
+		player.spawnMe(player.getX(), player.getY(), player.getZ());
 		player.setOnlineStatus(true, true);
 		player.setCurrentHpMp(player.getMaxHp(), player.getMaxMp());
 		player.setCurrentCp(player.getMaxCp());
-		PhantomGear.restock(player);
+		if (player.getVariables().getInt(GEN_VAR, 0) < 2)
+		{
+			player.getVariables().set(GEN_VAR, 2);
+		}
+		if (!fresh)
+		{
+			PhantomGear.restock(player);
+		}
 		final boolean farmer = Rnd.get(100) < PhantomConfig.FARM_PERCENT;
-		final PhantomBrain brain = new PhantomBrain(player, town, farmer);
+		final PhantomBrain brain = new PhantomBrain(player, town, farmer, fresh);
 		_active.put(player.getObjectId(), brain);
 		_byName.put(player.getName().toLowerCase(), brain);
 	}
@@ -591,10 +808,16 @@ public final class PhantomManager
 	/** @return false if the spot already has SpotMaxPhantoms phantoms (the crowd spreads). */
 	public boolean joinSpot(PhantomBrain brain, PhantomSpots.Spot spot)
 	{
+		return joinSpot(brain, spot, PhantomConfig.SPOT_MAX_PHANTOMS);
+	}
+	
+	/** @return false if the spot already has max phantoms (the crowd spreads). */
+	public boolean joinSpot(PhantomBrain brain, PhantomSpots.Spot spot, int max)
+	{
 		leaveSpot(brain);
 		final String key = spotKey(spot);
 		final Set<Integer> set = _spots.computeIfAbsent(key, k -> ConcurrentHashMap.newKeySet());
-		if (set.size() >= PhantomConfig.SPOT_MAX_PHANTOMS)
+		if (set.size() >= max)
 		{
 			return false;
 		}
@@ -630,6 +853,30 @@ public final class PhantomManager
 	public boolean allowMove(Player player, Location loc)
 	{
 		if ((PhantomConfig.MOVE_PATHS_PER_SECOND <= 0) || ((Math.abs(loc.getX() - player.getX()) + Math.abs(loc.getY() - player.getY())) < 300) || GeoEngine.getInstance().canMoveToTarget(player.getX(), player.getY(), player.getZ(), loc.getX(), loc.getY(), loc.getZ(), player.getInstanceId()))
+		{
+			return true;
+		}
+		final long sec = System.currentTimeMillis() / 1000;
+		if (sec != _moveSecond)
+		{
+			_moveSecond = sec;
+			_moveBudget.set(0);
+		}
+		if (_moveBudget.incrementAndGet() > PhantomConfig.MOVE_PATHS_PER_SECOND)
+		{
+			movesDeferred.incrementAndGet();
+			return false;
+		}
+		return true;
+	}
+	
+	/**
+	 * CPU guard for the phantoms' own path searches (PhantomWalker): at most MovePathsPerSecond per second for all phantoms.
+	 * @return true if a path search may run now
+	 */
+	public boolean takePathBudget()
+	{
+		if (PhantomConfig.MOVE_PATHS_PER_SECOND <= 0)
 		{
 			return true;
 		}

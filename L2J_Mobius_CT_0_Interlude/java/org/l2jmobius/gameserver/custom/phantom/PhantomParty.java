@@ -122,7 +122,7 @@ public final class PhantomParty
 	
 	/**
 	 * Take a few phantoms of the same town and level along on a farming trip (they follow and assist the leader).
-	 * @param leader the phantom going to farm (already at the spot)
+	 * @param leader the phantom going to farm (friends within 2500 of it join and walk along)
 	 */
 	public static void formGroup(PhantomBrain leader)
 	{
@@ -135,7 +135,7 @@ public final class PhantomParty
 		for (PhantomBrain b : PhantomManager.getInstance().getActive())
 		{
 			final Player p = b.getPlayer();
-			if ((b != leader) && (b.getState() == PhantomBrain.State.TOWN) && b.getHomeTown().equals(leader.getHomeTown()) && !b.isMerchant() && !b.isFollowing() && !p.isInParty() && !p.isInStoreMode() && !p.isDead() && (Math.abs(p.getLevel() - lp.getLevel()) <= 5))
+			if ((b != leader) && (b.getState() == PhantomBrain.State.TOWN) && b.getHomeTown().equals(leader.getHomeTown()) && !b.isMerchant() && !b.isFollowing() && !p.isInParty() && !p.isInStoreMode() && !p.isDead() && (Math.abs(p.getLevel() - lp.getLevel()) <= 5) && (p.calculateDistance2D(lp) < 2500))
 			{
 				candidates.add(b);
 			}
@@ -153,7 +153,7 @@ public final class PhantomParty
 			final PhantomBrain b = candidates.get(i);
 			b.getPlayer().joinParty(party);
 			b.followLeader(lp, Long.MAX_VALUE);
-			b.teleportNear(lp);
+			// Friends standing nearby: they walk along with the leader (no teleports).
 		}
 		leader.setGroupLeader(true);
 		GROUPS.incrementAndGet();

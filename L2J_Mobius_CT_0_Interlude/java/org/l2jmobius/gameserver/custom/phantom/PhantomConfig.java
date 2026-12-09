@@ -31,9 +31,24 @@ public final class PhantomConfig
 	public static int TICK_PERIOD_MS;
 	public static int THINK_MIN_MS;
 	public static int THINK_MAX_MS;
-	public static int LEVEL_MIN;
-	public static int LEVEL_MAX;
 	public static int FARM_PERCENT;
+	// Fresh start (opening day).
+	public static boolean PURGE_LEGACY;
+	public static int OPENING_RAMP_MINUTES;
+	public static int OPENING_RAMP_PERCENT;
+	public static int OPENING_TRICKLE_MINUTES;
+	public static final Map<org.l2jmobius.gameserver.entity.actor.enums.creature.Race, Integer> RACE_WEIGHTS = new LinkedHashMap<>();
+	public static int MYSTIC_PERCENT;
+	public static int GUIDE_VISIT_PERCENT;
+	public static int MAIN_TOWN_LEVEL;
+	public static int WALK_MAX_DISTANCE;
+	public static int NEWBIE_SPOT_MAX_PHANTOMS;
+	public static int SHOP_MIN_LEVEL;
+	public static long SHOP_MIN_WEALTH;
+	public static int DEBUG_TRACE_COUNT;
+	public static int STUCK_SECONDS;
+	public static int BAD_PLACE_HOURS;
+	public static int DEBUG_TRACE_SEC;
 	public static final Map<String, Location> TOWNS = new LinkedHashMap<>();
 	public static int TOWN_RADIUS;
 	public static int TOWN_MIN_SEC;
@@ -158,9 +173,38 @@ public final class PhantomConfig
 		TICK_PERIOD_MS = Math.max(50, c.getInt("TickPeriodMs", 250));
 		THINK_MIN_MS = c.getInt("ThinkMinMs", 900);
 		THINK_MAX_MS = Math.max(THINK_MIN_MS + 1, c.getInt("ThinkMaxMs", 2200));
-		LEVEL_MIN = Math.max(1, c.getInt("LevelMin", 1));
-		LEVEL_MAX = Math.max(LEVEL_MIN, Math.min(80, c.getInt("LevelMax", 40)));
-		FARM_PERCENT = c.getInt("FarmPercent", 80);
+		FARM_PERCENT = c.getInt("FarmPercent", 90);
+		PURGE_LEGACY = c.getBoolean("PurgeLegacyPhantoms", true);
+		OPENING_RAMP_MINUTES = Math.max(1, c.getInt("OpeningRampMinutes", 5));
+		OPENING_RAMP_PERCENT = Math.max(0, Math.min(100, c.getInt("OpeningRampPercent", 75)));
+		OPENING_TRICKLE_MINUTES = Math.max(0, c.getInt("OpeningTrickleMinutes", 40));
+		RACE_WEIGHTS.clear();
+		for (String t : c.getString("RaceWeights", "HUMAN:30,ELF:18,DARK_ELF:18,ORC:17,DWARF:17").split(","))
+		{
+			final String[] kv = t.trim().split(":");
+			if (kv.length == 2)
+			{
+				try
+				{
+					RACE_WEIGHTS.put(org.l2jmobius.gameserver.entity.actor.enums.creature.Race.valueOf(kv[0].trim().toUpperCase()), Math.max(0, Integer.parseInt(kv[1].trim())));
+				}
+				catch (Exception e)
+				{
+					// Skip a broken entry.
+				}
+			}
+		}
+		MYSTIC_PERCENT = c.getInt("MysticPercent", 40);
+		GUIDE_VISIT_PERCENT = c.getInt("NewbieGuidePercent", 35);
+		MAIN_TOWN_LEVEL = c.getInt("MainTownLevel", 20);
+		WALK_MAX_DISTANCE = c.getInt("WalkMaxDistance", 9000);
+		NEWBIE_SPOT_MAX_PHANTOMS = c.getInt("NewbieSpotMaxPhantoms", 10);
+		SHOP_MIN_LEVEL = c.getInt("ShopMinLevel", 20);
+		SHOP_MIN_WEALTH = c.getLong("ShopMinWealth", 30000);
+		DEBUG_TRACE_COUNT = c.getInt("DebugTraceCount", 0);
+		STUCK_SECONDS = Math.max(3, c.getInt("StuckSeconds", 8));
+		BAD_PLACE_HOURS = Math.max(1, c.getInt("BadPlaceHours", 6));
+		DEBUG_TRACE_SEC = Math.max(1, c.getInt("DebugTraceSec", 3));
 		TOWN_RADIUS = c.getInt("TownRadius", 700);
 		TOWN_MIN_SEC = c.getInt("TownMinSec", 30);
 		TOWN_MAX_SEC = Math.max(TOWN_MIN_SEC + 1, c.getInt("TownMaxSec", 150));

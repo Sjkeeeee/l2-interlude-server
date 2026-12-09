@@ -18,7 +18,7 @@ import org.l2jmobius.gameserver.handler.IAdminCommandHandler;
 /**
  * Phantom players admin commands.
  * <ul>
- * <li>//phantom_spawn [count] [town] - bring phantoms into the world (stored ones first, then new characters)</li>
+ * <li>//phantom_spawn [count] [level] [town] - bring phantoms into the world (stored ones first, then level 1 newbies at their race start); with a level: GM test characters of that level in a town</li>
  * <li>//phantom_despawn [count|all] - take phantoms out of the world (they stay stored)</li>
  * <li>//phantom_info [name] - counters, CPU of the phantom decisions, chat counters; or one phantom's state</li>
  * <li>//phantom_goto name - teleport to a phantom</li>
@@ -59,10 +59,13 @@ public class AdminPhantom implements IAdminCommandHandler
 		{
 			case "admin_phantom_spawn":
 			{
+				// //phantom_spawn [count] -> players joining (stored ones, then level 1 newbies at their race start)
+				// //phantom_spawn <count> <level> [town] -> GM test: new characters of that level in a town
 				final int count = st.hasMoreTokens() ? parse(st.nextToken(), 1) : 1;
+				final int level = st.hasMoreTokens() ? Math.max(0, Math.min(80, parse(st.nextToken(), 0))) : 0;
 				final String town = st.hasMoreTokens() ? st.nextToken().toLowerCase() : null;
-				final int queued = manager.spawn(count, town);
-				activeChar.sendSysMessage("Phantoms: " + queued + " queued (max " + PhantomConfig.MAX_COUNT + ", one every " + PhantomConfig.SPAWN_INTERVAL_MS + " ms).");
+				final int queued = manager.spawn(count, town, level);
+				activeChar.sendSysMessage("Phantoms: " + queued + " queued" + (level > 0 ? " (test level " + level + ")" : " (newbies at their race start)") + ", max " + PhantomConfig.MAX_COUNT + ".");
 				break;
 			}
 			case "admin_phantom_despawn":
@@ -83,7 +86,7 @@ public class AdminPhantom implements IAdminCommandHandler
 						activeChar.sendSysMessage("Not a phantom.");
 						return false;
 					}
-					activeChar.sendSysMessage(p.getName() + " lv" + p.getLevel() + " " + p.getPlayerClass() + " state=" + b.getState() + " town=" + b.getHomeTown() + " spot=" + (b.getSpot() == null ? "-" : b.getSpot().key()) + " kills=" + b.getKills() + " deaths=" + b.getDeaths() + " pickups=" + b.getPickups() + " potions=" + b.getPotions() + " trips=" + b.getTrips());
+					activeChar.sendSysMessage(p.getName() + " lv" + p.getLevel() + " " + p.getPlayerClass() + " state=" + b.getState() + " town=" + b.getHomeTown() + " at=" + p.getX() + "," + p.getY() + "," + p.getZ() + " spot=" + (b.getSpot() == null ? "-" : b.getSpot().key()) + " kills=" + b.getKills() + " deaths=" + b.getDeaths() + " pickups=" + b.getPickups() + " potions=" + b.getPotions() + " trips=" + b.getTrips());
 					break;
 				}
 				for (String line : manager.summary())
@@ -108,7 +111,9 @@ public class AdminPhantom implements IAdminCommandHandler
 				PhantomConfig.load();
 				PhantomChat.load();
 				PhantomEconomy.load();
-				activeChar.sendSysMessage("Phantoms: config and chat reloaded.");
+				org.l2jmobius.gameserver.custom.phantom.PhantomSpots.load();
+				org.l2jmobius.gameserver.custom.phantom.PhantomWorld.clear();
+				activeChar.sendSysMessage("Phantoms: config, chat, zones and routes reloaded.");
 				break;
 			}
 			case "admin_phantom_purge":

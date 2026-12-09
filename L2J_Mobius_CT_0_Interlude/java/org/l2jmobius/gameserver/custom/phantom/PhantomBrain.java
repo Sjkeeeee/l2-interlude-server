@@ -3,11 +3,14 @@
  */
 package org.l2jmobius.gameserver.custom.phantom;
 
+import java.util.ArrayDeque;
+import java.util.Deque;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.logging.Logger;
 
 import org.l2jmobius.commons.util.Rnd;
+import org.l2jmobius.gameserver.ai.Intention;
 import org.l2jmobius.gameserver.custom.phantom.chat.ChatEvent;
 import org.l2jmobius.gameserver.custom.phantom.chat.PhantomChatRouter;
 import org.l2jmobius.gameserver.entity.Location;
@@ -22,8 +25,10 @@ import org.l2jmobius.gameserver.network.serverpackets.MagicSkillUse;
 
 /**
  * Decisions of one phantom, called by the shared {@link PhantomTaskManager} tick (no thread or task per phantom).<br>
- * Phase 1 loop: TOWN (walk around, sell loot, gear, class, supplies) -> TRAVEL (gatekeeper-style arrival near a KB hunting zone, then walk to it) ->
- * FARM (fight, loot, potions, shots, self buffs) <-> REST (sit) -> RETURN (escape scroll) -> TOWN. Death: revive in the home town after a delay.
+ * Loop of a levelling player: TOWN (errands at the NPCs: shop, sometimes the warehouse or the newbie guide) -> TRAVEL (walk to monsters of the
+ * level nearby, or the gatekeeper and a teleport for far zones) -> FARM (nearest monster, fight, loot, potions, shots, self buffs; walk to the
+ * next pack when the area is empty) <-> REST (sit) -> RETURN (walk back when close, escape scroll when far) -> TOWN. Death: revive in the
+ * nearest town. Every move is one planned trip ({@link PhantomWalker}), never a random step.
  */
 public class PhantomBrain
 {
@@ -44,8 +49,24 @@ public class PhantomBrain
 	}
 	
 	private final Player _player;
-	private final String _homeTown;
+	private volatile String _homeTown;
 	private final boolean _farmer;
+	private final PhantomWalker _walker;
+	/** Town errands still to do: NPC standing points, the kind of NPC in the parallel deque. */
+	private final Deque<Location> _errands = new ArrayDeque<>();
+	private final Deque<PhantomWorld.Poi> _errandKinds = new ArrayDeque<>();
+	private long _errandWaitUntil;
+	private boolean _prepared;
+	/** Far trip: teleport target after the gatekeeper. */
+	private Location _teleportTo;
+	private long _teleportAt;
+	private long _noPreySince;
+	private long _lastAttackOrder;
+	private int _travelFails;
+	/** Places checked recently while looking for monsters (cell -> until). */
+	private final Map<Long, Long> _visited = new HashMap<>();
+	private boolean _walkingHome;
+	private int _followAngle = Rnd.get(360);
 	private final boolean _merchant;
 	private volatile boolean _running = true;
 	
@@ -62,9 +83,6 @@ public class PhantomBrain
 	private final Map<Integer, Long> _ignore = new HashMap<>();
 	private int _lastLevel;
 	private boolean _wantTown;
-	private int _lastX;
-	private int _lastY;
-	private int _stuck;
 	
 	// Store.
 	private long _shopAdena;
@@ -82,15 +100,34 @@ public class PhantomBrain
 	private int _potions;
 	private int _trips;
 	
-	public PhantomBrain(Player player, String homeTown, boolean farmer)
+	/**
+	 * @param player the phantom
+	 * @param homeTown the town it calls home now
+	 * @param farmer false for the few who mostly hang around in town (only once out of the newbie levels)
+	 * @param fresh a brand-new character at its race start point
+	 */
+	public PhantomBrain(Player player, String homeTown, boolean farmer, boolean fresh)
 	{
 		_player = player;
 		_homeTown = homeTown;
 		_farmer = farmer;
+		_walker = new PhantomWalker(player);
 		_merchant = PhantomConfig.SHOP_ENABLED && (Rnd.get(100) < PhantomConfig.SHOP_PERCENT);
 		_lastLevel = player.getLevel();
-		_stateUntil = System.currentTimeMillis() + (Rnd.get(10, 60) * 1000L);
-		_nextThink = System.currentTimeMillis() + Rnd.get(200, PhantomConfig.THINK_MAX_MS);
+		final long now = System.currentTimeMillis();
+		_nextThink = now + Rnd.get(200, PhantomConfig.THINK_MAX_MS);
+		_state = State.TOWN;
+		// A new character looks around for a moment; some go to the newbie guide first. Others just logged in and get going.
+		_stateUntil = now + (fresh ? Rnd.get(4, 25) : Rnd.get(3, 15)) * 1000L;
+		_prepared = true;
+		if (fresh && (Rnd.get(100) < PhantomConfig.GUIDE_VISIT_PERCENT))
+		{
+			final Location guide = PhantomWorld.closest(homeTown, PhantomWorld.Poi.GUIDE, player.getX(), player.getY());
+			if ((guide != null) && (player.calculateDistance2D(guide) < 6000))
+			{
+				addErrand(guide, PhantomWorld.Poi.GUIDE);
+			}
+		}
 	}
 	
 	public Player getPlayer()
@@ -166,6 +203,8 @@ public class PhantomBrain
 	public void followLeader(Player leader, long until)
 	{
 		releaseTarget();
+		_walker.clear();
+		_teleportTo = null;
 		PhantomManager.getInstance().leaveSpot(this);
 		_leader = leader;
 		_partyUntil = until;
@@ -184,6 +223,29 @@ public class PhantomBrain
 		teleport(PhantomManager.randomPointNear(new Location(target.getX(), target.getY(), target.getZ()), 200));
 	}
 	
+	private static long visitKey(int x, int y)
+	{
+		return (((long) Math.floorDiv(x, 450)) << 32) ^ (Math.floorDiv(y, 450) & 0xffffffffL);
+	}
+	
+	/** @return debug text for the trace: target and walk destination */
+	public String debug()
+	{
+		final StringBuilder sb = new StringBuilder();
+		final Monster t = _target;
+		if (t != null)
+		{
+			sb.append(" tgt=").append(t.getId()).append('@').append((int) _player.calculateDistance2D(t)).append(t.isMoving() ? "m" : "").append(" hp=").append((int) t.getCurrentHp());
+		}
+		final Location d = _walker.getDestination();
+		if (d != null)
+		{
+			sb.append(" walk=").append(d.getX()).append(',').append(d.getY());
+		}
+		sb.append(" ai=").append(_player.getAI().getIntention());
+		return sb.toString();
+	}
+	
 	public boolean isRunning()
 	{
 		return _running;
@@ -192,6 +254,7 @@ public class PhantomBrain
 	public void stop()
 	{
 		_running = false;
+		_walker.clear();
 		releaseTarget();
 		PhantomManager.getInstance().leaveSpot(this);
 		PhantomStores.close(_player);
@@ -228,7 +291,12 @@ public class PhantomBrain
 			LOGGER.warning("Phantoms: tick error for " + _player.getName() + ": " + e);
 		}
 		long delay = Rnd.get(PhantomConfig.THINK_MIN_MS, PhantomConfig.THINK_MAX_MS);
-		if ((_state == State.TOWN) || (_state == State.REST) || (_state == State.DEAD) || (_state == State.SHOP))
+		if (_walker.isActive())
+		{
+			// Walking: cheap checks often, so the next waypoint is ordered before the current one is reached (no stop-and-go).
+			delay = Rnd.get(300, 500);
+		}
+		else if ((_state == State.TOWN) || (_state == State.REST) || (_state == State.DEAD) || (_state == State.SHOP))
 		{
 			delay *= 2;
 		}
@@ -284,6 +352,7 @@ public class PhantomBrain
 	private void enterTown(long now, int seconds)
 	{
 		releaseTarget();
+		_walker.clear();
 		PhantomManager.getInstance().leaveSpot(this);
 		if (_groupLeader)
 		{
@@ -293,12 +362,39 @@ public class PhantomBrain
 		_spot = null;
 		_state = State.TOWN;
 		_stateUntil = now + (seconds * 1000L);
-		prepareInTown();
+		_errands.clear();
+		_errandKinds.clear();
+		_prepared = false;
+		// Errands like a player back from a hunt: the shop (sell, supplies, gear), sometimes the warehouse.
+		final Location shop = PhantomWorld.closest(_homeTown, PhantomWorld.Poi.SHOP, _player.getX(), _player.getY());
+		if (shop != null)
+		{
+			addErrand(shop, PhantomWorld.Poi.SHOP);
+		}
+		else
+		{
+			prepareInTown();
+		}
+		if (Rnd.get(100) < 25)
+		{
+			final Location wh = PhantomWorld.closest(_homeTown, PhantomWorld.Poi.WAREHOUSE, _player.getX(), _player.getY());
+			if (wh != null)
+			{
+				addErrand(wh, PhantomWorld.Poi.WAREHOUSE);
+			}
+		}
 	}
 	
-	/** What a player does in town between hunts: sell, new class and skills, gear for the level, supplies. */
+	private void addErrand(Location npc, PhantomWorld.Poi kind)
+	{
+		_errands.addLast(PhantomWorld.standNear(npc));
+		_errandKinds.addLast(kind);
+	}
+	
+	/** What a player does at the shop between hunts: sell, new class and skills, gear for the level, supplies. */
 	private void prepareInTown()
 	{
+		_prepared = true;
 		PhantomGear.sellLoot(_player, _merchant);
 		PhantomGear.changeClassIfDue(_player);
 		PhantomGear.learnSkills(_player);
@@ -307,6 +403,55 @@ public class PhantomBrain
 		_player.setCurrentHpMp(_player.getMaxHp(), _player.getMaxMp());
 		_player.setCurrentCp(_player.getMaxCp());
 		_wantTown = false;
+		// A title comes later in life, not on a new character.
+		if (((_player.getTitle() == null) || _player.getTitle().isEmpty()) && (_player.getLevel() >= PhantomConfig.MAIN_TOWN_LEVEL) && !PhantomConfig.TITLES.isEmpty() && (Rnd.get(100) < Math.max(1, PhantomConfig.TITLE_PERCENT / 4)))
+		{
+			_player.setTitle(PhantomConfig.TITLES.get(Rnd.get(PhantomConfig.TITLES.size())));
+			_player.broadcastTitleInfo();
+		}
+	}
+	
+	/** A store only for a phantom that really earned something: past the newbie levels, in a big town (never a race village), with money. */
+	private boolean canShop()
+	{
+		return _merchant && (_player.getLevel() >= PhantomConfig.SHOP_MIN_LEVEL) && !PhantomWorld.isRaceVillage(_homeTown) && (_trips >= 3) && (_player.getAdena() >= PhantomConfig.SHOP_MIN_WEALTH);
+	}
+	
+	/** @return true while errands keep the phantom busy */
+	private boolean doErrands(long now)
+	{
+		if (_walker.isActive())
+		{
+			final PhantomWalker.Status st = _walker.update();
+			if (st == PhantomWalker.Status.MOVING)
+			{
+				return true;
+			}
+			// Arrived (or could not get there): do the errand, then stand a moment like talking to the NPC.
+			final PhantomWorld.Poi kind = _errandKinds.pollFirst();
+			_errands.pollFirst();
+			if ((kind == PhantomWorld.Poi.SHOP) && !_prepared)
+			{
+				prepareInTown();
+			}
+			_errandWaitUntil = now + (Rnd.get(kind == PhantomWorld.Poi.GATEKEEPER ? 2 : 4, kind == PhantomWorld.Poi.GATEKEEPER ? 5 : 14) * 1000L);
+			return true;
+		}
+		if (now < _errandWaitUntil)
+		{
+			return true;
+		}
+		if (!_errands.isEmpty())
+		{
+			_walker.walkTo(_errands.peekFirst());
+			_walker.update();
+			return true;
+		}
+		if (!_prepared)
+		{
+			prepareInTown();
+		}
+		return false;
 	}
 	
 	private void thinkTown(long now)
@@ -314,12 +459,22 @@ public class PhantomBrain
 		if (_player.isInCombat() && !_player.isInsideZone(ZoneId.PEACE))
 		{
 			// Somebody attacks us outside the town: fight like at the spot.
+			_walker.clear();
 			thinkFarm(now);
+			return;
+		}
+		if (_teleportTo != null)
+		{
+			thinkGatekeeper(now);
+			return;
+		}
+		if (doErrands(now))
+		{
 			return;
 		}
 		if (now > _stateUntil)
 		{
-			if (_merchant && (Rnd.get(100) < (_farmer ? 40 : 85)) && PhantomStores.open(this))
+			if (canShop() && (Rnd.get(100) < (_farmer ? 40 : 85)) && PhantomStores.open(this))
 			{
 				_state = State.SHOP;
 				_stateUntil = now + (Rnd.get(PhantomConfig.SHOP_MIN_MINUTES, PhantomConfig.SHOP_MAX_MINUTES) * 60_000L);
@@ -327,7 +482,7 @@ public class PhantomBrain
 				_shopStacks = stacks();
 				return;
 			}
-			if (_farmer || (Rnd.get(100) < 25))
+			if (_farmer || (_player.getLevel() < PhantomConfig.MAIN_TOWN_LEVEL) || (Rnd.get(100) < 25))
 			{
 				if (goFarm(now))
 				{
@@ -335,41 +490,64 @@ public class PhantomBrain
 				}
 			}
 			_stateUntil = now + (Rnd.get(PhantomConfig.TOWN_MIN_SEC, PhantomConfig.TOWN_MAX_SEC) * 1000L);
+			// A town dweller goes over to another NPC now and then (one trip, then it stands there).
+			if (!_farmer && (Rnd.get(100) < 50))
+			{
+				final PhantomWorld.Poi kind = Rnd.nextBoolean() ? PhantomWorld.Poi.SHOP : (Rnd.nextBoolean() ? PhantomWorld.Poi.WAREHOUSE : PhantomWorld.Poi.GATEKEEPER);
+				final java.util.List<Location> list = PhantomWorld.pois(_homeTown, kind);
+				if (!list.isEmpty())
+				{
+					addErrand(list.get(Rnd.get(list.size())), kind);
+				}
+			}
 			return;
 		}
-		
-		// Idle: stroll around, sometimes sit.
+		// Waiting in town: stand, sometimes sit down for a while.
 		if (_player.isSitting())
 		{
-			if (Rnd.get(100) < 15)
+			if (Rnd.get(100) < 10)
 			{
 				_player.standUp();
 			}
-			return;
 		}
-		final int r = Rnd.get(100);
-		if ((r < 35) && !_player.isMoving())
-		{
-			final Location center = PhantomConfig.TOWNS.get(_homeTown);
-			if (center != null)
-			{
-				moveTo(PhantomManager.randomPointNear(center, PhantomConfig.TOWN_RADIUS));
-			}
-		}
-		else if ((r < 38) && !_player.isMoving())
+		else if (!_player.isMoving() && (Rnd.get(100) < 4))
 		{
 			_player.sitDown();
 		}
 	}
 	
+	/** Standing at the gatekeeper: after a short pause, the teleport. */
+	private void thinkGatekeeper(long now)
+	{
+		if (_walker.isActive())
+		{
+			if (_walker.update() == PhantomWalker.Status.MOVING)
+			{
+				return;
+			}
+			_teleportAt = now + Rnd.get(2000, 5000);
+			return;
+		}
+		if (now < _teleportAt)
+		{
+			return;
+		}
+		final Location to = _teleportTo;
+		_teleportTo = null;
+		_player.broadcastPacket(new MagicSkillUse(_player, _player, 2036, 1, 0, 0));
+		teleport(to);
+		startTravel(now);
+	}
+	
 	private boolean goFarm(long now)
 	{
 		final String archetype = PhantomGear.archetype(_player);
+		final int level = _player.getLevel();
 		PhantomSpots.Spot spot = null;
-		for (int i = 0; (i < 4) && (spot == null); i++)
+		for (int i = 0; (i < 5) && (spot == null); i++)
 		{
-			final PhantomSpots.Spot s = PhantomSpots.pick(_player.getLevel(), archetype);
-			if ((s != null) && PhantomManager.getInstance().joinSpot(this, s))
+			final PhantomSpots.Spot s = PhantomSpots.pickNear(_homeTown, level, archetype, _player.getX(), _player.getY(), _player.getZ(), i);
+			if ((s != null) && PhantomManager.getInstance().joinSpot(this, s, level < 10 ? PhantomConfig.NEWBIE_SPOT_MAX_PHANTOMS : PhantomConfig.SPOT_MAX_PHANTOMS))
 			{
 				spot = s;
 			}
@@ -380,13 +558,44 @@ public class PhantomBrain
 		}
 		_spot = spot;
 		_trips++;
+		_farmUntil = now + (Rnd.get(PhantomConfig.FARM_MIN_MINUTES, PhantomConfig.FARM_MAX_MINUTES) * 60_000L);
+		_noPreySince = 0;
 		
-		// Arrive like after a gatekeeper teleport some distance away, then walk to the monsters.
-		Location arrival = null;
 		final Location anchor = spot.anchor();
+		if (_player.calculateDistance2D(anchor) <= PhantomConfig.WALK_MAX_DISTANCE)
+		{
+			// Close enough: walk there, like every newbie does.
+			startTravel(now);
+		}
+		else
+		{
+			// Far: the gatekeeper of the town, then a teleport to the area and the last part on foot.
+			_teleportTo = arrivalNear(anchor);
+			final Location gk = PhantomWorld.closest(_homeTown, PhantomWorld.Poi.GATEKEEPER, _player.getX(), _player.getY());
+			_state = State.TOWN;
+			if ((gk != null) && (_player.calculateDistance2D(gk) < 3500))
+			{
+				_walker.walkTo(PhantomWorld.standNear(gk));
+				_walker.update();
+			}
+			else
+			{
+				_teleportAt = now + Rnd.get(1000, 3000);
+			}
+		}
+		if (Rnd.get(100) < PhantomConfig.GROUP_PERCENT)
+		{
+			PhantomParty.formGroup(this);
+		}
+		return true;
+	}
+	
+	/** Where a teleport drops the phantom: some distance from the spot, with a walkable way to it. */
+	private Location arrivalNear(Location anchor)
+	{
 		if (PhantomConfig.WALK_TO_SPOT)
 		{
-			for (int i = 0; (i < 6) && (arrival == null); i++)
+			for (int i = 0; i < 8; i++)
 			{
 				final double angle = Rnd.nextDouble() * Math.PI * 2;
 				final int dist = Rnd.get(PhantomConfig.ARRIVAL_MIN_DISTANCE, PhantomConfig.ARRIVAL_MAX_DISTANCE);
@@ -395,25 +604,21 @@ public class PhantomBrain
 				final int z = GeoEngine.getInstance().getHeight(x, y, anchor.getZ());
 				if ((Math.abs(z - anchor.getZ()) < 300) && GeoEngine.getInstance().canMoveToTarget(x, y, z, anchor.getX(), anchor.getY(), anchor.getZ(), 0))
 				{
-					arrival = new Location(x, y, z);
+					return new Location(x, y, z);
 				}
 			}
 		}
-		if (arrival == null)
-		{
-			arrival = PhantomManager.randomPointNear(anchor, 150);
-		}
-		_player.broadcastPacket(new MagicSkillUse(_player, _player, 2036, 1, 0, 0));
-		teleport(arrival);
+		return PhantomManager.randomPointNear(anchor, 150);
+	}
+	
+	private void startTravel(long now)
+	{
 		_state = State.TRAVEL;
-		_stateUntil = now + 120_000;
-		_farmUntil = now + (Rnd.get(PhantomConfig.FARM_MIN_MINUTES, PhantomConfig.FARM_MAX_MINUTES) * 60_000L);
-		_stuck = 0;
-		if (Rnd.get(100) < PhantomConfig.GROUP_PERCENT)
+		_stateUntil = now + 480_000;
+		if (_spot != null)
 		{
-			PhantomParty.formGroup(this);
+			_walker.walkVia(_spot.via(), _spot.anchor());
 		}
-		return true;
 	}
 	
 	// ------------------------------------------------------------------ store
@@ -553,9 +758,22 @@ public class PhantomBrain
 		}
 		if (dist > 400)
 		{
-			moveTo(PhantomManager.randomPointNear(new Location(leader.getX(), leader.getY(), leader.getZ()), 150));
+			// Keep a fixed place beside the leader; a new trip only when the leader really moved on.
+			final Location dest = _walker.getDestination();
+			if ((dest == null) || (Math.hypot(dest.getX() - leader.getX(), dest.getY() - leader.getY()) > 350))
+			{
+				final double a = Math.toRadians(_followAngle);
+				final int x = leader.getX() + (int) (Math.cos(a) * 120);
+				final int y = leader.getY() + (int) (Math.sin(a) * 120);
+				_walker.walkTo(new Location(x, y, GeoEngine.getInstance().getHeight(x, y, leader.getZ())));
+			}
+			if (_walker.update() == PhantomWalker.Status.FAILED)
+			{
+				moveTo(new Location(leader.getX(), leader.getY(), leader.getZ()));
+			}
 			return;
 		}
+		_walker.clear();
 		final Skill buff = PhantomGear.missingSelfBuff(_player);
 		if ((buff != null) && !_player.isCastingNow())
 		{
@@ -570,31 +788,60 @@ public class PhantomBrain
 	{
 		if ((findMobAttacker() != null) || (_spot == null))
 		{
+			_walker.clear();
 			_state = State.FARM;
 			return;
 		}
 		final Location anchor = _spot.anchor();
-		final double d = _player.calculateDistance2D(anchor);
-		if ((d < 350) || (now > _stateUntil))
+		if ((_player.calculateDistance2D(anchor) < 350) || (now > _stateUntil))
 		{
+			_walker.clear();
+			_travelFails = 0;
 			_state = State.FARM;
 			return;
 		}
-		if (!_player.isMoving())
+		// Monsters of the level on the way, close by: a player takes them (the hunt starts here).
+		if (_player.calculateDistance2D(anchor) < (PhantomConfig.FARM_RADIUS * 1.5))
 		{
-			if ((Math.abs(_player.getX() - _lastX) + Math.abs(_player.getY() - _lastY)) < 30)
+			final Monster prey = findPrey(600);
+			if (prey != null)
 			{
-				if (++_stuck > 4)
+				_walker.clear();
+				_state = State.FARM;
+				setTarget(prey, now);
+				return;
+			}
+		}
+		if (!_walker.isActive())
+		{
+			_walker.walkVia(_spot.via(), anchor);
+		}
+		if (_walker.update() == PhantomWalker.Status.FAILED)
+		{
+			// No way on foot: the place is marked bad for everybody (log/phantom_stuck.log); take another reachable spot.
+			if (++_travelFails <= 2)
+			{
+				PhantomManager.getInstance().leaveSpot(this);
+				final int level = _player.getLevel();
+				_spot = null;
+				for (int i = 1; (i < 5) && (_spot == null); i++)
 				{
-					// Walking failed (geodata): go straight there, like a second teleport.
-					teleport(PhantomManager.randomPointNear(anchor, 150));
-					_state = State.FARM;
+					final PhantomSpots.Spot s = PhantomSpots.pickNear(_homeTown, level, PhantomGear.archetype(_player), _player.getX(), _player.getY(), _player.getZ(), i);
+					if ((s != null) && (_player.calculateDistance2D(s.anchor()) <= PhantomConfig.WALK_MAX_DISTANCE) && PhantomManager.getInstance().joinSpot(this, s, level < 10 ? PhantomConfig.NEWBIE_SPOT_MAX_PHANTOMS : PhantomConfig.SPOT_MAX_PHANTOMS))
+					{
+						_spot = s;
+					}
+				}
+				if (_spot != null)
+				{
+					startTravel(now);
 					return;
 				}
 			}
-			_lastX = _player.getX();
-			_lastY = _player.getY();
-			moveTo(anchor);
+			// Nothing reachable on foot: back to town (gatekeeper next time).
+			_travelFails = 0;
+			_state = State.FARM;
+			startReturn(now);
 		}
 	}
 	
@@ -649,9 +896,14 @@ public class PhantomBrain
 			releaseTarget();
 		}
 		
-		if ((attacker != null) && (attacker != _target))
+		// Keep the current target while it is alive and close; take the attacker only when we have none (no flipping between two mobs).
+		if ((_target != null) && (_player.calculateDistance2D(_target) > 2200))
 		{
 			releaseTarget();
+		}
+		if ((attacker != null) && (_target == null))
+		{
+			_walker.clear();
 			setTarget(attacker, now);
 		}
 		
@@ -668,15 +920,14 @@ public class PhantomBrain
 				_player.useMagic(buff, false, false);
 				return;
 			}
-			final Monster prey = findPrey();
+			final Monster prey = findPrey(PhantomConfig.FARM_RADIUS);
 			if (prey == null)
 			{
-				if (!_player.isMoving() && (_spot != null))
-				{
-					moveTo(PhantomManager.randomPointNear(_spot.anchor(), PhantomConfig.FARM_RADIUS / 2));
-				}
+				roam(now);
 				return;
 			}
+			_walker.clear();
+			_noPreySince = 0;
 			setTarget(prey, now);
 		}
 		
@@ -729,7 +980,13 @@ public class PhantomBrain
 		}
 		if (!_player.isAttackingNow())
 		{
-			_player.getAI().setIntentionAttack(mob);
+			final boolean ordered = (_player.getAI().getIntention() == Intention.ATTACK) && (_player.getAI().getAttackTarget() == mob);
+			final long now = System.currentTimeMillis();
+			if (!ordered || (!_player.isMoving() && ((now - _lastAttackOrder) > 2500)))
+			{
+				_lastAttackOrder = now;
+				_player.getAI().setIntentionAttack(mob);
+			}
 		}
 	}
 	
@@ -789,7 +1046,12 @@ public class PhantomBrain
 		return best;
 	}
 	
-	private Monster findPrey()
+	/**
+	 * Nearest monster of the level in a straight walkable line (or very close), not taken by somebody else.
+	 * @param radius search radius
+	 * @return the prey or null
+	 */
+	private Monster findPrey(int radius)
 	{
 		final int level = _player.getLevel();
 		final Location base = _spot != null ? _spot.anchor() : new Location(_player.getX(), _player.getY(), _player.getZ());
@@ -797,14 +1059,14 @@ public class PhantomBrain
 		_ignore.values().removeIf(t -> t < now);
 		Monster best = null;
 		double bestDist = Double.MAX_VALUE;
-		for (Monster mob : World.getVisibleObjectsInRange(_player, Monster.class, PhantomConfig.FARM_RADIUS))
+		for (Monster mob : World.getVisibleObjectsInRange(_player, Monster.class, radius))
 		{
 			if (mob.isDead() || mob.isRaid() || mob.isRaidMinion() || !mob.isTargetable() || !mob.isAutoAttackable(_player) || _ignore.containsKey(mob.getObjectId()))
 			{
 				continue;
 			}
 			final int ml = mob.getLevel();
-			if ((ml > (level + PhantomConfig.FARM_LEVEL_ABOVE)) || (ml < (level - PhantomConfig.FARM_LEVEL_BELOW - 6)))
+				if ((ml > (level + PhantomConfig.FARM_LEVEL_ABOVE)) || (ml < (level - PhantomConfig.FARM_LEVEL_BELOW - 2)))
 			{
 				continue;
 			}
@@ -825,13 +1087,118 @@ public class PhantomBrain
 				continue;
 			}
 			final double d = _player.calculateDistance2D(mob);
-			if ((d < bestDist) && GeoEngine.getInstance().canSeeTarget(_player, mob))
+			if ((d < bestDist) && ((d < 250) || GeoEngine.getInstance().canMoveToTarget(_player, mob)) && GeoEngine.getInstance().canSeeTarget(_player, mob))
 			{
 				bestDist = d;
 				best = mob;
 			}
 		}
 		return best;
+	}
+	
+	/**
+	 * Nothing to hit in sight: walk over to the next monsters of the level in the area (one trip), or back to the spot; if the area stays empty, wait
+	 * a little like a player waiting for the respawn, then move on to another spot.
+	 */
+	private void roam(long now)
+	{
+		if (_walker.isActive())
+		{
+			if (_walker.update() == PhantomWalker.Status.MOVING)
+			{
+				return;
+			}
+		}
+		if (_noPreySince == 0)
+		{
+			_noPreySince = now;
+		}
+		if (_spot == null)
+		{
+			startReturn(now);
+			return;
+		}
+		final Location anchor = _spot.anchor();
+		final int level = _player.getLevel();
+		if ((now - _noPreySince) > Rnd.get(60_000, 120_000))
+		{
+			// Area empty (or we outlevelled it): next spot nearby, without going to town.
+			_noPreySince = 0;
+			PhantomManager.getInstance().leaveSpot(this);
+			final PhantomSpots.Spot old = _spot;
+			_spot = null;
+			for (int i = 1; (i < 5) && (_spot == null); i++)
+			{
+				final PhantomSpots.Spot s = PhantomSpots.pickNear(_homeTown, level, PhantomGear.archetype(_player), _player.getX(), _player.getY(), _player.getZ(), i);
+				if ((s != null) && PhantomManager.getInstance().joinSpot(this, s, level < 10 ? PhantomConfig.NEWBIE_SPOT_MAX_PHANTOMS : PhantomConfig.SPOT_MAX_PHANTOMS))
+				{
+					_spot = s;
+				}
+			}
+			if (_spot == null)
+			{
+				_spot = old;
+				startReturn(now);
+				return;
+			}
+			if (_player.calculateDistance2D(_spot.anchor()) > PhantomConfig.WALK_MAX_DISTANCE)
+			{
+				startReturn(now); // far: via town and the gatekeeper
+				return;
+			}
+			startTravel(now);
+			return;
+		}
+		if ((now - _noPreySince) < 2500)
+		{
+			return; // look around a moment first
+		}
+		// Next monsters of the level: live ones seen around us first, then the known monster places of the area. Never back to a place we just
+		// checked (no walking to and fro between two empty places).
+		_visited.values().removeIf(t -> t < now);
+		final int minLv = Math.max(1, level - PhantomConfig.FARM_LEVEL_BELOW - 2);
+		final int maxLv = level + PhantomConfig.FARM_LEVEL_ABOVE;
+		Monster live = null;
+		double liveDist = Double.MAX_VALUE;
+		for (Monster mob : World.getVisibleObjectsInRange(_player, Monster.class, 3500))
+		{
+			if (mob.isDead() || mob.isRaid() || mob.isRaidMinion() || !mob.isTargetable() || (mob.getLevel() < minLv) || (mob.getLevel() > maxLv) || ((mob.getTarget() != null) && (mob.getTarget() != _player)) || PhantomManager.getInstance().isClaimedByOther(mob, _player) || _visited.containsKey(visitKey(mob.getX(), mob.getY())) || (Math.hypot(mob.getX() - anchor.getX(), mob.getY() - anchor.getY()) > (PhantomConfig.FARM_RADIUS * 2.5)) || PhantomWorld.isBad(mob.getX(), mob.getY()) || !PhantomSpots.pointOpen(new Location(mob.getX(), mob.getY(), mob.getZ())))
+			{
+				continue;
+			}
+			final double d = _player.calculateDistance2D(mob);
+			if (d < liveDist)
+			{
+				liveDist = d;
+				live = mob;
+			}
+		}
+		Location next = live != null ? new Location(live.getX(), live.getY(), live.getZ()) : null;
+		if (next == null)
+		{
+			for (PhantomWorld.Mob m : PhantomWorld.mobsNear(anchor.getX(), anchor.getY(), anchor.getZ(), (int) (PhantomConfig.FARM_RADIUS * 1.6), minLv, maxLv))
+			{
+				if ((Math.hypot(m.x() - _player.getX(), m.y() - _player.getY()) > 500) && !_visited.containsKey(visitKey(m.x(), m.y())) && !PhantomWorld.isBad(m.x(), m.y()))
+				{
+					next = new Location(m.x(), m.y(), m.z());
+					break;
+				}
+			}
+		}
+		// The place we stand on is checked now.
+		_visited.put(visitKey(_player.getX(), _player.getY()), now + 180_000);
+		if (next != null)
+		{
+			_visited.put(visitKey(next.getX(), next.getY()), now + 180_000);
+			_walker.walkTo(next);
+			_walker.update();
+			return;
+		}
+		if (_player.calculateDistance2D(anchor) > 600)
+		{
+			_walker.walkTo(anchor);
+			_walker.update();
+		}
 	}
 	
 	private void releaseTarget()
@@ -874,19 +1241,32 @@ public class PhantomBrain
 	private void startReturn(long now)
 	{
 		releaseTarget();
+		_walker.clear();
 		_player.getAI().setIntentionIdle();
 		if (_player.isSitting())
 		{
 			_player.standUp();
 		}
+		_homeTown = PhantomWorld.nearestTown(_player.getRace(), _player.getLevel(), _player.getX(), _player.getY());
+		final Location town = PhantomConfig.TOWNS.get(_homeTown);
 		final Item soe = _player.getInventory().getItemByItemId(PhantomGear.SOE);
+		_state = State.RETURN;
+		if ((town != null) && ((soe == null) || (_player.calculateDistance2D(town) <= PhantomConfig.WALK_MAX_DISTANCE)))
+		{
+			// Close (or no scroll): walk back, straight to the shop.
+			final Location shop = PhantomWorld.closest(_homeTown, PhantomWorld.Poi.SHOP, town.getX(), town.getY());
+			_walker.walkTo(shop != null ? PhantomWorld.standNear(shop) : town);
+			_walkingHome = true;
+			_stateUntil = now + 600_000;
+			return;
+		}
+		_walkingHome = false;
 		if (soe != null)
 		{
 			_player.getInventory().destroyItem(org.l2jmobius.gameserver.entity.item.enums.ItemProcessType.NONE, soe, 1, _player, null);
 		}
 		// Scroll of Escape animation; the teleport itself is done server-side (no client to confirm it).
 		_player.broadcastPacket(new MagicSkillUse(_player, _player, 2013, 1, 15000, 0));
-		_state = State.RETURN;
 		_stateUntil = now + 15_000;
 	}
 	
@@ -895,7 +1275,27 @@ public class PhantomBrain
 		if (findMobAttacker() != null)
 		{
 			// Interrupted: fight, then try again.
+			_walker.clear();
 			_state = State.FARM;
+			return;
+		}
+		if (_walkingHome)
+		{
+			final PhantomWalker.Status st = _walker.update();
+			if ((st == PhantomWalker.Status.MOVING) && (now < _stateUntil))
+			{
+				return;
+			}
+			_walkingHome = false;
+			if (st != PhantomWalker.Status.ARRIVED)
+			{
+				final Location town = PhantomConfig.TOWNS.get(_homeTown);
+				if (town != null)
+				{
+					teleport(PhantomManager.randomPointNear(town, PhantomConfig.TOWN_RADIUS / 2));
+				}
+			}
+			enterTown(now, Rnd.get(PhantomConfig.TOWN_MIN_SEC, PhantomConfig.TOWN_MAX_SEC));
 			return;
 		}
 		if (now < _stateUntil)
@@ -917,6 +1317,8 @@ public class PhantomBrain
 			_state = State.DEAD;
 			_deadSince = now;
 			_deaths++;
+			_walker.clear();
+			_teleportTo = null;
 			final Player leader = _leader;
 			if ((leader != null) && PhantomManager.isPhantom(leader))
 			{
@@ -933,8 +1335,9 @@ public class PhantomBrain
 		{
 			return;
 		}
-		// "To village".
+		// "To village": the nearest town.
 		_player.doRevive();
+		_homeTown = PhantomWorld.nearestTown(_player.getRace(), _player.getLevel(), _player.getX(), _player.getY());
 		final Location town = PhantomConfig.TOWNS.get(_homeTown);
 		if (town != null)
 		{
