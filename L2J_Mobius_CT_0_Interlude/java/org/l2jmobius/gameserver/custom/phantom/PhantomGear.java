@@ -1,0 +1,396 @@
+/*
+ * Phantom players for L2J Mobius CT_0 Interlude.
+ */
+package org.l2jmobius.gameserver.custom.phantom;
+
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
+import org.l2jmobius.commons.util.Rnd;
+import org.l2jmobius.gameserver.entity.actor.Player;
+import org.l2jmobius.gameserver.entity.actor.enums.player.PlayerClass;
+import org.l2jmobius.gameserver.entity.item.Weapon;
+import org.l2jmobius.gameserver.entity.item.enums.ItemProcessType;
+import org.l2jmobius.gameserver.entity.item.instance.Item;
+import org.l2jmobius.gameserver.entity.item.type.CrystalType;
+import org.l2jmobius.gameserver.entity.item.type.WeaponType;
+import org.l2jmobius.gameserver.handler.IItemHandler;
+import org.l2jmobius.gameserver.handler.ItemHandler;
+import org.l2jmobius.gameserver.mechanics.effects.EffectType;
+import org.l2jmobius.gameserver.mechanics.skill.Skill;
+import org.l2jmobius.gameserver.mechanics.skill.targets.TargetType;
+
+/**
+ * Equipment by level, supplies (shots, potions, arrows, escape scrolls), class changes and skill choice for phantoms.
+ */
+public final class PhantomGear
+{
+	public static final int ADENA = 57;
+	public static final int SOE = 736;
+	private static final int[] SOULSHOTS =
+	{
+		1835,
+		1463,
+		1464,
+		1465,
+		1466,
+		1467
+	};
+	private static final int[] BLESSED_SPIRITSHOTS =
+	{
+		3947,
+		3948,
+		3949,
+		3950,
+		3951,
+		3952
+	};
+	private static final int[] ARROWS =
+	{
+		17,
+		1341,
+		1342,
+		1343,
+		1344,
+		1345
+	};
+	private static final int[] HP_POTIONS =
+	{
+		1060,
+		1061,
+		1539
+	};
+	
+	private static final Set<PlayerClass> ARCHER_LINES = Set.of(PlayerClass.HAWKEYE, PlayerClass.SILVER_RANGER, PlayerClass.PHANTOM_RANGER);
+	private static final Set<PlayerClass> DAGGER_LINES = Set.of(PlayerClass.ROGUE, PlayerClass.ELVEN_SCOUT, PlayerClass.ASSASSIN, PlayerClass.TREASURE_HUNTER, PlayerClass.PLAINS_WALKER, PlayerClass.ABYSS_WALKER);
+	
+	private PhantomGear()
+	{
+	}
+	
+	/** @return FIGHTER, MYSTIC, ARCHER or DAGGER: the gear kind of the class. */
+	public static String kind(Player player)
+	{
+		final PlayerClass pc = player.getPlayerClass();
+		if (pc.isMage())
+		{
+			return "MYSTIC";
+		}
+		for (PlayerClass a : ARCHER_LINES)
+		{
+			if (pc.equalsOrChildOf(a))
+			{
+				return "ARCHER";
+			}
+		}
+		for (PlayerClass d : DAGGER_LINES)
+		{
+			if ((pc == d) || pc.equalsOrChildOf(d))
+			{
+				return "DAGGER";
+			}
+		}
+		return "FIGHTER";
+	}
+	
+	/** @return the combat archetype used by the KB spot table (tank, warrior, dagger, archer, nuker, healer, summoner, spoiler, warsmith). */
+	public static String archetype(Player player)
+	{
+		final String k = kind(player);
+		if (k.equals("ARCHER"))
+		{
+			return "archer";
+		}
+		if (k.equals("DAGGER"))
+		{
+			return "dagger";
+		}
+		final String n = player.getPlayerClass().name();
+		if (k.equals("MYSTIC"))
+		{
+			if (player.getPlayerClass().isSummoner())
+			{
+				return "summoner";
+			}
+			if (n.contains("CLERIC") || n.contains("BISHOP") || n.contains("ORACLE") || n.contains("ELDER") || n.contains("SAINT") || n.contains("CARDINAL"))
+			{
+				return "healer";
+			}
+			return "nuker";
+		}
+		if (n.contains("KNIGHT") || n.contains("PALADIN") || n.contains("AVENGER") || n.contains("TEMPLAR"))
+		{
+			return "tank";
+		}
+		if (n.contains("SCAVENGER") || n.contains("BOUNTY") || n.contains("FORTUNE"))
+		{
+			return "spoiler";
+		}
+		if (n.contains("ARTISAN") || n.contains("WARSMITH") || n.contains("MAESTRO"))
+		{
+			return "warsmith";
+		}
+		return "warrior";
+	}
+	
+	/** Pick a random next class (1st profession at 20, 2nd at 40), like a player who did the class quests. */
+	public static boolean changeClassIfDue(Player player)
+	{
+		final int level = player.getLevel();
+		final PlayerClass pc = player.getPlayerClass();
+		final boolean due = ((pc.level() == 0) && (level >= PhantomConfig.CLASS_CHANGE_SECOND_LEVEL)) || ((pc.level() == 1) && (level >= PhantomConfig.CLASS_CHANGE_THIRD_LEVEL));
+		if (!due)
+		{
+			return false;
+		}
+		final List<PlayerClass> next = new ArrayList<>(pc.getNextClasses());
+		if (next.isEmpty())
+		{
+			return false;
+		}
+		final PlayerClass chosen = next.get(Rnd.get(next.size()));
+		player.setPlayerClass(chosen.getId());
+		player.setBaseClass(player.getActiveClass());
+		player.giveAvailableSkills(false, true, true);
+		player.broadcastUserInfo();
+		return true;
+	}
+	
+	/** Learn every skill available for the level (as if bought at the trainer). */
+	public static void learnSkills(Player player)
+	{
+		player.giveAvailableSkills(false, true, true);
+	}
+	
+	private static int gradeIndex(Player player)
+	{
+		final Weapon weapon = player.getActiveWeaponItem();
+		if (weapon == null)
+		{
+			return 0;
+		}
+		final CrystalType ct = weapon.getCrystalType();
+		return switch (ct)
+		{
+			case D -> 1;
+			case C -> 2;
+			case B -> 3;
+			case A -> 4;
+			case S -> 5;
+			default -> 0;
+		};
+	}
+	
+	/**
+	 * Equip the gear band of the level (FIGHTER/MYSTIC/ARCHER/DAGGER), removing pieces of older bands.
+	 * @param player the phantom
+	 * @return true if something new was equipped
+	 */
+	public static boolean equipForLevel(Player player)
+	{
+		final int[] band = PhantomConfig.gearFor(kind(player), player.getLevel());
+		if (band.length == 0)
+		{
+			return false;
+		}
+		boolean changed = false;
+		final Set<Integer> wanted = new HashSet<>();
+		for (int id : band)
+		{
+			wanted.add(id);
+		}
+		for (int id : band)
+		{
+			Item item = player.getInventory().getItemByItemId(id);
+			if ((item != null) && item.isEquipped())
+			{
+				continue;
+			}
+			if (item == null)
+			{
+				item = player.getInventory().addItem(ItemProcessType.REWARD, id, 1, player, null);
+			}
+			if ((item != null) && item.isEquipable())
+			{
+				player.getInventory().equipItem(item);
+				changed = true;
+			}
+		}
+		if (changed)
+		{
+			// Old gear that is no longer worn goes away ("sold").
+			for (Item item : new ArrayList<>(player.getInventory().getItems()))
+			{
+				if (item.isEquipable() && !item.isEquipped() && !wanted.contains(item.getId()) && !item.isStackable())
+				{
+					player.getInventory().destroyItem(ItemProcessType.SELL, item, player, null);
+				}
+			}
+			player.broadcastUserInfo();
+		}
+		return changed;
+	}
+	
+	private static void topUp(Player player, int itemId, int wanted)
+	{
+		if (wanted <= 0)
+		{
+			return;
+		}
+		final Item item = player.getInventory().getItemByItemId(itemId);
+		final int have = item == null ? 0 : item.getCount();
+		if (have >= (wanted / 3))
+		{
+			return;
+		}
+		final int add = wanted - have;
+		// Pays for it when it can (a cheap economy loop); the rest is "farmed".
+		final Item adena = player.getInventory().getItemByItemId(ADENA);
+		final int price = Math.max(1, (item != null ? item.getReferencePrice() : 10)) * add;
+		if ((adena != null) && (adena.getCount() > (price * 2)))
+		{
+			player.reduceAdena(ItemProcessType.BUY, price, null, false);
+		}
+		player.getInventory().addItem(ItemProcessType.BUY, itemId, add, player, null);
+	}
+	
+	/** Shots, potions, arrows and one escape scroll, refilled in town. Shots are put on auto use. */
+	public static void restock(Player player)
+	{
+		final int grade = gradeIndex(player);
+		final boolean mystic = player.getPlayerClass().isMage();
+		if (PhantomConfig.USE_SHOTS)
+		{
+			player.getAutoSoulShot().clear();
+			final int shot = mystic ? BLESSED_SPIRITSHOTS[grade] : SOULSHOTS[grade];
+			topUp(player, shot, PhantomConfig.SUPPLY_SHOTS);
+			player.addAutoSoulShot(shot);
+		}
+		final int level = player.getLevel();
+		topUp(player, level < 20 ? HP_POTIONS[0] : (level < 40 ? HP_POTIONS[1] : HP_POTIONS[2]), PhantomConfig.SUPPLY_POTIONS);
+		topUp(player, SOE, 2);
+		final Weapon weapon = player.getActiveWeaponItem();
+		if ((weapon != null) && (weapon.getItemType() == WeaponType.BOW))
+		{
+			topUp(player, ARROWS[grade], PhantomConfig.SUPPLY_ARROWS);
+			final Item arrows = player.getInventory().getItemByItemId(ARROWS[grade]);
+			if ((arrows != null) && !arrows.isEquipped())
+			{
+				player.getInventory().equipItem(arrows);
+			}
+		}
+	}
+	
+	/** Loot that is not gear or supplies is "sold" to a merchant: turned into adena and removed (keeps the inventory and the DB small). */
+	public static int sellLoot(Player player)
+	{
+		final Set<Integer> keep = new HashSet<>();
+		for (int[] list : new int[][]
+		{
+			SOULSHOTS,
+			BLESSED_SPIRITSHOTS,
+			ARROWS,
+			HP_POTIONS
+		})
+		{
+			for (int id : list)
+			{
+				keep.add(id);
+			}
+		}
+		keep.add(SOE);
+		keep.add(ADENA);
+		long gain = 0;
+		int sold = 0;
+		for (Item item : new ArrayList<>(player.getInventory().getItems()))
+		{
+			if (item.isEquipped() || keep.contains(item.getId()) || item.isQuestItem())
+			{
+				continue;
+			}
+			gain += ((long) item.getReferencePrice() * item.getCount() * PhantomConfig.SELL_LOOT_PERCENT) / 200;
+			player.getInventory().destroyItem(ItemProcessType.SELL, item, player, null);
+			sold++;
+		}
+		if (gain > 0)
+		{
+			player.getInventory().addItem(ItemProcessType.SELL, ADENA, (int) Math.min(gain, 50_000_000), player, null);
+		}
+		return sold;
+	}
+	
+	/** Drink a healing potion if one is ready. */
+	public static boolean usePotion(Player player)
+	{
+		for (int i = HP_POTIONS.length - 1; i >= 0; i--)
+		{
+			final Item item = player.getInventory().getItemByItemId(HP_POTIONS[i]);
+			if (item == null)
+			{
+				continue;
+			}
+			final int reuse = item.getReuseDelay();
+			if ((reuse > 0) && (player.getItemRemainingReuseTime(item.getObjectId()) > 0))
+			{
+				return false;
+			}
+			final IItemHandler handler = ItemHandler.getInstance().getHandler(item.getEtcItem());
+			if ((handler != null) && handler.onItemUse(player, item, false))
+			{
+				if (reuse > 0)
+				{
+					player.addTimeStampItem(item, reuse);
+				}
+				return true;
+			}
+		}
+		return false;
+	}
+	
+	private static boolean usable(Player player, Skill skill)
+	{
+		return skill.isActive() && !skill.isToggle() && !player.isSkillDisabled(skill) && (skill.getMpConsume() < player.getCurrentMp()) && (skill.getItemConsumeId() == 0) && (skill.getHpConsume() < (player.getCurrentHp() * 0.5));
+	}
+	
+	/** @return a single-target damage skill ready to use, or null. */
+	public static Skill attackSkill(Player player)
+	{
+		final List<Skill> list = new ArrayList<>();
+		for (Skill s : player.getAllSkills())
+		{
+			if (usable(player, s) && s.isDamage() && (s.getTargetType() == TargetType.ONE) && !s.isSuicideAttack() && (s.getReuseDelay() <= 60_000))
+			{
+				list.add(s);
+			}
+		}
+		return list.isEmpty() ? null : list.get(Rnd.get(list.size()));
+	}
+	
+	/** @return a self buff that is not active, or null. */
+	public static Skill missingSelfBuff(Player player)
+	{
+		for (Skill s : player.getAllSkills())
+		{
+			if (usable(player, s) && (s.getTargetType() == TargetType.SELF) && s.isContinuous() && !s.isDebuff() && !s.isDamage() && (s.getReuseDelay() <= 60_000) && (s.getAbnormalTime() >= 60) && !player.isAffectedBySkill(s.getId()))
+			{
+				return s;
+			}
+		}
+		return null;
+	}
+	
+	/** @return a heal skill usable on oneself, or null. */
+	public static Skill healSkill(Player player)
+	{
+		for (Skill s : player.getAllSkills())
+		{
+			if (usable(player, s) && s.hasEffectType(EffectType.HEAL) && ((s.getTargetType() == TargetType.SELF) || (s.getTargetType() == TargetType.ONE)))
+			{
+				return s;
+			}
+		}
+		return null;
+	}
+}

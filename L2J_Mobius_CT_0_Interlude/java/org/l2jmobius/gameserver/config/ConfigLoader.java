@@ -63,6 +63,7 @@ import org.l2jmobius.gameserver.config.custom.TransmogConfig;
 import org.l2jmobius.gameserver.config.custom.WalkerBotProtectionConfig;
 import org.l2jmobius.gameserver.config.custom.WarehouseSortingConfig;
 import org.l2jmobius.gameserver.config.custom.WeddingConfig;
+import org.l2jmobius.gameserver.custom.phantom.PhantomConfig;
 
 /**
  * Central configuration loader for initializing all server configuration components.<br>
@@ -116,6 +117,7 @@ public class ConfigLoader
 		NpcStatMultipliersConfig.load();
 		OfflinePlayConfig.load();
 		OfflineTradeConfig.load();
+		PhantomConfig.load();
 		OnlineInfoConfig.load();
 		PasswordChangeConfig.load();
 		PremiumSystemConfig.load();

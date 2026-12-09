@@ -1,0 +1,137 @@
+/*
+ * Phantom players for L2J Mobius CT_0 Interlude.
+ */
+package handlers.chat.commands.admin;
+
+import java.util.StringTokenizer;
+
+import org.l2jmobius.gameserver.custom.phantom.PhantomBrain;
+import org.l2jmobius.gameserver.custom.phantom.PhantomConfig;
+import org.l2jmobius.gameserver.custom.phantom.PhantomManager;
+import org.l2jmobius.gameserver.custom.phantom.chat.PhantomChat;
+import org.l2jmobius.gameserver.entity.World;
+import org.l2jmobius.gameserver.entity.actor.Player;
+import org.l2jmobius.gameserver.handler.IAdminCommandHandler;
+
+/**
+ * Phantom players admin commands.
+ * <ul>
+ * <li>//phantom_spawn [count] [town] - bring phantoms into the world (stored ones first, then new characters)</li>
+ * <li>//phantom_despawn [count|all] - take phantoms out of the world (they stay stored)</li>
+ * <li>//phantom_info [name] - counters, CPU of the phantom decisions, chat counters; or one phantom's state</li>
+ * <li>//phantom_goto name - teleport to a phantom</li>
+ * <li>//phantom_reload - reload Phantom.ini and the chat files</li>
+ * <li>//phantom_purge - despawn and DELETE all phantom characters</li>
+ * </ul>
+ */
+public class AdminPhantom implements IAdminCommandHandler
+{
+	private static final String[] ADMIN_COMMANDS =
+	{
+		"admin_phantom_spawn",
+		"admin_phantom_despawn",
+		"admin_phantom_info",
+		"admin_phantom_goto",
+		"admin_phantom_reload",
+		"admin_phantom_purge"
+	};
+	
+	@Override
+	public boolean onCommand(String command, Player activeChar)
+	{
+		final StringTokenizer st = new StringTokenizer(command, " ");
+		final String cmd = st.nextToken();
+		final PhantomManager manager = PhantomManager.getInstance();
+		if (!manager.isInitialized())
+		{
+			if (!PhantomConfig.ENABLED)
+			{
+				activeChar.sendSysMessage("Phantoms are disabled (config/Custom/Phantom.ini: Enabled = False).");
+				return false;
+			}
+			manager.init();
+		}
+		
+		switch (cmd)
+		{
+			case "admin_phantom_spawn":
+			{
+				final int count = st.hasMoreTokens() ? parse(st.nextToken(), 1) : 1;
+				final String town = st.hasMoreTokens() ? st.nextToken().toLowerCase() : null;
+				final int queued = manager.spawn(count, town);
+				activeChar.sendSysMessage("Phantoms: " + queued + " queued (max " + PhantomConfig.MAX_COUNT + ", one every " + PhantomConfig.SPAWN_INTERVAL_MS + " ms).");
+				break;
+			}
+			case "admin_phantom_despawn":
+			{
+				final String arg = st.hasMoreTokens() ? st.nextToken() : "all";
+				final int n = manager.despawn("all".equalsIgnoreCase(arg) ? -1 : parse(arg, 1));
+				activeChar.sendSysMessage("Phantoms: " + n + " despawned.");
+				break;
+			}
+			case "admin_phantom_info":
+			{
+				if (st.hasMoreTokens())
+				{
+					final Player p = World.getPlayer(st.nextToken());
+					final PhantomBrain b = manager.getBrain(p);
+					if (b == null)
+					{
+						activeChar.sendSysMessage("Not a phantom.");
+						return false;
+					}
+					activeChar.sendSysMessage(p.getName() + " lv" + p.getLevel() + " " + p.getPlayerClass() + " state=" + b.getState() + " town=" + b.getHomeTown() + " spot=" + (b.getSpot() == null ? "-" : b.getSpot().key()) + " kills=" + b.getKills() + " deaths=" + b.getDeaths() + " pickups=" + b.getPickups() + " potions=" + b.getPotions() + " trips=" + b.getTrips());
+					break;
+				}
+				for (String line : manager.summary())
+				{
+					activeChar.sendSysMessage(line);
+				}
+				break;
+			}
+			case "admin_phantom_goto":
+			{
+				final Player p = st.hasMoreTokens() ? World.getPlayer(st.nextToken()) : null;
+				if ((p == null) || (manager.getBrain(p) == null))
+				{
+					activeChar.sendSysMessage("Usage: //phantom_goto <phantom name>");
+					return false;
+				}
+				activeChar.teleToLocation(p, false);
+				break;
+			}
+			case "admin_phantom_reload":
+			{
+				PhantomConfig.load();
+				PhantomChat.load();
+				activeChar.sendSysMessage("Phantoms: config and chat reloaded.");
+				break;
+			}
+			case "admin_phantom_purge":
+			{
+				final int n = manager.purge();
+				activeChar.sendSysMessage("Phantoms: all despawned, " + n + " phantom characters deleted.");
+				break;
+			}
+		}
+		return true;
+	}
+	
+	private static int parse(String s, int def)
+	{
+		try
+		{
+			return Integer.parseInt(s);
+		}
+		catch (NumberFormatException e)
+		{
+			return def;
+		}
+	}
+	
+	@Override
+	public String[] getCommandList()
+	{
+		return ADMIN_COMMANDS;
+	}
+}

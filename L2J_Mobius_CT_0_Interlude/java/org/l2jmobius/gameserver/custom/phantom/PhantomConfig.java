@@ -1,0 +1,246 @@
+/*
+ * Phantom players for L2J Mobius CT_0 Interlude.
+ * Port of the phantom mod written for aCis by the server owner (phase 1: core).
+ */
+package org.l2jmobius.gameserver.custom.phantom;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
+
+import org.l2jmobius.commons.util.ConfigReader;
+import org.l2jmobius.gameserver.entity.Location;
+
+/**
+ * Settings from config/Custom/Phantom.ini. Everything is off by default (Enabled = False).
+ */
+public final class PhantomConfig
+{
+	private static final String FILE = "./config/Custom/Phantom.ini";
+	
+	public static boolean ENABLED;
+	public static int MAX_COUNT;
+	public static int AUTO_SPAWN_COUNT;
+	public static int AUTO_SPAWN_DELAY_SEC;
+	public static boolean RESUME_STORED;
+	public static String ACCOUNT;
+	public static int SPAWN_INTERVAL_MS;
+	public static int TICK_PERIOD_MS;
+	public static int THINK_MIN_MS;
+	public static int THINK_MAX_MS;
+	public static int LEVEL_MIN;
+	public static int LEVEL_MAX;
+	public static int FARM_PERCENT;
+	public static final Map<String, Location> TOWNS = new LinkedHashMap<>();
+	public static int TOWN_RADIUS;
+	public static int TOWN_MIN_SEC;
+	public static int TOWN_MAX_SEC;
+	public static int FARM_MIN_MINUTES;
+	public static int FARM_MAX_MINUTES;
+	public static int FARM_RADIUS;
+	public static int FARM_LEVEL_BELOW;
+	public static int FARM_LEVEL_ABOVE;
+	public static int SPOT_MAX_PHANTOMS;
+	public static boolean WALK_TO_SPOT;
+	public static int ARRIVAL_MIN_DISTANCE;
+	public static int ARRIVAL_MAX_DISTANCE;
+	public static int MOVE_PATHS_PER_SECOND;
+	public static int REST_HP_PERCENT;
+	public static int REST_MP_PERCENT;
+	public static int REST_UNTIL_PERCENT;
+	public static int POTION_HP_PERCENT;
+	public static int REVIVE_DELAY_SEC;
+	public static boolean PICKUP_LOOT;
+	public static int PICKUP_RADIUS;
+	public static boolean USE_SHOTS;
+	public static int SUPPLY_SHOTS;
+	public static int SUPPLY_POTIONS;
+	public static int SUPPLY_ARROWS;
+	public static int SELL_LOOT_PERCENT;
+	public static int CLASS_CHANGE_SECOND_LEVEL;
+	public static int CLASS_CHANGE_THIRD_LEVEL;
+	public static int TITLE_PERCENT;
+	public static int STATS_LOG_MINUTES;
+	public static final List<String> TITLES = new ArrayList<>();
+	public static final Map<String, TreeMap<Integer, int[]>> GEAR = new LinkedHashMap<>();
+	
+	// Chat (templates).
+	public static boolean CHAT_ENABLED;
+	public static String CHAT_FILE;
+	public static String CHAT_RU_FILE;
+	public static int CHAT_TICK_SEC;
+	public static int CHAT_LOCAL_PER_MINUTE;
+	public static int CHAT_SHOUT_PER_MINUTE;
+	public static int CHAT_TRADE_PER_MINUTE;
+	public static int CHAT_EVENT_PERCENT;
+	public static int CHAT_REPLY_MIN_MS;
+	public static int CHAT_REPLY_MAX_MS;
+	public static int CHAT_MENTION_RADIUS;
+	public static int CHAT_REPLY_COOLDOWN_SEC;
+	
+	// Chat brain seam (phase 2: Grok). Only a live player's direct address may reach the LLM.
+	public static String CHAT_BRAIN;
+	public static String GROK_API_KEY;
+	public static String GROK_API_URL;
+	public static String GROK_MODEL;
+	public static int GROK_TIMEOUT_MS;
+	public static int GROK_MAX_PER_PHANTOM_PER_MINUTE;
+	public static int GROK_MAX_PER_PLAYER_PER_MINUTE;
+	public static int GROK_HOURLY_BUDGET;
+	public static int GROK_HISTORY_LINES;
+	public static int GROK_MAX_REPLY_CHARS;
+	
+	// Party invites from live players (phase 1: always declined politely).
+	public static int PARTY_INVITE_ACCEPT_PERCENT;
+	
+	private PhantomConfig()
+	{
+	}
+	
+	public static void load()
+	{
+		final ConfigReader c = new ConfigReader(FILE);
+		ENABLED = c.getBoolean("Enabled", false);
+		MAX_COUNT = c.getInt("MaxCount", 500);
+		AUTO_SPAWN_COUNT = c.getInt("AutoSpawnCount", 0);
+		AUTO_SPAWN_DELAY_SEC = c.getInt("AutoSpawnDelaySec", 30);
+		RESUME_STORED = c.getBoolean("ReuseStoredPhantoms", true);
+		ACCOUNT = c.getString("Account", "#phantoms");
+		SPAWN_INTERVAL_MS = Math.max(10, c.getInt("SpawnIntervalMs", 100));
+		TICK_PERIOD_MS = Math.max(50, c.getInt("TickPeriodMs", 250));
+		THINK_MIN_MS = c.getInt("ThinkMinMs", 900);
+		THINK_MAX_MS = Math.max(THINK_MIN_MS + 1, c.getInt("ThinkMaxMs", 2200));
+		LEVEL_MIN = Math.max(1, c.getInt("LevelMin", 1));
+		LEVEL_MAX = Math.max(LEVEL_MIN, Math.min(80, c.getInt("LevelMax", 40)));
+		FARM_PERCENT = c.getInt("FarmPercent", 80);
+		TOWN_RADIUS = c.getInt("TownRadius", 700);
+		TOWN_MIN_SEC = c.getInt("TownMinSec", 30);
+		TOWN_MAX_SEC = Math.max(TOWN_MIN_SEC + 1, c.getInt("TownMaxSec", 150));
+		FARM_MIN_MINUTES = c.getInt("FarmMinMinutes", 15);
+		FARM_MAX_MINUTES = Math.max(FARM_MIN_MINUTES + 1, c.getInt("FarmMaxMinutes", 45));
+		FARM_RADIUS = c.getInt("FarmRadius", 1400);
+		FARM_LEVEL_BELOW = c.getInt("FarmLevelBelow", 6);
+		FARM_LEVEL_ABOVE = c.getInt("FarmLevelAbove", 2);
+		SPOT_MAX_PHANTOMS = c.getInt("SpotMaxPhantoms", 6);
+		WALK_TO_SPOT = c.getBoolean("WalkToSpot", true);
+		ARRIVAL_MIN_DISTANCE = c.getInt("ArrivalMinDistance", 800);
+		ARRIVAL_MAX_DISTANCE = Math.max(ARRIVAL_MIN_DISTANCE, c.getInt("ArrivalMaxDistance", 1800));
+		MOVE_PATHS_PER_SECOND = c.getInt("MovePathsPerSecond", 40);
+		REST_HP_PERCENT = c.getInt("RestHpPercent", 45);
+		REST_MP_PERCENT = c.getInt("RestMpPercent", 20);
+		REST_UNTIL_PERCENT = c.getInt("RestUntilPercent", 90);
+		POTION_HP_PERCENT = c.getInt("PotionHpPercent", 50);
+		REVIVE_DELAY_SEC = c.getInt("ReviveDelaySec", 10);
+		PICKUP_LOOT = c.getBoolean("PickupLoot", true);
+		PICKUP_RADIUS = c.getInt("PickupRadius", 500);
+		USE_SHOTS = c.getBoolean("UseShots", true);
+		SUPPLY_SHOTS = c.getInt("SupplyShots", 500);
+		SUPPLY_POTIONS = c.getInt("SupplyPotions", 20);
+		SUPPLY_ARROWS = c.getInt("SupplyArrows", 1000);
+		SELL_LOOT_PERCENT = c.getInt("SellLootPercent", 50);
+		CLASS_CHANGE_SECOND_LEVEL = c.getInt("SecondClassLevel", 20);
+		CLASS_CHANGE_THIRD_LEVEL = c.getInt("ThirdClassLevel", 40);
+		TITLE_PERCENT = c.getInt("TitlePercent", 10);
+		STATS_LOG_MINUTES = c.getInt("StatsLogMinutes", 10);
+		TITLES.clear();
+		for (String t : c.getString("Titles", "").split(";"))
+		{
+			if (!t.isBlank())
+			{
+				TITLES.add(t.trim());
+			}
+		}
+		
+		TOWNS.clear();
+		for (String t : c.getString("Towns", "").split(";"))
+		{
+			final String[] kv = t.trim().split("=");
+			if (kv.length != 2)
+			{
+				continue;
+			}
+			final String[] xyz = kv[1].trim().split(",");
+			if (xyz.length == 3)
+			{
+				TOWNS.put(kv[0].trim().toLowerCase(), new Location(Integer.parseInt(xyz[0].trim()), Integer.parseInt(xyz[1].trim()), Integer.parseInt(xyz[2].trim())));
+			}
+		}
+		if (TOWNS.isEmpty())
+		{
+			TOWNS.put("giran", new Location(83400, 147943, -3404));
+		}
+		
+		GEAR.clear();
+		for (String key : c.getStringPropertyNames())
+		{
+			if (!key.startsWith("Gear."))
+			{
+				continue;
+			}
+			final String[] parts = key.split("\\.");
+			if (parts.length != 3)
+			{
+				continue;
+			}
+			final List<Integer> ids = new ArrayList<>();
+			for (String s : c.getString(key, "").split(","))
+			{
+				if (!s.isBlank())
+				{
+					ids.add(Integer.parseInt(s.trim()));
+				}
+			}
+			GEAR.computeIfAbsent(parts[1].toUpperCase(), k -> new TreeMap<>()).put(Integer.parseInt(parts[2]), ids.stream().mapToInt(Integer::intValue).toArray());
+		}
+		
+		CHAT_ENABLED = c.getBoolean("ChatEnabled", true);
+		CHAT_FILE = c.getString("ChatFile", "./data/phantom/phantom_chat.txt");
+		CHAT_RU_FILE = c.getString("ChatRuFile", "./data/phantom/phantom_chat_ru.txt");
+		CHAT_TICK_SEC = Math.max(1, c.getInt("ChatTickSec", 5));
+		CHAT_LOCAL_PER_MINUTE = c.getInt("ChatLocalPerMinute", 12);
+		CHAT_SHOUT_PER_MINUTE = c.getInt("ChatShoutPerMinute", 2);
+		CHAT_TRADE_PER_MINUTE = c.getInt("ChatTradePerMinute", 1);
+		CHAT_EVENT_PERCENT = c.getInt("ChatEventPercent", 30);
+		CHAT_REPLY_MIN_MS = c.getInt("ChatReplyMinMs", 2500);
+		CHAT_REPLY_MAX_MS = Math.max(CHAT_REPLY_MIN_MS + 1, c.getInt("ChatReplyMaxMs", 7000));
+		CHAT_MENTION_RADIUS = c.getInt("ChatMentionRadius", 1500);
+		CHAT_REPLY_COOLDOWN_SEC = c.getInt("ChatReplyCooldownSec", 4);
+		
+		CHAT_BRAIN = c.getString("ChatBrain", "template").trim().toLowerCase();
+		GROK_API_KEY = c.getString("GrokApiKey", "").trim();
+		GROK_API_URL = c.getString("GrokApiUrl", "https://api.x.ai/v1/chat/completions").trim();
+		GROK_MODEL = c.getString("GrokModel", "grok-4.3").trim();
+		GROK_TIMEOUT_MS = c.getInt("GrokTimeoutMs", 6000);
+		GROK_MAX_PER_PHANTOM_PER_MINUTE = c.getInt("GrokMaxCallsPerPhantomPerMinute", 2);
+		GROK_MAX_PER_PLAYER_PER_MINUTE = c.getInt("GrokMaxCallsPerPlayerPerMinute", 3);
+		GROK_HOURLY_BUDGET = c.getInt("GrokHourlyBudget", 300);
+		GROK_HISTORY_LINES = c.getInt("GrokHistoryLines", 4);
+		GROK_MAX_REPLY_CHARS = c.getInt("GrokMaxReplyChars", 90);
+		
+		PARTY_INVITE_ACCEPT_PERCENT = c.getInt("PartyInviteAcceptPercent", 0);
+	}
+	
+	/**
+	 * @param kind gear kind (FIGHTER, MYSTIC, ARCHER, DAGGER)
+	 * @param level the player level
+	 * @return the item ids of the highest band at or below the level, or an empty array
+	 */
+	public static int[] gearFor(String kind, int level)
+	{
+		final TreeMap<Integer, int[]> bands = GEAR.getOrDefault(kind, GEAR.get("FIGHTER"));
+		if (bands == null)
+		{
+			return new int[0];
+		}
+		final Map.Entry<Integer, int[]> e = bands.floorEntry(level);
+		return e == null ? new int[0] : e.getValue();
+	}
+	
+	public static List<String> townNames()
+	{
+		return Collections.unmodifiableList(new ArrayList<>(TOWNS.keySet()));
+	}
+}

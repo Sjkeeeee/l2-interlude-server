@@ -350,6 +350,14 @@
 	<!-- ADMIN FAKE PLAYERS -->
 	<admin command="fakechat" description="Send a fake chat message appearing to come from a fake player." accessLevel="100" />
 
+	<!-- PHANTOM PLAYERS -->
+	<admin command="phantom_spawn" description="Bring phantom players into the world: //phantom_spawn [count] [town]." accessLevel="100" />
+	<admin command="phantom_despawn" description="Take phantom players out of the world: //phantom_despawn [count|all]." accessLevel="100" />
+	<admin command="phantom_info" description="Phantom counters and CPU, or one phantom: //phantom_info [name]." accessLevel="100" />
+	<admin command="phantom_goto" description="Teleport to a phantom: //phantom_goto name." accessLevel="100" />
+	<admin command="phantom_reload" description="Reload Phantom.ini and the phantom chat files." accessLevel="100" />
+	<admin command="phantom_purge" description="Despawn and DELETE all phantom characters." accessLevel="100" confirmDlg="true" />
+
 	<!-- ADMIN ONLINE -->
 	<admin command="online" description="Display a list of all currently online players." accessLevel="100" />
 
