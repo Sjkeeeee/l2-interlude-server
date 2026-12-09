@@ -20,6 +20,8 @@ import org.l2jmobius.gameserver.config.GeneralConfig;
 import org.l2jmobius.gameserver.config.PlayerConfig;
 import org.l2jmobius.gameserver.config.custom.FactionSystemConfig;
 import org.l2jmobius.gameserver.config.custom.FakePlayersConfig;
+import org.l2jmobius.gameserver.custom.phantom.PhantomConfig;
+import org.l2jmobius.gameserver.custom.phantom.PhantomManager;
 import org.l2jmobius.gameserver.data.xml.FakePlayerData;
 import org.l2jmobius.gameserver.entity.World;
 import org.l2jmobius.gameserver.entity.actor.Player;
@@ -96,6 +98,21 @@ public class ChatWhisper implements IChatHandler
 			if (receiver.isChatBanned())
 			{
 				activeChar.sendPacket(SystemMessageId.THAT_PERSON_IS_IN_MESSAGE_REFUSAL_MODE);
+				return;
+			}
+			
+			// Phantom players have no client: they answer through the phantom chat router.
+			if (PhantomConfig.ENABLED && PhantomManager.isPhantom(receiver))
+			{
+				if (!BlockList.isBlocked(receiver, activeChar))
+				{
+					activeChar.sendPacket(new CreatureSay(activeChar, type, "->" + receiver.getName(), text));
+					PhantomManager.getInstance().onWhisper(activeChar, receiver, text);
+				}
+				else
+				{
+					activeChar.sendPacket(SystemMessageId.THAT_PERSON_IS_IN_MESSAGE_REFUSAL_MODE);
+				}
 				return;
 			}
 			

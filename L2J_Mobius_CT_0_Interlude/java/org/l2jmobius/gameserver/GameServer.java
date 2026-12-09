@@ -57,6 +57,8 @@ import org.l2jmobius.gameserver.data.sql.CharSummonTable;
 import org.l2jmobius.gameserver.data.sql.ClanHallTable;
 import org.l2jmobius.gameserver.data.sql.ClanTable;
 import org.l2jmobius.gameserver.data.sql.CrestTable;
+import org.l2jmobius.gameserver.custom.phantom.PhantomConfig;
+import org.l2jmobius.gameserver.custom.phantom.PhantomManager;
 import org.l2jmobius.gameserver.data.sql.OfflinePlayTable;
 import org.l2jmobius.gameserver.data.sql.OfflineTraderTable;
 import org.l2jmobius.gameserver.data.xml.AdminData;
@@ -408,6 +410,11 @@ public class GameServer
 		if (OfflinePlayConfig.ENABLE_OFFLINE_PLAY_COMMAND && OfflinePlayConfig.RESTORE_AUTO_PLAY_OFFLINERS)
 		{
 			OfflinePlayTable.getInstance().restoreOfflinePlayers();
+		}
+		
+		if (PhantomConfig.ENABLED)
+		{
+			PhantomManager.getInstance().init();
 		}
 		
 		if (ServerConfig.SERVER_RESTART_SCHEDULE_ENABLED)

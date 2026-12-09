@@ -1,0 +1,594 @@
+# Phantom chat templates (UTF-8). One line per message, [section] headers.
+# %name% = the other player's name. %items% = store item list (store_sell / store_buy titles, max 29 chars).
+# Edit freely; //phantom_reload re-reads this file.
+
+[town]
+lol
+anyone know where to get D grade cheap?
+brb
+so laggy today
+кто в пати?
+нормально так
+ok
+xD
+whats the best spot for lvl 30?
+спать пора скоро
+afk 5 min
+hmm
+gl all
+
+[greet]
+hi %name%
+hey
+привет %name%
+yo
+o/
+хай
+
+[shout]
+LFP DD lvl ok
+any bishop online?
+кто на Круму? пати есть?
+WTB cheap SoE
+LF2M cruma tower
+anyone selling coarse bone powder?
+продам мат дешево
+is the server up long?
+
+[trade]
+WTS D grade shots cheap
+WTB animal bones
+WTS stem / varnish
+продам ss D
+куплю кожу
+WTT my bow for a sword
+
+[death]
+ugh
+damn lag
+опять
+noooo
+fck
+rip
+
+[levelup]
+ding!
+lvl up :)
+ап
+finally
+
+[classchange]
+got my 2nd prof!
+профа есть!
+yay class change done
+
+[attacked]
+wtf %name%??
+стоп %name% ты чего
+%name% why
+pk!!
+ну зачем
+
+[pk]
+PK here! careful
+ПК у спота, осторожно
+%name% is PKing here, go away
+red guy %name% near spot
+
+[raid]
+RB here run!!
+рб!!! бежим
+boss incoming
+
+[train]
+train train!!
+паровоз!
+too many mobs lol
+
+[explore]
+nice view
+never been here
+красиво тут
+hmm where am i
+
+[party_go]
+lets go farm
+погнали
+ok team go
+follow me
+
+[party_yes]
+ok
+sure
+го
+ty for invite
+ok lets go
+
+[party_no]
+no ty, solo
+sorry busy
+не, я соло
+maybe later
+
+[party_bye]
+gtg ty for party
+мне пора, спасибо
+bye all, gg
+afk long, leaving
+
+[trade_no]
+no thx
+не надо
+sorry not trading now
+
+[duel_yes]
+ok lets duel
+давай
+bring it
+
+[duel_call]
+duel %name%?
+%name% давай дуэль
+
+[store_sell]
+WTS %items%
+S> %items%
+Продам %items%
+
+[store_buy]
+WTB %items%
+B> %items%
+Куплю %items%
+
+[store_craft]
+Craft cheap ur mats
+Крафт дешево
+Craft D/C ur mats
+Soulshots craft
+
+[store_done]
+sold out
+всё продал
+ok done
+
+[whisper_hello]
+hi
+hey %name%
+привет
+yo
+
+[whisper_party]
+ok invite me
+not now, maybe later
+я соло пока
+sure, inv
+
+[whisper_bot]
+lol no
+бот? сам ты бот :D
+im real, just afk a lot
+no im just slow
+
+[whisper_trade]
+not selling atm
+check my shop later
+нет, не продаю
+no thx
+
+[whisper_question]
+dunno sorry
+не знаю
+ask in shout maybe
+hmm no idea
+
+[whisper_other]
+?
+ok
+ага
+lol
+sorry afk
+
+[clan]
+кто на фарм?
+гоу пати клан
+кто онлайн?
+нужен хил на спот
+дайте сосок кто может
+вечером все в 21:00
+ok
+пойду на рб кто со мной
+lf clan party
+anyone up for exp?
+grats all
+кто знает где купить D грейд?
+
+[clan_join]
+всем привет!
+hi all, thx for invite
+спасибо за инвайт
+o/ clan
+
+[clan_welcome]
+добро пожаловать %name%!
+welcome %name% :)
+%name% привет, заходи в пати
+
+[clan_levelup]
+клан ап!!
+clan lvl up, gj all
+ура новый лвл клана
+
+[clan_war]
+война с %name%! бейте их на споте
+war with %name%, be careful
+%name% объявили кв, не расслабляемся
+
+[clan_war_fight]
+кв!
+war!!
+за клан!
+
+[clan_recruit]
+Clan %name% recruiting, pm me
+клан %name% набирает, пишите в пм
+%name% ищет активных игроков
+
+[ally_join]
+мы теперь в альянсе %name%
+joined ally %name%
+
+[clan_invite_ask]
+хочешь в клан? кидаю инвайт
+want to join our clan? sending invite
+привет, нужен клан? приглашаю
+
+[whisper_clan_yes]
+да, кидаю инвайт
+ok sending invite
+давай, принимай инвайт
+
+[whisper_clan_no]
+сорри, сейчас не набираем
+нет мест, извини
+sorry, clan is full for now
+
+[whisper_clan_none]
+я без клана
+no clan sorry
+у меня нет клана
+
+[whisper_clan_have]
+у тебя уже есть клан
+you already have a clan
+
+[whisper_clan_wait]
+лидер %name% оффлайн, напиши позже
+ask %name% later, he is offline
+
+[enchant_fail]
+бляяя кристаллы...
+noooo my weapon broke
+опять сломал(
+fml, crystals
+ну и зачем я точил
+
+[enchant_win]
+%name% есть!!
+yay %name%
+%name% зашло с первого раза
+
+[subclass]
+взял саб наконец
+subclass done!
+
+[noblesse]
+ноблесс есть!
+finally noble
+
+[pk_kill]
+ez
+изи
+lol %name%
+
+[avenge]
+%name% пк, бей его!
+kill %name% he is PK!
+за наших! %name%
+
+[avenge_done]
+%name% наказан
+PK %name% is dead, gg
+
+[raid_go]
+пати на %name%, гоу
+going for %name%, stay together
+рб %name% наш
+
+[raid_kill]
+%name% down! gg party
+убили %name%, всем спасибо
+%name% слит, ура
+
+[raid_wipe]
+отходим!
+retreat retreat
+не тянем, уходим
+
+[react_grats]
+gz
+грац %name%
+gratz
+поздравляю
+
+[react_rip]
+rip
+F
+рип %name%
+oops
+
+[react_trade]
+что почём?
+how much?
+есть такое, сколько дашь?
+продам дешевле, пиши
+
+[react_lfp]
+inv me
+кинь пати
+can join, %name%?
+я свободен, бери
+
+[react_shout]
+lol
+?
++
+кек
+ахах
+
+# ---- v3 part 6: conversations (two phantoms; turns split by |, optional @say/@shout/@trade/@clan first)
+[conversations]
+@say anyone knows where to farm adena at 30?|cruma tower 2nd floor, or ants nest|cruma is full of bots lol|try ants then
+@say yo %name%|hey|going hunting?|later, need to buy ss first
+@say привет|прив|как фарм?|норм, апнул лвл|гц
+@say где лучше качаться на 20?|руины отчаяния или руины агонии|спс
+@say what time is siege?|sunday 8pm i think|ok thx
+@trade price check ssD?|around 10-12 each|ty
+@trade wtb mats cheap|what u need?|stem and coal|have some, pm
+@trade кто знает цену на ssC?|около 25-30|ок спасибо
+@shout any healer for cruma? lvl 40|i can come in 10 min|ok w8 you at gk
+@shout кто на РБ?|какой?|Кael около Глудио|го, пиши в пм
+@clan anyone online for party?|me in 5 min|ok gathering at gk|+
+@clan кто на фарм?|я|+ через 5 мин|давай у гк
+
+[lfp]
+LFP %name%
+lf party %name%
+ищу пати, %name%
+LFP %name% any spot
+
+[lfm]
+LFM %need% for %name%, lvl %lvl%
+LF %need% dd/heal %name% %lvl%
+нужно %need% в пати, %name%, %lvl% лвл
+LFM %name% need %need%, pm
+
+[fish_catch]
+nice fish
+got one :)
+рыбка)
+finally a bite
+
+
+[siege_register]
+signed us up for %name% siege
+we go for %name%, siege this week
+registered for %name%, everyone be online
+
+[siege_go]
+siege %name%! all to the gate
+%name% siege started, come to the flag
+gogo %name%, gather at the gate
+
+[siege_defend]
+defend %name%, all inside
+they attack %name%, hold the artifact
+
+[siege_end]
+gg siege
+siege over, gg all
+nice siege guys
+
+[oly_register]
+oly time
+registered for oly
+going oly, wish me luck
+
+[oly_done]
+oly done
+gg oly
+
+[siege_hq]
+flag is up, res here
+hq set, come to the flag
+штаб стоит, все к флагу
+флаг поставил, ресаемся тут
+
+[siege_won]
+%name% is ours!!! gg
+we took %name%, all defend now
+замок наш! %name% наш
+gg взяли %name%, теперь держим
+
+# ---- v4b: memory of real players (%name% = the player)
+[mem_greet_friend]
+о, %name%, привет!
+%name% хай)
+%name%, здарова, давно не виделись
+hey %name%!
+yo %name%, whats up
+%name% o/
+[mem_invite]
+%name%, го опять вместе пофармим?
+%name%, кинул пати, как в прошлый раз
+%name% join pt like last time?
+inv sent %name%, lets go again
+[mem_whisper_friend]
+о, %name%, рад тебя видеть
+привет, %name%, чем занят?
+%name%, го в пати потом
+hey %name%, good to see you again
+%name% buddy, what are you up to
+[mem_whisper_enemy]
+отстань
+не пиши мне
+ты меня убил, забыл?
+go away
+you killed me, remember?
+[mem_refuse]
+с тобой? не, ты меня убил
+не, спасибо
+no thanks
+not with you
+[mem_enemy_seen]
+осторожно, %name% тут, он меня убивал
+опять %name%... валим
+%name% again, careful guys
+watch out, %name% is here
+[mem_pk_hunt]
+%name%! должок!
+ну всё, %name%, держись
+payback time %name%
+%name% remember me?
+[mem_deal_hello]
+о, %name%, снова за покупками?
+%name%, привет, есть новое
+hi %name%, back for more?
+[mem_deal_again]
+спасибо, %name%, заходи ещё
+%name%, ты постоянный клиент уже)
+thx %name%, come again
+ty %name%, good doing business
+# ---- v4b: friend groups (party chat)
+[group_hello]
+всем привет, го
+ну что, погнали
+о, все в сборе
+hi all, lets go
+evening guys
+[group_banter]
+%name%, не агри всё подряд
+кто бафнет?
+мана кончилась, сек
+норм дроп сегодня
+%name%, ты где опять
+давайте ещё полчасика и спать
+кто завтра онлайн?
+%name% heal pls
+lol nice crit
+need mana, 1 sec
+anyone got spare shots?
+%name% stop pulling everything
+same time tomorrow?
+[group_dead]
+блин, умер
+ааа, я всё
+жду реса или бегу
+dead, sec
+rip me
+[group_regroup]
+бегу к вам
+я в городе, щас вернусь
+on my way back
+omw, wait for me
+# ---- v4b: human mistakes
+[mistake_wrongway]
+ой, не туда
+блин, не в ту сторону
+wrong way lol
+oops
+[smoke]
+отойду покурить
+афк 5 мин
+сек, чай
+brb smoke
+brb 5 min
+afk sec
+[smoke_back]
+я тут
+вернулся
+back
+re
+[rage]
+да ну нафиг
+лаги!
+опять умер, бесит
+ну что за мобы
+wtf lag
+omg again
+this mob is broken
+[rage_pvp]
+%name%, ну ты и...
+%name%, серьёзно?
+gg %name%... not
+%name% really?
+
+# ---- v4c: epic raids, Seven Signs, TvT, weddings, pets
+[epic_call]
+Клан собирается на %name%! Все кто 75+ — пишите в пати
+Идём на %name%, сбор через 5 минут!
+Raid on %name% tonight, gather up!
+%name% is up, clan raid, come!
+[epic_clan]
+Все на %name%! Сбор у входа, банки не забываем
+%name%, сбор. Хилы, бафы, банки
+clan raid %name%, everyone gather now
+[epic_go]
+Все собрались? Погнали
+go go go
+Танк вперёд, хилы сзади
+ok all in, pull
+[epic_wake]
+бужу его, держитесь
+waking him up, get ready
+[epic_kill]
+%name% всё! GG клан!
+ура, %name% упал!
+%name% down!!! gg
+gz all, %name% dead
+[epic_fail]
+вайп... на %name% в другой раз
+слились на %name%, расходимся
+wipe on %name%, next time
+[epic_loot]
+Лут: %name%
+loot: %name%
+[ss_dawn]
+За Рассвет!
+записался за Dawn
+[ss_dusk]
+За Закат!
+я за Dusk, как всегда
+[tvt_join]
+го на твт
+tvt? я в деле
+in for tvt
+[tvt_win]
+изи катка
+gg ez
+мы победили!
+[tvt_lose]
+эх, слили
+gg wp
+next time
+[wed_yes]
+%name%, да! конечно да
+yes %name% :)
+[wed_no]
+%name%, прости, я не готов(а)
+sorry %name%, no
+[wed_shout]
+Мы с %name% поженились!!!
+Just married with %name%!
+[pet_strider]
+мой дракончик вырос, теперь страйдер!
+my hatchling is a strider now

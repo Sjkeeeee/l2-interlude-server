@@ -1,0 +1,770 @@
+/*
+ * Phantom players for L2J Mobius CT_0 Interlude.
+ */
+package org.l2jmobius.gameserver.custom.phantom;
+
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.Deque;
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicLong;
+import java.util.logging.Level;
+import java.util.logging.Logger;
+
+import org.l2jmobius.commons.database.DatabaseFactory;
+import org.l2jmobius.commons.threads.ThreadPool;
+import org.l2jmobius.commons.util.Rnd;
+import org.l2jmobius.gameserver.custom.phantom.chat.ChatEvent;
+import org.l2jmobius.gameserver.custom.phantom.chat.PhantomChat;
+import org.l2jmobius.gameserver.custom.phantom.chat.PhantomChatRouter;
+import org.l2jmobius.gameserver.data.sql.CharInfoTable;
+import org.l2jmobius.gameserver.data.xml.ExperienceData;
+import org.l2jmobius.gameserver.data.xml.InitialEquipmentData;
+import org.l2jmobius.gameserver.data.xml.PlayerTemplateData;
+import org.l2jmobius.gameserver.entity.Location;
+import org.l2jmobius.gameserver.entity.World;
+import org.l2jmobius.gameserver.entity.actor.Player;
+import org.l2jmobius.gameserver.entity.actor.appearance.PlayerAppearance;
+import org.l2jmobius.gameserver.entity.actor.enums.player.PlayerClass;
+import org.l2jmobius.gameserver.entity.actor.instance.Monster;
+import org.l2jmobius.gameserver.entity.actor.templates.PlayerTemplate;
+import org.l2jmobius.gameserver.entity.item.enums.ItemProcessType;
+import org.l2jmobius.gameserver.entity.item.holders.InitialEquipment;
+import org.l2jmobius.gameserver.entity.item.instance.Item;
+import org.l2jmobius.gameserver.geoengine.GeoEngine;
+import org.l2jmobius.gameserver.mechanics.events.Containers;
+import org.l2jmobius.gameserver.mechanics.events.EventType;
+import org.l2jmobius.gameserver.mechanics.events.holders.actor.player.OnPlayerChat;
+import org.l2jmobius.gameserver.mechanics.events.listeners.ConsumerEventListener;
+import org.l2jmobius.gameserver.network.Disconnection;
+import org.l2jmobius.gameserver.network.GameClient;
+import org.l2jmobius.gameserver.network.SystemMessageId;
+import org.l2jmobius.gameserver.network.enums.ChatType;
+import org.l2jmobius.gameserver.network.serverpackets.SystemMessage;
+
+/**
+ * Phantom players: real {@link Player} objects without a network client (the same kind of Player Mobius restores for offline play), stored as
+ * normal characters on the account "#phantoms" (an account name the login server never accepts). Spawning, despawning, the registry of stored
+ * phantoms, monster claims, spot occupancy, the movement budget and the chat hooks.
+ */
+public final class PhantomManager
+{
+	private static final Logger LOGGER = Logger.getLogger(PhantomManager.class.getName());
+	
+	private static final Map<String, String> TOWN_RU = Map.ofEntries(Map.entry("talkingisland", "Говорящий остров"), Map.entry("gludin", "Глудин"), Map.entry("gludio", "Глудио"), Map.entry("dion", "Дион"), Map.entry("giran", "Гиран"), Map.entry("oren", "Орен"), Map.entry("aden", "Аден"), Map.entry("hunters", "Деревня охотников"), Map.entry("heine", "Хейн"), Map.entry("goddard", "Годдард"), Map.entry("rune", "Руна"), Map.entry("schuttgart", "Шутгарт"), Map.entry("elven", "Эльфийская деревня"), Map.entry("darkelven", "Деревня тёмных эльфов"), Map.entry("orc", "Деревня орков"), Map.entry("dwarven", "Деревня гномов"));
+	
+	private static final String[] SYL_A =
+	{
+		"Ka", "Ra", "Le", "Mi", "Sa", "Do", "Ta", "Vi", "Ze", "No", "El", "Ar", "Gor", "Ny", "Lu", "Fa", "Br", "Ke", "Ma", "Ri", "Thal", "Ser", "Ul", "Ae", "Mor", "Dra", "Is", "Ve", "Ol", "Han"
+	};
+	private static final String[] SYL_B =
+	{
+		"ri", "na", "ven", "dor", "las", "mir", "ka", "ra", "th", "el", "zo", "rin", "go", "ia", "nn", "sta", "dan", "ius", "vi", "nor", "e", "ok", "ul", "en"
+	};
+	private static final String[] SYL_C =
+	{
+		"", "", "", "x", "n", "s", "r", "a", "o", "is", "on", "el", "ar", "92", "77", "Pro", "Lt", "XD", "Kun", "007"
+	};
+	private static final String[] WORD_A =
+	{
+		"Dark", "Shadow", "Blood", "Silent", "Night", "Storm", "Ice", "Fire", "Holy", "Wild", "Lucky", "Crazy", "Mad", "Iron", "Black", "White", "Red", "Sweet", "Evil", "Little", "Big", "Lord", "Sir", "Lady", "Killer", "Super", "Mega"
+	};
+	private static final String[] WORD_B =
+	{
+		"Blade", "Wolf", "Hunter", "Mage", "Archer", "Knight", "Rose", "Angel", "Demon", "Fox", "Bear", "Arrow", "Soul", "Heart", "Fang", "Rain", "Star", "Dragon", "Tank", "Healer", "Elf", "Orc", "Dwarf", "Boss", "Cat", "Owl"
+	};
+	private static final String[] NICKS =
+	{
+		"Vasya", "Petya", "Dimon", "Kostik", "Lexa", "Sanya", "Vovan", "Serega", "Tolik", "Maks", "Zheka", "Artem", "Nastya", "Katya", "Lena", "Olya", "Masha", "Tanya", "Dasha", "Ivan", "Igor", "Oleg", "Pavel", "Roma", "Kirill", "Denis", "Nikita", "Nagibator", "Tankist", "Kolyan", "Sanek", "Pechenka", "Medved", "Bratan", "Valera", "Grisha"
+	};
+	
+	/** objectId -> brain of every phantom in the world. */
+	private final Map<Integer, PhantomBrain> _active = new ConcurrentHashMap<>();
+	/** lower-case name -> brain, for name mentions in shout / trade. */
+	private final Map<String, PhantomBrain> _byName = new ConcurrentHashMap<>();
+	/** Stored phantom characters (account #phantoms) that are not in the world. */
+	private final Deque<Integer> _stored = new ArrayDeque<>();
+	/** monster objectId -> phantom objectId fighting it. */
+	private final Map<Integer, Integer> _claims = new ConcurrentHashMap<>();
+	/** spot anchor key -> phantoms there. */
+	private final Map<String, Set<Integer>> _spots = new ConcurrentHashMap<>();
+	private final Map<Integer, String> _spotOf = new ConcurrentHashMap<>();
+	private final AtomicInteger _pending = new AtomicInteger();
+	private final AtomicInteger _created = new AtomicInteger();
+	private final AtomicInteger _restored = new AtomicInteger();
+	private final AtomicInteger _failed = new AtomicInteger();
+	// Movement budget (path searches are the main CPU cost with many phantoms).
+	private final AtomicInteger _moveBudget = new AtomicInteger();
+	private volatile long _moveSecond;
+	public final AtomicLong movesDeferred = new AtomicLong();
+	private boolean _initialized;
+	
+	private PhantomManager()
+	{
+	}
+	
+	/** Called once at server start when Enabled = True. */
+	public synchronized void init()
+	{
+		if (_initialized)
+		{
+			return;
+		}
+		_initialized = true;
+		PhantomSpots.load();
+		PhantomChat.load();
+		loadStored();
+		
+		// Chat hook: a live player writing a phantom's name nearby (or in shout / trade) is a direct address.
+		Containers.Global().addListener(new ConsumerEventListener(Containers.Global(), EventType.ON_PLAYER_CHAT, (OnPlayerChat event) -> onPlayerChat(event), this));
+		
+		PhantomTaskManager.getInstance().start();
+		ThreadPool.scheduleAtFixedRate(this::chatTick, 20_000L, PhantomConfig.CHAT_TICK_SEC * 1000L);
+		
+		if (PhantomConfig.STATS_LOG_MINUTES > 0)
+		{
+			final long period = PhantomConfig.STATS_LOG_MINUTES * 60_000L;
+			ThreadPool.scheduleAtFixedRate(() ->
+			{
+				if (!_active.isEmpty())
+				{
+					for (String line : summary())
+					{
+						LOGGER.info(line);
+					}
+				}
+			}, period, period);
+		}
+		
+		LOGGER.info("Phantoms: enabled, " + _stored.size() + " stored phantom characters (account " + PhantomConfig.ACCOUNT + ").");
+		if (PhantomConfig.AUTO_SPAWN_COUNT > 0)
+		{
+			ThreadPool.schedule(() -> spawn(PhantomConfig.AUTO_SPAWN_COUNT, null), PhantomConfig.AUTO_SPAWN_DELAY_SEC * 1000L);
+		}
+	}
+	
+	public boolean isInitialized()
+	{
+		return _initialized;
+	}
+	
+	private void loadStored()
+	{
+		synchronized (_stored)
+		{
+			_stored.clear();
+			try (Connection con = DatabaseFactory.getConnection();
+				PreparedStatement ps = con.prepareStatement("SELECT charId FROM characters WHERE account_name=? ORDER BY charId"))
+			{
+				ps.setString(1, PhantomConfig.ACCOUNT);
+				try (ResultSet rs = ps.executeQuery())
+				{
+					while (rs.next())
+					{
+						_stored.add(rs.getInt(1));
+					}
+				}
+			}
+			catch (Exception e)
+			{
+				LOGGER.warning("Phantoms: couldn't load stored phantoms: " + e.getMessage());
+			}
+		}
+	}
+	
+	// ------------------------------------------------------------------ queries
+	
+	public static boolean isPhantom(Player player)
+	{
+		return (player != null) && (player.getClient() == null) && getInstance()._active.containsKey(player.getObjectId());
+	}
+	
+	public PhantomBrain getBrain(Player player)
+	{
+		return player == null ? null : _active.get(player.getObjectId());
+	}
+	
+	public Collection<PhantomBrain> getActive()
+	{
+		return _active.values();
+	}
+	
+	public int getActiveCount()
+	{
+		return _active.size();
+	}
+	
+	public int getStoredCount()
+	{
+		synchronized (_stored)
+		{
+			return _stored.size();
+		}
+	}
+	
+	public int getPending()
+	{
+		return _pending.get();
+	}
+	
+	public String stats()
+	{
+		return "active=" + _active.size() + " pending=" + _pending.get() + " stored(offline)=" + getStoredCount() + " created=" + _created.get() + " restored=" + _restored.get() + " failed=" + _failed.get() + " claims=" + _claims.size() + " spots=" + _spots.size() + " movesDeferred=" + movesDeferred.get();
+	}
+	
+	/**
+	 * @return human readable counters: registry, states and totals, decision CPU, chat.
+	 */
+	public List<String> summary()
+	{
+		final Map<PhantomBrain.State, Integer> states = new EnumMap<>(PhantomBrain.State.class);
+		long kills = 0;
+		long deaths = 0;
+		long pickups = 0;
+		long potions = 0;
+		long trips = 0;
+		for (PhantomBrain b : _active.values())
+		{
+			states.merge(b.getState(), 1, Integer::sum);
+			kills += b.getKills();
+			deaths += b.getDeaths();
+			pickups += b.getPickups();
+			potions += b.getPotions();
+			trips += b.getTrips();
+		}
+		final PhantomTaskManager tm = PhantomTaskManager.getInstance();
+		final PhantomChatRouter r = PhantomChatRouter.getInstance();
+		final List<String> lines = new ArrayList<>(4);
+		lines.add("Phantoms: " + stats());
+		lines.add("Phantoms: states=" + states + " kills=" + kills + " deaths=" + deaths + " pickups=" + pickups + " potions=" + potions + " trips=" + trips);
+		lines.add(String.format("Phantoms: decisions=%d, decision CPU %.2f%% of one core", tm.thinks.get(), tm.thinkLoad() * 100));
+		lines.add("Phantoms: chat ambient=" + r.ambientLines.get() + " template=" + r.templateReplies.get() + " llm=" + r.llmCalls.get() + " llmFallback=" + r.llmFallbacks.get() + " llmDenied=" + r.llmDenied.get() + " brain=" + PhantomConfig.CHAT_BRAIN + " (" + r.getLlmBrain().name() + " available=" + r.getLlmBrain().isAvailable() + ")");
+		return lines;
+	}
+	
+	public static String townRu(String key)
+	{
+		return key == null ? "" : TOWN_RU.getOrDefault(key, key);
+	}
+	
+	// ------------------------------------------------------------------ spawn / despawn
+	
+	/**
+	 * Bring phantoms into the world, one every SpawnIntervalMs: stored ones first, then newly created characters.
+	 * @param count how many
+	 * @param town a town key from Towns, or null for random towns
+	 * @return how many were queued
+	 */
+	public int spawn(int count, String town)
+	{
+		final int room = Math.max(0, PhantomConfig.MAX_COUNT - _active.size() - _pending.get());
+		final int n = Math.min(count, room);
+		for (int i = 0; i < n; i++)
+		{
+			_pending.incrementAndGet();
+			ThreadPool.schedule(() ->
+			{
+				try
+				{
+					spawnOne(town);
+				}
+				catch (Exception e)
+				{
+					_failed.incrementAndGet();
+					LOGGER.log(Level.WARNING, "Phantoms: spawn failed: " + e, e);
+				}
+				finally
+				{
+					_pending.decrementAndGet();
+				}
+			}, (long) i * PhantomConfig.SPAWN_INTERVAL_MS);
+		}
+		return n;
+	}
+	
+	private void spawnOne(String town)
+	{
+		Integer storedId = null;
+		if (PhantomConfig.RESUME_STORED)
+		{
+			synchronized (_stored)
+			{
+				while (!_stored.isEmpty() && (storedId == null))
+				{
+					final Integer id = _stored.pollFirst();
+					if (World.getPlayer(id) == null)
+					{
+						storedId = id;
+					}
+				}
+			}
+		}
+		final String townKey = (town != null) && PhantomConfig.TOWNS.containsKey(town) ? town : randomTown();
+		Player player = null;
+		if (storedId != null)
+		{
+			player = Player.load(storedId);
+			if (player != null)
+			{
+				_restored.incrementAndGet();
+			}
+		}
+		if (player == null)
+		{
+			player = create();
+			if (player == null)
+			{
+				_failed.incrementAndGet();
+				return;
+			}
+			_created.incrementAndGet();
+		}
+		enterWorld(player, townKey);
+	}
+	
+	private static String randomTown()
+	{
+		final List<String> names = PhantomConfig.townNames();
+		return names.get(Rnd.get(names.size()));
+	}
+	
+	/** A new character on the phantom account: random base class and look, a level in LevelMin..LevelMax, professions, skills and gear. */
+	private Player create()
+	{
+		final List<PlayerClass> bases = new ArrayList<>();
+		for (PlayerClass pc : PlayerClass.values())
+		{
+			if ((pc.level() == 0) && (PlayerTemplateData.getInstance().getTemplate(pc) != null))
+			{
+				bases.add(pc);
+			}
+		}
+		final PlayerClass base = bases.get(Rnd.get(bases.size()));
+		final PlayerTemplate template = PlayerTemplateData.getInstance().getTemplate(base);
+		final String name = generateName();
+		if (name == null)
+		{
+			return null;
+		}
+		final boolean female = Rnd.nextBoolean();
+		final PlayerAppearance app = new PlayerAppearance((byte) Rnd.get(3), (byte) Rnd.get(4), (byte) Rnd.get(female ? 7 : 5), female);
+		final Player player;
+		synchronized (CharInfoTable.getInstance())
+		{
+			if (CharInfoTable.getInstance().doesCharNameExist(name))
+			{
+				return null;
+			}
+			player = Player.create(template, PhantomConfig.ACCOUNT, name, app);
+		}
+		if (player == null)
+		{
+			return null;
+		}
+		World.addObject(player);
+		final Location creation = template.getCreationPoint();
+		player.setXYZInvisible(creation.getX(), creation.getY(), creation.getZ());
+		
+		final Collection<InitialEquipment> equipment = InitialEquipmentData.getInstance().getClassEquipment(player.getPlayerClass());
+		if (equipment != null)
+		{
+			for (InitialEquipment eq : equipment)
+			{
+				final Item item = player.getInventory().addItem(ItemProcessType.REWARD, eq.getId(), eq.getCount(), player, null);
+				if ((item != null) && item.isEquipable() && eq.isEquipped())
+				{
+					player.getInventory().equipItem(item);
+				}
+			}
+		}
+		
+		final int level = Rnd.get(PhantomConfig.LEVEL_MIN, PhantomConfig.LEVEL_MAX);
+		if (level > 1)
+		{
+			player.addExpAndSp(ExperienceData.getInstance().getExpForLevel(level) - player.getExp(), 0);
+		}
+		// Professions like a player who did the class quests (one step at a time).
+		PhantomGear.changeClassIfDue(player);
+		PhantomGear.changeClassIfDue(player);
+		PhantomGear.learnSkills(player);
+		PhantomGear.equipForLevel(player);
+		PhantomGear.restock(player);
+		player.addAdena(ItemProcessType.REWARD, Math.max(1000, level * 2000), null, false);
+		if (!PhantomConfig.TITLES.isEmpty() && (Rnd.get(100) < PhantomConfig.TITLE_PERCENT))
+		{
+			player.setTitle(PhantomConfig.TITLES.get(Rnd.get(PhantomConfig.TITLES.size())));
+		}
+		player.setCurrentHpMp(player.getMaxHp(), player.getMaxMp());
+		player.setCurrentCp(player.getMaxCp());
+		// Same as CharacterCreate: store, leave the world, and log in again from the database.
+		final int objectId = player.getObjectId();
+		player.setOnlineStatus(true, false);
+		Disconnection.of(player).storeAndDelete();
+		return Player.load(objectId);
+	}
+	
+	private static String generateName()
+	{
+		for (int attempt = 0; attempt < 60; attempt++)
+		{
+			String name;
+			final int style = Rnd.get(100);
+			if (style < 40)
+			{
+				name = SYL_A[Rnd.get(SYL_A.length)] + SYL_B[Rnd.get(SYL_B.length)] + (Rnd.get(3) == 0 ? SYL_B[Rnd.get(SYL_B.length)] : "") + SYL_C[Rnd.get(SYL_C.length)];
+			}
+			else if (style < 70)
+			{
+				name = WORD_A[Rnd.get(WORD_A.length)] + WORD_B[Rnd.get(WORD_B.length)] + (Rnd.get(4) == 0 ? String.valueOf(Rnd.get(1, 100)) : "");
+			}
+			else if (style < 92)
+			{
+				name = NICKS[Rnd.get(NICKS.length)] + (Rnd.nextBoolean() ? String.valueOf(Rnd.get(1, 2011)) : SYL_C[Rnd.get(SYL_C.length)]);
+			}
+			else
+			{
+				name = "x" + WORD_B[Rnd.get(WORD_B.length)] + "x";
+			}
+			name = name.replaceAll("[^A-Za-z0-9]", "");
+			if ((name.length() < 3) || (name.length() > 16) || CharInfoTable.getInstance().doesCharNameExist(name))
+			{
+				continue;
+			}
+			return name;
+		}
+		return null;
+	}
+	
+	private void enterWorld(Player player, String town)
+	{
+		final Location center = PhantomConfig.TOWNS.get(town);
+		final Location loc = randomPointNear(center, PhantomConfig.TOWN_RADIUS / 2);
+		if (player.isDead())
+		{
+			player.doRevive();
+		}
+		player.setOnlineStatus(true, false);
+		player.setRunning();
+		player.standUp();
+		player.spawnMe(loc.getX(), loc.getY(), loc.getZ());
+		player.setOnlineStatus(true, true);
+		player.setCurrentHpMp(player.getMaxHp(), player.getMaxMp());
+		player.setCurrentCp(player.getMaxCp());
+		PhantomGear.restock(player);
+		final boolean farmer = Rnd.get(100) < PhantomConfig.FARM_PERCENT;
+		final PhantomBrain brain = new PhantomBrain(player, town, farmer);
+		_active.put(player.getObjectId(), brain);
+		_byName.put(player.getName().toLowerCase(), brain);
+	}
+	
+	/**
+	 * Remove phantoms from the world (stored, not deleted): they log in again on the next spawn.
+	 * @param count how many, or a negative number for all
+	 * @return how many were removed
+	 */
+	public int despawn(int count)
+	{
+		int done = 0;
+		for (PhantomBrain brain : new ArrayList<>(_active.values()))
+		{
+			if ((count >= 0) && (done >= count))
+			{
+				break;
+			}
+			despawn(brain);
+			done++;
+		}
+		return done;
+	}
+	
+	public void despawn(PhantomBrain brain)
+	{
+		brain.stop();
+		final Player p = brain.getPlayer();
+		if (_active.remove(p.getObjectId()) == null)
+		{
+			return;
+		}
+		_byName.remove(p.getName().toLowerCase());
+		_claims.values().removeIf(v -> v == p.getObjectId());
+		PhantomChatRouter.getInstance().forget(p.getObjectId());
+		try
+		{
+			if (p.isSitting())
+			{
+				p.standUp();
+			}
+			Disconnection.of(p).storeAndDelete();
+		}
+		catch (Exception e)
+		{
+			LOGGER.warning("Phantoms: despawn of " + p.getName() + " failed: " + e);
+		}
+		synchronized (_stored)
+		{
+			_stored.addLast(p.getObjectId());
+		}
+	}
+	
+	/**
+	 * Despawn every phantom and delete all characters of the phantom account (items, skills, quests... via the normal character deletion).
+	 * @return how many characters were deleted
+	 */
+	public int purge()
+	{
+		despawn(-1);
+		loadStored();
+		final List<Integer> ids;
+		synchronized (_stored)
+		{
+			ids = new ArrayList<>(_stored);
+			_stored.clear();
+		}
+		for (int id : ids)
+		{
+			CharInfoTable.getInstance().removeName(id);
+			GameClient.deleteCharByObjId(id);
+		}
+		return ids.size();
+	}
+	
+	// ------------------------------------------------------------------ claims, spots, movement
+	
+	public boolean claim(Monster mob, Player phantom)
+	{
+		final Integer owner = _claims.putIfAbsent(mob.getObjectId(), phantom.getObjectId());
+		return (owner == null) || (owner == phantom.getObjectId());
+	}
+	
+	public boolean isClaimedByOther(Monster mob, Player phantom)
+	{
+		final Integer owner = _claims.get(mob.getObjectId());
+		return (owner != null) && (owner != phantom.getObjectId()) && _active.containsKey(owner);
+	}
+	
+	public void release(Monster mob, Player phantom)
+	{
+		_claims.remove(mob.getObjectId(), phantom.getObjectId());
+	}
+	
+	private static String spotKey(PhantomSpots.Spot spot)
+	{
+		return (spot.anchor().getX() / 1500) + ":" + (spot.anchor().getY() / 1500);
+	}
+	
+	/** @return false if the spot already has SpotMaxPhantoms phantoms (the crowd spreads). */
+	public boolean joinSpot(PhantomBrain brain, PhantomSpots.Spot spot)
+	{
+		leaveSpot(brain);
+		final String key = spotKey(spot);
+		final Set<Integer> set = _spots.computeIfAbsent(key, k -> ConcurrentHashMap.newKeySet());
+		if (set.size() >= PhantomConfig.SPOT_MAX_PHANTOMS)
+		{
+			return false;
+		}
+		set.add(brain.getPlayer().getObjectId());
+		_spotOf.put(brain.getPlayer().getObjectId(), key);
+		return true;
+	}
+	
+	public void leaveSpot(PhantomBrain brain)
+	{
+		final String key = _spotOf.remove(brain.getPlayer().getObjectId());
+		if (key != null)
+		{
+			final Set<Integer> set = _spots.get(key);
+			if (set != null)
+			{
+				set.remove(brain.getPlayer().getObjectId());
+				if (set.isEmpty())
+				{
+					_spots.remove(key, set);
+				}
+			}
+		}
+	}
+	
+	/**
+	 * CPU guard: a long move whose straight line is blocked needs a path search; at most MovePathsPerSecond of them for all phantoms, the rest
+	 * wait for their next think.
+	 * @param player the phantom
+	 * @param loc the destination
+	 * @return true if the move may go now
+	 */
+	public boolean allowMove(Player player, Location loc)
+	{
+		if ((PhantomConfig.MOVE_PATHS_PER_SECOND <= 0) || ((Math.abs(loc.getX() - player.getX()) + Math.abs(loc.getY() - player.getY())) < 300) || GeoEngine.getInstance().canMoveToTarget(player.getX(), player.getY(), player.getZ(), loc.getX(), loc.getY(), loc.getZ(), player.getInstanceId()))
+		{
+			return true;
+		}
+		final long sec = System.currentTimeMillis() / 1000;
+		if (sec != _moveSecond)
+		{
+			_moveSecond = sec;
+			_moveBudget.set(0);
+		}
+		if (_moveBudget.incrementAndGet() > PhantomConfig.MOVE_PATHS_PER_SECOND)
+		{
+			movesDeferred.incrementAndGet();
+			return false;
+		}
+		return true;
+	}
+	
+	public static Location randomPointNear(Location center, int radius)
+	{
+		for (int i = 0; i < 8; i++)
+		{
+			final double angle = Rnd.nextDouble() * Math.PI * 2;
+			final int r = Rnd.get(Math.max(1, radius));
+			final int x = center.getX() + (int) (Math.cos(angle) * r);
+			final int y = center.getY() + (int) (Math.sin(angle) * r);
+			final int z = GeoEngine.getInstance().getHeight(x, y, center.getZ());
+			if ((Math.abs(z - center.getZ()) < 250) && GeoEngine.getInstance().canMoveToTarget(center.getX(), center.getY(), center.getZ(), x, y, z, 0))
+			{
+				return new Location(x, y, z);
+			}
+		}
+		return new Location(center.getX(), center.getY(), center.getZ());
+	}
+	
+	// ------------------------------------------------------------------ chat
+	
+	/** Background chatter: a few phantoms talk nearby, rarely shout or trade (lines from the corpora, per-minute rates from the config). */
+	private void chatTick()
+	{
+		if (!PhantomConfig.CHAT_ENABLED || _active.isEmpty())
+		{
+			return;
+		}
+		try
+		{
+			final List<PhantomBrain> list = new ArrayList<>(_active.values());
+			Collections.shuffle(list);
+			final double perTick = PhantomConfig.CHAT_TICK_SEC / 60.0;
+			final int local = chance(PhantomConfig.CHAT_LOCAL_PER_MINUTE * perTick);
+			final int shout = chance(PhantomConfig.CHAT_SHOUT_PER_MINUTE * perTick);
+			final int trade = chance(PhantomConfig.CHAT_TRADE_PER_MINUTE * perTick);
+			int i = 0;
+			for (int n = 0; (n < local) && (i < list.size()); n++, i++)
+			{
+				final PhantomBrain b = list.get(i);
+				final boolean inTown = b.getState() == PhantomBrain.State.TOWN;
+				PhantomChatRouter.getInstance().ambient(new ChatEvent(ChatEvent.Kind.AMBIENT, b.getPlayer(), null, inTown ? (Rnd.nextBoolean() ? "amb_town" : "town") : (Rnd.nextBoolean() ? "train" : "amb_train")));
+			}
+			for (int n = 0; (n < shout) && (i < list.size()); n++, i++)
+			{
+				final Player p = list.get(i).getPlayer();
+				final String line = PhantomChat.line(Rnd.nextBoolean() ? "amb_shout" : "shout", PhantomChat.persona(p), Map.of("lvl", String.valueOf(p.getLevel())));
+				PhantomChat.shout(p, ChatType.SHOUT, line);
+			}
+			for (int n = 0; (n < trade) && (i < list.size()); n++, i++)
+			{
+				final Player p = list.get(i).getPlayer();
+				final String line = PhantomChat.line(Rnd.nextBoolean() ? "amb_trade" : "trade", PhantomChat.persona(p), Map.of());
+				PhantomChat.shout(p, ChatType.TRADE, line);
+			}
+		}
+		catch (Exception e)
+		{
+			LOGGER.warning("Phantoms: chat tick error: " + e);
+		}
+	}
+	
+	private static int chance(double expected)
+	{
+		int n = (int) expected;
+		if (Rnd.nextDouble() < (expected - n))
+		{
+			n++;
+		}
+		return n;
+	}
+	
+	/** Hook from ChatWhisper: a player whispered to a phantom. */
+	public void onWhisper(Player sender, Player phantom, String text)
+	{
+		if (isPhantom(sender))
+		{
+			return;
+		}
+		PhantomChatRouter.getInstance().direct(new ChatEvent(ChatEvent.Kind.WHISPER, phantom, sender, text));
+	}
+	
+	/** Hook from RequestJoinParty: a player invited a phantom. Phase 1: the phantom declines (with a chat answer); accepting is phase 2. */
+	public void onPartyInvite(Player requestor, Player phantom)
+	{
+		ThreadPool.schedule(() ->
+		{
+			final SystemMessage sm = new SystemMessage(SystemMessageId.THE_PLAYER_DECLINED_TO_JOIN_YOUR_PARTY);
+			requestor.sendPacket(sm);
+		}, Rnd.get(1500, 4000));
+		PhantomChatRouter.getInstance().direct(new ChatEvent(ChatEvent.Kind.PARTY_INVITE, phantom, requestor, ""));
+	}
+	
+	/** Global chat listener: a live player wrote a nearby phantom's name in general chat, or any phantom's name in shout / trade. */
+	private void onPlayerChat(OnPlayerChat event)
+	{
+		final Player sender = event.getPlayer();
+		if ((sender == null) || isPhantom(sender) || _active.isEmpty())
+		{
+			return;
+		}
+		final ChatType type = event.getChatType();
+		if ((type != ChatType.GENERAL) && (type != ChatType.SHOUT) && (type != ChatType.TRADE))
+		{
+			return;
+		}
+		final String text = event.getText();
+		if ((text == null) || (text.length() < 3))
+		{
+			return;
+		}
+		final String lower = text.toLowerCase();
+		if (type == ChatType.GENERAL)
+		{
+			for (Player p : World.getVisibleObjectsInRange(sender, Player.class, PhantomConfig.CHAT_MENTION_RADIUS))
+			{
+				if (isPhantom(p) && lower.contains(p.getName().toLowerCase()))
+				{
+					PhantomChatRouter.getInstance().direct(new ChatEvent(ChatEvent.Kind.MENTION, p, sender, text));
+					return;
+				}
+			}
+			return;
+		}
+		// Shout / trade: only a word that is exactly a phantom name (cheap lookup).
+		for (String word : lower.split("[^a-z0-9]+"))
+		{
+			if (word.length() >= 3)
+			{
+				final PhantomBrain b = _byName.get(word);
+				if (b != null)
+				{
+					PhantomChatRouter.getInstance().direct(new ChatEvent(ChatEvent.Kind.WHISPER, b.getPlayer(), sender, text));
+					return;
+				}
+			}
+		}
+	}
+	
+	public static PhantomManager getInstance()
+	{
+		return SingletonHolder.INSTANCE;
+	}
+	
+	private static class SingletonHolder
+	{
+		protected static final PhantomManager INSTANCE = new PhantomManager();
+	}
+}

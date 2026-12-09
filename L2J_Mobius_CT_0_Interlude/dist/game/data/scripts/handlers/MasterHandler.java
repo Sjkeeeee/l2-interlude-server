@@ -160,6 +160,7 @@ import handlers.chat.commands.admin.AdminMenu;
 import handlers.chat.commands.admin.AdminMessages;
 import handlers.chat.commands.admin.AdminOnline;
 import handlers.chat.commands.admin.AdminPForge;
+import handlers.chat.commands.admin.AdminPhantom;
 import handlers.chat.commands.admin.AdminPathNode;
 import handlers.chat.commands.admin.AdminPcCafePoints;
 import handlers.chat.commands.admin.AdminPetition;
@@ -377,6 +378,7 @@ public class MasterHandler
 			AdminPcCafePoints.class,
 			AdminPetition.class,
 			AdminPForge.class,
+			AdminPhantom.class,
 			AdminPledge.class,
 			AdminPremium.class,
 			AdminPunishment.class,

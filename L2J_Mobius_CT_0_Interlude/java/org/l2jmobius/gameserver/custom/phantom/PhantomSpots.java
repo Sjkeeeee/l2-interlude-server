@@ -1,0 +1,275 @@
+/*
+ * Phantom players for L2J Mobius CT_0 Interlude.
+ */
+package org.l2jmobius.gameserver.custom.phantom;
+
+import java.io.BufferedReader;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.logging.Logger;
+
+import org.l2jmobius.commons.util.Rnd;
+import org.l2jmobius.gameserver.entity.Location;
+import org.l2jmobius.gameserver.entity.World;
+import org.l2jmobius.gameserver.entity.WorldObject;
+import org.l2jmobius.gameserver.entity.actor.instance.Monster;
+
+/**
+ * Farm spots. Primary source: the knowledge base tables (data/phantom/zones.tsv + spots.tsv: hunting zones with level ranges, taken from the
+ * owner's aCis phantom KB). Each zone is anchored on real monsters of the live world (a spawned monster near the zone centre with a fitting level),
+ * so the phantom never walks to a point inside a wall. Fallback: clusters of live monsters (grid cells) by average level.
+ */
+public final class PhantomSpots
+{
+	private static final Logger LOGGER = Logger.getLogger(PhantomSpots.class.getName());
+	
+	public record Zone(String key, String nameRu, int minLevel, int maxLevel, Location center)
+	{
+	}
+	
+	public record SpotRule(int from, int to, String zoneKey, String archetype)
+	{
+	}
+	
+	/** A place to farm: an anchor monster position and the level band of the monsters around it. */
+	public record Spot(String key, String nameRu, Location anchor, int minLevel, int maxLevel)
+	{
+	}
+	
+	private static final Map<String, Zone> ZONES = new HashMap<>();
+	private static final List<SpotRule> RULES = new ArrayList<>();
+	/** zone key -> anchor positions of live monsters (computed lazily, empty list = no monsters found). */
+	private static final Map<String, List<int[]>> ANCHORS = new ConcurrentHashMap<>();
+	private static volatile List<Spot> _clusters;
+	
+	private PhantomSpots()
+	{
+	}
+	
+	public static void load()
+	{
+		ZONES.clear();
+		RULES.clear();
+		ANCHORS.clear();
+		_clusters = null;
+		for (String[] f : readTsv(Paths.get("./data/phantom/zones.tsv")))
+		{
+			// key en ru minLv maxLv x,y,z mobs nearestTownRu
+			if (f.length < 6)
+			{
+				continue;
+			}
+			try
+			{
+				final String[] xyz = f[5].split(",");
+				ZONES.put(f[0], new Zone(f[0], f[2].isEmpty() ? f[1] : f[2], Integer.parseInt(f[3]), Integer.parseInt(f[4]), new Location(Integer.parseInt(xyz[0]), Integer.parseInt(xyz[1]), Integer.parseInt(xyz[2]))));
+			}
+			catch (Exception e)
+			{
+				// Skip a broken row.
+			}
+		}
+		for (String[] f : readTsv(Paths.get("./data/phantom/spots.tsv")))
+		{
+			// from to zoneKey archetype whyRu
+			if (f.length < 4)
+			{
+				continue;
+			}
+			try
+			{
+				RULES.add(new SpotRule(Integer.parseInt(f[0]), Integer.parseInt(f[1]), f[2], f[3]));
+			}
+			catch (Exception e)
+			{
+				// Skip a broken row.
+			}
+		}
+		LOGGER.info("Phantoms: loaded " + ZONES.size() + " hunting zones and " + RULES.size() + " spot rules.");
+	}
+	
+	private static List<String[]> readTsv(Path path)
+	{
+		final List<String[]> rows = new ArrayList<>();
+		if (!Files.exists(path))
+		{
+			LOGGER.warning("Phantoms: missing " + path);
+			return rows;
+		}
+		try (BufferedReader r = Files.newBufferedReader(path, StandardCharsets.UTF_8))
+		{
+			String line;
+			while ((line = r.readLine()) != null)
+			{
+				if (line.isBlank() || line.startsWith("#"))
+				{
+					continue;
+				}
+				rows.add(line.split("\t", -1));
+			}
+		}
+		catch (Exception e)
+		{
+			LOGGER.warning("Phantoms: couldn't read " + path + ": " + e.getMessage());
+		}
+		return rows;
+	}
+	
+	/**
+	 * @param level the phantom level
+	 * @param archetype the phantom combat archetype (tank, warrior, dagger, archer, nuker, healer, ...)
+	 * @return a farm spot for the level, or null
+	 */
+	public static Spot pick(int level, String archetype)
+	{
+		final List<String> keys = new ArrayList<>();
+		for (SpotRule r : RULES)
+		{
+			if ((level >= r.from()) && (level <= r.to()) && ("any".equals(r.archetype()) || r.archetype().equals(archetype)) && ZONES.containsKey(r.zoneKey()))
+			{
+				keys.add(r.zoneKey());
+			}
+		}
+		if (keys.isEmpty())
+		{
+			for (Zone z : ZONES.values())
+			{
+				if ((level >= (z.minLevel() - 2)) && (level <= (z.maxLevel() + 2)))
+				{
+					keys.add(z.key());
+				}
+			}
+		}
+		
+		// Try a few random KB zones; each needs live monsters of a fitting level around its centre.
+		for (int i = 0; (i < 6) && !keys.isEmpty(); i++)
+		{
+			final String key = keys.remove(Rnd.get(keys.size()));
+			final Zone zone = ZONES.get(key);
+			final List<int[]> anchors = anchorsFor(zone, level);
+			if (!anchors.isEmpty())
+			{
+				final int[] a = anchors.get(Rnd.get(anchors.size()));
+				return new Spot(zone.key(), zone.nameRu(), new Location(a[0], a[1], a[2]), Math.max(1, level - PhantomConfig.FARM_LEVEL_BELOW), level + PhantomConfig.FARM_LEVEL_ABOVE);
+			}
+		}
+		
+		// Fallback: live monster clusters.
+		final List<Spot> fitting = new ArrayList<>();
+		for (Spot s : clusters())
+		{
+			if ((s.minLevel() >= (level - PhantomConfig.FARM_LEVEL_BELOW)) && (s.minLevel() <= (level + PhantomConfig.FARM_LEVEL_ABOVE)))
+			{
+				fitting.add(s);
+			}
+		}
+		return fitting.isEmpty() ? null : fitting.get(Rnd.get(fitting.size()));
+	}
+	
+	private static List<int[]> anchorsFor(Zone zone, int level)
+	{
+		final List<int[]> all = ANCHORS.computeIfAbsent(zone.key(), k -> scan(zone));
+		final List<int[]> fit = new ArrayList<>();
+		for (int[] a : all)
+		{
+			if ((a[3] >= (level - PhantomConfig.FARM_LEVEL_BELOW)) && (a[3] <= (level + PhantomConfig.FARM_LEVEL_ABOVE)))
+			{
+				fit.add(a);
+			}
+		}
+		return fit;
+	}
+	
+	/** Monster positions (x, y, z, level) within 4000 of the zone centre. */
+	private static List<int[]> scan(Zone zone)
+	{
+		final List<int[]> result = new ArrayList<>();
+		for (WorldObject obj : World.getVisibleObjects())
+		{
+			if (!(obj instanceof Monster mob) || mob.isRaid() || mob.isRaidMinion() || mob.isDead())
+			{
+				continue;
+			}
+			final long dx = mob.getX() - zone.center().getX();
+			final long dy = mob.getY() - zone.center().getY();
+			if (((dx * dx) + (dy * dy)) > (4000L * 4000L) || (Math.abs(mob.getZ() - zone.center().getZ()) > 1500))
+			{
+				continue;
+			}
+			result.add(new int[]
+			{
+				mob.getX(),
+				mob.getY(),
+				mob.getZ(),
+				mob.getLevel()
+			});
+		}
+		return result;
+	}
+	
+	/** Grid cells (3000x3000) with at least 6 non-raid monsters; anchor = the monster closest to the cell average. */
+	private static List<Spot> clusters()
+	{
+		List<Spot> spots = _clusters;
+		if (spots != null)
+		{
+			return spots;
+		}
+		synchronized (PhantomSpots.class)
+		{
+			if (_clusters != null)
+			{
+				return _clusters;
+			}
+			final int cell = 3000;
+			final Map<Long, List<Monster>> cells = new HashMap<>();
+			for (WorldObject obj : World.getVisibleObjects())
+			{
+				if (!(obj instanceof Monster mob) || mob.isRaid() || mob.isRaidMinion() || mob.isDead() || (mob.getLevel() < 1) || (mob.getLevel() > 80))
+				{
+					continue;
+				}
+				final long key = (((long) Math.floorDiv(mob.getX(), cell)) << 32) ^ (Math.floorDiv(mob.getY(), cell) & 0xffffffffL);
+				cells.computeIfAbsent(key, k -> new ArrayList<>()).add(mob);
+			}
+			final List<Spot> result = new ArrayList<>();
+			for (List<Monster> mobs : cells.values())
+			{
+				if (mobs.size() < 6)
+				{
+					continue;
+				}
+				long sx = 0;
+				long sy = 0;
+				long sl = 0;
+				for (Monster m : mobs)
+				{
+					sx += m.getX();
+					sy += m.getY();
+					sl += m.getLevel();
+				}
+				final int ax = (int) (sx / mobs.size());
+				final int ay = (int) (sy / mobs.size());
+				final int avg = (int) Math.round((double) sl / mobs.size());
+				final Monster anchor = mobs.stream().min(Comparator.comparingDouble(m -> Math.hypot(m.getX() - ax, m.getY() - ay))).get();
+				result.add(new Spot("cluster", null, new Location(anchor.getX(), anchor.getY(), anchor.getZ()), avg, avg));
+			}
+			LOGGER.info("Phantoms: indexed " + result.size() + " monster clusters.");
+			_clusters = result;
+			return result;
+		}
+	}
+	
+	public static int zoneCount()
+	{
+		return ZONES.size();
+	}
+}

@@ -21,6 +21,8 @@
 package org.l2jmobius.gameserver.network.clientpackets;
 
 import org.l2jmobius.gameserver.config.GeneralConfig;
+import org.l2jmobius.gameserver.custom.phantom.PhantomConfig;
+import org.l2jmobius.gameserver.custom.phantom.PhantomManager;
 import org.l2jmobius.gameserver.entity.World;
 import org.l2jmobius.gameserver.entity.actor.Player;
 import org.l2jmobius.gameserver.entity.actor.holders.player.BlockList;
@@ -60,6 +62,19 @@ public class RequestJoinParty extends ClientPacket
 		if (target == null)
 		{
 			requestor.sendPacket(SystemMessageId.YOU_MUST_FIRST_SELECT_A_USER_TO_INVITE_TO_YOUR_PARTY);
+			return;
+		}
+		
+		// Phantom players have no client to show the invitation: the phantom answers by itself.
+		if (PhantomConfig.ENABLED && PhantomManager.isPhantom(target))
+		{
+			if ((target != requestor) && !target.isInParty())
+			{
+				final SystemMessage invited = new SystemMessage(SystemMessageId.YOU_HAVE_INVITED_S1_TO_YOUR_PARTY);
+				invited.addString(target.getName());
+				requestor.sendPacket(invited);
+				PhantomManager.getInstance().onPartyInvite(requestor, target);
+			}
 			return;
 		}
 		

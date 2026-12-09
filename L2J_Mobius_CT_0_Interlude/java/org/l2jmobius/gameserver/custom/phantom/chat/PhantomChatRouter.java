@@ -1,0 +1,237 @@
+/*
+ * Phantom players for L2J Mobius CT_0 Interlude.
+ */
+package org.l2jmobius.gameserver.custom.phantom.chat;
+
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Deque;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicLong;
+
+import org.l2jmobius.commons.threads.ThreadPool;
+import org.l2jmobius.commons.util.Rnd;
+import org.l2jmobius.gameserver.custom.phantom.PhantomConfig;
+import org.l2jmobius.gameserver.entity.actor.Player;
+import org.l2jmobius.gameserver.network.enums.ChatType;
+
+/**
+ * Decides who writes a phantom's answer and delivers it.
+ * <ul>
+ * <li>Only a live player's direct address ({@link ChatEvent.Kind#isDirectAddress()}: private message, name mention, party invite) may go to the
+ * LLM brain (phase 2: Grok), and only when it is available and inside every limit: GrokMaxCallsPerPhantomPerMinute,
+ * GrokMaxCallsPerPlayerPerMinute and GrokHourlyBudget.</li>
+ * <li>Everything else (background chat, reactions, phantom-to-phantom) uses {@link TemplateBrain}.</li>
+ * <li>Over a limit, on timeout, error or an empty answer: silent fallback to the template answer (the player never sees an error).</li>
+ * </ul>
+ */
+public final class PhantomChatRouter
+{
+	private final TemplateBrain _template = new TemplateBrain();
+	private volatile PhantomChatBrain _llm = new GrokBrain();
+	
+	/** objectId -> recent call times (ms) for the per-minute limits. */
+	private final Map<Integer, Deque<Long>> _phantomCalls = new ConcurrentHashMap<>();
+	private final Map<Integer, Deque<Long>> _playerCalls = new ConcurrentHashMap<>();
+	private final AtomicInteger _hourCalls = new AtomicInteger();
+	private volatile long _hour;
+	/** "phantomId:playerId" -> last lines of their conversation. */
+	private final Map<String, Deque<String>> _history = new ConcurrentHashMap<>();
+	/** "phantomId:playerId" -> time of the last answer (anti-spam / anti-loop). */
+	private final Map<String, Long> _lastReply = new ConcurrentHashMap<>();
+	
+	// Counters for //phantom_info.
+	public final AtomicLong templateReplies = new AtomicLong();
+	public final AtomicLong llmCalls = new AtomicLong();
+	public final AtomicLong llmFallbacks = new AtomicLong();
+	public final AtomicLong llmDenied = new AtomicLong();
+	public final AtomicLong ambientLines = new AtomicLong();
+	
+	private PhantomChatRouter()
+	{
+	}
+	
+	public void setLlmBrain(PhantomChatBrain brain)
+	{
+		_llm = brain;
+	}
+	
+	public PhantomChatBrain getLlmBrain()
+	{
+		return _llm;
+	}
+	
+	/** Background / reaction line: always a template, said nearby. */
+	public void ambient(ChatEvent event)
+	{
+		final String line = _template.answer(event);
+		if (line != null)
+		{
+			ambientLines.incrementAndGet();
+			PhantomChat.say(event.phantom(), line);
+		}
+	}
+	
+	/** A live player addressed a phantom directly (whisper, mention, party invite). */
+	public void direct(ChatEvent event)
+	{
+		final Player phantom = event.phantom();
+		final Player sender = event.sender();
+		if ((sender == null) || !PhantomConfig.CHAT_ENABLED)
+		{
+			return;
+		}
+		final String key = phantom.getObjectId() + ":" + sender.getObjectId();
+		final long now = System.currentTimeMillis();
+		final Long last = _lastReply.get(key);
+		if ((last != null) && ((now - last) < (PhantomConfig.CHAT_REPLY_COOLDOWN_SEC * 1000L)))
+		{
+			return;
+		}
+		_lastReply.put(key, now);
+		final List<String> history = remember(key, sender.getName() + ": " + (event.kind() == ChatEvent.Kind.PARTY_INVITE ? "(приглашает в пати)" : event.text()));
+		
+		CompletableFuture<String> answer;
+		if (event.kind().isDirectAddress() && (sender.getClient() != null) && "grok".equals(PhantomConfig.CHAT_BRAIN) && allowLlm(phantom, sender, now))
+		{
+			llmCalls.incrementAndGet();
+			answer = _llm.reply(event, history).completeOnTimeout(null, PhantomConfig.GROK_TIMEOUT_MS, TimeUnit.MILLISECONDS).exceptionally(e -> null).thenApply(s ->
+			{
+				if ((s == null) || s.isBlank())
+				{
+					llmFallbacks.incrementAndGet();
+					return _template.answer(event);
+				}
+				return s.length() > PhantomConfig.GROK_MAX_REPLY_CHARS ? s.substring(0, PhantomConfig.GROK_MAX_REPLY_CHARS) : s;
+			});
+		}
+		else
+		{
+			templateReplies.incrementAndGet();
+			answer = CompletableFuture.completedFuture(_template.answer(event));
+		}
+		
+		final long typing = Rnd.get(PhantomConfig.CHAT_REPLY_MIN_MS, PhantomConfig.CHAT_REPLY_MAX_MS);
+		answer.thenAccept(line ->
+		{
+			if ((line == null) || line.isBlank())
+			{
+				return;
+			}
+			remember(key, phantom.getName() + ": " + line);
+			ThreadPool.schedule(() -> deliver(event, line), typing);
+		});
+	}
+	
+	private void deliver(ChatEvent event, String line)
+	{
+		if (!event.phantom().isOnline())
+		{
+			return;
+		}
+		switch (event.kind())
+		{
+			case MENTION -> PhantomChat.say(event.phantom(), line);
+			default -> PhantomChat.whisper(event.phantom(), event.sender(), line);
+		}
+	}
+	
+	private List<String> remember(String key, String line)
+	{
+		final Deque<String> h = _history.computeIfAbsent(key, k -> new ArrayDeque<>());
+		synchronized (h)
+		{
+			h.addLast(line);
+			while (h.size() > Math.max(1, PhantomConfig.GROK_HISTORY_LINES))
+			{
+				h.removeFirst();
+			}
+			return new ArrayList<>(h);
+		}
+	}
+	
+	/** All limits must pass; a denied call is counted and the caller falls back to the template. */
+	private boolean allowLlm(Player phantom, Player sender, long now)
+	{
+		if ((_llm == null) || !_llm.isAvailable())
+		{
+			return false;
+		}
+		final long hour = now / 3_600_000L;
+		if (hour != _hour)
+		{
+			_hour = hour;
+			_hourCalls.set(0);
+		}
+		if ((_hourCalls.get() >= PhantomConfig.GROK_HOURLY_BUDGET) || !window(_phantomCalls, phantom.getObjectId(), PhantomConfig.GROK_MAX_PER_PHANTOM_PER_MINUTE, now) || !window(_playerCalls, sender.getObjectId(), PhantomConfig.GROK_MAX_PER_PLAYER_PER_MINUTE, now))
+		{
+			llmDenied.incrementAndGet();
+			return false;
+		}
+		_hourCalls.incrementAndGet();
+		record(_phantomCalls, phantom.getObjectId(), now);
+		record(_playerCalls, sender.getObjectId(), now);
+		return true;
+	}
+	
+	private static boolean window(Map<Integer, Deque<Long>> map, int id, int max, long now)
+	{
+		if (max <= 0)
+		{
+			return false;
+		}
+		final Deque<Long> d = map.computeIfAbsent(id, k -> new ArrayDeque<>());
+		synchronized (d)
+		{
+			while (!d.isEmpty() && ((now - d.peekFirst()) > 60_000))
+			{
+				d.removeFirst();
+			}
+			return d.size() < max;
+		}
+	}
+	
+	private static void record(Map<Integer, Deque<Long>> map, int id, long now)
+	{
+		final Deque<Long> d = map.computeIfAbsent(id, k -> new ArrayDeque<>());
+		synchronized (d)
+		{
+			d.addLast(now);
+		}
+	}
+	
+	public int getHourCalls()
+	{
+		return _hourCalls.get();
+	}
+	
+	/** Forget a phantom (despawn). */
+	public void forget(int phantomId)
+	{
+		final String prefix = phantomId + ":";
+		_history.keySet().removeIf(k -> k.startsWith(prefix));
+		_lastReply.keySet().removeIf(k -> k.startsWith(prefix));
+		_phantomCalls.remove(phantomId);
+	}
+	
+	/** @return the chat channel for ambient shouts. */
+	public static ChatType shoutType(boolean trade)
+	{
+		return trade ? ChatType.TRADE : ChatType.SHOUT;
+	}
+	
+	public static PhantomChatRouter getInstance()
+	{
+		return SingletonHolder.INSTANCE;
+	}
+	
+	private static class SingletonHolder
+	{
+		protected static final PhantomChatRouter INSTANCE = new PhantomChatRouter();
+	}
+}

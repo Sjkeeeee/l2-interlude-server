@@ -1,0 +1,330 @@
+# from to zoneKey archetype whyRu
+15	18	ruins-of-despair	tank	Скелеты-нежить 15–18: медленные, мало бьют — тяжёлая броня держит без хилок.
+18	21	ruins-of-agony	tank	До 20: та же нежить, рядом Gludio для квеста 1-й профессии.
+21	30	abandoned-camp	tank	Ол Махумы 21–30 рядом с Gludio: удобные одиночные пулы, D-броня держит удары.
+25	40	execution-grounds	tank	Нежить 25–40 у Dion: святые рыцари бьют её сильнее, группы тут обычное дело.
+30	35	partisan-s-hideaway	tank	30–35: пулы по 3–5 мобов — место для танка в паре с DD.
+30	40	cruma-marshlands	tank	30–40: много мобов вокруг Cruma Tower, дальше переход на 1 этаж Башни.
+40	52	cruma-tower	tank	40–52: 1 этаж — соло, 2–3 этажи — классическая пати с танком.
+40	47	sea-of-spores	tank	40–47 возле Oren: мобы стоят плотно, удобно собирать пачки.
+40	45	alligator-island	tank	40–45: крокодилы и ящеры; Full Plate держит их без проблем.
+45	52	the-enchanted-valley	tank	45–52: поздний C-грейд, мобы дают много опыта группе.
+52	58	forsaken-plains	tank	52–58: соло-спот паладинов до ~60 (гайды Interlude.Wiki/форумы).
+54	60	the-patriot-s-necropolis	tank	54–60: нежить, опыт и Seal Stones; нужна сторона в Seven Signs.
+52	55	dragon-valley	tank	52–55: пати-спот, танк держит драконов и ящеров.
+52	58	fields-of-massacre	tank	52–58: нежить с хербами на ману — святой рыцарь и бишоп чувствуют себя хорошо.
+60	70	tower-of-insolence	tank	60–70: пати; соло только нижние этажи.
+60	68	ancient-battleground	tank	60–68: открытый спот для группы с танком.
+70	76	wall-of-argos	tank	70–76: подходит всем, мобы по одному.
+72	76	stakato-nest	tank	72–76: насекомые толпами — работа для танка в группе.
+76	80	varka-silenos-barracks	tank	76–80: соло с бафером; мобы по одному.
+76	78	imperial-tomb	tank	76–78: пати, много мобов — танк обязателен.
+78	80	forge-of-the-gods	tank	78–80: пати с AoE; танк собирает пачки.
+15	18	ruins-of-despair	dagger	Нежить 15–18 медлительна — удобно учиться заходить со спины.
+18	21	ruins-of-agony	dagger	18–21: добить уровень до квеста 1-й профессии.
+21	30	necropolis-of-sacrifice	dagger	21–30: нежить, опыт и Seal Stones; сундуки внутри.
+21	30	abandoned-camp	dagger	21–30: одиночные Ол Махумы, легко бить со спины.
+25	30	fortress-of-resistance	dagger	25–30: спот из гайда по TH (l2-servera).
+25	40	execution-grounds	dagger	25–40: много мобов и квестов по пути.
+40	50	catacomb-of-the-branded	dagger	40–50: катакомбы — опыт, Seal Stones, сундуки для Unlock.
+40	44	ivory-tower	dagger	40–44: кратер Ivory Tower — плотные одиночные мобы.
+45	50	plains-of-glory	dagger	45–50: открытое поле, мобы по одному.
+40	52	cruma-tower	dagger	40–52: в группе — DD по главной цели.
+50	55	the-forest-of-mirrors	dagger	50–55: соло-спот, рядом мобы под SA.
+52	58	forsaken-plains	dagger	52–58: открытое место, одиночные мобы.
+50	60	catacomb-of-the-apostate	dagger	50–60: катакомбы, сундуки и Seal Stones.
+60	70	tower-of-insolence	dagger	60–70: пати, в соло — нижние этажи.
+70	76	wall-of-argos	dagger	70–76: мобы по одному, без сильного AoE.
+73	76	hot-springs	dagger	73–76: TH-гайд советует его для 76–80; мобы накладывают «болезни».
+76	80	varka-silenos-barracks	dagger	76–80: соло с бафером (гайд TH).
+76	80	ketra-orc-outpost	dagger	76–80: то же у Ketra; выберите сторону союза.
+73	78	hot-springs	dagger	до 78: если Varka/Ketra заняты.
+15	18	ruins-of-despair	archer	Медленная нежить: удобно стрелять и отходить.
+18	21	ruins-of-agony	archer	18–21 до квеста 1-й профессии.
+21	30	abandoned-camp	archer	21–30: открытое место, мобы бегут медленно.
+25	40	execution-grounds	archer	25–40: L2Calendar ставит в лестницу 21–30.
+32	40	field-of-silence	archer	32–40: Interlude.Wiki — маги и саппорт, но и лучнику мобы подходят.
+30	40	cruma-marshlands	archer	30–40: много места для дальнего боя.
+40	52	cruma-tower	archer	40–52: пати — лучник бьёт с дальней дистанции.
+40	44	timak-outpost	archer	40–44: орки по одному, открытое место.
+45	50	plains-of-glory	archer	45–50: поле — удобно отступать.
+45	52	the-enchanted-valley	archer	45–52: группа с танком.
+55	60	blazing-swamp	archer	55–60 (низ): L2Calendar ставит в лестницу 52–61.
+50	55	the-forest-of-mirrors	archer	50–55: соло-спот лучников (L2Calendar).
+52	58	forsaken-plains	archer	52–58: открытое поле.
+65	75	blazing-swamp	archer	65–75: «лучники, пати» — спот из таблицы LA2AGE.
+60	70	tower-of-insolence	archer	60–70: пати.
+70	76	wall-of-argos	archer	70–76: одиночные мобы.
+76	80	varka-silenos-barracks	archer	76–80: соло с бафером (L2Calendar).
+76	80	ketra-orc-outpost	archer	76–80: соло с бафером.
+78	80	forge-of-the-gods	archer	78–80: быстрее, но только в пати.
+15	18	ruins-of-despair	warrior	Нежить 15–18: мобы по одному.
+18	21	ruins-of-agony	warrior	18–21, рядом Gludio для квеста профессии.
+21	30	abandoned-camp	warrior	21–30: воинский спот из таблицы Interlude.Wiki.
+21	30	necropolis-of-sacrifice	warrior	21–30: «воин, с баффами» (Interlude.Wiki).
+30	35	partisan-s-hideaway	warrior	30–35: паровозы — для воина с хорошим уроном.
+30	40	cruma-marshlands	warrior	30–40: подходит всем.
+40	44	timak-outpost	warrior	40–44: орки по одному — соло.
+40	47	sea-of-spores	warrior	40–47.
+40	52	cruma-tower	warrior	40–52: пати — главный DD.
+45	50	plains-of-glory	warrior	45–50.
+52	58	forsaken-plains	warrior	52–58: соло.
+52	55	dragon-valley	warrior	52–55: пати.
+50	55	the-forest-of-mirrors	warrior	50–55: соло, рядом SA-мобы.
+60	70	tower-of-insolence	warrior	60–70: пати.
+60	68	ancient-battleground	warrior	60–68: пати.
+70	76	wall-of-argos	warrior	70–76: соло.
+72	76	stakato-nest	warrior	72–76: пати.
+76	80	varka-silenos-barracks	warrior	76–80: соло с бафером.
+76	80	ketra-orc-outpost	warrior	76–80: соло с бафером.
+78	80	monastery-of-silence	warrior	78–80: пати (мобы молчания — меньше магии).
+78	80	forge-of-the-gods	warrior	78–80: пати с AoE.
+15	18	ruins-of-despair	nuker	Нежить: Wind Strike бьёт с дистанции, мобы медленные.
+18	21	ruins-of-agony	nuker	18–21 до 1-й профессии.
+21	30	abandoned-camp	nuker	21–30: «воин, маг, соло» (Interlude.Wiki).
+30	35	partisan-s-hideaway	nuker	30–35: маги — паровозы (Interlude.Wiki).
+32	40	field-of-silence	nuker	32–40: «маг, саппорт, без баффов» (Interlude.Wiki).
+30	40	cruma-marshlands	nuker	30–40: всем.
+40	44	timak-outpost	nuker	40–44 (LA2AGE: маги — Тимак, кратер Ivory, Море Спор).
+40	44	ivory-tower	nuker	40–44: кратер, мобы по одному.
+45	52	the-enchanted-valley	nuker	45–50 (LA2AGE: Волшебная Долина, Равнины Славы).
+40	52	cruma-tower	nuker	40–52: пати с AoE.
+52	58	forsaken-plains	nuker	52–58 (LA2AGE: Забытые Равнины).
+50	55	the-forest-of-mirrors	nuker	50–55.
+55	60	the-giant-s-cave	nuker	55–60 (LA2AGE).
+50	60	catacomb-of-the-apostate	nuker	50–60: катакомбы.
+62	72	forsaken-plains	nuker	62–72: маги стоят тут до 70+.
+60	70	tower-of-insolence	nuker	60–70: пати.
+72	75	valley-of-saints	nuker	72–75: «поляны» для мага.
+70	76	wall-of-argos	nuker	70–76.
+76	80	varka-silenos-barracks	nuker	76–80: соло с бафером.
+76	80	ketra-orc-outpost	nuker	76–80: соло с бафером.
+78	80	forge-of-the-gods	nuker	78–80: AoE в пати.
+76	78	imperial-tomb	nuker	76–78: пати.
+15	18	ruins-of-despair	summoner	Wind Strike по медленной нежити.
+18	21	ruins-of-agony	summoner	18–21 до профессии.
+21	30	abandoned-camp	summoner	21–30: пет держит одиночных Ол Махумов.
+25	40	execution-grounds	summoner	25–40: много мобов, пет без простоя.
+30	40	cruma-marshlands	summoner	30–40.
+40	47	sea-of-spores	summoner	40–47: пет держит, вы хилите.
+40	44	timak-outpost	summoner	40–44.
+45	50	plains-of-glory	summoner	45–50.
+52	58	forsaken-plains	summoner	52–58.
+50	55	the-forest-of-mirrors	summoner	50–55.
+55	60	blazing-swamp	summoner	55–60 (низ).
+70	76	wall-of-argos	summoner	70–76.
+72	75	valley-of-saints	summoner	72–75.
+60	70	the-giant-s-cave	summoner	60–70 (верх).
+60	70	tower-of-insolence	summoner	60–70.
+76	80	varka-silenos-barracks	summoner	76–80.
+76	80	ketra-orc-outpost	summoner	76–80.
+78	80	forge-of-the-gods	summoner	78–80.
+15	18	ruins-of-despair	healer	Нежить 15–18: Wind Strike, а после 1-й профессии — ещё и Disrupt Undead.
+18	21	ruins-of-agony	healer	Нежить 18–21.
+21	30	necropolis-of-sacrifice	healer	21–30: нежить — Disrupt Undead.
+20	25	ruins-of-agony	healer	20–25: нежить.
+25	40	execution-grounds	healer	25–40: нежить с квестами по пути (l2top-clan).
+30	40	the-patriot-s-necropolis	healer	30–40: нежить.
+40	50	catacomb-of-the-branded	healer	40–50: нежить и Seal Stones.
+40	52	cruma-tower	healer	40–52: лучший пати-спот для хилера.
+45	52	fields-of-massacre	healer	45–52: нежить.
+50	60	catacomb-of-the-apostate	healer	50–60: нежить.
+55	65	forest-of-the-dead	healer	55–65: нежить (ночью сильнее).
+50	55	the-forest-of-mirrors	healer	50–55.
+60	68	forest-of-the-dead	healer	60–68: нежить.
+60	70	tower-of-insolence	healer	60–70.
+72	75	valley-of-saints	healer	72–75.
+70	75	necropolis-of-martyrdom	healer	70–75: нежить; Seal Stones.
+78	80	forge-of-the-gods	healer	78–80: пати.
+76	78	imperial-tomb	healer	76–78: пати.
+78	80	monastery-of-silence	healer	78–80: пати.
+15	18	ruins-of-despair	buffer	Нежить: Wind Strike.
+18	21	ruins-of-agony	buffer	18–21.
+21	30	necropolis-of-sacrifice	buffer	21–30: нежить — Disrupt Undead (Cleric).
+25	40	execution-grounds	buffer	25–40.
+30	35	partisan-s-hideaway	buffer	30–35: паровозы в пати.
+30	40	cruma-marshlands	buffer	30–40.
+40	52	cruma-tower	buffer	40–52: пати.
+40	50	catacomb-of-the-branded	buffer	40–50: пати по нежити.
+40	47	sea-of-spores	buffer	40–47: соло.
+50	60	catacomb-of-the-apostate	buffer	50–60.
+52	58	forsaken-plains	buffer	52–58.
+55	60	the-giant-s-cave	buffer	55–60.
+60	70	tower-of-insolence	buffer	60–70.
+60	68	ancient-battleground	buffer	60–68.
+72	75	valley-of-saints	buffer	72–75.
+78	80	forge-of-the-gods	buffer	78–80.
+76	78	imperial-tomb	buffer	76–78.
+76	80	varka-silenos-barracks	buffer	76–80: как бафер для своего DD.
+15	18	ruins-of-despair	bard	Нежить 15–18: мобы по одному.
+18	21	ruins-of-agony	bard	18–21, рядом Gludio для квеста профессии.
+21	30	abandoned-camp	bard	21–30: воинский спот из таблицы Interlude.Wiki.
+21	30	necropolis-of-sacrifice	bard	21–30: «воин, с баффами» (Interlude.Wiki).
+30	35	partisan-s-hideaway	bard	30–35: паровозы — для воина с хорошим уроном.
+30	40	cruma-marshlands	bard	30–40: подходит всем.
+40	44	timak-outpost	bard	40–44: орки по одному — соло.
+40	47	sea-of-spores	bard	40–47.
+40	52	cruma-tower	bard	40–52: пати — главный DD.
+45	50	plains-of-glory	bard	45–50.
+52	58	forsaken-plains	bard	52–58: соло.
+52	55	dragon-valley	bard	52–55: пати.
+50	55	the-forest-of-mirrors	bard	50–55: соло, рядом SA-мобы.
+60	70	tower-of-insolence	bard	60–70: пати.
+60	68	ancient-battleground	bard	60–68: пати.
+70	76	wall-of-argos	bard	70–76: соло.
+72	76	stakato-nest	bard	72–76: пати.
+76	80	varka-silenos-barracks	bard	76–80: соло с бафером.
+76	80	ketra-orc-outpost	bard	76–80: соло с бафером.
+78	80	monastery-of-silence	bard	78–80: пати (мобы молчания — меньше магии).
+78	80	forge-of-the-gods	bard	78–80: пати с AoE.
+15	18	ruins-of-despair	spoiler	15–18: спойл с нежити — первые ресурсы.
+18	21	ruins-of-agony	spoiler	18–21.
+21	30	abandoned-camp	spoiler	21–30: спойл Ол Махумов — Varnish, Coarse Bone Powder (la2wiki).
+30	40	catacomb-of-the-branded	spoiler	до 40: «регаемся в каты и не показываемся на поверхности до 40-го» (La2Wiki).
+30	40	cruma-marshlands	spoiler	30–40: спойл ресурсов.
+34	40	the-ant-nest	spoiler	34–40: Varnish of Purity и Synthetic Cokes с муравьёв (la2wiki).
+40	52	cruma-tower	spoiler	40–52: ценный спойл + пати.
+45	52	the-enchanted-valley	spoiler	45–52: спойл Mold Glue/Varnish (la2wiki).
+43	57	pavel-ruins	spoiler	43–57: големы — Mithril Ore и C-заточки (La2Wiki, la2.one).
+52	58	forsaken-plains	spoiler	52–58: спойл.
+52	55	dragon-valley	spoiler	52–55: спойл.
+55	60	the-giant-s-cave	spoiler	55–60: спойл материалов A.
+70	76	wall-of-argos	spoiler	70–76: спойл A-материалов.
+60	70	tower-of-insolence	spoiler	60–70.
+72	75	valley-of-saints	spoiler	72–75: спойл.
+76	80	varka-silenos-barracks	spoiler	76–80: спойл + квесты союза.
+78	80	forge-of-the-gods	spoiler	78–80: спойл S-материалов.
+76	78	imperial-tomb	spoiler	76–78.
+15	18	ruins-of-despair	warsmith	15–18: спойл с нежити — первые ресурсы.
+18	21	ruins-of-agony	warsmith	18–21.
+21	30	abandoned-camp	warsmith	21–30: голем держит, вы бьёте.
+25	40	execution-grounds	warsmith	25–40.
+30	40	cruma-marshlands	warsmith	30–40.
+40	52	cruma-tower	warsmith	40–52: ценный спойл + пати.
+45	52	the-enchanted-valley	warsmith	45–52: спойл Mold Glue/Varnish (la2wiki).
+43	57	pavel-ruins	warsmith	43–57: големы — Mithril Ore и C-заточки (La2Wiki, la2.one).
+52	58	forsaken-plains	warsmith	52–58: спойл.
+52	55	dragon-valley	warsmith	52–55: спойл.
+55	60	the-giant-s-cave	warsmith	55–60: спойл материалов A.
+70	76	wall-of-argos	warsmith	70–76: спойл A-материалов.
+60	70	tower-of-insolence	warsmith	60–70.
+72	75	valley-of-saints	warsmith	72–75: спойл.
+76	80	varka-silenos-barracks	warsmith	76–80: спойл + квесты союза.
+78	80	forge-of-the-gods	warsmith	78–80: спойл S-материалов.
+76	78	imperial-tomb	warsmith	76–78.
+21	26	abandoned-camp	any	
+11	18	abandoned-coal-mines	any	
+38	40	alligator-beach	any	
+42	51	alligator-island	any	
+22	34	ant-incubator	any	
+50	50	bandit-stronghold	any	
+63	68	beast-farm	any	
+34	40	bee-hive	any	
+13	15	black-rock-hill	any	
+31	35	breka-s-stronghold	any	
+30	40	brigand-stronghold	any	
+42	42	caron-s-dungeon	any	
+39	50	catacomb-of-the-apostate	any	
+42	49	catacomb-of-the-branded	any	
+22	34	catacomb-of-the-heretic	any	
+14	24	cave-of-trials	any	
+1	1	cedric-s-training-hall	any	
+26	33	cruma-marshlands	any	
+26	33	crypts-of-disgrace	any	
+69	73	cursed-village	any	
+36	40	death-pass	any	
+49	49	den-of-evil	any	
+44	54	devil-s-isle	any	
+28	30	dion-arena	any	
+34	35	dion-castle	any	
+45	51	dragon-valley	any	
+18	25	eastern-mining-zone	any	
+3	10	einhovant-s-school-of-magic	any	
+9	17	elven-forest	any	
+11	20	elven-fortress	any	
+15	22	elven-ruins	any	
+19	24	entrance-to-the-ruins-of-despair	any	
+15	20	evil-hunting-grounds	any	
+25	27	execution-grounds	any	
+14	26	fellmere-harvesting-grounds	any	
+35	40	field-of-silence	any	
+75	80	fields-of-massacre	any	
+25	33	floran-agricultural-area	any	
+41	48	forest-of-evil	any	
+64	68	forest-of-the-dead	any	
+79	80	forge-of-the-gods	any	
+46	57	forsaken-plains	any	
+26	34	fortress-of-resistance	any	
+79	80	four-sepulchers	any	
+54	58	frost-lake	any	
+56	63	frozen-labyrinth	any	
+2	5	frozen-valley	any	
+13	14	frozen-waterfalls	any	
+69	80	garden-of-beasts	any	
+38	50	garden-of-eva	any	
+50	50	giran-arena	any	
+31	33	giran-castle	any	
+24	27	gludio-castle	any	
+67	68	goddard-castle	any	
+79	84	hall-of-flames	any	
+53	56	hardin-s-academy	any	
+73	76	hot-springs	any	
+40	45	hunters-valley	any	
+7	12	immortal-plateau-northern-region	any	
+77	80	imperial-tomb	any	
+40	44	ivory-tower	any	
+80	80	ketra-orc-outpost	any	
+78	80	ketra-orc-village	any	
+23	27	langk-lizardmen-dwellings	any	
+26	30	maille-lizardmen-barracks	any	
+20	23	mandragora-farm	any	
+21	29	mithril-mines	any	
+80	80	monastery-of-silence	any	
+18	18	necropolis-of-devotion	any	
+71	71	necropolis-of-martyrdom	any	
+21	30	necropolis-of-sacrifice	any	
+42	45	necropolis-of-worship	any	
+10	12	obelisk-of-victory	any	
+30	31	ol-mahum-checkpoint	any	
+21	25	oracle-of-dawn	any	
+20	29	oracle-of-dusk	any	
+24	34	orc-barracks	any	
+44	45	oren-castle	any	
+31	39	partisan-s-hideaway	any	
+46	48	pavel-ruins	any	
+23	27	plains-of-dion	any	
+45	52	plains-of-glory	any	
+35	37	plains-of-the-lizardmen	any	
+31	32	plunderous-plains	any	
+80	86	primeval-isle	any	
+35	36	red-rock-ridge	any	
+16	24	ruins-of-despair	any	
+10	20	school-of-dark-arts	any	
+40	47	sea-of-spores	any	
+1	6	shadow-of-the-mother-tree	any	
+1	7	shilen-s-garden	any	
+70	75	shrine-of-loyalty	any	
+11	12	singing-waterfall	any	
+18	18	spider-nest	any	
+15	17	spine-mountains	any	
+68	79	stakato-nest	any	
+7	8	starlight-waterfall	any	
+66	66	swamp-of-screams	any	
+13	16	swampland	any	
+5	6	talking-island-eastern-territory	any	
+13	13	talking-island-western-territory	any	
+29	37	the-ant-nest	any	
+48	54	the-cemetery	any	
+54	64	the-forbidden-gateway	any	
+62	70	the-forest-of-mirrors	any	
+35	36	the-saint-s-necropolis	any	
+61	73	tower-of-insolence	any	
+1	6	valley-of-heroes	any	
+60	65	valley-of-saints	any	
+77	80	varka-silenos-barracks	any	
+68	74	wall-of-argos	any	
+51	53	war-torn-plains	any	
+35	38	wasteland	any	
+6	13	western-mining-zone	any	
+15	17	windmill-hill	any	
+30	30	windy-hill	any	
