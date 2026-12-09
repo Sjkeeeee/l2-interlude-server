@@ -448,9 +448,9 @@
 				</group>
 			</drop>
 			<spoil>
-				<item id="1875" min="1" max="2" chance="50" /> <!-- Stone of Purity -->
+				<item id="1875" min="1" max="1" chance="5" /> <!-- Stone of Purity -->
 				<item id="5434" min="1" max="1" chance="0.5" /> <!-- Recipe: Dragon Slayer(60%) -->
-				<item id="5478" min="1" max="2" chance="5" /> <!-- Sealed Dark Crystal Leather Armor Pattern -->
+				<item id="5478" min="1" max="1" chance="2.5" /> <!-- Sealed Dark Crystal Leather Armor Pattern -->
 			</spoil>
 		</dropLists>
 		<collision>
@@ -596,7 +596,7 @@
 			</drop>
 			<spoil>
 				<item id="729" min="1" max="1" chance="0.25" /> <!-- Scroll: Enchant Weapon (Grade A) -->
-				<item id="4039" min="1" max="2" chance="50" /> <!-- Mold Glue -->
+				<item id="4039" min="1" max="1" chance="5" /> <!-- Mold Glue -->
 				<item id="4041" min="1" max="1" chance="5" /> <!-- Mold Hardener -->
 			</spoil>
 		</dropLists>
@@ -759,6 +759,11 @@
 					<item id="1864" min="21" max="63" chance="9.15779" /> <!-- Stem -->
 				</group>
 			</drop>
+			<spoil>
+				<item id="730" min="1" max="1" chance="0.05" /> <!-- Scroll: Enchant Armor (Grade A) -->
+				<item id="5448" min="1" max="1" chance="0.5" /> <!-- Recipe: Soul Separator(60%) -->
+				<item id="5489" min="1" max="1" chance="1.5" /> <!-- Sealed Tallum Stockings Fabric -->
+			</spoil>
 		</dropLists>
 		<collision>
 			<radius normal="18" />
@@ -982,8 +987,8 @@
 			</drop>
 			<spoil>
 				<item id="729" min="1" max="1" chance="0.25" /> <!-- Scroll: Enchant Weapon (Grade A) -->
-				<item id="4041" min="1" max="1" chance="20" /> <!-- Mold Hardener -->
-				<item id="5478" min="1" max="1" chance="20" /> <!-- Sealed Dark Crystal Leather Armor Pattern -->
+				<item id="4041" min="1" max="1" chance="5" /> <!-- Mold Hardener -->
+				<item id="5478" min="1" max="1" chance="2.5" /> <!-- Sealed Dark Crystal Leather Armor Pattern -->
 			</spoil>
 		</dropLists>
 		<collision>
@@ -1061,9 +1066,9 @@
 				</group>
 			</drop>
 			<spoil>
-				<item id="1875" min="1" max="3" chance="80" /> <!-- Stone of Purity -->
-				<item id="3957" min="1" max="1" chance="1" /> <!-- Recipe: Blessed Spiritshot S -->
-				<item id="5522" min="1" max="1" chance="10" /> <!-- Sealed Armor of Nightmare Pattern -->
+				<item id="1875" min="1" max="1" chance="5" /> <!-- Stone of Purity -->
+				<item id="3957" min="1" max="1" chance="0.5" /> <!-- Recipe: Blessed Spiritshot S -->
+				<item id="5522" min="1" max="1" chance="2.5" /> <!-- Sealed Armor of Nightmare Pattern -->
 			</spoil>
 		</dropLists>
 		<collision>

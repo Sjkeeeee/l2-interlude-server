@@ -2639,8 +2639,7 @@
 				</group>
 			</drop>
 			<spoil>
-				<item id="1864" min="1" max="1" chance="100" /> <!-- Stem -->
-				<item id="1864" min="1" max="1" chance="87.9656" /> <!-- Stem -->
+				<item id="1864" min="1" max="3" chance="100" /> <!-- Stem -->
 				<item id="1869" min="1" max="1" chance="93.9828" /> <!-- Iron Ore -->
 				<item id="1926" min="1" max="1" chance="9.4932" /> <!-- Piece Bone Breastplate Fragment -->
 			</spoil>
@@ -2721,8 +2720,7 @@
 			</drop>
 			<spoil>
 				<item id="1899" min="1" max="1" chance="19.8352" /> <!-- Necklace of Devotion Chain -->
-				<item id="1871" min="1" max="1" chance="100" /> <!-- Charcoal -->
-				<item id="1871" min="1" max="1" chance="26.9448" /> <!-- Charcoal -->
+				<item id="1871" min="1" max="2" chance="100" /> <!-- Charcoal -->
 				<item id="5220" min="1" max="1" chance="5.078" /> <!-- Metal Hardener -->
 			</spoil>
 		</dropLists>
@@ -2841,8 +2839,7 @@
 				</group>
 			</drop>
 			<spoil>
-				<item id="1864" min="2" max="6" chance="100" /> <!-- Stem -->
-				<item id="1864" min="1" max="3" chance="4.9668" /> <!-- Stem -->
+				<item id="1864" min="4" max="4" chance="100" /> <!-- Stem -->
 				<item id="1880" min="1" max="1" chance="20.4968" /> <!-- Steel -->
 				<item id="1939" min="1" max="1" chance="18.0032" /> <!-- Mithril Banded Gaiters Material -->
 			</spoil>
@@ -2923,10 +2920,8 @@
 			</drop>
 			<spoil>
 				<item id="1905" min="1" max="1" chance="26.8516" /> <!-- Omen Beast's Eye Earring Gemstone -->
-				<item id="1871" min="2" max="2" chance="100" /> <!-- Charcoal -->
-				<item id="1871" min="1" max="1" chance="76.0332" /> <!-- Charcoal -->
-				<item id="1866" min="1" max="1" chance="100" /> <!-- Suede -->
-				<item id="1866" min="1" max="1" chance="84.0224" /> <!-- Suede -->
+				<item id="1871" min="2" max="4" chance="100" /> <!-- Charcoal -->
+				<item id="1866" min="1" max="3" chance="100" /> <!-- Suede -->
 			</spoil>
 		</dropLists>
 		<collision>
@@ -3044,10 +3039,8 @@
 				</group>
 			</drop>
 			<spoil>
-				<item id="1878" min="1" max="1" chance="100" /> <!-- Braided Hemp -->
-				<item id="1878" min="1" max="1" chance="63.6268" /> <!-- Braided Hemp -->
-				<item id="1884" min="2" max="2" chance="100" /> <!-- Cord -->
-				<item id="1884" min="1" max="1" chance="51.7332" /> <!-- Cord -->
+				<item id="1878" min="1" max="2" chance="100" /> <!-- Braided Hemp -->
+				<item id="1884" min="2" max="3" chance="100" /> <!-- Cord -->
 				<item id="4601" min="1" max="1" chance="0.9092" /> <!-- Greater Dye of STR <Str+3 Con-3> -->
 			</spoil>
 		</dropLists>
@@ -3166,10 +3159,8 @@
 				</group>
 			</drop>
 			<spoil>
-				<item id="1867" min="2" max="10" chance="100" /> <!-- Animal Skin -->
-				<item id="1867" min="1" max="5" chance="55.5704" /> <!-- Animal Skin -->
-				<item id="1872" min="2" max="10" chance="100" /> <!-- Animal Bone -->
-				<item id="1872" min="1" max="5" chance="55.5704" /> <!-- Animal Bone -->
+				<item id="1867" min="7" max="8" chance="100" /> <!-- Animal Skin -->
+				<item id="1872" min="7" max="8" chance="100" /> <!-- Animal Bone -->
 				<item id="4613" min="1" max="1" chance="0.7932" /> <!-- Greater Dye of STR <Str+4 Con-4> -->
 			</spoil>
 		</dropLists>
