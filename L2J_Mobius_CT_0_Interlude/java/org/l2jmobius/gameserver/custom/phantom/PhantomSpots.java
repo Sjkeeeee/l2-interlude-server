@@ -133,7 +133,7 @@ public final class PhantomSpots
 		final List<String> keys = new ArrayList<>();
 		for (SpotRule r : RULES)
 		{
-			if ((level >= r.from()) && (level <= r.to()) && ("any".equals(r.archetype()) || r.archetype().equals(archetype)) && ZONES.containsKey(r.zoneKey()))
+			if ((level >= r.from()) && (level <= r.to()) && ("any".equals(r.archetype()) || r.archetype().equals(archetype)) && ZONES.containsKey(r.zoneKey()) && isOpen(ZONES.get(r.zoneKey())))
 			{
 				keys.add(r.zoneKey());
 			}
@@ -142,7 +142,7 @@ public final class PhantomSpots
 		{
 			for (Zone z : ZONES.values())
 			{
-				if ((level >= (z.minLevel() - 2)) && (level <= (z.maxLevel() + 2)))
+				if ((level >= (z.minLevel() - 2)) && (level <= (z.maxLevel() + 2)) && isOpen(z))
 				{
 					keys.add(z.key());
 				}
@@ -166,12 +166,40 @@ public final class PhantomSpots
 		final List<Spot> fitting = new ArrayList<>();
 		for (Spot s : clusters())
 		{
-			if ((s.minLevel() >= (level - PhantomConfig.FARM_LEVEL_BELOW)) && (s.minLevel() <= (level + PhantomConfig.FARM_LEVEL_ABOVE)))
+			if ((s.minLevel() >= (level - PhantomConfig.FARM_LEVEL_BELOW)) && (s.minLevel() <= (level + PhantomConfig.FARM_LEVEL_ABOVE)) && pointOpen(s.anchor()))
 			{
 				fitting.add(s);
 			}
 		}
 		return fitting.isEmpty() ? null : fitting.get(Rnd.get(fitting.size()));
+	}
+	
+	private static boolean isOpen(Zone zone)
+	{
+		return PhantomStage.zoneOpen(zone.key(), zone.minLevel());
+	}
+	
+	/** @return false if the point is within 4000 of the centre of a zone closed by the current stage. */
+	public static boolean pointOpen(Location loc)
+	{
+		if (!PhantomStage.enabled())
+		{
+			return true;
+		}
+		for (Zone z : ZONES.values())
+		{
+			if (!isOpen(z) && (Math.hypot(loc.getX() - z.center().getX(), loc.getY() - z.center().getY()) < 4000))
+			{
+				return false;
+			}
+		}
+		return true;
+	}
+	
+	/** @return the zone with that key, or null. */
+	public static Zone zone(String key)
+	{
+		return ZONES.get(key);
 	}
 	
 	private static List<int[]> anchorsFor(Zone zone, int level)

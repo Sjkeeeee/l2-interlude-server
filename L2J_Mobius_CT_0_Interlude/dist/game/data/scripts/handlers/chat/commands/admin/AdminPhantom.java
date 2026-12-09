@@ -7,7 +7,9 @@ import java.util.StringTokenizer;
 
 import org.l2jmobius.gameserver.custom.phantom.PhantomBrain;
 import org.l2jmobius.gameserver.custom.phantom.PhantomConfig;
+import org.l2jmobius.gameserver.custom.phantom.PhantomEconomy;
 import org.l2jmobius.gameserver.custom.phantom.PhantomManager;
+import org.l2jmobius.gameserver.custom.phantom.PhantomStage;
 import org.l2jmobius.gameserver.custom.phantom.chat.PhantomChat;
 import org.l2jmobius.gameserver.entity.World;
 import org.l2jmobius.gameserver.entity.actor.Player;
@@ -33,7 +35,8 @@ public class AdminPhantom implements IAdminCommandHandler
 		"admin_phantom_info",
 		"admin_phantom_goto",
 		"admin_phantom_reload",
-		"admin_phantom_purge"
+		"admin_phantom_purge",
+		"admin_phantom_stage"
 	};
 	
 	@Override
@@ -104,6 +107,7 @@ public class AdminPhantom implements IAdminCommandHandler
 			{
 				PhantomConfig.load();
 				PhantomChat.load();
+				PhantomEconomy.load();
 				activeChar.sendSysMessage("Phantoms: config and chat reloaded.");
 				break;
 			}
@@ -111,6 +115,26 @@ public class AdminPhantom implements IAdminCommandHandler
 			{
 				final int n = manager.purge();
 				activeChar.sendSysMessage("Phantoms: all despawned, " + n + " phantom characters deleted.");
+				break;
+			}
+			case "admin_phantom_stage":
+			{
+				if (st.hasMoreTokens())
+				{
+					if (!PhantomStage.enabled())
+					{
+						activeChar.sendSysMessage("Stages are off (Phantom.ini: StageEnabled = False).");
+						return false;
+					}
+					if (!"manual".equalsIgnoreCase(PhantomConfig.STAGE_MODE))
+					{
+						activeChar.sendSysMessage("StageMode is " + PhantomConfig.STAGE_MODE + ": the stage follows the calendar.");
+						return false;
+					}
+					final String arg = st.nextToken();
+					PhantomStage.set("next".equalsIgnoreCase(arg) ? PhantomStage.current() + 1 : parse(arg, PhantomStage.current()));
+				}
+				activeChar.sendSysMessage("Phantoms: " + PhantomStage.status());
 				break;
 			}
 		}

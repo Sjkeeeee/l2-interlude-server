@@ -29,7 +29,7 @@ public final class PhantomGear
 {
 	public static final int ADENA = 57;
 	public static final int SOE = 736;
-	private static final int[] SOULSHOTS =
+	static final int[] SOULSHOTS =
 	{
 		1835,
 		1463,
@@ -38,7 +38,7 @@ public final class PhantomGear
 		1466,
 		1467
 	};
-	private static final int[] BLESSED_SPIRITSHOTS =
+	static final int[] BLESSED_SPIRITSHOTS =
 	{
 		3947,
 		3948,
@@ -47,7 +47,7 @@ public final class PhantomGear
 		3951,
 		3952
 	};
-	private static final int[] ARROWS =
+	static final int[] ARROWS =
 	{
 		17,
 		1341,
@@ -56,7 +56,7 @@ public final class PhantomGear
 		1344,
 		1345
 	};
-	private static final int[] HP_POTIONS =
+	static final int[] HP_POTIONS =
 	{
 		1060,
 		1061,
@@ -164,14 +164,15 @@ public final class PhantomGear
 		player.giveAvailableSkills(false, true, true);
 	}
 	
-	private static int gradeIndex(Player player)
+	static int gradeIndex(Player player)
 	{
 		final Weapon weapon = player.getActiveWeaponItem();
-		if (weapon == null)
-		{
-			return 0;
-		}
-		final CrystalType ct = weapon.getCrystalType();
+		return weapon == null ? 0 : gradeOf(weapon.getCrystalType());
+	}
+	
+	/** @return 0 (no grade) .. 5 (S). */
+	static int gradeOf(CrystalType ct)
+	{
 		return switch (ct)
 		{
 			case D -> 1;
@@ -186,21 +187,46 @@ public final class PhantomGear
 	/**
 	 * Equip the gear band of the level (FIGHTER/MYSTIC/ARCHER/DAGGER), removing pieces of older bands.
 	 * @param player the phantom
+	 * @param pay true to pay for the new pieces (GearPricePercent of the NPC price, bought "from players"); a phantom that cannot pay keeps its
+	 *            old gear, unless it has no weapon at all (safety floor)
 	 * @return true if something new was equipped
 	 */
-	public static boolean equipForLevel(Player player)
+	public static boolean equipForLevel(Player player, boolean pay)
 	{
 		final int[] band = PhantomConfig.gearFor(kind(player), player.getLevel());
 		if (band.length == 0)
 		{
 			return false;
 		}
-		boolean changed = false;
 		final Set<Integer> wanted = new HashSet<>();
+		final List<Integer> missing = new ArrayList<>();
+		long cost = 0;
 		for (int id : band)
 		{
 			wanted.add(id);
+			final Item item = player.getInventory().getItemByItemId(id);
+			if ((item == null) || !item.isEquipped())
+			{
+				if (item == null)
+				{
+					missing.add(id);
+					cost += ((long) PhantomEconomy.basePrice(id) * PhantomConfig.GEAR_PRICE_PERCENT) / 100;
+				}
+			}
 		}
+		if (pay && !missing.isEmpty())
+		{
+			if (!PhantomEconomy.pay(player, cost))
+			{
+				if (player.getActiveWeaponItem() != null)
+				{
+					PhantomEconomy.GEAR_DEFERRED.incrementAndGet();
+					return false; // keeps the old gear and farms for it
+				}
+				PhantomEconomy.FLOOR_GRANTS.incrementAndGet();
+			}
+		}
+		boolean changed = false;
 		for (int id : band)
 		{
 			Item item = player.getInventory().getItemByItemId(id);
@@ -210,7 +236,7 @@ public final class PhantomGear
 			}
 			if (item == null)
 			{
-				item = player.getInventory().addItem(ItemProcessType.REWARD, id, 1, player, null);
+				item = player.getInventory().addItem(ItemProcessType.BUY, id, 1, player, null);
 			}
 			if ((item != null) && item.isEquipable())
 			{
@@ -220,12 +246,18 @@ public final class PhantomGear
 		}
 		if (changed)
 		{
-			// Old gear that is no longer worn goes away ("sold").
+			// Old gear that is no longer worn is sold to an NPC.
 			for (Item item : new ArrayList<>(player.getInventory().getItems()))
 			{
 				if (item.isEquipable() && !item.isEquipped() && !wanted.contains(item.getId()) && !item.isStackable())
 				{
+					final long gain = item.getReferencePrice() / 2;
 					player.getInventory().destroyItem(ItemProcessType.SELL, item, player, null);
+					if (gain > 0)
+					{
+						player.addAdena(ItemProcessType.SELL, (int) gain, null, false);
+						PhantomEconomy.ADENA_EARNED_NPC.addAndGet(gain);
+					}
 				}
 			}
 			player.broadcastUserInfo();
@@ -239,38 +271,42 @@ public final class PhantomGear
 		{
 			return;
 		}
-		final Item item = player.getInventory().getItemByItemId(itemId);
-		final int have = item == null ? 0 : item.getCount();
+		final int have = PhantomEconomy.count(player, itemId);
 		if (have >= (wanted / 3))
 		{
 			return;
 		}
-		final int add = wanted - have;
-		// Pays for it when it can (a cheap economy loop); the rest is "farmed".
-		final Item adena = player.getInventory().getItemByItemId(ADENA);
-		final int price = Math.max(1, (item != null ? item.getReferencePrice() : 10)) * add;
-		if ((adena != null) && (adena.getCount() > (price * 2)))
-		{
-			player.reduceAdena(ItemProcessType.BUY, price, null, false);
-		}
-		player.getInventory().addItem(ItemProcessType.BUY, itemId, add, player, null);
+		// Real purchase at the NPC price; what cannot be paid is not bought (the safety floor covers potions and escape scrolls).
+		PhantomEconomy.buy(player, itemId, wanted - have, Long.MAX_VALUE);
 	}
 	
-	/** Shots, potions, arrows and one escape scroll, refilled in town. Shots are put on auto use. */
+	/** @return the healing potion for the level. */
+	public static int potionFor(Player player)
+	{
+		final int level = player.getLevel();
+		return level < 20 ? HP_POTIONS[0] : (level < 40 ? HP_POTIONS[1] : HP_POTIONS[2]);
+	}
+	
+	/** Potions, escape scrolls, shots and arrows, bought in town with adena. Shots are put on auto use. */
 	public static void restock(Player player)
 	{
 		final int grade = gradeIndex(player);
 		final boolean mystic = player.getPlayerClass().isMage();
+		// Potions and escape scrolls first (they matter most), then shots and arrows.
+		final int potion = potionFor(player);
+		topUp(player, potion, PhantomConfig.SUPPLY_POTIONS);
+		topUp(player, SOE, 2);
+		PhantomEconomy.floor(player, potion, PhantomConfig.FLOOR_POTIONS, PhantomConfig.FLOOR_SOE);
 		if (PhantomConfig.USE_SHOTS)
 		{
 			player.getAutoSoulShot().clear();
 			final int shot = mystic ? BLESSED_SPIRITSHOTS[grade] : SOULSHOTS[grade];
 			topUp(player, shot, PhantomConfig.SUPPLY_SHOTS);
-			player.addAutoSoulShot(shot);
+			if (player.getInventory().getItemByItemId(shot) != null)
+			{
+				player.addAutoSoulShot(shot);
+			}
 		}
-		final int level = player.getLevel();
-		topUp(player, level < 20 ? HP_POTIONS[0] : (level < 40 ? HP_POTIONS[1] : HP_POTIONS[2]), PhantomConfig.SUPPLY_POTIONS);
-		topUp(player, SOE, 2);
 		final Weapon weapon = player.getActiveWeaponItem();
 		if ((weapon != null) && (weapon.getItemType() == WeaponType.BOW))
 		{
@@ -283,8 +319,14 @@ public final class PhantomGear
 		}
 	}
 	
-	/** Loot that is not gear or supplies is "sold" to a merchant: turned into adena and removed (keeps the inventory and the DB small). */
-	public static int sellLoot(Player player)
+	/**
+	 * Loot that is not gear or supplies is sold to a merchant at the NPC price (half the reference price). A store keeper keeps materials and gear
+	 * (its store stock).
+	 * @param player the phantom
+	 * @param keepMaterials true to keep materials (store keepers)
+	 * @return how many stacks were sold
+	 */
+	public static int sellLoot(Player player, boolean keepMaterials)
 	{
 		final Set<Integer> keep = new HashSet<>();
 		for (int[] list : new int[][]
@@ -306,9 +348,9 @@ public final class PhantomGear
 		int sold = 0;
 		for (Item item : new ArrayList<>(player.getInventory().getItems()))
 		{
-			if (item.isEquipped() || keep.contains(item.getId()) || item.isQuestItem())
+			if (item.isEquipped() || keep.contains(item.getId()) || item.isQuestItem() || (keepMaterials && (PhantomEconomy.category(item.getId()) != PhantomEconomy.Category.OTHER)))
 			{
-				continue;
+				continue; // store stock: materials and gear
 			}
 			gain += ((long) item.getReferencePrice() * item.getCount() * PhantomConfig.SELL_LOOT_PERCENT) / 200;
 			player.getInventory().destroyItem(ItemProcessType.SELL, item, player, null);
@@ -316,7 +358,9 @@ public final class PhantomGear
 		}
 		if (gain > 0)
 		{
-			player.getInventory().addItem(ItemProcessType.SELL, ADENA, (int) Math.min(gain, 50_000_000), player, null);
+			final int g = (int) Math.min(gain, 50_000_000);
+			player.getInventory().addItem(ItemProcessType.SELL, ADENA, g, player, null);
+			PhantomEconomy.ADENA_EARNED_NPC.addAndGet(g);
 		}
 		return sold;
 	}

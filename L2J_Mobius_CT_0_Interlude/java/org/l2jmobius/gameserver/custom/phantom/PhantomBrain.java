@@ -36,12 +36,17 @@ public class PhantomBrain
 		FARM,
 		REST,
 		RETURN,
-		DEAD
+		DEAD,
+		/** Sitting in a private store in town. */
+		SHOP,
+		/** In a party: following and assisting the leader. */
+		FOLLOW
 	}
 	
 	private final Player _player;
 	private final String _homeTown;
 	private final boolean _farmer;
+	private final boolean _merchant;
 	private volatile boolean _running = true;
 	
 	private State _state = State.TOWN;
@@ -61,6 +66,15 @@ public class PhantomBrain
 	private int _lastY;
 	private int _stuck;
 	
+	// Store.
+	private long _shopAdena;
+	private int _shopStacks;
+	
+	// Party.
+	private volatile Player _leader;
+	private long _partyUntil;
+	private volatile boolean _groupLeader;
+	
 	// Stats for //phantom_info.
 	private int _kills;
 	private int _deaths;
@@ -73,6 +87,7 @@ public class PhantomBrain
 		_player = player;
 		_homeTown = homeTown;
 		_farmer = farmer;
+		_merchant = PhantomConfig.SHOP_ENABLED && (Rnd.get(100) < PhantomConfig.SHOP_PERCENT);
 		_lastLevel = player.getLevel();
 		_stateUntil = System.currentTimeMillis() + (Rnd.get(10, 60) * 1000L);
 		_nextThink = System.currentTimeMillis() + Rnd.get(200, PhantomConfig.THINK_MAX_MS);
@@ -123,6 +138,52 @@ public class PhantomBrain
 		return _trips;
 	}
 	
+	public boolean isMerchant()
+	{
+		return _merchant;
+	}
+	
+	public boolean isFollowing()
+	{
+		return _leader != null;
+	}
+	
+	public Player getLeader()
+	{
+		return _leader;
+	}
+	
+	public void setGroupLeader(boolean value)
+	{
+		_groupLeader = value;
+	}
+	
+	/**
+	 * Join a party member role: follow and assist the leader until the time is over (live leader) or the leader goes back to town (phantom leader).
+	 * @param leader the party leader
+	 * @param until end time (ms)
+	 */
+	public void followLeader(Player leader, long until)
+	{
+		releaseTarget();
+		PhantomManager.getInstance().leaveSpot(this);
+		_leader = leader;
+		_partyUntil = until;
+		_state = State.FOLLOW;
+		_nextThink = System.currentTimeMillis() + 500;
+		if (_player.isSitting())
+		{
+			_player.standUp();
+		}
+	}
+	
+	/** Gatekeeper-style teleport next to another player. */
+	public void teleportNear(Player target)
+	{
+		_player.broadcastPacket(new MagicSkillUse(_player, _player, 2036, 1, 0, 0));
+		teleport(PhantomManager.randomPointNear(new Location(target.getX(), target.getY(), target.getZ()), 200));
+	}
+	
 	public boolean isRunning()
 	{
 		return _running;
@@ -133,6 +194,12 @@ public class PhantomBrain
 		_running = false;
 		releaseTarget();
 		PhantomManager.getInstance().leaveSpot(this);
+		PhantomStores.close(_player);
+		if (_player.isInParty())
+		{
+			PhantomParty.leave(_player, false);
+		}
+		_leader = null;
 	}
 	
 	/** @return a short Russian place name for chat: the hunting zone or the town. */
@@ -161,7 +228,7 @@ public class PhantomBrain
 			LOGGER.warning("Phantoms: tick error for " + _player.getName() + ": " + e);
 		}
 		long delay = Rnd.get(PhantomConfig.THINK_MIN_MS, PhantomConfig.THINK_MAX_MS);
-		if ((_state == State.TOWN) || (_state == State.REST) || (_state == State.DEAD))
+		if ((_state == State.TOWN) || (_state == State.REST) || (_state == State.DEAD) || (_state == State.SHOP))
 		{
 			delay *= 2;
 		}
@@ -206,6 +273,8 @@ public class PhantomBrain
 			case FARM -> thinkFarm(now);
 			case REST -> thinkRest(now);
 			case RETURN -> thinkReturn(now);
+			case SHOP -> thinkShop(now);
+			case FOLLOW -> thinkFollow(now);
 			default -> enterTown(now, 30);
 		}
 	}
@@ -216,6 +285,11 @@ public class PhantomBrain
 	{
 		releaseTarget();
 		PhantomManager.getInstance().leaveSpot(this);
+		if (_groupLeader)
+		{
+			_groupLeader = false;
+			PhantomParty.leave(_player, true);
+		}
 		_spot = null;
 		_state = State.TOWN;
 		_stateUntil = now + (seconds * 1000L);
@@ -225,10 +299,10 @@ public class PhantomBrain
 	/** What a player does in town between hunts: sell, new class and skills, gear for the level, supplies. */
 	private void prepareInTown()
 	{
-		PhantomGear.sellLoot(_player);
+		PhantomGear.sellLoot(_player, _merchant);
 		PhantomGear.changeClassIfDue(_player);
 		PhantomGear.learnSkills(_player);
-		PhantomGear.equipForLevel(_player);
+		PhantomGear.equipForLevel(_player, true);
 		PhantomGear.restock(_player);
 		_player.setCurrentHpMp(_player.getMaxHp(), _player.getMaxMp());
 		_player.setCurrentCp(_player.getMaxCp());
@@ -245,6 +319,14 @@ public class PhantomBrain
 		}
 		if (now > _stateUntil)
 		{
+			if (_merchant && (Rnd.get(100) < (_farmer ? 40 : 85)) && PhantomStores.open(this))
+			{
+				_state = State.SHOP;
+				_stateUntil = now + (Rnd.get(PhantomConfig.SHOP_MIN_MINUTES, PhantomConfig.SHOP_MAX_MINUTES) * 60_000L);
+				_shopAdena = _player.getAdena();
+				_shopStacks = stacks();
+				return;
+			}
 			if (_farmer || (Rnd.get(100) < 25))
 			{
 				if (goFarm(now))
@@ -327,7 +409,159 @@ public class PhantomBrain
 		_stateUntil = now + 120_000;
 		_farmUntil = now + (Rnd.get(PhantomConfig.FARM_MIN_MINUTES, PhantomConfig.FARM_MAX_MINUTES) * 60_000L);
 		_stuck = 0;
+		if (Rnd.get(100) < PhantomConfig.GROUP_PERCENT)
+		{
+			PhantomParty.formGroup(this);
+		}
 		return true;
+	}
+	
+	// ------------------------------------------------------------------ store
+	
+	private int stacks()
+	{
+		final int sell = _player.getSellList() == null ? 0 : _player.getSellList().getItemCount();
+		final int buy = _player.getBuyList() == null ? 0 : _player.getBuyList().getItemCount();
+		return sell + buy;
+	}
+	
+	/** Count what live players bought from / sold to the store (adena change). */
+	private void trackShop()
+	{
+		final long adena = _player.getAdena();
+		final long diff = adena - _shopAdena;
+		if (diff > 0)
+		{
+			PhantomEconomy.ADENA_EARNED_STORES.addAndGet(diff);
+		}
+		else if (diff < 0)
+		{
+			PhantomEconomy.ADENA_SPENT_STORES.addAndGet(-diff);
+		}
+		_shopAdena = adena;
+		final int st = stacks();
+		if ((diff != 0) || (st != _shopStacks))
+		{
+			ambient("store_done", "store_done", 50);
+		}
+		_shopStacks = st;
+	}
+	
+	private void thinkShop(long now)
+	{
+		trackShop();
+		if (!_player.isInStoreMode() || (now > _stateUntil))
+		{
+			PhantomStores.close(_player);
+			enterTown(now, Rnd.get(PhantomConfig.TOWN_MIN_SEC, PhantomConfig.TOWN_MAX_SEC));
+		}
+	}
+	
+	// ------------------------------------------------------------------ party
+	
+	/** Leave the party role: back to town (by scroll when outside). */
+	private void stopFollow(long now, boolean leaveParty, boolean polite)
+	{
+		_leader = null;
+		releaseTarget();
+		if (leaveParty)
+		{
+			PhantomParty.leave(_player, polite);
+		}
+		if (_player.isInsideZone(ZoneId.PEACE))
+		{
+			enterTown(now, Rnd.get(PhantomConfig.TOWN_MIN_SEC, PhantomConfig.TOWN_MAX_SEC));
+		}
+		else
+		{
+			_state = State.FARM;
+			startReturn(now);
+		}
+	}
+	
+	private void thinkFollow(long now)
+	{
+		final Player leader = _leader;
+		final org.l2jmobius.gameserver.entity.groups.Party party = _player.getParty();
+		if ((leader == null) || !leader.isOnline() || (party == null) || !party.containsPlayer(leader))
+		{
+			stopFollow(now, party != null, false);
+			return;
+		}
+		final boolean liveLeader = !PhantomManager.isPhantom(leader);
+		final Monster attacker = findMobAttacker();
+		if (liveLeader && (now > _partyUntil) && (attacker == null) && !_player.isInCombat())
+		{
+			stopFollow(now, true, true);
+			return;
+		}
+		
+		// Survival.
+		final double hp = _player.getCurrentHp() / _player.getMaxHp();
+		if (((hp * 100) < PhantomConfig.POTION_HP_PERCENT) && PhantomGear.usePotion(_player))
+		{
+			_potions++;
+		}
+		if (!_player.isCastingNow())
+		{
+			final Skill heal = PhantomGear.healSkill(_player);
+			if (heal != null)
+			{
+				final Player hurt = (leader.getCurrentHp() / leader.getMaxHp()) < 0.6 ? leader : (hp < 0.55 ? _player : null);
+				if ((hurt != null) && !hurt.isDead() && (_player.calculateDistance2D(hurt) < 900))
+				{
+					_player.setTarget(hurt);
+					_player.useMagic(heal, false, false);
+					return;
+				}
+			}
+		}
+		
+		final double dist = _player.calculateDistance2D(leader);
+		if (dist > 4000)
+		{
+			if (!_player.isInCombat())
+			{
+				teleportNear(leader);
+			}
+			return;
+		}
+		
+		// Assist: our attacker first, then the leader's target.
+		Monster target = attacker;
+		if ((target == null) && (leader.getTarget() instanceof Monster mob) && !mob.isDead() && (leader.isInCombat() || mob.isInCombat()) && (_player.calculateDistance2D(mob) < 1500))
+		{
+			target = mob;
+		}
+		if ((_target != null) && (_target.isDead() || !_target.isSpawned()))
+		{
+			if (_target.isDead())
+			{
+				_kills++;
+			}
+			releaseTarget();
+		}
+		if (target != null)
+		{
+			if (target != _target)
+			{
+				releaseTarget();
+				setTarget(target, now);
+			}
+			attack(target, _player.getPlayerClass().isMage());
+			return;
+		}
+		if (dist > 400)
+		{
+			moveTo(PhantomManager.randomPointNear(new Location(leader.getX(), leader.getY(), leader.getZ()), 150));
+			return;
+		}
+		final Skill buff = PhantomGear.missingSelfBuff(_player);
+		if ((buff != null) && !_player.isCastingNow())
+		{
+			_player.setTarget(_player);
+			_player.useMagic(buff, false, false);
+		}
 	}
 	
 	// ------------------------------------------------------------------ travel
@@ -683,6 +917,13 @@ public class PhantomBrain
 			_state = State.DEAD;
 			_deadSince = now;
 			_deaths++;
+			final Player leader = _leader;
+			if ((leader != null) && PhantomManager.isPhantom(leader))
+			{
+				// A phantom group member that died goes home on its own.
+				_leader = null;
+				PhantomParty.leave(_player, false);
+			}
 			releaseTarget();
 			PhantomManager.getInstance().leaveSpot(this);
 			ambient("death", "amb_death", PhantomConfig.CHAT_EVENT_PERCENT);
@@ -700,11 +941,15 @@ public class PhantomBrain
 			teleport(PhantomManager.randomPointNear(town, PhantomConfig.TOWN_RADIUS / 2));
 		}
 		enterTown(now, Rnd.get(PhantomConfig.TOWN_MIN_SEC, PhantomConfig.TOWN_MAX_SEC));
+		if (_leader != null)
+		{
+			_state = State.FOLLOW; // back to the live party leader
+		}
 	}
 	
 	// ------------------------------------------------------------------ helpers
 	
-	private void ambient(String section, String ruSection, int percent)
+	void ambient(String section, String ruSection, int percent)
 	{
 		if (!PhantomConfig.CHAT_ENABLED || (Rnd.get(100) >= percent))
 		{
