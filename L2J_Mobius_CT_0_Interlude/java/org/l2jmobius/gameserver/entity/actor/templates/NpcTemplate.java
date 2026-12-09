@@ -33,6 +33,7 @@ import org.l2jmobius.gameserver.config.RatesConfig;
 import org.l2jmobius.gameserver.config.custom.ChampionMonstersConfig;
 import org.l2jmobius.gameserver.config.custom.NpcStatMultipliersConfig;
 import org.l2jmobius.gameserver.config.custom.PremiumSystemConfig;
+import org.l2jmobius.gameserver.custom.stage.ServerStage;
 import org.l2jmobius.gameserver.data.sql.CharInfoTable;
 import org.l2jmobius.gameserver.data.xml.ItemData;
 import org.l2jmobius.gameserver.data.xml.NpcData;
@@ -671,6 +672,12 @@ public class NpcTemplate extends CreatureTemplate
 	}
 	
 	public List<ItemHolder> calculateDrops(DropType dropType, Creature victim, Creature killer)
+	{
+		// Server stage: drops and spoil above the open grade are removed.
+		return ServerStage.filterDrops(calculateDropsUnfiltered(dropType, victim, killer));
+	}
+	
+	private List<ItemHolder> calculateDropsUnfiltered(DropType dropType, Creature victim, Creature killer)
 	{
 		if (dropType == DropType.DROP)
 		{

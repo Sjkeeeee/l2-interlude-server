@@ -23,6 +23,7 @@ package org.l2jmobius.gameserver.entity.actor.stat;
 import org.l2jmobius.gameserver.config.PlayerConfig;
 import org.l2jmobius.gameserver.config.RatesConfig;
 import org.l2jmobius.gameserver.custom.phantom.PhantomStage;
+import org.l2jmobius.gameserver.custom.stage.ServerStage;
 import org.l2jmobius.gameserver.data.holders.PetLevelData;
 import org.l2jmobius.gameserver.data.xml.ExperienceData;
 import org.l2jmobius.gameserver.data.xml.PetDataTable;
@@ -83,8 +84,8 @@ public class PlayerStat extends PlayableStat
 			return false;
 		}
 		
-		// Server stage level cap (custom/phantom, StageEnabled).
-		final long allowed = PhantomStage.capExp(player, value);
+		// Server stage level cap (custom/stage ServerStage.ini; the phantom stage delegates to it).
+		final long allowed = PhantomStage.capExp(player, ServerStage.capExp(player, value));
 		if ((value > 0) && (allowed <= 0))
 		{
 			return false;

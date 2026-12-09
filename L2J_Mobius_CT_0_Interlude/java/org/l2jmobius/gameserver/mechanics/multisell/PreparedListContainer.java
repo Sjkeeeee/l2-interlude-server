@@ -23,6 +23,7 @@ package org.l2jmobius.gameserver.mechanics.multisell;
 import java.util.ArrayList;
 import java.util.Collection;
 
+import org.l2jmobius.gameserver.custom.stage.ServerStage;
 import org.l2jmobius.gameserver.entity.actor.Npc;
 import org.l2jmobius.gameserver.entity.actor.Player;
 import org.l2jmobius.gameserver.entity.item.instance.Item;
@@ -89,6 +90,9 @@ public class PreparedListContainer extends ListContainer
 				_entries.add(new PreparedEntry(ent, null, getApplyTaxes(), false, taxRate));
 			}
 		}
+		
+		// Server stage: entries giving items above the open grade are hidden (and so cannot be chosen).
+		_entries.removeIf(entry -> entry.getProducts().stream().anyMatch(product -> ServerStage.isShopLocked(product.getItemId(), true)));
 		
 		_npcsAllowed = template._npcsAllowed;
 	}

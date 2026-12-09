@@ -43,6 +43,7 @@ import org.l2jmobius.gameserver.config.custom.FakePlayersConfig;
 import org.l2jmobius.gameserver.config.custom.PrivateStoreRangeConfig;
 import org.l2jmobius.gameserver.config.custom.PvpAnnounceConfig;
 import org.l2jmobius.gameserver.config.custom.PvpRewardItemConfig;
+import org.l2jmobius.gameserver.custom.stage.ServerStage;
 import org.l2jmobius.gameserver.data.xml.DynamicExpRateData;
 import org.l2jmobius.gameserver.data.xml.ItemData;
 import org.l2jmobius.gameserver.data.xml.NpcData;
@@ -1266,6 +1267,9 @@ public class Npc extends Creature
 		{
 			initSeenCreatures();
 		}
+		
+		// Server stage: bosses of later stages sleep (invisible, invulnerable, no AI).
+		ServerStage.onNpcSpawn(this);
 	}
 	
 	public static void addCreatureSeeId(int id)

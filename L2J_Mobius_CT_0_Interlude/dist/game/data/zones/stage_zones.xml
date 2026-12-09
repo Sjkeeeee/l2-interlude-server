@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<list enabled="true" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../xsd/zones.xsd">
+	<!-- Server stages: plain areas (no effect of their own) that config/Custom/ServerStage.ini (ZoneStages) can close until a stage. -->
+	<!-- Boss lairs that already have a zone (Queen Ant 12012, Zaken 70053, Baium 70051, Sailren 70049, Antharas 70050, Valakas 70052, Frintezza 70054) are used directly. -->
+	<zone name="Stage Core Lair" id="79001" type="StageZone" shape="Cylinder" minZ="-6700" maxZ="-6200" rad="1500">
+		<node X="17726" Y="108915" />
+	</zone>
+	<!-- Imperial Tomb inner halls (not the surface ghosts at -2800 and not the Four Sepulchers at -7200). -->
+	<zone name="Stage Imperial Tomb" id="79002" type="StageZone" shape="Cuboid" minZ="-6800" maxZ="-3200">
+		<node X="174000" Y="-85000" />
+		<node X="190500" Y="-74000" />
+	</zone>
+	<!-- Forge of the Gods, both levels (the gatekeeper "Top Level" point 173436 -112725 is inside, the "Entrance" 169533 -116228 is not). -->
+	<zone name="Stage Forge of the Gods" id="79003" type="StageZone" shape="Cuboid" minZ="-6300" maxZ="-500">
+		<node X="173000" Y="-122500" />
+		<node X="194500" Y="-105000" />
+	</zone>
+</list>

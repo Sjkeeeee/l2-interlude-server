@@ -48,6 +48,7 @@ import org.l2jmobius.gameserver.config.custom.OfflineTradeConfig;
 import org.l2jmobius.gameserver.config.custom.PremiumSystemConfig;
 import org.l2jmobius.gameserver.config.custom.SellBuffsConfig;
 import org.l2jmobius.gameserver.config.custom.WeddingConfig;
+import org.l2jmobius.gameserver.custom.stage.ServerStage;
 import org.l2jmobius.gameserver.data.AugmentationData;
 import org.l2jmobius.gameserver.data.MerchantPriceConfigTable;
 import org.l2jmobius.gameserver.data.SchemeBufferTable;
@@ -291,6 +292,7 @@ public class GameServer
 		SchemeBufferTable.getInstance();
 		ZoneManager.getInstance();
 		GrandBossManager.getInstance().initZones();
+		ServerStage.init();
 		EventDropManager.getInstance();
 		
 		printSection("Olympiad");

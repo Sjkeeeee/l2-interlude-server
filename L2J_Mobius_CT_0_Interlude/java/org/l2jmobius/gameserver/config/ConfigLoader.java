@@ -64,6 +64,7 @@ import org.l2jmobius.gameserver.config.custom.WalkerBotProtectionConfig;
 import org.l2jmobius.gameserver.config.custom.WarehouseSortingConfig;
 import org.l2jmobius.gameserver.config.custom.WeddingConfig;
 import org.l2jmobius.gameserver.custom.phantom.PhantomConfig;
+import org.l2jmobius.gameserver.custom.stage.ServerStageConfig;
 
 /**
  * Central configuration loader for initializing all server configuration components.<br>
@@ -118,6 +119,7 @@ public class ConfigLoader
 		OfflinePlayConfig.load();
 		OfflineTradeConfig.load();
 		PhantomConfig.load();
+		ServerStageConfig.load();
 		OnlineInfoConfig.load();
 		PasswordChangeConfig.load();
 		PremiumSystemConfig.load();

@@ -7,6 +7,7 @@ import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.logging.Logger;
 
+import org.l2jmobius.gameserver.custom.stage.ServerStage;
 import org.l2jmobius.gameserver.data.xml.ExperienceData;
 import org.l2jmobius.gameserver.entity.actor.Player;
 import org.l2jmobius.gameserver.managers.GlobalVariablesManager;
@@ -28,19 +29,33 @@ public final class PhantomStage
 	{
 	}
 	
+	/** @return true when the server-wide stage (custom/stage, ServerStage.ini) is on: then every method here delegates to it. */
+	private static boolean server()
+	{
+		return ServerStage.enabled();
+	}
+	
 	public static boolean enabled()
 	{
-		return PhantomConfig.STAGE_ENABLED;
+		return server() || PhantomConfig.STAGE_ENABLED;
 	}
 	
 	public static int count()
 	{
+		if (server())
+		{
+			return ServerStage.count();
+		}
 		return Math.max(1, PhantomConfig.STAGE_NAMES.length);
 	}
 	
 	/** @return the current stage, 1-based. */
 	public static int current()
 	{
+		if (server())
+		{
+			return ServerStage.current() + 1;
+		}
 		if ("calendar".equals(PhantomConfig.STAGE_MODE) && !PhantomConfig.STAGE_START_DATE.isEmpty())
 		{
 			try
@@ -69,11 +84,20 @@ public final class PhantomStage
 	
 	public static void set(int stage)
 	{
+		if (server())
+		{
+			ServerStage.set(stage - 1, true);
+			return;
+		}
 		GlobalVariablesManager.getInstance().set(VAR, Math.max(1, Math.min(count(), stage)));
 	}
 	
 	public static String name(int stage)
 	{
+		if (server())
+		{
+			return ServerStage.name(stage - 1);
+		}
 		return ((stage >= 1) && (stage <= PhantomConfig.STAGE_NAMES.length)) ? PhantomConfig.STAGE_NAMES[stage - 1] : String.valueOf(stage);
 	}
 	
@@ -89,6 +113,10 @@ public final class PhantomStage
 	/** @return the level cap of the current stage, 0 = none (also when stages are off). */
 	public static int levelCap()
 	{
+		if (server())
+		{
+			return ServerStage.levelCap();
+		}
 		return enabled() ? pick(PhantomConfig.STAGE_LEVEL_CAPS, current()) : 0;
 	}
 	
@@ -126,6 +154,10 @@ public final class PhantomStage
 	 */
 	public static long capExp(Player player, long value)
 	{
+		if (server())
+		{
+			return ServerStage.capExp(player, value);
+		}
 		if ((value <= 0) || !enabled())
 		{
 			return value;
@@ -142,6 +174,10 @@ public final class PhantomStage
 	
 	public static String status()
 	{
+		if (server())
+		{
+			return ServerStage.status();
+		}
 		if (!enabled())
 		{
 			return "Stages: off (StageEnabled = False).";

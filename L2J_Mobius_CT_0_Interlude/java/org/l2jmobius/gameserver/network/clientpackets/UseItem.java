@@ -28,6 +28,7 @@ import org.l2jmobius.gameserver.ai.CreatureAI;
 import org.l2jmobius.gameserver.ai.Intention;
 import org.l2jmobius.gameserver.ai.NextAction;
 import org.l2jmobius.gameserver.config.PlayerConfig;
+import org.l2jmobius.gameserver.custom.stage.ServerStage;
 import org.l2jmobius.gameserver.data.xml.EnchantItemGroupsData;
 import org.l2jmobius.gameserver.entity.actor.Player;
 import org.l2jmobius.gameserver.entity.actor.enums.player.IllegalActionPunishmentType;
@@ -182,6 +183,13 @@ public class UseItem extends ClientPacket
 				sendSharedGroupUpdate(player, sharedReuseGroup, reuseOnGroup, reuseDelay);
 				return;
 			}
+		}
+		
+		// Server stage: items above the open grade (gear, shots, scrolls, recipes) cannot be used.
+		if (ServerStage.refuseItem(player, item))
+		{
+			player.sendPacket(ActionFailed.STATIC_PACKET);
+			return;
 		}
 		
 		player.onActionRequest();
