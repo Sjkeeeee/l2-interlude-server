@@ -590,7 +590,7 @@ class OlympiadGame
 		
 		final int playerOnePoints = playerOneStat.getInt(POINTS);
 		final int playerTwoPoints = playerTwoStat.getInt(POINTS);
-		final int pointDiff = Math.min(Math.min(playerOnePoints, playerTwoPoints) / _div, OlympiadConfig.OLYMPIAD_MAX_POINTS);
+		final int pointDiff = Math.clamp(Math.min(playerOnePoints, playerTwoPoints) / _div, 1, OlympiadConfig.OLYMPIAD_MAX_POINTS); // Interlude (aCis rev 409): at least 1 point changes hands.
 		
 		// Check for if a player defaulted before battle started
 		if (_playerOneDefaulted || _playerTwoDefaulted)
@@ -918,8 +918,8 @@ class OlympiadGame
 			
 			_sm = new SystemMessage(SystemMessageId.THERE_IS_NO_VICTOR_THE_MATCH_ENDS_IN_A_TIE);
 			broadcastMessage(_sm, true);
-			final int pointOneDiff = Math.min(playerOnePoints / 5, OlympiadConfig.OLYMPIAD_MAX_POINTS);
-			final int pointTwoDiff = Math.min(playerTwoPoints / 5, OlympiadConfig.OLYMPIAD_MAX_POINTS);
+			final int pointOneDiff = Math.min(playerOnePoints / _div, OlympiadConfig.OLYMPIAD_MAX_POINTS); // tie: same divider as the match type (aCis rev 409)
+			final int pointTwoDiff = Math.min(playerTwoPoints / _div, OlympiadConfig.OLYMPIAD_MAX_POINTS); // tie: same divider as the match type (aCis rev 409)
 			playerOneStat.set(POINTS, playerOnePoints - pointOneDiff);
 			playerTwoStat.set(POINTS, playerTwoPoints - pointTwoDiff);
 			playerOneStat.set(COMP_DRAWN, playerOneDrawn + 1);
