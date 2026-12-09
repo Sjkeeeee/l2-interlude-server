@@ -70,3 +70,6 @@ Desktop.ini
 *.iml
 .vscode/
 *.swp
+
+# Codex -> Grok handoff archives (built by tools/handoff/make_handoff.*)
+grok-handoff-*.zip
