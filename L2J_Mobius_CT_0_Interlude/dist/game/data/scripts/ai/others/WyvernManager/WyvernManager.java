@@ -46,7 +46,7 @@ public class WyvernManager extends Script
 	// Misc
 	private static final int CRYSTAL_B_GRADE = 1460;
 	private static final int WYVERN = 12621;
-	private static final int WYVERN_FEE = 25;
+	private static final int WYVERN_FEE = 10; // Interlude: 10 B-grade crystals (aCis rev 409 RequiredCrystalsNumber = 10).
 	private static final int STRIDER_LEVEL = 55;
 	private static final int[] STRIDERS =
 	{

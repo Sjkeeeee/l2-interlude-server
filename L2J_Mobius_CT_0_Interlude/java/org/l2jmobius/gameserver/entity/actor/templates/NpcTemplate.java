@@ -752,6 +752,113 @@ public class NpcTemplate extends CreatureTemplate
 		return (raid && (levelDifference < 0)) ? levelDifference - RAID_DROP_LEVEL_PENALTY_SHIFT : levelDifference;
 	}
 	
+	/**
+	 * Chance multiplier (rates, champion, premium, bonus drop rate) for one item of a drop group.
+	 * @param itemId the item id
+	 * @param item the item template
+	 * @param victim the killed npc
+	 * @param player the killer (may be null)
+	 * @return the multiplier, 1 on a plain x1 server
+	 */
+	private static double getGroupItemRateChance(int itemId, ItemTemplate item, Creature victim, Player player)
+	{
+		final boolean champion = victim.isChampion();
+		double rateChance = 1;
+		if (RatesConfig.RATE_DROP_CHANCE_BY_ID.get(itemId) != null)
+		{
+			rateChance *= RatesConfig.RATE_DROP_CHANCE_BY_ID.get(itemId);
+			if (champion && (itemId == Inventory.ADENA_ID))
+			{
+				rateChance *= ChampionMonstersConfig.CHAMPION_ADENAS_REWARDS_CHANCE;
+			}
+			
+			if ((itemId == Inventory.ADENA_ID) && (rateChance > 100))
+			{
+				rateChance = 100;
+			}
+		}
+		else if (item.hasExImmediateEffect())
+		{
+			rateChance *= RatesConfig.RATE_HERB_DROP_CHANCE_MULTIPLIER;
+		}
+		else if (victim.isRaid())
+		{
+			rateChance *= RatesConfig.RATE_RAID_DROP_CHANCE_MULTIPLIER;
+		}
+		else
+		{
+			rateChance *= RatesConfig.RATE_DEATH_DROP_CHANCE_MULTIPLIER * (champion ? ChampionMonstersConfig.CHAMPION_REWARDS_CHANCE : 1);
+		}
+		
+		// premium chance
+		if (player != null)
+		{
+			if (PremiumSystemConfig.PREMIUM_SYSTEM_ENABLED && player.hasPremiumStatus())
+			{
+				if (PremiumSystemConfig.PREMIUM_RATE_DROP_CHANCE_BY_ID.get(itemId) != null)
+				{
+					rateChance *= PremiumSystemConfig.PREMIUM_RATE_DROP_CHANCE_BY_ID.get(itemId);
+				}
+				else if (item.hasExImmediateEffect())
+				{
+					// TODO: Premium herb chance? :)
+				}
+				else if (victim.isRaid())
+				{
+					// TODO: Premium raid chance? :)
+				}
+				else
+				{
+					rateChance *= PremiumSystemConfig.PREMIUM_RATE_DROP_CHANCE;
+				}
+			}
+			
+			// bonus drop rate effect
+			rateChance *= player.getStat().getBonusDropRateMultiplier();
+		}
+		return rateChance;
+	}
+	
+	/**
+	 * Retail Interlude group chance (aCis DropCategory): returns the group chance when every item of the group has a x1 multiplier, otherwise -1 (custom rates keep the Mobius logic).
+	 * @param group the drop group
+	 * @param victim the killed npc
+	 * @param player the killer (may be null)
+	 * @return group chance in percent or -1
+	 */
+	private static double getRetailGroupChance(DropGroupHolder group, Creature victim, Player player)
+	{
+		for (DropHolder dropItem : group.getDropList())
+		{
+			final ItemTemplate item = ItemData.getInstance().getTemplate(dropItem.getItemId());
+			if ((item == null) || (getGroupItemRateChance(dropItem.getItemId(), item, victim, player) != 1))
+			{
+				return -1;
+			}
+		}
+		return group.getChance();
+	}
+	
+	/**
+	 * Picks one item of a drop group by its weight with a single random value, like retail and aCis.
+	 * @param group the drop group
+	 * @return the picked item or null when the weights sum below the roll
+	 */
+	private static DropHolder pickGroupItem(DropGroupHolder group)
+	{
+		final double roll = Rnd.nextDouble() * 100;
+		double cumulative = 0;
+		for (DropHolder dropItem : group.getDropList())
+		{
+			cumulative += dropItem.getChance();
+			if (roll < cumulative)
+			{
+				return dropItem;
+			}
+		}
+		return null;
+	}
+	
 	private List<ItemHolder> calculateGroupDrops(Creature victim, Creature killer)
 	{
 		// level difference calculations
@@ -769,67 +876,38 @@ public class NpcTemplate extends CreatureTemplate
 			double totalChance; // total group chance is 100
 			for (DropGroupHolder group : _dropGroups)
 			{
+				// Retail Interlude at x1 (aCis DropCategory): one roll for the group, then one item picked by weight.
+				// The Mobius loop below rolls every item again with its cumulative chance, which drops 2-3 times more often.
+				final double retailGroupChance = getRetailGroupChance(group, victim, player);
+				if (retailGroupChance >= 0)
+				{
+					if ((Rnd.nextDouble() * 100) < retailGroupChance)
+					{
+						final DropHolder picked = pickGroupItem(group);
+						if ((picked != null) && ((Rnd.nextDouble() * 100) <= (picked.getItemId() == Inventory.ADENA_ID ? levelGapChanceToDropAdena : levelGapChanceToDrop)))
+						{
+							final ItemHolder drop = calculateGroupDrop(group, picked, victim, killer, 100);
+							if (drop != null)
+							{
+								if (calculatedDrops == null)
+								{
+									calculatedDrops = new ArrayList<>();
+								}
+								calculatedDrops.add(drop);
+							}
+						}
+					}
+					continue;
+				}
+				
 				totalChance = 0;
 				GROUP_DROP: for (DropHolder dropItem : group.getDropList())
 				{
 					final int itemId = dropItem.getItemId();
 					final ItemTemplate item = ItemData.getInstance().getTemplate(itemId);
-					final boolean champion = victim.isChampion();
 					
 					// chance
-					double rateChance = 1;
-					if (RatesConfig.RATE_DROP_CHANCE_BY_ID.get(itemId) != null)
-					{
-						rateChance *= RatesConfig.RATE_DROP_CHANCE_BY_ID.get(itemId);
-						if (champion && (itemId == Inventory.ADENA_ID))
-						{
-							rateChance *= ChampionMonstersConfig.CHAMPION_ADENAS_REWARDS_CHANCE;
-						}
-						
-						if ((itemId == Inventory.ADENA_ID) && (rateChance > 100))
-						{
-							rateChance = 100;
-						}
-					}
-					else if (item.hasExImmediateEffect())
-					{
-						rateChance *= RatesConfig.RATE_HERB_DROP_CHANCE_MULTIPLIER;
-					}
-					else if (victim.isRaid())
-					{
-						rateChance *= RatesConfig.RATE_RAID_DROP_CHANCE_MULTIPLIER;
-					}
-					else
-					{
-						rateChance *= RatesConfig.RATE_DEATH_DROP_CHANCE_MULTIPLIER * (champion ? ChampionMonstersConfig.CHAMPION_REWARDS_CHANCE : 1);
-					}
-					
-					// premium chance
-					if (player != null)
-					{
-						if (PremiumSystemConfig.PREMIUM_SYSTEM_ENABLED && player.hasPremiumStatus())
-						{
-							if (PremiumSystemConfig.PREMIUM_RATE_DROP_CHANCE_BY_ID.get(itemId) != null)
-							{
-								rateChance *= PremiumSystemConfig.PREMIUM_RATE_DROP_CHANCE_BY_ID.get(itemId);
-							}
-							else if (item.hasExImmediateEffect())
-							{
-								// TODO: Premium herb chance? :)
-							}
-							else if (victim.isRaid())
-							{
-								// TODO: Premium raid chance? :)
-							}
-							else
-							{
-								rateChance *= PremiumSystemConfig.PREMIUM_RATE_DROP_CHANCE;
-							}
-						}
-						
-						// bonus drop rate effect
-						rateChance *= player.getStat().getBonusDropRateMultiplier();
-					}
+					final double rateChance = getGroupItemRateChance(itemId, item, victim, player);
 					
 					// only use total chance on x1, custom rates break this logic because total chance is more than 100%
 					if (rateChance == 1)

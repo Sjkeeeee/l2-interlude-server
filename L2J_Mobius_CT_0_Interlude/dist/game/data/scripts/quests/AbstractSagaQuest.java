@@ -642,8 +642,9 @@ public abstract class AbstractSagaQuest extends Quest
 					}
 					else
 					{
+						st1.unset("kills");
 						giveItems(player, _items[5], 1);
-						st.setCond(7, true);
+						st1.setCond(7, true);
 					}
 				}
 				return;

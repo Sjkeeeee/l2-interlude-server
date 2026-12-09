@@ -92,15 +92,15 @@
 		</skill>
 		<skill skillName="Clan Spirit" skillId="371" skillLevel="1" getLevel="6" levelUpSp="800">
 			<socialClass>BARON</socialClass>
-			<item id="8160" count="1" /> <!-- Memento Mori (A-Grade) -->
+			<item id="8169" count="1" /> <!-- Nonliving Nucleus (A-Grade), as in aCis rev 409 -->
 		</skill>
 		<skill skillName="Clan Spirit" skillId="371" skillLevel="2" getLevel="6" levelUpSp="800">
 			<socialClass>BARON</socialClass>
-			<item id="8160" count="1" /> <!-- Memento Mori (A-Grade) -->
+			<item id="8169" count="1" /> <!-- Nonliving Nucleus (A-Grade), as in aCis rev 409 -->
 		</skill>
 		<skill skillName="Clan Spirit" skillId="371" skillLevel="3" getLevel="6" levelUpSp="800">
 			<socialClass>BARON</socialClass>
-			<item id="8160" count="1" /> <!-- Memento Mori (A-Grade) -->
+			<item id="8169" count="1" /> <!-- Nonliving Nucleus (A-Grade), as in aCis rev 409 -->
 		</skill>
 		<skill skillName="Clan Luck" skillId="390" skillLevel="1" getLevel="7" levelUpSp="2200">
 			<socialClass>HEIR</socialClass>
