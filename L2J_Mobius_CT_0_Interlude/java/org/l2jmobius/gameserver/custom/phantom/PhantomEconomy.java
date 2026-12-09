@@ -130,7 +130,29 @@ public final class PhantomEconomy
 		final KbItem kb = ITEMS.get(itemId);
 		final ItemTemplate t = ItemData.getInstance().getTemplate(itemId);
 		final int ref = t == null ? 0 : t.getReferencePrice();
+		// Consumables (shots, potions, arrows): the datapack price is the NPC price; the KB table holds bogus 100 for many shots.
+		if ((ref > 0) && isConsumableLike(itemId, kb))
+		{
+			return ref;
+		}
 		return Math.max(1, Math.max(kb == null ? 0 : kb.shopPrice(), ref));
+	}
+	
+	private static boolean isConsumableLike(int itemId, KbItem kb)
+	{
+		if (CONSUMABLES.contains(itemId))
+		{
+			return true;
+		}
+		if (kb == null)
+		{
+			return false;
+		}
+		return switch (kb.kind())
+		{
+			case "potion", "scroll", "arrow" -> true;
+			default -> kb.en().startsWith("Soulshot") || kb.en().startsWith("Spiritshot") || kb.en().startsWith("Blessed Spiritshot");
+		};
 	}
 	
 	public static Category category(int itemId)

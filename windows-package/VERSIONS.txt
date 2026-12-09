@@ -1,11 +1,11 @@
 L2Mobius-Interlude-Server package - pinned versions
 ===================================================
-Server        : fork Sjkeeeee/l2-interlude-server, main after step 5 PR (phantom endgame: raids, player-store trading, sieges, olympiad, clan level-ups)
+Server        : fork Sjkeeeee/l2-interlude-server, main after step 6A PR (phantom price fix, one siege per clan, crash auto-restart, backup scripts)
                 https://github.com/Sjkeeeee/l2-interlude-server
-                L2J_Mobius CT_0_Interlude + PR #1-#25 (formulas, dupes, packet queue, boss/monster AI, geodata support,
+                L2J_Mobius CT_0_Interlude + PR #1-#26 (formulas, dupes, packet queue, boss/monster AI, geodata support,
                 data fixes, questbot, phantom players phase 1-2, server stages,
                 phantom fresh start, Elmorelab checklist fixes, sieges/bosses,
-                rates presets and retail configs, phantom endgame)
+                rates presets and retail configs, phantom endgame, ops: auto-restart + DB backups)
                 built with Eclipse Temurin 27.0.1.1+4 + Ant 1.10.15
 Protocol      : 746 (Interlude)
 Java runtime  : Eclipse Temurin 27.0.1.1+4 x64 (downloaded by install.bat)

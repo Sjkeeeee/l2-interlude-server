@@ -940,6 +940,19 @@ public final class PhantomEndgame
 		return 0;
 	}
 	
+	/** A phantom clan takes part in at most one castle siege at a time. */
+	private static boolean registeredAnywhere(Clan clan)
+	{
+		for (Castle c : CastleManager.getInstance().getCastles())
+		{
+			if (SiegeManager.getInstance().checkIsRegistered(clan, c.getResidenceId()))
+			{
+				return true;
+			}
+		}
+		return false;
+	}
+	
 	/** Registration for the next sieges, approval of defenders for castles of phantom clans, members sent to sieges in progress. */
 	public static String siegeTick()
 	{
@@ -970,7 +983,7 @@ public final class PhantomEndgame
 				}
 				for (Clan clan : clans)
 				{
-					if ((clan.getLevel() < minLevel) || (clan.getCastleId() > 0) || SiegeManager.getInstance().checkIsRegistered(clan, castle.getResidenceId()) || siege.checkIfAlreadyRegisteredForSameDay(clan))
+					if ((clan.getLevel() < minLevel) || (clan.getCastleId() > 0) || registeredAnywhere(clan) || siege.checkIfAlreadyRegisteredForSameDay(clan))
 					{
 						continue;
 					}
