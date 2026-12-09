@@ -182,6 +182,7 @@ import handlers.chat.commands.admin.AdminShutdown;
 import handlers.chat.commands.admin.AdminSiege;
 import handlers.chat.commands.admin.AdminSkill;
 import handlers.chat.commands.admin.AdminSpawn;
+import handlers.chat.commands.admin.AdminStage;
 import handlers.chat.commands.admin.AdminSummon;
 import handlers.chat.commands.admin.AdminSuperHaste;
 import handlers.chat.commands.admin.AdminTarget;
@@ -397,6 +398,7 @@ public class MasterHandler
 			AdminSiege.class,
 			AdminSkill.class,
 			AdminSpawn.class,
+			AdminStage.class,
 			AdminSummon.class,
 			AdminSuperHaste.class,
 			AdminTarget.class,

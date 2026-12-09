@@ -76,6 +76,7 @@ import org.l2jmobius.gameserver.config.custom.PvpAnnounceConfig;
 import org.l2jmobius.gameserver.config.custom.PvpRewardItemConfig;
 import org.l2jmobius.gameserver.config.custom.PvpTitleColorConfig;
 import org.l2jmobius.gameserver.config.custom.RebirthConfig;
+import org.l2jmobius.gameserver.custom.stage.ServerStage;
 import org.l2jmobius.gameserver.data.enums.CategoryType;
 import org.l2jmobius.gameserver.data.holders.AccessLevel;
 import org.l2jmobius.gameserver.data.holders.PetLevelData;
@@ -2190,6 +2191,12 @@ public class Player extends Playable
 		// Check if the item is in the inventory.
 		final ItemLocation itemLocation = item.getItemLocation();
 		if ((itemLocation != ItemLocation.INVENTORY) && (itemLocation != ItemLocation.PAPERDOLL))
+		{
+			return;
+		}
+		
+		// Server stage: items above the open grade cannot be equipped.
+		if (ServerStage.refuseItem(this, item))
 		{
 			return;
 		}

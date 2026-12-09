@@ -30,6 +30,7 @@ import org.l2jmobius.commons.threads.ThreadPool;
 import org.l2jmobius.commons.util.Rnd;
 import org.l2jmobius.gameserver.config.GeneralConfig;
 import org.l2jmobius.gameserver.config.PlayerConfig;
+import org.l2jmobius.gameserver.custom.stage.ServerStage;
 import org.l2jmobius.gameserver.data.enums.StatType;
 import org.l2jmobius.gameserver.data.holders.RecipeHolder;
 import org.l2jmobius.gameserver.data.holders.RecipeStatHolder;
@@ -94,6 +95,12 @@ public class RecipeManager
 			return;
 		}
 		
+		// Server stage: items above the open grade cannot be crafted.
+		if (ServerStage.refuseCraft(player, recipeList))
+		{
+			return;
+		}
+		
 		if (!manufacturer.getDwarvenRecipeBook().contains(recipeList) && !manufacturer.getCommonRecipeBook().contains(recipeList))
 		{
 			PunishmentManager.handleIllegalPlayerAction(player, "Warning!! Character " + player.getName() + " of account " + player.getAccountName() + " sent a false recipe id.", GeneralConfig.DEFAULT_PUNISH);
@@ -133,6 +140,12 @@ public class RecipeManager
 		
 		final RecipeList recipeList = RecipeData.getInstance().getValidRecipeList(player, recipeListId);
 		if (recipeList == null)
+		{
+			return;
+		}
+		
+		// Server stage: items above the open grade cannot be crafted.
+		if (ServerStage.refuseCraft(player, recipeList))
 		{
 			return;
 		}

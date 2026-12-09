@@ -22,6 +22,7 @@ import java.util.List;
 import java.util.logging.Logger;
 
 import org.l2jmobius.gameserver.config.PlayerConfig;
+import org.l2jmobius.gameserver.custom.stage.ServerStage;
 import org.l2jmobius.gameserver.data.xml.ItemData;
 import org.l2jmobius.gameserver.entity.actor.Npc;
 import org.l2jmobius.gameserver.entity.actor.Player;
@@ -178,6 +179,12 @@ public class TeleportHolder
 		if (loc == null)
 		{
 			LOGGER.warning(player + " requested unknown teleport location " + locId + " within list " + _name + "!");
+			return;
+		}
+		
+		// Server stage: zones of later stages are closed.
+		if (ServerStage.refuseTeleport(player, loc.getX(), loc.getY(), loc.getZ()))
+		{
 			return;
 		}
 		

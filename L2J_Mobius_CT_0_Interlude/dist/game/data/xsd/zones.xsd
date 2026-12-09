@@ -143,6 +143,7 @@
 									<xs:enumeration value="ResidenceTeleportZone" />
 									<xs:enumeration value="RespawnZone" />
 									<xs:enumeration value="ScriptZone" />
+									<xs:enumeration value="StageZone" />
 									<xs:enumeration value="SiegableHallZone" />
 									<xs:enumeration value="SiegeZone" />
 									<xs:enumeration value="SwampZone" />

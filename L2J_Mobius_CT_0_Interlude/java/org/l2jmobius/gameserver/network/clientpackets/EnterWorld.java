@@ -35,6 +35,7 @@ import org.l2jmobius.gameserver.config.custom.OfflineTradeConfig;
 import org.l2jmobius.gameserver.config.custom.PremiumSystemConfig;
 import org.l2jmobius.gameserver.config.custom.ScreenWelcomeMessageConfig;
 import org.l2jmobius.gameserver.config.custom.WeddingConfig;
+import org.l2jmobius.gameserver.custom.stage.ServerStage;
 import org.l2jmobius.gameserver.data.sql.AnnouncementsTable;
 import org.l2jmobius.gameserver.data.sql.ClanHallTable;
 import org.l2jmobius.gameserver.data.sql.OfflineTraderTable;
@@ -555,6 +556,9 @@ public class EnterWorld extends ClientPacket
 			player.disableExpGain();
 			player.sendMessage("Experience gain is disabled.");
 		}
+		
+		// Server stage message.
+		ServerStage.onEnterWorld(player);
 		
 		player.broadcastUserInfo();
 		

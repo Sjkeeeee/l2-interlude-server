@@ -29,6 +29,7 @@ import java.util.List;
 import org.l2jmobius.gameserver.config.GeneralConfig;
 import org.l2jmobius.gameserver.config.PlayerConfig;
 import org.l2jmobius.gameserver.config.RatesConfig;
+import org.l2jmobius.gameserver.custom.stage.ServerStage;
 import org.l2jmobius.gameserver.data.xml.BuyListData;
 import org.l2jmobius.gameserver.entity.WorldObject;
 import org.l2jmobius.gameserver.entity.actor.Creature;
@@ -183,6 +184,14 @@ public class RequestBuyItem extends ClientPacket
 			if (product == null)
 			{
 				PunishmentManager.handleIllegalPlayerAction(player, "Warning!! Character " + player.getName() + " of account " + player.getAccountName() + " sent a false BuyList list_id " + _listId + " and item_id " + i.getId(), GeneralConfig.DEFAULT_PUNISH);
+				return;
+			}
+			
+			// Server stage: items above the open grade cannot be bought.
+			if (ServerStage.isShopLocked(product.getItemId(), false))
+			{
+				player.sendMessage("Товар недоступен: " + ServerStage.lockedItemText(product.getItemId()));
+				player.sendPacket(ActionFailed.STATIC_PACKET);
 				return;
 			}
 			

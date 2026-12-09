@@ -24,6 +24,7 @@ import java.util.Collection;
 
 import org.l2jmobius.commons.network.buffer.WriteBuffer;
 import org.l2jmobius.gameserver.config.RatesConfig;
+import org.l2jmobius.gameserver.custom.stage.ServerStage;
 import org.l2jmobius.gameserver.entity.item.ItemTemplate;
 import org.l2jmobius.gameserver.mechanics.buylist.BuyListHolder;
 import org.l2jmobius.gameserver.mechanics.buylist.Product;
@@ -40,7 +41,8 @@ public class BuyList extends ServerPacket
 	public BuyList(BuyListHolder list, int currentMoney, double taxRate)
 	{
 		_listId = list.getListId();
-		_list = list.getProducts();
+		// Server stage: items above the open grade are hidden.
+		_list = list.getProducts().stream().filter(p -> !ServerStage.isShopLocked(p.getItemId(), false)).toList();
 		_money = currentMoney;
 		_taxRate = taxRate;
 	}
