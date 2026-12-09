@@ -45,7 +45,9 @@ public class PhantomBrain
 		/** Sitting in a private store in town. */
 		SHOP,
 		/** In a party: following and assisting the leader. */
-		FOLLOW
+		FOLLOW,
+		/** Busy with an endgame activity ({@link PhantomTask}: raid, siege, olympiad, a purchase from a player store). */
+		TASK
 	}
 	
 	private final Player _player;
@@ -92,6 +94,10 @@ public class PhantomBrain
 	private volatile Player _leader;
 	private long _partyUntil;
 	private volatile boolean _groupLeader;
+	
+	// Endgame activity: offered by the coordinator thread, adopted on the brain tick.
+	private volatile PhantomTask _pendingTask;
+	private PhantomTask _task;
 	
 	// Stats for //phantom_info.
 	private int _kills;
@@ -180,6 +186,57 @@ public class PhantomBrain
 		return _merchant;
 	}
 	
+	/** @return true if the phantom may be given an activity: alive, not in a store, a party, a trip home or another activity. */
+	public boolean isFree()
+	{
+		final State st = _state;
+		return _running && (_task == null) && (_pendingTask == null) && (_leader == null) && !_groupLeader && !_player.isDead() && !_player.isInStoreMode() && !_player.isInParty() && !_player.isTeleporting() && ((st == State.TOWN) || (st == State.FARM) || (st == State.REST) || (st == State.TRAVEL));
+	}
+	
+	/**
+	 * Give the phantom an activity; it starts on its next tick.
+	 * @param task the activity
+	 * @return false if the phantom is busy
+	 */
+	public synchronized boolean offerTask(PhantomTask task)
+	{
+		if (!isFree())
+		{
+			return false;
+		}
+		_pendingTask = task;
+		_nextThink = Math.min(_nextThink, System.currentTimeMillis() + 300);
+		return true;
+	}
+	
+	/** GM test: come next to the GM and open a store there. */
+	public boolean forceStore(Player gm)
+	{
+		if (!isFree())
+		{
+			return false;
+		}
+		releaseTarget();
+		_walker.clear();
+		PhantomManager.getInstance().leaveSpot(this);
+		teleport(PhantomManager.randomPointNear(new Location(gm.getX(), gm.getY(), gm.getZ()), 250));
+		if (!PhantomStores.open(this))
+		{
+			_state = State.TOWN;
+			return false;
+		}
+		_state = State.SHOP;
+		_stateUntil = System.currentTimeMillis() + (PhantomConfig.SHOP_MAX_MINUTES * 60_000L);
+		_shopAdena = _player.getAdena();
+		_shopStacks = stacks();
+		return true;
+	}
+	
+	public PhantomTask getTask()
+	{
+		return _task != null ? _task : _pendingTask;
+	}
+	
 	public boolean isFollowing()
 	{
 		return _leader != null;
@@ -242,6 +299,10 @@ public class PhantomBrain
 		{
 			sb.append(" walk=").append(d.getX()).append(',').append(d.getY());
 		}
+		if (_task != null)
+		{
+			sb.append(" task=").append(_task.name());
+		}
 		sb.append(" ai=").append(_player.getAI().getIntention());
 		return sb.toString();
 	}
@@ -254,6 +315,20 @@ public class PhantomBrain
 	public void stop()
 	{
 		_running = false;
+		_pendingTask = null;
+		final PhantomTask task = _task;
+		_task = null;
+		if (task != null)
+		{
+			try
+			{
+				task.end(this);
+			}
+			catch (Exception e)
+			{
+				// Despawn goes on.
+			}
+		}
 		_walker.clear();
 		releaseTarget();
 		PhantomManager.getInstance().leaveSpot(this);
@@ -296,6 +371,10 @@ public class PhantomBrain
 			// Walking: cheap checks often, so the next waypoint is ordered before the current one is reached (no stop-and-go).
 			delay = Rnd.get(300, 500);
 		}
+		else if ((_state == State.TASK) && (_task != null) && (_task.thinkDelayMs() > 0))
+		{
+			delay = _task.thinkDelayMs();
+		}
 		else if ((_state == State.TOWN) || (_state == State.REST) || (_state == State.DEAD) || (_state == State.SHOP))
 		{
 			delay *= 2;
@@ -334,8 +413,26 @@ public class PhantomBrain
 			_lastLevel = level;
 		}
 		
+		final PhantomTask pending = _pendingTask;
+		if (pending != null)
+		{
+			_pendingTask = null;
+			releaseTarget();
+			_walker.clear();
+			_teleportTo = null;
+			PhantomManager.getInstance().leaveSpot(this);
+			_player.getAI().setIntentionIdle();
+			if (_player.isSitting())
+			{
+				_player.standUp();
+			}
+			_task = pending;
+			_state = State.TASK;
+		}
+		
 		switch (_state)
 		{
+			case TASK -> thinkTask(now);
 			case TOWN -> thinkTown(now);
 			case TRAVEL -> thinkTravel(now);
 			case FARM -> thinkFarm(now);
@@ -954,7 +1051,7 @@ public class PhantomBrain
 		PhantomManager.getInstance().claim(mob, _player);
 	}
 	
-	private void attack(Monster mob, boolean mystic)
+	private void attack(org.l2jmobius.gameserver.entity.actor.Creature mob, boolean mystic)
 	{
 		if (_player.isSitting())
 		{
@@ -1314,6 +1411,12 @@ public class PhantomBrain
 	{
 		if (_state != State.DEAD)
 		{
+			final PhantomTask task = _task;
+			_task = null;
+			if (task != null)
+			{
+				task.onDeath(this);
+			}
 			_state = State.DEAD;
 			_deadSince = now;
 			_deaths++;
@@ -1348,6 +1451,114 @@ public class PhantomBrain
 		{
 			_state = State.FOLLOW; // back to the live party leader
 		}
+	}
+	
+	// ------------------------------------------------------------------ endgame activities (used by PhantomTask)
+	
+	private void thinkTask(long now)
+	{
+		final PhantomTask task = _task;
+		boolean go = false;
+		try
+		{
+			go = (task != null) && task.think(this, now);
+		}
+		catch (Exception e)
+		{
+			LOGGER.warning("Phantoms: task " + (task == null ? "?" : task.name()) + " error for " + _player.getName() + ": " + e);
+		}
+		if (!go)
+		{
+			endTask(now);
+		}
+	}
+	
+	/** Stop the current activity and head home (walk when close, escape scroll when far). */
+	void endTask(long now)
+	{
+		final PhantomTask task = _task;
+		_task = null;
+		if (task != null)
+		{
+			try
+			{
+				task.end(this);
+			}
+			catch (Exception e)
+			{
+				LOGGER.warning("Phantoms: task end error for " + _player.getName() + ": " + e);
+			}
+		}
+		if (_state == State.TASK)
+		{
+			if (_player.isDead())
+			{
+				thinkDead(now);
+			}
+			else
+			{
+				startReturn(now);
+			}
+		}
+	}
+	
+	PhantomWalker walker()
+	{
+		return _walker;
+	}
+	
+	/** Fight one creature (monster, door, guard or enemy player): skills for mystics, auto attack. */
+	void fight(org.l2jmobius.gameserver.entity.actor.Creature target)
+	{
+		attack(target, _player.getPlayerClass().isMage());
+	}
+	
+	/** @return the nearest monster hitting the phantom, or null */
+	Monster attackerMob()
+	{
+		return findMobAttacker();
+	}
+	
+	/** Potion when hurt. */
+	void survive()
+	{
+		if ((((_player.getCurrentHp() * 100) / _player.getMaxHp()) < PhantomConfig.POTION_HP_PERCENT) && PhantomGear.usePotion(_player))
+		{
+			_potions++;
+		}
+	}
+	
+	/** Walk (planned route) to a place; a straight move when no route is found. */
+	void goTo(Location loc)
+	{
+		final Location dest = _walker.getDestination();
+		if ((dest == null) || (Math.hypot(dest.getX() - loc.getX(), dest.getY() - loc.getY()) > 250))
+		{
+			_walker.walkTo(loc);
+		}
+		if (_walker.update() == PhantomWalker.Status.FAILED)
+		{
+			_walker.clear();
+			moveTo(loc);
+		}
+	}
+	
+	/** Gatekeeper / scroll style teleport to a place (animation, then the move). */
+	void travelTo(Location loc)
+	{
+		_walker.clear();
+		_player.broadcastPacket(new MagicSkillUse(_player, _player, 2036, 1, 0, 0));
+		teleport(loc);
+	}
+	
+	void countKill()
+	{
+		_kills++;
+	}
+	
+	void countPickup()
+	{
+		_pickups++;
 	}
 	
 	// ------------------------------------------------------------------ helpers

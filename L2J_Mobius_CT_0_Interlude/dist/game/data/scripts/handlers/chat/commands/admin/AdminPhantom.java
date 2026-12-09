@@ -36,7 +36,8 @@ public class AdminPhantom implements IAdminCommandHandler
 		"admin_phantom_goto",
 		"admin_phantom_reload",
 		"admin_phantom_purge",
-		"admin_phantom_stage"
+		"admin_phantom_stage",
+		"admin_phantom_event"
 	};
 	
 	@Override
@@ -86,7 +87,7 @@ public class AdminPhantom implements IAdminCommandHandler
 						activeChar.sendSysMessage("Not a phantom.");
 						return false;
 					}
-					activeChar.sendSysMessage(p.getName() + " lv" + p.getLevel() + " " + p.getPlayerClass() + " state=" + b.getState() + " town=" + b.getHomeTown() + " at=" + p.getX() + "," + p.getY() + "," + p.getZ() + " spot=" + (b.getSpot() == null ? "-" : b.getSpot().key()) + " kills=" + b.getKills() + " deaths=" + b.getDeaths() + " pickups=" + b.getPickups() + " potions=" + b.getPotions() + " trips=" + b.getTrips());
+					activeChar.sendSysMessage(p.getName() + " lv" + p.getLevel() + " " + p.getPlayerClass() + " state=" + b.getState() + (b.getTask() != null ? " task=" + b.getTask().name() : "") + " town=" + b.getHomeTown() + " at=" + p.getX() + "," + p.getY() + "," + p.getZ() + " spot=" + (b.getSpot() == null ? "-" : b.getSpot().key()) + " kills=" + b.getKills() + " deaths=" + b.getDeaths() + " pickups=" + b.getPickups() + " potions=" + b.getPotions() + " trips=" + b.getTrips());
 					break;
 				}
 				for (String line : manager.summary())
@@ -120,6 +121,54 @@ public class AdminPhantom implements IAdminCommandHandler
 			{
 				final int n = manager.purge();
 				activeChar.sendSysMessage("Phantoms: all despawned, " + n + " phantom characters deleted.");
+				break;
+			}
+			case "admin_phantom_event":
+			{
+				// //phantom_event raid [npcId] | market | siege | oly | clans [n] | status
+				final String what = st.hasMoreTokens() ? st.nextToken().toLowerCase() : "status";
+				final String result = switch (what)
+				{
+					case "raid" -> org.l2jmobius.gameserver.custom.phantom.PhantomEndgame.raidTick(true, st.hasMoreTokens() ? parse(st.nextToken(), 0) : 0);
+					case "market" -> org.l2jmobius.gameserver.custom.phantom.PhantomEndgame.marketTick(true);
+					case "siege" -> org.l2jmobius.gameserver.custom.phantom.PhantomEndgame.siegeTick();
+					case "oly" -> org.l2jmobius.gameserver.custom.phantom.PhantomEndgame.olympiadTick(true);
+					case "store" ->
+					{
+						int n = st.hasMoreTokens() ? parse(st.nextToken(), 1) : 1;
+						int opened = 0;
+						final StringBuilder names = new StringBuilder();
+						for (org.l2jmobius.gameserver.custom.phantom.PhantomBrain b : manager.getActive())
+						{
+							if ((opened < n) && (b.getPlayer().getLevel() >= 20) && (b.getPlayer().getAdena() < 100_000))
+							{
+								b.getPlayer().addAdena(org.l2jmobius.gameserver.entity.item.enums.ItemProcessType.NONE, 200_000, null, false);
+							}
+							if ((opened < n) && (b.getPlayer().getLevel() >= 20) && b.forceStore(activeChar))
+							{
+								opened++;
+								names.append(' ').append(b.getPlayer().getName()).append('(').append(b.getPlayer().getPrivateStoreType()).append(')');
+							}
+						}
+						yield "stores opened " + opened + ":" + names;
+					}
+					case "clangrant" ->
+					{
+						org.l2jmobius.gameserver.custom.phantom.PhantomClans.grantForTest();
+						yield "clan leaders got 6M SP and 4M adena (test)";
+					}
+					case "clans" ->
+					{
+						org.l2jmobius.gameserver.custom.phantom.PhantomClans.fastForward(st.hasMoreTokens() ? parse(st.nextToken(), 10) : 10);
+						yield org.l2jmobius.gameserver.custom.phantom.PhantomClans.stats();
+					}
+					default -> org.l2jmobius.gameserver.custom.phantom.PhantomEndgame.stats();
+				};
+				activeChar.sendSysMessage("Phantoms: " + result);
+				for (String r : org.l2jmobius.gameserver.custom.phantom.PhantomEndgame.raidSummary())
+				{
+					activeChar.sendSysMessage("Raid: " + r);
+				}
 				break;
 			}
 			case "admin_phantom_stage":
