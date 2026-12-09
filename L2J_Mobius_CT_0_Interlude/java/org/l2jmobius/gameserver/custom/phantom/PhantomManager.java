@@ -136,6 +136,7 @@ public final class PhantomManager
 		PhantomTaskManager.getInstance().start();
 		ThreadPool.scheduleAtFixedRate(this::chatTick, 20_000L, PhantomConfig.CHAT_TICK_SEC * 1000L);
 		ThreadPool.scheduleAtFixedRate(PhantomClans::tick, 90_000L, 60_000L);
+		PhantomEndgame.start();
 		
 		if (PhantomConfig.STATS_LOG_MINUTES > 0)
 		{
@@ -387,6 +388,11 @@ public final class PhantomManager
 		lines.add("Phantoms: " + PhantomParty.stats());
 		lines.add("Phantoms: " + PhantomClans.stats());
 		lines.add("Phantoms: " + PhantomStage.status());
+		lines.add("Phantoms: " + PhantomEndgame.stats());
+		for (String raid : PhantomEndgame.raidSummary())
+		{
+			lines.add("Phantoms: raid " + raid);
+		}
 		final Map<String, Integer> homes = new java.util.TreeMap<>();
 		final Map<Integer, Integer> levels = new java.util.TreeMap<>();
 		final Map<String, Integer> races = new java.util.TreeMap<>();
@@ -689,6 +695,12 @@ public final class PhantomManager
 		player.standUp();
 		player.spawnMe(player.getX(), player.getY(), player.getZ());
 		player.setOnlineStatus(true, true);
+		// Like EnterWorld.notifyClanMembers: the clan sees the member online (leader actions, online lists, clan chat).
+		final org.l2jmobius.gameserver.entity.clan.Clan clan = player.getClan();
+		if ((clan != null) && (clan.getClanMember(player.getObjectId()) != null))
+		{
+			clan.getClanMember(player.getObjectId()).setPlayer(player);
+		}
 		player.setCurrentHpMp(player.getMaxHp(), player.getMaxMp());
 		player.setCurrentCp(player.getMaxCp());
 		if (player.getVariables().getInt(GEN_VAR, 0) < 2)

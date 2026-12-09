@@ -143,7 +143,6 @@ public final class PhantomConfig
 	public static int CLAN_JOIN_PERCENT;
 	public static int CLAN_CHAT_PER_MINUTE;
 	public static int CLAN_MAX_LEVEL;
-	public static int CLAN_LEVEL_UP_ADENA;
 	
 	// Server stages (Erica style).
 	public static boolean STAGE_ENABLED;
@@ -339,8 +338,7 @@ public final class PhantomConfig
 		CLAN_COUNT = c.getInt("ClanCount", 4);
 		CLAN_JOIN_PERCENT = c.getInt("ClanJoinPercent", 35);
 		CLAN_CHAT_PER_MINUTE = c.getInt("ClanChatPerMinute", 2);
-		CLAN_MAX_LEVEL = c.getInt("ClanMaxLevel", 2);
-		CLAN_LEVEL_UP_ADENA = c.getInt("ClanLevelUpAdena", 650000);
+		CLAN_MAX_LEVEL = c.getInt("ClanMaxLevel", 5);
 		
 		STAGE_ENABLED = c.getBoolean("StageEnabled", false);
 		STAGE_MODE = c.getString("StageMode", "manual").trim().toLowerCase();
@@ -370,6 +368,7 @@ public final class PhantomConfig
 				}
 			}
 		}
+		PhantomEndgame.load(c);
 	}
 	
 	private static int[] ints(String value)

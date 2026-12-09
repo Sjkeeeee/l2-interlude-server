@@ -196,7 +196,10 @@ public final class PhantomClans
 		}
 	}
 	
-	/** Optional level-up when the clan is almost full: the phantom leader pays ClanLevelUpAdena. */
+	/**
+	 * Level-up when the clan is almost full, by the phantom leader at the village master with the real requirements (Clan.levelUpClan: SP,
+	 * adena, clan quest tokens, reputation), up to ClanMaxLevel and the stage clan level cap.
+	 */
 	private static void levelUp(Clan clan)
 	{
 		int max = PhantomConfig.CLAN_MAX_LEVEL;
@@ -205,18 +208,43 @@ public final class PhantomClans
 		{
 			max = Math.min(max, stageCap);
 		}
-		if ((clan.getLevel() >= max) || (clan.getMembersCount() < (clan.getMaxNrOfMembers(0) - 2)))
+		final int[] mins = PhantomEndgame.CLAN_MIN_MEMBERS;
+		final int need = mins.length == 0 ? 0 : mins[Math.min(clan.getLevel(), mins.length - 1)];
+		if ((clan.getLevel() >= max) || (clan.getMembersCount() < Math.min(need, clan.getMaxNrOfMembers(0))))
 		{
 			return;
 		}
 		final Player leader = clan.getLeader().getPlayer();
-		if ((leader == null) || !PhantomManager.isPhantom(leader) || !PhantomEconomy.pay(leader, PhantomConfig.CLAN_LEVEL_UP_ADENA))
+		if ((leader == null) || !PhantomManager.isPhantom(leader) || !PhantomEndgame.levelUp(clan))
 		{
 			return;
 		}
-		clan.changeLevel(clan.getLevel() + 1);
 		LEVEL_UPS.incrementAndGet();
+		LOGGER.info("Phantoms: clan " + clan.getName() + " reached level " + clan.getLevel());
 		PhantomChat.clan(leader, PhantomChat.line("clan_levelup", PhantomChat.persona(leader), Map.of("name", clan.getName())));
+	}
+	
+	/** GM test: every phantom clan leader gets the SP and adena of the next levels (the items and the level-up itself stay the real ones). */
+	public static void grantForTest()
+	{
+		for (Clan clan : phantomClans())
+		{
+			final Player leader = clan.getLeader().getPlayer();
+			if ((leader != null) && PhantomManager.isPhantom(leader))
+			{
+				leader.setSp(leader.getSp() + 6_000_000);
+				leader.addAdena(org.l2jmobius.gameserver.entity.item.enums.ItemProcessType.NONE, 4_000_000, null, false);
+			}
+		}
+	}
+	
+	/** GM test: run the clan logic n times at once (creation, joins, level-ups). */
+	public static void fastForward(int times)
+	{
+		for (int i = 0; i < times; i++)
+		{
+			tick();
+		}
 	}
 	
 	/** Background clan chat line (from the chat tick). */

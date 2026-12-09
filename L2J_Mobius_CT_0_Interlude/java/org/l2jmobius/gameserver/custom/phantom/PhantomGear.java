@@ -426,6 +426,24 @@ public final class PhantomGear
 		return null;
 	}
 	
+	/**
+	 * @param player the phantom
+	 * @param mate a party member (or the phantom itself)
+	 * @return a buff of the phantom (party buff, chant, or a buff cast on one ally) that the mate does not have, or null
+	 */
+	public static Skill missingBuffFor(Player player, Player mate)
+	{
+		for (Skill s : player.getAllSkills())
+		{
+			final TargetType tt = s.getTargetType();
+			if (usable(player, s) && s.isContinuous() && !s.isDebuff() && !s.isDamage() && !s.hasEffectType(EffectType.HEAL) && (s.getReuseDelay() <= 60_000) && (s.getAbnormalTime() >= 60) && ((tt == TargetType.PARTY) || (tt == TargetType.PARTY_CLAN) || (tt == TargetType.PARTY_MEMBER) || (tt == TargetType.CLAN) || (((tt == TargetType.ONE) || (tt == TargetType.PARTY_NOTME)) && (mate != player))) && !mate.isAffectedBySkill(s.getId()))
+			{
+				return s;
+			}
+		}
+		return null;
+	}
+	
 	/** @return a heal skill usable on oneself, or null. */
 	public static Skill healSkill(Player player)
 	{
