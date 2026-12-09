@@ -103,7 +103,10 @@ public class CastleManorManager implements IXmlReader
 			final int hour = currentTime.get(Calendar.HOUR_OF_DAY);
 			final int min = currentTime.get(Calendar.MINUTE);
 			final int maintenanceMin = GeneralConfig.ALT_MANOR_REFRESH_MIN + GeneralConfig.ALT_MANOR_MAINTENANCE_MIN;
-			if (((hour >= GeneralConfig.ALT_MANOR_REFRESH_TIME) && (min >= maintenanceMin)) || (hour < GeneralConfig.ALT_MANOR_APPROVE_TIME) || ((hour == GeneralConfig.ALT_MANOR_APPROVE_TIME) && (min <= GeneralConfig.ALT_MANOR_APPROVE_MIN)))
+			// Fixed: the old check "(hour >= refresh) && (min >= maintenanceMin)" started in APPROVED mode when booting during the first minutes of any later hour (e.g. 21:03).
+			final boolean afterMaintenance = (hour > GeneralConfig.ALT_MANOR_REFRESH_TIME) || ((hour == GeneralConfig.ALT_MANOR_REFRESH_TIME) && (min >= maintenanceMin));
+			final boolean beforeApprove = (hour < GeneralConfig.ALT_MANOR_APPROVE_TIME) || ((hour == GeneralConfig.ALT_MANOR_APPROVE_TIME) && (min < GeneralConfig.ALT_MANOR_APPROVE_MIN));
+			if (afterMaintenance || beforeApprove)
 			{
 				_mode = ManorMode.MODIFIABLE;
 			}
@@ -474,7 +477,7 @@ public class CastleManorManager implements IXmlReader
 					final long manorCost = getManorCost(castleId, true);
 					
 					// Check if there's enough capacity and funds.
-					if (!cwh.validateCapacity(requiredSlots) && (castle.getTreasury() < manorCost))
+					if (!cwh.validateCapacity(requiredSlots) || (castle.getTreasury() < manorCost)) // Fixed: was "&&", so a castle without funds still ran the manor with a negative treasury.
 					{
 						// Clear next period data if insufficient resources.
 						_productionNext.get(castleId).clear();

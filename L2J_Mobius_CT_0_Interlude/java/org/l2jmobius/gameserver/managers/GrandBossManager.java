@@ -339,7 +339,18 @@ public class GrandBossManager
 		{
 			final GrandBoss boss = BOSSES.get(bossId);
 			final StatSet info = _storedInfo.get(bossId);
-			if (statusOnly || (boss == null) || (info == null))
+			if (!statusOnly && (boss == null) && (info != null))
+			{
+				// Boss object already gone (or spawned outside the manager): still keep the respawn timer.
+				try (PreparedStatement ps = con.prepareStatement("UPDATE grandboss_data SET respawn_time = ?, status = ? WHERE boss_id = ?"))
+				{
+					ps.setLong(1, info.getLong("respawn_time", 0));
+					ps.setInt(2, _bossStatus.get(bossId));
+					ps.setInt(3, bossId);
+					ps.executeUpdate();
+				}
+			}
+			else if (statusOnly || (boss == null) || (info == null))
 			{
 				try (PreparedStatement ps = con.prepareStatement(UPDATE_GRAND_BOSS_DATA2))
 				{

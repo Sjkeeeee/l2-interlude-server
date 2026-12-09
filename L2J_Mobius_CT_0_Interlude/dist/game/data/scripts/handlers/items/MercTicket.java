@@ -73,41 +73,18 @@ public class MercTicket implements IItemHandler
 			return false;
 		}
 		
-		// Checking Seven Signs Quest Period
+		// Retail: mercenaries are posted from the start of the seal validation period until the siege starts.
 		if (SevenSigns.getInstance().getCurrentPeriod() != SevenSigns.PERIOD_SEAL_VALIDATION)
 		{
-			// LOGGER.warning("Someone has tried to spawn a guardian during Quest Event Period of The Seven Signs.");
-			player.sendPacket(SystemMessageId.THIS_MERCENARY_CANNOT_BE_POSITIONED_ANYMORE);
+			player.sendPacket(SystemMessageId.A_MERCENARY_CAN_BE_ASSIGNED_TO_A_POSITION_FROM_THE_BEGINNING_OF_THE_SEAL_VALIDATION_PERIOD_UNTIL_THE_TIME_WHEN_A_SIEGE_STARTS);
 			return false;
 		}
 		
-		// Checking the Seal of Strife status
-		switch (SevenSigns.getInstance().getSealOwner(SevenSigns.SEAL_STRIFE))
+		// Seal of Strife owner: each ticket lists the owners it can be posted under (retail Interlude / aCis: normal, Dawn and Dusk tickets).
+		if (!MercTicketManager.getInstance().isAllowedBySealOfStrife(itemId, SevenSigns.getInstance().getSealOwner(SevenSigns.SEAL_STRIFE)))
 		{
-			case SevenSigns.CABAL_NULL:
-			{
-				if (SevenSigns.getInstance().checkIsDawnPostingTicket(itemId))
-				{
-					// LOGGER.warning("Someone has tried to spawn a Dawn Mercenary though the Seal of Strife is not controlled by anyone.");
-					player.sendPacket(SystemMessageId.THIS_MERCENARY_CANNOT_BE_POSITIONED_ANYMORE);
-					return false;
-				}
-				break;
-			}
-			case SevenSigns.CABAL_DUSK:
-			{
-				if (!SevenSigns.getInstance().checkIsRookiePostingTicket(itemId))
-				{
-					// LOGGER.warning("Someone has tried to spawn a non-Rookie Mercenary though the Seal of Strife is controlled by Revolutionaries of Dusk.");
-					player.sendPacket(SystemMessageId.THIS_MERCENARY_CANNOT_BE_POSITIONED_ANYMORE);
-					return false;
-				}
-				break;
-			}
-			case SevenSigns.CABAL_DAWN:
-			{
-				break;
-			}
+			player.sendPacket(SystemMessageId.THIS_MERCENARY_CANNOT_BE_ASSIGNED_TO_A_POSITION_BY_USING_THE_SEAL_OF_STRIFE);
+			return false;
 		}
 		
 		if (MercTicketManager.getInstance().isAtCasleLimit(item.getId()))

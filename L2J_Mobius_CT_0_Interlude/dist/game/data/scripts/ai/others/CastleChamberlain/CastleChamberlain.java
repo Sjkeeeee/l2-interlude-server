@@ -36,6 +36,7 @@ import org.l2jmobius.gameserver.entity.clan.Clan;
 import org.l2jmobius.gameserver.entity.clan.ClanAccess;
 import org.l2jmobius.gameserver.entity.itemcontainer.Inventory;
 import org.l2jmobius.gameserver.entity.teleporter.TeleportHolder;
+import org.l2jmobius.gameserver.managers.CastleManager;
 import org.l2jmobius.gameserver.managers.CastleManorManager;
 import org.l2jmobius.gameserver.mechanics.events.EventType;
 import org.l2jmobius.gameserver.mechanics.events.ListenerRegisterType;
@@ -473,6 +474,60 @@ public class CastleChamberlain extends Script
 				htmltext = event;
 				break;
 			}
+			case "siege_change": // Retail Interlude: the lord may change the next siege hour once, within 24 hours after the previous siege.
+			{
+				if (!isOwner(player, npc) || !player.hasAccess(ClanAccess.CASTLE_SIEGE))
+				{
+					htmltext = "chamberlain-21.html";
+				}
+				else if (castle.getSiege().isInProgress())
+				{
+					htmltext = "chamberlain-08.html";
+				}
+				else if (castle.getSiege().isTimeRegistrationOver())
+				{
+					htmltext = castle.getSiege().isRegistrationOver() ? "siegetime-01.html" : "siegetime-02.html";
+				}
+				else
+				{
+					final NpcHtmlMessage html = getHtmlPacket(player, npc, "siegetime-03.html");
+					html.replace("%time%", castle.getSiegeDate().getTime().toString());
+					player.sendPacket(html);
+				}
+				break;
+			}
+			case "siege_time_set":
+			{
+				if (!isOwner(player, npc) || !player.hasAccess(ClanAccess.CASTLE_SIEGE))
+				{
+					htmltext = "chamberlain-21.html";
+				}
+				else if (castle.getSiege().isInProgress() || castle.getSiege().isTimeRegistrationOver())
+				{
+					htmltext = "siegetime-02.html";
+				}
+				else if (!st.hasMoreTokens())
+				{
+					htmltext = "siegetime-04.html";
+				}
+				else
+				{
+					final int hour = Integer.parseInt(st.nextToken());
+					if ((hour != 16) && (hour != 20))
+					{
+						htmltext = "siegetime-04.html";
+					}
+					else
+					{
+						castle.getSiegeDate().set(Calendar.HOUR_OF_DAY, hour);
+						castle.getSiege().endTimeRegistration(false);
+						final NpcHtmlMessage html = getHtmlPacket(player, npc, "siegetime-05.html");
+						html.replace("%time%", castle.getSiegeDate().getTime().toString());
+						player.sendPacket(html);
+					}
+				}
+				break;
+			}
 			case "siege_functions":
 			{
 				if (isOwner(player, npc) && player.hasAccess(ClanAccess.CASTLE_MANAGE_FUNCTIONS))
@@ -738,7 +793,7 @@ public class CastleChamberlain extends Script
 					{
 						final NpcHtmlMessage html = getHtmlPacket(player, npc, "castlesettaxrate.html");
 						html.replace("%tax_rate%", Integer.toString(castle.getTaxPercent()));
-						html.replace("%next_tax_rate%", "0"); // TODO: Implement me!
+						html.replace("%next_tax_rate%", Integer.toString(CastleManager.getInstance().getNextTaxPercent(castle)));
 						html.replace("%tax_limit%", Integer.toString(getTaxLimit()));
 						player.sendPacket(html);
 					}
@@ -747,7 +802,7 @@ public class CastleChamberlain extends Script
 				{
 					final NpcHtmlMessage html = getHtmlPacket(player, npc, "chamberlain-03.html");
 					html.replace("%tax_rate%", Integer.toString(castle.getTaxPercent()));
-					html.replace("%next_tax_rate%", "0"); // TODO: Implement me!
+					html.replace("%next_tax_rate%", Integer.toString(CastleManager.getInstance().getNextTaxPercent(castle)));
 					player.sendPacket(html);
 				}
 				else
@@ -776,7 +831,7 @@ public class CastleChamberlain extends Script
 						}
 						else
 						{
-							castle.setTaxPercent(tax);
+							CastleManager.getInstance().setNextTaxPercent(castle, tax); // Retail: applies from midnight.
 							html = getHtmlPacket(player, npc, "castleaftersettaxrate.html");
 							html.replace("%next_tax_rate%", Integer.toString(tax));
 						}

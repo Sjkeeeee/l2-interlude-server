@@ -596,11 +596,8 @@ public final class ServerStage
 		{
 			return;
 		}
-		npc.setInvul(true);
-		npc.disableCoreAI(true);
-		npc.setImmobilized(true);
-		npc.setRandomWalking(false);
-		npc.setInvisible(true);
+		// The npc keeps the state its scripts set (and set while it sleeps): e.g. an immobile Core, a sleeping Antharas, Queen Ant larva.
+		npc.stageSeal();
 	}
 	
 	private static void unseal(Npc npc)
@@ -609,11 +606,7 @@ public final class ServerStage
 		{
 			return;
 		}
-		npc.setInvul(false);
-		npc.disableCoreAI(false);
-		npc.setImmobilized(false);
-		npc.setRandomWalking(npc.getTemplate().isRandomWalkEnabled());
-		npc.setInvisible(false);
+		npc.stageUnseal();
 	}
 	
 	/**

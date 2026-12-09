@@ -241,6 +241,10 @@ public class CastleManager
 			{
 				castle.setTaxPercent(maxTax);
 			}
+			if (getNextTaxPercent(castle) > maxTax)
+			{
+				setNextTaxPercent(castle, maxTax);
+			}
 		}
 	}
 	
@@ -340,6 +344,71 @@ public class CastleManager
 		for (Castle castle : _castles)
 		{
 			castle.activateInstance();
+		}
+		
+		// Retail: a new tax rate set by the lord applies from the next midnight (aCis CastleTaxRefresh, daily 00:00).
+		applyNextTaxes(false);
+		final java.util.Calendar midnight = java.util.Calendar.getInstance();
+		midnight.add(java.util.Calendar.DAY_OF_MONTH, 1);
+		midnight.set(java.util.Calendar.HOUR_OF_DAY, 0);
+		midnight.set(java.util.Calendar.MINUTE, 0);
+		midnight.set(java.util.Calendar.SECOND, 0);
+		midnight.set(java.util.Calendar.MILLISECOND, 0);
+		org.l2jmobius.commons.threads.ThreadPool.scheduleAtFixedRate(() -> applyNextTaxes(true), midnight.getTimeInMillis() - System.currentTimeMillis(), 86400000L);
+	}
+	
+	private static final String NEXT_TAX_VAR = "CASTLE_NEXT_TAX_";
+	private static final String NEXT_TAX_DAY_VAR = "CASTLE_NEXT_TAX_DAY_";
+	
+	private static long today()
+	{
+		final java.util.Calendar c = java.util.Calendar.getInstance();
+		return (c.get(java.util.Calendar.YEAR) * 1000L) + c.get(java.util.Calendar.DAY_OF_YEAR);
+	}
+	
+	/**
+	 * @param castle a castle
+	 * @return the tax rate that applies from the next midnight (the current rate if the lord did not change it)
+	 */
+	public int getNextTaxPercent(Castle castle)
+	{
+		return GlobalVariablesManager.getInstance().getInt(NEXT_TAX_VAR + castle.getResidenceId(), castle.getTaxPercent());
+	}
+	
+	/**
+	 * Stores the tax rate the lord set; it applies at the next midnight.
+	 * @param castle a castle
+	 * @param taxPercent the new rate
+	 */
+	public void setNextTaxPercent(Castle castle, int taxPercent)
+	{
+		GlobalVariablesManager.getInstance().set(NEXT_TAX_VAR + castle.getResidenceId(), taxPercent);
+		GlobalVariablesManager.getInstance().set(NEXT_TAX_DAY_VAR + castle.getResidenceId(), today());
+		GlobalVariablesManager.getInstance().storeMe();
+	}
+	
+	/**
+	 * Applies the tax rates set before today (midnight task; at boot only those set on an earlier day).
+	 * @param midnight true when called by the midnight task
+	 */
+	private void applyNextTaxes(boolean midnight)
+	{
+		final GlobalVariablesManager vars = GlobalVariablesManager.getInstance();
+		boolean changed = false;
+		for (Castle castle : _castles)
+		{
+			final String key = NEXT_TAX_VAR + castle.getResidenceId();
+			if (vars.hasVariable(key) && (midnight || (vars.getLong(NEXT_TAX_DAY_VAR + castle.getResidenceId(), 0) < today())))
+			{
+				castle.setTaxPercent(vars.getInt(key, castle.getTaxPercent()));
+				vars.remove(key);
+				vars.remove(NEXT_TAX_DAY_VAR + castle.getResidenceId());
+				changed = true;
+			}
+		}
+		if (changed)
+		{
+			vars.storeMe();
 		}
 	}
 	

@@ -300,7 +300,117 @@ public class Npc extends Creature
 	
 	public void setRandomWalking(boolean enabled)
 	{
+		final boolean[] seal = _stageSeal;
+		if (seal != null)
+		{
+			seal[SEAL_RANDOM_WALK] = enabled;
+			return;
+		}
 		_isRandomWalkingEnabled = enabled;
+	}
+	
+	// ------------------------------------------------------------------ server stage seal
+	private static final int SEAL_INVUL = 0;
+	private static final int SEAL_AI_DISABLED = 1;
+	private static final int SEAL_IMMOBILIZED = 2;
+	private static final int SEAL_RANDOM_WALK = 3;
+	private static final int SEAL_INVISIBLE = 4;
+	
+	/** While a server stage keeps this npc asleep: the state its scripts asked for, applied when it wakes up. */
+	private volatile boolean[] _stageSeal;
+	
+	/**
+	 * Puts the npc to sleep for the server stage (invisible, invulnerable, immobile, no AI). Script calls made while it sleeps are remembered, not applied.
+	 */
+	public synchronized void stageSeal()
+	{
+		if (_stageSeal != null)
+		{
+			return;
+		}
+		final boolean[] state = new boolean[5];
+		state[SEAL_INVUL] = super.isInvulFlag();
+		state[SEAL_AI_DISABLED] = isCoreAIDisabled();
+		state[SEAL_IMMOBILIZED] = isImmobilized();
+		state[SEAL_RANDOM_WALK] = _isRandomWalkingEnabled;
+		state[SEAL_INVISIBLE] = isInvisible();
+		super.setInvul(true);
+		super.disableCoreAI(true);
+		super.setImmobilized(true);
+		_isRandomWalkingEnabled = false;
+		super.setInvisible(true);
+		_stageSeal = state;
+	}
+	
+	/**
+	 * Wakes the npc up from the server stage sleep and restores the state its scripts asked for.
+	 */
+	public synchronized void stageUnseal()
+	{
+		final boolean[] state = _stageSeal;
+		if (state == null)
+		{
+			return;
+		}
+		_stageSeal = null;
+		super.setInvul(state[SEAL_INVUL]);
+		super.disableCoreAI(state[SEAL_AI_DISABLED]);
+		super.setImmobilized(state[SEAL_IMMOBILIZED]);
+		_isRandomWalkingEnabled = state[SEAL_RANDOM_WALK];
+		super.setInvisible(state[SEAL_INVISIBLE]);
+	}
+	
+	public boolean isStageSealed()
+	{
+		return _stageSeal != null;
+	}
+	
+	@Override
+	public void setInvul(boolean value)
+	{
+		final boolean[] seal = _stageSeal;
+		if (seal != null)
+		{
+			seal[SEAL_INVUL] = value;
+			return;
+		}
+		super.setInvul(value);
+	}
+	
+	@Override
+	public void disableCoreAI(boolean value)
+	{
+		final boolean[] seal = _stageSeal;
+		if (seal != null)
+		{
+			seal[SEAL_AI_DISABLED] = value;
+			return;
+		}
+		super.disableCoreAI(value);
+	}
+	
+	@Override
+	public void setImmobilized(boolean value)
+	{
+		final boolean[] seal = _stageSeal;
+		if (seal != null)
+		{
+			seal[SEAL_IMMOBILIZED] = value;
+			return;
+		}
+		super.setImmobilized(value);
+	}
+	
+	@Override
+	public void setInvisible(boolean invisible)
+	{
+		final boolean[] seal = _stageSeal;
+		if (seal != null)
+		{
+			seal[SEAL_INVISIBLE] = invisible;
+			return;
+		}
+		super.setInvisible(invisible);
 	}
 	
 	public boolean isRandomWalkingEnabled()

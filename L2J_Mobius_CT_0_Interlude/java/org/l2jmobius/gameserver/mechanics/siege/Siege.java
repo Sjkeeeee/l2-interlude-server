@@ -504,6 +504,7 @@ public class Siege implements Siegable
 			}
 			
 			_isNormalSide = true; // Atk is now atk.
+			_castle.setFormerOwner(ClanTable.getInstance().getClan(_firstOwnerClanId)); // aCis/retail: reputation at the end is judged against the owner at siege start.
 			_isInProgress = true; // Flag so that same siege instance cannot be started again.
 			loadSiegeClan(); // Load siege clan from db.
 			updatePlayerSiegeStateFlags(false);
