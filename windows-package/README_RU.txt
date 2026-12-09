@@ -87,10 +87,25 @@ install.bat. Он подхватит уже скачанное. (Базу и п�
   make_gm.bat      - сделать персонажа GM-ом
   apply_preset.bat - рейты x1 / x3 / x7 (см. раздел РЕЙТЫ И ПРЕСЕТЫ)
   db_console.bat   - консоль SQL (mariadb) к базе сервера
-  backup_db.bat    - резервная копия БД в папку backup\
+  backup_db.bat    - резервная копия БД в папку backup\ (backup_db.bat auto - без паузы, хранит 7 последних)
   login\, game\, libs\ - сам сервер (как в сборке Mobius)
   docs\            - README проекта Mobius (в т.ч. юридические замечания)
   Исходники этой версии: репозиторий GitHub Sjkeeeee/l2-interlude-server (ветка main, e6879cae).
+
+БЭКАПЫ И АВТОРЕСТАРТ
+--------------------
+* Авторестарт: start_game.bat и start_login.bat сами запускают сервер заново, если он
+  упал (код выхода не 0) или попросил перезапуск (код 2, команда //admin -> Restart).
+  Пауза 15 с, после 10 падений за окно рестарт отключается. Обычная остановка
+  (Shutdown из игры или stop_all.bat) сервер НЕ перезапускает.
+* Бэкап БД: backup_db.bat auto делает дамп в backup\l2jmobiusinterlude_ГГГГММДД_ЧЧММСС.sql
+  и оставляет только 7 последних. Бэкап работает при запущенной БД.
+* Ежедневный бэкап в 04:00 через Планировщик заданий Windows (одна команда в cmd,
+  путь замените на свой):
+    schtasks /Create /SC DAILY /ST 04:00 /TN "L2 backup" /TR "C:\L2server\backup_db.bat auto"
+  Удалить задание: schtasks /Delete /TN "L2 backup" /F
+* Восстановление: db_console.bat, затем  source backup\имя_файла.sql  (остановите Game и Login).
+* Linux (для тестов): start_game.sh (цикл рестарта) и backup_db.sh (gz, 7 последних).
 
 ПОРТЫ
 -----

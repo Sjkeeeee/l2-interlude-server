@@ -44,6 +44,8 @@ ROOT_SCRIPTS = (
     "apply_preset.sh",
     "db_console.bat",
     "backup_db.bat",
+    "backup_db.sh",
+    "start_game.sh",
     "README_RU.txt",
     "VERSIONS.txt",
 )
