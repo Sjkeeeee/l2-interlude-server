@@ -1,8 +1,9 @@
 L2Mobius-Interlude-Server package - pinned versions
 ===================================================
-Server        : fork Sjkeeeee/l2-interlude-server, main after PR #6 (base 428ba849e034ac43d198ee1fa0f0445c514529c0, 2026-12-04)
+Server        : fork Sjkeeeee/l2-interlude-server, main after PR #19 (merge e6879cae, 2026-12-09 17:14 UTC+4)
                 https://github.com/Sjkeeeee/l2-interlude-server
-                L2J_Mobius CT_0_Interlude + PR #1-#6 (formulas, dupes, packet queue, boss/monster AI, geodata support)
+                L2J_Mobius CT_0_Interlude + PR #1-#19 (formulas, dupes, packet queue, boss/monster AI, geodata support,
+                data fixes, questbot, phantom players phase 1-2)
                 built with Eclipse Temurin 27.0.1.1+4 + Ant 1.10.15
 Protocol      : 746 (Interlude)
 Java runtime  : Eclipse Temurin 27.0.1.1+4 x64 (downloaded by install.bat)
