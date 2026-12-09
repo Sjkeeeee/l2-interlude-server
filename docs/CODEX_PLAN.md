@@ -18,6 +18,7 @@ Paths below are relative to `L2J_Mobius_CT_0_Interlude/` unless they start with 
 - **Accept**: on stage D a multisell with C+ products hides/refuses them; a recipe with C+ product is refused; mobs do not drop/spoil C+ items (adena and NG/D still drop); after `//stage next` the C items appear. No SEVERE in logs.
 - **Test**: boot with `StartStage = D`, GM char, check 2-3 multisells, 2-3 recipes, kill 50+ mobs with C-grade entries in their drop list; repeat on stage C.
 
+- **Grok live check (Dec 9, headless harness script, no client)**: PASSED on the server. Stage D: multisells 300974001 / 306893002 / 507 (all C) show 0 entries, 1001 shows only its 25 D entries; recipe 21 (mk_soulshot_c) refused; mob 21195 over 20000 rolls: 0 C+ drops, 0 C+ spoil. Stage C: all C multisell entries shown, recipe allowed, 32 C+ drops and 2 C+ spoil. **Fixed**: `ServerStage.itemGrade` used `ConcurrentHashMap.computeIfAbsent` and called itself for recipe items, which threw `IllegalStateException: Recursive update` inside the drop filter (mob death could fail). Still open: the spoil list of a real kill (sweep window) was not observed in the harness; check it with a GM spoiler.
 ### 2. Quest item drop scaling decision  (STATIC, small)
 - **Goal**: decide and document whether quest item drops (`Rates.ini` `QuestItemDropAmountMultiplier`, quest reward item rates) must stay x1 in the x3/x7 presets. Current state: quest item drop amount stays 1 in all presets because `Quest.giveItems` also multiplies one-off quest items.
 - **Where**: `dist/game/config/Rates.ini`, `dist/game/config/presets/x3|x7`, quest reward code in `java/org/l2jmobius/gameserver/mechanics/script/Quest.java` and `config/RatesConfig.java`.
@@ -70,6 +71,7 @@ Paths below are relative to `L2J_Mobius_CT_0_Interlude/` unless they start with 
 - **Accept**: table of differences with sources; fix only confirmed retail values (retail single-roll group logic from PR #22).
 - **Test**: static diff; optional live kill by a party of proper level (deep-blue rule reduces drops for over-levelled killers).
 
+- **Grok live check (Dec 9)**: drop groups load (Baium 29020: 4, Valakas 29028: 36). Killed both at stage S through `doDie` with a test player: items dropped on the ground (Baium: Ring of Baium 6658 in one run, books/life stones; Valakas: adena, A/S weapons and jewels). ~6 s after death (the kill event is delayed 2.5 s) `grandboss_data` has status=3 and a respawn_time in the future for both. Note: the dormant Valakas is invulnerable until its script wakes it; the harness cleared invul. Still open: compare the lists with aCis/retail (goal above).
 ### 10. Teleporter mercenary tickets and outer gate upgrade prices: research  (STATIC)
 - **Goal**: find reliable retail values. Open: Mobius 3/4/5M vs aCis 300/400/500k for outer door upgrade; teleporter mercenary ticket prices/limits.
 - **Where**: castle chamberlain scripts/html, `dist/game/data/` castle data, multisells.
