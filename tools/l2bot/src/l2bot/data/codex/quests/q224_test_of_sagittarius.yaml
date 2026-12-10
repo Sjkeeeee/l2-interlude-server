@@ -1,0 +1,450 @@
+schema_version: 1
+slug: q224_test_of_sagittarius
+quest_id: 224
+name: Test Of Sagittarius
+java_file: Q224_TestOfSagittarius.java
+html_dir: Q224_TestOfSagittarius
+profession_level: 2
+kill_credit: last_hit
+quest_role: test
+source_class_ids: [7, 22, 35]
+target_class_ids: [9, 24, 37]
+min_level: 39
+mark_item_id: 3293
+rewards:
+  exp: 54726
+  sp: 20250
+  items:
+    - id: 3293
+      name: Mark of Sagittarius
+      count: 1
+notes: Испытание для Rogue, Elven Scout и Assassin с 39 уровня. Gauen выдаёт квестовый лук и 10 стрел. Убийство
+  Kadesh засчитывается только с Crescent Moon Bow в правой руке. После получения марки для смены профессии соберите
+  все три марки выбранного пути и обратитесь к мастеру из SecondClassChange.java на 40 уровне. Для части NPC и мобов
+  индекс указывает quest_spawn_only без точек. Java Q224 не задаёт им отдельный вызов. Описание вызовов приведено
+  в шагах, где он есть в скрипте.
+npcs:
+  - id: 30702
+    name: Bernard
+    title: Guild President
+    role: start
+    spawns:
+      - x: 117598
+        y: 77264
+        z: -2585
+        heading: 53248
+        file: 23_20.xml
+  - id: 30626
+    name: Hamil
+    title: Sagittarius
+    role: talk
+    spawns:
+      - x: 15734
+        y: 174805
+        z: -3636
+        heading: 0
+        file: 20_23.xml
+  - id: 30653
+    name: Sir Aron Tanford
+    role: talk
+    spawns:
+      - x: -6774
+        y: 202086
+        z: -3649
+        heading: 0
+        file: 19_24.xml
+  - id: 30514
+    name: Vokian
+    title: Prefect
+    role: talk
+    spawns:
+      - x: 80456
+        y: 144376
+        z: -3536
+        heading: 0
+        file: 22_22.xml
+  - id: 30717
+    name: Gauen
+    title: Magister
+    role: talk
+    spawns:
+      - x: 85332
+        y: 16592
+        z: -2285
+        heading: 48500
+        file: 22_18.xml
+  - id: 30109
+    name: Hannavalt
+    title: Grand Master
+    role: change
+    spawns:
+      - x: 85655
+        y: 146471
+        z: -3399
+        heading: 32768
+        file: 22_22.xml
+  - id: 31328
+    name: Innocentin
+    title: High Priest
+    role: change
+    spawns:
+      - x: 36476
+        y: -49032
+        z: -1104
+        heading: 55000
+        file: 21_16.xml
+mobs:
+  - id: 20079
+    name: Ant
+    spawn_mode: world
+  - id: 20080
+    name: Ant Captain
+    spawn_mode: world
+  - id: 20081
+    name: Ant Overseer
+    spawn_mode: world
+  - id: 20082
+    name: Ant Recruit
+    spawn_mode: world
+  - id: 20084
+    name: Ant Patrol
+    spawn_mode: world
+  - id: 20086
+    name: Ant Guard
+    spawn_mode: world
+  - id: 20089
+    name: Noble Ant
+    spawn_mode: world
+  - id: 20090
+    name: Noble Ant Leader
+    spawn_mode: world
+  - id: 20269
+    name: Breka Orc Shaman
+    spawn_mode: world
+  - id: 20270
+    name: Breka Orc Overlord
+    spawn_mode: world
+  - id: 20230
+    name: Marsh Stakato Worker
+    spawn_mode: world
+  - id: 20232
+    name: Marsh Stakato Soldier
+    spawn_mode: world
+  - id: 20234
+    name: Marsh Stakato Drone
+    spawn_mode: world
+  - id: 20233
+    name: Marsh Spider
+    spawn_mode: world
+  - id: 20551
+    name: Road Scavenger
+    spawn_mode: world
+  - id: 20563
+    name: Manashen Gargoyle
+    spawn_mode: world
+  - id: 20577
+    name: Leto Lizardman
+    spawn_mode: world
+  - id: 20578
+    name: Leto Lizardman Archer
+    spawn_mode: world
+  - id: 20579
+    name: Leto Lizardman Soldier
+    spawn_mode: world
+  - id: 20580
+    name: Leto Lizardman Warrior
+    spawn_mode: world
+  - id: 20581
+    name: Leto Lizardman Shaman
+    spawn_mode: world
+  - id: 20582
+    name: Leto Lizardman Overlord
+    spawn_mode: world
+  - id: 27090
+    name: Serpent Demon Kadesh
+    title: Quest Monster
+    spawn_mode: script
+steps:
+  - id: accept
+    type: event
+    cond_from: created
+    cond_to: 1
+    npc_id: 30702
+    dialog_start: 30702-03.htm
+    dialog_bypass: 30702-04.htm
+    prerequisites:
+      min_level: 39
+      class_ids:
+        - 7
+        - 22
+        - 35
+    give_items:
+      - id: 3294
+        name: Bernard's Introduction
+        count: 1
+    notes: Первый бонус 39 уровня выдаёт 96 предметов 7562 для каждого допустимого класса; ответ 30702-04a.htm.
+  - id: hamil_tanford_letter
+    type: event
+    cond_from: 1
+    cond_to: 2
+    npc_id: 30626
+    dialog_start: 30626-01.htm
+    dialog_bypass: 30626-03.htm
+    give_items:
+      - id: 3295
+        name: Hamil's 1st Letter
+        count: 1
+    take_items:
+      - id: 3294
+        count: 1
+    notes: Через 30626-02.htm.
+  - id: tanford_ant_hunt
+    type: event
+    cond_from: 2
+    cond_to: 3
+    npc_id: 30653
+    dialog_start: 30653-01.htm
+    dialog_bypass: 30653-02.htm
+    take_items:
+      - id: 3295
+        count: 1
+  - id: ant_runes
+    type: kill
+    requires_owner_kill: true
+    cond_from: 3
+    cond_to: 4
+    mob_ids: [20079, 20080, 20081, 20082, 20084, 20086, 20089, 20090]
+    drop_items:
+      - id: 3298
+        name: Hunter's 1st Rune
+        count: 10
+        chance_raw: 500000
+        from_any_of: true
+    notes: Любой из восьми видов муравьёв даёт по одной руне за успешный дроп с параметром 500000. 30653-02.htm
+      направляет в Ant Nest в Wastelands.
+  - id: hamil_vokian_letter
+    type: event
+    cond_from: 4
+    cond_to: 5
+    npc_id: 30626
+    dialog_start: 30626-05.htm
+    dialog_bypass: 30626-07.htm
+    give_items:
+      - id: 3296
+        name: Hamil's 2nd Letter
+        count: 1
+    take_items:
+      - id: 3298
+        count: 10
+    notes: Через 30626-06.htm.
+  - id: vokian_breka_hunt
+    type: event
+    cond_from: 5
+    cond_to: 6
+    npc_id: 30514
+    dialog_start: 30514-01.htm
+    dialog_bypass: 30514-02.htm
+    take_items:
+      - id: 3296
+        count: 1
+  - id: breka_runes
+    type: kill
+    requires_owner_kill: true
+    cond_from: 6
+    cond_to: 7
+    mob_ids: [20269, 20270]
+    drop_items:
+      - id: 3299
+        name: Hunter's 2nd Rune
+        count: 10
+        chance_raw: 500000
+        from_any_of: true
+    give_items:
+      - id: 3301
+        name: Talisman of Snake
+        count: 1
+    notes: Оба вида Breka дают по одной руне за успешный дроп с параметром 500000. Вместе с десятой руной Java выдаёт
+      3301.
+  - id: vokian_take_talisman
+    type: talk
+    cond_from: 7
+    cond_to: 8
+    npc_id: 30514
+    dialog: 30514-04.htm
+    take_items:
+      - id: 3301
+        count: 1
+  - id: hamil_gauen_letter
+    type: talk
+    cond_from: 8
+    cond_to: 9
+    npc_id: 30626
+    dialog: 30626-09.htm
+    give_items:
+      - id: 3297
+        name: Hamil's 3rd Letter
+        count: 1
+    take_items:
+      - id: 3299
+        count: 10
+  - id: gauen_bow_materials
+    type: talk
+    cond_from: 9
+    cond_to: 10
+    npc_id: 30717
+    dialog: 30717-01.htm
+    take_items:
+      - id: 3297
+        count: 1
+  - id: collect_bow_materials
+    type: kill
+    requires_owner_kill: true
+    cond_from: 10
+    cond_to: 11
+    mob_ids: [20230, 20232, 20234, 20233, 20551, 20563]
+    drop_items:
+      - id: 3303
+        name: Stakato Chitin
+        count: 1
+        from_mob_ids: [20230, 20232, 20234]
+        chance_raw: 100000
+        from_any_of: true
+      - id: 3304
+        name: Reinforced Bowstring
+        count: 1
+        from_mob_ids: [20233]
+        chance_raw: 100000
+      - id: 3302
+        name: Mithril Clip
+        count: 1
+        from_mob_ids: [20551]
+        chance_raw: 100000
+      - id: 3305
+        name: Manashen's Horn
+        count: 1
+        from_mob_ids: [20563]
+        chance_raw: 100000
+    notes: 20230/20232/20234 → 3303, 20233 → 3304, 20551 → 3302, 20563 → 3305. Параметр шанса 100000 для всех четырёх
+      деталей. Cond 11 после всех деталей.
+  - id: gauen_crescent_bow
+    type: talk
+    cond_from: 11
+    cond_to: 12
+    npc_id: 30717
+    dialog: 30717-02.htm
+    give_items:
+      - id: 3028
+        name: Crescent Moon Bow
+        count: 1
+      - id: 17
+        name: Wooden Arrow
+        count: 10
+    take_items:
+      - id: 3305
+        count: 1
+      - id: 3302
+        count: 1
+      - id: 3304
+        count: 1
+      - id: 3303
+        count: 1
+  - id: hamil_kadesh_hunt
+    type: talk
+    cond_from: 12
+    cond_to: 13
+    npc_id: 30626
+    dialog: 30626-11.htm
+  - id: collect_lizardman_blood
+    type: kill
+    optional: true
+    requires_owner_kill: true
+    cond_from: 13
+    cond_to: 13
+    mob_ids: [20577, 20578, 20579, 20580, 20581, 20582]
+    drop_items:
+      - id: 3306
+        name: Blood of Lizardman
+        count: 1
+        from_any_of: true
+    notes: После смерти одного из указанных мобов Java проверяет формулу вызова Kadesh до дропа. При результате
+      (количество 3306 − 120) × 5 ≤ Rnd.get(100) выдаётся одна кровь.
+  - id: summon_kadesh
+    type: kill
+    requires_owner_kill: true
+    cond_from: 13
+    cond_to: 13
+    mob_ids: [20577, 20578, 20579, 20580, 20581, 20582]
+    script_spawns: [27090]
+    take_items:
+      - id: 3306
+        count: -1
+    notes: При (количество 3306 − 120) × 5 > Rnd.get(100) Java списывает всю кровь и вызывает 27090 возле игрока
+      на 300000 мс. Штатная охота на ящеров продолжается до появления Kadesh.
+  - id: kadesh_wrong_weapon
+    type: kill
+    optional: true
+    requires_owner_kill: true
+    cond_from: 13
+    cond_to: 13
+    mob_ids: [27090]
+    prerequisites:
+      right_hand_item_must_differ_from: 3028
+    script_spawns: [27090]
+    notes: Если на момент смерти 27090 в правой руке другой предмет или она пуста, Java повторно вызывает 27090
+      возле игрока на 300000 мс.
+  - id: kadesh_with_bow
+    type: kill
+    swap_weapon_in_combat: true
+    requires_owner_kill: true
+    cond_from: 13
+    cond_to: 14
+    mob_ids: [27090]
+    drop_items:
+      - id: 3300
+        name: Talisman of Kadesh
+        count: 1
+    prerequisites:
+      equipped_right_hand_item_id: 3028
+    notes: Проверяется Paperdoll.RHAND в момент смерти. При 3028 скрипт выдаёт талисман и переводит квест в cond
+      14. Диалоги Hamil 30626-11.htm и 30626-12.htm советуют убивать обычными выстрелами лука.
+  - id: hamil_finish
+    type: talk
+    cond_from: 14
+    cond_to: completed
+    npc_id: 30626
+    dialog: 30626-13.htm
+    give_items:
+      - id: 3293
+        name: Mark of Sagittarius
+        count: 1
+    take_items:
+      - id: 3306
+        count: -1
+      - id: 3028
+        count: 1
+      - id: 3300
+        count: 1
+    reward_exp: 54726
+    reward_sp: 20250
+
+  - id: second_class_change
+    type: other
+    cond_from: completed
+    cond_to: completed
+    prerequisites:
+      min_level: 40
+    change_script: SecondClassChange.java
+    class_change_options:
+      - source_class_id: 7
+        target_class_id: 9
+        npc_id: 30109
+        required_item_ids: [2673, 2734, 3293]
+      - source_class_id: 22
+        target_class_id: 24
+        npc_id: 30109
+        required_item_ids: [2673, 3140, 3293]
+      - source_class_id: 35
+        target_class_id: 37
+        npc_id: 31328
+        required_item_ids: [2673, 3172, 3293]
+    notes: Обратиться к мастеру основного класса с тремя марками выбранной профессии.

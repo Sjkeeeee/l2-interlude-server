@@ -1,0 +1,565 @@
+schema_version: 1
+slug: q225_test_of_the_searcher
+quest_id: 225
+name: Test of the Searcher
+java_file: Q225_TestOfTheSearcher.java
+html_dir: Q225_TestOfTheSearcher
+profession_level: 2
+kill_credit: last_hit
+quest_role: test
+source_class_ids: [7, 22, 35, 54]
+target_class_ids: [8, 23, 36, 55]
+min_level: 39
+mark_item_id: 2809
+rewards:
+  exp: 37831
+  sp: 18750
+  items:
+    - id: 2809
+      name: Mark of Searcher
+      count: 1
+notes: Испытание для Rogue, Elven Scout, Assassin и Scavenger с 39 уровня. Обе карты после Jax собираются в любом
+  порядке. Strong Wooden Chest создаётся по событию у Tree, после открытия скрипт удаляет сундук. После получения
+  марки для смены профессии соберите все три марки выбранного пути и обратитесь к мастеру из SecondClassChange.java
+  на 40 уровне. Для части NPC и мобов индекс указывает quest_spawn_only без точек. Java Q225 не задаёт им отдельный
+  вызов. Описание вызовов приведено в шагах, где он есть в скрипте.
+npcs:
+  - id: 30690
+    name: Luther
+    title: Master
+    role: start
+    spawns:
+      - x: 119472
+        y: 77835
+        z: -2243
+        heading: 49152
+        file: 23_20.xml
+  - id: 30291
+    name: Alex
+    title: Captain
+    role: talk
+    spawns:
+      - x: 20943
+        y: 171358
+        z: -3548
+        heading: 12288
+        file: 20_23.xml
+  - id: 30728
+    name: Leirynn
+    title: Militiaman
+    role: talk
+    spawns:
+      - x: 10699
+        y: 171474
+        z: -3572
+        heading: 0
+        file: 20_23.xml
+  - id: 30729
+    name: Borys
+    title: Drunkard
+    role: talk
+    spawns:
+      - x: -15443
+        y: 124913
+        z: -3130
+        heading: 16384
+        file: 19_21.xml
+  - id: 30420
+    name: Tyra
+    role: talk
+    spawns:
+      - x: -61717
+        y: 75401
+        z: -3356
+        heading: 58500
+        file: 18_20.xml
+  - id: 30730
+    name: Jax
+    title: Bodyguard
+    role: talk
+    spawns:
+      - x: -17305
+        y: 209742
+        z: -3660
+        heading: 61440
+        file: 19_24.xml
+  - id: 30627
+    name: Tree
+    role: talk
+    spawns:
+      - x: 10133
+        y: 157155
+        z: -2383
+        heading: 0
+        file: 20_22.xml
+  - id: 30628
+    name: Strong Wooden Chest
+    role: talk
+    spawn_mode: script
+  - id: 30109
+    name: Hannavalt
+    title: Grand Master
+    role: change
+    spawns:
+      - x: 85655
+        y: 146471
+        z: -3399
+        heading: 32768
+        file: 22_22.xml
+  - id: 30511
+    name: Gesto
+    title: Warehouse Chief
+    role: change
+    spawns:
+      - x: 83263
+        y: 146667
+        z: -3464
+        heading: 32768
+        file: 22_22.xml
+  - id: 31328
+    name: Innocentin
+    title: High Priest
+    role: change
+    spawns:
+      - x: 36476
+        y: -49032
+        z: -1104
+        heading: 55000
+        file: 21_16.xml
+mobs:
+  - id: 20781
+    name: Delu Lizardman Shaman
+    spawn_mode: world
+  - id: 27092
+    name: Neer Bodyguard
+    title: Quest Monster
+    spawn_mode: script
+  - id: 27093
+    name: Delu Chief Kalkis
+    title: Quest Monster
+    spawn_mode: world
+  - id: 20555
+    name: Giant Fungus
+    spawn_mode: world
+  - id: 20551
+    name: Road Scavenger
+    spawn_mode: world
+  - id: 20144
+    name: Hangman Tree
+    spawn_mode: world
+steps:
+  - id: accept_scout_classes
+    type: event
+    cond_from: created
+    cond_to: 1
+    npc_id: 30690
+    dialog_start: 30690-03.htm
+    dialog_bypass: 30690-05.htm
+    prerequisites:
+      min_level: 39
+      class_ids:
+        - 7
+        - 22
+        - 35
+    give_items:
+      - id: 2784
+        name: Luther's Letter
+        count: 1
+    notes: Первый бонус 39 уровня выдаёт 96 предметов 7562, ответ 30690-05a.htm.
+  - id: accept_scavenger
+    type: event
+    cond_from: created
+    cond_to: 1
+    npc_id: 30690
+    dialog_start: 30690-04.htm
+    dialog_bypass: 30690-05.htm
+    prerequisites:
+      min_level: 39
+      class_id: 54
+    give_items:
+      - id: 2784
+        name: Luther's Letter
+        count: 1
+    notes: Первый бонус 39 уровня выдаёт 82 предмета 7562, ответ 30690-05a.htm.
+  - id: alex_warrant
+    type: talk
+    cond_from: 1
+    cond_to: 2
+    npc_id: 30291
+    dialog: 30291-01.htm
+    give_items:
+      - id: 2785
+        name: Alex's Warrant
+        count: 1
+    take_items:
+      - id: 2784
+        count: 1
+    notes: Ссылка 30291-01t.htm из первого и повторного диалога даёт подсказку по Leirynn.
+  - id: leirynn_first_order
+    type: talk
+    cond_from: 2
+    cond_to: 3
+    npc_id: 30728
+    dialog: 30728-01.htm
+    give_items:
+      - id: 2786
+        name: Leirynn's 1st Order
+        count: 1
+    take_items:
+      - id: 2785
+        count: 1
+  - id: summon_bodyguard
+    type: other
+    cond_from: 3
+    cond_to: 3
+    mob_ids: [20781]
+    script_spawns: [27092]
+    prerequisites:
+      required_item_id: 2786
+    notes: onAttacked шамана 20781 с приказом 2786 и без scriptValue 1 создаёт 27092 возле шамана на 200000 мс.
+      Убийство телохранителя не даёт тотемов.
+  - id: delu_totems
+    type: kill
+    requires_owner_kill: true
+    cond_from: 3
+    cond_to: 4
+    mob_ids: [20781]
+    drop_items:
+      - id: 2787
+        name: Delu Totem
+        count: 10
+    notes: Гарантированно по одному тотему с шамана до 10.
+  - id: leirynn_second_order
+    type: talk
+    cond_from: 4
+    cond_to: 5
+    npc_id: 30728
+    dialog: 30728-03.htm
+    give_items:
+      - id: 2788
+        name: Leirynn's 2nd Order
+        count: 1
+    take_items:
+      - id: 2787
+        count: -1
+      - id: 2786
+        count: 1
+  - id: chief_kalkis
+    type: kill
+    requires_owner_kill: true
+    cond_from: 5
+    cond_to: 6
+    mob_ids: [27093]
+    drop_items:
+      - id: 2789
+        name: Chief Kalki's Fang
+        count: 1
+      - id: 2791
+        name: Strange Map
+        count: 1
+    notes: Delu Chief Kalkis выдаёт и клык, и карту. Java Q225 обрабатывает смерть; отдельного вызова addSpawn для
+      27093 нет в этом скрипте. 30728-03.htm направляет по дороге на восток от Leirynn.
+  - id: leirynn_report
+    type: talk
+    cond_from: 6
+    cond_to: 7
+    npc_id: 30728
+    dialog: 30728-05.htm
+    give_items:
+      - id: 2790
+        name: Leirynn's Report
+        count: 1
+    take_items:
+      - id: 2789
+        count: 1
+      - id: 2788
+        count: 1
+  - id: alex_borys_letter
+    type: event
+    cond_from: 7
+    cond_to: 8
+    npc_id: 30291
+    dialog_start: 30291-04.htm
+    dialog_bypass: 30291-07.htm
+    give_items:
+      - id: 2793
+        name: Alex's Letter
+        count: 1
+      - id: 2794
+        name: Alex's Order
+        count: 1
+      - id: 2792
+        name: Lambert's Map
+        count: 1
+    take_items:
+      - id: 2790
+        count: 1
+      - id: 2791
+        count: 1
+    notes: Через 30291-05.htm и 30291-06.htm.
+  - id: borys_catalog
+    type: talk
+    cond_from: 8
+    cond_to: 9
+    npc_id: 30729
+    dialog: 30729-01.htm
+    give_items:
+      - id: 2795
+        name: Wine Catalog
+        count: 1
+    take_items:
+      - id: 2793
+        count: 1
+  - id: tyra_contract
+    type: event
+    cond_from: 9
+    cond_to: 10
+    npc_id: 30420
+    dialog_start: 30420-01.htm
+    dialog_bypass: 30420-01a.htm
+    give_items:
+      - id: 2796
+        name: Tyra's Contract
+        count: 1
+    take_items:
+      - id: 2795
+        count: 1
+  - id: fungus_spores
+    type: kill
+    requires_owner_kill: true
+    cond_from: 10
+    cond_to: 11
+    mob_ids: [20555]
+    drop_items:
+      - id: 2797
+        name: Red Spore Dust
+        count: 10
+    notes: Гарантированно по одному порошку до 10. 30420-01a.htm указывает Sea of Spores.
+  - id: tyra_wine
+    type: talk
+    cond_from: 11
+    cond_to: 12
+    npc_id: 30420
+    dialog: 30420-03.htm
+    give_items:
+      - id: 2798
+        name: Malrukian Wine
+        count: 1
+    take_items:
+      - id: 2797
+        count: -1
+      - id: 2796
+        count: 1
+  - id: borys_old_order
+    type: talk
+    cond_from: 12
+    cond_to: 13
+    npc_id: 30729
+    dialog: 30729-03.htm
+    give_items:
+      - id: 2799
+        name: Old Order
+        count: 1
+    take_items:
+      - id: 2798
+        count: 1
+      - id: 2795
+        count: 1
+    notes: Скрипт повторно пытается забрать 2795, уже снятый у Tyra. Условия наличия 2795 на этом шаге нет.
+  - id: jax_diary
+    type: event
+    cond_from: 13
+    cond_to: 14
+    npc_id: 30730
+    dialog_start: 30730-01.htm
+    dialog_bypass: 30730-01d.htm
+    give_items:
+      - id: 2800
+        name: Jax's Diary
+        count: 1
+    take_items:
+      - id: 2799
+        count: 1
+    notes: Последовательно откройте 30730-01a.htm, 30730-01b.htm и 30730-01c.htm. На этапе 14 страницы 30730-02a.htm
+      и 30730-02b.htm дают подсказки по двум картам.
+  - id: solt_map_fragments
+    type: kill
+    requires_owner_kill: true
+    cond_from: 14
+    cond_to: 14
+    mob_ids: [20551]
+    drop_items:
+      - id: 2801
+        name: 1st Torn Map Piece
+        count: 4
+        chance_raw: 500000
+    give_items:
+      - id: 2803
+        name: Solt's Map
+        count: 1
+    take_items:
+      - id: 2801
+        count: -1
+    notes: Road Scavenger даёт по одному фрагменту с параметром 500000, пока нет 2803. Четыре фрагмента автоматически
+      меняются на 2803. Если 2804 уже получена, здесь же cond 15. 30730-02a.htm указывает Death Pass.
+  - id: makel_map_fragments
+    type: kill
+    requires_owner_kill: true
+    cond_from: 14
+    cond_to: 14
+    mob_ids: [20144]
+    drop_items:
+      - id: 2802
+        name: 2nd Torn Map Piece
+        count: 4
+        chance_raw: 500000
+    give_items:
+      - id: 2804
+        name: Makel's Map
+        count: 1
+    take_items:
+      - id: 2802
+        count: -1
+    notes: Hangman Tree даёт по одному фрагменту с параметром 500000, пока нет 2804. Четыре фрагмента автоматически
+      меняются на 2804. Если 2803 уже получена, здесь же cond 15. 30730-02b.htm указывает место казни.
+  - id: both_maps_complete
+    type: other
+    cond_from: 14
+    cond_to: 15
+    prerequisites:
+      required_items:
+        - id: 2803
+          count: 1
+        - id: 2804
+          count: 1
+    notes: Автоматический переход при сборке второй карты.
+  - id: jax_combined_map
+    type: talk
+    cond_from: 15
+    cond_to: 16
+    npc_id: 30730
+    dialog: 30730-03.htm
+    give_items:
+      - id: 2805
+        name: Combined Map
+        count: 1
+    take_items:
+      - id: 2792
+        count: 1
+      - id: 2804
+        count: 1
+      - id: 2800
+        count: 1
+      - id: 2803
+        count: 1
+  - id: tree_spawn_chest
+    type: event
+    cond_from: 16
+    cond_to: 17
+    npc_id: 30627
+    dialog_start: 30627-01.htm
+    dialog_bypass: 30627-01a.htm
+    give_items:
+      - id: 2806
+        name: Rusted Key
+        count: 1
+    script_spawns: [30628]
+    script_spawn_points:
+      - id: 30628
+        x: 10098
+        y: 157287
+        z: -2406
+    notes: Если активного сундука нет, Java выдаёт ключ и создаёт Strong Wooden Chest у Tree по скриптовым координатам
+      10098, 157287, −2406. Если сундук уже активен, событие не выдаёт ключ; повторите после его исчезновения. HTML
+      указывает на дуб в северной части Dion.
+  - id: tree_restore_chest
+    type: event
+    cond_from: 17
+    cond_to: 17
+    npc_id: 30627
+    dialog_start: 30627-01.htm
+    dialog_bypass: 30627-01a.htm
+    script_spawns: [30628]
+    script_spawn_points:
+      - id: 30628
+        x: 10098
+        y: 157287
+        z: -2406
+    notes: На cond 17 при отсутствии активного сундука событие создаёт его заново. Ключ выдаётся только на переходе
+      16 → 17.
+  - id: open_wooden_chest
+    type: event
+    cond_from: 17
+    cond_to: 18
+    npc_id: 30628
+    dialog_start: 30628-01.htm
+    dialog_bypass: 30628-01a.htm
+    prerequisites:
+      required_item_id: 2806
+    give_items:
+      - id: 2807
+        name: Gold Bar
+        count: 20
+    take_items:
+      - id: 2806
+        count: -1
+    notes: При наличии ключа выдаёт 20 Gold Bar и удаляет сундук. Без ключа ответ 30628-02.htm. onDecayed освобождает
+      ссылку на сундук.
+  - id: alex_recommendation
+    type: talk
+    cond_from: 18
+    cond_to: 19
+    npc_id: 30291
+    dialog: 30291-11.htm
+    give_items:
+      - id: 2808
+        name: Alex's Recommend
+        count: 1
+    take_items:
+      - id: 2794
+        count: 1
+      - id: 2805
+        count: 1
+      - id: 2807
+        count: -1
+  - id: luther_finish
+    type: talk
+    cond_from: 19
+    cond_to: completed
+    npc_id: 30690
+    dialog: 30690-08.htm
+    give_items:
+      - id: 2809
+        name: Mark of Searcher
+        count: 1
+    take_items:
+      - id: 2808
+        count: 1
+    reward_exp: 37831
+    reward_sp: 18750
+
+  - id: second_class_change
+    type: other
+    cond_from: completed
+    cond_to: completed
+    prerequisites:
+      min_level: 40
+    change_script: SecondClassChange.java
+    class_change_options:
+      - source_class_id: 7
+        target_class_id: 8
+        npc_id: 30109
+        required_item_ids: [2673, 2734, 2809]
+      - source_class_id: 22
+        target_class_id: 23
+        npc_id: 30109
+        required_item_ids: [2673, 3140, 2809]
+      - source_class_id: 35
+        target_class_id: 36
+        npc_id: 31328
+        required_item_ids: [2673, 3172, 2809]
+      - source_class_id: 54
+        target_class_id: 55
+        npc_id: 30511
+        required_item_ids: [3119, 3238, 2809]
+    notes: Обратиться к мастеру основного класса с тремя марками выбранной профессии.

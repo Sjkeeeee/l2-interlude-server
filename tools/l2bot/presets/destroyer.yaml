@@ -1,0 +1,1340 @@
+schema_version: 1
+slug: destroyer
+name: Destroyer
+class_id: 46
+parent_class_id: 45
+profession_level: 2
+race: orc
+role: melee_dd
+notes: >-
+  Ассистирует с двуручным мечом или дробящим оружием. Для группы целей переключается на древковое.
+  Frenzy, Guts и Zealot применяются вручную с учётом условий по HP.
+
+buffs:
+  - id: 94
+    name: Rage
+    skill_type: BUFF
+    operate_type: ACTIVE
+    target: SELF
+    duration_ms: 90000
+    hit_time_ms: 1500
+    reuse_ms: 300000
+    self: true
+    party: false
+    leader: false
+    auto: false
+    priority: 100
+    notes: "Наступательный баф с потерей части защиты."
+    levels:
+      - level: 1
+        min_char_level: 24
+        magic_lvl: 24
+        mp_consume: 11
+      - level: 2
+        min_char_level: 55
+        magic_lvl: 55
+        mp_consume: 25
+  - id: 176
+    name: Frenzy
+    skill_type: BUFF
+    operate_type: ACTIVE
+    target: SELF
+    duration_ms: 90000
+    hit_time_ms: 1500
+    reuse_ms: 600000
+    self: true
+    party: false
+    leader: false
+    auto: false
+    priority: 99
+    notes: "Наступательный режим при низком HP."
+    levels:
+      - level: 1
+        min_char_level: 32
+        magic_lvl: 32
+        mp_consume: 14
+      - level: 2
+        min_char_level: 46
+        magic_lvl: 46
+        mp_consume: 21
+      - level: 3
+        min_char_level: 55
+        magic_lvl: 55
+        mp_consume: 25
+  - id: 139
+    name: Guts
+    skill_type: BUFF
+    operate_type: ACTIVE
+    target: SELF
+    duration_ms: 90000
+    hit_time_ms: 1500
+    reuse_ms: 600000
+    self: true
+    party: false
+    leader: false
+    auto: false
+    priority: 98
+    notes: "Защитный режим при низком HP."
+    levels:
+      - level: 1
+        min_char_level: 36
+        magic_lvl: 36
+        mp_consume: 16
+      - level: 2
+        min_char_level: 43
+        magic_lvl: 43
+        mp_consume: 19
+      - level: 3
+        min_char_level: 52
+        magic_lvl: 52
+        mp_consume: 24
+  - id: 420
+    name: Zealot
+    skill_type: BUFF
+    operate_type: ACTIVE
+    target: SELF
+    duration_ms: 60000
+    hit_time_ms: 2000
+    reuse_ms: 900000
+    self: true
+    party: false
+    leader: false
+    auto: false
+    priority: 97
+    notes: "Требует подходящего оружия и низкого HP."
+    levels:
+      - level: 1
+        min_char_level: 58
+        magic_lvl: 58
+        mp_consume: 106
+      - level: 2
+        min_char_level: 66
+        magic_lvl: 66
+        mp_consume: 122
+      - level: 3
+        min_char_level: 74
+        magic_lvl: 74
+        mp_consume: 136
+  - id: 287
+    name: Lionheart
+    skill_type: BUFF
+    operate_type: ACTIVE
+    target: SELF
+    duration_ms: 60000
+    hit_time_ms: 1500
+    reuse_ms: 900000
+    self: true
+    party: false
+    leader: false
+    auto: false
+    priority: 96
+    notes: "Перед боем с контролем."
+    levels:
+      - level: 1
+        min_char_level: 36
+        magic_lvl: 36
+        mp_consume: 16
+      - level: 2
+        min_char_level: 49
+        magic_lvl: 49
+        mp_consume: 22
+      - level: 3
+        min_char_level: 62
+        magic_lvl: 62
+        mp_consume: 29
+  - id: 423
+    name: Infernal Form
+    skill_type: BUFF
+    operate_type: ACTIVE
+    target: SELF
+    duration_ms: 120000
+    hit_time_ms: 2000
+    reuse_ms: 6000
+    self: true
+    party: false
+    leader: false
+    auto: false
+    priority: 95
+    notes: "Ситуативная защита от огня."
+    levels:
+      - level: 1
+        min_char_level: 58
+        magic_lvl: 58
+        mp_consume: 27
+      - level: 2
+        min_char_level: 66
+        magic_lvl: 66
+        mp_consume: 31
+      - level: 3
+        min_char_level: 74
+        magic_lvl: 74
+        mp_consume: 34
+
+heals:
+  - id: 121
+    name: Battle Roar
+    skill_type: HEAL_PERCENT
+    operate_type: ACTIVE
+    target: SELF
+    duration_ms: 600000
+    hit_time_ms: 1500
+    reuse_ms: 600000
+    kind: single
+    hp_threshold_percent: 55
+    self: true
+    party: false
+    leader: false
+    auto: true
+    priority: 100
+    levels:
+      - level: 1
+        min_char_level: 28
+        magic_lvl: 28
+        mp_consume: 13
+        power: 9.1
+      - level: 2
+        min_char_level: 40
+        magic_lvl: 40
+        mp_consume: 18
+        power: 13
+      - level: 3
+        min_char_level: 49
+        magic_lvl: 49
+        mp_consume: 22
+        power: 16.6
+      - level: 4
+        min_char_level: 58
+        magic_lvl: 58
+        mp_consume: 27
+        power: 20
+      - level: 5
+        min_char_level: 64
+        magic_lvl: 64
+        mp_consume: 30
+        power: 23
+      - level: 6
+        min_char_level: 70
+        magic_lvl: 70
+        mp_consume: 33
+        power: 25.7
+
+debuffs: []
+
+attack:
+  - id: 315
+    name: Crush of Doom
+    skill_type: PDAM
+    operate_type: ACTIVE
+    target: ONE
+    hit_time_ms: 1620
+    reuse_ms: 26000
+    cast_range: 40
+    priority: 100
+    notes: "Требуется двуручный меч или двуручное дробящее оружие. Расходует собственное HP."
+    auto: false
+    levels:
+      - level: 1
+        min_char_level: 60
+        magic_lvl: 59
+        power: 4558
+      - level: 2
+        min_char_level: 60
+        magic_lvl: 60
+        power: 4750
+      - level: 3
+        min_char_level: 62
+        magic_lvl: 61
+        power: 4944
+      - level: 4
+        min_char_level: 62
+        magic_lvl: 62
+        power: 5142
+      - level: 5
+        min_char_level: 64
+        magic_lvl: 63
+        power: 5342
+      - level: 6
+        min_char_level: 64
+        magic_lvl: 64
+        power: 5545
+      - level: 7
+        min_char_level: 66
+        magic_lvl: 65
+        power: 5751
+      - level: 8
+        min_char_level: 66
+        magic_lvl: 66
+        power: 5958
+      - level: 9
+        min_char_level: 68
+        magic_lvl: 67
+        power: 6166
+      - level: 10
+        min_char_level: 68
+        magic_lvl: 68
+        power: 6376
+      - level: 11
+        min_char_level: 70
+        magic_lvl: 69
+        power: 6586
+      - level: 12
+        min_char_level: 70
+        magic_lvl: 70
+        power: 6797
+      - level: 13
+        min_char_level: 72
+        magic_lvl: 71
+        power: 7006
+      - level: 14
+        min_char_level: 72
+        magic_lvl: 72
+        power: 7218
+      - level: 15
+        min_char_level: 74
+        magic_lvl: 73
+        power: 7427
+      - level: 16
+        min_char_level: 74
+        magic_lvl: 74
+        power: 7635
+  - id: 190
+    name: Fatal Strike
+    skill_type: PDAM
+    operate_type: ACTIVE
+    target: ONE
+    hit_time_ms: 1080
+    reuse_ms: 13000
+    cast_range: 40
+    priority: 99
+    levels:
+      - level: 1
+        min_char_level: 40
+        magic_lvl: 38
+        mp_consume: 40
+        power: 615
+      - level: 2
+        min_char_level: 40
+        magic_lvl: 39
+        mp_consume: 41
+        power: 654
+      - level: 3
+        min_char_level: 40
+        magic_lvl: 40
+        mp_consume: 43
+        power: 694
+      - level: 4
+        min_char_level: 43
+        magic_lvl: 41
+        mp_consume: 43
+        power: 737
+      - level: 5
+        min_char_level: 43
+        magic_lvl: 42
+        mp_consume: 44
+        power: 781
+      - level: 6
+        min_char_level: 43
+        magic_lvl: 43
+        mp_consume: 45
+        power: 827
+      - level: 7
+        min_char_level: 46
+        magic_lvl: 44
+        mp_consume: 47
+        power: 875
+      - level: 8
+        min_char_level: 46
+        magic_lvl: 45
+        mp_consume: 48
+        power: 924
+      - level: 9
+        min_char_level: 46
+        magic_lvl: 46
+        mp_consume: 49
+        power: 976
+      - level: 10
+        min_char_level: 49
+        magic_lvl: 47
+        mp_consume: 51
+        power: 1030
+      - level: 11
+        min_char_level: 49
+        magic_lvl: 48
+        mp_consume: 52
+        power: 1085
+      - level: 12
+        min_char_level: 49
+        magic_lvl: 49
+        mp_consume: 54
+        power: 1143
+      - level: 13
+        min_char_level: 52
+        magic_lvl: 50
+        mp_consume: 55
+        power: 1202
+      - level: 14
+        min_char_level: 52
+        magic_lvl: 51
+        mp_consume: 55
+        power: 1264
+      - level: 15
+        min_char_level: 52
+        magic_lvl: 52
+        mp_consume: 56
+        power: 1327
+      - level: 16
+        min_char_level: 55
+        magic_lvl: 53
+        mp_consume: 58
+        power: 1392
+      - level: 17
+        min_char_level: 55
+        magic_lvl: 54
+        mp_consume: 59
+        power: 1459
+      - level: 18
+        min_char_level: 55
+        magic_lvl: 55
+        mp_consume: 61
+        power: 1527
+      - level: 19
+        min_char_level: 58
+        magic_lvl: 56
+        mp_consume: 62
+        power: 1597
+      - level: 20
+        min_char_level: 58
+        magic_lvl: 57
+        mp_consume: 63
+        power: 1669
+      - level: 21
+        min_char_level: 58
+        magic_lvl: 58
+        mp_consume: 65
+        power: 1743
+      - level: 22
+        min_char_level: 60
+        magic_lvl: 59
+        mp_consume: 66
+        power: 1817
+      - level: 23
+        min_char_level: 60
+        magic_lvl: 60
+        mp_consume: 68
+        power: 1894
+      - level: 24
+        min_char_level: 62
+        magic_lvl: 61
+        mp_consume: 68
+        power: 1971
+      - level: 25
+        min_char_level: 62
+        magic_lvl: 62
+        mp_consume: 69
+        power: 2050
+      - level: 26
+        min_char_level: 64
+        magic_lvl: 63
+        mp_consume: 70
+        power: 2130
+      - level: 27
+        min_char_level: 64
+        magic_lvl: 64
+        mp_consume: 72
+        power: 2211
+      - level: 28
+        min_char_level: 66
+        magic_lvl: 65
+        mp_consume: 73
+        power: 2293
+      - level: 29
+        min_char_level: 66
+        magic_lvl: 66
+        mp_consume: 74
+        power: 2375
+      - level: 30
+        min_char_level: 68
+        magic_lvl: 67
+        mp_consume: 75
+        power: 2459
+      - level: 31
+        min_char_level: 68
+        magic_lvl: 68
+        mp_consume: 77
+        power: 2542
+      - level: 32
+        min_char_level: 70
+        magic_lvl: 69
+        mp_consume: 78
+        power: 2626
+      - level: 33
+        min_char_level: 70
+        magic_lvl: 70
+        mp_consume: 79
+        power: 2710
+      - level: 34
+        min_char_level: 72
+        magic_lvl: 71
+        mp_consume: 80
+        power: 2794
+      - level: 35
+        min_char_level: 72
+        magic_lvl: 72
+        mp_consume: 81
+        power: 2878
+      - level: 36
+        min_char_level: 74
+        magic_lvl: 73
+        mp_consume: 82
+        power: 2961
+      - level: 37
+        min_char_level: 74
+        magic_lvl: 74
+        mp_consume: 83
+        power: 3044
+  - id: 255
+    name: Power Smash
+    skill_type: PDAM
+    operate_type: ACTIVE
+    target: ONE
+    hit_time_ms: 1080
+    reuse_ms: 13000
+    cast_range: 40
+    priority: 98
+    levels:
+      - level: 1
+        min_char_level: 20
+        magic_lvl: 18
+        mp_consume: 22
+        power: 90
+      - level: 2
+        min_char_level: 20
+        magic_lvl: 19
+        mp_consume: 22
+        power: 97
+      - level: 3
+        min_char_level: 20
+        magic_lvl: 20
+        mp_consume: 22
+        power: 105
+      - level: 4
+        min_char_level: 24
+        magic_lvl: 22
+        mp_consume: 23
+        power: 123
+      - level: 5
+        min_char_level: 24
+        magic_lvl: 23
+        mp_consume: 24
+        power: 132
+      - level: 6
+        min_char_level: 24
+        magic_lvl: 24
+        mp_consume: 25
+        power: 143
+      - level: 7
+        min_char_level: 28
+        magic_lvl: 26
+        mp_consume: 27
+        power: 165
+      - level: 8
+        min_char_level: 28
+        magic_lvl: 27
+        mp_consume: 29
+        power: 177
+      - level: 9
+        min_char_level: 28
+        magic_lvl: 28
+        mp_consume: 30
+        power: 191
+      - level: 10
+        min_char_level: 32
+        magic_lvl: 30
+        mp_consume: 31
+        power: 219
+      - level: 11
+        min_char_level: 32
+        magic_lvl: 31
+        mp_consume: 31
+        power: 235
+      - level: 12
+        min_char_level: 32
+        magic_lvl: 32
+        mp_consume: 33
+        power: 251
+      - level: 13
+        min_char_level: 36
+        magic_lvl: 34
+        mp_consume: 35
+        power: 287
+      - level: 14
+        min_char_level: 36
+        magic_lvl: 35
+        mp_consume: 36
+        power: 306
+      - level: 15
+        min_char_level: 36
+        magic_lvl: 36
+        mp_consume: 37
+        power: 326
+  - id: 260
+    name: Hammer Crush
+    skill_type: PDAM
+    operate_type: ACTIVE
+    target: ONE
+    duration_ms: 9000
+    hit_time_ms: 1080
+    reuse_ms: 13000
+    cast_range: 40
+    priority: 97
+    notes: "Требуется дробящее оружие."
+    levels:
+      - level: 1
+        min_char_level: 40
+        magic_lvl: 38
+        mp_consume: 37
+        power: 406
+      - level: 2
+        min_char_level: 40
+        magic_lvl: 39
+        mp_consume: 38
+        power: 432
+      - level: 3
+        min_char_level: 40
+        magic_lvl: 40
+        mp_consume: 39
+        power: 458
+      - level: 4
+        min_char_level: 43
+        magic_lvl: 41
+        mp_consume: 39
+        power: 486
+      - level: 5
+        min_char_level: 43
+        magic_lvl: 42
+        mp_consume: 40
+        power: 515
+      - level: 6
+        min_char_level: 43
+        magic_lvl: 43
+        mp_consume: 42
+        power: 546
+      - level: 7
+        min_char_level: 46
+        magic_lvl: 44
+        mp_consume: 43
+        power: 577
+      - level: 8
+        min_char_level: 46
+        magic_lvl: 45
+        mp_consume: 44
+        power: 610
+      - level: 9
+        min_char_level: 46
+        magic_lvl: 46
+        mp_consume: 45
+        power: 644
+      - level: 10
+        min_char_level: 49
+        magic_lvl: 47
+        mp_consume: 46
+        power: 680
+      - level: 11
+        min_char_level: 49
+        magic_lvl: 48
+        mp_consume: 48
+        power: 717
+      - level: 12
+        min_char_level: 49
+        magic_lvl: 49
+        mp_consume: 49
+        power: 754
+      - level: 13
+        min_char_level: 52
+        magic_lvl: 50
+        mp_consume: 50
+        power: 794
+      - level: 14
+        min_char_level: 52
+        magic_lvl: 51
+        mp_consume: 51
+        power: 834
+      - level: 15
+        min_char_level: 52
+        magic_lvl: 52
+        mp_consume: 52
+        power: 876
+      - level: 16
+        min_char_level: 55
+        magic_lvl: 53
+        mp_consume: 53
+        power: 919
+      - level: 17
+        min_char_level: 55
+        magic_lvl: 54
+        mp_consume: 54
+        power: 963
+      - level: 18
+        min_char_level: 55
+        magic_lvl: 55
+        mp_consume: 55
+        power: 1008
+      - level: 19
+        min_char_level: 58
+        magic_lvl: 56
+        mp_consume: 57
+        power: 1054
+      - level: 20
+        min_char_level: 58
+        magic_lvl: 57
+        mp_consume: 58
+        power: 1102
+      - level: 21
+        min_char_level: 58
+        magic_lvl: 58
+        mp_consume: 59
+        power: 1150
+      - level: 22
+        min_char_level: 60
+        magic_lvl: 59
+        mp_consume: 60
+        power: 1200
+      - level: 23
+        min_char_level: 60
+        magic_lvl: 60
+        mp_consume: 62
+        power: 1250
+      - level: 24
+        min_char_level: 62
+        magic_lvl: 61
+        mp_consume: 62
+        power: 1301
+      - level: 25
+        min_char_level: 62
+        magic_lvl: 62
+        mp_consume: 63
+        power: 1353
+      - level: 26
+        min_char_level: 64
+        magic_lvl: 63
+        mp_consume: 64
+        power: 1406
+      - level: 27
+        min_char_level: 64
+        magic_lvl: 64
+        mp_consume: 66
+        power: 1460
+      - level: 28
+        min_char_level: 66
+        magic_lvl: 65
+        mp_consume: 67
+        power: 1513
+      - level: 29
+        min_char_level: 66
+        magic_lvl: 66
+        mp_consume: 68
+        power: 1568
+      - level: 30
+        min_char_level: 68
+        magic_lvl: 67
+        mp_consume: 69
+        power: 1623
+      - level: 31
+        min_char_level: 68
+        magic_lvl: 68
+        mp_consume: 70
+        power: 1678
+      - level: 32
+        min_char_level: 70
+        magic_lvl: 69
+        mp_consume: 71
+        power: 1733
+      - level: 33
+        min_char_level: 70
+        magic_lvl: 70
+        mp_consume: 72
+        power: 1789
+      - level: 34
+        min_char_level: 72
+        magic_lvl: 71
+        mp_consume: 73
+        power: 1844
+      - level: 35
+        min_char_level: 72
+        magic_lvl: 72
+        mp_consume: 74
+        power: 1900
+      - level: 36
+        min_char_level: 74
+        magic_lvl: 73
+        mp_consume: 75
+        power: 1955
+      - level: 37
+        min_char_level: 74
+        magic_lvl: 74
+        mp_consume: 76
+        power: 2009
+  - id: 36
+    name: Whirlwind
+    skill_type: PDAM
+    operate_type: ACTIVE
+    target: AURA
+    hit_time_ms: 1067
+    reuse_ms: 17000
+    skill_radius: 150
+    priority: 96
+    auto: false
+    notes: "Применять, когда лидер уже собрал группу целей."
+    levels:
+      - level: 1
+        min_char_level: 40
+        magic_lvl: 38
+        mp_consume: 40
+        power: 461
+      - level: 2
+        min_char_level: 40
+        magic_lvl: 39
+        mp_consume: 41
+        power: 490
+      - level: 3
+        min_char_level: 40
+        magic_lvl: 40
+        mp_consume: 43
+        power: 521
+      - level: 4
+        min_char_level: 43
+        magic_lvl: 41
+        mp_consume: 43
+        power: 553
+      - level: 5
+        min_char_level: 43
+        magic_lvl: 42
+        mp_consume: 44
+        power: 586
+      - level: 6
+        min_char_level: 43
+        magic_lvl: 43
+        mp_consume: 45
+        power: 620
+      - level: 7
+        min_char_level: 46
+        magic_lvl: 44
+        mp_consume: 47
+        power: 656
+      - level: 8
+        min_char_level: 46
+        magic_lvl: 45
+        mp_consume: 48
+        power: 693
+      - level: 9
+        min_char_level: 46
+        magic_lvl: 46
+        mp_consume: 49
+        power: 732
+      - level: 10
+        min_char_level: 49
+        magic_lvl: 47
+        mp_consume: 51
+        power: 773
+      - level: 11
+        min_char_level: 49
+        magic_lvl: 48
+        mp_consume: 52
+        power: 814
+      - level: 12
+        min_char_level: 49
+        magic_lvl: 49
+        mp_consume: 54
+        power: 857
+      - level: 13
+        min_char_level: 52
+        magic_lvl: 50
+        mp_consume: 55
+        power: 902
+      - level: 14
+        min_char_level: 52
+        magic_lvl: 51
+        mp_consume: 55
+        power: 948
+      - level: 15
+        min_char_level: 52
+        magic_lvl: 52
+        mp_consume: 56
+        power: 995
+      - level: 16
+        min_char_level: 55
+        magic_lvl: 53
+        mp_consume: 58
+        power: 1044
+      - level: 17
+        min_char_level: 55
+        magic_lvl: 54
+        mp_consume: 59
+        power: 1094
+      - level: 18
+        min_char_level: 55
+        magic_lvl: 55
+        mp_consume: 61
+        power: 1145
+      - level: 19
+        min_char_level: 58
+        magic_lvl: 56
+        mp_consume: 62
+        power: 1198
+      - level: 20
+        min_char_level: 58
+        magic_lvl: 57
+        mp_consume: 63
+        power: 1252
+      - level: 21
+        min_char_level: 58
+        magic_lvl: 58
+        mp_consume: 65
+        power: 1307
+      - level: 22
+        min_char_level: 60
+        magic_lvl: 59
+        mp_consume: 66
+        power: 1363
+      - level: 23
+        min_char_level: 60
+        magic_lvl: 60
+        mp_consume: 68
+        power: 1420
+      - level: 24
+        min_char_level: 62
+        magic_lvl: 61
+        mp_consume: 68
+        power: 1479
+      - level: 25
+        min_char_level: 62
+        magic_lvl: 62
+        mp_consume: 69
+        power: 1538
+      - level: 26
+        min_char_level: 64
+        magic_lvl: 63
+        mp_consume: 70
+        power: 1598
+      - level: 27
+        min_char_level: 64
+        magic_lvl: 64
+        mp_consume: 72
+        power: 1658
+      - level: 28
+        min_char_level: 66
+        magic_lvl: 65
+        mp_consume: 73
+        power: 1720
+      - level: 29
+        min_char_level: 66
+        magic_lvl: 66
+        mp_consume: 74
+        power: 1782
+      - level: 30
+        min_char_level: 68
+        magic_lvl: 67
+        mp_consume: 75
+        power: 1844
+      - level: 31
+        min_char_level: 68
+        magic_lvl: 68
+        mp_consume: 77
+        power: 1907
+      - level: 32
+        min_char_level: 70
+        magic_lvl: 69
+        mp_consume: 78
+        power: 1970
+      - level: 33
+        min_char_level: 70
+        magic_lvl: 70
+        mp_consume: 79
+        power: 2033
+      - level: 34
+        min_char_level: 72
+        magic_lvl: 71
+        mp_consume: 80
+        power: 2096
+      - level: 35
+        min_char_level: 72
+        magic_lvl: 72
+        mp_consume: 81
+        power: 2158
+      - level: 36
+        min_char_level: 74
+        magic_lvl: 73
+        mp_consume: 82
+        power: 2221
+      - level: 37
+        min_char_level: 74
+        magic_lvl: 74
+        mp_consume: 83
+        power: 2283
+  - id: 245
+    name: Wild Sweep
+    skill_type: PDAM
+    operate_type: ACTIVE
+    target: AREA
+    hit_time_ms: 1080
+    reuse_ms: 17000
+    cast_range: 40
+    skill_radius: 150
+    priority: 95
+    auto: false
+    notes: "Применять, когда лидер уже собрал группу целей."
+    levels:
+      - level: 1
+        min_char_level: 20
+        magic_lvl: 18
+        mp_consume: 22
+        power: 90
+      - level: 2
+        min_char_level: 20
+        magic_lvl: 19
+        mp_consume: 22
+        power: 97
+      - level: 3
+        min_char_level: 20
+        magic_lvl: 20
+        mp_consume: 22
+        power: 105
+      - level: 4
+        min_char_level: 24
+        magic_lvl: 22
+        mp_consume: 23
+        power: 123
+      - level: 5
+        min_char_level: 24
+        magic_lvl: 23
+        mp_consume: 24
+        power: 132
+      - level: 6
+        min_char_level: 24
+        magic_lvl: 24
+        mp_consume: 25
+        power: 143
+      - level: 7
+        min_char_level: 28
+        magic_lvl: 26
+        mp_consume: 27
+        power: 165
+      - level: 8
+        min_char_level: 28
+        magic_lvl: 27
+        mp_consume: 29
+        power: 177
+      - level: 9
+        min_char_level: 28
+        magic_lvl: 28
+        mp_consume: 30
+        power: 191
+      - level: 10
+        min_char_level: 32
+        magic_lvl: 30
+        mp_consume: 31
+        power: 219
+      - level: 11
+        min_char_level: 32
+        magic_lvl: 31
+        mp_consume: 31
+        power: 235
+      - level: 12
+        min_char_level: 32
+        magic_lvl: 32
+        mp_consume: 33
+        power: 251
+      - level: 13
+        min_char_level: 36
+        magic_lvl: 34
+        mp_consume: 35
+        power: 287
+      - level: 14
+        min_char_level: 36
+        magic_lvl: 35
+        mp_consume: 36
+        power: 306
+      - level: 15
+        min_char_level: 36
+        magic_lvl: 36
+        mp_consume: 37
+        power: 326
+  - id: 3
+    name: Power Strike
+    skill_type: PDAM
+    operate_type: ACTIVE
+    target: ONE
+    hit_time_ms: 1080
+    reuse_ms: 13000
+    cast_range: 40
+    priority: 94
+    levels:
+      - level: 1
+        min_char_level: 5
+        magic_lvl: 3
+        mp_consume: 10
+        power: 25
+      - level: 2
+        min_char_level: 5
+        magic_lvl: 4
+        mp_consume: 10
+        power: 27
+      - level: 3
+        min_char_level: 5
+        magic_lvl: 5
+        mp_consume: 11
+        power: 30
+      - level: 4
+        min_char_level: 10
+        magic_lvl: 8
+        mp_consume: 13
+        power: 39
+      - level: 5
+        min_char_level: 10
+        magic_lvl: 9
+        mp_consume: 13
+        power: 42
+      - level: 6
+        min_char_level: 10
+        magic_lvl: 10
+        mp_consume: 14
+        power: 46
+      - level: 7
+        min_char_level: 15
+        magic_lvl: 13
+        mp_consume: 17
+        power: 60
+      - level: 8
+        min_char_level: 15
+        magic_lvl: 14
+        mp_consume: 18
+        power: 65
+      - level: 9
+        min_char_level: 15
+        magic_lvl: 15
+        mp_consume: 19
+        power: 70
+
+toggles:
+  - id: 312
+    name: Vicious Stance
+    skill_type: CONT
+    operate_type: TOGGLE
+    target: SELF
+    self: true
+    party: false
+    leader: false
+    auto: false
+    priority: 100
+    levels:
+      - level: 1
+        min_char_level: 20
+        magic_lvl: 20
+        mp_initial_consume: 4
+      - level: 2
+        min_char_level: 24
+        magic_lvl: 24
+        mp_initial_consume: 5
+      - level: 3
+        min_char_level: 28
+        magic_lvl: 28
+        mp_initial_consume: 5
+      - level: 4
+        min_char_level: 32
+        magic_lvl: 32
+        mp_initial_consume: 6
+      - level: 5
+        min_char_level: 36
+        magic_lvl: 36
+        mp_initial_consume: 7
+      - level: 6
+        min_char_level: 40
+        magic_lvl: 40
+        mp_initial_consume: 7
+      - level: 7
+        min_char_level: 43
+        magic_lvl: 43
+        mp_initial_consume: 8
+      - level: 8
+        min_char_level: 46
+        magic_lvl: 46
+        mp_initial_consume: 9
+      - level: 9
+        min_char_level: 49
+        magic_lvl: 49
+        mp_initial_consume: 9
+      - level: 10
+        min_char_level: 52
+        magic_lvl: 52
+        mp_initial_consume: 10
+      - level: 11
+        min_char_level: 55
+        magic_lvl: 55
+        mp_initial_consume: 10
+      - level: 12
+        min_char_level: 58
+        magic_lvl: 58
+        mp_initial_consume: 11
+      - level: 13
+        min_char_level: 60
+        magic_lvl: 60
+        mp_initial_consume: 11
+      - level: 14
+        min_char_level: 62
+        magic_lvl: 62
+        mp_initial_consume: 12
+      - level: 15
+        min_char_level: 64
+        magic_lvl: 64
+        mp_initial_consume: 12
+      - level: 16
+        min_char_level: 66
+        magic_lvl: 66
+        mp_initial_consume: 13
+      - level: 17
+        min_char_level: 68
+        magic_lvl: 68
+        mp_initial_consume: 13
+      - level: 18
+        min_char_level: 70
+        magic_lvl: 70
+        mp_initial_consume: 13
+      - level: 19
+        min_char_level: 72
+        magic_lvl: 72
+        mp_initial_consume: 14
+      - level: 20
+        min_char_level: 74
+        magic_lvl: 74
+        mp_initial_consume: 14
+  - id: 256
+    name: Accuracy
+    skill_type: CONT
+    operate_type: TOGGLE
+    target: SELF
+    self: true
+    party: false
+    leader: false
+    auto: false
+    priority: 99
+    levels:
+      - level: 1
+        min_char_level: 24
+        magic_lvl: 24
+        mp_consume: 1
+  - id: 424
+    name: War Frenzy
+    skill_type: CONT
+    operate_type: TOGGLE
+    target: SELF
+    self: true
+    party: false
+    leader: false
+    auto: false
+    priority: 98
+    levels:
+      - level: 1
+        min_char_level: 58
+        magic_lvl: 58
+      - level: 2
+        min_char_level: 66
+        magic_lvl: 66
+      - level: 3
+        min_char_level: 74
+        magic_lvl: 74
+  - id: 422
+    name: Polearm Accuracy
+    skill_type: CONT
+    operate_type: TOGGLE
+    target: SELF
+    self: true
+    party: false
+    leader: false
+    auto: false
+    priority: 97
+    notes: "Требуется древковое оружие."
+    levels:
+      - level: 1
+        min_char_level: 58
+        magic_lvl: 35
+        mp_consume: 11
+      - level: 2
+        min_char_level: 66
+        magic_lvl: 50
+        mp_consume: 13
+      - level: 3
+        min_char_level: 74
+        magic_lvl: 65
+        mp_consume: 14
+
+utility:
+  - id: 34
+    name: Bandage
+    skill_type: NEGATE
+    operate_type: ACTIVE
+    target: SELF
+    hit_time_ms: 1500
+    reuse_ms: 3000
+    priority: 100
+    auto: false
+    notes: "Снятие кровотечения с себя."
+    levels:
+      - level: 1
+        min_char_level: 20
+        magic_lvl: 20
+        mp_consume: 19
+      - level: 2
+        min_char_level: 46
+        magic_lvl: 46
+        mp_consume: 41
+      - level: 3
+        min_char_level: 62
+        magic_lvl: 62
+        mp_consume: 55
+
+potions:
+  - id: 728
+    name: Mana Potion
+    kind: mana_potion
+    notes: "Если расходник доступен на сервере."
+  - id: 1539
+    name: Greater Healing Potion
+    kind: hp_potion
+    notes: "Запасное восстановление HP."
+  - id: 1832
+    name: Greater Antidote
+    kind: antidote
+    notes: "При отравлении, если снятие умением недоступно."
+
+shots:
+  - id: 1835
+    name: "Soulshot: No Grade"
+    kind: soulshot
+    notes: "Выбирать заряд по грейду экипированного оружия. No Grade — для оружия без грейда."
+  - id: 1463
+    name: "Soulshot: D-grade"
+    kind: soulshot
+  - id: 1464
+    name: "Soulshot: C-grade"
+    kind: soulshot
+  - id: 1465
+    name: "Soulshot: B-grade"
+    kind: soulshot
+  - id: 1466
+    name: "Soulshot: A-grade"
+    kind: soulshot
+  - id: 1467
+    name: "Soulshot: S-grade"
+    kind: soulshot
+
+compat:
+  party_buffs: []
+  party_heals:
+    - id: 121
+      reuse_ms: 600000
+      hit_time_ms: 1500
+  hunt_skills:
+    - id: 190
+      reuse_ms: 13000
+    - id: 255
+      reuse_ms: 13000

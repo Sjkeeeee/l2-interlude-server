@@ -1,0 +1,745 @@
+schema_version: 1
+slug: q417_path_to_become_a_scavenger
+quest_id: 417
+name: Path To Become A Scavenger
+java_file: Q417_PathToBecomeAScavenger.java
+html_dir: Q417_PathToBecomeAScavenger
+profession_level: 1
+source_class_ids: [53]
+target_class_id: 54
+min_level: 19
+mark_item_id: 1642
+rewards:
+  exp: 3200
+  sp: 7080
+  items:
+    - id: 1642
+      name: Ring of Raven
+      count: 1
+notes: Поручения Mion используют счётчик id. Каждая доставка прибавляет 10, часть отказов прибавляет
+  1. Основной маршрут — выполнять доставки до id ≥ 50. Для мёда и бусин именно проходящий квест игрок
+  должен наложить Spoil. Для мобов 20777, 20403, 20508 индекс указывает quest_spawn_only, а в Java
+  этого квеста их addSpawn не указан. Координаты и событие появления для них в архиве отсутствуют.
+npcs:
+  - id: 30524
+    name: Pippi
+    title: Collector
+    role: start
+    spawns:
+      - x: 115618
+        y: -183265
+        z: -1483
+        heading: 55000
+        file: 23_12.xml
+  - id: 30519
+    name: Mion
+    title: Trader
+    role: talk
+    spawns:
+      - x: 116268
+        y: -177524
+        z: -914
+        heading: 32768
+        file: 23_12.xml
+  - id: 30525
+    name: Bronk
+    title: Head Blacksmith
+    role: talk
+    spawns:
+      - x: 115468
+        y: -182446
+        z: -1434
+        heading: 32768
+        file: 23_12.xml
+  - id: 30517
+    name: Shari
+    title: Trader
+    role: talk
+    spawns:
+      - x: 116192
+        y: -181072
+        z: -1344
+        heading: 40960
+        file: 23_12.xml
+  - id: 30538
+    name: Zimenf
+    title: Priest of the Earth
+    role: talk
+    spawns:
+      - x: 114426
+        y: -178672
+        z: -812
+        heading: 8192
+        file: 23_12.xml
+  - id: 30556
+    name: Toma
+    title: Master
+    role: talk
+    spawns:
+      - x: 154132
+        y: -220070
+        z: -3392
+        heading: 0
+        file: 24_11.xml
+  - id: 30316
+    name: Raut
+    title: Warehouse Freightman
+    role: talk
+    spawns:
+      - x: -81966
+        y: 153547
+        z: -3170
+        heading: 49152
+        file: 17_22.xml
+  - id: 30557
+    name: Torai
+    role: talk
+    spawns:
+      - x: 70932
+        y: 124558
+        z: -3560
+        heading: 32768
+        file: 22_21.xml
+  - id: 31958
+    name: Yasheni
+    title: Warehouse Chief
+    role: talk
+    spawns:
+      - x: 88544
+        y: -140768
+        z: -1525
+        heading: 52000
+        file: 22_13.xml
+  - id: 30520
+    name: Reed
+    title: Warehouse Chief
+    role: change
+    spawns:
+      - x: 115205
+        y: -180024
+        z: -870
+        heading: 32768
+        file: 23_12.xml
+  - id: 30498
+    name: Moke
+    title: Warehouse Chief
+    role: change
+    spawns:
+      - x: -81913
+        y: 153545
+        z: -3171
+        heading: 49152
+        file: 17_22.xml
+  - id: 30499
+    name: Tapoy
+    title: Head Blacksmith
+    role: change
+    spawns:
+      - x: -82954
+        y: 155618
+        z: -3180
+        heading: 47152
+        file: 17_22.xml
+  - id: 30503
+    name: Rikadio
+    title: Warehouse Chief
+    role: change
+    spawns:
+      - x: -13323
+        y: 124989
+        z: -3118
+        heading: 0
+        file: 19_21.xml
+  - id: 30504
+    name: Mendio
+    title: Head Blacksmith
+    role: change
+    spawns:
+      - x: -15190
+        y: 124756
+        z: -3112
+        heading: 48152
+        file: 19_21.xml
+  - id: 30594
+    name: Ranspo
+    title: Warehouse Chief
+    role: change
+    spawns:
+      - x: 21017
+        y: 144481
+        z: -3065
+        heading: 32768
+        file: 20_22.xml
+  - id: 30595
+    name: Opix
+    title: Head Blacksmith
+    role: change
+    spawns:
+      - x: 19712
+        y: 143307
+        z: -3025
+        heading: 47152
+        file: 20_22.xml
+  - id: 32092
+    name: Alder
+    title: Warehouse Chief
+    role: change
+    spawns:
+      - x: 88517
+        y: -140809
+        z: -1525
+        heading: 61908
+        file: 22_13.xml
+  - id: 32093
+    name: Bolin
+    title: Head Blacksmith
+    role: change
+    spawns:
+      - x: 88419
+        y: -139839
+        z: -1528
+        heading: 40000
+        file: 22_13.xml
+mobs:
+  - id: 20777
+    name: Hunter Bear
+    spawn_mode: world
+  - id: 27058
+    name: Honey Bear
+    title: Quest Monster
+    spawn_mode: script
+  - id: 20403
+    name: Hunter Tarantula
+    spawn_mode: world
+  - id: 20508
+    name: Plunder Tarantula
+    spawn_mode: world
+steps:
+  - id: accept
+    type: event
+    cond_from: created
+    cond_to: 1
+    npc_id: 30524
+    dialog_start: 30524-01.htm
+    dialog_bypass: 30524-05.htm
+    give_items:
+      - id: 1643
+        name: Pippi's Letter of Recommendation
+        count: 1
+    prerequisites:
+      class_id: 53
+      min_level: 19
+      must_not_have_item: 1642
+  - id: mion_first_order
+    type: event
+    cond_from: 1
+    cond_to: 2
+    npc_id: 30519
+    dialog_start: 30519-01.htm
+    dialog_bypass: '30519_1'
+    take_items:
+      - id: 1643
+        name: Pippi's Letter of Recommendation
+        count: -1
+    notes: Скрипт случайно выдаёт ровно один предмет. 1647 относится к Bronk, 1648 к Shari, 1649 к
+      Zimenf.
+  - id: deliver_bronk_early
+    type: deliver
+    cond_from: 2
+    cond_to: 2
+    npc_id: 30525
+    dialog: 30525-01.htm
+    give_items:
+      - id: 1650
+        name: Bronk's Pay
+        count: 1
+    take_items:
+      - id: 1647
+        name: Bronk's Ingot
+        count: 1
+    prerequisites:
+      required_items:
+        - id: 1647
+          count: 1
+      quest_variable:
+        name: id
+        max: 19
+    notes: Доставка увеличивает quest state id на 10.
+  - id: deliver_bronk_to_cond_3
+    type: deliver
+    cond_from: 2
+    cond_to: 3
+    npc_id: 30525
+    dialog: 30525-02.htm
+    give_items:
+      - id: 1650
+        name: Bronk's Pay
+        count: 1
+    take_items:
+      - id: 1647
+        name: Bronk's Ingot
+        count: 1
+    prerequisites:
+      required_items:
+        - id: 1647
+          count: 1
+      quest_variable:
+        name: id
+        min: 20
+    notes: Если до доставки id не меньше 20, скрипт переводит в cond 3 и увеличивает id на 10.
+  - id: deliver_bronk_late
+    type: deliver
+    cond_from: 3
+    cond_to: 3
+    npc_id: 30525
+    dialog: 30525-02.htm
+    give_items:
+      - id: 1650
+        name: Bronk's Pay
+        count: 1
+    take_items:
+      - id: 1647
+        name: Bronk's Ingot
+        count: 1
+    prerequisites:
+      required_items:
+        - id: 1647
+          count: 1
+      quest_variable:
+        name: id
+        min: 20
+    notes: Доставка увеличивает quest state id на 10.
+  - id: deliver_shari_early
+    type: deliver
+    cond_from: 2
+    cond_to: 2
+    npc_id: 30517
+    dialog: 30517-01.htm
+    give_items:
+      - id: 1651
+        name: Shari's Pay
+        count: 1
+    take_items:
+      - id: 1648
+        name: Shari's Axe
+        count: 1
+    prerequisites:
+      required_items:
+        - id: 1648
+          count: 1
+      quest_variable:
+        name: id
+        max: 19
+    notes: Доставка увеличивает quest state id на 10.
+  - id: deliver_shari_to_cond_3
+    type: deliver
+    cond_from: 2
+    cond_to: 3
+    npc_id: 30517
+    dialog: 30517-02.htm
+    give_items:
+      - id: 1651
+        name: Shari's Pay
+        count: 1
+    take_items:
+      - id: 1648
+        name: Shari's Axe
+        count: 1
+    prerequisites:
+      required_items:
+        - id: 1648
+          count: 1
+      quest_variable:
+        name: id
+        min: 20
+    notes: Если до доставки id не меньше 20, скрипт переводит в cond 3 и увеличивает id на 10.
+  - id: deliver_shari_late
+    type: deliver
+    cond_from: 3
+    cond_to: 3
+    npc_id: 30517
+    dialog: 30517-02.htm
+    give_items:
+      - id: 1651
+        name: Shari's Pay
+        count: 1
+    take_items:
+      - id: 1648
+        name: Shari's Axe
+        count: 1
+    prerequisites:
+      required_items:
+        - id: 1648
+          count: 1
+      quest_variable:
+        name: id
+        min: 20
+    notes: Доставка увеличивает quest state id на 10.
+  - id: deliver_zimenf_early
+    type: deliver
+    cond_from: 2
+    cond_to: 2
+    npc_id: 30538
+    dialog: 30538-01.htm
+    give_items:
+      - id: 1652
+        name: Zimenf's Pay
+        count: 1
+    take_items:
+      - id: 1649
+        name: Zimenf's Potion
+        count: 1
+    prerequisites:
+      required_items:
+        - id: 1649
+          count: 1
+      quest_variable:
+        name: id
+        max: 19
+    notes: Доставка увеличивает quest state id на 10.
+  - id: deliver_zimenf_to_cond_3
+    type: deliver
+    cond_from: 2
+    cond_to: 3
+    npc_id: 30538
+    dialog: 30538-02.htm
+    give_items:
+      - id: 1652
+        name: Zimenf's Pay
+        count: 1
+    take_items:
+      - id: 1649
+        name: Zimenf's Potion
+        count: 1
+    prerequisites:
+      required_items:
+        - id: 1649
+          count: 1
+      quest_variable:
+        name: id
+        min: 20
+    notes: Если до доставки id не меньше 20, скрипт переводит в cond 3 и увеличивает id на 10.
+  - id: deliver_zimenf_late
+    type: deliver
+    cond_from: 3
+    cond_to: 3
+    npc_id: 30538
+    dialog: 30538-02.htm
+    give_items:
+      - id: 1652
+        name: Zimenf's Pay
+        count: 1
+    take_items:
+      - id: 1649
+        name: Zimenf's Potion
+        count: 1
+    prerequisites:
+      required_items:
+        - id: 1649
+          count: 1
+      quest_variable:
+        name: id
+        min: 20
+    notes: Доставка увеличивает quest state id на 10.
+  - id: mion_next_order
+    type: event
+    cond_from: 2
+    cond_to: 2
+    npc_id: 30519
+    dialog_start: 30519-12.htm
+    dialog_bypass: '30519_2'
+    take_items:
+      - id: 1650
+        name: Bronk's Pay
+        count: -1
+      - id: 1651
+        name: Shari's Pay
+        count: -1
+      - id: 1652
+        name: Zimenf's Pay
+        count: -1
+    prerequisites:
+      required_any_items:
+        - id: 1650
+          count: 1
+        - id: 1651
+          count: 1
+        - id: 1652
+          count: 1
+      quest_variable:
+        name: id
+        max: 49
+    notes: Скрипт случайно выдаёт ровно один предмет. 1647 относится к Bronk, 1648 к Shari, 1649 к
+      Zimenf.
+  - id: mion_next_order_late
+    type: event
+    cond_from: 3
+    cond_to: 3
+    npc_id: 30519
+    dialog_start: 30519-12.htm
+    dialog_bypass: '30519_2'
+    take_items:
+      - id: 1650
+        name: Bronk's Pay
+        count: -1
+      - id: 1651
+        name: Shari's Pay
+        count: -1
+      - id: 1652
+        name: Zimenf's Pay
+        count: -1
+    prerequisites:
+      required_any_items:
+        - id: 1650
+          count: 1
+        - id: 1651
+          count: 1
+        - id: 1652
+          count: 1
+      quest_variable:
+        name: id
+        max: 49
+    notes: Скрипт случайно выдаёт ровно один предмет. 1647 относится к Bronk, 1648 к Shari, 1649 к
+      Zimenf.
+  - id: mion_finish_deliveries
+    type: deliver
+    cond_from: 3
+    cond_to: 4
+    npc_id: 30519
+    dialog: 30519-15.htm
+    give_items:
+      - id: 1646
+        name: Mion's Letter
+        count: 1
+    take_items:
+      - id: 1650
+        name: Bronk's Pay
+        count: -1
+      - id: 1651
+        name: Shari's Pay
+        count: -1
+      - id: 1652
+        name: Zimenf's Pay
+        count: -1
+    prerequisites:
+      required_any_items:
+        - id: 1650
+          count: 1
+        - id: 1651
+          count: 1
+        - id: 1652
+          count: 1
+      quest_variable:
+        name: id
+        min: 50
+  - id: mion_refuse_further_delivery
+    type: event
+    cond_from: 3
+    cond_to: 4
+    npc_id: 30519
+    dialog_start: 30519-08.htm
+    dialog_bypass: 30519-09.htm
+    give_items:
+      - id: 1646
+        name: Mion's Letter
+        count: 1
+    take_items:
+      - id: 1647
+        name: Bronk's Ingot
+        count: -1
+      - id: 1648
+        name: Shari's Axe
+        count: -1
+      - id: 1649
+        name: Zimenf's Potion
+        count: -1
+    prerequisites:
+      required_any_items:
+        - id: 1647
+          count: 1
+        - id: 1648
+          count: 1
+        - id: 1649
+          count: 1
+      quest_variable:
+        name: id
+        min: 30
+    notes: Альтернативное завершение поручений. При id / 10 ≥ 3 Mion принимает отказ, изымает оставшиеся
+      грузы и отдаёт письмо.
+  - id: toma_bear_picture
+    type: deliver
+    cond_from: 4
+    cond_to: 5
+    npc_id: 30556
+    dialog: 30556-01.htm
+    give_items:
+      - id: 1653
+        name: Bear Picture
+        count: 1
+    take_items:
+      - id: 1646
+        name: Mion's Letter
+        count: 1
+  - id: spawn_honey_bear
+    type: kill
+    cond_from: 5
+    cond_to: 5
+    mob_ids: [20777]
+    notes: Java повышает счётчик step за убийство. При step > 20 и (step − 20) × 10 ≥ Rnd.get(100)
+      появляется 27058 рядом с убитым 20777 на 300000 мс. При спауне step сбрасывается.
+    script_spawns: [27058]
+  - id: collect_honey
+    type: kill
+    cond_from: 5
+    cond_to: 6
+    mob_ids: [27058]
+    drop_items:
+      - id: 1655
+        name: Honey Jar
+        count: 5
+    notes: По одному горшочку до пяти. Засчитывается только игроку, чей Spoil активен на цели.
+  - id: toma_tarantula_picture
+    type: deliver
+    cond_from: 6
+    cond_to: 7
+    npc_id: 30556
+    dialog: 30556-03.htm
+    give_items:
+      - id: 1654
+        name: Tarantula Picture
+        count: 1
+    take_items:
+      - id: 1655
+        name: Honey Jar
+        count: -1
+      - id: 1653
+        name: Bear Picture
+        count: 1
+  - id: collect_tarantula_beads
+    type: kill
+    cond_from: 7
+    cond_to: 8
+    mob_ids: [20403, 20508]
+    drop_items:
+      - id: 1656
+        name: Bead
+        count: 20
+        from_any_of: true
+    notes: По одной бусине за успешное убийство. Нужен собственный Spoil. Аргумент шанса dropItems
+      — 333333 для 20403 и 600000 для 20508.
+  - id: choose_raut
+    type: event
+    cond_from: 8
+    cond_to: 9
+    npc_id: 30556
+    dialog_start: 30556-05a.htm
+    dialog_bypass: 30556-05b.htm
+    give_items:
+      - id: 1657
+        name: Bead Parcel
+        count: 1
+    take_items:
+      - id: 1656
+        name: Bead
+        count: -1
+      - id: 1654
+        name: Tarantula Picture
+        count: 1
+  - id: raut_scroll
+    type: event
+    cond_from: 9
+    cond_to: 10
+    npc_id: 30316
+    dialog_start: 30316-01.htm
+    dialog_bypass: 30316-02.htm
+    give_items:
+      - id: 1644
+        name: Raut's Teleport Scroll
+        count: 1
+    take_items:
+      - id: 1657
+        name: Bead Parcel
+        count: 1
+    notes: Оба ответа в этом диалоге дают одинаковый результат. Второй bypass — 30316-03.htm.
+  - id: torai_exchange
+    type: event
+    cond_from: 10
+    cond_to: 11
+    npc_id: 30557
+    dialog_start: 30557-01.htm
+    dialog_bypass: 30557-03.htm
+    give_items:
+      - id: 1645
+        name: Succubus Undies
+        count: 1
+    take_items:
+      - id: 1644
+        name: Raut's Teleport Scroll
+        count: 1
+    notes: 'Промежуточные страницы: 30557-02.htm.'
+  - id: raut_finish
+    type: deliver
+    cond_from: 11
+    cond_to: completed
+    npc_id: 30316
+    dialog: 30316-05.htm
+    give_items:
+      - id: 1642
+        name: Ring of Raven
+        count: 1
+    take_items:
+      - id: 1645
+        name: Succubus Undies
+        count: 1
+    reward_exp: 3200
+    reward_sp: 7080
+  - id: choose_yasheni
+    type: event
+    cond_from: 8
+    cond_to: 12
+    npc_id: 30556
+    dialog_start: 30556-05a.htm
+    dialog_bypass: 30556-06b.htm
+    give_items:
+      - id: 8543
+        name: Bead Parcel
+        count: 1
+    take_items:
+      - id: 1656
+        name: Bead
+        count: -1
+      - id: 1654
+        name: Tarantula Picture
+        count: 1
+  - id: yasheni_finish
+    type: event
+    cond_from: 12
+    cond_to: completed
+    npc_id: 31958
+    dialog_start: 31958-01.htm
+    dialog_bypass: 31958-02.htm
+    give_items:
+      - id: 1642
+        name: Ring of Raven
+        count: 1
+    take_items:
+      - id: 8543
+        name: Bead Parcel
+        count: 1
+    reward_exp: 3200
+    reward_sp: 7080
+  - id: change_class
+    type: other
+    npc_id: 30520
+    cond_from: completed
+    cond_to: completed
+    prerequisites:
+      class_id: 53
+      min_level: 20
+      must_have_item: 1642
+    take_items:
+      - id: 1642
+        name: Ring of Raven
+        count: 1
+    notes: 'В FirstClassChange.java выбрать Scavenger (событие SC). Нужен основной класс. Мастера:
+      30520, 30525, 30498, 30499, 30503, 30504, 30594, 30595, 32092, 32093.'

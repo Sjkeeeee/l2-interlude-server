@@ -1,0 +1,256 @@
+schema_version: 1
+slug: q403_path_to_a_rogue
+quest_id: 403
+name: Path to a Rogue
+java_file: Q403_PathToARogue.java
+html_dir: Q403_PathToARogue
+profession_level: 1
+source_class_ids: [0]
+target_class_id: 7
+min_level: 19
+mark_item_id: 1190
+rewards:
+  exp: 3200
+  sp: 1500
+  items:
+    - id: 1190
+      name: Bezique's Recommendation
+      count: 1
+notes: Начинай атаку и добивай одним персонажем, используя в правой руке лук или кинжал Neti. Удар
+  другого участника квеста или неподходящее оружие помечают цель недействительной. С Catseye Bandit
+  нужно собрать четыре разных предмета. Для мобов 20035, 20042, 20045, 20051, 20054, 20060, 27038
+  индекс указывает quest_spawn_only, а в Java этого квеста их addSpawn не указан. Координаты и событие
+  появления для них в архиве отсутствуют.
+npcs:
+  - id: 30379
+    name: Bezique
+    title: Captain
+    role: start
+    spawns:
+      - x: -85019
+        y: 152887
+        z: -3178
+        heading: 32768
+        file: 17_22.xml
+  - id: 30425
+    name: Neti
+    role: talk
+    spawns:
+      - x: -83414
+        y: 151924
+        z: -3127
+        heading: 57344
+        file: 17_22.xml
+  - id: 30288
+    name: Rains
+    title: Grand Master
+    role: change
+    spawns:
+      - x: -13579
+        y: 123017
+        z: -3103
+        heading: 49152
+        file: 19_21.xml
+  - id: 30373
+    name: Ramos
+    title: Grand Master
+    role: change
+    spawns:
+      - x: -81688
+        y: 149350
+        z: -3125
+        heading: 32768
+        file: 17_22.xml
+  - id: 30066
+    name: Pabris
+    title: Grand Master
+    role: change
+    spawns:
+      - x: 19516
+        y: 144772
+        z: -3088
+        heading: 49152
+        file: 20_22.xml
+  - id: 30026
+    name: Bitz
+    title: Grand Master
+    role: change
+    spawns:
+      - x: -83326
+        y: 242964
+        z: -3718
+        heading: 55344
+        file: 17_25.xml
+mobs:
+  - id: 20035
+    name: Tracker Skeleton
+    spawn_mode: world
+  - id: 20042
+    name: Tracker Skeleton Leader
+    spawn_mode: world
+  - id: 20045
+    name: Skeleton Scout
+    spawn_mode: world
+  - id: 20051
+    name: Skeleton Bowman
+    spawn_mode: world
+  - id: 20054
+    name: Ruin Spartoi
+    spawn_mode: world
+  - id: 20060
+    name: Raging Spartoi
+    spawn_mode: world
+  - id: 27038
+    name: Cat's Eye Bandit
+    title: Quest Monster
+    spawn_mode: world
+steps:
+  - id: accept
+    type: event
+    cond_from: created
+    cond_to: 1
+    npc_id: 30379
+    dialog_start: 30379-01.htm
+    dialog_bypass: 30379-06.htm
+    give_items:
+      - id: 1180
+        name: Bezique's Letter
+        count: 1
+    prerequisites:
+      class_id: 0
+      min_level: 19
+      must_not_have_item: 1190
+    notes: 'Промежуточные страницы: 30379-05.htm.'
+  - id: neti_weapons
+    type: event
+    cond_from: 1
+    cond_to: 2
+    npc_id: 30425
+    dialog_start: 30425-01.htm
+    dialog_bypass: 30425-05.htm
+    give_items:
+      - id: 1181
+        name: Neti's Bow
+        count: 1
+      - id: 1182
+        name: Neti's Dagger
+        count: 1
+    take_items:
+      - id: 1180
+        name: Bezique's Letter
+        count: 1
+    notes: 'Промежуточные страницы: 30425-02.htm.'
+  - id: collect_spartoi_bones
+    type: kill
+    cond_from: 2
+    cond_to: 3
+    mob_ids: [20035, 20042, 20045, 20051, 20054, 20060]
+    drop_items:
+      - id: 1183
+        name: Spartoi's Bones
+        count: 10
+        from_any_of: true
+    notes: Нужно 10 костей, по одной за успешное убийство. Аргумент шанса 200000 у 20035/20045/20051,
+      300000 у 20042, 800000 у 20054/20060.
+    prerequisites:
+      equipped_any_of:
+        - 1181
+        - 1182
+  - id: neti_horseshoe
+    type: deliver
+    cond_from: 3
+    cond_to: 4
+    npc_id: 30425
+    dialog: 30425-07.htm
+    give_items:
+      - id: 1184
+        name: Horseshoe of Light
+        count: 1
+    take_items:
+      - id: 1183
+        name: Spartoi's Bones
+        count: 10
+  - id: bezique_wanted_list
+    type: deliver
+    cond_from: 4
+    cond_to: 5
+    npc_id: 30379
+    dialog: 30379-08.htm
+    give_items:
+      - id: 1185
+        name: Most Wanted List
+        count: 1
+    take_items:
+      - id: 1184
+        name: Horseshoe of Light
+        count: 1
+  - id: collect_stolen_items
+    type: kill
+    cond_from: 5
+    cond_to: 6
+    mob_ids: [27038]
+    drop_items:
+      - id: 1186
+        name: Stolen Jewelry
+        count: 1
+      - id: 1187
+        name: Stolen Tomes
+        count: 1
+      - id: 1188
+        name: Stolen Ring
+        count: 1
+      - id: 1189
+        name: Stolen Necklace
+        count: 1
+    notes: При смерти выбирается один случайный id в диапазоне 1186–1189. Повторы пропускаются. Cond
+      6 после получения всех четырёх.
+    prerequisites:
+      equipped_any_of:
+        - 1181
+        - 1182
+  - id: bezique_finish
+    type: deliver
+    cond_from: 6
+    cond_to: completed
+    npc_id: 30379
+    dialog: 30379-09.htm
+    give_items:
+      - id: 1190
+        name: Bezique's Recommendation
+        count: 1
+    take_items:
+      - id: 1181
+        name: Neti's Bow
+        count: 1
+      - id: 1182
+        name: Neti's Dagger
+        count: 1
+      - id: 1186
+        name: Stolen Jewelry
+        count: 1
+      - id: 1187
+        name: Stolen Tomes
+        count: 1
+      - id: 1188
+        name: Stolen Ring
+        count: 1
+      - id: 1189
+        name: Stolen Necklace
+        count: 1
+    reward_exp: 3200
+    reward_sp: 1500
+  - id: change_class
+    type: other
+    npc_id: 30288
+    cond_from: completed
+    cond_to: completed
+    prerequisites:
+      class_id: 0
+      min_level: 20
+      must_have_item: 1190
+    take_items:
+      - id: 1190
+        name: Bezique's Recommendation
+        count: 1
+    notes: 'В FirstClassChange.java выбрать Rogue (событие HR). Нужен основной класс. Мастера: 30288,
+      30373, 30066, 30026.'

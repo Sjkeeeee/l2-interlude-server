@@ -1,0 +1,384 @@
+schema_version: 1
+slug: q408_path_to_an_elven_wizard
+quest_id: 408
+name: Path to an Elven Wizard
+java_file: Q408_PathToAnElvenWizard.java
+html_dir: Q408_PathToAnElvenWizard
+profession_level: 1
+source_class_ids: [25]
+target_class_id: 26
+min_level: 19
+mark_item_id: 1230
+rewards:
+  exp: 3200
+  sp: 1890
+  items:
+    - id: 1230
+      name: Eternity Diamond
+      count: 1
+notes: Cond остаётся 1 после принятия. Rosella выбирает страницы по уже имеющимся предметам; сдача
+  каждого набора открывает очередное поручение. Для завершения нужны три добытых камня и выданный
+  на старте перидот. Для мобов 20466, 20019, 20047 индекс указывает quest_spawn_only, а в Java этого
+  квеста их addSpawn не указан. Координаты и событие появления для них в архиве отсутствуют.
+npcs:
+  - id: 30414
+    name: Rosella
+    role: start
+    spawns:
+      - x: 43673
+        y: 49683
+        z: -3046
+        heading: 0
+        file: 21_19.xml
+  - id: 30157
+    name: Greenis
+    title: Magister
+    role: talk
+    spawns:
+      - x: 45000
+        y: 52101
+        z: -2795
+        heading: 16384
+        file: 21_19.xml
+  - id: 30371
+    name: Thalia
+    role: talk
+    spawns:
+      - x: 51210
+        y: 82474
+        z: -3283
+        heading: 6000
+        file: 21_20.xml
+  - id: 30423
+    name: Northwind
+    role: talk
+    spawns:
+      - x: 28928
+        y: 74248
+        z: -3773
+        heading: 8192
+        file: 20_20.xml
+  - id: 30154
+    name: Asterios
+    title: Hierarch
+    role: change
+    spawns:
+      - x: 44692
+        y: 52261
+        z: -2795
+        heading: 0
+        file: 21_19.xml
+  - id: 30289
+    name: Raymond
+    title: High Priest
+    role: change
+    spawns:
+      - x: -12784
+        y: 121709
+        z: -2952
+        heading: 32768
+        file: 19_21.xml
+  - id: 30037
+    name: Levian
+    title: High Priestess
+    role: change
+    spawns:
+      - x: -78982
+        y: 150830
+        z: -3033
+        heading: 32768
+        file: 17_22.xml
+  - id: 30070
+    name: Sylvain
+    title: High Priest
+    role: change
+    spawns:
+      - x: 15795
+        y: 142347
+        z: -2680
+        heading: 64700
+        file: 20_22.xml
+  - id: 32098
+    name: Celes
+    title: Grand Magister
+    role: change
+    spawns:
+      - x: 88560
+        y: -145062
+        z: -1288
+        heading: 49152
+        file: 22_13.xml
+mobs:
+  - id: 20466
+    name: Pincer Spider
+    spawn_mode: world
+  - id: 20019
+    name: Dryad Elder
+    spawn_mode: world
+  - id: 20047
+    name: Sukar Wererat Leader
+    spawn_mode: world
+steps:
+  - id: accept
+    type: event
+    cond_from: created
+    cond_to: 1
+    npc_id: 30414
+    dialog_start: 30414-01.htm
+    dialog_bypass: 30414-06.htm
+    give_items:
+      - id: 1229
+        name: Fertility Peridot
+        count: 1
+    prerequisites:
+      class_id: 25
+      min_level: 19
+      must_not_have_item: 1230
+  - id: rosella_ruby_request
+    type: event
+    cond_from: 1
+    cond_to: 1
+    npc_id: 30414
+    dialog_start: 30414-11.htm
+    dialog_bypass: 30414-07.htm
+    give_items:
+      - id: 1218
+        name: Rosella's Letter
+        count: 1
+    prerequisites:
+      must_not_have_item: 1220
+  - id: greenis_charm
+    type: event
+    cond_from: 1
+    cond_to: 1
+    npc_id: 30157
+    dialog_start: 30157-01.htm
+    dialog_bypass: 30157-02.htm
+    give_items:
+      - id: 1272
+        name: Charm of Grain
+        count: 1
+    take_items:
+      - id: 1218
+        name: Rosella's Letter
+        count: 1
+    prerequisites:
+      required_items:
+        - id: 1218
+          count: 1
+  - id: collect_red_down
+    type: kill
+    cond_from: 1
+    cond_to: 1
+    mob_ids: [20466]
+    drop_items:
+      - id: 1219
+        name: Red Down
+        count: 5
+    notes: По одному за успешное убийство. Аргумент шанса dropItems — 700000.
+    prerequisites:
+      required_items:
+        - id: 1272
+          count: 1
+  - id: greenis_ruby
+    type: deliver
+    cond_from: 1
+    cond_to: 1
+    npc_id: 30157
+    dialog: 30157-04.htm
+    give_items:
+      - id: 1220
+        name: Magical Powers Ruby
+        count: 1
+    take_items:
+      - id: 1272
+        name: Charm of Grain
+        count: 1
+      - id: 1219
+        name: Red Down
+        count: -1
+    prerequisites:
+      required_items:
+        - id: 1219
+          count: 5
+  - id: rosella_aquamarine_request
+    type: event
+    cond_from: 1
+    cond_to: 1
+    npc_id: 30414
+    dialog_start: 30414-11.htm
+    dialog_bypass: 30414-14.htm
+    give_items:
+      - id: 1222
+        name: Appetizing Apple
+        count: 1
+    prerequisites:
+      must_not_have_item: 1221
+  - id: thalia_sap
+    type: event
+    cond_from: 1
+    cond_to: 1
+    npc_id: 30371
+    dialog_start: 30371-01.htm
+    dialog_bypass: 30371-02.htm
+    give_items:
+      - id: 1273
+        name: Sap of the Mother Tree
+        count: 1
+    take_items:
+      - id: 1222
+        name: Appetizing Apple
+        count: 1
+    prerequisites:
+      required_items:
+        - id: 1222
+          count: 1
+  - id: collect_gold_leaves
+    type: kill
+    cond_from: 1
+    cond_to: 1
+    mob_ids: [20019]
+    drop_items:
+      - id: 1223
+        name: Gold Leaves
+        count: 5
+    notes: По одному за успешное убийство. Аргумент шанса dropItems — 400000.
+    prerequisites:
+      required_items:
+        - id: 1273
+          count: 1
+  - id: thalia_aquamarine
+    type: deliver
+    cond_from: 1
+    cond_to: 1
+    npc_id: 30371
+    dialog: 30371-04.htm
+    give_items:
+      - id: 1221
+        name: Pure Aquamarine
+        count: 1
+    take_items:
+      - id: 1223
+        name: Gold Leaves
+        count: -1
+      - id: 1273
+        name: Sap of the Mother Tree
+        count: 1
+    prerequisites:
+      required_items:
+        - id: 1223
+          count: 5
+  - id: rosella_amethyst_request
+    type: event
+    cond_from: 1
+    cond_to: 1
+    npc_id: 30414
+    dialog_start: 30414-11.htm
+    dialog_bypass: 30414-18.htm
+    give_items:
+      - id: 1224
+        name: Immortal Love
+        count: 1
+    prerequisites:
+      must_not_have_item: 1226
+  - id: northwind_potpourri
+    type: deliver
+    cond_from: 1
+    cond_to: 1
+    npc_id: 30423
+    dialog: 30423-01.htm
+    give_items:
+      - id: 1274
+        name: Lucky Potpourri
+        count: 1
+    take_items:
+      - id: 1224
+        name: Immortal Love
+        count: 1
+    prerequisites:
+      required_items:
+        - id: 1224
+          count: 1
+  - id: collect_amethyst
+    type: kill
+    cond_from: 1
+    cond_to: 1
+    mob_ids: [20047]
+    drop_items:
+      - id: 1225
+        name: Amethyst
+        count: 2
+    notes: По одному за успешное убийство. Аргумент шанса dropItems — 400000.
+    prerequisites:
+      required_items:
+        - id: 1274
+          count: 1
+  - id: northwind_amethyst
+    type: deliver
+    cond_from: 1
+    cond_to: 1
+    npc_id: 30423
+    dialog: 30423-03.htm
+    give_items:
+      - id: 1226
+        name: Nobility Amethyst
+        count: 1
+    take_items:
+      - id: 1225
+        name: Amethyst
+        count: -1
+      - id: 1274
+        name: Lucky Potpourri
+        count: 1
+    prerequisites:
+      required_items:
+        - id: 1225
+          count: 2
+  - id: rosella_finish
+    type: deliver
+    cond_from: 1
+    cond_to: completed
+    npc_id: 30414
+    dialog: 30414-24.htm
+    give_items:
+      - id: 1230
+        name: Eternity Diamond
+        count: 1
+    take_items:
+      - id: 1229
+        name: Fertility Peridot
+        count: 1
+      - id: 1220
+        name: Magical Powers Ruby
+        count: 1
+      - id: 1226
+        name: Nobility Amethyst
+        count: 1
+      - id: 1221
+        name: Pure Aquamarine
+        count: 1
+    reward_exp: 3200
+    reward_sp: 1890
+    prerequisites:
+      required_items:
+        - id: 1220
+          count: 1
+        - id: 1226
+          count: 1
+        - id: 1221
+          count: 1
+  - id: change_class
+    type: other
+    npc_id: 30154
+    cond_from: completed
+    cond_to: completed
+    prerequisites:
+      class_id: 25
+      min_level: 20
+      must_have_item: 1230
+    take_items:
+      - id: 1230
+        name: Eternity Diamond
+        count: 1
+    notes: 'В FirstClassChange.java выбрать Elven Wizard (событие EW). Нужен основной класс. Мастера:
+      30154, 30289, 30037, 30070, 32098.'

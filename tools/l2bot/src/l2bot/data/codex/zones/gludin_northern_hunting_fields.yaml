@@ -1,0 +1,81 @@
+schema_version: 1
+id: gludin_northern_hunting_fields
+name:
+  en: Gludin Northern Hunting Fields
+  ru: Северные охотничьи поля Глудина
+level_range: [19, 25]
+nearest_town:
+  id: gludin_village
+  name_en: Gludin Village
+  name_ru: Глудин
+  gatekeeper_npc_id: 30320
+  gatekeeper_name: Richlin
+  gatekeeper_pos: {x: -80752, y: 149776, z: -3044, heading: 20480, file: 17_22.xml}
+recommended: both
+hunting_points:
+  - id: arachnid_approach
+    x: -71888
+    y: 113218
+    z: -3320
+    radius: 2921
+    file: 17_21.xml
+    territory: gludio33_1721_05
+  - id: bee_and_grizzly_fields
+    x: -73791
+    y: 119557
+    z: -3578
+    radius: 5964
+    file: 17_21.xml
+    territory: gludio33_1721_06
+  - id: cloudy_beast_field
+    x: -76749
+    y: 125499
+    z: -3826
+    radius: 3866
+    file: 17_21.xml
+    territory: gludio33_1721_07
+monsters:
+  - id: 20050
+    name: Arachnid Predator
+    level: 20
+    aggressive: true
+    aggro_range: 1000
+    clan: npc_clan_20050
+  - id: 21095
+    name: Giant Poison Bee
+    level: 21
+    aggressive: true
+    aggro_range: 1000
+    clan: npc_clan_21095
+  - id: 21096
+    name: Cloudy Beast
+    level: 22
+    aggressive: true
+    aggro_range: 1000
+    clan: beast_clan
+  - id: 21097
+    name: Young Araneid
+    level: 23
+    aggressive: true
+    aggro_range: 1000
+    clan: npc_clan_21097
+  - id: 21098
+    name: Plain Grizzly
+    level: 24
+    aggressive: true
+    aggro_range: 1000
+    clan: npc_clan_21098
+  - id: 21099
+    name: Cloudy Beast Turen
+    level: 25
+    aggressive: true
+    aggro_range: 1000
+    clan: beast_clan
+dangers:
+  packs:
+    - clan: beast_clan
+      monster_ids: [21096, 21099]
+  raid_bosses: []
+  strong_mobs: []
+notes: На подходе доступны Arachnid Predator и Giant Poison Bee. В более плотных полях встречаются Young Araneid,
+  Plain Grizzly и Cloudy Beast Turen.

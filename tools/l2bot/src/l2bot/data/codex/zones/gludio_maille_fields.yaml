@@ -1,0 +1,93 @@
+schema_version: 1
+id: gludio_maille_fields
+name:
+  en: Gludio Maille Fields
+  ru: Поля Майл у Глудио
+level_range: [21, 30]
+nearest_town:
+  id: gludio
+  name_en: Town of Gludio
+  name_ru: Глудио
+  gatekeeper_npc_id: 30256
+  gatekeeper_name: Bella
+  gatekeeper_pos: {x: -12736, y: 122816, z: -3114, heading: 49152, file: 19_21.xml}
+recommended: both
+hunting_points:
+  - id: scout_field
+    x: -28632
+    y: 119714
+    z: -2928
+    radius: 5656
+    file: 19_21.xml
+    territory: gludio23_1921_11
+  - id: araneid_field
+    x: -26862
+    y: 114309
+    z: -3466
+    radius: 2529
+    file: 19_21.xml
+    territory: gludio23_1921_10
+  - id: matriarch_field
+    x: -24674
+    y: 102083
+    z: -3312
+    radius: 4725
+    file: 19_21.xml
+    territory: gludio23_1921_03
+monsters:
+  - id: 20920
+    name: Maille Lizardman Scout
+    level: 22
+    aggressive: true
+    aggro_range: 1000
+    clan: lizardman_clan
+  - id: 20921
+    name: Maille Lizardman Guard
+    level: 24
+    aggressive: true
+    aggro_range: 1000
+    clan: lizardman_clan
+  - id: 20925
+    name: Giant Araneid
+    level: 24
+    aggressive: true
+    aggro_range: 1000
+    clan: lizardman_clan
+  - id: 20926
+    name: Poison Araneid
+    level: 25
+    aggressive: true
+    aggro_range: 1000
+    clan: lizardman_clan
+  - id: 20922
+    name: Maille Lizardman Warrior
+    level: 26
+    aggressive: true
+    aggro_range: 1000
+    clan: lizardman_clan
+  - id: 20927
+    name: King of the Araneid
+    level: 27
+    aggressive: true
+    aggro_range: 1000
+    clan: lizardman_clan
+  - id: 20923
+    name: Maille Lizardman Shaman
+    level: 28
+    aggressive: true
+    aggro_range: 1000
+    clan: lizardman_clan
+  - id: 20924
+    name: Maille Lizardman Matriarch
+    level: 30
+    aggressive: true
+    aggro_range: 1000
+    clan: lizardman_clan
+dangers:
+  packs:
+    - clan: lizardman_clan
+      monster_ids: [20919, 20920, 20921, 20922, 20923, 20924, 20925, 20926, 20927]
+  raid_bosses: []
+  strong_mobs: []
+notes: На scout_field начните с Maille Lizardman Scout. У matriarch_field появляются Shaman и Matriarch. Проверяйте
+  соседей из того же клана перед боем.

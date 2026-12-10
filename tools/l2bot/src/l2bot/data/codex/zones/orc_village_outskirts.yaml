@@ -1,0 +1,85 @@
+schema_version: 1
+id: orc_village_outskirts
+name:
+  en: Orc Village Outskirts
+  ru: Окрестности Деревни Орков
+level_range: [1, 5]
+nearest_town:
+  id: orc_village
+  name_en: Orc Village
+  name_ru: Деревня Орков
+  gatekeeper_npc_id: 30576
+  gatekeeper_name: Tamil
+  gatekeeper_pos: {x: -45264, y: -112512, z: -235, heading: 0, file: 18_14.xml}
+recommended: solo
+hunting_points:
+  - id: prairie_keltir_field
+    x: -49644
+    y: -110570
+    z: -238
+    radius: 3485
+    file: 18_14.xml
+    territory: lyonn07_18_14_01
+  - id: second_keltir_field
+    x: -49367
+    y: -115720
+    z: -206
+    radius: 2601
+    file: 18_14.xml
+    territory: lyonn07_18_14_03
+  - id: wolf_and_goblin_edge
+    x: -42592
+    y: -109016
+    z: -1634
+    radius: 2446
+    file: 18_14.xml
+    territory: lyonn07_18_14_15
+monsters:
+  - id: 20531
+    name: Young Prairie Keltir
+    level: 1
+    aggressive: true
+    aggro_range: 1000
+    clan: null
+  - id: 20535
+    name: Prairie Keltir
+    level: 2
+    aggressive: true
+    aggro_range: 1000
+    clan: null
+  - id: 20538
+    name: Elder Prairie Keltir
+    level: 3
+    aggressive: true
+    aggro_range: 1000
+    clan: null
+  - id: 20475
+    name: Kasha Wolf
+    level: 4
+    aggressive: true
+    aggro_range: 1000
+    clan: null
+  - id: 20319
+    name: Goblin Grave Robber
+    level: 5
+    aggressive: true
+    aggro_range: 1000
+    clan: goblin_clan
+dangers:
+  packs: []
+  raid_bosses: []
+  strong_mobs:
+    - id: 20312
+      name: Rakeclaw Imp Hunter
+      level: 7
+      note: На соседней территории у границы точки.
+    - id: 20311
+      name: Rakeclaw Imp
+      level: 6
+      note: На соседней территории у границы точки.
+    - id: 20477
+      name: Kasha Timber Wolf
+      level: 6
+      note: На соседней территории у границы точки.
+notes: Young Prairie Keltir есть на первых двух точках. Kasha Wolf и Goblin Grave Robber встречаются на отдельной
+  точке у края полей.

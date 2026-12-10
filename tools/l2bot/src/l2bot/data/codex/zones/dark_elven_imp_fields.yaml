@@ -1,0 +1,62 @@
+schema_version: 1
+id: dark_elven_imp_fields
+name:
+  en: Dark Elven Imp Fields
+  ru: Поля импов у Деревни Тёмных Эльфов
+level_range: [5, 9]
+nearest_town:
+  id: dark_elven_village
+  name_en: Dark Elven Village
+  name_ru: Деревня Тёмных Эльфов
+  gatekeeper_npc_id: 30134
+  gatekeeper_name: Jasmine
+  gatekeeper_pos: {x: 9670, y: 15537, z: -4574, heading: 5892, file: 20_18.xml}
+recommended: solo
+hunting_points:
+  - id: goblin_approach
+    x: 23026
+    y: 20174
+    z: -3541
+    radius: 3905
+    file: 20_18.xml
+    territory: oren23_2018_06
+  - id: imp_field
+    x: 19946
+    y: 6930
+    z: -3485
+    radius: 3371
+    file: 20_18.xml
+    territory: oren23_2018_10
+  - id: elder_imp_field
+    x: 29993
+    y: 18218
+    z: -3591
+    radius: 3340
+    file: 20_18.xml
+    territory: oren23_2018_02
+monsters:
+  - id: 20003
+    name: Goblin
+    level: 5
+    aggressive: true
+    aggro_range: 1000
+    clan: goblin_clan
+  - id: 20004
+    name: Imp
+    level: 6
+    aggressive: true
+    aggro_range: 1000
+    clan: demonic_clan
+  - id: 20005
+    name: Imp Elder
+    level: 7
+    aggressive: true
+    aggro_range: 1000
+    clan: demonic_clan
+dangers:
+  packs:
+    - clan: demonic_clan
+      monster_ids: [20004, 20005]
+  raid_bosses: []
+  strong_mobs: []
+notes: На этих полях цели — Goblin, Imp и Imp Elder. Импы могут подключаться к бою друг за друга.

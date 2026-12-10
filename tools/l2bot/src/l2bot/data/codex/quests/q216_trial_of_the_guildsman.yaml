@@ -1,0 +1,694 @@
+schema_version: 1
+slug: q216_trial_of_the_guildsman
+quest_id: 216
+name: Trial of the Guildsman
+java_file: Q216_TrialOfTheGuildsman.java
+html_dir: Q216_TrialOfTheGuildsman
+profession_level: 2
+kill_credit: last_hit
+quest_role: trial
+source_class_ids:
+  - 54
+  - 56
+target_class_ids:
+  - 55
+  - 57
+min_level: 35
+mark_item_id: 3119
+rewards:
+  exp: 80993
+  sp: 12250
+  items:
+    - id: 3119
+      name: Mark of Guildsman
+      count: 1
+notes: Для старта требуется 2000 Adena. Pinter принимает письмо с уровня 36. Ветви Norman и Pinter можно проходить
+  в любом порядке. Cond 6 устанавливает NPC, который выдаёт второй комплект из семи деталей. Для сдачи нужны ровно
+  семь Journeyman Rings.
+npcs:
+  - id: 30103
+    name: Valkon
+    title: Warehouse Keeper
+    role: start
+    spawns:
+      - x: 83264
+        y: 146602
+        z: -3464
+        heading: 32768
+        file: 22_22.xml
+  - id: 30210
+    name: Norman
+    title: Warehouse Keeper
+    role: talk
+    spawns:
+      - x: -81857
+        y: 153545
+        z: -3171
+        heading: 49152
+        file: 17_22.xml
+  - id: 30283
+    name: Altran
+    title: Blacksmith
+    role: talk
+    spawns:
+      - x: -85026
+        y: 242689
+        z: -3729
+        heading: 57344
+        file: 17_25.xml
+  - id: 30298
+    name: Pinter
+    title: Blacksmith
+    role: talk
+    spawns:
+      - x: -15349
+        y: 124763
+        z: -3113
+        heading: 57344
+        file: 19_21.xml
+  - id: 30511
+    name: Gesto
+    title: Warehouse Chief
+    role: change
+    spawns:
+      - x: 83263
+        y: 146667
+        z: -3464
+        heading: 32768
+        file: 22_22.xml
+  - id: 30512
+    name: Kusto
+    title: Head Blacksmith
+    role: change
+    spawns:
+      - x: 77659
+        y: 148089
+        z: -3595
+        heading: 16384
+        file: 22_22.xml
+  - id: 30688
+    name: Duning
+    title: Blacksmith
+    role: talk
+    spawns:
+      - x: 117613
+        y: 75310
+        z: -2648
+        heading: 24576
+        file: 23_20.xml
+mobs:
+  - id: 20079
+    name: Ant
+    spawn_mode: world
+    notes: Индекс помечает quest_spawn_only. В Java этого квеста отсутствует вызов addSpawn для данной цели.
+  - id: 20080
+    name: Ant Captain
+    spawn_mode: world
+    notes: Индекс помечает quest_spawn_only. В Java этого квеста отсутствует вызов addSpawn для данной цели.
+  - id: 20083
+    name: Granite Golem
+    spawn_mode: world
+    notes: Индекс помечает quest_spawn_only. В Java этого квеста отсутствует вызов addSpawn для данной цели.
+  - id: 20154
+    name: Mandragora Sprout
+    spawn_mode: world
+    notes: Индекс помечает quest_spawn_only. В Java этого квеста отсутствует вызов addSpawn для данной цели.
+  - id: 20155
+    name: Mandragora Sapling
+    spawn_mode: world
+    notes: Индекс помечает quest_spawn_only. В Java этого квеста отсутствует вызов addSpawn для данной цели.
+  - id: 20156
+    name: Mandragora Blossom
+    spawn_mode: world
+    notes: Индекс помечает quest_spawn_only. В Java этого квеста отсутствует вызов addSpawn для данной цели.
+  - id: 20168
+    name: Silenos
+    spawn_mode: world
+    notes: Индекс помечает quest_spawn_only. В Java этого квеста отсутствует вызов addSpawn для данной цели.
+  - id: 20200
+    name: Strain
+    spawn_mode: world
+    notes: Индекс помечает quest_spawn_only. В Java этого квеста отсутствует вызов addSpawn для данной цели.
+  - id: 20201
+    name: Ghoul
+    spawn_mode: world
+    notes: Индекс помечает quest_spawn_only. В Java этого квеста отсутствует вызов addSpawn для данной цели.
+  - id: 20202
+    name: Dead Seeker
+    spawn_mode: world
+    notes: Индекс помечает quest_spawn_only. В Java этого квеста отсутствует вызов addSpawn для данной цели.
+  - id: 20269
+    name: Breka Orc Shaman
+    spawn_mode: world
+    notes: Индекс помечает quest_spawn_only. В Java этого квеста отсутствует вызов addSpawn для данной цели.
+  - id: 20270
+    name: Breka Orc Overlord
+    spawn_mode: world
+    notes: Индекс помечает quest_spawn_only. В Java этого квеста отсутствует вызов addSpawn для данной цели.
+  - id: 20271
+    name: Breka Orc Warrior
+    spawn_mode: world
+    notes: Индекс помечает quest_spawn_only. В Java этого квеста отсутствует вызов addSpawn для данной цели.
+steps:
+  - id: accept
+    type: event
+    cond_from: created
+    cond_to: 3
+    npc_id: 30103
+    dialog_start: 30103-03.htm
+    dialog_bypass: 30103-06c.htm
+    dialog_sequence:
+      - 30103-04.htm
+      - 30103-05.htm
+      - 30103-06.htm
+      - 30103-06a.htm
+      - 30103-06b.htm
+    take_items:
+      - id: 57
+        name: Adena
+        count: 2000
+    give_items:
+      - id: 3120
+        name: Valkon's Recommendation
+        count: 1
+    prerequisites:
+      class_ids:
+        - 54
+        - 56
+      min_level: 35
+      min_adena: 2000
+    notes: Если Adena меньше 2000, Valkon показывает 30103-05a.htm и квест не начинается. Если отсутствует memo
+      secondClassChange35, при старте выдаются Dimensional Diamond (7562); количество по class_id — 54 — 85, 56
+      — 85. После оплаты продолжить подсказки до 30103-06c.htm.
+    skip_if_has_mark_item_id: 3119
+  - id: ask_valkon_for_mandragora_directly
+    type: event
+    cond_from: 1
+    cond_to: 3
+    optional: true
+    npc_id: 30103
+    dialog_start: 30103-06.htm
+    dialog_bypass: 30103-06c.htm
+    dialog_sequence:
+      - 30103-06a.htm
+      - 30103-06b.htm
+      - 30103-06c.htm
+    notes: Продолжите диалог сразу после оплаты. Если выданы Dimensional Diamonds, начальная страница этой цепочки
+      — 30103-06d.htm с теми же ссылками.
+  - id: ask_altran_about_berry_alternative
+    type: talk
+    cond_from: 1
+    cond_to: 2
+    npc_id: 30283
+    dialog: 30283-01.htm
+    notes: Если диалог после оплаты закрыт, начните с Altran, затем вернитесь к Valkon за подсказкой.
+  - id: ask_valkon_after_altran
+    type: event
+    cond_from: 2
+    cond_to: 3
+    npc_id: 30103
+    dialog_start: 30103-07.htm
+    dialog_bypass: 30103-07c.htm
+    dialog_sequence:
+      - 30103-07a.htm
+      - 30103-07b.htm
+      - 30103-07c.htm
+  - id: collect_mandragora_berry
+    type: kill
+    requires_owner_kill: true
+    cond_from: 3
+    cond_to: 4
+    mob_ids:
+      - 20154
+      - 20155
+      - 20156
+    drop_items:
+      - id: 3121
+        name: Mandragora Berry
+        count: 1
+        from_mob_ids:
+          - 20154
+          - 20155
+          - 20156
+        from_any_of: true
+        per_kill: 1
+  - id: receive_altrans_recipe
+    type: event
+    cond_from: 4
+    cond_to: 5
+    npc_id: 30283
+    dialog_start: 30283-02.htm
+    dialog_bypass: 30283-03.htm
+    take_items:
+      - id: 3121
+        name: Mandragora Berry
+        count: 1
+      - id: 3120
+        name: Valkon's Recommendation
+        count: 1
+    give_items:
+      - id: 3122
+        name: Altran's Instructions
+        count: 1
+      - id: 3123
+        name: Altran's 1st Recommendation
+        count: 1
+      - id: 3124
+        name: Altran's 2nd Recommendation
+        count: 1
+      - id: 3024
+        name: 'Recipe: Journeyman Ring'
+        count: 1
+  - id: accept_normans_task
+    type: event
+    cond_from: 5
+    cond_to: 5
+    npc_id: 30210
+    dialog_start: 30210-01.htm
+    dialog_bypass: 30210-04.htm
+    dialog_sequence:
+      - 30210-02.htm
+      - 30210-03.htm
+      - 30210-04.htm
+    take_items:
+      - id: 3123
+        name: Altran's 1st Recommendation
+        count: 1
+    give_items:
+      - id: 3125
+        name: Norman's Instructions
+        count: 1
+      - id: 3126
+        name: Norman's Receipt
+        count: 1
+    prerequisites:
+      must_have_items:
+        - 3123
+  - id: receive_dunings_instructions
+    type: event
+    cond_from: 5
+    cond_to: 5
+    npc_id: 30688
+    dialog_start: 30688-01.htm
+    dialog_bypass: 30688-02.htm
+    take_items:
+      - id: 3126
+        name: Norman's Receipt
+        count: 1
+    give_items:
+      - id: 3127
+        name: Duning's Instructions
+        count: 1
+    prerequisites:
+      must_have_items:
+        - 3126
+  - id: gather_dunings_keys
+    type: kill
+    requires_owner_kill: true
+    cond_from: 5
+    cond_to: 5
+    mob_ids:
+      - 20271
+      - 20270
+      - 20269
+    drop_items:
+      - id: 3128
+        name: Duning's Key
+        count: 30
+        from_mob_ids:
+          - 20271
+          - 20270
+          - 20269
+        from_any_of: true
+        per_kill: 1
+    prerequisites:
+      must_have_items:
+        - 3127
+  - id: report_thirty_keys_to_duning
+    type: deliver
+    cond_from: 5
+    cond_to: 5
+    npc_id: 30688
+    dialog: 30688-04.htm
+    take_items:
+      - id: 3127
+        name: Duning's Instructions
+        count: 1
+    prerequisites:
+      must_have_items:
+        - 3127
+        - id: 3128
+          count: 30
+  - id: turn_in_keys_to_norman
+    type: deliver
+    cond_from: 5
+    cond_to: 5
+    npc_id: 30210
+    dialog_start: 30210-07.htm
+    dialog_bypass: 30210-10.htm
+    take_items:
+      - id: 3128
+        name: Duning's Key
+        count: -1
+    give_items:
+      - id: 3129
+        name: Norman's List
+        count: 1
+    prerequisites:
+      must_not_have_item: 3127
+      total_item_count:
+        ids: [3128]
+        min: 30
+        max: 30
+    notes: Norman забирает ровно 30 ключей при открытии 30210-07.htm. Продолжить этот же диалог до получения списка.
+  - id: collect_normans_components
+    type: kill
+    requires_owner_kill: true
+    cond_from: 5
+    cond_to: 5
+    mob_ids:
+      - 20201
+      - 20200
+      - 20083
+      - 20202
+      - 20168
+    drop_items:
+      - id: 3130
+        name: Gray Bone Powder
+        count: 70
+        from_mob_ids:
+          - 20201
+          - 20200
+        from_any_of: true
+        per_kill: 5
+      - id: 3131
+        name: Granite Whetstone
+        count: 70
+        from_mob_ids:
+          - 20083
+        per_kill: 7
+      - id: 3132
+        name: Red Pigment
+        count: 70
+        from_mob_ids:
+          - 20202
+        per_kill: 7
+      - id: 3133
+        name: Braided Yarn
+        count: 70
+        from_mob_ids:
+          - 20168
+        per_kill: 10
+    prerequisites:
+      must_have_items:
+        - 3129
+    notes: Для сдачи Java проверяет ровно по 70 каждого компонента.
+  - id: receive_gems_before_deco_beads
+    type: deliver
+    cond_from: 5
+    cond_to: 5
+    npc_id: 30210
+    dialog: 30210-12.htm
+    take_items:
+      - id: 3125
+        name: Norman's Instructions
+        count: 1
+      - id: 3129
+        name: Norman's List
+        count: 1
+      - id: 3133
+        name: Braided Yarn
+        count: -1
+      - id: 3131
+        name: Granite Whetstone
+        count: -1
+      - id: 3130
+        name: Gray Bone Powder
+        count: -1
+      - id: 3132
+        name: Red Pigment
+        count: -1
+    give_items:
+      - id: 3134
+        name: Journeyman Gem
+        count: 7
+    prerequisites:
+      must_have_items:
+        - 3129
+        - id: 3130
+          count: 70
+        - id: 3131
+          count: 70
+        - id: 3132
+          count: 70
+        - id: 3133
+          count: 70
+      must_not_have_item: 3138
+  - id: get_pinter_instructions_scavenger
+    type: event
+    cond_from: 5
+    cond_to: 5
+    npc_id: 30298
+    dialog_start: 30298-02.htm
+    dialog_bypass: 30298-04.htm
+    dialog_sequence:
+      - 30298-03.htm
+      - 30298-04.htm
+    take_items:
+      - id: 3124
+        name: Altran's 2nd Recommendation
+        count: 1
+    give_items:
+      - id: 3135
+        name: Pinter's Instructions
+        count: 1
+    prerequisites:
+      class_id: 54
+      min_level: 36
+      must_have_items:
+        - 3124
+  - id: get_pinter_instructions_artisan
+    type: event
+    cond_from: 5
+    cond_to: 5
+    npc_id: 30298
+    dialog_start: 30298-02.htm
+    dialog_bypass: 30298-04.htm
+    dialog_sequence:
+      - 30298-03.htm
+      - 30298-04.htm
+    take_items:
+      - id: 3124
+        name: Altran's 2nd Recommendation
+        count: 1
+    give_items:
+      - id: 3135
+        name: Pinter's Instructions
+        count: 1
+      - id: 3025
+        name: 'Recipe: Amber Bead'
+        count: 1
+    prerequisites:
+      class_id: 56
+      min_level: 36
+      must_have_items:
+        - 3124
+    notes: Artisan получает рецепт Amber Bead, после события Java показывает 30298-05.htm. HTML 30298-05a.htm описывает
+      5 Amber Beads из 1 Amber Lump.
+  - id: gather_amber_beads
+    type: kill
+    requires_owner_kill: true
+    cond_from: 5
+    cond_to: 5
+    mob_ids:
+      - 20079
+      - 20080
+    drop_items:
+      - id: 3136
+        name: Amber Bead
+        count: 70
+        from_mob_ids:
+          - 20079
+          - 20080
+        from_any_of: true
+        per_kill: 5
+      - id: 3137
+        name: Amber Lump
+        count: 1
+        chance_raw: 500000
+        from_mob_ids:
+          - 20079
+          - 20080
+        from_any_of: true
+        optional: true
+    prerequisites:
+      must_have_items:
+        - 3135
+    notes: 5 Amber Beads за муравья, 10 — если Scavenger сам успешно наложил Spoil. Для Artisan отдельный Rnd.nextBoolean()
+      выдаёт Amber Lump при успешном достижении нормы 70 по dropItemsAlways.
+  - id: receive_deco_beads_before_gems
+    type: deliver
+    cond_from: 5
+    cond_to: 5
+    npc_id: 30298
+    dialog: 30298-07.htm
+    take_items:
+      - id: 3136
+        name: Amber Bead
+        count: -1
+      - id: 3135
+        name: Pinter's Instructions
+        count: 1
+    give_items:
+      - id: 3138
+        name: Journeyman Deco Beads
+        count: 7
+    prerequisites:
+      must_have_items:
+        - 3135
+        - id: 3136
+          count: 70
+      must_not_have_item: 3134
+  - id: receive_gems_after_deco_beads
+    type: deliver
+    cond_from: 5
+    cond_to: 6
+    npc_id: 30210
+    dialog: 30210-12.htm
+    take_items:
+      - id: 3125
+        name: Norman's Instructions
+        count: 1
+      - id: 3129
+        name: Norman's List
+        count: 1
+      - id: 3133
+        name: Braided Yarn
+        count: -1
+      - id: 3131
+        name: Granite Whetstone
+        count: -1
+      - id: 3130
+        name: Gray Bone Powder
+        count: -1
+      - id: 3132
+        name: Red Pigment
+        count: -1
+    give_items:
+      - id: 3134
+        name: Journeyman Gem
+        count: 7
+    prerequisites:
+      must_have_items:
+        - 3129
+        - id: 3130
+          count: 70
+        - id: 3131
+          count: 70
+        - id: 3132
+          count: 70
+        - id: 3133
+          count: 70
+        - id: 3138
+          count: 7
+  - id: receive_deco_beads_after_gems
+    type: deliver
+    cond_from: 5
+    cond_to: 6
+    npc_id: 30298
+    dialog: 30298-07.htm
+    take_items:
+      - id: 3136
+        name: Amber Bead
+        count: -1
+      - id: 3135
+        name: Pinter's Instructions
+        count: 1
+    give_items:
+      - id: 3138
+        name: Journeyman Deco Beads
+        count: 7
+    prerequisites:
+      must_have_items:
+        - 3135
+        - id: 3136
+          count: 70
+        - id: 3134
+          count: 7
+  - id: craft_journeyman_rings
+    type: craft
+    cond_from: 6
+    cond_to: 6
+    recipe_scroll_id: 3024
+    give_items:
+      - id: 3139
+        name: Journeyman Ring
+        count: 7
+    notes: Рецепт 315 и свиток 3024 из recipes.xml. Расход семи колец указан для полного комплекта. При
+      возобновлении бот учитывает уже изготовленные кольца. Cond не меняется.
+    take_items:
+      - id: 3134
+        name: Journeyman Gem
+        count: 7
+      - id: 3138
+        name: Journeyman Deco Beads
+        count: 7
+      - id: 1880
+        name: Steel
+        count: 7
+      - id: 1865
+        name: Varnish
+        count: 70
+      - id: 1458
+        name: 'Crystal: D-Grade'
+        count: 70
+  - id: finish_with_valkon
+    type: event
+    cond_from: 6
+    cond_to: completed
+    npc_id: 30103
+    dialog_start: 30103-09.htm
+    dialog_bypass: 30103-09a.htm
+    dialog_via:
+      - 30103-09b.htm
+    take_items:
+      - id: 3122
+        name: Altran's Instructions
+        count: 1
+      - id: 3139
+        name: Journeyman Ring
+        count: -1
+    give_items:
+      - id: 3119
+        name: Mark of Guildsman
+        count: 1
+    prerequisites:
+      must_have_items:
+        - id: 3139
+          count: 7
+    notes: Страница 30103-09.htm открывается при ровно 7 кольцах. Ответ 30103-09b.htm ведёт к тому же завершению.
+    reward_exp: 80993
+    reward_sp: 12250
+  - id: second_class_change
+    type: other
+    cond_from: completed
+    cond_to: completed
+    prerequisites:
+      min_level: 40
+    change_script: SecondClassChange.java
+    class_change_options:
+      - source_class_id: 54
+        target_class_id: 55
+        npc_id: 30511
+        required_item_ids:
+          - 3119
+          - 3238
+          - 2809
+      - source_class_id: 56
+        target_class_id: 57
+        npc_id: 30512
+        required_item_ids:
+          - 3119
+          - 3238
+          - 2867
+    notes: Обратиться к мастеру своего класса на основном классе, собрав три марки выбранного пути из data/index/class_change_paths.json.

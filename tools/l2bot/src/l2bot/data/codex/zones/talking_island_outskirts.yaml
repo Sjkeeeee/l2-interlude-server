@@ -1,0 +1,88 @@
+schema_version: 1
+id: talking_island_outskirts
+name:
+  en: Talking Island Outskirts
+  ru: Окрестности Говорящего Острова
+level_range: [1, 5]
+nearest_town:
+  id: talking_island_village
+  name_en: Talking Island Village
+  name_ru: Деревня Говорящего Острова
+  gatekeeper_npc_id: 30006
+  gatekeeper_name: Roxxy
+  gatekeeper_pos: {x: -84108, y: 244604, z: -3729, heading: 40960, file: 17_25.xml}
+recommended: solo
+hunting_points:
+  - id: east_of_village
+    x: -81412
+    y: 246563
+    z: -3596
+    radius: 2800
+    file: 17_25.xml
+    territory: gludio32_1725_02
+    notes: Поле сразу к северо-востоку от деревни.
+  - id: north_of_village
+    x: -84312
+    y: 252645
+    z: -3597
+    radius: 1624
+    file: 17_25.xml
+    territory: gludio32_1725_05
+  - id: south_of_village
+    x: -81717
+    y: 241040
+    z: -3639
+    radius: 2827
+    file: 17_25.xml
+    territory: gludio32_1725_13
+monsters:
+  - id: 20545
+    name: Young Keltir
+    level: 1
+    aggressive: true
+    aggro_range: 1000
+    clan: null
+  - id: 20481
+    name: Bearded Keltir
+    level: 1
+    aggressive: true
+    aggro_range: 1000
+    clan: null
+  - id: 20432
+    name: Elpy
+    level: 1
+    aggressive: true
+    aggro_range: 1000
+    clan: null
+  - id: 20544
+    name: Elder Keltir
+    level: 3
+    aggressive: true
+    aggro_range: 1000
+    clan: null
+  - id: 20120
+    name: Wolf
+    level: 4
+    aggressive: true
+    aggro_range: 1000
+    clan: null
+dangers:
+  packs: []
+  raid_bosses: []
+  strong_mobs:
+    - id: 20130
+      name: Orc
+      level: 6
+      note: Западнее полей кельтиров, в одном территориях с волками (orc_clan).
+    - id: 20131
+      name: Orc Grunt
+      level: 7
+      note: Те же западные поля, клан orc_clan — помогают друг другу.
+notes: >
+  Стартовая зона людей 1–5 уровня у деревни Говорящего Острова.
+  Точки охоты — центроиды территорий из 17_25.xml (не выдуманы).
+  В этом датапаке aCis почти у всех монстров aggroRange=1000, поэтому aggressive: true
+  по правилу «aggroRange > 0»; не ставь passive по памяти из гайдов.
+  Дальше на запад (волки / орки, ур. 4–8) лучше вынести в отдельную зону 4–8.
+  Рейд-боссов рядом с деревней в этих spawnlist нет. Gatekeeper Roxxy (30006)
+  стоит в деревне, pos из 17_25.xml.

@@ -1,0 +1,407 @@
+schema_version: 1
+slug: q211_trial_of_the_challenger
+quest_id: 211
+name: Trial of the Challenger
+java_file: Q211_TrialOfTheChallenger.java
+html_dir: Q211_TrialOfTheChallenger
+profession_level: 2
+kill_credit: last_hit
+quest_role: trial
+source_class_ids:
+  - 1
+  - 19
+  - 32
+  - 45
+  - 47
+target_class_ids:
+  - 2
+  - 3
+  - 21
+  - 34
+  - 46
+  - 48
+min_level: 35
+mark_item_id: 2627
+rewards:
+  exp: 72394
+  sp: 11250
+  items:
+    - id: 2627
+      name: Mark of Challenger
+      count: 1
+notes: Начальный порог — уровень 35. Для перехода 8→9 Filaur требует уровень 36. Raldo появляется после смерти Baraham
+  и Succubus Queen. Сундук с Broken Key — необязательная ветка.
+npcs:
+  - id: 30644
+    name: Kash
+    role: start
+    spawns:
+      - x: 19831
+        y: 144514
+        z: -3098
+        heading: 0
+        file: 20_22.xml
+  - id: 30109
+    name: Hannavalt
+    title: Grand Master
+    role: change
+    spawns:
+      - x: 85655
+        y: 146471
+        z: -3399
+        heading: 32768
+        file: 22_22.xml
+  - id: 30513
+    name: Penatus
+    title: High Prefect
+    role: change
+    spawns:
+      - x: 80420
+        y: 144499
+        z: -3536
+        heading: 0
+        file: 22_22.xml
+  - id: 30535
+    name: Filaur
+    title: Gray Pillar Member
+    role: talk
+    spawns:
+      - x: 116103
+        y: -178407
+        z: -948
+        heading: 49152
+        file: 23_12.xml
+  - id: 30645
+    name: Martien
+    role: talk
+    spawns:
+      - x: 84274
+        y: 143740
+        z: -3403
+        heading: 32768
+        file: 22_22.xml
+  - id: 30646
+    name: Raldo
+    title: Champion
+    role: talk
+    spawn_mode: script
+    notes: После убийства Baraham (27113) или Succubus Queen (27114) в onMyDying; на месте убитого NPC на 100000
+      мс.
+  - id: 30647
+    name: Chest Of Shyslassys
+    role: talk
+    spawn_mode: script
+    notes: После убийства Shyslassys (27110) при cond 1; на месте убитого NPC на 200000 мс.
+  - id: 31328
+    name: Innocentin
+    title: High Priest
+    role: change
+    spawns:
+      - x: 36476
+        y: -49032
+        z: -1104
+        heading: 55000
+        file: 21_16.xml
+mobs:
+  - id: 27110
+    name: Shyslassys
+    title: Quest Monster
+    spawn_mode: world
+    notes: Индекс помечает quest_spawn_only. В Java этого квеста отсутствует вызов addSpawn для данной цели.
+  - id: 27112
+    name: Gorr
+    title: Quest Monster
+    spawn_mode: world
+    notes: Индекс помечает quest_spawn_only. В Java этого квеста отсутствует вызов addSpawn для данной цели.
+  - id: 27113
+    name: Baraham
+    title: Quest Monster
+    spawn_mode: world
+    notes: Индекс помечает quest_spawn_only. В Java этого квеста отсутствует вызов addSpawn для данной цели.
+      Координаты — центр территории dion01_qm2023_02 в 20_23.xml (рядом с Hatu / Bee Hive).
+    spawns:
+      - x: 20966
+        y: 184679
+        z: -3288
+        file: 20_23.xml
+  - id: 27114
+    name: Succubus Queen
+    title: Quest Monster
+    spawn_mode: world
+    notes: Индекс помечает quest_spawn_only. В Java этого квеста отсутствует вызов addSpawn для данной цели.
+      Координаты — центр территории schuttgart01_qm2512_01 в 25_12.xml (дно Mithril Mines).
+    spawns:
+      - x: 176870
+        y: -185282
+        z: -3602
+        file: 25_12.xml
+steps:
+  - id: accept
+    type: event
+    cond_from: created
+    cond_to: 1
+    npc_id: 30644
+    dialog_start: 30644-03.htm
+    dialog_bypass: 30644-05.htm
+    dialog_sequence:
+      - 30644-04.htm
+      - 30644-05.htm
+    prerequisites:
+      class_ids:
+        - 1
+        - 19
+        - 32
+        - 45
+        - 47
+      min_level: 35
+    skip_if_has_mark_item_id: 2627
+    notes: Если отсутствует memo secondClassChange35, при старте выдаются Dimensional Diamond (7562); количество
+      по class_id — 1 — 61, 19 — 61, 32 — 61, 45 — 61, 47 — 61.
+  - id: shyslassys
+    type: kill
+    requires_owner_kill: true
+    cond_from: 1
+    cond_to: 2
+    mob_ids:
+      - 27110
+    drop_items:
+      - id: 2632
+        name: Broken Key
+        count: 1
+        from_mob_ids:
+          - 27110
+      - id: 2631
+        name: Scroll of Shyslassys
+        count: 1
+        from_mob_ids:
+          - 27110
+    script_spawns:
+      - 30647
+    notes: Ключ и свиток выдаёт onMyDying. Сундук появляется на 200000 мс у убитого Shyslassys. Kash (30644-06.htm)
+      указывает на пещеру возле водопада.
+  - id: open_chest_optional
+    type: event
+    cond_from: 2
+    cond_to: 2
+    npc_id: 30647
+    dialog_start: 30647-01.htm
+    dialog_bypass: 30647-04.htm
+    take_items:
+      - id: 2632
+        name: Broken Key
+        count: 1
+    prerequisites:
+      must_have_items:
+        - 2632
+    optional: true
+    notes: 'Случайная награда. Если Rnd.get(10) < 2, дополнительное значение Rnd.get(100) определяет ветвь: >90
+      — по одному предмету 2927, 1940, 1943, 2918, 1946; >70 — по одному 1904, 2030; >40 — один 1936; иначе один
+      1940. При Rnd.get(10) ≥ 2 — Adena (57), Rnd.get(1, 1000). Прогресс не меняется.'
+  - id: return_scroll_to_kash
+    type: deliver
+    cond_from: 2
+    cond_to: 3
+    npc_id: 30644
+    dialog: 30644-07.htm
+    take_items:
+      - id: 2631
+        name: Scroll of Shyslassys
+        count: 1
+    give_items:
+      - id: 2628
+        name: Letter of Kash
+        count: 1
+  - id: accept_martiens_challenge
+    type: event
+    cond_from: 3
+    cond_to: 4
+    npc_id: 30645
+    dialog_start: 30645-01.htm
+    dialog_bypass: 30645-02.htm
+    take_items:
+      - id: 2628
+        name: Letter of Kash
+        count: 1
+  - id: gorr
+    type: kill
+    requires_owner_kill: true
+    cond_from: 4
+    cond_to: 5
+    mob_ids:
+      - 27112
+    drop_items:
+      - id: 2629
+        name: Watcher's 1st Eye
+        count: 1
+        from_mob_ids:
+          - 27112
+        per_kill: 1
+    notes: В 30645-03.htm Martien направляет в пещеру возле Floran.
+  - id: return_eye_to_martien
+    type: deliver
+    cond_from: 5
+    cond_to: 6
+    npc_id: 30645
+    dialog: 30645-04.htm
+    take_items:
+      - id: 2629
+        name: Watcher's 1st Eye
+        count: 1
+  - id: baraham
+    type: kill
+    requires_owner_kill: true
+    cond_from: 6
+    cond_to: 7
+    mob_ids:
+      - 27113
+    drop_items:
+      - id: 2630
+        name: Watcher's 2nd Eye
+        count: 1
+        from_mob_ids:
+          - 27113
+        per_kill: 1
+    script_spawns:
+      - 30646
+    notes: Raldo появляется у места смерти Baraham на 100000 мс. В 30645-05.htm Martien указывает на соседние пещеры
+      в районе Gorr.
+  - id: respawn_raldo_at_baraham
+    type: kill
+    requires_owner_kill: true
+    cond_from: 7
+    cond_to: 7
+    mob_ids:
+      - 27113
+    script_spawns:
+      - 30646
+    optional: true
+    notes: Повторить убийство, если Raldo исчез до разговора. Скрипт снова вызывает его на 100000 мс.
+  - id: accept_raldos_request
+    type: event
+    cond_from: 7
+    cond_to: 8
+    npc_id: 30646
+    dialog_start: 30646-01.htm
+    dialog_bypass: 30646-04.htm
+    dialog_sequence:
+      - 30646-02.htm
+      - 30646-03.htm
+      - 30646-04.htm
+      - 30646-06.htm
+    take_items:
+      - id: 2630
+        name: Watcher's 2nd Eye
+        count: 1
+    notes: Ответ «It is none of my business» (30646-06.htm) в Java переводит в тот же cond 8 и забирает тот же глаз.
+  - id: get_permission_from_filaur
+    type: talk
+    cond_from: 8
+    cond_to: 9
+    npc_id: 30535
+    dialog: 30535-01.htm
+    prerequisites:
+      min_level: 36
+    notes: При меньшем уровне Filaur показывает 30535-03.htm.
+  - id: locate_mithril_mines
+    type: talk
+    cond_from: 9
+    cond_to: 9
+    npc_id: 30535
+    dialog: 30535-02.htm
+    optional: true
+    notes: Java добавляет маркер MITHRIL_MINES_LOC (176560, -184969, -3729). Это маркер маршрута из Java, а не запись
+      мирового спауна.
+  - id: succubus_queen
+    type: kill
+    guard_mob_ids: [27115]
+    requires_owner_kill: true
+    cond_from: 9
+    cond_to: 10
+    mob_ids:
+      - 27114
+    script_spawns:
+      - 30646
+    notes: Raldo появляется у места смерти Succubus Queen на 100000 мс. Claw Of Succubus (27115) задан
+      в privates королевы в 25_12.xml и может атаковать после её гибели. В 30535-01.htm Filaur указывает
+      на дальнюю часть Mithril Mines.
+  - id: respawn_raldo_at_succubus_queen
+    type: kill
+    guard_mob_ids: [27115]
+    requires_owner_kill: true
+    cond_from: 10
+    cond_to: 10
+    mob_ids:
+      - 27114
+    script_spawns:
+      - 30646
+    optional: true
+    notes: Повторить убийство, если Raldo исчез до разговора. Скрипт снова вызывает его на 100000 мс.
+  - id: finish_with_raldo
+    type: deliver
+    guard_mob_ids: [27115]
+    cond_from: 10
+    cond_to: completed
+    npc_id: 30646
+    dialog: 30646-07.htm
+    take_items:
+      - id: 2632
+        name: Broken Key
+        count: 1
+    give_items:
+      - id: 2627
+        name: Mark of Challenger
+        count: 1
+    notes: Java пытается забрать Broken Key даже если он уже использован на сундуке.
+    reward_exp: 72394
+    reward_sp: 11250
+  - id: second_class_change
+    type: other
+    cond_from: completed
+    cond_to: completed
+    prerequisites:
+      min_level: 40
+    change_script: SecondClassChange.java
+    class_change_options:
+      - source_class_id: 1
+        target_class_id: 2
+        npc_id: 30109
+        required_item_ids:
+          - 2627
+          - 2734
+          - 2762
+      - source_class_id: 1
+        target_class_id: 3
+        npc_id: 30109
+        required_item_ids:
+          - 2627
+          - 2734
+          - 3276
+      - source_class_id: 19
+        target_class_id: 21
+        npc_id: 30109
+        required_item_ids:
+          - 2627
+          - 3140
+          - 2762
+      - source_class_id: 32
+        target_class_id: 34
+        npc_id: 31328
+        required_item_ids:
+          - 2627
+          - 3172
+          - 2762
+      - source_class_id: 45
+        target_class_id: 46
+        npc_id: 30513
+        required_item_ids:
+          - 2627
+          - 3203
+          - 3276
+      - source_class_id: 47
+        target_class_id: 48
+        npc_id: 30513
+        required_item_ids:
+          - 2627
+          - 3203
+          - 2762
+    notes: Обратиться к мастеру своего класса на основном классе, собрав три марки выбранного пути из data/index/class_change_paths.json.

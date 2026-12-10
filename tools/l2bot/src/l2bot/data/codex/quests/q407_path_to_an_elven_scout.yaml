@@ -1,0 +1,284 @@
+schema_version: 1
+slug: q407_path_to_an_elven_scout
+quest_id: 407
+name: Path to an Elven Scout
+java_file: Q407_PathToAnElvenScout.java
+html_dir: Q407_PathToAnElvenScout
+profession_level: 1
+source_class_ids: [18]
+target_class_id: 22
+min_level: 19
+mark_item_id: 1217
+rewards:
+  exp: 3200
+  sp: 1000
+  items:
+    - id: 1217
+      name: Reisa's Recommendation
+      count: 1
+notes: Четыре части письма выдаются последовательно. Ключ можно получить до первого разговора с Prias
+  или после него. Для мобов 20053, 27031 индекс указывает quest_spawn_only, а в Java этого квеста
+  их addSpawn не указан. Координаты и событие появления для них в архиве отсутствуют.
+npcs:
+  - id: 30328
+    name: Reisa
+    title: Master
+    role: start
+    spawns:
+      - x: -13693
+        y: 122583
+        z: -3103
+        heading: 8192
+        file: 19_21.xml
+  - id: 30337
+    name: Moretti
+    title: Guard
+    role: talk
+    spawns:
+      - x: -11940
+        y: 123789
+        z: -3082
+        heading: 0
+        file: 19_21.xml
+  - id: 30334
+    name: Babenco
+    title: Guard
+    role: talk
+    spawns:
+      - x: -16621
+        y: 124330
+        z: -3118
+        heading: 32768
+        file: 19_21.xml
+  - id: 30426
+    name: Prias
+    role: talk
+    spawns:
+      - x: -9076
+        y: 72969
+        z: -3457
+        heading: 57344
+        file: 19_20.xml
+  - id: 30154
+    name: Asterios
+    title: Hierarch
+    role: change
+    spawns:
+      - x: 44692
+        y: 52261
+        z: -2795
+        heading: 0
+        file: 21_19.xml
+  - id: 30288
+    name: Rains
+    title: Grand Master
+    role: change
+    spawns:
+      - x: -13579
+        y: 123017
+        z: -3103
+        heading: 49152
+        file: 19_21.xml
+  - id: 30373
+    name: Ramos
+    title: Grand Master
+    role: change
+    spawns:
+      - x: -81688
+        y: 149350
+        z: -3125
+        heading: 32768
+        file: 17_22.xml
+  - id: 30066
+    name: Pabris
+    title: Grand Master
+    role: change
+    spawns:
+      - x: 19516
+        y: 144772
+        z: -3088
+        heading: 49152
+        file: 20_22.xml
+mobs:
+  - id: 20053
+    name: Ol Mahum Patrol
+    spawn_mode: world
+  - id: 27031
+    name: Ol Mahum Sentry
+    title: Quest Monster
+    spawn_mode: world
+steps:
+  - id: accept
+    type: event
+    cond_from: created
+    cond_to: 1
+    npc_id: 30328
+    dialog_start: 30328-01.htm
+    dialog_bypass: 30328-05.htm
+    give_items:
+      - id: 1207
+        name: Reisa's Letter
+        count: 1
+    prerequisites:
+      class_id: 18
+      min_level: 19
+      must_not_have_item: 1217
+  - id: moretti_request
+    type: event
+    cond_from: 1
+    cond_to: 2
+    npc_id: 30337
+    dialog_start: 30337-01.htm
+    dialog_bypass: 30337-03.htm
+    take_items:
+      - id: 1207
+        name: Reisa's Letter
+        count: -1
+    notes: 'Промежуточные страницы: 30337-02.htm.'
+  - id: babenco_clue
+    type: talk
+    cond_from: 2
+    cond_to: 2
+    npc_id: 30334
+    dialog: 30334-01.htm
+    notes: Подсказка об охоте. Разговор не меняет cond.
+  - id: collect_letter_fragments
+    type: kill
+    cond_from: 2
+    cond_to: 3
+    mob_ids: [20053]
+    drop_items:
+      - id: 1208
+        name: Prias's 1st Torn Letter
+        count: 1
+      - id: 1209
+        name: Prias's 2nd Torn Letter
+        count: 1
+      - id: 1210
+        name: Prias's 3rd Torn Letter
+        count: 1
+      - id: 1211
+        name: Prias's 4th Torn Letter
+        count: 1
+    notes: По одному новому фрагменту за убийство в порядке 1208–1211. Cond 3 после последнего.
+  - id: moretti_herb_and_letter
+    type: deliver
+    cond_from: 3
+    cond_to: 4
+    npc_id: 30337
+    dialog: 30337-06.htm
+    give_items:
+      - id: 1212
+        name: Moretti's Herb
+        count: 1
+      - id: 1214
+        name: Moretti's Letter
+        count: 1
+    take_items:
+      - id: 1208
+        name: Prias's 1st Torn Letter
+        count: -1
+      - id: 1209
+        name: Prias's 2nd Torn Letter
+        count: -1
+      - id: 1210
+        name: Prias's 3rd Torn Letter
+        count: -1
+      - id: 1211
+        name: Prias's 4th Torn Letter
+        count: -1
+  - id: prias_request
+    type: talk
+    cond_from: 4
+    cond_to: 5
+    npc_id: 30426
+    dialog: 30426-01.htm
+  - id: collect_key
+    type: kill
+    cond_from: 5
+    cond_to: 6
+    mob_ids: [27031]
+    drop_items:
+      - id: 1293
+        name: Rusted Key
+        count: 1
+    notes: Аргумент шанса dropItems — 600000.
+  - id: collect_key_early
+    type: kill
+    cond_from: 4
+    cond_to: 6
+    mob_ids: [27031]
+    drop_items:
+      - id: 1293
+        name: Rusted Key
+        count: 1
+    notes: Альтернатива до первого разговора с Prias. Аргумент шанса dropItems — 600000.
+  - id: prias_letter
+    type: deliver
+    cond_from: 6
+    cond_to: 7
+    npc_id: 30426
+    dialog: 30426-02.htm
+    give_items:
+      - id: 1215
+        name: Prias's Letter
+        count: 1
+    take_items:
+      - id: 1293
+        name: Rusted Key
+        count: -1
+      - id: 1212
+        name: Moretti's Herb
+        count: -1
+      - id: 1214
+        name: Moretti's Letter
+        count: -1
+  - id: moretti_honorary_guard
+    type: deliver
+    cond_from: 7
+    cond_to: 8
+    npc_id: 30337
+    dialog: 30337-07.htm
+    give_items:
+      - id: 1216
+        name: Honorary Guard
+        count: 1
+    take_items:
+      - id: 1215
+        name: Prias's Letter
+        count: -1
+    prerequisites:
+      required_items:
+        - id: 1215
+          count: 1
+  - id: reisa_finish
+    type: deliver
+    cond_from: 8
+    cond_to: completed
+    npc_id: 30328
+    dialog: 30328-07.htm
+    give_items:
+      - id: 1217
+        name: Reisa's Recommendation
+        count: 1
+    take_items:
+      - id: 1216
+        name: Honorary Guard
+        count: -1
+    reward_exp: 3200
+    reward_sp: 1000
+  - id: change_class
+    type: other
+    npc_id: 30154
+    cond_from: completed
+    cond_to: completed
+    prerequisites:
+      class_id: 18
+      min_level: 20
+      must_have_item: 1217
+    take_items:
+      - id: 1217
+        name: Reisa's Recommendation
+        count: 1
+    notes: 'В FirstClassChange.java выбрать Elven Scout (событие ES). Нужен основной класс. Мастера:
+      30154, 30288, 30373, 30066.'
