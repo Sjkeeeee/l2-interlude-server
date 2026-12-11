@@ -27,4 +27,4 @@
 - В рабочем дереве при возобновлении правок не было. Тестовая MariaDB сохранила Elven Mystic и `cond=7`. После сдачи Q409 Manuel выдал Leaf of Oracle, а Raymond сменил класс на Elven Oracle. Сервер подтвердил `classid=29` и `base_class=29` после выхода персонажа.
 - Также подтверждены вход, создание персонажа, движение и одно обычное убийство. Ход проверки и условия поэтапного Q409 записаны в [LIVE_RESULTS.md](../tools/l2bot/LIVE_RESULTS.md). Непрерывный Q409 от принятия до профессии остаётся отдельной проверкой.
 - `python -m unittest discover -s tests`: 507 тестов, 11 пропусков, без ошибок. `ant jar` на Java 27: `BUILD SUCCESSFUL`. Тестовая база восстановлена из снимка, тестовый стенд остановлен.
-- PR ожидает авторизации Windows Git для публикации точной истории `codex/l2bot-tester`.
+- PR открыт для ревью. [#28](https://github.com/Sjkeeeee/l2-interlude-server/pull/28)
