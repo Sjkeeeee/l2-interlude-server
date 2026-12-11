@@ -310,6 +310,7 @@ class WorldState:
     dangerous_zone: bool = False
     quests: dict[int, int] = field(default_factory=dict)
     quest_updated: float = 0.0
+    plain_quest_conditions: bool = False
     event_bus: EventBus = field(default_factory=EventBus, repr=False, compare=False, init=False)
     _event_in_combat: bool = field(default=False, repr=False, compare=False, init=False)
 
@@ -706,9 +707,12 @@ class WorldState:
                 best, best_score = npc, score
         return best
 
-    def quest_cond(self, quest_id: int) -> int:
+    def decode_quest_cond(self, flags: int) -> int:
         from l2bot.data.quests import cond_from_flags
-        return cond_from_flags(int((self.quests or {}).get(int(quest_id), 0) or 0))
+        return cond_from_flags(flags, plain=self.plain_quest_conditions)
+
+    def quest_cond(self, quest_id: int) -> int:
+        return self.decode_quest_cond(int((self.quests or {}).get(int(quest_id), 0) or 0))
 
 
     def nearest_item(self, radius: int, rank: Callable[[GroundItem], int | None] | None = None) -> GroundItem | None:

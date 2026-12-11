@@ -4,8 +4,9 @@ import re
 import struct
 import unittest
 
+from l2bot.ai.quester import _dialog_link
 from l2bot.config.loader import load_config
-from l2bot.data.mobius import data_root, npc_level
+from l2bot.data.mobius import data_root, gatekeeper_routes, npc_level
 from l2bot.protocol.buffer import PacketReader, PacketWriter
 from l2bot.protocol.game import GameClient
 from l2bot.protocol.login import LoginSession
@@ -20,6 +21,15 @@ class ProfileTests(unittest.TestCase):
         self.assertEqual(p.server_list(1, 2), struct.pack("<BIIB", 5, 1, 2, 4))
         self.assertEqual(p.enter_world(), b"\x03" + bytes(104))
         self.assertEqual(get_profile("acis").enter_world(), b"\x03")
+
+    def test_quest_list_keeps_mobius_rank_and_decodes_only_marked_mobius_flags(self):
+        for profile, value, expected in (
+            ("mobius", 3, 3), ("mobius", 7, 7), ("mobius", 0x80000007, 3), ("acis", 7, 3),
+        ):
+            with self.subTest(profile=profile, value=value):
+                client = GameClient(LoginSession("", 0, 0, 0, 0, "127.0.0.1", 7777, 1, profile))
+                client._on_quest_list(PacketReader(struct.pack("<HII", 1, 409, value)))
+                self.assertEqual(client.world.quest_cond(409), expected)
 
     def test_scope_is_same_computer(self):
         self.assertEqual(require_loopback("localhost"), "127.0.0.1")
@@ -40,6 +50,45 @@ class ProfileTests(unittest.TestCase):
         self.assertTrue({30293, 30424, 30428, 1231, 1232, 1233, 1234, 1235, 1236, 1275} <= ids)
         self.assertTrue((q / "30293-01.htm").is_file())
         self.assertGreater(npc_level(20545), 0)
+
+    def test_mobius_q409_accepts_the_link_sent_by_manuel(self):
+        acis_script = "Q409_PathToAnElvenOracle"
+        script = get_profile("mobius").quest_script(409, acis_script)
+        page = data_root() / "scripts/quests" / script / "30293-01.htm"
+        html = page.read_text(encoding="utf-8")
+        self.assertEqual(
+            _dialog_link('<a action="bypass -h Script">Quest</a>', 100, script, ["30293-05.htm"], (), set()),
+            ("Script", False),
+        )
+        self.assertEqual(
+            _dialog_link(html, 100, script, ["30293-05.htm"], (), set()),
+            (f"Script {script} 30293-05.htm", True),
+        )
+        self.assertIsNone(_dialog_link(html, 100, acis_script, ["30293-05.htm"], (), set()))
+        self.assertEqual(get_profile("acis").quest_script(409, acis_script), acis_script)
+
+    def test_mobius_q409_uses_raymonds_first_class_transfer_dialog(self):
+        script = "ElfHumanWizardChange1"
+        root = data_root()
+        pages = (
+            (root / "html/villagemaster/30289.htm", f"Script {script}", False),
+            (root / "scripts/village_master" / script / "32098-08.htm", f"Script {script} 32098-12.htm", False),
+            (root / "scripts/village_master" / script / "32098-12.htm", f"Script {script} 29", True),
+        )
+        for file, command, terminal in pages:
+            with self.subTest(page=file.name):
+                self.assertEqual(
+                    _dialog_link(file.read_text(encoding="utf-8"), 100, script, ["29"], ["32098-12.htm"], set()),
+                    (command, terminal),
+                )
+
+    def test_mobius_free_town_route_uses_native_normal_index(self):
+        routes = gatekeeper_routes(-13550, 121541, -92310, 154223, {}, level=20, better_than_walk=True)
+        self.assertTrue(routes)
+        first = routes[0]
+        self.assertEqual((first.gatekeeper.npc_id, first.dest.desc), (30256, "The Village of Gludin"))
+        self.assertEqual((first.dest.typ, first.dest.index, first.dest.price_count), ("MOBIUS_NORMAL", 8, 0))
+        self.assertFalse(gatekeeper_routes(-13550, 121541, -92310, 154223, {}, level=41, better_than_walk=True))
 
 
 class CharacterOrderTests(unittest.IsolatedAsyncioTestCase):

@@ -44,6 +44,11 @@ class Profile:
     def enter_world(self) -> bytes:
         return PacketWriter().c(op.C_ENTER_WORLD).b(bytes(self.enter_world_padding)).to_bytes()
 
+    def quest_script(self, quest_id: int, default: str) -> str:
+        if self.name == "mobius" and quest_id == 409:
+            return "Q00409_PathOfTheElvenOracle"
+        return default
+
 
 # Mobius flags follow the bundled, normal-client QA reference tools/testclient/L2TestClient.java.
 _PROFILES = {

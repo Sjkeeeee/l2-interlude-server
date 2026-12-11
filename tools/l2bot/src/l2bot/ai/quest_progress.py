@@ -10,7 +10,7 @@ from hashlib import sha256
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 
-from l2bot.data.quests import QuestStep, cond_from_flags, load_quests
+from l2bot.data.quests import QuestStep, load_quests
 from l2bot.world.state import WorldState
 
 LOGGER = logging.getLogger("l2bot.ai")
@@ -45,7 +45,7 @@ def read_observed(path: Path, world: WorldState) -> set[tuple[int, str]]:
             if previous.get(str(qid), {}).get("flags") == flags
             if (quest := quests.get(qid))
             for step in quest.steps
-            if step.cond_from == cond_from_flags(flags) and step.id in observed.get(str(qid), ())
+            if step.cond_from == world.quest_cond(qid) and step.id in observed.get(str(qid), ())
             if items.get(str(qid), {}).get(step.id) == _step_items(world, step)
         }
     except FileNotFoundError:
@@ -66,7 +66,7 @@ def write_progress(path: Path, world: WorldState, observed: set[tuple[int, str]]
         if quest := quests.get(qid):
             steps = {
                 step.id: _step_items(world, step) for step in quest.steps
-                if (qid, step.id) in observed and step.cond_from == cond_from_flags(flags)
+                if (qid, step.id) in observed and step.cond_from == world.quest_cond(qid)
             }
             if steps:
                 items[str(qid)] = steps
@@ -75,7 +75,7 @@ def write_progress(path: Path, world: WorldState, observed: set[tuple[int, str]]
         "class_id": world.me.class_id,
         "level": world.me.level,
         "quests": {
-            str(qid): {"flags": int(flags), "cond": cond_from_flags(flags)}
+            str(qid): {"flags": int(flags), "cond": world.quest_cond(qid)}
             for qid, flags in world.quests.items()
         },
         "observed_steps": {qid: sorted(steps) for qid, steps in items.items()},

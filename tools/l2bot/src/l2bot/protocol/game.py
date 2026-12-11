@@ -65,7 +65,7 @@ class GameClient:
         self.profile = get_profile(getattr(session, "server", "acis"))
         self.protocol = protocol
         self.crypt = GameCrypt()
-        self.world = WorldState()
+        self.world = WorldState(plain_quest_conditions=self.profile.name == "mobius")
         self._low_hp_percent = low_hp_percent
         self._low_hp = False
         self._reader: asyncio.StreamReader | None = None
@@ -1528,8 +1528,8 @@ class GameClient:
         bus = self.world.event_bus
         if bus.has_subscribers(EventKind.QUEST_COND):
             for qid in sorted(previous.keys() | quests.keys()):
-                before = cond_from_flags(previous.get(qid, 0))
-                after = cond_from_flags(quests.get(qid, 0))
+                before = self.world.decode_quest_cond(previous.get(qid, 0))
+                after = self.world.quest_cond(qid)
                 if before != after:
                     bus.emit(EventKind.QUEST_COND, quest_id=qid, previous=before, cond=after)
 

@@ -105,13 +105,16 @@ def _dialog_link(
         text = link.casefold()
         if text in visited:
             continue
+        if text == "script":
+            menu = link
+            continue
         if text.startswith(npc_prefix):
             text = text[len(npc_prefix):]
             if text == "quest":
                 menu = link
                 continue
         words = text.split()
-        if words[:1] == ["quest"]:
+        if words and words[0] in {"quest", "script"}:
             words = words[1:]
         if not words or words[0] != expected_script:
             continue
@@ -224,10 +227,7 @@ class QuestController:
     def cond(self, quest: ProfessionQuest) -> int | str:
         if self._is_complete(quest):
             return "completed"
-        flags = self.flags_for(quest.quest_id)
-        if flags:
-            return cond_from_flags(flags)
-        return "created"
+        return self.client.world.quest_cond(quest.quest_id) or "created"
 
     def _is_complete(self, quest: ProfessionQuest) -> bool:
         me = self.client.world.me
@@ -879,12 +879,14 @@ async def _do_talk(
         return _step_done(controller, quest, step)
 
     want = step.dialog_bypass or step.dialog or step.dialog_start
+    profile = getattr(client, "profile", None)
+    script = profile.quest_script(quest.quest_id, quest.script) if profile else quest.script
     for attempt in range(MAX_QUEST_ATTEMPTS):
         html, clicked = await talk_npc_quest(
             client, step.npc_id, *point,
             want=[want] if want else [],
             via=[*step.dialog_via, step.dialog_start],
-            script=quest.script,
+            script=script,
             aborting=aborting,
             combat=combat,
             advanced=advanced,
@@ -1569,10 +1571,17 @@ async def _do_class_change(
 
     if not has_marks():
         return f"Для смены класса на {path.target_class} нужны все знаки выбранной ветки."
-    master = class_change_master(quest, path, (me.x, me.y, me.z))
-    if master is None:
-        return "Не получилось найти мастера смены класса."
-    npc_id, x, y, z, name = master.id, master.x, master.y, master.z, master.name
+    profile = getattr(client, "profile", None)
+    if quest.quest_id == 409 and getattr(profile, "name", None) == "mobius":
+        # Raymond's normal first-class dialog in Mobius Gludio.
+        npc_id, x, y, z, name = 30289, -12784, 121709, -2952, "Raymond"
+        script, target, page = "ElfHumanWizardChange1", str(path.target_class_id), "32098-12.htm"
+    else:
+        master = class_change_master(quest, path, (me.x, me.y, me.z))
+        if master is None:
+            return "Не получилось найти мастера смены класса."
+        npc_id, x, y, z, name = master.id, master.x, master.y, master.z, master.name
+        script, target, page = path.change_script, path.key, path.dialog_pages.get(npc_id, "")
     ok, note = await _travel_for_quest(controller, x, y, z, aborting, stop_at=max(80, INTERACT_DISTANCE - 20))
     if not ok:
         return note or f"Не дошёл до {name}."
@@ -1584,8 +1593,8 @@ async def _do_class_change(
         return aborting() or client.world.me.class_id != path.source_class_id or not has_marks()
 
     _, clicked = await talk_npc_quest(
-        client, npc_id, x, y, z, want=[path.key], via=[path.dialog_pages.get(npc_id, "")],
-        script=path.change_script, aborting=change_blocked,
+        client, npc_id, x, y, z, want=[target], via=[page],
+        script=script, aborting=change_blocked,
         clicks=10, combat=controller.combat, advanced=changed,
     )
     if clicked:

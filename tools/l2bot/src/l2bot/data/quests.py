@@ -127,16 +127,12 @@ FIRST_CLASS_MASTERS = (
 )
 
 
-def cond_from_flags(flags: int) -> int:
-    """aCis QuestState.getFlags: (1 << cond) - 1 | 0x80000000 (или 0, если квеста нет)."""
-    bits = int(flags) & 0x7FFFFFFF
-    if bits <= 0:
-        return 0
-    cond = 0
-    while bits:
-        bits >>= 1
-        cond += 1
-    return cond
+def cond_from_flags(flags: int, *, plain: bool = False) -> int:
+    """Decode a quest condition. Mobius uses a plain rank unless the high bit is set."""
+    value = int(flags)
+    if plain and not (value & 0x80000000):
+        return value
+    return (value & 0x7FFFFFFF).bit_length()
 
 
 def _items(raw) -> list[QuestItem]:

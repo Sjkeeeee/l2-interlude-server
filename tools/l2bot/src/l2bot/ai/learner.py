@@ -547,9 +547,17 @@ async def _gatekeeper_towards(
     world = client.world
     budget = world.item_counts()
     budget[ADENA_ID] = int(world.adena or 0)
+    planner = gatekeeper_routes
+    options = {}
+    if getattr(getattr(client, "profile", None), "name", None) == "mobius":
+        from l2bot.data.mobius import gatekeeper_routes as mobius_routes
+
+        planner = mobius_routes
+        options["level"] = world.me.level
     routes = await asyncio.to_thread(
-        gatekeeper_routes, world.me.x, world.me.y, x, y, budget, town_only=town,
+        planner, world.me.x, world.me.y, x, y, budget, town_only=town,
         approach_limit=250 if already_there else approach_limit, better_than_walk=better_than_walk,
+        **options,
     )
     if aborting():
         return False, "Меня атаковали, переход отложен."
@@ -603,7 +611,21 @@ async def _take_gatekeeper(
         LOGGER.info("gk_no_html", extra={"oid": npc.object_id, "tid": gk.npc_id, "near": near})
         return False, "Gatekeeper не открыл диалог."
     index = dest.index
-    if dest.typ == "INSTANT":
+    if dest.typ == "MOBIUS_NORMAL":
+        prefix = f"npc_{npc.object_id}_"
+        menu = re.search(rf'bypass(?:\s+-h)?\s+({prefix}showTeleports)(?=["\'])', html, re.I)
+        if menu is None:
+            return False, "Gatekeeper Mobius не открыл обычные маршруты."
+        await _hold_for_interact(client, npc)
+        client.clear_html()
+        await client.bypass(menu.group(1))
+        html = await client.wait_html(timeout=5.0) or ""
+        suffix = f"teleport NORMAL {index}"
+        link = re.search(rf'bypass(?:\s+-h)?\s+({prefix}{suffix})(?=["\'])', html, re.I)
+        if link is None:
+            return False, "Gatekeeper Mobius не предложил нужный маршрут."
+        commands = (link.group(1),)
+    elif dest.typ == "INSTANT":
         suffix = f"instant_teleport {index}"
         link = re.search(rf'bypass(?:\s+-h)?\s+(npc_{npc.object_id}_{re.escape(suffix)})\b', html, re.I)
         if link is None:
