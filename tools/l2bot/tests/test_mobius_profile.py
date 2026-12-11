@@ -72,13 +72,13 @@ class ProfileTests(unittest.TestCase):
         root = data_root()
         pages = (
             (root / "html/villagemaster/30289.htm", f"Script {script}", False),
-            (root / "scripts/village_master" / script / "32098-08.htm", f"Script {script} 32098-12.htm", False),
-            (root / "scripts/village_master" / script / "32098-12.htm", f"Script {script} 29", True),
+            (root / "scripts/village_master" / script / "30289-08.htm", f"Script {script} 30289-12.htm", False),
+            (root / "scripts/village_master" / script / "30289-12.htm", f"Script {script} 29", True),
         )
         for file, command, terminal in pages:
             with self.subTest(page=file.name):
                 self.assertEqual(
-                    _dialog_link(file.read_text(encoding="utf-8"), 100, script, ["29"], ["32098-12.htm"], set()),
+                    _dialog_link(file.read_text(encoding="utf-8"), 100, script, ["29"], ["30289-12.htm"], set()),
                     (command, terminal),
                 )
 

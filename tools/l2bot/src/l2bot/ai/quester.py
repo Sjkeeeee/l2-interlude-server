@@ -1575,7 +1575,7 @@ async def _do_class_change(
     if quest.quest_id == 409 and getattr(profile, "name", None) == "mobius":
         # Raymond's normal first-class dialog in Mobius Gludio.
         npc_id, x, y, z, name = 30289, -12784, 121709, -2952, "Raymond"
-        script, target, page = "ElfHumanWizardChange1", str(path.target_class_id), "32098-12.htm"
+        script, target, page = "ElfHumanWizardChange1", str(path.target_class_id), "30289-12.htm"
     else:
         master = class_change_master(quest, path, (me.x, me.y, me.z))
         if master is None:
