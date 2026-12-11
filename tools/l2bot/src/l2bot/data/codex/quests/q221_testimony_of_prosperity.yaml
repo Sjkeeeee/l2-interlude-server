@@ -1,0 +1,965 @@
+schema_version: 1
+slug: q221_testimony_of_prosperity
+quest_id: 221
+name: Testimony Of Prosperity
+java_file: Q221_TestimonyOfProsperity.java
+html_dir: Q221_TestimonyOfProsperity
+profession_level: 2
+kill_credit: last_hit
+quest_role: testimony
+source_class_ids: [54, 56]
+target_class_ids: [55, 57]
+min_level: 37
+mark_item_id: 3238
+rewards:
+  exp: 12969
+  sp: 1000
+  items:
+    - id: 3238
+      name: Mark of Prosperity
+      count: 1
+notes: Расовое свидетельство гномов с первой профессией. Четыре предмета для Parman можно собирать в любом порядке.
+  Подготовьте 100 Animal Skin и 5000 Adena для книги счетов. Продолжение с письмом к Nikola открывается на 38 уровне.
+  После получения марки для смены профессии соберите все три марки выбранного пути и обратитесь к мастеру из SecondClassChange.java
+  на 40 уровне. Для части NPC и мобов индекс указывает quest_spawn_only без точек. Java Q221 не задаёт им отдельный
+  вызов. Описание вызовов приведено в шагах, где он есть в скрипте.
+npcs:
+  - id: 30104
+    name: Parman
+    title: Warehouse Keeper
+    role: start
+    spawns:
+      - x: 83263
+        y: 146736
+        z: -3464
+        heading: 32768
+        file: 22_22.xml
+  - id: 30531
+    name: Lockirin
+    title: Iron Gate's
+    role: talk
+    spawns:
+      - x: 116226
+        y: -178529
+        z: -948
+        heading: 32768
+        file: 23_12.xml
+  - id: 30532
+    name: Spiron
+    title: Golden Wheel's
+    role: talk
+    spawns:
+      - x: 116190
+        y: -178441
+        z: -948
+        heading: 40960
+        file: 23_12.xml
+  - id: 30517
+    name: Shari
+    title: Trader
+    role: talk
+    spawns:
+      - x: 116192
+        y: -181072
+        z: -1344
+        heading: 40960
+        file: 23_12.xml
+  - id: 30533
+    name: Balanki
+    title: Silver Scale's
+    role: talk
+    spawns:
+      - x: 116016
+        y: -178615
+        z: -948
+        heading: 8192
+        file: 23_12.xml
+  - id: 30519
+    name: Mion
+    title: Trader
+    role: talk
+    spawns:
+      - x: 116268
+        y: -177524
+        z: -914
+        heading: 32768
+        file: 23_12.xml
+  - id: 30553
+    name: Maryse Redbonnet
+    role: talk
+    spawns:
+      - x: 116852
+        y: -183595
+        z: -1566
+        heading: 32768
+        file: 23_12.xml
+  - id: 30534
+    name: Keef
+    title: Bronze Key's
+    role: talk
+    spawns:
+      - x: 116190
+        y: -178615
+        z: -948
+        heading: 24576
+        file: 23_12.xml
+  - id: 30555
+    name: Torocco
+    title: Carrier
+    role: talk
+    spawns:
+      - x: 114866
+        y: -180328
+        z: -881
+        heading: 16384
+        file: 23_12.xml
+  - id: 30535
+    name: Filaur
+    title: Gray Pillar Member
+    role: talk
+    spawns:
+      - x: 116103
+        y: -178407
+        z: -948
+        heading: 49152
+        file: 23_12.xml
+  - id: 30554
+    name: Bolter
+    title: Miner
+    role: talk
+    spawns:
+      - x: 112656
+        y: -174864
+        z: -611
+        heading: 8192
+        file: 23_12.xml
+  - id: 30536
+    name: Arin
+    title: Black Anvil's
+    role: talk
+    spawns:
+      - x: 116103
+        y: -178653
+        z: -948
+        heading: 16384
+        file: 23_12.xml
+  - id: 30556
+    name: Toma
+    title: Master
+    role: talk
+    spawns:
+      - x: 154132
+        y: -220070
+        z: -3392
+        heading: 0
+        file: 24_11.xml
+  - id: 30597
+    name: Piotur
+    role: talk
+    spawns:
+      - x: -85700
+        y: 106591
+        z: -3555
+        heading: 16384
+        file: 17_21.xml
+  - id: 30005
+    name: Wilford
+    title: Warehouse Keeper
+    role: talk
+    spawns:
+      - x: -81512
+        y: 243424
+        z: -3720
+        heading: 38000
+        file: 17_25.xml
+  - id: 30368
+    name: Lilith
+    role: talk
+    spawns:
+      - x: -85301
+        y: 244587
+        z: -3725
+        heading: 24576
+        file: 17_25.xml
+  - id: 30466
+    name: Bright
+    title: Guard
+    role: talk
+    spawns:
+      - x: 21491
+        y: 145968
+        z: -3155
+        heading: 0
+        file: 20_22.xml
+  - id: 30620
+    name: Emily
+    role: talk
+    spawns:
+      - x: 20609
+        y: 145993
+        z: -3123
+        heading: 49152
+        file: 20_22.xml
+  - id: 30621
+    name: Nikola
+    title: Maestro
+    role: talk
+    spawns:
+      - x: 10580
+        y: 118027
+        z: -3672
+        heading: 59000
+        file: 20_21.xml
+  - id: 30622
+    name: Box Of Titan
+    role: talk
+    spawns:
+      - x: 15433
+        y: 119727
+        z: -12088
+        heading: 25728
+        file: 20_21.xml
+  - id: 30511
+    name: Gesto
+    title: Warehouse Chief
+    role: change
+    spawns:
+      - x: 83263
+        y: 146667
+        z: -3464
+        heading: 32768
+        file: 22_22.xml
+  - id: 30512
+    name: Kusto
+    title: Head Blacksmith
+    role: change
+    spawns:
+      - x: 77659
+        y: 148089
+        z: -3595
+        heading: 16384
+        file: 22_22.xml
+mobs:
+  - id: 20223
+    name: Mandragora Sprout
+    spawn_mode: world
+  - id: 20154
+    name: Mandragora Sprout
+    spawn_mode: world
+  - id: 20155
+    name: Mandragora Sapling
+    spawn_mode: world
+  - id: 20156
+    name: Mandragora Blossom
+    spawn_mode: world
+  - id: 20228
+    name: Giant Crimson Ant
+    spawn_mode: world
+  - id: 20157
+    name: Marsh Stakato
+    spawn_mode: world
+  - id: 20230
+    name: Marsh Stakato Worker
+    spawn_mode: world
+  - id: 20232
+    name: Marsh Stakato Soldier
+    spawn_mode: world
+  - id: 20234
+    name: Marsh Stakato Drone
+    spawn_mode: world
+  - id: 20231
+    name: Toad Lord
+    spawn_mode: world
+  - id: 20233
+    name: Marsh Spider
+    spawn_mode: world
+steps:
+  - id: accept
+    type: event
+    cond_from: created
+    cond_to: 1
+    npc_id: 30104
+    dialog_start: 30104-03.htm
+    dialog_bypass: 30104-04.htm
+    prerequisites:
+      min_level: 37
+      race: dwarf
+      profession_level: 1
+    give_items:
+      - id: 3239
+        name: 1st Ring of Testimony
+        count: 1
+    notes: При первом бонусе 37 уровня giveDimensionalDiamonds37 выдаёт 7562 и показывает 30104-04e.htm. Страницы
+      30104-04a.htm–30104-04d.htm описывают четыре ветки.
+  - id: lockirin_license
+    type: event
+    cond_from: 1
+    cond_to: 1
+    npc_id: 30531
+    dialog_start: 30531-01.htm
+    dialog_bypass: 30531-03.htm
+    give_any_item_ids: [3246, 3241]
+    dialog_via:
+      - 30531-02.htm
+    give_items:
+      - id: 3246
+        name: Collection License
+        count: 1
+      - id: 3247
+        name: Lockirin's 1st Notice
+        count: 1
+      - id: 3248
+        name: Lockirin's 2nd Notice
+        count: 1
+      - id: 3249
+        name: Lockirin's 3rd Notice
+        count: 1
+      - id: 3250
+        name: Lockirin's 4th Notice
+        count: 1
+      - id: 3251
+        name: Lockirin's 5th Notice
+        count: 1
+    notes: Через 30531-02.htm. С готовой лицензией 30531-02.htm возвращает 30531-04.htm.
+  - id: spiron_notice
+    type: talk
+    cond_from: 1
+    cond_to: 1
+    npc_id: 30532
+    dialog: 30532-01.htm
+    prerequisites:
+      must_have_items: [3246, 3247]
+      must_not_have_item: 3258
+    take_items:
+      - id: 3247
+        count: 1
+  - id: shari_contribution
+    type: talk
+    cond_from: 1
+    cond_to: 1
+    npc_id: 30517
+    dialog: 30517-01.htm
+    prerequisites:
+      must_have_items: [3246]
+      must_not_have_item: 3258
+    give_items:
+      - id: 3252
+        name: Contribution of Shari
+        count: 1
+    notes: Нужна лицензия, после сдачи письма 3247 и до квитанции 3258.
+  - id: spiron_receipt
+    type: deliver
+    cond_from: 1
+    cond_to: 1
+    npc_id: 30532
+    dialog: 30532-03.htm
+    prerequisites:
+      must_have_items: [3246, 3252]
+      must_not_have_item: 3247
+    give_items:
+      - id: 3258
+        name: 1st Receipt of Contribution
+        count: 1
+    take_items:
+      - id: 3252
+        count: 1
+  - id: balanki_notice
+    type: talk
+    cond_from: 1
+    cond_to: 1
+    npc_id: 30533
+    dialog: 30533-01.htm
+    prerequisites:
+      must_have_items: [3246, 3248]
+      must_not_have_item: 3259
+    take_items:
+      - id: 3248
+        count: 1
+  - id: mion_contribution
+    type: talk
+    cond_from: 1
+    cond_to: 1
+    npc_id: 30519
+    dialog: 30519-01.htm
+    prerequisites:
+      must_have_items: [3246]
+      must_not_have_item: 3259
+    give_items:
+      - id: 3253
+        name: Contribution of Mion
+        count: 1
+    notes: Нужна лицензия, после сдачи письма 3248 и до квитанции 3259.
+  - id: maryse_request
+    type: talk
+    cond_from: 1
+    cond_to: 1
+    npc_id: 30553
+    dialog: 30553-01.htm
+    prerequisites:
+      must_have_items: [3246]
+      must_not_have_items: [3254, 3259]
+    give_items:
+      - id: 3255
+        name: Maryse's Request
+        count: 1
+    notes: Нужна лицензия, после сдачи письма 3248 и до квитанции 3259.
+  - id: maryse_contribution
+    type: talk
+    cond_from: 1
+    cond_to: 1
+    npc_id: 30553
+    dialog: 30553-03.htm
+    prerequisites:
+      must_have_items: [3246, 3255, {count: 100, id: 1867}]
+      must_not_have_item: 3259
+    give_items:
+      - id: 3254
+        name: Contribution of Maryse
+        count: 1
+    take_items:
+      - id: 1867
+        count: 100
+      - id: 3255
+        count: 1
+    notes: Maryse требует минимум 100 Animal Skin. До сбора нужного числа открывается 30553-02.htm.
+  - id: balanki_receipt
+    type: deliver
+    cond_from: 1
+    cond_to: 1
+    npc_id: 30533
+    dialog: 30533-03.htm
+    prerequisites:
+      must_have_items: [3246, 3254, 3253]
+      must_not_have_item: 3248
+    give_items:
+      - id: 3259
+        name: 2nd Receipt of Contribution
+        count: 1
+    take_items:
+      - id: 3254
+        count: 1
+      - id: 3253
+        count: 1
+  - id: keef_notice
+    type: talk
+    cond_from: 1
+    cond_to: 1
+    npc_id: 30534
+    dialog: 30534-01.htm
+    prerequisites:
+      must_have_items: [3246, 3249]
+      must_not_have_item: 3260
+    take_items:
+      - id: 3249
+        count: 1
+  - id: torocco_proxy
+    type: event
+    cond_from: 1
+    cond_to: 1
+    npc_id: 30555
+    dialog_start: 30555-01.htm
+    dialog_bypass: 30555-02.htm
+    prerequisites:
+      must_have_items: [3246]
+      must_not_have_item: 3260
+    give_items:
+      - id: 3263
+        name: Procuration of Torocco
+        count: 1
+    notes: Нужна лицензия, после сдачи письма 3249 и до квитанции 3260.
+  - id: keef_pay
+    type: event
+    cond_from: 1
+    cond_to: 1
+    npc_id: 30534
+    dialog_start: 30534-03.htm
+    dialog_bypass: 30534-03a.htm
+    prerequisites:
+      must_have_items: [3246, 3263]
+      must_not_have_item: 3249
+      min_adena: 5000
+    give_items:
+      - id: 3260
+        name: 3rd Receipt of Contribution
+        count: 1
+    take_items:
+      - id: 57
+        count: 5000
+      - id: 3263
+        count: 1
+    notes: Порог 5000 Adena, успешный ответ 30534-03b.htm.
+  - id: filaur_notice
+    type: talk
+    cond_from: 1
+    cond_to: 1
+    npc_id: 30535
+    dialog: 30535-01.htm
+    prerequisites:
+      must_have_items: [3246, 3250]
+      must_not_have_item: 3261
+    take_items:
+      - id: 3250
+        count: 1
+  - id: bolter_receipt
+    type: talk
+    cond_from: 1
+    cond_to: 1
+    npc_id: 30554
+    dialog: 30554-01.htm
+    prerequisites:
+      must_have_items: [3246]
+      must_not_have_item: 3261
+    give_items:
+      - id: 3257
+        name: Receipt of Bolter
+        count: 1
+    notes: Нужна лицензия, после сдачи письма 3250 и до квитанции 3261.
+  - id: filaur_receipt
+    type: deliver
+    cond_from: 1
+    cond_to: 1
+    npc_id: 30535
+    dialog: 30535-03.htm
+    prerequisites:
+      must_have_items: [3246, 3257]
+      must_not_have_item: 3250
+    give_items:
+      - id: 3261
+        name: 4th Receipt of Contribution
+        count: 1
+    take_items:
+      - id: 3257
+        count: 1
+  - id: arin_notice
+    type: talk
+    cond_from: 1
+    cond_to: 1
+    npc_id: 30536
+    dialog: 30536-01.htm
+    prerequisites:
+      must_have_items: [3246, 3251]
+      must_not_have_item: 3262
+    take_items:
+      - id: 3251
+        count: 1
+  - id: toma_contribution
+    type: talk
+    cond_from: 1
+    cond_to: 1
+    npc_id: 30556
+    dialog: 30556-01.htm
+    prerequisites:
+      must_have_items: [3246]
+      must_not_have_item: 3262
+    give_items:
+      - id: 3256
+        name: Contribution of Toma
+        count: 1
+    notes: Нужна лицензия, после сдачи письма 3251 и до квитанции 3262. Для перемещающегося Toma используйте точки
+      индекса.
+  - id: arin_receipt
+    type: deliver
+    cond_from: 1
+    cond_to: 1
+    npc_id: 30536
+    dialog: 30536-03.htm
+    prerequisites:
+      must_have_items: [3246, 3256]
+      must_not_have_item: 3251
+    give_items:
+      - id: 3262
+        name: 5th Receipt of Contribution
+        count: 1
+    take_items:
+      - id: 3256
+        count: 1
+  - id: lockirin_account_book
+    type: deliver
+    cond_from: 1
+    cond_to: 1
+    npc_id: 30531
+    dialog: 30531-05.htm
+    prerequisites:
+      must_have_items: [3246, 3258, 3259, 3260, 3261, 3262]
+    give_items:
+      - id: 3241
+        name: Old Account Book
+        count: 1
+    take_items:
+      - id: 3246
+        count: 1
+      - id: 3258
+        count: 1
+      - id: 3259
+        count: 1
+      - id: 3260
+        count: 1
+      - id: 3261
+        count: 1
+      - id: 3262
+        count: 1
+    notes: Нужны лицензия и все пять квитанций. Этот разговор даёт cond 2, если остальные три предмета уже собраны.
+  - id: piotur_seed
+    type: event
+    cond_from: 1
+    cond_to: 1
+    npc_id: 30597
+    dialog_start: 30597-01.htm
+    dialog_bypass: 30597-02.htm
+    give_items:
+      - id: 3242
+        name: Blessed Seed
+        count: 1
+    notes: Если это последний из четырёх предметов, здесь же устанавливается cond 2.
+  - id: wilford_brooch
+    type: event
+    cond_from: 1
+    cond_to: 1
+    npc_id: 30005
+    dialog_start: 30005-01.htm
+    dialog_bypass: 30005-04.htm
+    prerequisites:
+      must_not_have_item: 3244
+    give_items:
+      - id: 3428
+        name: Crystal Brooch
+        count: 1
+    notes: Можно нажать прямую ссылку или пройти через 30005-02.htm/30005-03.htm.
+  - id: lilith_wafer
+    type: event
+    cond_from: 1
+    cond_to: 1
+    npc_id: 30368
+    dialog_start: 30368-01.htm
+    dialog_bypass: 30368-03.htm
+    prerequisites:
+      required_item_id: 3428
+    give_items:
+      - id: 3244
+        name: Lilith's Elven Wafer
+        count: 1
+    take_items:
+      - id: 3428
+        count: 1
+    notes: Через 30368-02.htm. Если это последний из четырёх предметов, здесь же устанавливается cond 2.
+  - id: bright_list
+    type: event
+    cond_from: 1
+    cond_to: 1
+    npc_id: 30466
+    dialog_start: 30466-01.htm
+    dialog_bypass: 30466-03.htm
+    prerequisites:
+      must_not_have_items: [3267, 3243]
+    give_items:
+      - id: 3264
+        name: Bright's List
+        count: 1
+    notes: Через 30466-02.htm.
+  - id: bright_materials
+    type: kill
+    requires_owner_kill: true
+    cond_from: 1
+    cond_to: 1
+    mob_ids: [20223, 20154, 20155, 20156, 20228]
+    drop_items:
+      - id: 3265
+        name: Mandragora Petal
+        count: 20
+        from_mob_ids: [20223, 20154, 20155, 20156]
+        chance_raw: 300000
+        from_any_of: true
+      - id: 3266
+        name: Crimson Moss
+        count: 10
+        from_mob_ids: [20228]
+    prerequisites:
+      must_not_have_items: [3267, 3243]
+      required_item_id: 3264
+    notes: 20223/20154/20155 дают лепесток 3265 с параметрами 300000/600000/800000, 20156 даёт его гарантированно.
+      20228 даёт мох 3266 гарантированно. За успешный дроп по одному. По 30466-03.htm мандрагоры ищутся в западной
+      части Execution Grounds, муравьи — в Cruma Marshlands.
+  - id: bright_bouquet
+    type: deliver
+    cond_from: 1
+    cond_to: 1
+    npc_id: 30466
+    dialog: 30466-05.htm
+    prerequisites:
+      required_item_id: 3264
+      total_item_count: {ids: [3265, 3266], min: 30}
+    give_items:
+      - id: 3267
+        name: Mandragora Bouquet
+        count: 1
+    take_items:
+      - id: 3264
+        count: 1
+      - id: 3266
+        count: 10
+      - id: 3265
+        count: 20
+    notes: Скрипт проверяет сумму лепестков и мха не меньше 30. Дроп ограничивает их числа 20 и 10 соответственно.
+  - id: emily_recipe
+    type: event
+    cond_from: 1
+    cond_to: 1
+    npc_id: 30620
+    dialog_start: 30620-01.htm
+    dialog_bypass: 30620-03.htm
+    prerequisites:
+      required_item_id: 3267
+    give_items:
+      - id: 3243
+        name: Emily's Recipe
+        count: 1
+    take_items:
+      - id: 3267
+        count: 1
+    notes: Через 30620-02.htm. Если это последний из четырёх предметов, здесь же устанавливается cond 2.
+  - id: all_four_testimonies
+    type: other
+    cond_from: 1
+    cond_to: 2
+    prerequisites:
+      required_items:
+        - id: 3241
+          count: 1
+        - id: 3242
+          count: 1
+        - id: 3243
+          count: 1
+        - id: 3244
+          count: 1
+    notes: Автоматический переход при выдаче последнего из четырёх предметов.
+  - id: parman_wait_level
+    type: event
+    cond_from: 2
+    cond_to: 3
+    npc_id: 30104
+    dialog_start: 30104-06.htm
+    dialog_bypass: 30104-07.htm
+    prerequisites:
+      max_level: 37
+    give_items:
+      - id: 3268
+        name: Parman's Instructions
+        count: 1
+    take_items:
+      - id: 3242
+        count: 1
+      - id: 3243
+        count: 1
+      - id: 3244
+        count: 1
+      - id: 3241
+        count: 1
+      - id: 3239
+        count: 1
+    notes: На уровне ниже 38 Parman выдаёт инструкции. При повторном разговоре ниже порога ответ 30104-09.htm.
+  - id: parman_nikola_letter
+    type: event
+    cond_from: 2
+    cond_to: 4
+    npc_id: 30104
+    dialog_start: 30104-06.htm
+    dialog_bypass: 30104-07.htm
+    prerequisites:
+      min_level: 38
+    give_items:
+      - id: 3269
+        name: Parman's Letter
+        count: 1
+      - id: 3240
+        name: 2nd Ring of Testimony
+        count: 1
+    take_items:
+      - id: 3242
+        count: 1
+      - id: 3243
+        count: 1
+      - id: 3244
+        count: 1
+      - id: 3241
+        count: 1
+      - id: 3239
+        count: 1
+    notes: При достаточном уровне событие отвечает страницей 30104-08.htm.
+  - id: parman_resume
+    type: talk
+    cond_from: 3
+    cond_to: 4
+    npc_id: 30104
+    dialog: 30104-10.htm
+    prerequisites:
+      min_level: 38
+    give_items:
+      - id: 3269
+        name: Parman's Letter
+        count: 1
+      - id: 3240
+        name: 2nd Ring of Testimony
+        count: 1
+    take_items:
+      - id: 3268
+        count: 1
+  - id: nikola_clay
+    type: event
+    cond_from: 4
+    cond_to: 5
+    npc_id: 30621
+    dialog_start: 30621-01.htm
+    dialog_bypass: 30621-04.htm
+    give_items:
+      - id: 3270
+        name: Clay Dough
+        count: 1
+    take_items:
+      - id: 3269
+        count: 1
+    notes: Письмо снимается при открытии диалога. Страницы 30621-02.htm и 30621-03.htm ведут к получению глины.
+  - id: copy_keyhole
+    type: event
+    cond_from: 5
+    cond_to: 6
+    npc_id: 30622
+    dialog_start: 30622-01.htm
+    dialog_bypass: 30622-02.htm
+    give_items:
+      - id: 3271
+        name: Pattern of Keyhole
+        count: 1
+    take_items:
+      - id: 3270
+        count: 1
+  - id: nikola_key_recipe
+    type: talk
+    cond_from: 6
+    cond_to: 7
+    npc_id: 30621
+    dialog: 30621-06.htm
+    give_items:
+      - id: 3272
+        name: Nikolas' List
+        count: 1
+      - id: 3023
+        name: 'Recipe: Titan Key'
+        count: 1
+    take_items:
+      - id: 3271
+        count: 1
+  - id: titan_key_materials
+    type: kill
+    requires_owner_kill: true
+    cond_from: 7
+    cond_to: 8
+    mob_ids: [20157, 20230, 20232, 20234, 20231, 20233]
+    drop_items:
+      - id: 3273
+        name: Stakato Shell
+        count: 20
+        from_mob_ids: [20157, 20230, 20232, 20234]
+        chance_raw: 200000
+        from_any_of: true
+      - id: 3274
+        name: Toad Lord Sac
+        count: 10
+        from_mob_ids: [20231]
+        chance_raw: 200000
+      - id: 3275
+        name: Spider Thorn
+        count: 10
+        from_mob_ids: [20233]
+        chance_raw: 200000
+    notes: 20157/20230/20232/20234 дают 3273 с параметрами 200000/300000/500000/600000, 20231 даёт 3274 и 20233
+      даёт 3275 с параметром 200000. По одному за успешный дроп. Cond 8 после всех трёх партий. 30621-06.htm указывает
+      Cruma Marshlands.
+  - id: craft_titan_key
+    type: craft
+    cond_from: 8
+    cond_to: 8
+    recipe_scroll_id: 3023
+    give_items:
+      - id: 3030
+        name: Key of Titan
+        count: 1
+    take_items:
+      - id: 3273
+        name: Stakato Shell
+        count: 20
+      - id: 3274
+        name: Toad Lord Sac
+        count: 10
+      - id: 3275
+        name: Spider Thorn
+        count: 10
+      - id: 1458
+        name: 'Crystal: D-Grade'
+        count: 10
+    notes: Рецепт 314 и свиток 3023 из recipes.xml. HTML 30621-06.htm и 30621-07.htm направляют на обычный крафт.
+  - id: open_titan_box
+    type: event
+    cond_from: 8
+    cond_to: 9
+    npc_id: 30622
+    dialog_start: 30622-03.htm
+    dialog_bypass: 30622-04.htm
+    prerequisites:
+      required_item_id: 3030
+    give_items:
+      - id: 3245
+        name: Maphr Tablet Fragment
+        count: 1
+    take_items:
+      - id: 3030
+        count: 1
+      - id: 3272
+        count: 1
+      - id: 3023
+        count: 1
+        optional: true
+      - id: 3273
+        count: 20
+        optional: true
+      - id: 3275
+        count: 10
+        optional: true
+      - id: 3274
+        count: 10
+        optional: true
+    notes: Стартовый диалог доступен при cond 8 с готовым ключом. Java также забирает оставшиеся сырьё и свиток.
+  - id: parman_finish
+    type: talk
+    cond_from: 9
+    cond_to: completed
+    npc_id: 30104
+    dialog: 30104-13.htm
+    give_items:
+      - id: 3238
+        name: Mark of Prosperity
+        count: 1
+    take_items:
+      - id: 3245
+        count: 1
+      - id: 3240
+        count: 1
+    reward_exp: 12969
+    reward_sp: 1000
+
+  - id: second_class_change
+    type: other
+    cond_from: completed
+    cond_to: completed
+    prerequisites:
+      min_level: 40
+    change_script: SecondClassChange.java
+    class_change_options:
+      - source_class_id: 54
+        target_class_id: 55
+        npc_id: 30511
+        required_item_ids: [3119, 3238, 2809]
+      - source_class_id: 56
+        target_class_id: 57
+        npc_id: 30512
+        required_item_ids: [3119, 3238, 2867]
+    notes: Обратиться к мастеру основного класса с тремя марками выбранной профессии.

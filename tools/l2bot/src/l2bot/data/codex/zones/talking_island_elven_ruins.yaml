@@ -1,0 +1,146 @@
+schema_version: 1
+id: talking_island_elven_ruins
+name:
+  en: Elven Ruins
+  ru: Эльфийские руины
+level_range: [15, 22]
+nearest_town:
+  id: talking_island_village
+  name_en: Talking Island Village
+  name_ru: Деревня Говорящего Острова
+  gatekeeper_npc_id: 30006
+  gatekeeper_name: Roxxy
+  gatekeeper_pos: {x: -84108, y: 244604, z: -3729, heading: 40960, file: 17_25.xml}
+recommended: both
+hunting_points:
+  - id: spider_chamber
+    x: 41654
+    y: 246381
+    z: -6408
+    radius: 543
+    file: 21_25.xml
+    territory: gludio29_2125_07
+  - id: skeleton_chamber
+    x: 44201
+    y: 245577
+    z: -6413
+    radius: 591
+    file: 21_25.xml
+    territory: gludio29_2125_09
+  - id: undine_chamber
+    x: 45394
+    y: 243104
+    z: -6402
+    radius: 705
+    file: 21_25.xml
+    territory: gludio29_2125_13
+  - id: salamander_chamber
+    x: 47024
+    y: 243114
+    z: -6504
+    radius: 731
+    file: 21_25.xml
+    territory: gludio29_2125_14
+  - id: dre_vanul_chamber
+    x: 46998
+    y: 245508
+    z: -6605
+    radius: 523
+    file: 21_25.xml
+    territory: gludio29_2125_17
+  - id: dre_vanul_deep_chamber
+    x: 47973
+    y: 245895
+    z: -6623
+    radius: 517
+    file: 21_25.xml
+    territory: gludio29_2125_18
+monsters:
+  - id: 20104
+    name: Skeleton Lord
+    level: 15
+    aggressive: true
+    aggro_range: 1000
+    clan: skeleton_clan
+  - id: 20461
+    name: Dungeon Spider
+    level: 15
+    aggressive: true
+    aggro_range: 1000
+    clan: npc_clan_20461
+  - id: 20404
+    name: Silent Horror
+    level: 16
+    aggressive: true
+    aggro_range: 1000
+    clan: npc_clan_20404
+  - id: 20109
+    name: Salamander
+    level: 17
+    aggressive: true
+    aggro_range: 1000
+    clan: elemental3_clan
+  - id: 20110
+    name: Undine
+    level: 17
+    aggressive: true
+    aggro_range: 1000
+    clan: elemental4_clan
+  - id: 20112
+    name: Salamander Elder
+    level: 18
+    aggressive: true
+    aggro_range: 1000
+    clan: elemental3_clan
+  - id: 20113
+    name: Undine Elder
+    level: 18
+    aggressive: true
+    aggro_range: 1000
+    clan: elemental4_clan
+  - id: 20114
+    name: Salamander Noble
+    level: 19
+    aggressive: true
+    aggro_range: 1000
+    clan: elemental3_clan
+  - id: 20117
+    name: Dre Vanul
+    level: 20
+    aggressive: true
+    aggro_range: 1000
+    clan: demonic_clan
+  - id: 20118
+    name: Dre Vanul Scout
+    level: 21
+    aggressive: true
+    aggro_range: 1000
+    clan: demonic_clan
+  - id: 20056
+    name: Dre Vanul Disposer
+    level: 22
+    aggressive: true
+    aggro_range: 1000
+    clan: demonic_clan
+dangers:
+  packs:
+    - clan: demonic_clan
+      monster_ids: [20056, 20117, 20118]
+    - clan: elemental3_clan
+      monster_ids: [20109, 20112, 20114]
+    - clan: elemental4_clan
+      monster_ids: [20110, 20113, 20115]
+    - clan: skeleton_clan
+      monster_ids: [20022, 20102, 20104]
+  raid_bosses:
+    - id: 25372
+      name: Discarded Guardian
+      level: 20
+  strong_mobs:
+    - id: 27117
+      name: Nahir
+      level: 35
+      note: Квестовый моб в соседней комнате у территории Discarded Guardian.
+notes: Вход на Говорящем Острове у Tiramisa (30429), -115744, 235924, -4032, 16_25.xml. Точки охоты внутри руин
+  взяты из 21_25.xml. Начните с Dungeon Spider, Skeleton Lord и Silent Horror, затем переходите к элементалям
+  и Dre Vanul. В выбранных комнатах обычные цели доходят до 22-го уровня.

@@ -1,0 +1,721 @@
+schema_version: 1
+slug: q213_trial_of_the_seeker
+quest_id: 213
+name: Trial of the Seeker
+java_file: Q213_TrialOfTheSeeker.java
+html_dir: Q213_TrialOfTheSeeker
+profession_level: 2
+kill_credit: last_hit
+quest_role: trial
+source_class_ids:
+  - 7
+  - 22
+  - 35
+target_class_ids:
+  - 8
+  - 9
+  - 23
+  - 24
+  - 36
+  - 37
+min_level: 35
+mark_item_id: 2673
+rewards:
+  exp: 72126
+  sp: 11000
+  items:
+    - id: 2673
+      name: Mark of Seeker
+      count: 1
+notes: 'В диалоге Viktor правильное имя — Altebar Karryos; ошибочный ответ ведёт через Terry и письмо Hawkeye. У
+  Terry порог 36 перед финальной охотой: на уровне 35 он выдаёт следующий приказ и оставляет cond 14.'
+npcs:
+  - id: 30106
+    name: Dufner
+    title: Master
+    role: start
+    spawns:
+      - x: 85234
+        y: 146634
+        z: -3399
+        heading: 0
+        file: 22_22.xml
+  - id: 30064
+    name: Terry
+    title: Master
+    role: talk
+    spawns:
+      - x: 19708
+        y: 144780
+        z: -3088
+        heading: 40960
+        file: 20_22.xml
+  - id: 30109
+    name: Hannavalt
+    title: Grand Master
+    role: change
+    spawns:
+      - x: 85655
+        y: 146471
+        z: -3399
+        heading: 32768
+        file: 22_22.xml
+  - id: 30526
+    name: Brunon
+    title: Blacksmith
+    role: talk
+    spawns:
+      - x: 115315
+        y: -182155
+        z: -1444
+        heading: 49152
+        file: 23_12.xml
+  - id: 30684
+    name: Viktor
+    title: Trader
+    role: talk
+    spawns:
+      - x: 115310
+        y: 75447
+        z: -2581
+        heading: 12288
+        file: 23_20.xml
+  - id: 30715
+    name: Marina
+    title: Magister
+    role: talk
+    spawns:
+      - x: 84985
+        y: 15991
+        z: -2799
+        heading: 5300
+        file: 22_18.xml
+  - id: 31328
+    name: Innocentin
+    title: High Priest
+    role: change
+    spawns:
+      - x: 36476
+        y: -49032
+        z: -1104
+        heading: 55000
+        file: 21_16.xml
+mobs:
+  - id: 20080
+    name: Ant Captain
+    spawn_mode: world
+    notes: Индекс помечает quest_spawn_only. В Java этого квеста отсутствует вызов addSpawn для данной цели.
+  - id: 20088
+    name: Ant Warrior Captain
+    spawn_mode: world
+    notes: Индекс помечает quest_spawn_only. В Java этого квеста отсутствует вызов addSpawn для данной цели.
+  - id: 20158
+    name: Medusa
+    spawn_mode: world
+    notes: Индекс помечает quest_spawn_only. В Java этого квеста отсутствует вызов addSpawn для данной цели.
+  - id: 20198
+    name: Neer Ghoul Berserker
+    spawn_mode: world
+    notes: Индекс помечает quest_spawn_only. В Java этого квеста отсутствует вызов addSpawn для данной цели.
+  - id: 20211
+    name: Ol Mahum Captain
+    spawn_mode: world
+    notes: Индекс помечает quest_spawn_only. В Java этого квеста отсутствует вызов addSpawn для данной цели.
+  - id: 20234
+    name: Marsh Stakato Drone
+    spawn_mode: world
+    notes: Индекс помечает quest_spawn_only. В Java этого квеста отсутствует вызов addSpawn для данной цели.
+  - id: 20249
+    name: Turak Bugbear Warrior
+    spawn_mode: world
+    notes: Индекс помечает quest_spawn_only. В Java этого квеста отсутствует вызов addSpawn для данной цели.
+  - id: 20270
+    name: Breka Orc Overlord
+    spawn_mode: world
+    notes: Индекс помечает quest_spawn_only. В Java этого квеста отсутствует вызов addSpawn для данной цели.
+  - id: 20495
+    name: Turek Orc Warlord
+    spawn_mode: world
+    notes: Индекс помечает quest_spawn_only. В Java этого квеста отсутствует вызов addSpawn для данной цели.
+  - id: 20580
+    name: Leto Lizardman Warrior
+    spawn_mode: world
+    notes: Индекс помечает quest_spawn_only. В Java этого квеста отсутствует вызов addSpawn для данной цели.
+steps:
+  - id: accept
+    type: event
+    cond_from: created
+    cond_to: 1
+    npc_id: 30106
+    dialog_start: 30106-03.htm
+    dialog_bypass: 30106-05.htm
+    dialog_sequence:
+      - 30106-04.htm
+      - 30106-05.htm
+    give_items:
+      - id: 2647
+        name: Dufners Letter
+        count: 1
+    prerequisites:
+      class_ids:
+        - 7
+        - 22
+        - 35
+      min_level: 35
+    skip_if_has_mark_item_id: 2673
+    notes: Если отсутствует memo secondClassChange35, при старте выдаются Dimensional Diamond (7562); количество
+      по class_id — 7 — 128, 22 — 128, 35 — 128.
+  - id: take_terrys_first_order
+    type: event
+    cond_from: 1
+    cond_to: 2
+    npc_id: 30064
+    dialog_start: 30064-01.htm
+    dialog_bypass: 30064-03.htm
+    dialog_sequence:
+      - 30064-02.htm
+      - 30064-03.htm
+    take_items:
+      - id: 2647
+        name: Dufners Letter
+        count: 1
+    give_items:
+      - id: 2648
+        name: Terry's 1st Order
+        count: 1
+  - id: obtain_mysterious_runestone
+    type: kill
+    requires_owner_kill: true
+    cond_from: 2
+    cond_to: 3
+    mob_ids:
+      - 20198
+    drop_items:
+      - id: 2653
+        name: Mysterious Runestone
+        count: 1
+        from_mob_ids:
+          - 20198
+        per_kill: 1
+        chance_raw: 100000
+    notes: Terry указывает на восток Execution Grounds (30064-03.htm).
+  - id: take_terrys_second_order
+    type: event
+    cond_from: 3
+    cond_to: 4
+    npc_id: 30064
+    dialog_start: 30064-05.htm
+    dialog_bypass: 30064-06.htm
+    take_items:
+      - id: 2653
+        name: Mysterious Runestone
+        count: 1
+      - id: 2648
+        name: Terry's 1st Order
+        count: 1
+    give_items:
+      - id: 2649
+        name: Terry's 2nd Order
+        count: 1
+  - id: gather_four_runestones
+    type: kill
+    requires_owner_kill: true
+    cond_from: 4
+    cond_to: 5
+    mob_ids:
+      - 20080
+      - 20211
+      - 20249
+      - 20495
+    drop_items:
+      - id: 2656
+        name: Ant Runestone
+        count: 1
+        from_mob_ids:
+          - 20080
+        per_kill: 1
+        chance_raw: 250000
+      - id: 2654
+        name: Ol Mahum Runestone
+        count: 1
+        from_mob_ids:
+          - 20211
+        per_kill: 1
+        chance_raw: 250000
+      - id: 2657
+        name: Turak Bugbear Runestone
+        count: 1
+        from_mob_ids:
+          - 20249
+        per_kill: 1
+        chance_raw: 250000
+      - id: 2655
+        name: Turek Runestone
+        count: 1
+        from_mob_ids:
+          - 20495
+        per_kill: 1
+        chance_raw: 250000
+    notes: 'Cond 5 наступает после получения всех четырёх разных камней. Ориентиры из 30064-07.htm: Ant Captain
+      — Wastelands и Ant''s Nest; Ol Mahum Captain — возле Fortress of Resistance; Turak Bugbear Warrior — Gorgon
+      Flower Garden в Giran; Turek Orc Warlord — Orc Barracks к северу Gludio.'
+  - id: bring_runestones_to_terry
+    type: event
+    cond_from: 5
+    cond_to: 6
+    npc_id: 30064
+    dialog_start: 30064-09.htm
+    dialog_bypass: 30064-10.htm
+    take_items:
+      - id: 2656
+        name: Ant Runestone
+        count: 1
+      - id: 2654
+        name: Ol Mahum Runestone
+        count: 1
+      - id: 2657
+        name: Turak Bugbear Runestone
+        count: 1
+      - id: 2655
+        name: Turek Runestone
+        count: 1
+      - id: 2649
+        name: Terry's 2nd Order
+        count: 1
+    give_items:
+      - id: 2658
+        name: Terry's Box
+        count: 1
+      - id: 2650
+        name: Terry's Letter
+        count: 1
+  - id: give_viktor_correct_name
+    type: event
+    cond_from: 6
+    cond_to: 9
+    npc_id: 30684
+    dialog_start: 30684-01.htm
+    dialog_bypass: 30684-11.htm
+    dialog_sequence:
+      - 30684-02.htm
+      - 30684-03.htm
+      - 30684-06.htm
+      - 30684-07.htm
+      - 30684-08.htm
+      - 30684-10.htm
+      - 30684-11.htm
+    take_items:
+      - id: 2650
+        name: Terry's Letter
+        count: 1
+      - id: 2658
+        name: Terry's Box
+        count: 1
+      - id: 2652
+        name: Hawkeye's Letter
+        count: 1
+      - id: 2651
+        name: Viktor's Letter
+        count: 1
+    give_items:
+      - id: 2659
+        name: Viktor's Request
+        count: 1
+    notes: Выберите Altebar Karryos. При прямом пути письма 2652 и 2651 отсутствуют; Java всё равно вызывает takeItems
+      для обоих.
+  - id: viktors_wrong_name_branch
+    type: event
+    cond_from: 6
+    cond_to: 7
+    npc_id: 30684
+    dialog_start: 30684-01.htm
+    dialog_bypass: 30684-05.htm
+    dialog_sequence:
+      - 30684-02.htm
+      - 30684-03.htm
+      - 30684-04.htm
+      - 30684-05.htm
+    take_items:
+      - id: 2650
+        name: Terry's Letter
+        count: 1
+    give_items:
+      - id: 2651
+        name: Viktor's Letter
+        count: 1
+    optional: true
+    notes: Действует при ошибочном ответе. Основной путь — верное имя.
+  - id: exchange_viktor_letter_for_hawkeye_letter
+    type: deliver
+    cond_from: 7
+    cond_to: 8
+    npc_id: 30064
+    dialog: 30064-12.htm
+    take_items:
+      - id: 2651
+        name: Viktor's Letter
+        count: 1
+    give_items:
+      - id: 2652
+        name: Hawkeye's Letter
+        count: 1
+  - id: show_hawkeye_letter_to_viktor
+    type: event
+    cond_from: 8
+    cond_to: 9
+    npc_id: 30684
+    dialog_start: 30684-12.htm
+    dialog_bypass: 30684-11.htm
+    dialog_sequence:
+      - 30684-06.htm
+      - 30684-07.htm
+      - 30684-08.htm
+      - 30684-10.htm
+      - 30684-11.htm
+    take_items:
+      - id: 2650
+        name: Terry's Letter
+        count: 1
+      - id: 2658
+        name: Terry's Box
+        count: 1
+      - id: 2652
+        name: Hawkeye's Letter
+        count: 1
+      - id: 2651
+        name: Viktor's Letter
+        count: 1
+    give_items:
+      - id: 2659
+        name: Viktor's Request
+        count: 1
+  - id: collect_medusa_scales
+    type: kill
+    requires_owner_kill: true
+    cond_from: 9
+    cond_to: 10
+    mob_ids:
+      - 20158
+    drop_items:
+      - id: 2660
+        name: Medusa Scales
+        count: 10
+        from_mob_ids:
+          - 20158
+        per_kill: 1
+        chance_raw: 300000
+    notes: Viktor указывает на Medusa в Giran (30684-11.htm).
+  - id: submit_scales_to_viktor
+    type: event
+    cond_from: 10
+    cond_to: 11
+    npc_id: 30684
+    dialog_start: 30684-14.htm
+    dialog_bypass: 30684-15.htm
+    take_items:
+      - id: 2659
+        name: Viktor's Request
+        count: 1
+      - id: 2660
+        name: Medusa Scales
+        count: 10
+    give_items:
+      - id: 2662
+        name: Analysis Request
+        count: 1
+      - id: 2661
+        name: Shilen's Runestone
+        count: 1
+  - id: give_stone_to_marina
+    type: event
+    cond_from: 11
+    cond_to: 12
+    npc_id: 30715
+    dialog_start: 30715-01.htm
+    dialog_bypass: 30715-02.htm
+    take_items:
+      - id: 2661
+        name: Shilen's Runestone
+        count: 1
+      - id: 2662
+        name: Analysis Request
+        count: 1
+    give_items:
+      - id: 2663
+        name: Marina's Letter
+        count: 1
+  - id: fetch_experiment_tools
+    type: deliver
+    cond_from: 12
+    cond_to: 13
+    npc_id: 30526
+    dialog: 30526-01.htm
+    take_items:
+      - id: 2663
+        name: Marina's Letter
+        count: 1
+    give_items:
+      - id: 2664
+        name: Experiment Tools
+        count: 1
+  - id: collect_analysis_result
+    type: event
+    cond_from: 13
+    cond_to: 14
+    npc_id: 30715
+    dialog_start: 30715-04.htm
+    dialog_bypass: 30715-05.htm
+    take_items:
+      - id: 2664
+        name: Experiment Tools
+        count: 1
+    give_items:
+      - id: 2665
+        name: Analysis Result
+        count: 1
+  - id: receive_host_list_directly
+    type: event
+    cond_from: 14
+    cond_to: 16
+    npc_id: 30064
+    dialog_start: 30064-15.htm
+    dialog_bypass: 30064-18.htm
+    dialog_sequence:
+      - 30064-16.htm
+      - 30064-18.htm
+    take_items:
+      - id: 2665
+        name: Analysis Result
+        count: 1
+    give_items:
+      - id: 2667
+        name: List of Host
+        count: 1
+    prerequisites:
+      min_level: 36
+      must_have_items:
+        - 2665
+  - id: receive_order_to_level_up
+    type: event
+    cond_from: 14
+    cond_to: 14
+    npc_id: 30064
+    dialog_start: 30064-15.htm
+    dialog_bypass: 30064-18.htm
+    dialog_sequence:
+      - 30064-16.htm
+      - 30064-18.htm
+    take_items:
+      - id: 2665
+        name: Analysis Result
+        count: 1
+    give_items:
+      - id: 2666
+        name: Terry's 3rd Order
+        count: 1
+    prerequisites:
+      max_level: 35
+      must_have_items:
+        - 2665
+    notes: Java возвращает 30064-17.htm и оставляет cond 14.
+  - id: exchange_order_for_host_list
+    type: deliver
+    cond_from: 14
+    cond_to: 15
+    npc_id: 30064
+    dialog: 30064-21.htm
+    take_items:
+      - id: 2666
+        name: Terry's 3rd Order
+        count: 1
+    give_items:
+      - id: 2667
+        name: List of Host
+        count: 1
+    prerequisites:
+      min_level: 36
+      must_have_items:
+        - 2666
+  - id: collect_abyss_runestones_15
+    type: kill
+    requires_owner_kill: true
+    cond_from: 15
+    cond_to: 17
+    mob_ids:
+      - 20234
+      - 20270
+      - 20088
+      - 20580
+    drop_items:
+      - id: 2668
+        name: Abyss Runestone
+        count: 1
+        from_mob_ids:
+          - 20234
+        per_kill: 1
+        chance_raw: 250000
+      - id: 2669
+        name: Abyss Runestone
+        count: 1
+        from_mob_ids:
+          - 20270
+        per_kill: 1
+        chance_raw: 250000
+      - id: 2670
+        name: Abyss Runestone
+        count: 1
+        from_mob_ids:
+          - 20088
+        per_kill: 1
+        chance_raw: 250000
+      - id: 2671
+        name: Abyss Runestone
+        count: 1
+        from_mob_ids:
+          - 20580
+        per_kill: 1
+        chance_raw: 250000
+    notes: 'Четыре разных камня; последний переводит на cond 17. Ориентиры из 30064-19.htm: Marsh Stakato Drone
+      — Cruma Marshlands к северу Dion; Breka Orc Overlord — Breka''s Stronghold; Ant Warrior Captain — Ant''s Nest
+      под Wastelands; Leto Lizardman Warrior — Plains of the Lizardmen.'
+  - id: collect_abyss_runestones_16
+    type: kill
+    requires_owner_kill: true
+    cond_from: 16
+    cond_to: 17
+    mob_ids:
+      - 20234
+      - 20270
+      - 20088
+      - 20580
+    drop_items:
+      - id: 2668
+        name: Abyss Runestone
+        count: 1
+        from_mob_ids:
+          - 20234
+        per_kill: 1
+        chance_raw: 250000
+      - id: 2669
+        name: Abyss Runestone
+        count: 1
+        from_mob_ids:
+          - 20270
+        per_kill: 1
+        chance_raw: 250000
+      - id: 2670
+        name: Abyss Runestone
+        count: 1
+        from_mob_ids:
+          - 20088
+        per_kill: 1
+        chance_raw: 250000
+      - id: 2671
+        name: Abyss Runestone
+        count: 1
+        from_mob_ids:
+          - 20580
+        per_kill: 1
+        chance_raw: 250000
+    notes: 'Четыре разных камня; последний переводит на cond 17. Ориентиры из 30064-19.htm: Marsh Stakato Drone
+      — Cruma Marshlands к северу Dion; Breka Orc Overlord — Breka''s Stronghold; Ant Warrior Captain — Ant''s Nest
+      под Wastelands; Leto Lizardman Warrior — Plains of the Lizardmen.'
+  - id: receive_terrys_report
+    type: deliver
+    cond_from: 17
+    cond_to: 17
+    npc_id: 30064
+    dialog: 30064-23.htm
+    take_items:
+      - id: 2667
+        name: List of Host
+        count: 1
+      - id: 2668
+        name: Abyss Runestone
+        count: 1
+      - id: 2669
+        name: Abyss Runestone
+        count: 1
+      - id: 2670
+        name: Abyss Runestone
+        count: 1
+      - id: 2671
+        name: Abyss Runestone
+        count: 1
+    give_items:
+      - id: 2672
+        name: Terry's Report
+        count: 1
+    prerequisites:
+      must_not_have_item: 2672
+  - id: finish_with_dufner
+    type: deliver
+    cond_from: 17
+    cond_to: completed
+    npc_id: 30106
+    dialog: 30106-08.htm
+    take_items:
+      - id: 2672
+        name: Terry's Report
+        count: 1
+    give_items:
+      - id: 2673
+        name: Mark of Seeker
+        count: 1
+    prerequisites:
+      must_have_items:
+        - 2672
+    notes: Java завершает квест при cond > 1 с отчётом Terry; обычный путь получает отчёт при cond 17.
+    reward_exp: 72126
+    reward_sp: 11000
+  - id: second_class_change
+    type: other
+    cond_from: completed
+    cond_to: completed
+    prerequisites:
+      min_level: 40
+    change_script: SecondClassChange.java
+    class_change_options:
+      - source_class_id: 7
+        target_class_id: 8
+        npc_id: 30109
+        required_item_ids:
+          - 2673
+          - 2734
+          - 2809
+      - source_class_id: 7
+        target_class_id: 9
+        npc_id: 30109
+        required_item_ids:
+          - 2673
+          - 2734
+          - 3293
+      - source_class_id: 22
+        target_class_id: 23
+        npc_id: 30109
+        required_item_ids:
+          - 2673
+          - 3140
+          - 2809
+      - source_class_id: 22
+        target_class_id: 24
+        npc_id: 30109
+        required_item_ids:
+          - 2673
+          - 3140
+          - 3293
+      - source_class_id: 35
+        target_class_id: 36
+        npc_id: 31328
+        required_item_ids:
+          - 2673
+          - 3172
+          - 2809
+      - source_class_id: 35
+        target_class_id: 37
+        npc_id: 31328
+        required_item_ids:
+          - 2673
+          - 3172
+          - 3293
+    notes: Обратиться к мастеру своего класса на основном классе, собрав три марки выбранного пути из data/index/class_change_paths.json.

@@ -1,0 +1,595 @@
+schema_version: 1
+slug: q227_test_of_the_reformer
+quest_id: 227
+name: Test Of The Reformer
+java_file: Q227_TestOfTheReformer.java
+html_dir: Q227_TestOfTheReformer
+profession_level: 2
+kill_credit: last_hit
+quest_role: test
+source_class_ids: &id001
+  - 15
+  - 42
+target_class_ids:
+  - 17
+  - 43
+min_level: 39
+mark_item_id: 2821
+rewards:
+  exp: 164032
+  sp: 17500
+  items:
+    - id: 2821
+      name: Mark of Reformer
+      count: 1
+notes: Nameless Revenant засчитывается после попадания умением 1031. В трёх сценах сопровождения защитите Ol
+  Mahum Pilgrim. В сцене Kakan против Crimson Werewolf разрешены только умения из ALLOWED_SKILLS.
+npcs:
+  - id: 30118
+    name: Pupina
+    title: Priestess
+    role: start
+    spawns:
+      - x: 86485
+        y: 148384
+        z: -3392
+        heading: 16384
+        file: 22_22.xml
+  - id: 30666
+    name: Sla
+    title: Preacher
+    role: talk
+    spawns:
+      - x: -671
+        y: 179051
+        z: -3708
+        heading: 32768
+        file: 19_23.xml
+  - id: 30667
+    name: Ramus
+    role: talk
+    spawns:
+      - x: -112206
+        y: 244303
+        z: -3450
+        heading: 16384
+        file: 16_25.xml
+  - id: 30668
+    name: Katari
+    role: talk
+    spawns:
+      - x: -3826
+        y: 40264
+        z: -3676
+        heading: 32768
+        file: 19_19.xml
+  - id: 30669
+    name: Kakan
+    role: talk
+    spawns:
+      - x: -9563
+        y: -89959
+        z: -2319
+        heading: 0
+        file: 19_15.xml
+  - id: 30670
+    name: Nyakuri
+    role: talk
+    spawns:
+      - x: 125832
+        y: -180002
+        z: -1773
+        heading: 57344
+        file: 23_12.xml
+  - id: 30732
+    name: Ol Mahum Pilgrim
+    role: talk
+    spawn_mode: script
+    notes: Появляется на шагах defend_katari_pilgrim, defend_kakan_pilgrim, defend_nyakuri_pilgrim.
+  - id: 30120
+    name: Maximilian
+    title: High Priest
+    role: change
+    spawns:
+      - x: 87058
+        y: 148634
+        z: -3392
+        heading: 32768
+        file: 22_22.xml
+  - id: 30195
+    name: Brecson
+    title: Grand Master
+    role: change
+    spawns:
+      - x: 83201
+        y: 55005
+        z: -1508
+        heading: 49152
+        file: 22_19.xml
+mobs:
+  - id: 20022
+    name: Misery Skeleton
+    spawn_mode: world
+    notes: В индексе нет мировых точек. В Java этого квеста есть обработчик убийства, а отдельный вызов моба
+      не указан.
+  - id: 20100
+    name: Skeleton Archer
+    spawn_mode: world
+    notes: В индексе нет мировых точек. В Java этого квеста есть обработчик убийства, а отдельный вызов моба
+      не указан.
+  - id: 20102
+    name: Skeleton Marksman
+    spawn_mode: world
+    notes: В индексе нет мировых точек. В Java этого квеста есть обработчик убийства, а отдельный вызов моба
+      не указан.
+  - id: 20104
+    name: Skeleton Lord
+    spawn_mode: world
+    notes: В индексе нет мировых точек. В Java этого квеста есть обработчик убийства, а отдельный вызов моба
+      не указан.
+  - id: 20404
+    name: Silent Horror
+    spawn_mode: world
+    notes: В индексе нет мировых точек. В Java этого квеста есть обработчик убийства, а отдельный вызов моба
+      не указан.
+  - id: 27099
+    name: Nameless Revenant
+    title: Quest Monster
+    spawn_mode: world
+    notes: В индексе нет мировых точек. В Java этого квеста есть обработчик убийства, а отдельный вызов моба
+      не указан.
+  - id: 27128
+    name: Aruraune
+    title: Quest Monster
+    spawn_mode: script
+    notes: Скриптовое появление на шагах collect_revenant_diaries.
+  - id: 27129
+    name: Ol Mahum Inspector
+    title: Quest Monster
+    spawn_mode: script
+    notes: Скриптовое появление на шагах defend_katari_pilgrim.
+  - id: 27130
+    name: Ol Mahum Betrayer
+    title: Quest Monster
+    spawn_mode: script
+    notes: Скриптовое появление на шагах pursue_betrayer.
+  - id: 27131
+    name: Crimson Werewolf
+    title: Quest Monster
+    spawn_mode: script
+    notes: Скриптовое появление на шагах defend_kakan_pilgrim.
+  - id: 27132
+    name: Krudel Lizardman
+    title: Quest Monster
+    spawn_mode: script
+    notes: Скриптовое появление на шагах defend_nyakuri_pilgrim.
+steps:
+  - id: accept
+    type: event
+    cond_from: created
+    cond_to: 1
+    npc_id: 30118
+    dialog_start: 30118-03.htm
+    dialog_bypass: 30118-04.htm
+    give_items:
+      - id: 2822
+        name: Book of Reform
+        count: 1
+    notes: При первой выдаче алмазов за группу уровня 39 открывается 30118-04b.htm. Общий бонус SecondClassQuest.java
+      выдаёт Dimensional Diamond (7562) один раз за группу квестов 39-го уровня. Количество по class_id — 15
+      → 60, 42 → 60.
+    prerequisites:
+      class_ids: *id001
+      min_level: 39
+  - id: collect_revenant_diaries
+    type: kill
+    requires_owner_kill: true
+    required_damage_skill_id: 1031
+    cond_from: 1
+    cond_to: 2
+    mob_ids:
+      - 27099
+    drop_items:
+      - id: 2831
+        name: Ripped Diary
+        count: 7
+    take_items:
+      - id: 2831
+        name: Ripped Diary
+        count: -1
+    script_spawns:
+      - 27128
+    notes: Попасть по Nameless Revenant умением 1031, затем убить. После 7 дневников Java забирает все и вызывает
+      Aruraune у погибшего Revenant. Java также проверяет cond 2.
+  - id: defeat_aruraune
+    type: kill
+    requires_owner_kill: true
+    cond_from: 2
+    cond_to: 3
+    mob_ids:
+      - 27128
+    drop_items:
+      - id: 2832
+        name: Huge Nail
+        count: 1
+  - id: receive_introduction
+    type: event
+    cond_from: 3
+    cond_to: 4
+    npc_id: 30118
+    dialog_start: 30118-05.htm
+    dialog_bypass: 30118-06.htm
+    take_items:
+      - id: 2822
+        name: Book of Reform
+        count: 1
+      - id: 2832
+        name: Huge Nail
+        count: 1
+    give_items:
+      - id: 2823
+        name: Letter of Introduction
+        count: 1
+  - id: receive_sla_letter
+    type: event
+    cond_from: 4
+    cond_to: 5
+    npc_id: 30666
+    dialog_start: 30666-01.htm
+    dialog_bypass: 30666-04.htm
+    take_items:
+      - id: 2823
+        name: Letter of Introduction
+        count: 1
+    give_items:
+      - id: 2824
+        name: Sla's Letter
+        count: 1
+    notes: Пройти диалоги 30666-02.htm и 30666-03.htm.
+  - id: defend_katari_pilgrim
+    type: talk
+    cond_from: 5
+    cond_to: 6
+    npc_id: 30668
+    dialog: 30668-01.htm
+    take_items:
+      - id: 2824
+        name: Sla's Letter
+        count: 1
+    script_spawns:
+      - 30732
+      - 27129
+    script_spawn_points:
+      - id: 30732
+        x: -4015
+        y: 40141
+        z: -3664
+      - id: 27129
+        x: -4034
+        y: 40201
+        z: -3665
+    notes: Katari вызывает Ol Mahum Pilgrim и Ol Mahum Inspector. Inspector атакует Pilgrim. При cond 6 или 7
+      разговор снова вызывает отсутствующие экземпляры.
+  - id: defeat_inspector
+    type: kill
+    requires_owner_kill: true
+    cond_from: 6
+    cond_to: 7
+    mob_ids:
+      - 27129
+  - id: receive_pilgrim_money
+    type: talk
+    cond_from: 7
+    cond_to: 8
+    npc_id: 30732
+    dialog: 30732-01.htm
+    give_items:
+      - id: 2826
+        name: Ol Mahum's Money
+        count: 1
+  - id: pursue_betrayer
+    type: talk
+    cond_from: 8
+    cond_to: 8
+    npc_id: 30668
+    dialog: 30668-02.htm
+    script_spawns:
+      - 27130
+    script_spawn_points:
+      - id: 27130
+        x: -4106
+        y: 40174
+        z: -3660
+    notes: Ol Mahum Betrayer появляется у Katari и убегает. Вызванный экземпляр живёт 60000 мс.
+  - id: defeat_betrayer
+    type: kill
+    requires_owner_kill: true
+    opening_control_skill_id: 1201
+    cond_from: 8
+    cond_to: 9
+    mob_ids:
+      - 27130
+    drop_items:
+      - id: 2833
+        name: Letter of Betrayer
+        count: 1
+  - id: receive_katari_letter
+    type: talk
+    cond_from: 9
+    cond_to: 10
+    npc_id: 30668
+    dialog: 30668-03.htm
+    take_items:
+      - id: 2833
+        name: Letter of Betrayer
+        count: 1
+    give_items:
+      - id: 2827
+        name: Katari's Letter
+        count: 1
+  - id: receive_greetings
+    type: talk
+    cond_from: 10
+    cond_to: 11
+    npc_id: 30666
+    dialog: 30666-06.htm
+    take_items:
+      - id: 2826
+        name: Ol Mahum's Money
+        count: 1
+    give_items:
+      - id: 2825
+        name: Greetings
+        count: 3
+  - id: defend_kakan_pilgrim
+    type: event
+    cond_from: 11
+    cond_to: 12
+    npc_id: 30669
+    dialog_start: 30669-01.htm
+    dialog_bypass: 30669-03.htm
+    script_spawns:
+      - 30732
+      - 27131
+    script_spawn_points:
+      - id: 30732
+        x: -9282
+        y: -89975
+        z: -2331
+      - id: 27131
+        x: -9382
+        y: -89852
+        z: -2333
+    notes: У Kakan появляются Ol Mahum Pilgrim и Crimson Werewolf. Werewolf получает приказ атаковать Pilgrim.
+      Повтор доступен на cond 12. Продолжить через 30669-02.htm.
+  - id: defeat_crimson_werewolf
+    type: kill
+    requires_owner_kill: true
+    cond_from: 12
+    cond_to: 13
+    mob_ids:
+      - 27131
+    notes: Разрешённые умения 1031, 1069, 1164, 1168, 1147, 1177, 1184, 1201, 1206. Обычный удар или другое умение
+      помечает Werewolf и запускает его исчезновение через 1000 мс.
+  - id: receive_kakan_letter
+    type: talk
+    cond_from: 13
+    cond_to: 14
+    npc_id: 30669
+    dialog: 30669-04.htm
+    take_items:
+      - id: 2825
+        name: Greetings
+        count: 1
+    give_items:
+      - id: 3037
+        name: Kakan's Letter
+        count: 1
+  - id: defend_nyakuri_pilgrim
+    type: event
+    cond_from: 14
+    cond_to: 15
+    npc_id: 30670
+    dialog_start: 30670-01.htm
+    dialog_bypass: 30670-03.htm
+    script_spawns:
+      - 30732
+      - 27132
+    script_spawn_points:
+      - id: 30732
+        x: 125947
+        y: -180049
+        z: -1778
+      - id: 27132
+        x: 126019
+        y: -179983
+        z: -1781
+    notes: У Nyakuri появляются Pilgrim и Krudel Lizardman, который атакует Pilgrim. Java показывает тот же диалог
+      на cond 15.
+  - id: defeat_krudel_lizardman
+    type: kill
+    requires_owner_kill: true
+    cond_from: 15
+    cond_to: 16
+    mob_ids:
+      - 27132
+  - id: receive_nyakuri_letter
+    type: talk
+    cond_from: 16
+    cond_to: 17
+    npc_id: 30670
+    dialog: 30670-04.htm
+    take_items:
+      - id: 2825
+        name: Greetings
+        count: 1
+    give_items:
+      - id: 2828
+        name: Nyakuri's Letter
+        count: 1
+  - id: receive_undead_list
+    type: talk
+    cond_from: 17
+    cond_to: 18
+    npc_id: 30667
+    dialog: 30667-01.htm
+    take_items:
+      - id: 2825
+        name: Greetings
+        count: 1
+    give_items:
+      - id: 2829
+        name: Undead List
+        count: 1
+  - id: collect_bone_fragment_4
+    type: kill
+    requires_owner_kill: true
+    cond_from: 18
+    cond_to: 18
+    mob_ids:
+      - 20404
+    drop_items:
+      - id: 2834
+        name: Bone Fragment
+        count: 1
+    notes: Каждый вид даёт свой фрагмент однократно. Последний из пяти переводит в cond 19.
+  - id: collect_bone_fragment_5
+    type: kill
+    requires_owner_kill: true
+    cond_from: 18
+    cond_to: 18
+    mob_ids:
+      - 20104
+    drop_items:
+      - id: 2835
+        name: Bone Fragment
+        count: 1
+    notes: Каждый вид даёт свой фрагмент однократно. Последний из пяти переводит в cond 19.
+  - id: collect_bone_fragment_6
+    type: kill
+    requires_owner_kill: true
+    cond_from: 18
+    cond_to: 18
+    mob_ids:
+      - 20102
+    drop_items:
+      - id: 2836
+        name: Bone Fragment
+        count: 1
+    notes: Каждый вид даёт свой фрагмент однократно. Последний из пяти переводит в cond 19.
+  - id: collect_bone_fragment_7
+    type: kill
+    requires_owner_kill: true
+    cond_from: 18
+    cond_to: 18
+    mob_ids:
+      - 20022
+    drop_items:
+      - id: 2837
+        name: Bone Fragment
+        count: 1
+    notes: Каждый вид даёт свой фрагмент однократно. Последний из пяти переводит в cond 19.
+  - id: collect_bone_fragment_8
+    type: kill
+    requires_owner_kill: true
+    cond_from: 18
+    cond_to: 18
+    mob_ids:
+      - 20100
+    drop_items:
+      - id: 2838
+        name: Bone Fragment
+        count: 1
+    notes: Каждый вид даёт свой фрагмент однократно. Последний из пяти переводит в cond 19.
+  - id: all_bone_fragments
+    type: other
+    cond_from: 18
+    cond_to: 19
+    prerequisites:
+      must_have_items:
+        - 2834
+        - 2835
+        - 2836
+        - 2837
+        - 2838
+    notes: Переход выполняет последний засчитанный дроп.
+  - id: receive_ramus_letter
+    type: talk
+    cond_from: 19
+    cond_to: 20
+    npc_id: 30667
+    dialog: 30667-03.htm
+    take_items:
+      - id: 2829
+        name: Undead List
+        count: 1
+      - id: 2834
+        name: Bone Fragment
+        count: 1
+      - id: 2835
+        name: Bone Fragment
+        count: 1
+      - id: 2836
+        name: Bone Fragment
+        count: 1
+      - id: 2837
+        name: Bone Fragment
+        count: 1
+      - id: 2838
+        name: Bone Fragment
+        count: 1
+    give_items:
+      - id: 2830
+        name: Ramus's Letter
+        count: 1
+  - id: receive_mark
+    type: talk
+    cond_from: 20
+    cond_to: completed
+    npc_id: 30666
+    dialog: 30666-07.htm
+    take_items:
+      - id: 2827
+        name: Katari's Letter
+        count: 1
+      - id: 3037
+        name: Kakan's Letter
+        count: 1
+      - id: 2828
+        name: Nyakuri's Letter
+        count: 1
+      - id: 2830
+        name: Ramus's Letter
+        count: 1
+    give_items:
+      - id: 2821
+        name: Mark of Reformer
+        count: 1
+    reward_exp: 164032
+    reward_sp: 17500
+  - id: second_class_change_to_prophet
+    type: other
+    npc_id: 30120
+    cond_from: completed
+    cond_to: completed
+    prerequisites:
+      class_id: 15
+      min_level: 40
+      must_have_items:
+        - 2721
+        - 2734
+        - 2821
+    notes: Смена на Prophet через SecondClassChange.java. Для неё нужны все три марки.
+  - id: second_class_change_to_shillien_elder
+    type: other
+    npc_id: 30195
+    cond_from: completed
+    cond_to: completed
+    prerequisites:
+      class_id: 42
+      min_level: 40
+      must_have_items:
+        - 2721
+        - 3172
+        - 2821
+    notes: Смена на Shillien Elder через SecondClassChange.java. Для неё нужны все три марки.

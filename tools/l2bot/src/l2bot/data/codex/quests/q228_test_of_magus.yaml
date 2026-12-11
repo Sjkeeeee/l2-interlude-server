@@ -1,0 +1,666 @@
+schema_version: 1
+slug: q228_test_of_magus
+quest_id: 228
+name: Test Of Magus
+java_file: Q228_TestOfMagus.java
+html_dir: Q228_TestOfMagus
+profession_level: 2
+kill_credit: last_hit
+quest_role: test
+source_class_ids: &id001
+  - 11
+  - 26
+  - 39
+target_class_ids:
+  - 12
+  - 27
+  - 40
+min_level: 39
+mark_item_id: 2840
+rewards:
+  exp: 139039
+  sp: 40000
+  items:
+    - id: 2840
+      name: Mark of Magus
+      count: 1
+notes: Сначала три разных Golden Seed. На cond 5 четыре элементальные ветки можно делать в любом порядке. Для
+  квестового дропа нужен амулет соответствующего духа. Последний обмен на Tone переводит квест на cond 6.
+npcs:
+  - id: 30629
+    name: Rukal
+    title: Bard
+    role: start
+    spawns:
+      - x: 16680
+        y: 142368
+        z: -2688
+        heading: 32768
+        file: 20_22.xml
+  - id: 30391
+    name: Parina
+    role: talk
+    spawns:
+      - x: -80430
+        y: 150694
+        z: -3040
+        heading: 24576
+        file: 17_22.xml
+  - id: 30409
+    name: Earth Snake
+    role: talk
+    spawns:
+      - x: -53760
+        y: 110720
+        z: -3610
+        heading: 0
+        file: 18_21.xml
+  - id: 30411
+    name: Flame Salamander
+    role: talk
+    spawns:
+      - x: -20352
+        y: 144736
+        z: -3840
+        heading: 0
+        file: 19_22.xml
+  - id: 30412
+    name: Wind Sylph
+    role: talk
+    spawns:
+      - x: -41452
+        y: 167329
+        z: -3560
+        heading: 12288
+        file: 18_23.xml
+  - id: 30413
+    name: Water Undine
+    role: talk
+    spawns:
+      - x: -60672
+        y: 126592
+        z: -2957
+        heading: 0
+        file: 18_21.xml
+  - id: 30612
+    name: Casian
+    title: Elder
+    role: talk
+    spawns:
+      - x: -16895
+        y: 194229
+        z: -4207
+        heading: 11000
+        file: 19_23.xml
+  - id: 30115
+    name: Jurek
+    title: Grand Magister
+    role: change
+    spawns:
+      - x: 85823
+        y: 153248
+        z: -3494
+        heading: 49152
+        file: 22_22.xml
+  - id: 30195
+    name: Brecson
+    title: Grand Master
+    role: change
+    spawns:
+      - x: 83201
+        y: 55005
+        z: -1508
+        heading: 49152
+        file: 22_19.xml
+mobs:
+  - id: 20145
+    name: Harpy
+    spawn_mode: world
+    notes: В индексе нет мировых точек. В Java этого квеста есть обработчик убийства, а отдельный вызов моба
+      не указан.
+  - id: 20157
+    name: Marsh Stakato
+    spawn_mode: world
+    notes: В индексе нет мировых точек. В Java этого квеста есть обработчик убийства, а отдельный вызов моба
+      не указан.
+  - id: 20176
+    name: Wyrm
+    spawn_mode: world
+    notes: В индексе нет мировых точек. В Java этого квеста есть обработчик убийства, а отдельный вызов моба
+      не указан.
+  - id: 20230
+    name: Marsh Stakato Worker
+    spawn_mode: world
+    notes: В индексе нет мировых точек. В Java этого квеста есть обработчик убийства, а отдельный вызов моба
+      не указан.
+  - id: 20231
+    name: Toad Lord
+    spawn_mode: world
+    notes: В индексе нет мировых точек. В Java этого квеста есть обработчик убийства, а отдельный вызов моба
+      не указан.
+  - id: 20232
+    name: Marsh Stakato Soldier
+    spawn_mode: world
+    notes: В индексе нет мировых точек. В Java этого квеста есть обработчик убийства, а отдельный вызов моба
+      не указан.
+  - id: 20234
+    name: Marsh Stakato Drone
+    spawn_mode: world
+    notes: В индексе нет мировых точек. В Java этого квеста есть обработчик убийства, а отдельный вызов моба
+      не указан.
+  - id: 20553
+    name: Windsus
+    spawn_mode: world
+    notes: В индексе нет мировых точек. В Java этого квеста есть обработчик убийства, а отдельный вызов моба
+      не указан.
+  - id: 20564
+    name: Enchanted Monstereye
+    spawn_mode: world
+    notes: В индексе нет мировых точек. В Java этого квеста есть обработчик убийства, а отдельный вызов моба
+      не указан.
+  - id: 20565
+    name: Enchanted Stone Golem
+    spawn_mode: world
+    notes: В индексе нет мировых точек. В Java этого квеста есть обработчик убийства, а отдельный вызов моба
+      не указан.
+  - id: 20566
+    name: Enchanted Iron Golem
+    spawn_mode: world
+    notes: В индексе нет мировых точек. В Java этого квеста есть обработчик убийства, а отдельный вызов моба
+      не указан.
+  - id: 27095
+    name: Singing Flower Phantasm
+    title: Quest Monster
+    spawn_mode: world
+    notes: В индексе нет мировых точек. В Java этого квеста есть обработчик убийства, а отдельный вызов моба
+      не указан.
+  - id: 27096
+    name: Singing Flower Nightmare
+    title: Quest Monster
+    spawn_mode: world
+    notes: В индексе нет мировых точек. В Java этого квеста есть обработчик убийства, а отдельный вызов моба
+      не указан.
+  - id: 27097
+    name: Singing Flower Darkling
+    title: Quest Monster
+    spawn_mode: world
+    notes: В индексе нет мировых точек. В Java этого квеста есть обработчик убийства, а отдельный вызов моба
+      не указан.
+  - id: 27098
+    name: Ghost Fire
+    title: Quest Monster
+    spawn_mode: world
+    notes: В индексе нет мировых точек. В Java этого квеста есть обработчик убийства, а отдельный вызов моба
+      не указан.
+steps:
+  - id: accept
+    type: event
+    cond_from: created
+    cond_to: 1
+    npc_id: 30629
+    dialog_start: 30629-03.htm
+    dialog_bypass: 30629-04.htm
+    give_items:
+      - id: 2841
+        name: Rukal's Letter
+        count: 1
+    notes: Первый бонус Dimensional Diamond группы уровня 39 показывает 30629-04a.htm. Общий бонус SecondClassQuest.java
+      выдаёт Dimensional Diamond (7562) один раз за группу квестов 39-го уровня. Количество по class_id — 11
+      → 122, 26 → 122, 39 → 122.
+    prerequisites:
+      class_ids: *id001
+      min_level: 39
+  - id: parina_letter
+    type: event
+    cond_from: 1
+    cond_to: 2
+    npc_id: 30391
+    dialog_start: 30391-01.htm
+    dialog_bypass: 30391-02.htm
+    take_items:
+      - id: 2841
+        name: Rukal's Letter
+        count: 1
+    give_items:
+      - id: 2842
+        name: Parina's Letter
+        count: 1
+  - id: casian_charm
+    type: event
+    cond_from: 2
+    cond_to: 3
+    npc_id: 30612
+    dialog_start: 30612-01.htm
+    dialog_bypass: 30612-02.htm
+    take_items:
+      - id: 2842
+        name: Parina's Letter
+        count: 1
+    give_items:
+      - id: 2843
+        name: Lilac Charm
+        count: 1
+  - id: collect_golden_seed_1
+    type: kill
+    requires_owner_kill: true
+    cond_from: 3
+    cond_to: 3
+    mob_ids:
+      - 27095
+    drop_items:
+      - id: 2844
+        name: 1st Golden Seed
+        count: 1
+    notes: По одному семени с этого вида. Последний недостающий вид переводит квест на cond 4.
+  - id: collect_golden_seed_2
+    type: kill
+    requires_owner_kill: true
+    cond_from: 3
+    cond_to: 3
+    mob_ids:
+      - 27096
+    drop_items:
+      - id: 2845
+        name: 2nd Golden Seed
+        count: 1
+    notes: По одному семени с этого вида. Последний недостающий вид переводит квест на cond 4.
+  - id: collect_golden_seed_3
+    type: kill
+    requires_owner_kill: true
+    cond_from: 3
+    cond_to: 3
+    mob_ids:
+      - 27097
+    drop_items:
+      - id: 2846
+        name: 3rd Golden Seed
+        count: 1
+    notes: По одному семени с этого вида. Последний недостающий вид переводит квест на cond 4.
+  - id: all_golden_seeds
+    type: other
+    cond_from: 3
+    cond_to: 4
+    prerequisites:
+      must_have_items:
+        - 2844
+        - 2845
+        - 2846
+    notes: Переход срабатывает при получении третьего различного семени.
+  - id: receive_score_of_elements
+    type: event
+    cond_from: 4
+    cond_to: 5
+    npc_id: 30629
+    dialog_start: 30629-08.htm
+    dialog_bypass: 30629-10.htm
+    take_items:
+      - id: 2843
+        name: Lilac Charm
+        count: 1
+      - id: 2844
+        name: 1st Golden Seed
+        count: 1
+      - id: 2845
+        name: 2nd Golden Seed
+        count: 1
+      - id: 2846
+        name: 3rd Golden Seed
+        count: 1
+    give_items:
+      - id: 2847
+        name: Score of Elements
+        count: 1
+    notes: Продолжить через 30629-09.htm.
+  - id: receive_undine_charm
+    type: talk
+    cond_from: 5
+    cond_to: 5
+    npc_id: 30413
+    dialog: 30413-01.htm
+    prerequisites:
+      must_not_have_item: 2856
+    give_items:
+      - id: 2862
+        name: Undine Charm
+        count: 1
+  - id: collect_dazzling_drops
+    type: kill
+    requires_owner_kill: true
+    cond_from: 5
+    cond_to: 5
+    mob_ids:
+      - 20157
+      - 20230
+      - 20231
+      - 20232
+      - 20234
+    prerequisites:
+      must_have_items:
+        - 2862
+    drop_items:
+      - id: 2848
+        name: Dazzling Drop
+        count: 20
+        chance_raw: 300000
+        from_any_of: true
+    notes: По 1 за срабатывание. Шансы Java 300000 для Toad Lord, Marsh Stakato и Worker, 400000 для Soldier
+      и 500000 для Drone.
+  - id: receive_tone_of_water
+    type: talk
+    cond_from: 5
+    cond_to: 5
+    npc_id: 30413
+    dialog: 30413-03.htm
+    prerequisites:
+      must_have_items: [2862, {count: 20, id: 2848}]
+    take_items:
+      - id: 2862
+        name: Undine Charm
+        count: 1
+      - id: 2848
+        name: Dazzling Drop
+        count: 20
+    give_items:
+      - id: 2856
+        name: Tone of Water
+        count: 1
+    notes: Если остальные три Tone уже есть, переход 5→6.
+  - id: receive_salamander_charm
+    type: talk
+    cond_from: 5
+    cond_to: 5
+    npc_id: 30411
+    dialog: 30411-01.htm
+    prerequisites:
+      must_not_have_item: 2857
+    give_items:
+      - id: 2860
+        name: Salamander Charm
+        count: 1
+  - id: collect_flame_crystals
+    type: kill
+    requires_owner_kill: true
+    cond_from: 5
+    cond_to: 5
+    mob_ids:
+      - 27098
+    prerequisites:
+      must_have_items:
+        - 2860
+    drop_items:
+      - id: 2849
+        name: Flame Crystal
+        count: 5
+        chance_raw: 500000
+    notes: По 1 с шансом 500000 в Java.
+  - id: receive_tone_of_fire
+    type: talk
+    cond_from: 5
+    cond_to: 5
+    npc_id: 30411
+    dialog: 30411-03.htm
+    prerequisites:
+      must_have_items: [2860, {count: 5, id: 2849}]
+    take_items:
+      - id: 2860
+        name: Salamander Charm
+        count: 1
+      - id: 2849
+        name: Flame Crystal
+        count: 5
+    give_items:
+      - id: 2857
+        name: Tone of Fire
+        count: 1
+    notes: Если остальные три Tone уже есть, переход 5→6.
+  - id: receive_sylph_charm
+    type: event
+    cond_from: 5
+    cond_to: 5
+    npc_id: 30412
+    dialog_start: 30412-01.htm
+    dialog_bypass: 30412-02.htm
+    prerequisites:
+      must_not_have_item: 2858
+    give_items:
+      - id: 2861
+        name: Sylph Charm
+        count: 1
+  - id: collect_wind_component_1
+    type: kill
+    requires_owner_kill: true
+    cond_from: 5
+    cond_to: 5
+    mob_ids:
+      - 20145
+    prerequisites:
+      must_have_items:
+        - 2861
+    drop_items:
+      - id: 2850
+        name: Harpy's Feather
+        count: 20
+    notes: Гарантированный дроп по 1.
+  - id: collect_wind_component_2
+    type: kill
+    requires_owner_kill: true
+    cond_from: 5
+    cond_to: 5
+    mob_ids:
+      - 20176
+    prerequisites:
+      must_have_items:
+        - 2861
+    drop_items:
+      - id: 2851
+        name: Wyrm's Wingbone
+        count: 10
+        chance_raw: 500000
+    notes: Шанс 500000 в Java, по 1.
+  - id: collect_wind_component_3
+    type: kill
+    requires_owner_kill: true
+    cond_from: 5
+    cond_to: 5
+    mob_ids:
+      - 20553
+    prerequisites:
+      must_have_items:
+        - 2861
+    drop_items:
+      - id: 2852
+        name: Windsus Mane
+        count: 10
+        chance_raw: 500000
+    notes: Шанс 500000 в Java, по 1.
+  - id: receive_tone_of_wind
+    type: talk
+    cond_from: 5
+    cond_to: 5
+    npc_id: 30412
+    dialog: 30412-04.htm
+    prerequisites:
+      must_have_items: [2861]
+      total_item_count: {ids: [2850, 2851, 2852], min: 40}
+    take_items:
+      - id: 2861
+        name: Sylph Charm
+        count: 1
+      - id: 2850
+        name: Harpy's Feather
+        count: 20
+      - id: 2851
+        name: Wyrm's Wingbone
+        count: 10
+      - id: 2852
+        name: Windsus Mane
+        count: 10
+    give_items:
+      - id: 2858
+        name: Tone of Wind
+        count: 1
+    notes: Java проверяет сумму 40 и изымает количества по видам. Если остальные три Tone уже есть, переход 5→6.
+  - id: receive_serpent_charm
+    type: event
+    cond_from: 5
+    cond_to: 5
+    npc_id: 30409
+    dialog_start: 30409-01.htm
+    dialog_bypass: 30409-03.htm
+    prerequisites:
+      must_not_have_item: 2859
+    give_items:
+      - id: 2863
+        name: Serpent Charm
+        count: 1
+    notes: Продолжить через 30409-02.htm.
+  - id: collect_earth_component_1
+    type: kill
+    requires_owner_kill: true
+    cond_from: 5
+    cond_to: 5
+    mob_ids:
+      - 20564
+    prerequisites:
+      must_have_items:
+        - 2863
+    drop_items:
+      - id: 2853
+        name: Enchanted Monster Eye Shell
+        count: 10
+    notes: Гарантированный дроп по 1.
+  - id: collect_earth_component_2
+    type: kill
+    requires_owner_kill: true
+    cond_from: 5
+    cond_to: 5
+    mob_ids:
+      - 20565
+    prerequisites:
+      must_have_items:
+        - 2863
+    drop_items:
+      - id: 2854
+        name: Enchanted Stone Golem Powder
+        count: 10
+    notes: Гарантированный дроп по 1.
+  - id: collect_earth_component_3
+    type: kill
+    requires_owner_kill: true
+    cond_from: 5
+    cond_to: 5
+    mob_ids:
+      - 20566
+    prerequisites:
+      must_have_items:
+        - 2863
+    drop_items:
+      - id: 2855
+        name: Enchanted Iron Golem Scrap
+        count: 10
+    notes: Гарантированный дроп по 1.
+  - id: receive_tone_of_earth
+    type: talk
+    cond_from: 5
+    cond_to: 5
+    npc_id: 30409
+    dialog: 30409-05.htm
+    prerequisites:
+      must_have_items: [2863]
+      total_item_count: {ids: [2853, 2854, 2855], min: 30}
+    take_items:
+      - id: 2863
+        name: Serpent Charm
+        count: 1
+      - id: 2853
+        name: Enchanted Monster Eye Shell
+        count: 10
+      - id: 2854
+        name: Enchanted Stone Golem Powder
+        count: 10
+      - id: 2855
+        name: Enchanted Iron Golem Scrap
+        count: 10
+    give_items:
+      - id: 2859
+        name: Tone of Earth
+        count: 1
+    notes: Java проверяет сумму 30 и изымает по 10 каждого вида. Если остальные три Tone уже есть, переход 5→6.
+  - id: all_elemental_tones
+    type: other
+    cond_from: 5
+    cond_to: 6
+    prerequisites:
+      must_have_items:
+        - 2856
+        - 2857
+        - 2858
+        - 2859
+    notes: Переход срабатывает при сдаче предметов последнему из четырёх духов.
+  - id: receive_mark
+    type: talk
+    cond_from: 6
+    cond_to: completed
+    npc_id: 30629
+    dialog: 30629-12.htm
+    take_items:
+      - id: 2847
+        name: Score of Elements
+        count: 1
+      - id: 2856
+        name: Tone of Water
+        count: 1
+      - id: 2857
+        name: Tone of Fire
+        count: 1
+      - id: 2858
+        name: Tone of Wind
+        count: 1
+      - id: 2859
+        name: Tone of Earth
+        count: 1
+    give_items:
+      - id: 2840
+        name: Mark of Magus
+        count: 1
+    reward_exp: 139039
+    reward_sp: 40000
+  - id: second_class_change_to_sorcerer
+    type: other
+    npc_id: 30115
+    cond_from: completed
+    cond_to: completed
+    prerequisites:
+      class_id: 11
+      min_level: 40
+      must_have_items:
+        - 2674
+        - 2734
+        - 2840
+    notes: Смена на Sorcerer через SecondClassChange.java. Для неё нужны все три марки.
+  - id: second_class_change_to_spellsinger
+    type: other
+    npc_id: 30115
+    cond_from: completed
+    cond_to: completed
+    prerequisites:
+      class_id: 26
+      min_level: 40
+      must_have_items:
+        - 2674
+        - 3140
+        - 2840
+    notes: Смена на Spellsinger через SecondClassChange.java. Для неё нужны все три марки.
+  - id: second_class_change_to_spellhowler
+    type: other
+    npc_id: 30195
+    cond_from: completed
+    cond_to: completed
+    prerequisites:
+      class_id: 39
+      min_level: 40
+      must_have_items:
+        - 2674
+        - 3172
+        - 2840
+    notes: Смена на Spellhowler через SecondClassChange.java. Для неё нужны все три марки.

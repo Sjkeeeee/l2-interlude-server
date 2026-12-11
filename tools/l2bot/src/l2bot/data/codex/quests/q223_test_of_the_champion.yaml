@@ -1,0 +1,409 @@
+schema_version: 1
+slug: q223_test_of_the_champion
+quest_id: 223
+name: Test of the Champion
+java_file: Q223_TestOfTheChampion.java
+html_dir: Q223_TestOfTheChampion
+profession_level: 2
+kill_credit: last_hit
+quest_role: test
+source_class_ids: [1, 45]
+target_class_ids: [3, 46]
+min_level: 39
+mark_item_id: 3276
+rewards:
+  exp: 117454
+  sp: 25000
+  items:
+    - id: 3276
+      name: Mark of Champion
+      count: 1
+notes: Испытание для Warrior и Orc Raider с 39 уровня. Harpy Matriarch и Road Collector появляются при атаке указанных
+  мобов на соответствующих этапах. Их трофеи также дают исходные мобы. После получения марки для смены профессии
+  соберите все три марки выбранного пути и обратитесь к мастеру из SecondClassChange.java на 40 уровне. Для части
+  NPC и мобов индекс указывает quest_spawn_only без точек. Java Q223 не задаёт им отдельный вызов. Описание вызовов
+  приведено в шагах, где он есть в скрипте.
+npcs:
+  - id: 30624
+    name: Ascalon
+    title: Veteran
+    role: start
+    spawns:
+      - x: 79253
+        y: 147049
+        z: -3529
+        heading: 0
+        file: 22_22.xml
+  - id: 30625
+    name: Mason
+    role: talk
+    spawns:
+      - x: 20983
+        y: 143844
+        z: -3073
+        heading: 4096
+        file: 20_22.xml
+  - id: 30093
+    name: Groot
+    title: Magic Trader
+    role: talk
+    spawns:
+      - x: 83305
+        y: 150521
+        z: -3514
+        heading: 32768
+        file: 22_22.xml
+  - id: 30196
+    name: Mouen
+    title: Captain
+    role: talk
+    spawns:
+      - x: 80913
+        y: 53053
+        z: -1555
+        heading: 49152
+        file: 22_19.xml
+  - id: 30109
+    name: Hannavalt
+    title: Grand Master
+    role: change
+    spawns:
+      - x: 85655
+        y: 146471
+        z: -3399
+        heading: 32768
+        file: 22_22.xml
+  - id: 30513
+    name: Penatus
+    title: High Prefect
+    role: change
+    spawns:
+      - x: 80420
+        y: 144499
+        z: -3536
+        heading: 0
+        file: 22_22.xml
+mobs:
+  - id: 20780
+    name: Bloody Axe Elite
+    spawn_mode: world
+  - id: 20145
+    name: Harpy
+    spawn_mode: world
+  - id: 27088
+    name: Harpy Matriarch
+    title: Quest Monster
+    spawn_mode: script
+  - id: 20158
+    name: Medusa
+    spawn_mode: world
+  - id: 20553
+    name: Windsus
+    spawn_mode: world
+  - id: 20551
+    name: Road Scavenger
+    spawn_mode: world
+  - id: 27089
+    name: Road Collector
+    title: Quest Monster
+    spawn_mode: script
+  - id: 20577
+    name: Leto Lizardman
+    spawn_mode: world
+  - id: 20578
+    name: Leto Lizardman Archer
+    spawn_mode: world
+  - id: 20579
+    name: Leto Lizardman Soldier
+    spawn_mode: world
+  - id: 20580
+    name: Leto Lizardman Warrior
+    spawn_mode: world
+  - id: 20581
+    name: Leto Lizardman Shaman
+    spawn_mode: world
+  - id: 20582
+    name: Leto Lizardman Overlord
+    spawn_mode: world
+steps:
+  - id: accept_warrior
+    type: event
+    cond_from: created
+    cond_to: 1
+    npc_id: 30624
+    dialog_start: 30624-03.htm
+    dialog_bypass: 30624-06.htm
+    prerequisites:
+      min_level: 39
+      class_id: 1
+    give_items:
+      - id: 3277
+        name: Ascalon's 1st Letter
+        count: 1
+    notes: Через 30624-05.htm. Первый бонус 39 уровня выдаёт 72 предмета 7562 для Warrior и показывает 30624-06a.htm.
+  - id: accept_orc_raider
+    type: event
+    cond_from: created
+    cond_to: 1
+    npc_id: 30624
+    dialog_start: 30624-04.htm
+    dialog_bypass: 30624-06.htm
+    prerequisites:
+      min_level: 39
+      class_id: 45
+    give_items:
+      - id: 3277
+        name: Ascalon's 1st Letter
+        count: 1
+    notes: Через 30624-05.htm. Первый бонус 39 уровня выдаёт 64 предмета 7562 для Orc Raider и показывает 30624-06a.htm.
+  - id: mason_ring
+    type: event
+    cond_from: 1
+    cond_to: 2
+    npc_id: 30625
+    dialog_start: 30625-01.htm
+    dialog_bypass: 30625-03.htm
+    give_items:
+      - id: 3279
+        name: Iron Rose Ring
+        count: 1
+    take_items:
+      - id: 3277
+        count: 1
+    notes: Через 30625-02.htm.
+  - id: bloody_axe_heads
+    type: kill
+    requires_owner_kill: true
+    cond_from: 2
+    cond_to: 3
+    mob_ids: [20780]
+    drop_items:
+      - id: 3290
+        name: Bloody Axe Head
+        count: 100
+    notes: Гарантированно по одной голове до 100. 30625-03.htm направляет через Death Pass к Plains of the Lizardmen
+      и просит надеть кольцо; Java на дроп проверяет cond.
+  - id: mason_letter
+    type: talk
+    cond_from: 3
+    cond_to: 4
+    npc_id: 30625
+    dialog: 30625-05.htm
+    give_items:
+      - id: 3278
+        name: Mason's Letter
+        count: 1
+    take_items:
+      - id: 3290
+        count: -1
+      - id: 3279
+        count: 1
+  - id: ascalon_groot_letter
+    type: event
+    cond_from: 4
+    cond_to: 5
+    npc_id: 30624
+    dialog_start: 30624-09.htm
+    dialog_bypass: 30624-10.htm
+    give_items:
+      - id: 3280
+        name: Ascalon's 2nd Letter
+        count: 1
+    take_items:
+      - id: 3278
+        count: 1
+  - id: groot_insignia
+    type: event
+    cond_from: 5
+    cond_to: 6
+    npc_id: 30093
+    dialog_start: 30093-01.htm
+    dialog_bypass: 30093-02.htm
+    give_items:
+      - id: 3281
+        name: White Rose Insignia
+        count: 1
+    take_items:
+      - id: 3280
+        count: 1
+  - id: summon_matriarch
+    type: other
+    cond_from: 6
+    cond_to: 6
+    mob_ids: [20145]
+    script_spawns: [27088]
+    notes: onAttacked Harpy 20145 при успешном Rnd.nextBoolean() и scriptValue, отличном от 1. Один или два 27088
+      появляются возле атакованной Harpy и атакуют нападающего. После вызова исходная Harpy помечается scriptValue
+      1.
+  - id: groot_materials
+    type: kill
+    requires_owner_kill: true
+    cond_from: 6
+    cond_to: 7
+    mob_ids: [20145, 27088, 20158, 20553]
+    drop_items:
+      - id: 3287
+        name: Harpy's Egg
+        count: 30
+        from_mob_ids: [20145, 27088]
+        chance_raw: 500000
+        from_any_of: true
+      - id: 3288
+        name: Medusa's Venom
+        count: 30
+        from_mob_ids: [20158]
+        chance_raw: 500000
+      - id: 3289
+        name: Windsus Bile
+        count: 30
+        from_mob_ids: [20553]
+        chance_raw: 500000
+    notes: 20145 и 27088 дают 3287, 20158 даёт 3288, 20553 даёт 3289. По одному за успешный дроп с параметром 500000.
+      Cond 7 после всех трёх партий. 30093-02.htm указывает Gorgon Flower Garden для Harpy и Medusa и Death Pass
+      для Windsus.
+  - id: groot_letter
+    type: talk
+    cond_from: 7
+    cond_to: 8
+    npc_id: 30093
+    dialog: 30093-04.htm
+    give_items:
+      - id: 3282
+        name: Groot's Letter
+        count: 1
+    take_items:
+      - id: 3281
+        count: 1
+      - id: 3287
+        count: -1
+      - id: 3288
+        count: -1
+      - id: 3289
+        count: -1
+  - id: ascalon_mouen_letter
+    type: event
+    cond_from: 8
+    cond_to: 9
+    npc_id: 30624
+    dialog_start: 30624-13.htm
+    dialog_bypass: 30624-14.htm
+    give_items:
+      - id: 3283
+        name: Ascalon's 3rd Letter
+        count: 1
+    take_items:
+      - id: 3282
+        count: 1
+  - id: mouen_ratman_order
+    type: event
+    cond_from: 9
+    cond_to: 10
+    npc_id: 30196
+    dialog_start: 30196-01.htm
+    dialog_bypass: 30196-03.htm
+    give_items:
+      - id: 3284
+        name: Mouen's 1st Order
+        count: 1
+    take_items:
+      - id: 3283
+        count: 1
+    notes: Через 30196-02.htm.
+  - id: summon_collector
+    type: other
+    cond_from: 10
+    cond_to: 10
+    mob_ids: [20551]
+    script_spawns: [27089]
+    notes: onAttacked Road Scavenger 20551 при успешном Rnd.nextBoolean() и scriptValue, отличном от 1. Один или
+      два 27089 появляются возле атакованного моба и атакуют нападающего. После вызова исходный моб помечается scriptValue
+      1.
+  - id: road_ratman_heads
+    type: kill
+    requires_owner_kill: true
+    cond_from: 10
+    cond_to: 11
+    mob_ids: [27089, 20551]
+    drop_items:
+      - id: 3291
+        name: Road Ratman Head
+        count: 100
+        from_any_of: true
+    notes: Любая из двух целей гарантированно даёт по одной голове до 100. 30196-03.htm указывает Death Pass.
+  - id: mouen_leto_order
+    type: event
+    cond_from: 11
+    cond_to: 12
+    npc_id: 30196
+    dialog_start: 30196-05.htm
+    dialog_bypass: 30196-06.htm
+    give_items:
+      - id: 3285
+        name: Mouen's 2nd Order
+        count: 1
+    take_items:
+      - id: 3284
+        count: 1
+      - id: 3291
+        count: 1
+    notes: Скрипт явно списывает одну голову из собранных 100. ROAD_RATMAN_HEAD входит в setItemsIds.
+  - id: leto_fangs
+    type: kill
+    requires_owner_kill: true
+    cond_from: 12
+    cond_to: 13
+    mob_ids: [20577, 20578, 20579, 20580, 20581, 20582]
+    drop_items:
+      - id: 3292
+        name: Leto Lizardman Fang
+        count: 100
+        from_any_of: true
+    notes: По одному за успешный дроп с параметром 500000 + 100000 × (npc_id − 20577).
+  - id: mouen_letter
+    type: talk
+    cond_from: 13
+    cond_to: 14
+    npc_id: 30196
+    dialog: 30196-08.htm
+    give_items:
+      - id: 3286
+        name: Mouen's Letter
+        count: 1
+    take_items:
+      - id: 3292
+        count: -1
+      - id: 3285
+        count: 1
+  - id: ascalon_finish
+    type: talk
+    cond_from: 14
+    cond_to: completed
+    npc_id: 30624
+    dialog: 30624-17.htm
+    give_items:
+      - id: 3276
+        name: Mark of Champion
+        count: 1
+    take_items:
+      - id: 3286
+        count: 1
+    reward_exp: 117454
+    reward_sp: 25000
+
+  - id: second_class_change
+    type: other
+    cond_from: completed
+    cond_to: completed
+    prerequisites:
+      min_level: 40
+    change_script: SecondClassChange.java
+    class_change_options:
+      - source_class_id: 1
+        target_class_id: 3
+        npc_id: 30109
+        required_item_ids: [2627, 2734, 3276]
+      - source_class_id: 45
+        target_class_id: 46
+        npc_id: 30513
+        required_item_ids: [2627, 3203, 3276]
+    notes: Обратиться к мастеру основного класса с тремя марками выбранной профессии.

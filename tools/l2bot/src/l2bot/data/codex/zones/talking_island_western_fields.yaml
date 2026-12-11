@@ -1,0 +1,77 @@
+schema_version: 1
+id: talking_island_western_fields
+name:
+  en: Talking Island Western Fields
+  ru: Западные поля Говорящего Острова
+level_range: [4, 8]
+nearest_town:
+  id: talking_island_village
+  name_en: Talking Island Village
+  name_ru: Деревня Говорящего Острова
+  gatekeeper_npc_id: 30006
+  gatekeeper_name: Roxxy
+  gatekeeper_pos: {x: -84108, y: 244604, z: -3729, heading: 40960, file: 17_25.xml}
+recommended: both
+hunting_points:
+  - id: village_side
+    x: -88801
+    y: 237915
+    z: -3521
+    radius: 2309
+    file: 17_25.xml
+    territory: gludio32_1725_23
+  - id: outer_wolf_field
+    x: -93022
+    y: 240230
+    z: -3448
+    radius: 2656
+    file: 17_25.xml
+    territory: gludio32_1725_20
+  - id: orc_boundary
+    x: -96861
+    y: 242819
+    z: -3455
+    radius: 2362
+    file: 17_25.xml
+    territory: gludio32_1725_19
+monsters:
+  - id: 20120
+    name: Wolf
+    level: 4
+    aggressive: true
+    aggro_range: 1000
+    clan: null
+  - id: 20442
+    name: Elder Wolf
+    level: 5
+    aggressive: true
+    aggro_range: 1000
+    clan: null
+  - id: 20130
+    name: Orc
+    level: 6
+    aggressive: true
+    aggro_range: 1000
+    clan: orc_clan
+  - id: 20131
+    name: Orc Grunt
+    level: 7
+    aggressive: true
+    aggro_range: 1000
+    clan: orc_clan
+dangers:
+  packs:
+    - clan: orc_clan
+      monster_ids: [20006, 20130, 20131]
+  raid_bosses: []
+  strong_mobs:
+    - id: 20132
+      name: Werewolf
+      level: 9
+      note: На соседней территории у границы точки.
+    - id: 20343
+      name: Werewolf Hunter
+      level: 10
+      note: На соседней территории у границы точки.
+notes: Начните с Wolf и Elder Wolf на участке village_side. Дальше на запад появляются Orc и Orc Grunt из одного
+  клана.

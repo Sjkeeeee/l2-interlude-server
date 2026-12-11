@@ -1,0 +1,340 @@
+schema_version: 1
+slug: q404_path_to_a_human_wizard
+quest_id: 404
+name: Path to a Human Wizard
+java_file: Q404_PathToAHumanWizard.java
+html_dir: Q404_PathToAHumanWizard
+profession_level: 1
+source_class_ids: [10]
+target_class_id: 11
+min_level: 19
+mark_item_id: 1292
+rewards:
+  exp: 3200
+  sp: 2020
+  items:
+    - id: 1292
+      name: Bead of Season
+      count: 1
+notes: 'Четыре испытания выполняются по порядку: огонь, ветер, вода, земля. Зеркало обменивается через
+  разговор с Wasteland Lizardman. Для мобов 20359, 27030, 20021 индекс указывает quest_spawn_only,
+  а в Java этого квеста их addSpawn не указан. Координаты и событие появления для них в архиве отсутствуют.'
+npcs:
+  - id: 30391
+    name: Parina
+    role: start
+    spawns:
+      - x: -80430
+        y: 150694
+        z: -3040
+        heading: 24576
+        file: 17_22.xml
+  - id: 30411
+    name: Flame Salamander
+    role: talk
+    spawns:
+      - x: -20352
+        y: 144736
+        z: -3840
+        heading: 0
+        file: 19_22.xml
+  - id: 30412
+    name: Wind Sylph
+    role: talk
+    spawns:
+      - x: -41452
+        y: 167329
+        z: -3560
+        heading: 12288
+        file: 18_23.xml
+  - id: 30410
+    name: Wasteland Lizardman
+    role: talk
+    spawns:
+      - x: -45040
+        y: 179909
+        z: -3680
+        heading: 16312
+        file: 18_23.xml
+  - id: 30413
+    name: Water Undine
+    role: talk
+    spawns:
+      - x: -60672
+        y: 126592
+        z: -2957
+        heading: 0
+        file: 18_21.xml
+  - id: 30409
+    name: Earth Snake
+    role: talk
+    spawns:
+      - x: -53760
+        y: 110720
+        z: -3610
+        heading: 0
+        file: 18_21.xml
+  - id: 30289
+    name: Raymond
+    title: High Priest
+    role: change
+    spawns:
+      - x: -12784
+        y: 121709
+        z: -2952
+        heading: 32768
+        file: 19_21.xml
+  - id: 30037
+    name: Levian
+    title: High Priestess
+    role: change
+    spawns:
+      - x: -78982
+        y: 150830
+        z: -3033
+        heading: 32768
+        file: 17_22.xml
+  - id: 30070
+    name: Sylvain
+    title: High Priest
+    role: change
+    spawns:
+      - x: 15795
+        y: 142347
+        z: -2680
+        heading: 64700
+        file: 20_22.xml
+  - id: 32098
+    name: Celes
+    title: Grand Magister
+    role: change
+    spawns:
+      - x: 88560
+        y: -145062
+        z: -1288
+        heading: 49152
+        file: 22_13.xml
+  - id: 30031
+    name: Biotin
+    title: High Priest
+    role: change
+    spawns:
+      - x: -84516
+        y: 245449
+        z: -3714
+        heading: 40960
+        file: 17_25.xml
+mobs:
+  - id: 20359
+    name: Ratman Warrior
+    spawn_mode: world
+  - id: 27030
+    name: Water Seer
+    title: Quest Monster
+    spawn_mode: world
+  - id: 20021
+    name: Red Bear
+    spawn_mode: world
+steps:
+  - id: accept
+    type: event
+    cond_from: created
+    cond_to: 1
+    npc_id: 30391
+    dialog_start: 30391-04.htm
+    dialog_bypass: 30391-08.htm
+    prerequisites:
+      class_id: 10
+      min_level: 19
+      must_not_have_item: 1292
+  - id: flame_map
+    type: talk
+    cond_from: 1
+    cond_to: 2
+    npc_id: 30411
+    dialog: 30411-01.htm
+    give_items:
+      - id: 1280
+        name: Map of Luster
+        count: 1
+  - id: collect_flame_key
+    type: kill
+    cond_from: 2
+    cond_to: 3
+    mob_ids: [20359]
+    drop_items:
+      - id: 1281
+        name: Key of Flame
+        count: 1
+    notes: Аргумент шанса dropItems — 800000.
+  - id: flame_earring
+    type: deliver
+    cond_from: 3
+    cond_to: 4
+    npc_id: 30411
+    dialog: 30411-03.htm
+    give_items:
+      - id: 1282
+        name: Flame Earring
+        count: 1
+    take_items:
+      - id: 1281
+        name: Key of Flame
+        count: 1
+      - id: 1280
+        name: Map of Luster
+        count: 1
+  - id: wind_mirror
+    type: talk
+    cond_from: 4
+    cond_to: 5
+    npc_id: 30412
+    dialog: 30412-01.htm
+    give_items:
+      - id: 1283
+        name: Broken Bronze Mirror
+        count: 1
+  - id: lizardman_exchange
+    type: event
+    cond_from: 5
+    cond_to: 6
+    npc_id: 30410
+    dialog_start: 30410-01.htm
+    dialog_bypass: 30410-03.htm
+    give_items:
+      - id: 1284
+        name: Wind Feather
+        count: 1
+    take_items:
+      - id: 1283
+        name: Broken Bronze Mirror
+        count: 1
+    notes: 'Промежуточные страницы: 30410-02.htm.'
+  - id: wind_bangle
+    type: deliver
+    cond_from: 6
+    cond_to: 7
+    npc_id: 30412
+    dialog: 30412-03.htm
+    give_items:
+      - id: 1285
+        name: Wind Bangle
+        count: 1
+    take_items:
+      - id: 1284
+        name: Wind Feather
+        count: 1
+  - id: undine_diary
+    type: talk
+    cond_from: 7
+    cond_to: 8
+    npc_id: 30413
+    dialog: 30413-01.htm
+    give_items:
+      - id: 1286
+        name: Rama's Diary
+        count: 1
+  - id: collect_pebbles
+    type: kill
+    cond_from: 8
+    cond_to: 9
+    mob_ids: [27030]
+    drop_items:
+      - id: 1287
+        name: Sparkle Pebble
+        count: 2
+    notes: По одному за успешное убийство, аргумент шанса 800000.
+  - id: water_necklace
+    type: deliver
+    cond_from: 9
+    cond_to: 10
+    npc_id: 30413
+    dialog: 30413-03.htm
+    give_items:
+      - id: 1288
+        name: Water Necklace
+        count: 1
+    take_items:
+      - id: 1286
+        name: Rama's Diary
+        count: 1
+      - id: 1287
+        name: Sparkle Pebble
+        count: -1
+  - id: earth_coin
+    type: talk
+    cond_from: 10
+    cond_to: 11
+    npc_id: 30409
+    dialog: 30409-01.htm
+    give_items:
+      - id: 1289
+        name: Rust Gold Coin
+        count: 1
+  - id: collect_red_soil
+    type: kill
+    cond_from: 11
+    cond_to: 12
+    mob_ids: [20021]
+    drop_items:
+      - id: 1290
+        name: Red Soil
+        count: 1
+    notes: Аргумент шанса dropItems — 200000.
+  - id: earth_ring
+    type: deliver
+    cond_from: 12
+    cond_to: 13
+    npc_id: 30409
+    dialog: 30409-03.htm
+    give_items:
+      - id: 1291
+        name: Earth Ring
+        count: 1
+    take_items:
+      - id: 1290
+        name: Red Soil
+        count: 1
+      - id: 1289
+        name: Rust Gold Coin
+        count: 1
+  - id: parina_finish
+    type: deliver
+    cond_from: 13
+    cond_to: completed
+    npc_id: 30391
+    dialog: 30391-06.htm
+    give_items:
+      - id: 1292
+        name: Bead of Season
+        count: 1
+    take_items:
+      - id: 1291
+        name: Earth Ring
+        count: 1
+      - id: 1282
+        name: Flame Earring
+        count: 1
+      - id: 1288
+        name: Water Necklace
+        count: 1
+      - id: 1285
+        name: Wind Bangle
+        count: 1
+    reward_exp: 3200
+    reward_sp: 2020
+  - id: change_class
+    type: other
+    npc_id: 30289
+    cond_from: completed
+    cond_to: completed
+    prerequisites:
+      class_id: 10
+      min_level: 20
+      must_have_item: 1292
+    take_items:
+      - id: 1292
+        name: Bead of Season
+        count: 1
+    notes: 'В FirstClassChange.java выбрать Human Wizard (событие HWI). Нужен основной класс. Мастера:
+      30289, 30037, 30070, 32098, 30031.'

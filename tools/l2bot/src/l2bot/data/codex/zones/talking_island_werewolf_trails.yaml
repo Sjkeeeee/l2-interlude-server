@@ -1,0 +1,87 @@
+schema_version: 1
+id: talking_island_werewolf_trails
+name:
+  en: Talking Island Werewolf Trails
+  ru: Тропы оборотней Говорящего Острова
+level_range: [7, 12]
+nearest_town:
+  id: talking_island_village
+  name_en: Talking Island Village
+  name_ru: Деревня Говорящего Острова
+  gatekeeper_npc_id: 30006
+  gatekeeper_name: Roxxy
+  gatekeeper_pos: {x: -84108, y: 244604, z: -3729, heading: 40960, file: 17_25.xml}
+recommended: both
+hunting_points:
+  - id: scout_trail
+    x: -96627
+    y: 233940
+    z: -3530
+    radius: 3918
+    file: 17_25.xml
+    territory: gludio31_1725_25
+  - id: hunter_trail
+    x: -102211
+    y: 240257
+    z: -3428
+    radius: 3404
+    file: 16_25.xml
+    territory: gludio31_1625_07
+  - id: chieftain_field
+    x: -105845
+    y: 238206
+    z: -3445
+    radius: 2705
+    file: 16_25.xml
+    territory: gludio31_1625_08
+monsters:
+  - id: 20131
+    name: Orc Grunt
+    level: 7
+    aggressive: true
+    aggro_range: 1000
+    clan: orc_clan
+  - id: 20006
+    name: Orc Archer
+    level: 8
+    aggressive: true
+    aggro_range: 1000
+    clan: orc_clan
+  - id: 20326
+    name: Goblin Scout
+    level: 8
+    aggressive: true
+    aggro_range: 1000
+    clan: goblin_clan
+  - id: 20132
+    name: Werewolf
+    level: 9
+    aggressive: true
+    aggro_range: 1000
+    clan: werewolf_clan
+  - id: 20343
+    name: Werewolf Hunter
+    level: 10
+    aggressive: true
+    aggro_range: 1000
+    clan: werewolf_clan
+  - id: 20342
+    name: Werewolf Chieftain
+    level: 12
+    aggressive: true
+    aggro_range: 1000
+    clan: werewolf_clan
+dangers:
+  packs:
+    - clan: orc_clan
+      monster_ids: [20006, 20093, 20096, 20130, 20131]
+    - clan: werewolf_clan
+      monster_ids: [20132, 20342, 20343]
+  raid_bosses: []
+  strong_mobs:
+    - id: 20016
+      name: Stone Golem
+      level: 13
+      note: На соседней территории у границы точки.
+notes: На scout_trail встречаются Orc Grunt и Goblin Scout. На более дальних точках к Werewolf добавляются Hunter
+  и Chieftain.

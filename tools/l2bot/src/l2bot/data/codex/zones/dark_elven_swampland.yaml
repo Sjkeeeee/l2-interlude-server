@@ -1,0 +1,89 @@
+schema_version: 1
+id: dark_elven_swampland
+name:
+  en: Dark Elven Swampland
+  ru: Болота Тёмных Эльфов
+level_range: [12, 16]
+nearest_town:
+  id: dark_elven_village
+  name_en: Dark Elven Village
+  name_ru: Деревня Тёмных Эльфов
+  gatekeeper_npc_id: 30134
+  gatekeeper_name: Jasmine
+  gatekeeper_pos: {x: 9670, y: 15537, z: -4574, heading: 5892, file: 20_18.xml}
+recommended: both
+hunting_points:
+  - id: zombie_edge
+    x: -20769
+    y: 40718
+    z: -3358
+    radius: 4757
+    file: 19_19.xml
+    territory: oren11_1919_03
+  - id: stone_soldier_field
+    x: -17646
+    y: 44427
+    z: -3558
+    radius: 5730
+    file: 19_19.xml
+    territory: oren11_1919_10
+  - id: dark_horror_field
+    x: -22267
+    y: 52583
+    z: -3558
+    radius: 5551
+    file: 19_19.xml
+    territory: oren11_1919_08
+monsters:
+  - id: 20015
+    name: Marsh Zombie
+    level: 13
+    aggressive: true
+    aggro_range: 1000
+    clan: npc_clan_20015
+  - id: 20433
+    name: Festering Bat
+    level: 13
+    aggressive: true
+    aggro_range: 1000
+    clan: npc_clan_20433
+  - id: 20020
+    name: Marsh Zombie Lord
+    level: 14
+    aggressive: true
+    aggro_range: 1000
+    clan: npc_clan_20020
+  - id: 20379
+    name: Stone Soldier
+    level: 14
+    aggressive: true
+    aggro_range: 1000
+    clan: npc_clan_20379
+  - id: 20025
+    name: Lesser Dark Horror
+    level: 15
+    aggressive: true
+    aggro_range: 1000
+    clan: npc_clan_20025
+  - id: 20392
+    name: Redeye Bat
+    level: 15
+    aggressive: true
+    aggro_range: 1000
+    clan: npc_clan_20392
+  - id: 20105
+    name: Dark Horror
+    level: 16
+    aggressive: true
+    aggro_range: 1000
+    clan: null
+dangers:
+  packs: []
+  raid_bosses: []
+  strong_mobs:
+    - id: 27079
+      name: Black Willow Lurker
+      level: 39
+      note: На соседней территории у границы точки.
+notes: У zombie_edge встречаются Marsh Zombie и Festering Bat. На dark_horror_field появляются Dark Horror и Redeye
+  Bat.

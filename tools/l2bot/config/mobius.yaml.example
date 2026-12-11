@@ -1,0 +1,17 @@
+# Сохранить копию как mobius.local.yaml. Не сохранять реальные данные в Git.
+server: mobius
+login:
+  host: 127.0.0.1
+  port: 2106
+game:
+  protocol: 746
+account:
+  login: ""
+  password: ""
+character:
+  name: ""
+  race: 1
+  class_id: 25
+start_mode: fresh
+panel:
+  enabled: false

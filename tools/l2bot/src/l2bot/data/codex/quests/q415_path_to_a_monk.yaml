@@ -1,0 +1,545 @@
+schema_version: 1
+slug: q415_path_to_a_monk
+quest_id: 415
+name: Path to a Monk
+java_file: Q415_PathToAMonk.java
+html_dir: Q415_PathToAMonk
+profession_level: 1
+source_class_ids: [44]
+target_class_id: 47
+min_level: 19
+mark_item_id: 1615
+rewards:
+  exp: 3200
+  sp: 4230
+  items:
+    - id: 1615
+      name: Khavatari Totem
+      count: 1
+notes: Все убийства из addMyDying должны проходить с типом атаки DUALFIST или FIST. Иной тип вызывает
+  exitQuest(true). После письма Rosheek можно выбрать Kasman (1500 SP) или Aren и Moira (4230 SP).
+  Для мобов 20479, 20478, 20415, 20017, 20359, 20024, 20014, 20476, 21118 индекс указывает quest_spawn_only,
+  а в Java этого квеста их addSpawn не указан. Координаты и событие появления для них в архиве отсутствуют.
+npcs:
+  - id: 30587
+    name: Gantaki Zu Urutu
+    role: start
+    spawns:
+      - x: -44624
+        y: -111873
+        z: -238
+        heading: 40960
+        file: 18_14.xml
+  - id: 30590
+    name: Rosheek
+    title: Khavatari
+    role: talk
+    spawns:
+      - x: 12432
+        y: -141808
+        z: -1877
+        heading: 16384
+        file: 20_13.xml
+  - id: 30501
+    name: Kasman
+    title: Prefect
+    role: talk
+    spawns:
+      - x: -80448
+        y: 153408
+        z: -3176
+        heading: 32000
+        file: 17_22.xml
+  - id: 30591
+    name: Toruku
+    title: Khavatari
+    role: talk
+    spawns:
+      - x: -69734
+        y: 116264
+        z: -3536
+        heading: 16384
+        file: 17_21.xml
+  - id: 32056
+    name: Aren
+    title: Khavatari
+    role: talk
+    spawns:
+      - x: 26828
+        y: -125028
+        z: -704
+        heading: 23536
+        file: 20_14.xml
+  - id: 31979
+    name: Moira
+    title: Seer
+    role: talk
+    spawns:
+      - x: 89988
+        y: -143176
+        z: -1519
+        heading: 59000
+        file: 22_13.xml
+  - id: 30565
+    name: Kakai
+    title: Flame Lord
+    role: change
+    spawns:
+      - x: -46768
+        y: -113610
+        z: -3
+        heading: 0
+        file: 18_14.xml
+  - id: 30500
+    name: Osborn
+    title: High Prefect
+    role: change
+    spawns:
+      - x: -80386
+        y: 153282
+        z: -3176
+        heading: 32000
+        file: 17_22.xml
+  - id: 30505
+    name: Drikus
+    title: High Prefect
+    role: change
+    spawns:
+      - x: -12823
+        y: 124887
+        z: -3126
+        heading: 0
+        file: 19_21.xml
+  - id: 30508
+    name: Castor
+    title: High Prefect
+    role: change
+    spawns:
+      - x: 19932
+        y: 143232
+        z: -3040
+        heading: 63000
+        file: 20_22.xml
+  - id: 32097
+    name: Finker
+    title: High Prefect
+    role: change
+    spawns:
+      - x: 89943
+        y: -143213
+        z: -1525
+        heading: 62136
+        file: 22_13.xml
+mobs:
+  - id: 20479
+    name: Kasha Bear
+    spawn_mode: world
+  - id: 20478
+    name: Kasha Blade Spider
+    spawn_mode: world
+  - id: 20415
+    name: Scarlet Salamander
+    spawn_mode: world
+  - id: 20017
+    name: Vuku Orc Fighter
+    spawn_mode: world
+  - id: 20359
+    name: Ratman Warrior
+    spawn_mode: world
+  - id: 20024
+    name: Langk Lizardman Warrior
+    spawn_mode: world
+  - id: 20014
+    name: Felim Lizardman Warrior
+    spawn_mode: world
+  - id: 20476
+    name: Kasha Fang Spider
+    spawn_mode: world
+  - id: 21118
+    name: Baar Dre Vanul
+    spawn_mode: world
+steps:
+  - id: accept
+    type: event
+    cond_from: created
+    cond_to: 1
+    npc_id: 30587
+    dialog_start: 30587-01.htm
+    dialog_bypass: 30587-06.htm
+    give_items:
+      - id: 1593
+        name: Pomegranate
+        count: 1
+    prerequisites:
+      class_id: 44
+      min_level: 19
+      must_not_have_item: 1615
+    notes: 'Промежуточные страницы: 30587-05.htm.'
+  - id: rosheek_first_pouch
+    type: deliver
+    cond_from: 1
+    cond_to: 2
+    npc_id: 30590
+    dialog: 30590-01.htm
+    give_items:
+      - id: 1594
+        name: 1st Leather Pouch
+        count: 1
+    take_items:
+      - id: 1593
+        name: Pomegranate
+        count: 1
+  - id: collect_bear_claws
+    type: kill
+    cond_from: 2
+    cond_to: 3
+    mob_ids: [20479]
+    drop_items:
+      - id: 1600
+        name: Kasha Bear Claw
+        count: 5
+    notes: По одному трофею за убийство. При пятом трофее скрипт сразу заменяет пустую сумку полной.
+    prerequisites:
+      weapon_types:
+        - DUALFIST
+        - FIST
+    take_items:
+      - id: 1600
+        name: Kasha Bear Claw
+        count: -1
+      - id: 1594
+        name: 1st Leather Pouch
+        count: 1
+    give_items:
+      - id: 1597
+        name: 1st Leather Pouch (Full)
+        count: 1
+  - id: rosheek_second_pouch
+    type: deliver
+    cond_from: 3
+    cond_to: 4
+    npc_id: 30590
+    dialog: 30590-03.htm
+    give_items:
+      - id: 1595
+        name: 2nd Leather Pouch
+        count: 1
+    take_items:
+      - id: 1597
+        name: 1st Leather Pouch (Full)
+        count: 1
+  - id: collect_spider_talons
+    type: kill
+    cond_from: 4
+    cond_to: 5
+    mob_ids: [20478]
+    drop_items:
+      - id: 1601
+        name: Kasha Blade Spider Talon
+        count: 5
+    notes: По одному трофею за убийство. При пятом трофее скрипт сразу заменяет пустую сумку полной.
+    prerequisites:
+      weapon_types:
+        - DUALFIST
+        - FIST
+    take_items:
+      - id: 1601
+        name: Kasha Blade Spider Talon
+        count: -1
+      - id: 1595
+        name: 2nd Leather Pouch
+        count: 1
+    give_items:
+      - id: 1598
+        name: 2nd Leather Pouch (Full)
+        count: 1
+  - id: rosheek_third_pouch
+    type: deliver
+    cond_from: 5
+    cond_to: 6
+    npc_id: 30590
+    dialog: 30590-05.htm
+    give_items:
+      - id: 1596
+        name: 3rd Leather Pouch
+        count: 1
+    take_items:
+      - id: 1598
+        name: 2nd Leather Pouch (Full)
+        count: 1
+  - id: collect_salamander_scales
+    type: kill
+    cond_from: 6
+    cond_to: 7
+    mob_ids: [20415]
+    drop_items:
+      - id: 1602
+        name: Scarlet Salamander Scale
+        count: 5
+    notes: По одному трофею за убийство. При пятом трофее скрипт сразу заменяет пустую сумку полной.
+    prerequisites:
+      weapon_types:
+        - DUALFIST
+        - FIST
+    take_items:
+      - id: 1602
+        name: Scarlet Salamander Scale
+        count: -1
+      - id: 1596
+        name: 3rd Leather Pouch
+        count: 1
+    give_items:
+      - id: 1599
+        name: 3rd Leather Pouch (Full)
+        count: 1
+  - id: rosheek_scroll_and_letter
+    type: deliver
+    cond_from: 7
+    cond_to: 8
+    npc_id: 30590
+    dialog: 30590-07.htm
+    give_items:
+      - id: 1603
+        name: Fiery Spirit Scroll
+        count: 1
+      - id: 1604
+        name: Rosheek's Letter
+        count: 1
+    take_items:
+      - id: 1599
+        name: 3rd Leather Pouch (Full)
+        count: 1
+  - id: choose_kasman
+    type: event
+    cond_from: 8
+    cond_to: 9
+    npc_id: 30587
+    dialog_start: 30587-09.htm
+    dialog_bypass: 30587-09a.htm
+    give_items:
+      - id: 1605
+        name: Gantaki's Letter of Recommendation
+        count: 1
+    take_items:
+      - id: 1604
+        name: Rosheek's Letter
+        count: 1
+  - id: kasman_fig
+    type: deliver
+    cond_from: 9
+    cond_to: 10
+    npc_id: 30501
+    dialog: 30501-01.htm
+    give_items:
+      - id: 1606
+        name: Fig
+        count: 1
+    take_items:
+      - id: 1605
+        name: Gantaki's Letter of Recommendation
+        count: 1
+  - id: toruku_pouch
+    type: deliver
+    cond_from: 10
+    cond_to: 11
+    npc_id: 30591
+    dialog: 30591-01.htm
+    give_items:
+      - id: 1607
+        name: 4th Leather Pouch
+        count: 1
+    take_items:
+      - id: 1606
+        name: Fig
+        count: 1
+  - id: fill_toruku_pouch
+    type: kill
+    cond_from: 11
+    cond_to: 12
+    mob_ids: [20017, 20359, 20024, 20014]
+    drop_items:
+      - id: 1609
+        name: Vuku Orc Tusk
+        count: 3
+      - id: 1610
+        name: Ratman Fang
+        count: 3
+      - id: 1611
+        name: Langk Lizardman Tooth
+        count: 3
+      - id: 1612
+        name: Felim Lizardman Tooth
+        count: 3
+    notes: 'Соответствие моб → трофей: 20017 → 1609, 20359 → 1610, 20024 → 1611, 20014 → 1612. Порядок
+      свободный. После третьего трофея последнего вида скрипт заменяет пустую сумку полной.'
+    prerequisites:
+      weapon_types:
+        - DUALFIST
+        - FIST
+    take_items:
+      - id: 1609
+        name: Vuku Orc Tusk
+        count: -1
+      - id: 1610
+        name: Ratman Fang
+        count: -1
+      - id: 1611
+        name: Langk Lizardman Tooth
+        count: -1
+      - id: 1612
+        name: Felim Lizardman Tooth
+        count: -1
+      - id: 1607
+        name: 4th Leather Pouch
+        count: 1
+    give_items:
+      - id: 1608
+        name: 4th Leather Pouch (Full)
+        count: 1
+  - id: toruku_scroll_and_letter
+    type: deliver
+    cond_from: 12
+    cond_to: 13
+    npc_id: 30591
+    dialog: 30591-03.htm
+    give_items:
+      - id: 1613
+        name: Iron Will Scroll
+        count: 1
+      - id: 1614
+        name: Toruku's Letter
+        count: 1
+    take_items:
+      - id: 1608
+        name: 4th Leather Pouch (Full)
+        count: 1
+  - id: kasman_finish
+    type: deliver
+    cond_from: 13
+    cond_to: completed
+    npc_id: 30501
+    dialog: 30501-04.htm
+    give_items:
+      - id: 1615
+        name: Khavatari Totem
+        count: 1
+    take_items:
+      - id: 1603
+        name: Fiery Spirit Scroll
+        count: 1
+      - id: 1613
+        name: Iron Will Scroll
+        count: 1
+      - id: 1614
+        name: Toruku's Letter
+        count: 1
+    reward_exp: 3200
+    notes: В этой ветке начисляется 1500 SP.
+  - id: choose_aren
+    type: event
+    cond_from: 8
+    cond_to: 14
+    npc_id: 30587
+    dialog_start: 30587-09.htm
+    dialog_bypass: 30587-09b.htm
+    take_items:
+      - id: 1604
+        name: Rosheek's Letter
+        count: 1
+  - id: aren_trial
+    type: event
+    cond_from: 14
+    cond_to: 15
+    npc_id: 32056
+    dialog_start: 32056-01.htm
+    dialog_bypass: 32056-03.htm
+    notes: 'Промежуточные страницы: 32056-02.htm.'
+  - id: collect_kasha_teeth
+    type: kill
+    cond_from: 15
+    cond_to: 16
+    mob_ids: [20478, 20476]
+    drop_items:
+      - id: 8545
+        name: Kasha Spider's Tooth
+        count: 6
+        from_any_of: true
+    notes: По одному зубу за успешное убийство. Аргумент шанса dropItems — 500000.
+    prerequisites:
+      weapon_types:
+        - DUALFIST
+        - FIST
+  - id: aren_exchange_teeth
+    type: deliver
+    cond_from: 16
+    cond_to: 17
+    npc_id: 32056
+    dialog: 32056-05.htm
+    take_items:
+      - id: 8545
+        name: Kasha Spider's Tooth
+        count: -1
+  - id: collect_vanul_horn
+    type: kill
+    cond_from: 17
+    cond_to: 18
+    mob_ids: [21118]
+    drop_items:
+      - id: 8546
+        name: Horn of Baar Dre Vanul
+        count: 1
+    notes: Одного убийства достаточно.
+    prerequisites:
+      weapon_types:
+        - DUALFIST
+        - FIST
+  - id: aren_exchange_horn
+    type: deliver
+    cond_from: 18
+    cond_to: 19
+    npc_id: 32056
+    dialog: 32056-07.htm
+    take_items:
+      - id: 8546
+        name: Horn of Baar Dre Vanul
+        count: -1
+  - id: aren_send_to_moira
+    type: event
+    cond_from: 19
+    cond_to: 20
+    npc_id: 32056
+    dialog_start: 32056-07.htm
+    dialog_bypass: 32056-08.htm
+  - id: moira_finish
+    type: event
+    cond_from: 20
+    cond_to: completed
+    npc_id: 31979
+    dialog_start: 31979-01.htm
+    dialog_bypass: 31979-03.htm
+    give_items:
+      - id: 1615
+        name: Khavatari Totem
+        count: 1
+    take_items:
+      - id: 1603
+        name: Fiery Spirit Scroll
+        count: 1
+    reward_exp: 3200
+    reward_sp: 4230
+    notes: 'Промежуточные страницы: 31979-02.htm.'
+  - id: change_class
+    type: other
+    npc_id: 30565
+    cond_from: completed
+    cond_to: completed
+    prerequisites:
+      class_id: 44
+      min_level: 20
+      must_have_item: 1615
+    take_items:
+      - id: 1615
+        name: Khavatari Totem
+        count: 1
+    notes: 'В FirstClassChange.java выбрать Monk (событие OM). Нужен основной класс. Мастера: 30565,
+      30500, 30505, 30508, 32097.'

@@ -1,0 +1,66 @@
+schema_version: 1
+id: gludin_orc_barracks
+name:
+  en: Gludin Orc Barracks
+  ru: Лагерь орков у Глудина
+level_range: [26, 34]
+nearest_town:
+  id: gludin_village
+  name_en: Gludin Village
+  name_ru: Глудин
+  gatekeeper_npc_id: 30320
+  gatekeeper_name: Richlin
+  gatekeeper_pos: {x: -80752, y: 149776, z: -3044, heading: 20480, file: 17_22.xml}
+recommended: party
+hunting_points:
+  - id: turek_archer_field
+    x: -94144
+    y: 112533
+    z: -3316
+    radius: 2989
+    file: 17_21.xml
+    territory: gludio15_1721_10
+  - id: turek_shaman_field
+    x: -90513
+    y: 116061
+    z: -3236
+    radius: 3426
+    file: 17_21.xml
+    territory: gludio15_1721_14
+  - id: elder_patrol
+    x: -90984
+    y: 115172
+    z: -3394
+    radius: 1733
+    file: 17_21.xml
+    territory: gludio15_1721_36s
+monsters:
+  - id: 20496
+    name: Turek Orc Archer
+    level: 27
+    aggressive: true
+    aggro_range: 1000
+    clan: orc_clan
+  - id: 20501
+    name: Turek Orc Shaman
+    level: 29
+    aggressive: true
+    aggro_range: 1000
+    clan: orc_clan
+  - id: 20546
+    name: Turek Orc Elder
+    level: 34
+    aggressive: true
+    aggro_range: 1000
+    clan: orc_clan
+dangers:
+  packs:
+    - clan: orc_clan
+      monster_ids: [20496, 20501, 20546]
+  raid_bosses:
+    - id: 25063
+      name: Chertuba of Great Soul
+      level: 35
+  strong_mobs: []
+notes: В лагере стоят Turek Orc Archer и Shaman. Elder Patrol — участок для верхней границы диапазона. У границ
+  есть рейдовые цели.

@@ -1,0 +1,85 @@
+schema_version: 1
+id: dion_outskirts
+name:
+  en: Dion Outskirts
+  ru: Окрестности Диона
+level_range: [20, 24]
+nearest_town:
+  id: dion
+  name_en: Town of Dion
+  name_ru: Дион
+  gatekeeper_npc_id: 30059
+  gatekeeper_name: Trisha
+  gatekeeper_pos: {x: 15631, y: 142885, z: -2704, heading: 16000, file: 20_22.xml}
+recommended: both
+hunting_points:
+  - id: enku_approach
+    x: 16916
+    y: 136747
+    z: -3192
+    radius: 2589
+    file: 20_22.xml
+    territory: dion15_2022_04
+  - id: dion_grizzly_field
+    x: 23485
+    y: 144291
+    z: -3066
+    radius: 2515
+    file: 20_22.xml
+    territory: dion15_2022_15
+  - id: bugbear_field
+    x: 24177
+    y: 147884
+    z: -2950
+    radius: 3894
+    file: 20_22.xml
+    territory: dion15_2022_18
+monsters:
+  - id: 20203
+    name: Dion Grizzly
+    level: 20
+    aggressive: true
+    aggro_range: 1000
+    clan: null
+  - id: 20292
+    name: Enku Orc Shaman
+    level: 20
+    aggressive: true
+    aggro_range: 1000
+    clan: orc_clan
+  - id: 20291
+    name: Enku Orc Champion
+    level: 21
+    aggressive: true
+    aggro_range: 1000
+    clan: orc_clan
+  - id: 20224
+    name: Ol Mahum Ranger
+    level: 22
+    aggressive: true
+    aggro_range: 1000
+    clan: ol_mahum_clan
+  - id: 20265
+    name: Monster Eye Searcher
+    level: 22
+    aggressive: true
+    aggro_range: 1000
+    clan: npc_clan_20265
+  - id: 20062
+    name: Tumran Bugbear
+    level: 23
+    aggressive: true
+    aggro_range: 1000
+    clan: bugbear_clan
+dangers:
+  packs:
+    - clan: orc_clan
+      monster_ids: [20291, 20292]
+  raid_bosses: []
+  strong_mobs:
+    - id: 20266
+      name: Monster Eye Gazer
+      level: 25
+      note: На соседней территории у границы точки.
+notes: В ближайших полях встречаются Enku Orc Shaman, Champion и Dion Grizzly. На bugbear_field добавляются Monster
+  Eye Searcher и Tumran Bugbear.

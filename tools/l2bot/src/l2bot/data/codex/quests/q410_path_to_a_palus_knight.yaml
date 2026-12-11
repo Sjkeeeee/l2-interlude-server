@@ -1,0 +1,259 @@
+schema_version: 1
+slug: q410_path_to_a_palus_knight
+quest_id: 410
+name: Path to a Palus Knight
+java_file: Q410_PathToAPalusKnight.java
+html_dir: Q410_PathToAPalusKnight
+profession_level: 1
+source_class_ids: [31]
+target_class_id: 32
+min_level: 19
+mark_item_id: 1244
+rewards:
+  exp: 3200
+  sp: 1500
+  items:
+    - id: 1244
+      name: Gaze of Abyss
+      count: 1
+notes: В испытании Kalinta надо добыть панцирь и пять нитей шёлка. Cond 5 выставляет последний необходимый
+  трофей независимо от порядка. Для мобов 20049, 20043, 20038 индекс указывает quest_spawn_only, а
+  в Java этого квеста их addSpawn не указан. Координаты и событие появления для них в архиве отсутствуют.
+npcs:
+  - id: 30329
+    name: Virgil
+    title: Master
+    role: start
+    spawns:
+      - x: -12791
+        y: 123259
+        z: -3102
+        heading: 49152
+        file: 19_21.xml
+  - id: 30422
+    name: Kalinta
+    title: Abyssal Celebrant
+    role: talk
+    spawns:
+      - x: -84400
+        y: 149872
+        z: -3129
+        heading: 49152
+        file: 17_22.xml
+  - id: 30290
+    name: Xenos
+    title: Grand Master
+    role: change
+    spawns:
+      - x: -84401
+        y: 149606
+        z: -3127
+        heading: 16384
+        file: 17_22.xml
+  - id: 30297
+    name: Tobias
+    title: Grand Master
+    role: change
+    spawns:
+      - x: -12892
+        y: 123143
+        z: -3102
+        heading: 0
+        file: 19_21.xml
+  - id: 30462
+    name: Tronix
+    title: Grand Master
+    role: change
+    spawns:
+      - x: 17168
+        y: 146720
+        z: -3085
+        heading: 2500
+        file: 20_22.xml
+  - id: 30358
+    name: Thifiell
+    title: Tetrarch
+    role: change
+    spawns:
+      - x: 10775
+        y: 14190
+        z: -4242
+        heading: 14500
+        file: 20_18.xml
+mobs:
+  - id: 20049
+    name: Lycanthrope
+    spawn_mode: world
+  - id: 20043
+    name: Arachnid Tracker
+    spawn_mode: world
+  - id: 20038
+    name: Poison Spider
+    spawn_mode: world
+steps:
+  - id: accept
+    type: event
+    cond_from: created
+    cond_to: 1
+    npc_id: 30329
+    dialog_start: 30329-01.htm
+    dialog_bypass: 30329-06.htm
+    give_items:
+      - id: 1237
+        name: Palus Talisman
+        count: 1
+    prerequisites:
+      class_id: 31
+      min_level: 19
+      must_not_have_item: 1244
+    notes: 'Промежуточные страницы: 30329-05.htm.'
+  - id: collect_lycanthrope_skulls
+    type: kill
+    cond_from: 1
+    cond_to: 2
+    mob_ids: [20049]
+    drop_items:
+      - id: 1238
+        name: Lycanthrope Skull
+        count: 13
+    notes: По одному черепу за убийство.
+  - id: virgil_letter
+    type: event
+    cond_from: 2
+    cond_to: 3
+    npc_id: 30329
+    dialog_start: 30329-09.htm
+    dialog_bypass: 30329-10.htm
+    give_items:
+      - id: 1239
+        name: Virgil's Letter
+        count: 1
+    take_items:
+      - id: 1238
+        name: Lycanthrope Skull
+        count: -1
+      - id: 1237
+        name: Palus Talisman
+        count: 1
+  - id: kalinta_talisman
+    type: event
+    cond_from: 3
+    cond_to: 4
+    npc_id: 30422
+    dialog_start: 30422-01.htm
+    dialog_bypass: 30422-02.htm
+    give_items:
+      - id: 1240
+        name: Morte Talisman
+        count: 1
+    take_items:
+      - id: 1239
+        name: Virgil's Letter
+        count: 1
+  - id: collect_silk_first
+    type: kill
+    cond_from: 4
+    cond_to: 4
+    mob_ids: [20043]
+    drop_items:
+      - id: 1242
+        name: Arachnid Tracker Silk
+        count: 5
+    notes: По одной нити за убийство до пяти.
+    prerequisites:
+      must_not_have_item: 1241
+  - id: collect_carapace_last
+    type: kill
+    cond_from: 4
+    cond_to: 5
+    mob_ids: [20038]
+    drop_items:
+      - id: 1241
+        name: Predator's Carapace
+        count: 1
+    notes: При уже собранных пяти нитях панцирь завершает охоту.
+    prerequisites:
+      required_items:
+        - id: 1242
+          count: 5
+  - id: collect_carapace_first
+    type: kill
+    cond_from: 4
+    cond_to: 4
+    mob_ids: [20038]
+    drop_items:
+      - id: 1241
+        name: Predator's Carapace
+        count: 1
+    notes: Альтернативный порядок, если ещё нет пяти нитей.
+    prerequisites:
+      item_count_below:
+        id: 1242
+        count: 5
+      must_not_have_item: 1241
+  - id: collect_silk_last
+    type: kill
+    cond_from: 4
+    cond_to: 5
+    mob_ids: [20043]
+    drop_items:
+      - id: 1242
+        name: Arachnid Tracker Silk
+        count: 5
+    notes: Если панцирь уже в инвентаре, пятая нить меняет cond на 5.
+    prerequisites:
+      required_items:
+        - id: 1241
+          count: 1
+  - id: kalinta_coffin
+    type: event
+    cond_from: 5
+    cond_to: 6
+    npc_id: 30422
+    dialog_start: 30422-05.htm
+    dialog_bypass: 30422-06.htm
+    give_items:
+      - id: 1243
+        name: Coffin of Eternal Rest
+        count: 1
+    take_items:
+      - id: 1242
+        name: Arachnid Tracker Silk
+        count: -1
+      - id: 1240
+        name: Morte Talisman
+        count: 1
+      - id: 1241
+        name: Predator's Carapace
+        count: -1
+  - id: virgil_finish
+    type: deliver
+    cond_from: 6
+    cond_to: completed
+    npc_id: 30329
+    dialog: 30329-11.htm
+    give_items:
+      - id: 1244
+        name: Gaze of Abyss
+        count: 1
+    take_items:
+      - id: 1243
+        name: Coffin of Eternal Rest
+        count: 1
+    reward_exp: 3200
+    reward_sp: 1500
+  - id: change_class
+    type: other
+    npc_id: 30290
+    cond_from: completed
+    cond_to: completed
+    prerequisites:
+      class_id: 31
+      min_level: 20
+      must_have_item: 1244
+    take_items:
+      - id: 1244
+        name: Gaze of Abyss
+        count: 1
+    notes: 'В FirstClassChange.java выбрать Palus Knight (событие PK). Нужен основной класс. Мастера:
+      30290, 30297, 30462, 30358.'

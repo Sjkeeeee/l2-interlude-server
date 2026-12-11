@@ -1,0 +1,550 @@
+schema_version: 1
+slug: q215_trial_of_the_pilgrim
+quest_id: 215
+name: Trial of the Pilgrim
+java_file: Q215_TrialOfThePilgrim.java
+html_dir: Q215_TrialOfThePilgrim
+profession_level: 2
+kill_credit: last_hit
+quest_role: trial
+source_class_ids:
+  - 15
+  - 29
+  - 42
+  - 50
+target_class_ids:
+  - 16
+  - 17
+  - 30
+  - 43
+  - 51
+  - 52
+min_level: 35
+mark_item_id: 2721
+rewards:
+  exp: 77382
+  sp: 16000
+  items:
+    - id: 2721
+      name: Mark of Pilgrim
+      count: 1
+notes: Для перехода у Andellia нужен уровень 36. Покупка Book of Gerald за 100000 Adena необязательна; Dorf выдаёт
+  Gray Badge и без книги. Gerald возвращает деньги при сдаче книги на cond 8.
+npcs:
+  - id: 30648
+    name: Santiago
+    title: Hermit
+    role: start
+    spawns:
+      - x: -85002
+        y: 105749
+        z: -3593
+        heading: 20480
+        file: 17_21.xml
+  - id: 30036
+    name: Petron
+    title: Priest
+    role: talk
+    spawns:
+      - x: -85186
+        y: 245001
+        z: -3726
+        heading: 57000
+        file: 17_25.xml
+  - id: 30117
+    name: Primos
+    title: Priest
+    role: talk
+    spawns:
+      - x: 86472
+        y: 148848
+        z: -3392
+        heading: 49152
+        file: 22_22.xml
+  - id: 30191
+    name: Hollint
+    title: High Priest
+    role: change
+    spawns:
+      - x: 83634
+        y: 52927
+        z: -1443
+        heading: 16384
+        file: 22_19.xml
+  - id: 30362
+    name: Andellia
+    role: talk
+    spawns:
+      - x: 46475
+        y: 50495
+        z: -3058
+        heading: 61440
+        file: 21_19.xml
+  - id: 30513
+    name: Penatus
+    title: High Prefect
+    role: change
+    spawns:
+      - x: 80420
+        y: 144499
+        z: -3536
+        heading: 0
+        file: 22_22.xml
+  - id: 30550
+    name: Gauri Twinklerock
+    role: talk
+    spawns:
+      - x: 115563
+        y: -182923
+        z: -1448
+        heading: 8192
+        file: 23_12.xml
+  - id: 30571
+    name: Tanapi
+    title: Seer
+    role: talk
+    spawns:
+      - x: -45863
+        y: -112621
+        z: -200
+        heading: 32768
+        file: 18_14.xml
+  - id: 30612
+    name: Casian
+    title: Elder
+    role: talk
+    spawns:
+      - x: -16895
+        y: 194229
+        z: -4207
+        heading: 11000
+        file: 19_23.xml
+  - id: 30649
+    name: Ancestor Martankus
+    role: talk
+    spawns:
+      - x: 21171
+        y: -107730
+        z: -3038
+        heading: 30000
+        file: 20_14.xml
+  - id: 30650
+    name: Gerald
+    title: Priest of the Earth
+    role: talk
+    spawns:
+      - x: 114990
+        y: -177294
+        z: -854
+        heading: 0
+        file: 23_12.xml
+  - id: 30651
+    name: Dorf
+    title: Wanderer
+    role: talk
+    spawns:
+      - x: 116164
+        y: -184029
+        z: -1507
+        heading: 8192
+        file: 23_12.xml
+  - id: 30652
+    name: Uruha
+    role: talk
+    spawns:
+      - x: -11692
+        y: 57028
+        z: -3718
+        heading: 16384
+        file: 19_19.xml
+  - id: 31328
+    name: Innocentin
+    title: High Priest
+    role: change
+    spawns:
+      - x: 36476
+        y: -49032
+        z: -1104
+        heading: 55000
+        file: 21_16.xml
+mobs:
+  - id: 27116
+    name: Lava Salamander
+    title: Quest Monster
+    spawn_mode: world
+    spawns:
+      - x: -61264
+        y: 182384
+        z: -4821
+        heading: 0
+        file: 18_23.xml
+      - x: -61312
+        y: 182848
+        z: -4821
+        heading: 0
+        file: 18_23.xml
+      - x: -60784
+        y: 182832
+        z: -4821
+        heading: 0
+        file: 18_23.xml
+      - x: -60816
+        y: 182384
+        z: -4821
+        heading: 0
+        file: 18_23.xml
+  - id: 27117
+    name: Nahir
+    title: Quest Monster
+    spawn_mode: world
+    spawns:
+      - x: 47952
+        y: 244368
+        z: -6570
+        heading: 0
+        file: 21_25.xml
+  - id: 27118
+    name: Black Willow
+    title: Quest Monster
+    spawn_mode: world
+    notes: Индекс помечает quest_spawn_only. В Java этого квеста отсутствует вызов addSpawn для данной цели.
+steps:
+  - id: accept
+    type: event
+    cond_from: created
+    cond_to: 1
+    npc_id: 30648
+    dialog_start: 30648-03.htm
+    dialog_bypass: 30648-04.htm
+    give_items:
+      - id: 2723
+        name: Voucher of Trial
+        count: 1
+    prerequisites:
+      class_ids:
+        - 15
+        - 29
+        - 42
+        - 50
+      min_level: 35
+    skip_if_has_mark_item_id: 2721
+    notes: Если отсутствует memo secondClassChange35, при старте выдаются Dimensional Diamond (7562); количество
+      по class_id — 15 — 49, 29 — 49, 42 — 49, 50 — 49.
+  - id: give_voucher_to_tanapi
+    type: deliver
+    cond_from: 1
+    cond_to: 2
+    npc_id: 30571
+    dialog: 30571-01.htm
+    take_items:
+      - id: 2723
+        name: Voucher of Trial
+        count: 1
+  - id: receive_martankus_trial
+    type: talk
+    cond_from: 2
+    cond_to: 3
+    npc_id: 30649
+    dialog: 30649-01.htm
+  - id: gather_essence_of_flame
+    type: kill
+    requires_owner_kill: true
+    cond_from: 3
+    cond_to: 4
+    mob_ids:
+      - 27116
+    drop_items:
+      - id: 2725
+        name: Essence of Flame
+        count: 1
+        from_mob_ids:
+          - 27116
+        per_kill: 1
+        chance_raw: 200000
+  - id: bring_flame_to_martankus
+    type: event
+    cond_from: 4
+    cond_to: 5
+    npc_id: 30649
+    dialog_start: 30649-03.htm
+    dialog_bypass: 30649-04.htm
+    take_items:
+      - id: 2725
+        name: Essence of Flame
+        count: 1
+    give_items:
+      - id: 2724
+        name: Spirit of Flame
+        count: 1
+  - id: report_to_tanapi
+    type: talk
+    cond_from: 5
+    cond_to: 6
+    npc_id: 30571
+    dialog: 30571-03.htm
+  - id: get_rumor_from_gauri
+    type: talk
+    cond_from: 6
+    cond_to: 7
+    npc_id: 30550
+    dialog: 30550-01.htm
+    give_items:
+      - id: 2733
+        name: Tag of Rumor
+        count: 1
+  - id: buy_geralds_book_optional
+    type: event
+    cond_from: 7
+    cond_to: 7
+    npc_id: 30650
+    dialog_start: 30650-01.htm
+    dialog_bypass: 30650-02.htm
+    take_items:
+      - id: 57
+        name: Adena
+        count: 100000
+    give_items:
+      - id: 2726
+        name: Book of Gerald
+        count: 1
+    optional: true
+    prerequisites:
+      min_adena: 100000
+      must_not_have_item: 2726
+    notes: Если Adena меньше 100000, Java возвращает 30650-03.htm.
+  - id: receive_gray_badge
+    type: deliver
+    cond_from: 7
+    cond_to: 8
+    npc_id: 30651
+    dialog: 30651-01.htm
+    take_items:
+      - id: 2733
+        name: Tag of Rumor
+        count: 1
+    give_items:
+      - id: 2727
+        name: Gray Badge
+        count: 1
+    notes: При наличии книги Gerald возвращается 30651-02.htm с тем же обменом и cond.
+  - id: return_geralds_book_optional
+    type: deliver
+    cond_from: 8
+    cond_to: 8
+    npc_id: 30650
+    dialog: 30650-04.htm
+    take_items:
+      - id: 2726
+        name: Book of Gerald
+        count: 1
+    give_items:
+      - id: 57
+        name: Adena
+        count: 100000
+    optional: true
+    prerequisites:
+      must_have_items:
+        - 2726
+  - id: talk_to_primos
+    type: talk
+    cond_from: 8
+    cond_to: 9
+    npc_id: 30117
+    dialog: 30117-01.htm
+  - id: take_nahir_picture_from_petron
+    type: talk
+    cond_from: 9
+    cond_to: 10
+    npc_id: 30036
+    dialog: 30036-01.htm
+    give_items:
+      - id: 2728
+        name: Picture of Nahir
+        count: 1
+  - id: collect_nahirs_hair
+    type: kill
+    requires_owner_kill: true
+    cond_from: 10
+    cond_to: 11
+    mob_ids:
+      - 27117
+    # Южная клетка в 21_25_conv.dat. Это подход к Nahir, его спаун остаётся в spawnlist.
+    hunt_approach: {x: 48312, y: 244664, z: -6560}
+    drop_items:
+      - id: 2729
+        name: Hair of Nahir
+        count: 1
+        from_mob_ids:
+          - 27117
+        per_kill: 1
+        chance_raw: 200000
+  - id: return_to_petron
+    type: deliver
+    cond_from: 11
+    cond_to: 12
+    npc_id: 30036
+    dialog: 30036-03.htm
+    take_items:
+      - id: 2729
+        name: Hair of Nahir
+        count: 1
+      - id: 2728
+        name: Picture of Nahir
+        count: 1
+    give_items:
+      - id: 2730
+        name: Statue of Einhasad
+        count: 1
+  - id: receive_andellias_trial
+    type: talk
+    cond_from: 12
+    cond_to: 13
+    npc_id: 30362
+    dialog: 30362-01.htm
+    prerequisites:
+      min_level: 36
+    notes: На меньшем уровне Andellia показывает 30362-01a.htm.
+  - id: collect_willow_debris
+    type: kill
+    requires_owner_kill: true
+    cond_from: 13
+    cond_to: 14
+    mob_ids:
+      - 27118
+    drop_items:
+      - id: 2732
+        name: Debris of Willow
+        count: 1
+        from_mob_ids:
+          - 27118
+        per_kill: 1
+        chance_raw: 200000
+    notes: В 30362-02.htm Andellia направляет к водопаду на севере Neutral Zone.
+  - id: give_debris_to_uruha
+    type: event
+    cond_from: 14
+    cond_to: 15
+    npc_id: 30652
+    dialog_start: 30652-01.htm
+    dialog_bypass: 30652-02.htm
+    take_items:
+      - id: 2732
+        name: Debris of Willow
+        count: 1
+    give_items:
+      - id: 2731
+        name: Book of Darkness
+        count: 1
+  - id: keep_the_book_of_darkness
+    type: event
+    cond_from: 15
+    cond_to: 16
+    npc_id: 30362
+    dialog_start: 30362-03.htm
+    dialog_bypass: 30362-04.htm
+    prerequisites:
+      must_have_items:
+        - 2731
+  - id: burn_the_book_of_darkness
+    type: event
+    cond_from: 15
+    cond_to: 16
+    npc_id: 30362
+    dialog_start: 30362-03.htm
+    dialog_bypass: 30362-05.htm
+    take_items:
+      - id: 2731
+        name: Book of Darkness
+        count: 1
+    optional: true
+    notes: Выбор также открывает разговор с Casian. При разговоре Casian вызовет takeItems для книги, если она сохранилась.
+  - id: receive_book_of_sage
+    type: deliver
+    cond_from: 16
+    cond_to: 17
+    npc_id: 30612
+    dialog: 30612-01.htm
+    take_items:
+      - id: 2731
+        name: Book of Darkness
+        count: 1
+      - id: 2727
+        name: Gray Badge
+        count: 1
+      - id: 2724
+        name: Spirit of Flame
+        count: 1
+      - id: 2730
+        name: Statue of Einhasad
+        count: 1
+    give_items:
+      - id: 2722
+        name: Book of Sage
+        count: 1
+  - id: finish_with_santiago
+    type: deliver
+    cond_from: 17
+    cond_to: completed
+    npc_id: 30648
+    dialog: 30648-10.htm
+    take_items:
+      - id: 2722
+        name: Book of Sage
+        count: 1
+    give_items:
+      - id: 2721
+        name: Mark of Pilgrim
+        count: 1
+    reward_exp: 77382
+    reward_sp: 16000
+  - id: second_class_change
+    type: other
+    cond_from: completed
+    cond_to: completed
+    prerequisites:
+      min_level: 40
+    change_script: SecondClassChange.java
+    class_change_options:
+      - source_class_id: 15
+        target_class_id: 16
+        npc_id: 30191
+        required_item_ids:
+          - 2721
+          - 2734
+          - 2820
+      - source_class_id: 15
+        target_class_id: 17
+        npc_id: 30191
+        required_item_ids:
+          - 2721
+          - 2734
+          - 2821
+      - source_class_id: 29
+        target_class_id: 30
+        npc_id: 30191
+        required_item_ids:
+          - 2721
+          - 3140
+          - 2820
+      - source_class_id: 42
+        target_class_id: 43
+        npc_id: 31328
+        required_item_ids:
+          - 2721
+          - 3172
+          - 2821
+      - source_class_id: 50
+        target_class_id: 51
+        npc_id: 30513
+        required_item_ids:
+          - 2721
+          - 3203
+          - 3390
+      - source_class_id: 50
+        target_class_id: 52
+        npc_id: 30513
+        required_item_ids:
+          - 2721
+          - 3203
+          - 2879
+    notes: Обратиться к мастеру своего класса на основном классе, собрав три марки выбранного пути из data/index/class_change_paths.json.

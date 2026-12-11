@@ -1,0 +1,76 @@
+schema_version: 1
+id: oren_leto_lizardman_fields
+name:
+  en: Oren Leto Lizardman Fields
+  ru: Поля ящеров Лето у Орена
+level_range: [34, 38]
+nearest_town:
+  id: oren
+  name_en: Town of Oren
+  name_ru: Орен
+  gatekeeper_npc_id: 30177
+  gatekeeper_name: Valentina
+  gatekeeper_pos: {x: 82992, y: 53171, z: -1492, heading: 31000, file: 22_19.xml}
+recommended: both
+hunting_points:
+  - id: leto_approach
+    x: 91371
+    y: 91936
+    z: -3342
+    radius: 2469
+    file: 22_20.xml
+    territory: oren21_2220_20
+  - id: leto_soldier_fields
+    x: 92532
+    y: 88177
+    z: -3478
+    radius: 2674
+    file: 22_20.xml
+    territory: oren21_2220_23
+  - id: leto_warrior_fields
+    x: 95121
+    y: 84502
+    z: -3712
+    radius: 2654
+    file: 22_20.xml
+    territory: oren21_2220_24
+monsters:
+  - id: 20577
+    name: Leto Lizardman
+    level: 35
+    aggressive: true
+    aggro_range: 1000
+    clan: lizardman_clan
+  - id: 20578
+    name: Leto Lizardman Archer
+    level: 36
+    aggressive: true
+    aggro_range: 1000
+    clan: lizardman_clan
+  - id: 20579
+    name: Leto Lizardman Soldier
+    level: 37
+    aggressive: true
+    aggro_range: 1000
+    clan: lizardman_clan
+  - id: 20580
+    name: Leto Lizardman Warrior
+    level: 38
+    aggressive: true
+    aggro_range: 1000
+    clan: lizardman_clan
+dangers:
+  packs:
+    - clan: lizardman_clan
+      monster_ids: [20577, 20578, 20579, 20580, 20581]
+  raid_bosses:
+    - id: 25064
+      name: Wizard of Storm Teruk
+      level: 40
+  strong_mobs:
+    - id: 20581
+      name: Leto Lizardman Shaman
+      level: 39
+      note: На соседней территории у границы точки.
+notes: На подходе есть Leto Lizardman, Archer и Soldier. В дальнем поле появляется Warrior. Следите за соседними
+  группами ящеров.

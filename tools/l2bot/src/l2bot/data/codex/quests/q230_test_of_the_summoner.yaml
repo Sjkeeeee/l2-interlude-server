@@ -1,0 +1,1561 @@
+schema_version: 1
+slug: q230_test_of_the_summoner
+quest_id: 230
+name: Test of the Summoner
+java_file: Q230_TestOfTheSummoner.java
+html_dir: Q230_TestOfTheSummoner
+profession_level: 2
+kill_credit: last_hit
+quest_role: test
+source_class_ids: &id001
+  - 11
+  - 26
+  - 39
+target_class_ids:
+  - 14
+  - 28
+  - 41
+min_level: 39
+mark_item_id: 3336
+rewards:
+  exp: 148409
+  sp: 30000
+  items:
+    - id: 3336
+      name: Mark of Summoner
+      count: 1
+notes: Lara выдаёт случайный список из пяти. По каждому списку нужно 30 предметов каждого из двух видов. За сдачу
+  дают две Beginner's Arcana, а на каждую попытку дуэли расходуется одна. Победите всех шестерых противников
+  с одним и тем же слугой в пределах каждой дуэли. При первом ударе HP противника должен быть полным. В Java
+  начало дуэли связано с умением 4126. Реализация вызова противника и мировые точки для этих шаблонов в архиве
+  отсутствуют.
+npcs:
+  - id: 30634
+    name: Galatea
+    title: High Summoner
+    role: start
+    spawns:
+      - x: -81199
+        y: 151904
+        z: -3118
+        heading: 27000
+        file: 17_22.xml
+  - id: 30063
+    name: Lara
+    title: Trader
+    role: talk
+    spawns:
+      - x: 19223
+        y: 146228
+        z: -3069
+        heading: 49152
+        file: 20_22.xml
+  - id: 30635
+    name: Almors
+    title: Summoner
+    role: talk
+    spawns:
+      - x: -118618
+        y: 233239
+        z: -2910
+        heading: 32768
+        file: 16_25.xml
+  - id: 30636
+    name: Camoniell
+    title: Summoner
+    role: talk
+    spawns:
+      - x: 23471
+        y: 188092
+        z: -3604
+        heading: 16384
+        file: 20_23.xml
+  - id: 30637
+    name: Belthus
+    title: Summoner
+    role: talk
+    spawns:
+      - x: 23066
+        y: 118944
+        z: -3705
+        heading: 8192
+        file: 20_21.xml
+  - id: 30638
+    name: Basilla
+    title: Summoner
+    role: talk
+    spawns:
+      - x: -23896
+        y: 207797
+        z: -3176
+        heading: 16384
+        file: 19_24.xml
+  - id: 30639
+    name: Celestiel
+    title: Summoner
+    role: talk
+    spawns:
+      - x: 17925
+        y: 86183
+        z: -3616
+        heading: 8192
+        file: 20_20.xml
+  - id: 30640
+    name: Brynthea
+    title: Summoner
+    role: talk
+    spawns:
+      - x: 106345
+        y: 135523
+        z: -3415
+        heading: 0
+        file: 23_22.xml
+  - id: 30115
+    name: Jurek
+    title: Grand Magister
+    role: change
+    spawns:
+      - x: 85823
+        y: 153248
+        z: -3494
+        heading: 49152
+        file: 22_22.xml
+  - id: 30195
+    name: Brecson
+    title: Grand Master
+    role: change
+    spawns:
+      - x: 83201
+        y: 55005
+        z: -1508
+        heading: 49152
+        file: 22_19.xml
+mobs:
+  - id: 20089
+    name: Noble Ant
+    spawn_mode: world
+    notes: В индексе нет мировых точек. В Java этого квеста есть обработчик убийства, а отдельный вызов моба
+      не указан.
+  - id: 20090
+    name: Noble Ant Leader
+    spawn_mode: world
+    notes: В индексе нет мировых точек. В Java этого квеста есть обработчик убийства, а отдельный вызов моба
+      не указан.
+  - id: 20176
+    name: Wyrm
+    spawn_mode: world
+    notes: В индексе нет мировых точек. В Java этого квеста есть обработчик убийства, а отдельный вызов моба
+      не указан.
+  - id: 20192
+    name: Tyrant
+    spawn_mode: world
+    notes: В индексе нет мировых точек. В Java этого квеста есть обработчик убийства, а отдельный вызов моба
+      не указан.
+  - id: 20193
+    name: Tyrant Kingpin
+    spawn_mode: world
+    notes: В индексе нет мировых точек. В Java этого квеста есть обработчик убийства, а отдельный вызов моба
+      не указан.
+  - id: 20267
+    name: Breka Orc
+    spawn_mode: world
+    notes: В индексе нет мировых точек. В Java этого квеста есть обработчик убийства, а отдельный вызов моба
+      не указан.
+  - id: 20268
+    name: Breka Orc Archer
+    spawn_mode: world
+    notes: В индексе нет мировых точек. В Java этого квеста есть обработчик убийства, а отдельный вызов моба
+      не указан.
+  - id: 20269
+    name: Breka Orc Shaman
+    spawn_mode: world
+    notes: В индексе нет мировых точек. В Java этого квеста есть обработчик убийства, а отдельный вызов моба
+      не указан.
+  - id: 20270
+    name: Breka Orc Overlord
+    spawn_mode: world
+    notes: В индексе нет мировых точек. В Java этого квеста есть обработчик убийства, а отдельный вызов моба
+      не указан.
+  - id: 20271
+    name: Breka Orc Warrior
+    spawn_mode: world
+    notes: В индексе нет мировых точек. В Java этого квеста есть обработчик убийства, а отдельный вызов моба
+      не указан.
+  - id: 20552
+    name: Fettered Soul
+    spawn_mode: world
+    notes: В индексе нет мировых точек. В Java этого квеста есть обработчик убийства, а отдельный вызов моба
+      не указан.
+  - id: 20553
+    name: Windsus
+    spawn_mode: world
+    notes: В индексе нет мировых точек. В Java этого квеста есть обработчик убийства, а отдельный вызов моба
+      не указан.
+  - id: 20555
+    name: Giant Fungus
+    spawn_mode: world
+    notes: В индексе нет мировых точек. В Java этого квеста есть обработчик убийства, а отдельный вызов моба
+      не указан.
+  - id: 20563
+    name: Manashen Gargoyle
+    spawn_mode: world
+    notes: В индексе нет мировых точек. В Java этого квеста есть обработчик убийства, а отдельный вызов моба
+      не указан.
+  - id: 20577
+    name: Leto Lizardman
+    spawn_mode: world
+    notes: В индексе нет мировых точек. В Java этого квеста есть обработчик убийства, а отдельный вызов моба
+      не указан.
+  - id: 20578
+    name: Leto Lizardman Archer
+    spawn_mode: world
+    notes: В индексе нет мировых точек. В Java этого квеста есть обработчик убийства, а отдельный вызов моба
+      не указан.
+  - id: 20579
+    name: Leto Lizardman Soldier
+    spawn_mode: world
+    notes: В индексе нет мировых точек. В Java этого квеста есть обработчик убийства, а отдельный вызов моба
+      не указан.
+  - id: 20580
+    name: Leto Lizardman Warrior
+    spawn_mode: world
+    notes: В индексе нет мировых точек. В Java этого квеста есть обработчик убийства, а отдельный вызов моба
+      не указан.
+  - id: 20581
+    name: Leto Lizardman Shaman
+    spawn_mode: world
+    notes: В индексе нет мировых точек. В Java этого квеста есть обработчик убийства, а отдельный вызов моба
+      не указан.
+  - id: 20582
+    name: Leto Lizardman Overlord
+    spawn_mode: world
+    notes: В индексе нет мировых точек. В Java этого квеста есть обработчик убийства, а отдельный вызов моба
+      не указан.
+  - id: 20600
+    name: Karul Bugbear
+    spawn_mode: world
+    notes: В индексе нет мировых точек. В Java этого квеста есть обработчик убийства, а отдельный вызов моба
+      не указан.
+  - id: 27102
+    name: Pako The Cat
+    title: Quest Monster
+    spawn_mode: world
+    notes: Дуэль у Almors, начинается событием 30635-04.htm с применением NPC умения 4126. Прямого addSpawn для
+      этого противника в Q230 нет.
+  - id: 27103
+    name: Unicorn Racer
+    title: Quest Monster
+    spawn_mode: world
+    notes: Дуэль у Camoniell, начинается событием 30636-04.htm с применением NPC умения 4126. Прямого addSpawn
+      для этого противника в Q230 нет.
+  - id: 27104
+    name: Shadow Turen
+    title: Quest Monster
+    spawn_mode: world
+    spawns:
+      - x: 23031
+        y: 118953
+        z: -3704
+        heading: 8192
+        file: 20_21.xml
+    notes: Дуэль у Belthus, начинается событием 30637-04.htm с применением NPC умения 4126. Прямого addSpawn
+      для этого противника в Q230 нет.
+  - id: 27105
+    name: Mimi The Cat
+    title: Quest Monster
+    spawn_mode: world
+    notes: Дуэль у Basilla, начинается событием 30638-04.htm с применением NPC умения 4126. Прямого addSpawn
+      для этого противника в Q230 нет.
+  - id: 27106
+    name: Unicorn Phantasm
+    title: Quest Monster
+    spawn_mode: world
+    notes: Дуэль у Celestiel, начинается событием 30639-04.htm с применением NPC умения 4126. Прямого addSpawn
+      для этого противника в Q230 нет.
+  - id: 27107
+    name: Silhouette Tilfo
+    title: Quest Monster
+    spawn_mode: world
+    notes: Дуэль у Brynthea, начинается событием 30640-04.htm с применением NPC умения 4126. Прямого addSpawn
+      для этого противника в Q230 нет.
+steps:
+  - id: accept
+    type: event
+    cond_from: created
+    cond_to: 1
+    npc_id: 30634
+    dialog_start: 30634-03.htm
+    dialog_bypass: 30634-08.htm
+    give_items:
+      - id: 3352
+        name: Galatea's Letter
+        count: 1
+    notes: Пройдите диалог до 30634-07.htm и подтвердите согласие. Устанавливает шесть состояний дуэлей в 1.
+      Первый бонус алмазов уровня 39 открывает 30634-08a.htm. Общий бонус SecondClassQuest.java выдаёт Dimensional
+      Diamond (7562) один раз за группу квестов 39-го уровня. Количество по class_id — 11 → 122, 26 → 122, 39
+      → 122. Диалог через 30634-04.htm, 30634-05.htm, 30634-06.htm, 30634-07.htm.
+    prerequisites:
+      class_ids: *id001
+      min_level: 39
+  - id: receive_first_lara_list
+    type: event
+    cond_from: 1
+    cond_to: 2
+    npc_id: 30063
+    dialog_start: 30063-01.htm
+    dialog_bypass: 30063-02.htm
+    take_items:
+      - id: 3352
+        name: Galatea's Letter
+        count: 1
+    notes: Java выбирает ровно один из предметов 3347–3351 и выставляет Lara=1–5 соответственно.
+  - id: collect_lara_1_1_at_2
+    type: kill
+    requires_owner_kill: true
+    cond_from: 2
+    cond_to: 2
+    mob_ids:
+      - 20555
+    prerequisites:
+      must_have_items:
+        - 3347
+    drop_items:
+      - id: 3338
+        name: Sac of Redspores
+        count: 30
+        chance_raw: 800000
+    notes: Действует при Lara=1. Дроп по одному, значение шанса в Java 800000.
+  - id: collect_lara_1_2_at_2
+    type: kill
+    requires_owner_kill: true
+    cond_from: 2
+    cond_to: 2
+    mob_ids:
+      - 20577
+      - 20578
+      - 20579
+      - 20580
+      - 20581
+      - 20582
+    prerequisites:
+      must_have_items:
+        - 3347
+    drop_items:
+      - id: 3337
+        name: Leto Lizardman Amulet
+        count: 30
+        chance_raw: 250000
+        from_any_of: true
+    notes: Действует при Lara=1. Дроп по одному, значение шанса в Java 250000 у 20577–20578, 500000 у 20579–20580,
+      750000 у 20581–20582.
+  - id: exchange_lara_1_at_2
+    type: talk
+    cond_from: 2
+    cond_to: 3
+    npc_id: 30063
+    dialog: 30063-06.htm
+    prerequisites:
+      must_have_items:
+        - 3347
+        - {id: 3338, count: 30}
+        - {id: 3337, count: 30}
+    take_items:
+      - id: 3347
+        name: Lara's 1st List
+        count: 1
+      - id: 3338
+        name: Sac of Redspores
+        count: -1
+      - id: 3337
+        name: Leto Lizardman Amulet
+        count: -1
+    give_items:
+      - id: 3353
+        name: Beginner's Arcana
+        count: 2
+    notes: Для Lara=1 нужно 30 каждого из двух предметов. После обмена переменная Lara очищается.
+  - id: collect_lara_2_1_at_2
+    type: kill
+    requires_owner_kill: true
+    cond_from: 2
+    cond_to: 2
+    mob_ids:
+      - 20600
+    prerequisites:
+      must_have_items:
+        - 3348
+    drop_items:
+      - id: 3339
+        name: Karul Bugbear Totem
+        count: 30
+        chance_raw: 800000
+    notes: Действует при Lara=2. Дроп по одному, значение шанса в Java 800000.
+  - id: collect_lara_2_2_at_2
+    type: kill
+    requires_owner_kill: true
+    cond_from: 2
+    cond_to: 2
+    mob_ids:
+      - 20563
+    prerequisites:
+      must_have_items:
+        - 3348
+    drop_items:
+      - id: 3340
+        name: Shards of Manashen
+        count: 30
+        chance_raw: 800000
+    notes: Действует при Lara=2. Дроп по одному, значение шанса в Java 800000.
+  - id: exchange_lara_2_at_2
+    type: talk
+    cond_from: 2
+    cond_to: 3
+    npc_id: 30063
+    dialog: 30063-06.htm
+    prerequisites:
+      must_have_items:
+        - 3348
+        - {id: 3339, count: 30}
+        - {id: 3340, count: 30}
+    take_items:
+      - id: 3348
+        name: Lara's 2nd List
+        count: 1
+      - id: 3339
+        name: Karul Bugbear Totem
+        count: -1
+      - id: 3340
+        name: Shards of Manashen
+        count: -1
+    give_items:
+      - id: 3353
+        name: Beginner's Arcana
+        count: 2
+    notes: Для Lara=2 нужно 30 каждого из двух предметов. После обмена переменная Lara очищается.
+  - id: collect_lara_3_1_at_2
+    type: kill
+    requires_owner_kill: true
+    cond_from: 2
+    cond_to: 2
+    mob_ids:
+      - 20552
+    prerequisites:
+      must_have_items:
+        - 3349
+    drop_items:
+      - id: 3342
+        name: Crimson Bloodstone
+        count: 30
+        chance_raw: 600000
+    notes: Действует при Lara=3. Дроп по одному, значение шанса в Java 600000.
+  - id: collect_lara_3_2_at_2
+    type: kill
+    requires_owner_kill: true
+    cond_from: 2
+    cond_to: 2
+    mob_ids:
+      - 20267
+      - 20268
+      - 20269
+      - 20270
+      - 20271
+    prerequisites:
+      must_have_items:
+        - 3349
+    drop_items:
+      - id: 3341
+        name: Breka Orc Totem
+        count: 30
+        chance_raw: 250000
+        from_any_of: true
+    notes: Действует при Lara=3. Дроп по одному, значение шанса в Java 250000 у 20267, 20268, 20271 и 500000
+      у 20269–20270.
+  - id: exchange_lara_3_at_2
+    type: talk
+    cond_from: 2
+    cond_to: 3
+    npc_id: 30063
+    dialog: 30063-06.htm
+    prerequisites:
+      must_have_items:
+        - 3349
+        - {id: 3342, count: 30}
+        - {id: 3341, count: 30}
+    take_items:
+      - id: 3349
+        name: Lara's 3rd List
+        count: 1
+      - id: 3342
+        name: Crimson Bloodstone
+        count: -1
+      - id: 3341
+        name: Breka Orc Totem
+        count: -1
+    give_items:
+      - id: 3353
+        name: Beginner's Arcana
+        count: 2
+    notes: Для Lara=3 нужно 30 каждого из двух предметов. После обмена переменная Lara очищается.
+  - id: collect_lara_4_1_at_2
+    type: kill
+    requires_owner_kill: true
+    cond_from: 2
+    cond_to: 2
+    mob_ids:
+      - 20553
+    prerequisites:
+      must_have_items:
+        - 3350
+    drop_items:
+      - id: 3345
+        name: Tusk of Windsus
+        count: 30
+        chance_raw: 700000
+    notes: Действует при Lara=4. Дроп по одному, значение шанса в Java 700000.
+  - id: collect_lara_4_2_at_2
+    type: kill
+    requires_owner_kill: true
+    cond_from: 2
+    cond_to: 2
+    mob_ids:
+      - 20192
+      - 20193
+    prerequisites:
+      must_have_items:
+        - 3350
+    drop_items:
+      - id: 3343
+        name: Talons of Tyrant
+        count: 30
+        chance_raw: 500000
+        from_any_of: true
+    notes: Действует при Lara=4. Дроп по одному, значение шанса в Java 500000.
+  - id: exchange_lara_4_at_2
+    type: talk
+    cond_from: 2
+    cond_to: 3
+    npc_id: 30063
+    dialog: 30063-06.htm
+    prerequisites:
+      must_have_items:
+        - 3350
+        - {id: 3345, count: 30}
+        - {id: 3343, count: 30}
+    take_items:
+      - id: 3350
+        name: Lara's 4th List
+        count: 1
+      - id: 3345
+        name: Tusk of Windsus
+        count: -1
+      - id: 3343
+        name: Talons of Tyrant
+        count: -1
+    give_items:
+      - id: 3353
+        name: Beginner's Arcana
+        count: 2
+    notes: Для Lara=4 нужно 30 каждого из двух предметов. После обмена переменная Lara очищается.
+  - id: collect_lara_5_1_at_2
+    type: kill
+    requires_owner_kill: true
+    cond_from: 2
+    cond_to: 2
+    mob_ids:
+      - 20089
+      - 20090
+    prerequisites:
+      must_have_items:
+        - 3351
+    drop_items:
+      - id: 3344
+        name: Wings of Droneant
+        count: 30
+        chance_raw: 600000
+        from_any_of: true
+    notes: Действует при Lara=5. Дроп по одному, значение шанса в Java 600000.
+  - id: collect_lara_5_2_at_2
+    type: kill
+    requires_owner_kill: true
+    cond_from: 2
+    cond_to: 2
+    mob_ids:
+      - 20176
+    prerequisites:
+      must_have_items:
+        - 3351
+    drop_items:
+      - id: 3346
+        name: Fangs of Wyrm
+        count: 30
+        chance_raw: 500000
+    notes: Действует при Lara=5. Дроп по одному, значение шанса в Java 500000.
+  - id: exchange_lara_5_at_2
+    type: talk
+    cond_from: 2
+    cond_to: 3
+    npc_id: 30063
+    dialog: 30063-06.htm
+    prerequisites:
+      must_have_items:
+        - 3351
+        - {id: 3344, count: 30}
+        - {id: 3346, count: 30}
+    take_items:
+      - id: 3351
+        name: Lara's 5th List
+        count: 1
+      - id: 3344
+        name: Wings of Droneant
+        count: -1
+      - id: 3346
+        name: Fangs of Wyrm
+        count: -1
+    give_items:
+      - id: 3353
+        name: Beginner's Arcana
+        count: 2
+    notes: Для Lara=5 нужно 30 каждого из двух предметов. После обмена переменная Lara очищается.
+  - id: collect_lara_1_1_at_3
+    type: kill
+    requires_owner_kill: true
+    cond_from: 3
+    cond_to: 3
+    mob_ids:
+      - 20555
+    prerequisites:
+      must_have_items:
+        - 3347
+    drop_items:
+      - id: 3338
+        name: Sac of Redspores
+        count: 30
+        chance_raw: 800000
+    notes: Действует при Lara=1. Дроп по одному, значение шанса в Java 800000.
+  - id: collect_lara_1_2_at_3
+    type: kill
+    requires_owner_kill: true
+    cond_from: 3
+    cond_to: 3
+    mob_ids:
+      - 20577
+      - 20578
+      - 20579
+      - 20580
+      - 20581
+      - 20582
+    prerequisites:
+      must_have_items:
+        - 3347
+    drop_items:
+      - id: 3337
+        name: Leto Lizardman Amulet
+        count: 30
+        chance_raw: 250000
+        from_any_of: true
+    notes: Действует при Lara=1. Дроп по одному, значение шанса в Java 250000 у 20577–20578, 500000 у 20579–20580,
+      750000 у 20581–20582.
+  - id: exchange_lara_1_at_3
+    type: talk
+    cond_from: 3
+    cond_to: 3
+    npc_id: 30063
+    dialog: 30063-06.htm
+    prerequisites:
+      must_have_items:
+        - 3347
+        - {id: 3338, count: 30}
+        - {id: 3337, count: 30}
+    take_items:
+      - id: 3347
+        name: Lara's 1st List
+        count: 1
+      - id: 3338
+        name: Sac of Redspores
+        count: -1
+      - id: 3337
+        name: Leto Lizardman Amulet
+        count: -1
+    give_items:
+      - id: 3353
+        name: Beginner's Arcana
+        count: 2
+    notes: Для Lara=1 нужно 30 каждого из двух предметов. После обмена переменная Lara очищается.
+  - id: collect_lara_2_1_at_3
+    type: kill
+    requires_owner_kill: true
+    cond_from: 3
+    cond_to: 3
+    mob_ids:
+      - 20600
+    prerequisites:
+      must_have_items:
+        - 3348
+    drop_items:
+      - id: 3339
+        name: Karul Bugbear Totem
+        count: 30
+        chance_raw: 800000
+    notes: Действует при Lara=2. Дроп по одному, значение шанса в Java 800000.
+  - id: collect_lara_2_2_at_3
+    type: kill
+    requires_owner_kill: true
+    cond_from: 3
+    cond_to: 3
+    mob_ids:
+      - 20563
+    prerequisites:
+      must_have_items:
+        - 3348
+    drop_items:
+      - id: 3340
+        name: Shards of Manashen
+        count: 30
+        chance_raw: 800000
+    notes: Действует при Lara=2. Дроп по одному, значение шанса в Java 800000.
+  - id: exchange_lara_2_at_3
+    type: talk
+    cond_from: 3
+    cond_to: 3
+    npc_id: 30063
+    dialog: 30063-06.htm
+    prerequisites:
+      must_have_items:
+        - 3348
+        - {id: 3339, count: 30}
+        - {id: 3340, count: 30}
+    take_items:
+      - id: 3348
+        name: Lara's 2nd List
+        count: 1
+      - id: 3339
+        name: Karul Bugbear Totem
+        count: -1
+      - id: 3340
+        name: Shards of Manashen
+        count: -1
+    give_items:
+      - id: 3353
+        name: Beginner's Arcana
+        count: 2
+    notes: Для Lara=2 нужно 30 каждого из двух предметов. После обмена переменная Lara очищается.
+  - id: collect_lara_3_1_at_3
+    type: kill
+    requires_owner_kill: true
+    cond_from: 3
+    cond_to: 3
+    mob_ids:
+      - 20552
+    prerequisites:
+      must_have_items:
+        - 3349
+    drop_items:
+      - id: 3342
+        name: Crimson Bloodstone
+        count: 30
+        chance_raw: 600000
+    notes: Действует при Lara=3. Дроп по одному, значение шанса в Java 600000.
+  - id: collect_lara_3_2_at_3
+    type: kill
+    requires_owner_kill: true
+    cond_from: 3
+    cond_to: 3
+    mob_ids:
+      - 20267
+      - 20268
+      - 20269
+      - 20270
+      - 20271
+    prerequisites:
+      must_have_items:
+        - 3349
+    drop_items:
+      - id: 3341
+        name: Breka Orc Totem
+        count: 30
+        chance_raw: 250000
+        from_any_of: true
+    notes: Действует при Lara=3. Дроп по одному, значение шанса в Java 250000 у 20267, 20268, 20271 и 500000
+      у 20269–20270.
+  - id: exchange_lara_3_at_3
+    type: talk
+    cond_from: 3
+    cond_to: 3
+    npc_id: 30063
+    dialog: 30063-06.htm
+    prerequisites:
+      must_have_items:
+        - 3349
+        - {id: 3342, count: 30}
+        - {id: 3341, count: 30}
+    take_items:
+      - id: 3349
+        name: Lara's 3rd List
+        count: 1
+      - id: 3342
+        name: Crimson Bloodstone
+        count: -1
+      - id: 3341
+        name: Breka Orc Totem
+        count: -1
+    give_items:
+      - id: 3353
+        name: Beginner's Arcana
+        count: 2
+    notes: Для Lara=3 нужно 30 каждого из двух предметов. После обмена переменная Lara очищается.
+  - id: collect_lara_4_1_at_3
+    type: kill
+    requires_owner_kill: true
+    cond_from: 3
+    cond_to: 3
+    mob_ids:
+      - 20553
+    prerequisites:
+      must_have_items:
+        - 3350
+    drop_items:
+      - id: 3345
+        name: Tusk of Windsus
+        count: 30
+        chance_raw: 700000
+    notes: Действует при Lara=4. Дроп по одному, значение шанса в Java 700000.
+  - id: collect_lara_4_2_at_3
+    type: kill
+    requires_owner_kill: true
+    cond_from: 3
+    cond_to: 3
+    mob_ids:
+      - 20192
+      - 20193
+    prerequisites:
+      must_have_items:
+        - 3350
+    drop_items:
+      - id: 3343
+        name: Talons of Tyrant
+        count: 30
+        chance_raw: 500000
+        from_any_of: true
+    notes: Действует при Lara=4. Дроп по одному, значение шанса в Java 500000.
+  - id: exchange_lara_4_at_3
+    type: talk
+    cond_from: 3
+    cond_to: 3
+    npc_id: 30063
+    dialog: 30063-06.htm
+    prerequisites:
+      must_have_items:
+        - 3350
+        - {id: 3345, count: 30}
+        - {id: 3343, count: 30}
+    take_items:
+      - id: 3350
+        name: Lara's 4th List
+        count: 1
+      - id: 3345
+        name: Tusk of Windsus
+        count: -1
+      - id: 3343
+        name: Talons of Tyrant
+        count: -1
+    give_items:
+      - id: 3353
+        name: Beginner's Arcana
+        count: 2
+    notes: Для Lara=4 нужно 30 каждого из двух предметов. После обмена переменная Lara очищается.
+  - id: collect_lara_5_1_at_3
+    type: kill
+    requires_owner_kill: true
+    cond_from: 3
+    cond_to: 3
+    mob_ids:
+      - 20089
+      - 20090
+    prerequisites:
+      must_have_items:
+        - 3351
+    drop_items:
+      - id: 3344
+        name: Wings of Droneant
+        count: 30
+        chance_raw: 600000
+        from_any_of: true
+    notes: Действует при Lara=5. Дроп по одному, значение шанса в Java 600000.
+  - id: collect_lara_5_2_at_3
+    type: kill
+    requires_owner_kill: true
+    cond_from: 3
+    cond_to: 3
+    mob_ids:
+      - 20176
+    prerequisites:
+      must_have_items:
+        - 3351
+    drop_items:
+      - id: 3346
+        name: Fangs of Wyrm
+        count: 30
+        chance_raw: 500000
+    notes: Действует при Lara=5. Дроп по одному, значение шанса в Java 500000.
+  - id: exchange_lara_5_at_3
+    type: talk
+    cond_from: 3
+    cond_to: 3
+    npc_id: 30063
+    dialog: 30063-06.htm
+    prerequisites:
+      must_have_items:
+        - 3351
+        - {id: 3344, count: 30}
+        - {id: 3346, count: 30}
+    take_items:
+      - id: 3351
+        name: Lara's 5th List
+        count: 1
+      - id: 3344
+        name: Wings of Droneant
+        count: -1
+      - id: 3346
+        name: Fangs of Wyrm
+        count: -1
+    give_items:
+      - id: 3353
+        name: Beginner's Arcana
+        count: 2
+    notes: Для Lara=5 нужно 30 каждого из двух предметов. После обмена переменная Lara очищается.
+  - id: win_duel_almors
+    type: kill
+    requires_owner_kill: true
+    summon_duel_active_item_id: 3361
+    cond_from: 3
+    cond_to: 3
+    mob_ids:
+      - 27102
+    prerequisites:
+      must_not_have_items: [3362, 3363]
+      required_any_items: [3360, 3361]
+    take_items:
+      - id: 3361
+        name: 1st Crystal of Inprogress
+        count: -1
+    drop_items:
+      - id: 3364
+        name: 1st Crystal of Victory
+        count: 1
+    notes: При зачтённом убийстве Almors=6. Нарушение во время боя переводит в состояние 5 и даёт Foul Crystal
+      (3362). Поражение переводит в состояние 4 и даёт Defeat Crystal (3363).
+  - id: prepare_duel_almors
+    type: event
+    cond_from: 3
+    cond_to: 3
+    npc_id: 30635
+    dialog_start: 30635-01.htm
+    dialog_bypass: 30635-04.htm
+    dialog_via: [30635-02.htm]
+    prerequisites:
+      must_have_items:
+        - 3353
+      must_not_have_items: [3360, 3364, 3354]
+    take_items:
+      - id: 3353
+        name: Beginner's Arcana
+        count: 1
+      - id: 3362
+        name: 1st Crystal of Foul
+        count: -1
+      - id: 3363
+        name: 1st Crystal of Defeat
+        count: -1
+    give_items:
+      - id: 3360
+        name: 1st Crystal of Starting
+        count: 1
+    notes: Выбрать 30635-02.htm с Beginner's Arcana, затем подтвердить из 30635-03.htm. Устанавливает Almors=2
+      и вызывает у NPC применение умения 4126. При поражении или нарушении правила повтор начинается из 30635-05.htm
+      или 30635-06.htm и требует новую карту.
+  - id: begin_duel_almors
+    type: other
+    optional: true
+    cond_from: 3
+    cond_to: 3
+    mob_ids:
+      - 27102
+    prerequisites:
+      must_have_items:
+        - 3360
+    take_items:
+      - id: 3360
+        name: 1st Crystal of Starting
+        count: -1
+    give_items:
+      - id: 3361
+        name: 1st Crystal of Inprogress
+        count: 1
+    notes: Первый удар должен нанести ваш Summon по противнику с полным HP. Устанавливает Almors=3 и запоминает
+      этого слугу. Во время дуэли атакует только тот же слуга.
+  - id: receive_arcana_almors
+    type: talk
+    cond_from: 3
+    cond_to: 3
+    npc_id: 30635
+    dialog: 30635-07.htm
+    prerequisites:
+      must_have_items: [3364]
+    take_items:
+      - id: 3364
+        name: 1st Crystal of Victory
+        count: -1
+    give_items:
+      - id: 3354
+        name: Almors's Arcana
+        count: 1
+    notes: Устанавливает Almors=7. Если уже есть остальные пять карт, переводит на cond 4.
+  - id: win_duel_camoniell
+    type: kill
+    requires_owner_kill: true
+    summon_duel_active_item_id: 3366
+    cond_from: 3
+    cond_to: 3
+    mob_ids:
+      - 27103
+    prerequisites:
+      must_not_have_items: [3367, 3368]
+      required_any_items: [3365, 3366]
+    take_items:
+      - id: 3366
+        name: 2nd Crystal of Inprogress
+        count: -1
+    drop_items:
+      - id: 3369
+        name: 2nd Crystal of Victory
+        count: 1
+    notes: При зачтённом убийстве Camoniell=6. Нарушение во время боя переводит в состояние 5 и даёт Foul Crystal
+      (3367). Поражение переводит в состояние 4 и даёт Defeat Crystal (3368).
+  - id: prepare_duel_camoniell
+    type: event
+    cond_from: 3
+    cond_to: 3
+    npc_id: 30636
+    dialog_start: 30636-01.htm
+    dialog_bypass: 30636-04.htm
+    dialog_via: [30636-02.htm]
+    prerequisites:
+      must_have_items:
+        - 3353
+      must_not_have_items: [3365, 3369, 3355]
+    take_items:
+      - id: 3353
+        name: Beginner's Arcana
+        count: 1
+      - id: 3367
+        name: 2nd Crystal of Foul
+        count: -1
+      - id: 3368
+        name: 2nd Crystal of Defeat
+        count: -1
+    give_items:
+      - id: 3365
+        name: 2nd Crystal of Starting
+        count: 1
+    notes: Выбрать 30636-02.htm с Beginner's Arcana, затем подтвердить из 30636-03.htm. Устанавливает Camoniell=2
+      и вызывает у NPC применение умения 4126. При поражении или нарушении правила повтор начинается из 30636-05.htm
+      или 30636-06.htm и требует новую карту.
+  - id: begin_duel_camoniell
+    type: other
+    optional: true
+    cond_from: 3
+    cond_to: 3
+    mob_ids:
+      - 27103
+    prerequisites:
+      must_have_items:
+        - 3365
+    take_items:
+      - id: 3365
+        name: 2nd Crystal of Starting
+        count: -1
+    give_items:
+      - id: 3366
+        name: 2nd Crystal of Inprogress
+        count: 1
+    notes: Первый удар должен нанести ваш Summon по противнику с полным HP. Устанавливает Camoniell=3 и запоминает
+      этого слугу. Во время дуэли атакует только тот же слуга.
+  - id: receive_arcana_camoniell
+    type: talk
+    cond_from: 3
+    cond_to: 3
+    npc_id: 30636
+    dialog: 30636-07.htm
+    prerequisites:
+      must_have_items: [3369]
+    take_items:
+      - id: 3369
+        name: 2nd Crystal of Victory
+        count: -1
+    give_items:
+      - id: 3355
+        name: Camoniell's Arcana
+        count: 1
+    notes: Устанавливает Camoniell=7. Если уже есть остальные пять карт, переводит на cond 4.
+  - id: win_duel_belthus
+    type: kill
+    requires_owner_kill: true
+    summon_duel_active_item_id: 3371
+    cond_from: 3
+    cond_to: 3
+    mob_ids:
+      - 27104
+    prerequisites:
+      must_not_have_items: [3372, 3373]
+      required_any_items: [3370, 3371]
+    take_items:
+      - id: 3371
+        name: 3rd Crystal of Inprogress
+        count: -1
+    drop_items:
+      - id: 3374
+        name: 3rd Crystal of Victory
+        count: 1
+    notes: При зачтённом убийстве Belthus=6. Нарушение во время боя переводит в состояние 5 и даёт Foul Crystal
+      (3372). Поражение переводит в состояние 4 и даёт Defeat Crystal (3373).
+  - id: prepare_duel_belthus
+    type: event
+    cond_from: 3
+    cond_to: 3
+    npc_id: 30637
+    dialog_start: 30637-01.htm
+    dialog_bypass: 30637-04.htm
+    dialog_via: [30637-02.htm]
+    prerequisites:
+      must_have_items:
+        - 3353
+      must_not_have_items: [3370, 3374, 3356]
+    take_items:
+      - id: 3353
+        name: Beginner's Arcana
+        count: 1
+      - id: 3372
+        name: 3rd Crystal of Foul
+        count: -1
+      - id: 3373
+        name: 3rd Crystal of Defeat
+        count: -1
+    give_items:
+      - id: 3370
+        name: 3rd Crystal of Starting
+        count: 1
+    notes: Выбрать 30637-02.htm с Beginner's Arcana, затем подтвердить из 30637-03.htm. Устанавливает Belthus=2
+      и вызывает у NPC применение умения 4126. При поражении или нарушении правила повтор начинается из 30637-05.htm
+      или 30637-06.htm и требует новую карту.
+  - id: begin_duel_belthus
+    type: other
+    optional: true
+    cond_from: 3
+    cond_to: 3
+    mob_ids:
+      - 27104
+    prerequisites:
+      must_have_items:
+        - 3370
+    take_items:
+      - id: 3370
+        name: 3rd Crystal of Starting
+        count: -1
+    give_items:
+      - id: 3371
+        name: 3rd Crystal of Inprogress
+        count: 1
+    notes: Первый удар должен нанести ваш Summon по противнику с полным HP. Устанавливает Belthus=3 и запоминает
+      этого слугу. Во время дуэли атакует только тот же слуга.
+  - id: receive_arcana_belthus
+    type: talk
+    cond_from: 3
+    cond_to: 3
+    npc_id: 30637
+    dialog: 30637-07.htm
+    prerequisites:
+      must_have_items: [3374]
+    take_items:
+      - id: 3374
+        name: 3rd Crystal of Victory
+        count: -1
+    give_items:
+      - id: 3356
+        name: Belthus's Arcana
+        count: 1
+    notes: Устанавливает Belthus=7. Если уже есть остальные пять карт, переводит на cond 4.
+  - id: win_duel_basilla
+    type: kill
+    requires_owner_kill: true
+    summon_duel_active_item_id: 3376
+    cond_from: 3
+    cond_to: 3
+    mob_ids:
+      - 27105
+    prerequisites:
+      must_not_have_items: [3377, 3378]
+      required_any_items: [3375, 3376]
+    take_items:
+      - id: 3376
+        name: 4th Crystal of Inprogress
+        count: -1
+    drop_items:
+      - id: 3379
+        name: 4th Crystal of Victory
+        count: 1
+    notes: При зачтённом убийстве Basilla=6. Нарушение во время боя переводит в состояние 5 и даёт Foul Crystal
+      (3377). Поражение переводит в состояние 4 и даёт Defeat Crystal (3378).
+  - id: prepare_duel_basilla
+    type: event
+    cond_from: 3
+    cond_to: 3
+    npc_id: 30638
+    dialog_start: 30638-01.htm
+    dialog_bypass: 30638-04.htm
+    dialog_via: [30638-02.htm]
+    prerequisites:
+      must_have_items:
+        - 3353
+      must_not_have_items: [3375, 3379, 3357]
+    take_items:
+      - id: 3353
+        name: Beginner's Arcana
+        count: 1
+      - id: 3377
+        name: 4th Crystal of Foul
+        count: -1
+      - id: 3378
+        name: 4th Crystal of Defeat
+        count: -1
+    give_items:
+      - id: 3375
+        name: 4th Crystal of Starting
+        count: 1
+    notes: Выбрать 30638-02.htm с Beginner's Arcana, затем подтвердить из 30638-03.htm. Устанавливает Basilla=2
+      и вызывает у NPC применение умения 4126. При поражении или нарушении правила повтор начинается из 30638-05.htm
+      или 30638-06.htm и требует новую карту.
+  - id: begin_duel_basilla
+    type: other
+    optional: true
+    cond_from: 3
+    cond_to: 3
+    mob_ids:
+      - 27105
+    prerequisites:
+      must_have_items:
+        - 3375
+    take_items:
+      - id: 3375
+        name: 4th Crystal of Starting
+        count: -1
+    give_items:
+      - id: 3376
+        name: 4th Crystal of Inprogress
+        count: 1
+    notes: Первый удар должен нанести ваш Summon по противнику с полным HP. Устанавливает Basilla=3 и запоминает
+      этого слугу. Во время дуэли атакует только тот же слуга.
+  - id: receive_arcana_basilla
+    type: talk
+    cond_from: 3
+    cond_to: 3
+    npc_id: 30638
+    dialog: 30638-07.htm
+    prerequisites:
+      must_have_items: [3379]
+    take_items:
+      - id: 3379
+        name: 4th Crystal of Victory
+        count: -1
+    give_items:
+      - id: 3357
+        name: Basillia's Arcana
+        count: 1
+    notes: Устанавливает Basilla=7. Если уже есть остальные пять карт, переводит на cond 4.
+  - id: win_duel_celestiel
+    type: kill
+    requires_owner_kill: true
+    summon_duel_active_item_id: 3381
+    cond_from: 3
+    cond_to: 3
+    mob_ids:
+      - 27106
+    prerequisites:
+      must_not_have_items: [3382, 3383]
+      required_any_items: [3380, 3381]
+    take_items:
+      - id: 3381
+        name: 5th Crystal of Inprogress
+        count: -1
+    drop_items:
+      - id: 3384
+        name: 5th Crystal of Victory
+        count: 1
+    notes: При зачтённом убийстве Celestiel=6. Нарушение во время боя переводит в состояние 5 и даёт Foul Crystal
+      (3382). Поражение переводит в состояние 4 и даёт Defeat Crystal (3383).
+  - id: prepare_duel_celestiel
+    type: event
+    cond_from: 3
+    cond_to: 3
+    npc_id: 30639
+    dialog_start: 30639-01.htm
+    dialog_bypass: 30639-04.htm
+    dialog_via: [30639-02.htm]
+    prerequisites:
+      must_have_items:
+        - 3353
+      must_not_have_items: [3380, 3384, 3358]
+    take_items:
+      - id: 3353
+        name: Beginner's Arcana
+        count: 1
+      - id: 3382
+        name: 5th Crystal of Foul
+        count: -1
+      - id: 3383
+        name: 5th Crystal of Defeat
+        count: -1
+    give_items:
+      - id: 3380
+        name: 5th Crystal of Starting
+        count: 1
+    notes: Выбрать 30639-02.htm с Beginner's Arcana, затем подтвердить из 30639-03.htm. Устанавливает Celestiel=2
+      и вызывает у NPC применение умения 4126. При поражении или нарушении правила повтор начинается из 30639-05.htm
+      или 30639-06.htm и требует новую карту.
+  - id: begin_duel_celestiel
+    type: other
+    optional: true
+    cond_from: 3
+    cond_to: 3
+    mob_ids:
+      - 27106
+    prerequisites:
+      must_have_items:
+        - 3380
+    take_items:
+      - id: 3380
+        name: 5th Crystal of Starting
+        count: -1
+    give_items:
+      - id: 3381
+        name: 5th Crystal of Inprogress
+        count: 1
+    notes: Первый удар должен нанести ваш Summon по противнику с полным HP. Устанавливает Celestiel=3 и запоминает
+      этого слугу. Во время дуэли атакует только тот же слуга.
+  - id: receive_arcana_celestiel
+    type: talk
+    cond_from: 3
+    cond_to: 3
+    npc_id: 30639
+    dialog: 30639-07.htm
+    prerequisites:
+      must_have_items: [3384]
+    take_items:
+      - id: 3384
+        name: 5th Crystal of Victory
+        count: -1
+    give_items:
+      - id: 3358
+        name: Celestiel's Arcana
+        count: 1
+    notes: Устанавливает Celestiel=7. Если уже есть остальные пять карт, переводит на cond 4.
+  - id: win_duel_brynthea
+    type: kill
+    requires_owner_kill: true
+    summon_duel_active_item_id: 3386
+    cond_from: 3
+    cond_to: 3
+    mob_ids:
+      - 27107
+    prerequisites:
+      must_not_have_items: [3387, 3388]
+      required_any_items: [3385, 3386]
+    take_items:
+      - id: 3386
+        name: 6th Crystal of Inprogress
+        count: -1
+    drop_items:
+      - id: 3389
+        name: 6th Crystal of Victory
+        count: 1
+    notes: При зачтённом убийстве Brynthea=6. Нарушение во время боя переводит в состояние 5 и даёт Foul Crystal
+      (3387). Поражение переводит в состояние 4 и даёт Defeat Crystal (3388).
+  - id: prepare_duel_brynthea
+    type: event
+    cond_from: 3
+    cond_to: 3
+    npc_id: 30640
+    dialog_start: 30640-01.htm
+    dialog_bypass: 30640-04.htm
+    dialog_via: [30640-02.htm]
+    prerequisites:
+      must_have_items:
+        - 3353
+      must_not_have_items: [3385, 3389, 3359]
+    take_items:
+      - id: 3353
+        name: Beginner's Arcana
+        count: 1
+      - id: 3387
+        name: 6th Crystal of Foul
+        count: -1
+      - id: 3388
+        name: 6th Crystal of Defeat
+        count: -1
+    give_items:
+      - id: 3385
+        name: 6th Crystal of Starting
+        count: 1
+    notes: Выбрать 30640-02.htm с Beginner's Arcana, затем подтвердить из 30640-03.htm. Устанавливает Brynthea=2
+      и вызывает у NPC применение умения 4126. При поражении или нарушении правила повтор начинается из 30640-05.htm
+      или 30640-06.htm и требует новую карту.
+  - id: begin_duel_brynthea
+    type: other
+    optional: true
+    cond_from: 3
+    cond_to: 3
+    mob_ids:
+      - 27107
+    prerequisites:
+      must_have_items:
+        - 3385
+    take_items:
+      - id: 3385
+        name: 6th Crystal of Starting
+        count: -1
+    give_items:
+      - id: 3386
+        name: 6th Crystal of Inprogress
+        count: 1
+    notes: Первый удар должен нанести ваш Summon по противнику с полным HP. Устанавливает Brynthea=3 и запоминает
+      этого слугу. Во время дуэли атакует только тот же слуга.
+  - id: receive_arcana_brynthea
+    type: talk
+    cond_from: 3
+    cond_to: 3
+    npc_id: 30640
+    dialog: 30640-07.htm
+    prerequisites:
+      must_have_items: [3389]
+    take_items:
+      - id: 3389
+        name: 6th Crystal of Victory
+        count: -1
+    give_items:
+      - id: 3359
+        name: Brynthea's Arcana
+        count: 1
+    notes: Устанавливает Brynthea=7. Если уже есть остальные пять карт, переводит на cond 4.
+  - id: receive_next_lara_list
+    type: event
+    cond_from: 3
+    cond_to: 3
+    npc_id: 30063
+    dialog_start: 30063-03.htm
+    dialog_bypass: 30063-04.htm
+    prerequisites:
+      must_not_have_items: [3347, 3348, 3349, 3350, 3351]
+      item_count_below: {id: 3353, count: 1}
+    give_any_item_ids: [3347, 3348, 3349, 3350, 3351]
+    notes: При Lara=0 выбирает новый случайный список. Повторите цикл столько раз, сколько нужно для шести дуэлей
+      и повторных попыток.
+  - id: all_summoner_arcana
+    type: other
+    cond_from: 3
+    cond_to: 4
+    prerequisites:
+      must_have_items:
+        - 3354
+        - 3355
+        - 3356
+        - 3357
+        - 3358
+        - 3359
+    notes: Переход выполняет последний NPC, выдавший карту за победу.
+  - id: receive_mark
+    type: talk
+    cond_from: 4
+    cond_to: completed
+    npc_id: 30634
+    dialog: 30634-12.htm
+    take_items:
+      - id: 3353
+        name: Beginner's Arcana
+        count: -1
+      - id: 3354
+        name: Almors's Arcana
+        count: -1
+      - id: 3355
+        name: Camoniell's Arcana
+        count: -1
+      - id: 3356
+        name: Belthus's Arcana
+        count: -1
+      - id: 3357
+        name: Basillia's Arcana
+        count: -1
+      - id: 3358
+        name: Celestiel's Arcana
+        count: -1
+      - id: 3359
+        name: Brynthea's Arcana
+        count: -1
+      - id: 3347
+        name: Lara's 1st List
+        count: -1
+      - id: 3348
+        name: Lara's 2nd List
+        count: -1
+      - id: 3349
+        name: Lara's 3rd List
+        count: -1
+      - id: 3350
+        name: Lara's 4th List
+        count: -1
+      - id: 3351
+        name: Lara's 5th List
+        count: -1
+    give_items:
+      - id: 3336
+        name: Mark of Summoner
+        count: 1
+    reward_exp: 148409
+    reward_sp: 30000
+  - id: second_class_change_to_warlock
+    type: other
+    npc_id: 30115
+    cond_from: completed
+    cond_to: completed
+    prerequisites:
+      class_id: 11
+      min_level: 40
+      must_have_items:
+        - 2674
+        - 2734
+        - 3336
+    notes: Смена на Warlock через SecondClassChange.java. Для неё нужны все три марки.
+  - id: second_class_change_to_elemental_summoner
+    type: other
+    npc_id: 30115
+    cond_from: completed
+    cond_to: completed
+    prerequisites:
+      class_id: 26
+      min_level: 40
+      must_have_items:
+        - 2674
+        - 3140
+        - 3336
+    notes: Смена на Elemental Summoner через SecondClassChange.java. Для неё нужны все три марки.
+  - id: second_class_change_to_phantom_summoner
+    type: other
+    npc_id: 30195
+    cond_from: completed
+    cond_to: completed
+    prerequisites:
+      class_id: 39
+      min_level: 40
+      must_have_items:
+        - 2674
+        - 3172
+        - 3336
+    notes: Смена на Phantom Summoner через SecondClassChange.java. Для неё нужны все три марки.

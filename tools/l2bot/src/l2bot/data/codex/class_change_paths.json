@@ -1,0 +1,1269 @@
+{
+  "profession_level_1": [
+    {
+      "key": "HW",
+      "source_class_id": 0,
+      "source_class": "Human Fighter",
+      "target_class_id": 1,
+      "target_class": "Warrior",
+      "target_slug": "warrior",
+      "race": "human",
+      "min_level": 19,
+      "path_quest_id": 401,
+      "mark_item_id": 1145,
+      "mark_item_name": "Medallion of Warrior",
+      "change_script": "FirstClassChange.java",
+      "dialog_pages": {
+        "30066": "30066-09.htm",
+        "30288": "30288-09.htm",
+        "30373": "30373-09.htm"
+      }
+    },
+    {
+      "key": "HK",
+      "source_class_id": 0,
+      "source_class": "Human Fighter",
+      "target_class_id": 4,
+      "target_class": "Human Knight",
+      "target_slug": "human_knight",
+      "race": "human",
+      "min_level": 19,
+      "path_quest_id": 402,
+      "mark_item_id": 1161,
+      "mark_item_name": "Sword of Ritual",
+      "change_script": "FirstClassChange.java",
+      "dialog_pages": {
+        "30066": "30066-12.htm",
+        "30288": "30288-12.htm",
+        "30373": "30373-12.htm"
+      }
+    },
+    {
+      "key": "HR",
+      "source_class_id": 0,
+      "source_class": "Human Fighter",
+      "target_class_id": 7,
+      "target_class": "Rogue",
+      "target_slug": "rogue",
+      "race": "human",
+      "min_level": 19,
+      "path_quest_id": 403,
+      "mark_item_id": 1190,
+      "mark_item_name": "Bezique's Recommendation",
+      "change_script": "FirstClassChange.java",
+      "dialog_pages": {
+        "30066": "30066-15.htm",
+        "30288": "30288-15.htm",
+        "30373": "30373-15.htm"
+      }
+    },
+    {
+      "key": "HWI",
+      "source_class_id": 10,
+      "source_class": "Human Mystic",
+      "target_class_id": 11,
+      "target_class": "Human Wizard",
+      "target_slug": "human_wizard",
+      "race": "human",
+      "min_level": 19,
+      "path_quest_id": 404,
+      "mark_item_id": 1292,
+      "mark_item_name": "Bead of Season",
+      "change_script": "FirstClassChange.java",
+      "dialog_pages": {
+        "30037": "30037-09.htm",
+        "30070": "30070-09.htm",
+        "30289": "30289-09.htm",
+        "32098": "32098-09.htm"
+      }
+    },
+    {
+      "key": "HC",
+      "source_class_id": 10,
+      "source_class": "Human Mystic",
+      "target_class_id": 15,
+      "target_class": "Cleric",
+      "target_slug": "cleric",
+      "race": "human",
+      "min_level": 19,
+      "path_quest_id": 405,
+      "mark_item_id": 1201,
+      "mark_item_name": "Mark of Faith",
+      "change_script": "FirstClassChange.java",
+      "dialog_pages": {
+        "30037": "30037-12.htm",
+        "30070": "30070-12.htm",
+        "30289": "30289-12.htm",
+        "32098": "32098-12.htm"
+      }
+    },
+    {
+      "key": "EK",
+      "source_class_id": 18,
+      "source_class": "Elven Fighter",
+      "target_class_id": 19,
+      "target_class": "Elven Knight",
+      "target_slug": "elven_knight",
+      "race": "elf",
+      "min_level": 19,
+      "path_quest_id": 406,
+      "mark_item_id": 1204,
+      "mark_item_name": "Elven Knight Brooch",
+      "change_script": "FirstClassChange.java",
+      "dialog_pages": {
+        "30066": "30066-02.htm",
+        "30288": "30288-02.htm",
+        "30373": "30373-02.htm"
+      }
+    },
+    {
+      "key": "ES",
+      "source_class_id": 18,
+      "source_class": "Elven Fighter",
+      "target_class_id": 22,
+      "target_class": "Elven Scout",
+      "target_slug": "elven_scout",
+      "race": "elf",
+      "min_level": 19,
+      "path_quest_id": 407,
+      "mark_item_id": 1217,
+      "mark_item_name": "Reisa's Recommendation",
+      "change_script": "FirstClassChange.java",
+      "dialog_pages": {
+        "30066": "30066-05.htm",
+        "30288": "30288-05.htm",
+        "30373": "30373-05.htm"
+      }
+    },
+    {
+      "key": "EW",
+      "dialog_pages": {
+        "30037": "30037-02.htm",
+        "30070": "30070-02.htm",
+        "30289": "30289-02.htm",
+        "32098": "32098-02.htm"
+      },
+      "source_class_id": 25,
+      "source_class": "Elven Mystic",
+      "target_class_id": 26,
+      "target_class": "Elven Wizard",
+      "target_slug": "elven_wizard",
+      "race": "elf",
+      "min_level": 19,
+      "path_quest_id": 408,
+      "mark_item_id": 1230,
+      "mark_item_name": "Eternity Diamond",
+      "change_script": "FirstClassChange.java"
+    },
+    {
+      "key": "EO",
+      "dialog_pages": {
+        "30037": "30037-05.htm",
+        "30070": "30070-05.htm",
+        "30289": "30289-05.htm",
+        "32098": "32098-05.htm"
+      },
+      "source_class_id": 25,
+      "source_class": "Elven Mystic",
+      "target_class_id": 29,
+      "target_class": "Elven Oracle",
+      "target_slug": "elven_oracle",
+      "race": "elf",
+      "min_level": 19,
+      "path_quest_id": 409,
+      "mark_item_id": 1235,
+      "mark_item_name": "Leaf of Oracle",
+      "change_script": "FirstClassChange.java"
+    },
+    {
+      "key": "PK",
+      "source_class_id": 31,
+      "source_class": "Dark Fighter",
+      "target_class_id": 32,
+      "target_class": "Palus Knight",
+      "target_slug": "palus_knight",
+      "race": "dark_elf",
+      "min_level": 19,
+      "path_quest_id": 410,
+      "mark_item_id": 1244,
+      "mark_item_name": "Gaze of Abyss",
+      "change_script": "FirstClassChange.java",
+      "dialog_pages": {
+        "30290": "30290-02.htm",
+        "30297": "30297-02.htm",
+        "30462": "30462-02.htm"
+      }
+    },
+    {
+      "key": "AS",
+      "source_class_id": 31,
+      "source_class": "Dark Fighter",
+      "target_class_id": 35,
+      "target_class": "Assassin",
+      "target_slug": "assassin",
+      "race": "dark_elf",
+      "min_level": 19,
+      "path_quest_id": 411,
+      "mark_item_id": 1252,
+      "mark_item_name": "Iron Heart",
+      "change_script": "FirstClassChange.java",
+      "dialog_pages": {
+        "30290": "30290-05.htm",
+        "30297": "30297-05.htm",
+        "30462": "30462-05.htm"
+      }
+    },
+    {
+      "key": "DW",
+      "source_class_id": 38,
+      "source_class": "Dark Mystic",
+      "target_class_id": 39,
+      "target_class": "Dark Wizard",
+      "target_slug": "dark_wizard",
+      "race": "dark_elf",
+      "min_level": 19,
+      "path_quest_id": 412,
+      "mark_item_id": 1261,
+      "mark_item_name": "Jewel of Darkness",
+      "change_script": "FirstClassChange.java",
+      "dialog_pages": {
+        "30290": "30290-09.htm",
+        "30297": "30297-09.htm",
+        "30462": "30462-09.htm"
+      }
+    },
+    {
+      "key": "SO",
+      "source_class_id": 38,
+      "source_class": "Dark Mystic",
+      "target_class_id": 42,
+      "target_class": "Shillien Oracle",
+      "target_slug": "shillien_oracle",
+      "race": "dark_elf",
+      "min_level": 19,
+      "path_quest_id": 413,
+      "mark_item_id": 1270,
+      "mark_item_name": "Orb of Abyss",
+      "change_script": "FirstClassChange.java",
+      "dialog_pages": {
+        "30290": "30290-12.htm",
+        "30297": "30297-12.htm",
+        "30462": "30462-12.htm"
+      }
+    },
+    {
+      "key": "OR",
+      "source_class_id": 44,
+      "source_class": "Orc Fighter",
+      "target_class_id": 45,
+      "target_class": "Orc Raider",
+      "target_slug": "orc_raider",
+      "race": "orc",
+      "min_level": 19,
+      "path_quest_id": 414,
+      "mark_item_id": 1592,
+      "mark_item_name": "Mark of Raider",
+      "change_script": "FirstClassChange.java",
+      "dialog_pages": {
+        "30500": "30500-02.htm",
+        "30505": "30505-02.htm",
+        "30508": "30508-02.htm",
+        "32097": "32097-02.htm"
+      }
+    },
+    {
+      "key": "OM",
+      "source_class_id": 44,
+      "source_class": "Orc Fighter",
+      "target_class_id": 47,
+      "target_class": "Monk",
+      "target_slug": "monk",
+      "race": "orc",
+      "min_level": 19,
+      "path_quest_id": 415,
+      "mark_item_id": 1615,
+      "mark_item_name": "Khavatari Totem",
+      "change_script": "FirstClassChange.java",
+      "dialog_pages": {
+        "30500": "30500-04.htm",
+        "30505": "30505-04.htm",
+        "30508": "30508-04.htm",
+        "32097": "32097-04.htm"
+      }
+    },
+    {
+      "key": "OS",
+      "source_class_id": 49,
+      "source_class": "Orc Mystic",
+      "target_class_id": 50,
+      "target_class": "Orc Shaman",
+      "target_slug": "orc_shaman",
+      "race": "orc",
+      "min_level": 19,
+      "path_quest_id": 416,
+      "mark_item_id": 1631,
+      "mark_item_name": "Mask of Medium",
+      "change_script": "FirstClassChange.java",
+      "dialog_pages": {
+        "30500": "30500-07.htm",
+        "30505": "30505-07.htm",
+        "30508": "30508-07.htm",
+        "32097": "32097-07.htm"
+      }
+    },
+    {
+      "key": "SC",
+      "source_class_id": 53,
+      "source_class": "Dwarven Fighter",
+      "target_class_id": 54,
+      "target_class": "Scavenger",
+      "target_slug": "scavenger",
+      "race": "dwarf",
+      "min_level": 19,
+      "path_quest_id": 417,
+      "mark_item_id": 1642,
+      "mark_item_name": "Ring of Raven",
+      "change_script": "FirstClassChange.java",
+      "dialog_pages": {
+        "30498": "30498-02.htm",
+        "30503": "30503-02.htm",
+        "30594": "30594-02.htm"
+      }
+    },
+    {
+      "key": "AR",
+      "source_class_id": 53,
+      "source_class": "Dwarven Fighter",
+      "target_class_id": 56,
+      "target_class": "Artisan",
+      "target_slug": "artisan",
+      "race": "dwarf",
+      "min_level": 19,
+      "path_quest_id": 418,
+      "mark_item_id": 1635,
+      "mark_item_name": "Final Pass Certificate",
+      "change_script": "FirstClassChange.java",
+      "dialog_pages": {
+        "30499": "30499-02.htm",
+        "30504": "30504-02.htm",
+        "30595": "30595-02.htm"
+      }
+    }
+  ],
+  "profession_level_2": [
+    {
+      "key": "GL",
+      "source_class_id": 1,
+      "source_class": "Warrior",
+      "target_class_id": 2,
+      "target_class": "Gladiator",
+      "target_slug": "gladiator",
+      "race": "human",
+      "min_level": 40,
+      "mark_item_ids": [
+        2627,
+        2734,
+        2762
+      ],
+      "mark_item_names": [
+        "Mark of Challenger",
+        "Mark of Trust",
+        "Mark of Duelist"
+      ],
+      "required_quest_ids": [
+        211,
+        217,
+        222
+      ],
+      "change_script": "SecondClassChange.java",
+      "dialog_pages": {
+        "30109": "master_human_elf_fighter-30.htm"
+      }
+    },
+    {
+      "key": "WL",
+      "source_class_id": 1,
+      "source_class": "Warrior",
+      "target_class_id": 3,
+      "target_class": "Warlord",
+      "target_slug": "warlord",
+      "race": "human",
+      "min_level": 40,
+      "mark_item_ids": [
+        2627,
+        2734,
+        3276
+      ],
+      "mark_item_names": [
+        "Mark of Challenger",
+        "Mark of Trust",
+        "Mark of Champion"
+      ],
+      "required_quest_ids": [
+        211,
+        217,
+        223
+      ],
+      "change_script": "SecondClassChange.java",
+      "dialog_pages": {
+        "30109": "master_human_elf_fighter-33.htm"
+      }
+    },
+    {
+      "key": "PL",
+      "source_class_id": 4,
+      "source_class": "Human Knight",
+      "target_class_id": 5,
+      "target_class": "Paladin",
+      "target_slug": "paladin",
+      "race": "human",
+      "min_level": 40,
+      "mark_item_ids": [
+        2633,
+        2734,
+        2820
+      ],
+      "mark_item_names": [
+        "Mark of Duty",
+        "Mark of Trust",
+        "Mark of Healer"
+      ],
+      "required_quest_ids": [
+        212,
+        217,
+        226
+      ],
+      "change_script": "SecondClassChange.java",
+      "dialog_pages": {
+        "30109": "master_human_elf_fighter-09.htm"
+      }
+    },
+    {
+      "key": "DA",
+      "source_class_id": 4,
+      "source_class": "Human Knight",
+      "target_class_id": 6,
+      "target_class": "Dark Avenger",
+      "target_slug": "dark_avenger",
+      "race": "human",
+      "min_level": 40,
+      "mark_item_ids": [
+        2633,
+        2734,
+        3307
+      ],
+      "mark_item_names": [
+        "Mark of Duty",
+        "Mark of Trust",
+        "Mark of Witchcraft"
+      ],
+      "required_quest_ids": [
+        212,
+        217,
+        229
+      ],
+      "change_script": "SecondClassChange.java",
+      "dialog_pages": {
+        "30109": "master_human_elf_fighter-12.htm"
+      }
+    },
+    {
+      "key": "TH",
+      "source_class_id": 7,
+      "source_class": "Rogue",
+      "target_class_id": 8,
+      "target_class": "Treasure Hunter",
+      "target_slug": "treasure_hunter",
+      "race": "human",
+      "min_level": 40,
+      "mark_item_ids": [
+        2673,
+        2734,
+        2809
+      ],
+      "mark_item_names": [
+        "Mark of Seeker",
+        "Mark of Trust",
+        "Mark of Searcher"
+      ],
+      "required_quest_ids": [
+        213,
+        217,
+        225
+      ],
+      "change_script": "SecondClassChange.java",
+      "dialog_pages": {
+        "30109": "master_human_elf_fighter-16.htm"
+      }
+    },
+    {
+      "key": "HE",
+      "source_class_id": 7,
+      "source_class": "Rogue",
+      "target_class_id": 9,
+      "target_class": "Hawkeye",
+      "target_slug": "hawkeye",
+      "race": "human",
+      "min_level": 40,
+      "mark_item_ids": [
+        2673,
+        2734,
+        3293
+      ],
+      "mark_item_names": [
+        "Mark of Seeker",
+        "Mark of Trust",
+        "Mark of Sagittarius"
+      ],
+      "required_quest_ids": [
+        213,
+        217,
+        224
+      ],
+      "change_script": "SecondClassChange.java",
+      "dialog_pages": {
+        "30109": "master_human_elf_fighter-19.htm"
+      }
+    },
+    {
+      "key": "HS",
+      "source_class_id": 11,
+      "source_class": "Human Wizard",
+      "target_class_id": 12,
+      "target_class": "Sorcerer",
+      "target_slug": "sorcerer",
+      "race": "human",
+      "min_level": 40,
+      "mark_item_ids": [
+        2674,
+        2734,
+        2840
+      ],
+      "mark_item_names": [
+        "Mark of Scholar",
+        "Mark of Trust",
+        "Mark of Magus"
+      ],
+      "required_quest_ids": [
+        214,
+        217,
+        228
+      ],
+      "change_script": "SecondClassChange.java",
+      "dialog_pages": {
+        "30115": "master_human_elf_mystic-09.htm"
+      }
+    },
+    {
+      "key": "HN",
+      "source_class_id": 11,
+      "source_class": "Human Wizard",
+      "target_class_id": 13,
+      "target_class": "Necromancer",
+      "target_slug": "necromancer",
+      "race": "human",
+      "min_level": 40,
+      "mark_item_ids": [
+        2674,
+        2734,
+        3307
+      ],
+      "mark_item_names": [
+        "Mark of Scholar",
+        "Mark of Trust",
+        "Mark of Witchcraft"
+      ],
+      "required_quest_ids": [
+        214,
+        217,
+        229
+      ],
+      "change_script": "SecondClassChange.java",
+      "dialog_pages": {
+        "30115": "master_human_elf_mystic-12.htm"
+      }
+    },
+    {
+      "key": "HW",
+      "source_class_id": 11,
+      "source_class": "Human Wizard",
+      "target_class_id": 14,
+      "target_class": "Warlock",
+      "target_slug": "warlock",
+      "race": "human",
+      "min_level": 40,
+      "mark_item_ids": [
+        2674,
+        2734,
+        3336
+      ],
+      "mark_item_names": [
+        "Mark of Scholar",
+        "Mark of Trust",
+        "Mark of Summoner"
+      ],
+      "required_quest_ids": [
+        214,
+        217,
+        230
+      ],
+      "change_script": "SecondClassChange.java",
+      "dialog_pages": {
+        "30115": "master_human_elf_mystic-15.htm"
+      }
+    },
+    {
+      "key": "BI",
+      "source_class_id": 15,
+      "source_class": "Cleric",
+      "target_class_id": 16,
+      "target_class": "Bishop",
+      "target_slug": "bishop",
+      "race": "human",
+      "min_level": 40,
+      "mark_item_ids": [
+        2721,
+        2734,
+        2820
+      ],
+      "mark_item_names": [
+        "Mark of Pilgrim",
+        "Mark of Trust",
+        "Mark of Healer"
+      ],
+      "required_quest_ids": [
+        215,
+        217,
+        226
+      ],
+      "change_script": "SecondClassChange.java",
+      "dialog_pages": {
+        "30191": "master_human_elf_buffer-06.htm"
+      }
+    },
+    {
+      "key": "PH",
+      "source_class_id": 15,
+      "source_class": "Cleric",
+      "target_class_id": 17,
+      "target_class": "Prophet",
+      "target_slug": "prophet",
+      "race": "human",
+      "min_level": 40,
+      "mark_item_ids": [
+        2721,
+        2734,
+        2821
+      ],
+      "mark_item_names": [
+        "Mark of Pilgrim",
+        "Mark of Trust",
+        "Mark of Reformer"
+      ],
+      "required_quest_ids": [
+        215,
+        217,
+        227
+      ],
+      "change_script": "SecondClassChange.java",
+      "dialog_pages": {
+        "30191": "master_human_elf_buffer-09.htm"
+      }
+    },
+    {
+      "key": "TK",
+      "source_class_id": 19,
+      "source_class": "Elven Knight",
+      "target_class_id": 20,
+      "target_class": "Temple Knight",
+      "target_slug": "temple_knight",
+      "race": "elf",
+      "min_level": 40,
+      "mark_item_ids": [
+        2633,
+        3140,
+        2820
+      ],
+      "mark_item_names": [
+        "Mark of Duty",
+        "Mark of Life",
+        "Mark of Healer"
+      ],
+      "required_quest_ids": [
+        212,
+        218,
+        226
+      ],
+      "change_script": "SecondClassChange.java",
+      "dialog_pages": {
+        "30109": "master_human_elf_fighter-02.htm"
+      }
+    },
+    {
+      "key": "SS",
+      "source_class_id": 19,
+      "source_class": "Elven Knight",
+      "target_class_id": 21,
+      "target_class": "Sword Singer",
+      "target_slug": "swordsinger",
+      "race": "elf",
+      "min_level": 40,
+      "mark_item_ids": [
+        2627,
+        3140,
+        2762
+      ],
+      "mark_item_names": [
+        "Mark of Challenger",
+        "Mark of Life",
+        "Mark of Duelist"
+      ],
+      "required_quest_ids": [
+        211,
+        218,
+        222
+      ],
+      "change_script": "SecondClassChange.java",
+      "dialog_pages": {
+        "30109": "master_human_elf_fighter-05.htm"
+      }
+    },
+    {
+      "key": "PW",
+      "source_class_id": 22,
+      "source_class": "Elven Scout",
+      "target_class_id": 23,
+      "target_class": "Plains Walker",
+      "target_slug": "plains_walker",
+      "race": "elf",
+      "min_level": 40,
+      "mark_item_ids": [
+        2673,
+        3140,
+        2809
+      ],
+      "mark_item_names": [
+        "Mark of Seeker",
+        "Mark of Life",
+        "Mark of Searcher"
+      ],
+      "required_quest_ids": [
+        213,
+        218,
+        225
+      ],
+      "change_script": "SecondClassChange.java",
+      "dialog_pages": {
+        "30109": "master_human_elf_fighter-23.htm"
+      }
+    },
+    {
+      "key": "SR",
+      "source_class_id": 22,
+      "source_class": "Elven Scout",
+      "target_class_id": 24,
+      "target_class": "Silver Ranger",
+      "target_slug": "silver_ranger",
+      "race": "elf",
+      "min_level": 40,
+      "mark_item_ids": [
+        2673,
+        3140,
+        3293
+      ],
+      "mark_item_names": [
+        "Mark of Seeker",
+        "Mark of Life",
+        "Mark of Sagittarius"
+      ],
+      "required_quest_ids": [
+        213,
+        218,
+        224
+      ],
+      "change_script": "SecondClassChange.java",
+      "dialog_pages": {
+        "30109": "master_human_elf_fighter-26.htm"
+      }
+    },
+    {
+      "key": "EW",
+      "source_class_id": 26,
+      "source_class": "Elven Wizard",
+      "target_class_id": 27,
+      "target_class": "Spellsinger",
+      "target_slug": "spellsinger",
+      "race": "elf",
+      "min_level": 40,
+      "mark_item_ids": [
+        2674,
+        3140,
+        2840
+      ],
+      "mark_item_names": [
+        "Mark of Scholar",
+        "Mark of Life",
+        "Mark of Magus"
+      ],
+      "required_quest_ids": [
+        214,
+        218,
+        228
+      ],
+      "change_script": "SecondClassChange.java",
+      "dialog_pages": {
+        "30115": "master_human_elf_mystic-02.htm"
+      }
+    },
+    {
+      "key": "ES",
+      "source_class_id": 26,
+      "source_class": "Elven Wizard",
+      "target_class_id": 28,
+      "target_class": "Elemental Summoner",
+      "target_slug": "elemental_summoner",
+      "race": "elf",
+      "min_level": 40,
+      "mark_item_ids": [
+        2674,
+        3140,
+        3336
+      ],
+      "mark_item_names": [
+        "Mark of Scholar",
+        "Mark of Life",
+        "Mark of Summoner"
+      ],
+      "required_quest_ids": [
+        214,
+        218,
+        230
+      ],
+      "change_script": "SecondClassChange.java",
+      "dialog_pages": {
+        "30115": "master_human_elf_mystic-05.htm"
+      }
+    },
+    {
+      "key": "EE",
+      "source_class_id": 29,
+      "source_class": "Elven Oracle",
+      "target_class_id": 30,
+      "target_class": "Elven Elder",
+      "target_slug": "elven_elder",
+      "race": "elf",
+      "min_level": 40,
+      "mark_item_ids": [
+        2721,
+        3140,
+        2820
+      ],
+      "mark_item_names": [
+        "Mark of Pilgrim",
+        "Mark of Life",
+        "Mark of Healer"
+      ],
+      "required_quest_ids": [
+        215,
+        218,
+        226
+      ],
+      "change_script": "SecondClassChange.java",
+      "dialog_pages": {
+        "30120": "master_human_elf_buffer-02.htm",
+        "30191": "master_human_elf_buffer-02.htm"
+      }
+    },
+    {
+      "key": "SK",
+      "source_class_id": 32,
+      "source_class": "Palus Knight",
+      "target_class_id": 33,
+      "target_class": "Shillien Knight",
+      "target_slug": "shillien_knight",
+      "race": "dark_elf",
+      "min_level": 40,
+      "mark_item_ids": [
+        2633,
+        3172,
+        3307
+      ],
+      "mark_item_names": [
+        "Mark of Duty",
+        "Mark of Fate",
+        "Mark of Witchcraft"
+      ],
+      "required_quest_ids": [
+        212,
+        219,
+        229
+      ],
+      "change_script": "SecondClassChange.java",
+      "dialog_pages": {
+        "30195": "master_de-02.htm",
+        "30474": "master_de-02.htm",
+        "31328": "master_de-02.htm"
+      }
+    },
+    {
+      "key": "BD",
+      "source_class_id": 32,
+      "source_class": "Palus Knight",
+      "target_class_id": 34,
+      "target_class": "Bladedancer",
+      "target_slug": "bladedancer",
+      "race": "dark_elf",
+      "min_level": 40,
+      "mark_item_ids": [
+        2627,
+        3172,
+        2762
+      ],
+      "mark_item_names": [
+        "Mark of Challenger",
+        "Mark of Fate",
+        "Mark of Duelist"
+      ],
+      "required_quest_ids": [
+        211,
+        219,
+        222
+      ],
+      "change_script": "SecondClassChange.java",
+      "dialog_pages": {
+        "30195": "master_de-05.htm",
+        "30474": "master_de-05.htm",
+        "31328": "master_de-05.htm"
+      }
+    },
+    {
+      "key": "AW",
+      "source_class_id": 35,
+      "source_class": "Assassin",
+      "target_class_id": 36,
+      "target_class": "Abyss Walker",
+      "target_slug": "abyss_walker",
+      "race": "dark_elf",
+      "min_level": 40,
+      "mark_item_ids": [
+        2673,
+        3172,
+        2809
+      ],
+      "mark_item_names": [
+        "Mark of Seeker",
+        "Mark of Fate",
+        "Mark of Searcher"
+      ],
+      "required_quest_ids": [
+        213,
+        219,
+        225
+      ],
+      "change_script": "SecondClassChange.java",
+      "dialog_pages": {
+        "30195": "master_de-13.htm",
+        "30474": "master_de-13.htm",
+        "31328": "master_de-13.htm"
+      }
+    },
+    {
+      "key": "PR",
+      "source_class_id": 35,
+      "source_class": "Assassin",
+      "target_class_id": 37,
+      "target_class": "Phantom Ranger",
+      "target_slug": "phantom_ranger",
+      "race": "dark_elf",
+      "min_level": 40,
+      "mark_item_ids": [
+        2673,
+        3172,
+        3293
+      ],
+      "mark_item_names": [
+        "Mark of Seeker",
+        "Mark of Fate",
+        "Mark of Sagittarius"
+      ],
+      "required_quest_ids": [
+        213,
+        219,
+        224
+      ],
+      "change_script": "SecondClassChange.java",
+      "dialog_pages": {
+        "30195": "master_de-16.htm",
+        "30474": "master_de-16.htm",
+        "31328": "master_de-16.htm"
+      }
+    },
+    {
+      "key": "SH",
+      "source_class_id": 39,
+      "source_class": "Dark Wizard",
+      "target_class_id": 40,
+      "target_class": "Spellhowler",
+      "target_slug": "spellhowler",
+      "race": "dark_elf",
+      "min_level": 40,
+      "mark_item_ids": [
+        2674,
+        3172,
+        2840
+      ],
+      "mark_item_names": [
+        "Mark of Scholar",
+        "Mark of Fate",
+        "Mark of Magus"
+      ],
+      "required_quest_ids": [
+        214,
+        219,
+        228
+      ],
+      "change_script": "SecondClassChange.java",
+      "dialog_pages": {
+        "30195": "master_de-20.htm",
+        "30474": "master_de-20.htm",
+        "31328": "master_de-20.htm"
+      }
+    },
+    {
+      "key": "PS",
+      "source_class_id": 39,
+      "source_class": "Dark Wizard",
+      "target_class_id": 41,
+      "target_class": "Phantom Summoner",
+      "target_slug": "phantom_summoner",
+      "race": "dark_elf",
+      "min_level": 40,
+      "mark_item_ids": [
+        2674,
+        3172,
+        3336
+      ],
+      "mark_item_names": [
+        "Mark of Scholar",
+        "Mark of Fate",
+        "Mark of Summoner"
+      ],
+      "required_quest_ids": [
+        214,
+        219,
+        230
+      ],
+      "change_script": "SecondClassChange.java",
+      "dialog_pages": {
+        "30195": "master_de-23.htm",
+        "30474": "master_de-23.htm",
+        "31328": "master_de-23.htm"
+      }
+    },
+    {
+      "key": "SE",
+      "source_class_id": 42,
+      "source_class": "Shillien Oracle",
+      "target_class_id": 43,
+      "target_class": "Shillien Elder",
+      "target_slug": "shillien_elder",
+      "race": "dark_elf",
+      "min_level": 40,
+      "mark_item_ids": [
+        2721,
+        3172,
+        2821
+      ],
+      "mark_item_names": [
+        "Mark of Pilgrim",
+        "Mark of Fate",
+        "Mark of Reformer"
+      ],
+      "required_quest_ids": [
+        215,
+        219,
+        227
+      ],
+      "change_script": "SecondClassChange.java",
+      "dialog_pages": {
+        "30195": "master_de-09.htm",
+        "30474": "master_de-09.htm",
+        "31328": "master_de-09.htm"
+      }
+    },
+    {
+      "key": "DE",
+      "source_class_id": 45,
+      "source_class": "Orc Raider",
+      "target_class_id": 46,
+      "target_class": "Destroyer",
+      "target_slug": "destroyer",
+      "race": "orc",
+      "min_level": 40,
+      "mark_item_ids": [
+        2627,
+        3203,
+        3276
+      ],
+      "mark_item_names": [
+        "Mark of Challenger",
+        "Mark of Glory",
+        "Mark of Champion"
+      ],
+      "required_quest_ids": [
+        211,
+        220,
+        223
+      ],
+      "change_script": "SecondClassChange.java",
+      "dialog_pages": {
+        "30513": "master_orc-06.htm"
+      }
+    },
+    {
+      "key": "TY",
+      "source_class_id": 47,
+      "source_class": "Monk",
+      "target_class_id": 48,
+      "target_class": "Tyrant",
+      "target_slug": "tyrant",
+      "race": "orc",
+      "min_level": 40,
+      "mark_item_ids": [
+        2627,
+        3203,
+        2762
+      ],
+      "mark_item_names": [
+        "Mark of Challenger",
+        "Mark of Glory",
+        "Mark of Duelist"
+      ],
+      "required_quest_ids": [
+        211,
+        220,
+        222
+      ],
+      "change_script": "SecondClassChange.java",
+      "dialog_pages": {
+        "30513": "master_orc-02.htm"
+      }
+    },
+    {
+      "key": "OL",
+      "source_class_id": 50,
+      "source_class": "Orc Shaman",
+      "target_class_id": 51,
+      "target_class": "Overlord",
+      "target_slug": "overlord",
+      "race": "orc",
+      "min_level": 40,
+      "mark_item_ids": [
+        2721,
+        3203,
+        3390
+      ],
+      "mark_item_names": [
+        "Mark of Pilgrim",
+        "Mark of Glory",
+        "Mark of Lord"
+      ],
+      "required_quest_ids": [
+        215,
+        220,
+        232
+      ],
+      "change_script": "SecondClassChange.java",
+      "dialog_pages": {
+        "30513": "master_orc-10.htm"
+      }
+    },
+    {
+      "key": "WC",
+      "source_class_id": 50,
+      "source_class": "Orc Shaman",
+      "target_class_id": 52,
+      "target_class": "Warcryer",
+      "target_slug": "warcryer",
+      "race": "orc",
+      "min_level": 40,
+      "mark_item_ids": [
+        2721,
+        3203,
+        2879
+      ],
+      "mark_item_names": [
+        "Mark of Pilgrim",
+        "Mark of Glory",
+        "Mark of Warspirit"
+      ],
+      "required_quest_ids": [
+        215,
+        220,
+        233
+      ],
+      "change_script": "SecondClassChange.java",
+      "dialog_pages": {
+        "30513": "master_orc-13.htm"
+      }
+    },
+    {
+      "key": "BH",
+      "source_class_id": 54,
+      "source_class": "Scavenger",
+      "target_class_id": 55,
+      "target_class": "Bounty Hunter",
+      "target_slug": "bounty_hunter",
+      "race": "dwarf",
+      "min_level": 40,
+      "mark_item_ids": [
+        3119,
+        3238,
+        2809
+      ],
+      "mark_item_names": [
+        "Mark of Guildsman",
+        "Mark of Prosperity",
+        "Mark of Searcher"
+      ],
+      "required_quest_ids": [
+        216,
+        221,
+        225
+      ],
+      "change_script": "SecondClassChange.java",
+      "dialog_pages": {
+        "30511": "master_dwarf-02.htm"
+      }
+    },
+    {
+      "key": "WS",
+      "source_class_id": 56,
+      "source_class": "Artisan",
+      "target_class_id": 57,
+      "target_class": "Warsmith",
+      "target_slug": "warsmith",
+      "race": "dwarf",
+      "min_level": 40,
+      "mark_item_ids": [
+        3119,
+        3238,
+        2867
+      ],
+      "mark_item_names": [
+        "Mark of Guildsman",
+        "Mark of Prosperity",
+        "Mark of Maestro"
+      ],
+      "required_quest_ids": [
+        216,
+        221,
+        231
+      ],
+      "change_script": "SecondClassChange.java",
+      "dialog_pages": {
+        "30512": "master_dwarf-06.htm"
+      }
+    }
+  ]
+}

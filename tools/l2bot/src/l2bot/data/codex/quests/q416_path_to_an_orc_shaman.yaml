@@ -1,0 +1,489 @@
+schema_version: 1
+slug: q416_path_to_an_orc_shaman
+quest_id: 416
+name: Path To An Orc Shaman
+java_file: Q416_PathToAnOrcShaman.java
+html_dir: Q416_PathToAnOrcShaman
+profession_level: 1
+source_class_ids: [49]
+target_class_id: 50
+min_level: 19
+mark_item_id: 1631
+rewards:
+  exp: 3200
+  sp: 2600
+  items:
+    - id: 1631
+      name: Mask of Medium
+      count: 1
+notes: После испытания Hestui выбери путь Umos и Duda-Mara либо путь Gandi и Moira. В первом Durka
+  Spirit 27056 спаунится у убитого паука, во втором требуется несколько убийств Black Leopard на разных
+  cond. Для мобов 20479, 20478, 20415, 20335, 20038, 20043, 27319 индекс указывает quest_spawn_only,
+  а в Java этого квеста их addSpawn не указан. Координаты и событие появления для них в архиве отсутствуют.
+npcs:
+  - id: 30585
+    name: Tataru Zu Hestui
+    role: start
+    spawns:
+      - x: -45328
+        y: -114736
+        z: -237
+        heading: 0
+        file: 18_14.xml
+  - id: 30592
+    name: Hestui Totem Spirit
+    role: talk
+    spawns:
+      - x: -49542
+        y: -109564
+        z: -238
+        heading: 51000
+        file: 18_14.xml
+  - id: 30502
+    name: Umos
+    title: Seer
+    role: talk
+    spawns:
+      - x: -80448
+        y: 153208
+        z: -3176
+        heading: 32000
+        file: 17_22.xml
+  - id: 30593
+    name: Duda-Mara Totem Spirit
+    role: talk
+    spawns:
+      - x: -86162
+        y: 136176
+        z: -3165
+        heading: 0
+        file: 17_22.xml
+  - id: 31979
+    name: Moira
+    title: Seer
+    role: talk
+    spawns:
+      - x: 89988
+        y: -143176
+        z: -1519
+        heading: 59000
+        file: 22_13.xml
+  - id: 32057
+    name: Totem Spirit of Gandi
+    role: talk
+    spawns:
+      - x: 90087
+        y: -143200
+        z: -1525
+        heading: 0
+        file: 22_13.xml
+  - id: 32090
+    name: Dead Leopard's Carcass
+    role: talk
+    spawns:
+      - x: 35652
+        y: -117571
+        z: -1272
+        heading: 57344
+        file: 21_14.xml
+  - id: 30565
+    name: Kakai
+    title: Flame Lord
+    role: change
+    spawns:
+      - x: -46768
+        y: -113610
+        z: -3
+        heading: 0
+        file: 18_14.xml
+  - id: 30500
+    name: Osborn
+    title: High Prefect
+    role: change
+    spawns:
+      - x: -80386
+        y: 153282
+        z: -3176
+        heading: 32000
+        file: 17_22.xml
+  - id: 30505
+    name: Drikus
+    title: High Prefect
+    role: change
+    spawns:
+      - x: -12823
+        y: 124887
+        z: -3126
+        heading: 0
+        file: 19_21.xml
+  - id: 30508
+    name: Castor
+    title: High Prefect
+    role: change
+    spawns:
+      - x: 19932
+        y: 143232
+        z: -3040
+        heading: 63000
+        file: 20_22.xml
+  - id: 32097
+    name: Finker
+    title: High Prefect
+    role: change
+    spawns:
+      - x: 89943
+        y: -143213
+        z: -1525
+        heading: 62136
+        file: 22_13.xml
+mobs:
+  - id: 20479
+    name: Kasha Bear
+    spawn_mode: world
+  - id: 20478
+    name: Kasha Blade Spider
+    spawn_mode: world
+  - id: 20415
+    name: Scarlet Salamander
+    spawn_mode: world
+  - id: 20335
+    name: Grizzly Bear
+    spawn_mode: world
+  - id: 20038
+    name: Poison Spider
+    spawn_mode: world
+  - id: 20043
+    name: Arachnid Tracker
+    spawn_mode: world
+  - id: 27056
+    name: Durka Spirit
+    title: Quest Monster
+    spawn_mode: script
+  - id: 27319
+    name: Black Leopard
+    title: Quest Monster
+    spawn_mode: world
+steps:
+  - id: accept
+    type: event
+    cond_from: created
+    cond_to: 1
+    npc_id: 30585
+    dialog_start: 30585-01.htm
+    dialog_bypass: 30585-06.htm
+    give_items:
+      - id: 1616
+        name: Fire Charm
+        count: 1
+    prerequisites:
+      class_id: 49
+      min_level: 19
+      must_not_have_item: 1631
+    notes: 'Промежуточные страницы: 30585-05.htm.'
+  - id: collect_hestui_trophies
+    type: kill
+    cond_from: 1
+    cond_to: 2
+    mob_ids: [20479, 20478, 20415]
+    drop_items:
+      - id: 1617
+        name: Kasha Bear Pelt
+        count: 1
+      - id: 1618
+        name: Kasha Blade Spider Husk
+        count: 1
+      - id: 1619
+        name: 1st Fiery Egg
+        count: 1
+    notes: 'По одному трофею каждого вида. Соответствие моб → трофей: 20479 → 1617, 20478 → 1618,
+      20415 → 1619. Последний из трёх переводит квест в cond 2.'
+  - id: tataru_mask_and_egg
+    type: deliver
+    cond_from: 2
+    cond_to: 3
+    npc_id: 30585
+    dialog: 30585-08.htm
+    give_items:
+      - id: 1621
+        name: 2nd Fiery Egg
+        count: 1
+      - id: 1620
+        name: Hestui Mask
+        count: 1
+    take_items:
+      - id: 1619
+        name: 1st Fiery Egg
+        count: 1
+      - id: 1616
+        name: Fire Charm
+        count: 1
+      - id: 1617
+        name: Kasha Bear Pelt
+        count: 1
+      - id: 1618
+        name: Kasha Blade Spider Husk
+        count: 1
+  - id: hestui_spirit_claw
+    type: event
+    cond_from: 3
+    cond_to: 4
+    npc_id: 30592
+    dialog_start: 30592-01.htm
+    dialog_bypass: 30592-03.htm
+    give_items:
+      - id: 1622
+        name: Totem Spirit Claw
+        count: 1
+    take_items:
+      - id: 1620
+        name: Hestui Mask
+        count: 1
+      - id: 1621
+        name: 2nd Fiery Egg
+        count: 1
+    notes: 'Промежуточные страницы: 30592-02.htm.'
+  - id: choose_umos
+    type: event
+    cond_from: 4
+    cond_to: 5
+    npc_id: 30585
+    dialog_start: 30585-10.htm
+    dialog_bypass: 30585-11b.htm
+    give_items:
+      - id: 1623
+        name: Tataru's Letter of Recommendation
+        count: 1
+    take_items:
+      - id: 1622
+        name: Totem Spirit Claw
+        count: 1
+    notes: 'Промежуточные страницы: 30585-11a.htm.'
+  - id: umos_flame_charm
+    type: deliver
+    cond_from: 5
+    cond_to: 6
+    npc_id: 30502
+    dialog: 30502-01.htm
+    give_items:
+      - id: 1624
+        name: Flame Charm
+        count: 1
+    take_items:
+      - id: 1623
+        name: Tataru's Letter of Recommendation
+        count: 1
+  - id: collect_grizzly_blood
+    type: kill
+    cond_from: 6
+    cond_to: 7
+    mob_ids: [20335]
+    drop_items:
+      - id: 1625
+        name: Grizzly Blood
+        count: 3
+    notes: По одной единице крови за убийство до трёх.
+  - id: umos_blood_cauldron
+    type: deliver
+    cond_from: 7
+    cond_to: 8
+    npc_id: 30502
+    dialog: 30502-03.htm
+    give_items:
+      - id: 1626
+        name: Blood Cauldron
+        count: 1
+    take_items:
+      - id: 1624
+        name: Flame Charm
+        count: 1
+      - id: 1625
+        name: Grizzly Blood
+        count: 3
+  - id: duda_mara_spirit_net
+    type: event
+    cond_from: 8
+    cond_to: 9
+    npc_id: 30593
+    dialog_start: 30593-01.htm
+    dialog_bypass: 30593-03.htm
+    give_items:
+      - id: 1627
+        name: Spirit Net
+        count: 1
+    take_items:
+      - id: 1626
+        name: Blood Cauldron
+        count: 1
+    notes: 'Промежуточные страницы: 30593-02.htm.'
+  - id: spawn_durka_spirit
+    type: kill
+    cond_from: 9
+    cond_to: 9
+    mob_ids: [20038, 20043]
+    drop_items:
+      - id: 1629
+        name: Durka Parasite
+        count: 1
+        from_any_of: true
+    notes: Ветка дропа даёт по одному паразиту. Спаун 27056 рядом с убитым пауком происходит при count=5
+      и Rnd.get(10)<1, при count=6–7 и Rnd.get(10)<2 либо при count≥8. При спауне скрипт забирает
+      паразитов; время жизни 120000 мс.
+    take_items:
+      - id: 1629
+        name: Durka Parasite
+        count: -1
+    script_spawns: [27056]
+  - id: bind_durka_spirit
+    type: kill
+    cond_from: 9
+    cond_to: 10
+    mob_ids: [27056]
+    drop_items:
+      - id: 1628
+        name: Bound Durka Spirit
+        count: 1
+    notes: Смерть 27056 переводит cond в 10, выдаёт связанного духа и расходует сеть и оставшихся
+      паразитов.
+    take_items:
+      - id: 1629
+        name: Durka Parasite
+        count: -1
+      - id: 1627
+        name: Spirit Net
+        count: 1
+  - id: duda_mara_blood
+    type: deliver
+    cond_from: 10
+    cond_to: 11
+    npc_id: 30593
+    dialog: 30593-05.htm
+    give_items:
+      - id: 1630
+        name: Totem Spirit Blood
+        count: 1
+    take_items:
+      - id: 1628
+        name: Bound Durka Spirit
+        count: 1
+  - id: umos_finish
+    type: event
+    cond_from: 11
+    cond_to: completed
+    npc_id: 30502
+    dialog_start: 30502-06.htm
+    dialog_bypass: 30502-07.htm
+    give_items:
+      - id: 1631
+        name: Mask of Medium
+        count: 1
+    take_items:
+      - id: 1630
+        name: Totem Spirit Blood
+        count: -1
+    reward_exp: 3200
+    reward_sp: 2600
+  - id: choose_gandi
+    type: event
+    cond_from: 4
+    cond_to: 12
+    npc_id: 30585
+    dialog_start: 30585-10.htm
+    dialog_bypass: 30585-11c.htm
+    take_items:
+      - id: 1622
+        name: Totem Spirit Claw
+        count: 1
+    notes: 'Промежуточные страницы: 30585-11a.htm.'
+  - id: moira_intro
+    type: talk
+    cond_from: 12
+    cond_to: 13
+    npc_id: 31979
+    dialog: 31979-01.htm
+  - id: gandi_begin
+    type: event
+    cond_from: 13
+    cond_to: 14
+    npc_id: 32057
+    dialog_start: 32057-01.htm
+    dialog_bypass: 32057-02.htm
+  - id: first_black_leopard
+    type: kill
+    cond_from: 14
+    cond_to: 14
+    mob_ids: [27319]
+    notes: При первом убийстве Java устанавливает quest state leopard=1; cond остаётся 14.
+  - id: second_black_leopard
+    type: kill
+    cond_from: 14
+    cond_to: 15
+    mob_ids: [27319]
+    notes: Если leopard уже больше 0, следующее убийство даёт cond 15.
+    prerequisites:
+      quest_variable:
+        name: leopard
+        min: 1
+  - id: inspect_leopard_carcass
+    type: talk
+    cond_from: 15
+    cond_to: 16
+    npc_id: 32090
+    dialog: 32090-01.htm
+  - id: third_black_leopard
+    type: kill
+    cond_from: 16
+    cond_to: 17
+    mob_ids: [27319]
+  - id: hear_song_of_fire
+    type: event
+    cond_from: 17
+    cond_to: 18
+    npc_id: 32090
+    dialog_start: 32090-02.htm
+    dialog_bypass: 32090-04.htm
+    notes: 'Промежуточные страницы: 32090-03.htm.'
+  - id: fourth_black_leopard
+    type: kill
+    cond_from: 18
+    cond_to: 19
+    mob_ids: [27319]
+  - id: leopard_carcass_after_trial
+    type: talk
+    cond_from: 19
+    cond_to: 20
+    npc_id: 32090
+    dialog: 32090-06.htm
+  - id: gandi_complete_trial
+    type: event
+    cond_from: 20
+    cond_to: 21
+    npc_id: 32057
+    dialog_start: 32057-04.htm
+    dialog_bypass: 32057-05.htm
+  - id: moira_finish
+    type: talk
+    cond_from: 21
+    cond_to: completed
+    npc_id: 31979
+    dialog: 31979-03.htm
+    give_items:
+      - id: 1631
+        name: Mask of Medium
+        count: 1
+    reward_exp: 3200
+    notes: В этой ветке начисляется 3250 SP.
+  - id: change_class
+    type: other
+    npc_id: 30565
+    cond_from: completed
+    cond_to: completed
+    prerequisites:
+      class_id: 49
+      min_level: 20
+      must_have_item: 1631
+    take_items:
+      - id: 1631
+        name: Mask of Medium
+        count: 1
+    notes: 'В FirstClassChange.java выбрать Orc Shaman (событие OS). Нужен основной класс. Мастера:
+      30565, 30500, 30505, 30508, 32097.'

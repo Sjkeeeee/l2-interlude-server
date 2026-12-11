@@ -1,0 +1,67 @@
+login:
+  host: 127.0.0.1
+  port: 2106
+game:
+  protocol: 746
+account:
+  login: ''
+  password: ''
+character:
+  name: FixtureChant
+  race: 3
+  sex: 0
+  class_id: 49
+  hair_style: 0
+  hair_color: 0
+  face: 0
+hunt:
+  radius: 2000
+  pickup: false
+  skills:
+  - id: 1090
+    reuse_ms: 6000
+  - id: 1100
+    reuse_ms: 6000
+party:
+  enabled: true
+  leader: FixtureLead
+  auto_accept: true
+  follow_distance: 150
+  heal_hp_percent: 70
+  auto_heal: false
+  auto_buff: true
+  auto_assist: true
+  support_nuke: false
+  default_mode: follow
+  follow_mode: free
+  role: buffer
+  preset: orc_shaman
+  buffs:
+  - id: 1007
+    duration_ms: 1200000
+    reuse_ms: 20000
+    hit_time_ms: 2500
+    self: true
+    party: true
+    target: PARTY
+  - id: 1009
+    duration_ms: 1200000
+    reuse_ms: 20000
+    hit_time_ms: 2500
+    self: true
+    party: true
+    target: PARTY
+  - id: 1006
+    duration_ms: 1200000
+    reuse_ms: 20000
+    hit_time_ms: 2500
+    self: true
+    party: true
+    target: PARTY
+  heals: []
+logging:
+  level: INFO
+  file: logs/chant.log
+nlu:
+  enabled: true
+  ollama: false

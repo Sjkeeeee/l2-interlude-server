@@ -1,0 +1,89 @@
+schema_version: 1
+id: dwarven_village_utuku_fields
+name:
+  en: Dwarven Village Utuku Fields
+  ru: Поля Утуку у Деревни Гномов
+level_range: [5, 10]
+nearest_town:
+  id: dwarven_village
+  name_en: Dwarven Village
+  name_ru: Деревня Гномов
+  gatekeeper_npc_id: 30540
+  gatekeeper_name: Wirphy
+  gatekeeper_pos: {x: 115072, y: -178176, z: -906, heading: 0, file: 23_12.xml}
+recommended: both
+hunting_points:
+  - id: goblin_snooper_road
+    x: 119265
+    y: -185475
+    z: -3071
+    radius: 2214
+    file: 23_12.xml
+    territory: schttgart07_2312_10
+  - id: timber_wolf_road
+    x: 125625
+    y: -180602
+    z: -1752
+    radius: 1483
+    file: 23_12.xml
+    territory: schttgart07_2312_24
+  - id: garum_field
+    x: 120348
+    y: -192969
+    z: -3368
+    radius: 2330
+    file: 23_12.xml
+    territory: schttgart08_2312_12
+monsters:
+  - id: 20327
+    name: Goblin Snooper
+    level: 5
+    aggressive: true
+    aggro_range: 1000
+    clan: goblin_clan
+  - id: 20318
+    name: Black Timber Wolf
+    level: 6
+    aggressive: true
+    aggro_range: 1000
+    clan: null
+  - id: 20446
+    name: Utuku Orc
+    level: 6
+    aggressive: true
+    aggro_range: 1000
+    clan: orc_clan
+  - id: 20448
+    name: Utuku Orc Grunt
+    level: 7
+    aggressive: true
+    aggro_range: 1000
+    clan: orc_clan
+  - id: 20322
+    name: Goblin Brigand
+    level: 8
+    aggressive: true
+    aggro_range: 1000
+    clan: goblin_clan
+  - id: 20447
+    name: Utuku Orc Archer
+    level: 8
+    aggressive: true
+    aggro_range: 1000
+    clan: orc_clan
+  - id: 20307
+    name: Garum Werewolf
+    level: 9
+    aggressive: true
+    aggro_range: 1000
+    clan: werewolf_clan
+dangers:
+  packs:
+    - clan: goblin_clan
+      monster_ids: [20322, 20327]
+    - clan: orc_clan
+      monster_ids: [20446, 20447, 20448]
+  raid_bosses: []
+  strong_mobs: []
+notes: Сначала Goblin Snooper и Utuku Orc. На дальнем поле встречаются Goblin Brigand, Utuku Orc Archer и Garum
+  Werewolf.
