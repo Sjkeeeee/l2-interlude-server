@@ -1,0 +1,37 @@
+name: Interlude Java build
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: interlude-java-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  ant-jar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out the proposed merge
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - name: Install Temurin 27
+        uses: actions/setup-java@be666c2fcd27ec809703dec50e508c2fdc7f6654 # v5.2.0
+        with:
+          distribution: temurin
+          java-version: '27.0.1.1+4'
+      - name: Compile the Interlude core
+        run: |
+          java -version
+          ant -version
+          ant -f L2J_Mobius_CT_0_Interlude/build.xml jar
+      - name: Verify the server JARs
+        run: |
+          test -s build/dist/libs/LoginServer.jar
+          test -s build/dist/libs/GameServer.jar
+          test -s build/dist/db_installer/DatabaseInstaller.jar
