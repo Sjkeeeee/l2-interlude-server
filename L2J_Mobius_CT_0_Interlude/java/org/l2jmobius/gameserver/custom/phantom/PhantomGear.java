@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Set;
 
 import org.l2jmobius.commons.util.Rnd;
+import org.l2jmobius.gameserver.entity.actor.Creature;
 import org.l2jmobius.gameserver.entity.actor.Player;
 import org.l2jmobius.gameserver.entity.actor.enums.player.PlayerClass;
 import org.l2jmobius.gameserver.entity.item.Weapon;
@@ -413,6 +414,19 @@ public final class PhantomGear
 		return list.isEmpty() ? null : list.get(Rnd.get(list.size()));
 	}
 	
+	static Skill siegeControlSkill(Player player, Creature target)
+	{
+		final double distance = player.calculateDistance3D(target);
+		for (Skill skill : player.getAllSkills())
+		{
+			if ((skill.getTargetType() == TargetType.ONE) && ((skill.getCastRange() + 100) >= distance) && (skill.hasEffectType(EffectType.STUN) || skill.hasEffectType(EffectType.ROOT)) && usable(player, skill) && !target.isAffectedBySkill(skill.getId()))
+			{
+				return skill;
+			}
+		}
+		return null;
+	}
+
 	/** @return a self buff that is not active, or null. */
 	public static Skill missingSelfBuff(Player player)
 	{
@@ -433,10 +447,23 @@ public final class PhantomGear
 	 */
 	public static Skill missingBuffFor(Player player, Player mate)
 	{
+		return missingBuffFor(player, mate, true);
+	}
+
+	static Skill missingSiegeBuffFor(Player player, Player mate)
+	{
+		return missingBuffFor(player, mate, (player.getParty() != null) && (player.getParty() == mate.getParty()));
+	}
+
+	private static Skill missingBuffFor(Player player, Player mate, boolean includePartyBuffs)
+	{
 		for (Skill s : player.getAllSkills())
 		{
 			final TargetType tt = s.getTargetType();
-			if (usable(player, s) && s.isContinuous() && !s.isDebuff() && !s.isDamage() && !s.hasEffectType(EffectType.HEAL) && (s.getReuseDelay() <= 60_000) && (s.getAbnormalTime() >= 60) && ((tt == TargetType.PARTY) || (tt == TargetType.PARTY_CLAN) || (tt == TargetType.PARTY_MEMBER) || (tt == TargetType.CLAN) || (((tt == TargetType.ONE) || (tt == TargetType.PARTY_NOTME)) && (mate != player))) && !mate.isAffectedBySkill(s.getId()))
+			final boolean targetsClan = (tt == TargetType.PARTY_CLAN) || (tt == TargetType.CLAN);
+			final boolean targetsParty = includePartyBuffs && ((tt == TargetType.PARTY) || (tt == TargetType.PARTY_MEMBER) || ((tt == TargetType.PARTY_NOTME) && (mate != player)));
+			final boolean targetsAlly = (tt == TargetType.ONE) && (mate != player);
+			if ((targetsClan || targetsParty || targetsAlly) && usable(player, s) && s.isContinuous() && !s.isDebuff() && !s.isDamage() && !s.hasEffectType(EffectType.HEAL) && (s.getReuseDelay() <= 60_000) && (s.getAbnormalTime() >= 60) && !mate.isAffectedBySkill(s.getId()))
 			{
 				return s;
 			}
