@@ -554,6 +554,7 @@ async def _gatekeeper_towards(
 
         planner = mobius_routes
         options["level"] = world.me.level
+        options["on_base_class"] = world.on_base_class
     routes = await asyncio.to_thread(
         planner, world.me.x, world.me.y, x, y, budget, town_only=town,
         approach_limit=250 if already_there else approach_limit, better_than_walk=better_than_walk,

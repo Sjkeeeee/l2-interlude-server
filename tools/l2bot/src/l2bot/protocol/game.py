@@ -700,6 +700,8 @@ class GameClient:
         me.name = name
         me.x, me.y, me.z, me.heading = x, y, z, heading
         me.class_id = class_id
+        # Mobius sends the base class in the header and the current class in the tail.
+        self.world.on_base_class = self.profile.name == "mobius" and tail.active_class_id == class_id
         me.max_hp, me.hp, me.max_mp, me.mp = max_hp, hp, max_mp, mp
         if tail.sp:
             self.world.sp = tail.sp
@@ -1573,6 +1575,7 @@ class _UserInfoTail:
     pvp_flag: int | None = None
     karma: int | None = None
     run_speed: int | None = None
+    active_class_id: int | None = None
 
 
 def _read_userinfo_tail(r: PacketReader, class_id: int = 0) -> _UserInfoTail:
@@ -1636,7 +1639,7 @@ def _read_userinfo_tail(r: PacketReader, class_id: int = 0) -> _UserInfoTail:
         tail.slot_limit = r.h() or None
         if r.remaining() < 16:
             return tail
-        r.d()  # class id
+        tail.active_class_id = r.d()
         r.d()  # 0
         max_cp, cp = r.d(), r.d()
         # если попали на повторный classId + 0x00 — дочитываем настоящие maxCp/cp

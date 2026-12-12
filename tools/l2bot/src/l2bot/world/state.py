@@ -311,6 +311,7 @@ class WorldState:
     quests: dict[int, int] = field(default_factory=dict)
     quest_updated: float = 0.0
     plain_quest_conditions: bool = False
+    on_base_class: bool = False
     event_bus: EventBus = field(default_factory=EventBus, repr=False, compare=False, init=False)
     _event_in_combat: bool = field(default=False, repr=False, compare=False, init=False)
 

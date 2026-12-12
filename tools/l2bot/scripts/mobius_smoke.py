@@ -35,8 +35,8 @@ async def check(args) -> None:
                     raise RuntimeError("Убийство не подтверждено")
                 print("kill: OK")
             if args.q409:
-                if me.class_id != 25 or me.level < 19:
-                    raise ValueError("Q409: нужен Elven Mystic (25) не ниже 19 уровня")
+                if me.class_id != 25 or me.level < 20:
+                    raise ValueError("Q409: нужен Elven Mystic (25) не ниже 20-го уровня")
                 controller = QuestController(game, replace(cfg.party, quest_prefer="409"))
                 quest = controller.chosen()
                 if quest is None or quest.quest_id != 409:

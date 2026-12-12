@@ -8,7 +8,7 @@ from pathlib import Path
 from xml.etree import ElementTree
 
 from l2bot.data.protected_areas import protected_area_at
-from l2bot.data.travel import ADENA_ID, GatekeeperRoute, GatekeeperSpawn, TeleportDest, dest_is_town
+from l2bot.data.travel import GatekeeperRoute, GatekeeperSpawn, TeleportDest, dest_is_town
 
 
 def data_root() -> Path:
@@ -81,13 +81,12 @@ def _free_teleport_level(config: Path) -> int:
 
 
 def gatekeeper_routes(start_x: int, start_y: int, x: int, y: int, budget: Mapping[int, int], *,
-                      level: int, town_only: bool = False, approach_limit: int = 40000,
+                      level: int, on_base_class: bool, town_only: bool = False, approach_limit: int = 40000,
                       better_than_walk: bool = False) -> list[GatekeeperRoute]:
     """Plan direct normal town teleports on Mobius without using aCis indices."""
     root = data_root()
     config = Path(environ.get("L2_MOBIUS_DATAPACK", str(root))).parent / "config" / "Player.ini"
-    # Below 40, an Interlude character cannot be on a subclass.
-    free = level < 40 and level <= _free_teleport_level(config)
+    free = on_base_class and level <= _free_teleport_level(config)
     foot_distance = hypot(x - start_x, y - start_y)
     routes = []
     destinations = _normal_teleports(root)
@@ -96,7 +95,7 @@ def gatekeeper_routes(start_x: int, start_y: int, x: int, y: int, budget: Mappin
         if approach > approach_limit:
             continue
         for dest in destinations[gatekeeper.npc_id]:
-            if free and dest.price_id == ADENA_ID:
+            if free:
                 dest = replace(dest, price_count=0)
             if dest.price_count > budget.get(dest.price_id, 0):
                 continue

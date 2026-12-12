@@ -33,7 +33,7 @@ python -m unittest discover -s tests
    `python scripts/mobius_smoke.py config/mobius.local.yaml --backup-verified`.
    Это проверка входа в мир. Для второго прогона добавьте `--move X Y Z --kill`:
    задайте ближайшую достижимую точку рядом с подходящими мобами.
-4. Отдельно, с Elven Mystic (класс 25) не ниже 19 уровня:
+4. Отдельно, с Elven Mystic (класс 25) не ниже 20-го уровня:
    `python scripts/mobius_smoke.py config/mobius.local.yaml --backup-verified --q409 --timeout 900`.
    Успех означает подтверждённый класс 29, не просто получение листа.
 5. Остановите тестовую копию, верните БД и `config` из бэкапа. Запишите

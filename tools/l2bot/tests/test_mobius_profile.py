@@ -82,13 +82,47 @@ class ProfileTests(unittest.TestCase):
                     (command, terminal),
                 )
 
+    def test_mobius_user_info_distinguishes_base_class_and_subclass(self):
+        session = LoginSession("", 0, 0, 0, 0, "127.0.0.1", 7777, 1, "mobius")
+        client = GameClient(session)
+        base_class = 27
+        header = PacketWriter().b(bytes(5 * 4)).s("Fixture")
+        header.d(1).d(0).d(base_class).d(40).q(0)
+        header.b(bytes(6 * 4)).d(200).d(150).d(80).d(70)
+        tail = PacketWriter().b(bytes(4 * 4 + 34 * 4))  # SP, weight, weapon, paperdoll
+        tail.b(bytes(14 * 2 + 4 + 12 * 2 + 4 + 4 * 2))  # augmentation
+        tail.b(bytes(12 * 4 + 8 * 4 + 4 * 8 + 4 * 4)).s("")
+        tail.b(bytes(5 * 4 + 3 + 2 * 4)).h(0)  # clan, store, PvP, no cubics
+        tail.b(bytes(1 + 4 + 1 + 4 + 2 * 2 + 4)).h(80)
+        for active_class, expected in ((base_class, True), (16, False)):
+            with self.subTest(active_class=active_class):
+                class_and_cp = PacketWriter().d(active_class).d(0).d(25).d(20).to_bytes()
+                data = header.to_bytes() + tail.to_bytes() + class_and_cp
+                client._on_user_info(PacketReader(data))
+                self.assertEqual(client.world.on_base_class, expected)
+        client._on_user_info(PacketReader(header.to_bytes()))
+        self.assertFalse(client.world.on_base_class)
+
     def test_mobius_free_town_route_uses_native_normal_index(self):
-        routes = gatekeeper_routes(-13550, 121541, -92310, 154223, {}, level=20, better_than_walk=True)
+        routes = gatekeeper_routes(-13550, 121541, -92310, 154223, {}, level=20, on_base_class=True, better_than_walk=True)
         self.assertTrue(routes)
         first = routes[0]
         self.assertEqual((first.gatekeeper.npc_id, first.dest.desc), (30256, "The Village of Gludin"))
         self.assertEqual((first.dest.typ, first.dest.index, first.dest.price_count), ("MOBIUS_NORMAL", 8, 0))
-        self.assertFalse(gatekeeper_routes(-13550, 121541, -92310, 154223, {}, level=41, better_than_walk=True))
+        self.assertFalse(gatekeeper_routes(
+            -13550, 121541, -92310, 154223, {}, level=41, on_base_class=True, better_than_walk=True,
+        ))
+
+    def test_mobius_free_teleport_at_level_40_requires_base_class(self):
+        points = (-13550, 121541, -92310, 154223)
+        options = dict(level=40, better_than_walk=True)
+        free_routes = gatekeeper_routes(*points, {}, on_base_class=True, **options)
+        self.assertTrue(free_routes)
+        self.assertEqual(free_routes[0].dest.price_count, 0)
+        self.assertFalse(gatekeeper_routes(*points, {}, on_base_class=False, **options))
+        paid_routes = gatekeeper_routes(*points, {57: 100_000}, on_base_class=False, **options)
+        self.assertTrue(paid_routes)
+        self.assertGreater(paid_routes[0].dest.price_count, 0)
 
 
 class CharacterOrderTests(unittest.IsolatedAsyncioTestCase):
