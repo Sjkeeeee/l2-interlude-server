@@ -613,6 +613,8 @@ async def _take_gatekeeper(
         return False, "Gatekeeper не открыл диалог."
     index = dest.index
     if dest.typ == "MOBIUS_NORMAL":
+        from l2bot.data.mobius import server_bypass_interval
+
         prefix = f"npc_{npc.object_id}_"
         menu = re.search(rf'bypass(?:\s+-h)?\s+({prefix}showTeleports)(?=["\'])', html, re.I)
         if menu is None:
@@ -625,6 +627,8 @@ async def _take_gatekeeper(
         link = re.search(rf'bypass(?:\s+-h)?\s+({prefix}{suffix})(?=["\'])', html, re.I)
         if link is None:
             return False, "Gatekeeper Mobius не предложил нужный маршрут."
+        # Both menu and destination pass through the same Mobius flood protector.
+        await asyncio.sleep(server_bypass_interval())
         commands = (link.group(1),)
     elif dest.typ == "INSTANT":
         suffix = f"instant_teleport {index}"

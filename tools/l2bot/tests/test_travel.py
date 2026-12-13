@@ -170,6 +170,33 @@ class TravelTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(await _take_gatekeeper(client, route, lambda: False), (True, ""))
         self.assertEqual([e for e in client.events if e[0] == "bypass"], [("bypass", "npc_23_instant_teleport 0")])
 
+    async def test_mobius_paces_the_destination_request_after_the_menu(self):
+        gate = GatekeeperSpawn(30320, "Richlin", -80752, 149776, -3044)
+        dest = TeleportDest(30320, 0, "The Town of Gludio", "MOBIUS_NORMAL", ADENA_ID, 0, -12694, 122776, -3114)
+        route = GatekeeperRoute(gate, dest, 0, 0)
+        client = FakeClient(WorldState(me=Actor(1, x=gate.x, y=gate.y, z=gate.z)))
+        client.spawn(23, gate.npc_id, gate.x, gate.y, gate.z, attackable=False)
+        client.wait_html = AsyncMock(return_value='<a action="bypass -h npc_23_teleport NORMAL 0">Gludio</a>')
+        client.wait_teleport = AsyncMock(return_value=(dest.x, dest.y, dest.z))
+        menu_html = '<a action="bypass -h npc_23_showTeleports">Teleport</a>'
+
+        async def record_wait(seconds):
+            client.events.append(("wait", seconds))
+
+        with (
+            patch("l2bot.ai.learner._open_gk_dialog", AsyncMock(return_value=menu_html)),
+            patch("l2bot.ai.learner._hold_for_interact", AsyncMock()),
+            patch("l2bot.data.mobius.server_bypass_interval", return_value=0.3),
+            patch("l2bot.ai.learner.asyncio.sleep", side_effect=record_wait),
+        ):
+            self.assertEqual(await _take_gatekeeper(client, route, lambda: False), (True, ""))
+        commands = [event for event in client.events if event[0] == "bypass" or event == ("wait", 0.3)]
+        self.assertEqual(commands, [
+            ("bypass", "npc_23_showTeleports"),
+            ("wait", 0.3),
+            ("bypass", "npc_23_teleport NORMAL 0"),
+        ])
+
     async def test_gatekeeper_search_allows_incoming_events_before_starting_travel(self):
         import asyncio
         from threading import Event

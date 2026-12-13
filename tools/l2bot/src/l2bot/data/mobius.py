@@ -70,14 +70,24 @@ def _town_gatekeepers(root: Path) -> tuple[GatekeeperSpawn, ...]:
     return tuple(gatekeepers)
 
 
+def _config_dir(root: Path) -> Path:
+    return Path(environ.get("L2_MOBIUS_DATAPACK", str(root))).parent / "config"
+
+
 @lru_cache(maxsize=8)
-def _free_teleport_level(config: Path) -> int:
+def _config_int(config: Path, setting: str, default: int) -> int:
     if config.is_file():
         for line in config.read_text(encoding="utf-8-sig").splitlines():
             key, _, value = line.partition("=")
-            if key.strip() == "MaxFreeTeleportLevel":
+            if key.strip() == setting:
                 return int(value.strip())
-    return 40
+    return default
+
+
+def server_bypass_interval() -> float:
+    """Minimum interval between NPC commands in seconds."""
+    config = _config_dir(data_root()) / "FloodProtector.ini"
+    return max(0, _config_int(config, "FloodProtectorServerBypassInterval", 5)) / 10
 
 
 def gatekeeper_routes(start_x: int, start_y: int, x: int, y: int, budget: Mapping[int, int], *,
@@ -85,8 +95,8 @@ def gatekeeper_routes(start_x: int, start_y: int, x: int, y: int, budget: Mappin
                       better_than_walk: bool = False) -> list[GatekeeperRoute]:
     """Plan direct normal town teleports on Mobius without using aCis indices."""
     root = data_root()
-    config = Path(environ.get("L2_MOBIUS_DATAPACK", str(root))).parent / "config" / "Player.ini"
-    free = on_base_class and level <= _free_teleport_level(config)
+    config = _config_dir(root) / "Player.ini"
+    free = on_base_class and level <= _config_int(config, "MaxFreeTeleportLevel", 40)
     foot_distance = hypot(x - start_x, y - start_y)
     routes = []
     destinations = _normal_teleports(root)

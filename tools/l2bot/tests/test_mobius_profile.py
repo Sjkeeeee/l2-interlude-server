@@ -2,11 +2,13 @@
 from pathlib import Path
 import re
 import struct
+from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
 from l2bot.ai.quester import _dialog_link
 from l2bot.config.loader import load_config
-from l2bot.data.mobius import data_root, gatekeeper_routes, npc_level
+from l2bot.data.mobius import data_root, gatekeeper_routes, npc_level, server_bypass_interval
 from l2bot.protocol.buffer import PacketReader, PacketWriter
 from l2bot.protocol.game import GameClient
 from l2bot.protocol.login import LoginSession
@@ -123,6 +125,17 @@ class ProfileTests(unittest.TestCase):
         paid_routes = gatekeeper_routes(*points, {57: 100_000}, on_base_class=False, **options)
         self.assertTrue(paid_routes)
         self.assertGreater(paid_routes[0].dest.price_count, 0)
+
+    def test_mobius_bypass_interval_uses_game_ticks(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            config = root / "config"
+            config.mkdir()
+            (config / "FloodProtector.ini").write_text(
+                "FloodProtectorServerBypassInterval = 7\n", encoding="utf-8",
+            )
+            with patch.dict("os.environ", {"L2_MOBIUS_DATAPACK": str(root / "data")}):
+                self.assertEqual(server_bypass_interval(), 0.7)
 
 
 class CharacterOrderTests(unittest.IsolatedAsyncioTestCase):
