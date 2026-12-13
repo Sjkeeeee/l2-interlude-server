@@ -20,9 +20,11 @@ import org.l2jmobius.gameserver.custom.stage.ServerStage;
 import org.l2jmobius.gameserver.data.xml.SkillData;
 import org.l2jmobius.gameserver.entity.Location;
 import org.l2jmobius.gameserver.entity.World;
+import org.l2jmobius.gameserver.entity.actor.Attackable;
 import org.l2jmobius.gameserver.entity.actor.Creature;
 import org.l2jmobius.gameserver.entity.actor.Npc;
 import org.l2jmobius.gameserver.entity.actor.Player;
+import org.l2jmobius.gameserver.entity.actor.enums.player.PlayerClass;
 import org.l2jmobius.gameserver.entity.actor.enums.player.PrivateStoreType;
 import org.l2jmobius.gameserver.entity.actor.instance.Artefact;
 import org.l2jmobius.gameserver.entity.actor.instance.Defender;
@@ -37,10 +39,12 @@ import org.l2jmobius.gameserver.managers.CastleManager;
 import org.l2jmobius.gameserver.managers.GrandBossManager;
 import org.l2jmobius.gameserver.managers.RaidBossSpawnManager;
 import org.l2jmobius.gameserver.managers.SiegeManager;
+import org.l2jmobius.gameserver.mechanics.effects.EffectType;
 import org.l2jmobius.gameserver.mechanics.olympiad.Olympiad;
 import org.l2jmobius.gameserver.mechanics.siege.Castle;
 import org.l2jmobius.gameserver.mechanics.siege.Siege;
 import org.l2jmobius.gameserver.mechanics.skill.Skill;
+import org.l2jmobius.gameserver.mechanics.skill.holders.SkillUseHolder;
 import org.l2jmobius.gameserver.network.holders.RequestTrade;
 import org.l2jmobius.gameserver.network.holders.TradeItem;
 import org.l2jmobius.gameserver.network.holders.TradeList;
@@ -330,11 +334,18 @@ public final class PhantomEndgame
 		return false;
 	}
 	
-	/** Parties like players make them: a healer (or two), a tank if there is one, damage dealers. */
+	private static boolean isRaidBuffer(Player player)
+	{
+		final PlayerClass pc = player.getPlayerClass();
+		return pc.equalsOrChildOf(PlayerClass.PROPHET) || pc.equalsOrChildOf(PlayerClass.WARCRYER) || pc.equalsOrChildOf(PlayerClass.OVERLORD) || pc.equalsOrChildOf(PlayerClass.SWORDSINGER) || pc.equalsOrChildOf(PlayerClass.BLADEDANCER);
+	}
+
+	/** Give each party a healer, a tank and a buffer when those roles are available. */
 	private static List<List<PhantomBrain>> compose(List<PhantomBrain> pool, int partyCount)
 	{
 		final List<PhantomBrain> healers = new ArrayList<>();
 		final List<PhantomBrain> tanks = new ArrayList<>();
+		final List<PhantomBrain> buffers = new ArrayList<>();
 		final List<PhantomBrain> dds = new ArrayList<>();
 		for (PhantomBrain b : pool)
 		{
@@ -346,6 +357,10 @@ public final class PhantomEndgame
 			else if (a.equals("tank"))
 			{
 				tanks.add(b);
+			}
+			else if (isRaidBuffer(b.getPlayer()))
+			{
+				buffers.add(b);
 			}
 			else
 			{
@@ -364,17 +379,29 @@ public final class PhantomEndgame
 			{
 				break;
 			}
-			if (!tanks.isEmpty())
+			if ((party.size() < RAID_PARTY_SIZE) && !tanks.isEmpty())
 			{
 				party.add(tanks.remove(0));
 			}
-			while ((party.size() < RAID_PARTY_SIZE) && (!dds.isEmpty() || !tanks.isEmpty()))
+			if ((party.size() < RAID_PARTY_SIZE) && !buffers.isEmpty())
 			{
-				party.add(!dds.isEmpty() ? dds.remove(0) : tanks.remove(0));
+				party.add(buffers.remove(0));
 			}
-			if ((party.size() >= (RAID_PARTY_SIZE - 1)) && !healers.isEmpty())
+			if ((party.size() < RAID_PARTY_SIZE) && (healers.size() > (partyCount - i - 1)))
 			{
-				party.add(healers.remove(0)); // a second healer when there is one to spare
+				party.add(healers.remove(0));
+			}
+			while ((party.size() < RAID_PARTY_SIZE) && !dds.isEmpty())
+			{
+				party.add(dds.remove(0));
+			}
+			while ((party.size() < RAID_PARTY_SIZE) && (buffers.size() > (partyCount - i - 1)))
+			{
+				party.add(buffers.remove(0));
+			}
+			while ((party.size() < RAID_PARTY_SIZE) && (tanks.size() > (partyCount - i - 1)))
+			{
+				party.add(tanks.remove(0));
 			}
 			if (party.size() < RAID_PARTY_MIN)
 			{
@@ -422,6 +449,50 @@ public final class PhantomEndgame
 				}
 			}
 			initial = members.size();
+		}
+
+		Player tank()
+		{
+			for (PhantomBrain member : members)
+			{
+				final Player player = member.getPlayer();
+				if (!player.isDead() && "tank".equals(PhantomGear.archetype(player)) && (player.getKnownSkill(PhantomGear.AGGRESSION_SKILL_ID) != null))
+				{
+					return player;
+				}
+			}
+			return null;
+		}
+
+		Monster engagedMinion()
+		{
+			if (!(boss instanceof Monster monster) || !monster.hasMinions())
+			{
+				return null;
+			}
+			Monster weakest = null;
+			for (Monster minion : monster.getMinionList().getSpawnedMinions())
+			{
+				if (minion.isSpawned() && !minion.isDead() && (minion.calculateDistance2D(boss) < 900) && (minion.getMostHated() instanceof Player) && ((weakest == null) || (minion.getCurrentHp() < weakest.getCurrentHp())))
+				{
+					weakest = minion;
+				}
+			}
+			return weakest;
+		}
+
+		boolean isBeingHealed(Player ally)
+		{
+			for (PhantomBrain member : members)
+			{
+				final Player caster = member.getPlayer();
+				final SkillUseHolder casting = caster.getCurrentSkill();
+				if ((casting != null) && caster.isCastingNow() && (caster.getTarget() == ally) && casting.getSkill().hasEffectType(EffectType.HEAL))
+				{
+					return true;
+				}
+			}
+			return false;
 		}
 		
 		void cancel()
@@ -578,7 +649,7 @@ public final class PhantomEndgame
 				{
 					return true;
 				}
-				b.travelTo(PhantomManager.randomPointNear(g.gather, 250));
+				b.travelTo(PhantomManager.randomPointNear(g.gather, 150));
 				_arrived = true;
 				g.arrived.add(b);
 				return true;
@@ -587,15 +658,16 @@ public final class PhantomEndgame
 			{
 				_arrived = false; // the teleport did not happen (busy at that moment): try again
 				_teleportAt = 0;
+				g.arrived.remove(b);
 				return true;
 			}
 			b.survive();
-			// Gather: buff and wait for the others (at most 25 s), then the tank pulls and the rest join a moment later.
+			// Gather and buff for up to 45 s before the tank pulls.
 			if (g.engageAt == 0)
 			{
-				if ((g.arrived.size() >= g.members.size()) && ((now - g.startedAt) > 20_000) || ((now - g.startedAt) > 45_000))
+				if (((g.arrived.size() >= g.members.size()) && ((now - g.startedAt) > 35_000)) || ((now - g.startedAt) > 45_000))
 				{
-					g.engageAt = now + 2000;
+					g.engageAt = now + 5000;
 				}
 				else
 				{
@@ -629,8 +701,8 @@ public final class PhantomEndgame
 					return true;
 				}
 			}
-			final boolean tank = "tank".equals(PhantomGear.archetype(p));
-			if ((now < g.engageAt) && !tank && (b.attackerMob() == null))
+			final boolean mainTank = p == g.tank();
+			if ((now < g.engageAt) && !mainTank && (b.attackerMob() == null))
 			{
 				return true;
 			}
@@ -643,42 +715,62 @@ public final class PhantomEndgame
 				return loot(b) || true;
 			}
 			final Npc boss = g.boss;
-			// Healers keep the party alive.
-			if (isHealer(p) && !p.isCastingNow())
+			if (p.isCastingNow())
 			{
-				final Skill heal = PhantomGear.healSkill(p);
-				if (heal != null)
+				return true;
+			}
+			if (isHealer(p))
+			{
+				Player hurt = null;
+				Skill heal = null;
+				double low = 0.75;
+				for (PhantomBrain m : g.members)
 				{
-					Player hurt = null;
-					double low = 0.7;
-					for (PhantomBrain m : g.members)
+					final Player mate = m.getPlayer();
+					final double hp = mate.getCurrentHp() / mate.getMaxHp();
+					if (!mate.isDead() && (hp < low))
 					{
-						final Player mp = m.getPlayer();
-						final double hp = mp.getCurrentHp() / mp.getMaxHp();
-						if (!mp.isDead() && (hp < low) && (p.calculateDistance2D(mp) < 900))
+						final Skill available = PhantomGear.raidHeal(p, mate);
+						if ((available != null) && ((hp < 0.3) || !g.isBeingHealed(mate)))
 						{
 							low = hp;
-							hurt = mp;
+							hurt = mate;
+							heal = available;
 						}
 					}
-					if (hurt != null)
+				}
+				if (heal != null)
+				{
+					p.setTarget(hurt);
+					if (p.useMagic(heal, false, true))
 					{
-						p.setTarget(hurt);
-						p.useMagic(heal, false, false);
 						return true;
 					}
 				}
 			}
-			// Minions on me first, then the boss.
-			final Monster onMe = b.attackerMob();
-			final Creature target = (onMe != null) && (onMe != boss) ? onMe : boss;
+			if (mainTank && (boss instanceof Attackable attackable) && (attackable.getMostHated() != p))
+			{
+				final Skill aggression = PhantomGear.raidAggression(p);
+				if (aggression != null)
+				{
+					b.walker().clear();
+					p.setTarget(boss);
+					if (p.useMagic(aggression, false, false))
+					{
+						return true;
+					}
+				}
+			}
+			// The main tank holds the boss while the rest focus the same engaged minion.
+			final Monster minion = mainTank ? null : g.engagedMinion();
+			final Creature target = minion == null ? boss : minion;
 			if (p.calculateDistance2D(target) > 900)
 			{
 				b.goTo(new Location(target.getX(), target.getY(), target.getZ()));
 				return true;
 			}
 			b.walker().clear();
-			if (isHealer(p) && (target == boss) && ((p.getCurrentMp() / p.getMaxMp()) < 0.5))
+			if (isHealer(p) && ((p.getCurrentMp() / p.getMaxMp()) < 0.5))
 			{
 				return true; // healers keep their mana for heals
 			}
@@ -727,6 +819,7 @@ public final class PhantomEndgame
 		public void end(PhantomBrain b)
 		{
 			_group.members.remove(b);
+			_group.arrived.remove(b);
 			if (b.getPlayer().isInParty())
 			{
 				PhantomParty.leave(b.getPlayer(), _group.lootUntil > 0);
