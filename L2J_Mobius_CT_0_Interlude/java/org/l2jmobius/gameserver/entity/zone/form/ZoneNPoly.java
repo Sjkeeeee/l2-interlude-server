@@ -111,7 +111,11 @@ public class ZoneNPoly extends ZoneForm
 		for (int i = 0; i < _p.npoints; i++)
 		{
 			final int next = (i + 1) % _p.npoints;
-			if (Line2D.linesIntersect(fromX, fromY, toX, toY, _p.xpoints[i], _p.ypoints[i], _p.xpoints[next], _p.ypoints[next]))
+			final int x1 = _p.xpoints[i];
+			final int y1 = _p.ypoints[i];
+			final int x2 = _p.xpoints[next];
+			final int y2 = _p.ypoints[next];
+			if (((x1 != x2) || (y1 != y2)) && Line2D.linesIntersect(fromX, fromY, toX, toY, x1, y1, x2, y2))
 			{
 				return true;
 			}
