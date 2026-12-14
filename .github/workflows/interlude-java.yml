@@ -20,6 +20,7 @@ jobs:
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
           persist-credentials: false
+          fetch-depth: 2
       - name: Verify tracked server defaults
         run: python3 tools/ci/check_server_defaults.py
       - name: Install Temurin 27
@@ -36,6 +37,8 @@ jobs:
           tar --extract --gzip --file "$archive" --directory "$jdk" --strip-components=1
           printf 'JAVA_HOME=%s\n' "$jdk" >> "$GITHUB_ENV"
           printf '%s\n' "$jdk/bin" >> "$GITHUB_PATH"
+      - name: Validate changed Interlude datapack and config syntax
+        run: java tools/ci/CheckChangedData.java "$(git rev-parse HEAD^1)"
       - name: Compile the Interlude core
         run: |
           java -version
