@@ -1,0 +1,380 @@
+schema_version: 1
+slug: q405_path_to_a_cleric
+quest_id: 405
+name: Path to a Cleric
+java_file: Q405_PathToACleric.java
+html_dir: Q405_PathToACleric
+profession_level: 1
+source_class_ids: [10]
+target_class_id: 15
+min_level: 19
+mark_item_id: 1201
+rewards:
+  exp: 3200
+  sp: 5610
+  items:
+    - id: 1201
+      name: Mark of Faith
+      count: 1
+notes: Сначала возьми три книги у Simplon. Книги Vivyan и Praga можно получить в любом порядке. Cond
+  2 выставляет тот из двух NPC, у которого получена последняя книга. Для мобов 20029, 20026 индекс
+  указывает quest_spawn_only, а в Java этого квеста их addSpawn не указан. Координаты и событие появления
+  для них в архиве отсутствуют.
+npcs:
+  - id: 30022
+    name: Zigaunt
+    title: Priest
+    role: start
+    spawns:
+      - x: -79256
+        y: 150676
+        z: -3043
+        heading: 16384
+        file: 17_22.xml
+  - id: 30253
+    name: Simplon
+    title: Trader
+    role: talk
+    spawns:
+      - x: -15132
+        y: 123282
+        z: -3107
+        heading: 12288
+        file: 19_21.xml
+  - id: 30030
+    name: Vivyan
+    title: Priestess
+    role: talk
+    spawns:
+      - x: -13269
+        y: 121884
+        z: -2966
+        heading: 49152
+        file: 19_21.xml
+  - id: 30333
+    name: Praga
+    title: Guard
+    role: talk
+    spawns:
+      - x: -16623
+        y: 124028
+        z: -3118
+        heading: 32768
+        file: 19_21.xml
+  - id: 30408
+    name: Lionel
+    role: talk
+    spawns:
+      - x: -106485
+        y: 233377
+        z: -3629
+        heading: 12288
+        file: 16_25.xml
+  - id: 30017
+    name: Gallint
+    title: Grand Magister
+    role: talk
+    spawns:
+      - x: -91008
+        y: 248016
+        z: -3568
+        heading: 6000
+        file: 17_25.xml
+  - id: 30289
+    name: Raymond
+    title: High Priest
+    role: change
+    spawns:
+      - x: -12784
+        y: 121709
+        z: -2952
+        heading: 32768
+        file: 19_21.xml
+  - id: 30037
+    name: Levian
+    title: High Priestess
+    role: change
+    spawns:
+      - x: -78982
+        y: 150830
+        z: -3033
+        heading: 32768
+        file: 17_22.xml
+  - id: 30070
+    name: Sylvain
+    title: High Priest
+    role: change
+    spawns:
+      - x: 15795
+        y: 142347
+        z: -2680
+        heading: 64700
+        file: 20_22.xml
+  - id: 32098
+    name: Celes
+    title: Grand Magister
+    role: change
+    spawns:
+      - x: 88560
+        y: -145062
+        z: -1288
+        heading: 49152
+        file: 22_13.xml
+  - id: 30031
+    name: Biotin
+    title: High Priest
+    role: change
+    spawns:
+      - x: -84516
+        y: 245449
+        z: -3714
+        heading: 40960
+        file: 17_25.xml
+mobs:
+  - id: 20029
+    name: Ruin Zombie Leader
+    spawn_mode: world
+  - id: 20026
+    name: Ruin Zombie
+    spawn_mode: world
+steps:
+  - id: accept
+    type: event
+    cond_from: created
+    cond_to: 1
+    npc_id: 30022
+    dialog_start: 30022-01.htm
+    dialog_bypass: 30022-05.htm
+    give_items:
+      - id: 1191
+        name: 1st Letter of Order
+        count: 1
+    prerequisites:
+      class_id: 10
+      min_level: 19
+      must_not_have_item: 1201
+  - id: simplon_books
+    type: talk
+    cond_from: 1
+    cond_to: 1
+    npc_id: 30253
+    dialog: 30253-01.htm
+    give_items:
+      - id: 1195
+        name: Book of Simplon
+        count: 3
+    prerequisites:
+      must_not_have_item: 1195
+  - id: vivyan_book_first
+    type: talk
+    cond_from: 1
+    cond_to: 1
+    npc_id: 30030
+    dialog: 30030-01.htm
+    give_items:
+      - id: 1194
+        name: Book of Vivyan
+        count: 1
+    prerequisites:
+      required_items:
+        - id: 1195
+          count: 3
+      must_not_have_items:
+        - 1194
+        - 1196
+  - id: praga_necklace
+    type: talk
+    cond_from: 1
+    cond_to: 1
+    npc_id: 30333
+    dialog: 30333-01.htm
+    give_items:
+      - id: 1199
+        name: Necklace of Mother
+        count: 1
+    prerequisites:
+      required_items:
+        - id: 1195
+          count: 3
+      must_not_have_items:
+        - 1196
+        - 1199
+  - id: collect_mother_pendant
+    type: kill
+    cond_from: 1
+    cond_to: 1
+    mob_ids: [20029, 20026]
+    drop_items:
+      - id: 1198
+        name: Pendant of Mother
+        count: 1
+        from_any_of: true
+    notes: Скрипт выдаёт подвеску один раз при наличии ожерелья.
+    prerequisites:
+      required_items:
+        - id: 1199
+          count: 1
+      must_not_have_item: 1198
+  - id: praga_last_book
+    type: deliver
+    cond_from: 1
+    cond_to: 2
+    npc_id: 30333
+    dialog: 30333-03.htm
+    give_items:
+      - id: 1196
+        name: Book of Praga
+        count: 1
+    take_items:
+      - id: 1199
+        name: Necklace of Mother
+        count: 1
+      - id: 1198
+        name: Pendant of Mother
+        count: 1
+    prerequisites:
+      required_items:
+        - id: 1194
+          count: 1
+        - id: 1198
+          count: 1
+        - id: 1199
+          count: 1
+  - id: praga_book_first
+    type: deliver
+    cond_from: 1
+    cond_to: 1
+    npc_id: 30333
+    dialog: 30333-03.htm
+    give_items:
+      - id: 1196
+        name: Book of Praga
+        count: 1
+    take_items:
+      - id: 1199
+        name: Necklace of Mother
+        count: 1
+      - id: 1198
+        name: Pendant of Mother
+        count: 1
+    prerequisites:
+      required_items:
+        - id: 1198
+          count: 1
+        - id: 1199
+          count: 1
+      must_not_have_item: 1194
+    notes: Ветка, если книга Vivyan ещё не получена.
+  - id: vivyan_last_book
+    type: talk
+    cond_from: 1
+    cond_to: 2
+    npc_id: 30030
+    dialog: 30030-01.htm
+    give_items:
+      - id: 1194
+        name: Book of Vivyan
+        count: 1
+    prerequisites:
+      required_items:
+        - id: 1195
+          count: 3
+        - id: 1196
+          count: 1
+      must_not_have_item: 1194
+    notes: Ветка, если книга Praga уже получена.
+  - id: zigaunt_second_order
+    type: deliver
+    cond_from: 2
+    cond_to: 3
+    npc_id: 30022
+    dialog: 30022-08.htm
+    give_items:
+      - id: 1192
+        name: 2nd Letter of Order
+        count: 1
+    take_items:
+      - id: 1196
+        name: Book of Praga
+        count: 1
+      - id: 1194
+        name: Book of Vivyan
+        count: 1
+      - id: 1195
+        name: Book of Simplon
+        count: 3
+      - id: 1191
+        name: 1st Letter of Order
+        count: 1
+  - id: lionel_book
+    type: talk
+    cond_from: 3
+    cond_to: 4
+    npc_id: 30408
+    dialog: 30408-01.htm
+    give_items:
+      - id: 1193
+        name: Lionel's Book
+        count: 1
+  - id: gallint_certificate
+    type: deliver
+    cond_from: 4
+    cond_to: 5
+    npc_id: 30017
+    dialog: 30017-01.htm
+    give_items:
+      - id: 1197
+        name: Certificate of Gallint
+        count: 1
+    take_items:
+      - id: 1193
+        name: Lionel's Book
+        count: 1
+  - id: lionel_covenant
+    type: deliver
+    cond_from: 5
+    cond_to: 6
+    npc_id: 30408
+    dialog: 30408-04.htm
+    give_items:
+      - id: 1200
+        name: Lionel's Covenant
+        count: 1
+    take_items:
+      - id: 1197
+        name: Certificate of Gallint
+        count: 1
+  - id: zigaunt_finish
+    type: deliver
+    cond_from: 6
+    cond_to: completed
+    npc_id: 30022
+    dialog: 30022-09.htm
+    give_items:
+      - id: 1201
+        name: Mark of Faith
+        count: 1
+    take_items:
+      - id: 1192
+        name: 2nd Letter of Order
+        count: 1
+      - id: 1200
+        name: Lionel's Covenant
+        count: 1
+    reward_exp: 3200
+    reward_sp: 5610
+  - id: change_class
+    type: other
+    npc_id: 30289
+    cond_from: completed
+    cond_to: completed
+    prerequisites:
+      class_id: 10
+      min_level: 20
+      must_have_item: 1201
+    take_items:
+      - id: 1201
+        name: Mark of Faith
+        count: 1
+    notes: 'В FirstClassChange.java выбрать Cleric (событие HC). Нужен основной класс. Мастера: 30289,
+      30037, 30070, 32098, 30031.'

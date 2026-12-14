@@ -1,0 +1,520 @@
+schema_version: 1
+slug: q418_path_to_an_artisan
+quest_id: 418
+name: Path to an Artisan
+java_file: Q418_PathToAnArtisan.java
+html_dir: Q418_PathToAnArtisan
+profession_level: 1
+source_class_ids: [53]
+target_class_id: 56
+min_level: 19
+mark_item_id: 1635
+rewards:
+  exp: 3200
+  sp: 6980
+  items:
+    - id: 1635
+      name: Final Pass Certificate
+      count: 1
+notes: После первого испытания Silvera выбирается территория Gludio или Schuttgart. Gludio даёт 6980
+  SP за ответ 30317-10.htm и 3490 SP за 30317-12.htm. Завершения Schuttgart дают 3490 SP. Ветку Lockirin
+  обрабатывает Java при cond 10, но HTML 31963-03.htm у Hitchi не содержит ссылки на событие 31963-04.htm.
+  Для мобов 20389, 20390, 20017 индекс указывает quest_spawn_only, а в Java этого квеста их addSpawn
+  не указан. Координаты и событие появления для них в архиве отсутствуют.
+npcs:
+  - id: 30527
+    name: Silvera
+    title: Blacksmith
+    role: start
+    spawns:
+      - x: 115271
+        y: -182692
+        z: -1445
+        heading: 4096
+        file: 23_12.xml
+  - id: 30317
+    name: Kluto
+    title: Blacksmith
+    role: talk
+    spawns:
+      - x: -83172
+        y: 155483
+        z: -3174
+        heading: 0
+        file: 17_22.xml
+  - id: 30298
+    name: Pinter
+    title: Blacksmith
+    role: talk
+    spawns:
+      - x: -15349
+        y: 124763
+        z: -3113
+        heading: 57344
+        file: 19_21.xml
+  - id: 32052
+    name: Obi
+    title: Railroad Worker
+    role: talk
+    spawns:
+      - x: 113520
+        y: -153744
+        z: -1533
+        heading: 16384
+        file: 23_13.xml
+  - id: 31963
+    name: Hitchi
+    title: Mineral Trader
+    role: talk
+    spawns:
+      - x: 88192
+        y: -139568
+        z: -1532
+        heading: 45000
+        file: 22_13.xml
+  - id: 30531
+    name: Lockirin
+    title: Iron Gate's
+    role: talk
+    spawns:
+      - x: 116226
+        y: -178529
+        z: -948
+        heading: 32768
+        file: 23_12.xml
+  - id: 31956
+    name: Rydel
+    title: Warehouse Keeper
+    role: talk
+    spawns:
+      - x: 88616
+        y: -141220
+        z: -1525
+        heading: 11000
+        file: 22_13.xml
+  - id: 30520
+    name: Reed
+    title: Warehouse Chief
+    role: change
+    spawns:
+      - x: 115205
+        y: -180024
+        z: -870
+        heading: 32768
+        file: 23_12.xml
+  - id: 30525
+    name: Bronk
+    title: Head Blacksmith
+    role: change
+    spawns:
+      - x: 115468
+        y: -182446
+        z: -1434
+        heading: 32768
+        file: 23_12.xml
+  - id: 30498
+    name: Moke
+    title: Warehouse Chief
+    role: change
+    spawns:
+      - x: -81913
+        y: 153545
+        z: -3171
+        heading: 49152
+        file: 17_22.xml
+  - id: 30499
+    name: Tapoy
+    title: Head Blacksmith
+    role: change
+    spawns:
+      - x: -82954
+        y: 155618
+        z: -3180
+        heading: 47152
+        file: 17_22.xml
+  - id: 30503
+    name: Rikadio
+    title: Warehouse Chief
+    role: change
+    spawns:
+      - x: -13323
+        y: 124989
+        z: -3118
+        heading: 0
+        file: 19_21.xml
+  - id: 30504
+    name: Mendio
+    title: Head Blacksmith
+    role: change
+    spawns:
+      - x: -15190
+        y: 124756
+        z: -3112
+        heading: 48152
+        file: 19_21.xml
+  - id: 30594
+    name: Ranspo
+    title: Warehouse Chief
+    role: change
+    spawns:
+      - x: 21017
+        y: 144481
+        z: -3065
+        heading: 32768
+        file: 20_22.xml
+  - id: 30595
+    name: Opix
+    title: Head Blacksmith
+    role: change
+    spawns:
+      - x: 19712
+        y: 143307
+        z: -3025
+        heading: 47152
+        file: 20_22.xml
+  - id: 32092
+    name: Alder
+    title: Warehouse Chief
+    role: change
+    spawns:
+      - x: 88517
+        y: -140809
+        z: -1525
+        heading: 61908
+        file: 22_13.xml
+  - id: 32093
+    name: Bolin
+    title: Head Blacksmith
+    role: change
+    spawns:
+      - x: 88419
+        y: -139839
+        z: -1528
+        heading: 40000
+        file: 22_13.xml
+mobs:
+  - id: 20389
+    name: Boogle Ratman
+    spawn_mode: world
+  - id: 20390
+    name: Boogle Ratman Leader
+    spawn_mode: world
+  - id: 20017
+    name: Vuku Orc Fighter
+    spawn_mode: world
+steps:
+  - id: accept
+    type: event
+    cond_from: created
+    cond_to: 1
+    npc_id: 30527
+    dialog_start: 30527-01.htm
+    dialog_bypass: 30527-06.htm
+    give_items:
+      - id: 1632
+        name: Silvera's Ring
+        count: 1
+    prerequisites:
+      class_id: 53
+      min_level: 19
+      must_not_have_item: 1635
+    notes: 'Промежуточные страницы: 30527-05.htm.'
+  - id: collect_ratman_teeth
+    type: kill
+    cond_from: 1
+    cond_to: 2
+    mob_ids: [20389, 20390]
+    drop_items:
+      - id: 1636
+        name: Boogle Ratman Tooth
+        count: 10
+      - id: 1637
+        name: Boogle Ratman Leader's Tooth
+        count: 2
+    notes: 20389 даёт по одному обычному зубу до 10, аргумент шанса 700000. 20390 даёт по одному зубу
+      вожака до 2, аргумент шанса 500000. Cond 2 после обоих наборов.
+  - id: choose_gludio
+    type: event
+    cond_from: 2
+    cond_to: 3
+    npc_id: 30527
+    dialog_start: 30527-08.htm
+    dialog_bypass: 30527-08a.htm
+    give_items:
+      - id: 1633
+        name: 1st Pass Certificate
+        count: 1
+    take_items:
+      - id: 1637
+        name: Boogle Ratman Leader's Tooth
+        count: -1
+      - id: 1636
+        name: Boogle Ratman Tooth
+        count: -1
+      - id: 1632
+        name: Silvera's Ring
+        count: 1
+  - id: kluto_letter
+    type: event
+    cond_from: 3
+    cond_to: 4
+    npc_id: 30317
+    dialog_start: 30317-01.htm
+    dialog_bypass: 30317-04.htm
+    give_items:
+      - id: 1638
+        name: Kluto's Letter
+        count: 1
+    notes: 'Ответ с переходом на 30317-07.htm тоже выдаёт письмо и переводит в cond 4. Промежуточные
+      страницы: 30317-02.htm → 30317-03.htm.'
+  - id: pinter_footprint
+    type: event
+    cond_from: 4
+    cond_to: 5
+    npc_id: 30298
+    dialog_start: 30298-01.htm
+    dialog_bypass: 30298-03.htm
+    give_items:
+      - id: 1639
+        name: Footprint of Thief
+        count: 1
+    take_items:
+      - id: 1638
+        name: Kluto's Letter
+        count: -1
+    notes: 'Промежуточные страницы: 30298-02.htm.'
+  - id: recover_stolen_box
+    type: kill
+    cond_from: 5
+    cond_to: 6
+    mob_ids: [20017]
+    drop_items:
+      - id: 1640
+        name: Stolen Secret Box
+        count: 1
+    notes: Аргумент шанса dropItems — 200000.
+  - id: pinter_pass_and_box
+    type: event
+    cond_from: 6
+    cond_to: 7
+    npc_id: 30298
+    dialog_start: 30298-05.htm
+    dialog_bypass: 30298-06.htm
+    give_items:
+      - id: 1634
+        name: 2nd Pass Certificate
+        count: 1
+      - id: 1641
+        name: Secret Box
+        count: 1
+    take_items:
+      - id: 1639
+        name: Footprint of Thief
+        count: -1
+      - id: 1640
+        name: Stolen Secret Box
+        count: -1
+  - id: kluto_finish_keep_secret
+    type: event
+    cond_from: 7
+    cond_to: completed
+    npc_id: 30317
+    dialog_start: 30317-09.htm
+    dialog_bypass: 30317-10.htm
+    give_items:
+      - id: 1635
+        name: Final Pass Certificate
+        count: 1
+    take_items:
+      - id: 1633
+        name: 1st Pass Certificate
+        count: 1
+      - id: 1634
+        name: 2nd Pass Certificate
+        count: 1
+      - id: 1641
+        name: Secret Box
+        count: 1
+    reward_exp: 3200
+    reward_sp: 6980
+  - id: kluto_finish_reveal_source
+    type: event
+    cond_from: 7
+    cond_to: completed
+    npc_id: 30317
+    dialog_start: 30317-09.htm
+    dialog_bypass: 30317-12.htm
+    give_items:
+      - id: 1635
+        name: Final Pass Certificate
+        count: 1
+    take_items:
+      - id: 1633
+        name: 1st Pass Certificate
+        count: 1
+      - id: 1634
+        name: 2nd Pass Certificate
+        count: 1
+      - id: 1641
+        name: Secret Box
+        count: 1
+    reward_exp: 3200
+    notes: 'Альтернативный ответ даёт 3490 SP. Промежуточные страницы: 30317-11.htm.'
+  - id: choose_schuttgart
+    type: event
+    cond_from: 2
+    cond_to: 8
+    npc_id: 30527
+    dialog_start: 30527-08.htm
+    dialog_bypass: 30527-08b.htm
+    take_items:
+      - id: 1637
+        name: Boogle Ratman Leader's Tooth
+        count: -1
+      - id: 1636
+        name: Boogle Ratman Tooth
+        count: -1
+      - id: 1632
+        name: Silvera's Ring
+        count: 1
+  - id: obi_start_test
+    type: event
+    cond_from: 8
+    cond_to: 9
+    npc_id: 32052
+    dialog_start: 32052-01.htm
+    dialog_bypass: 32052-06.htm
+    notes: 'Промежуточные страницы: 32052-03.htm → 32052-04.htm → 32052-05.htm.'
+  - id: hitchi_lockirin_route
+    type: event
+    cond_from: 9
+    cond_to: 10
+    npc_id: 31963
+    dialog_bypass: 31963-04.htm
+    notes: Java принимает этот event. В приложенном HTML выбор 31963-03.htm отправляет к Lockirin,
+      но переход к 31963-04.htm отсутствует. Для маршрута с доступными ссылками выбери Obi, Hitchi
+      или Rydel.
+  - id: lockirin_finish
+    type: event
+    cond_from: 10
+    cond_to: completed
+    npc_id: 30531
+    dialog_start: 30531-01.htm
+    dialog_bypass: 30531-05.htm
+    give_items:
+      - id: 1635
+        name: Final Pass Certificate
+        count: 1
+    take_items:
+      - id: 1633
+        name: 1st Pass Certificate
+        count: 1
+      - id: 1634
+        name: 2nd Pass Certificate
+        count: 1
+      - id: 1641
+        name: Secret Box
+        count: 1
+    reward_exp: 3200
+    notes: 'Начисляется 3490 SP. Доступность предыдущего перехода зависит от HTML сервера. Промежуточные
+      страницы: 30531-02.htm → 30531-03.htm → 30531-04.htm.'
+  - id: hitchi_send_back_to_obi
+    type: event
+    cond_from: 9
+    cond_to: 11
+    npc_id: 31963
+    dialog_start: 31963-01.htm
+    dialog_bypass: 31963-05.htm
+    notes: 'Промежуточные страницы: 31963-02.htm.'
+  - id: obi_finish
+    type: event
+    cond_from: 11
+    cond_to: completed
+    npc_id: 32052
+    dialog_start: 32052-07.htm
+    dialog_bypass: 32052-11.htm
+    give_items:
+      - id: 1635
+        name: Final Pass Certificate
+        count: 1
+    take_items:
+      - id: 1633
+        name: 1st Pass Certificate
+        count: 1
+      - id: 1634
+        name: 2nd Pass Certificate
+        count: 1
+      - id: 1641
+        name: Secret Box
+        count: 1
+    reward_exp: 3200
+    notes: 'Начисляется 3490 SP. Промежуточные страницы: 32052-08.htm → 32052-09.htm → 32052-10.htm.'
+  - id: hitchi_finish
+    type: event
+    cond_from: 9
+    cond_to: completed
+    npc_id: 31963
+    dialog_start: 31963-01.htm
+    dialog_bypass: 31963-10.htm
+    give_items:
+      - id: 1635
+        name: Final Pass Certificate
+        count: 1
+    take_items:
+      - id: 1633
+        name: 1st Pass Certificate
+        count: 1
+      - id: 1634
+        name: 2nd Pass Certificate
+        count: 1
+      - id: 1641
+        name: Secret Box
+        count: 1
+    reward_exp: 3200
+    notes: 'Начисляется 3490 SP. Промежуточные страницы: 31963-06.htm → 31963-09.htm.'
+  - id: hitchi_send_to_rydel
+    type: event
+    cond_from: 9
+    cond_to: 12
+    npc_id: 31963
+    dialog_start: 31963-01.htm
+    dialog_bypass: 31963-07.htm
+    notes: 'Промежуточные страницы: 31963-06.htm.'
+  - id: rydel_finish
+    type: event
+    cond_from: 12
+    cond_to: completed
+    npc_id: 31956
+    dialog_start: 31956-01.htm
+    dialog_bypass: 31956-04.htm
+    give_items:
+      - id: 1635
+        name: Final Pass Certificate
+        count: 1
+    take_items:
+      - id: 1633
+        name: 1st Pass Certificate
+        count: 1
+      - id: 1634
+        name: 2nd Pass Certificate
+        count: 1
+      - id: 1641
+        name: Secret Box
+        count: 1
+    reward_exp: 3200
+    notes: 'Начисляется 3490 SP. Промежуточные страницы: 31956-02.htm → 31956-03.htm.'
+  - id: change_class
+    type: other
+    npc_id: 30520
+    cond_from: completed
+    cond_to: completed
+    prerequisites:
+      class_id: 53
+      min_level: 20
+      must_have_item: 1635
+    take_items:
+      - id: 1635
+        name: Final Pass Certificate
+        count: 1
+    notes: 'В FirstClassChange.java выбрать Artisan (событие AR). Нужен основной класс. Мастера: 30520,
+      30525, 30498, 30499, 30503, 30504, 30594, 30595, 32092, 32093.'

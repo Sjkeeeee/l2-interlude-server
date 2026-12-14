@@ -1,0 +1,89 @@
+schema_version: 1
+id: immortal_plateau_kasha_fields
+name:
+  en: Immortal Plateau Kasha Fields
+  ru: Поля Каша на Бессмертном Плато
+level_range: [13, 16]
+nearest_town:
+  id: orc_village
+  name_en: Orc Village
+  name_ru: Деревня Орков
+  gatekeeper_npc_id: 30576
+  gatekeeper_name: Tamil
+  gatekeeper_pos: {x: -45264, y: -112512, z: -235, heading: 0, file: 18_14.xml}
+recommended: both
+hunting_points:
+  - id: chieftain_slope
+    x: 8151
+    y: -129077
+    z: -2511
+    radius: 3688
+    file: 20_14.xml
+    territory: lyonn08_2014_04
+  - id: bear_field
+    x: 5608
+    y: -125962
+    z: -2711
+    radius: 3886
+    file: 20_14.xml
+    territory: lyonn08_2014_02
+  - id: fang_spider_field
+    x: 1680
+    y: -122760
+    z: -2888
+    radius: 5046
+    file: 20_14.xml
+    territory: lyonn08_2014_01
+monsters:
+  - id: 20364
+    name: Maraku Werewolf Chieftain
+    level: 14
+    aggressive: true
+    aggro_range: 1000
+    clan: werewolf_clan
+  - id: 20428
+    name: Evil Eye Patroller
+    level: 14
+    aggressive: true
+    aggro_range: 1000
+    clan: npc_clan_20428
+  - id: 20474
+    name: Kasha Spider
+    level: 15
+    aggressive: true
+    aggro_range: 1000
+    clan: npc_clan_20474
+  - id: 20479
+    name: Kasha Bear
+    level: 15
+    aggressive: true
+    aggro_range: 1000
+    clan: null
+  - id: 20476
+    name: Kasha Fang Spider
+    level: 16
+    aggressive: true
+    aggro_range: 1000
+    clan: npc_clan_20476
+dangers:
+  packs: []
+  raid_bosses: []
+  strong_mobs:
+    - id: 20478
+      name: Kasha Blade Spider
+      level: 17
+      note: На соседней территории у границы точки.
+    - id: 21257
+      name: Evil Eye Seer
+      level: 18
+      note: На соседней территории у границы точки.
+    - id: 21117
+      name: Kasha Imp
+      level: 19
+      note: На соседней территории у границы точки.
+    - id: 21118
+      name: Baar Dre Vanul
+      level: 20
+      note: На соседней территории у границы точки.
+notes: Первая точка даёт Evil Eye Patroller и Maraku Werewolf Chieftain. Kasha Fang Spider встречается дальше
+  на fang_spider_field.

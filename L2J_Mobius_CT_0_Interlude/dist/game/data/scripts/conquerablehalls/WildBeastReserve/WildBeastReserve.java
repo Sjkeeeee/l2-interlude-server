@@ -167,7 +167,7 @@ public class WildBeastReserve extends ClanHallSiegeEngine
 		String htmltext = event;
 		final Clan clan = player.getClan();
 		
-		if (event.startsWith("Register"))
+		if (event.equals("Register") || event.startsWith("Register "))
 		{
 			if (!_hall.isRegistering())
 			{
@@ -286,7 +286,7 @@ public class WildBeastReserve extends ClanHallSiegeEngine
 				htmltext = getAllyHtml(cd.npc);
 			}
 		}
-		else if (event.startsWith("RegisterMember"))
+		else if (event.equals("RegisterMember"))
 		{
 			if (clan == null)
 			{

@@ -1,0 +1,223 @@
+schema_version: 1
+slug: q401_path_to_a_warrior
+quest_id: 401
+name: Path to a Warrior
+java_file: Q401_PathToAWarrior.java
+html_dir: Q401_PathToAWarrior
+profession_level: 1
+source_class_ids: [0]
+target_class_id: 1
+min_level: 19
+mark_item_id: 1145
+rewards:
+  exp: 3200
+  sp: 1500
+  items:
+    - id: 1145
+      name: Medallion of Warrior
+      count: 1
+notes: Последняя охота засчитывается, если меч 1142 экипирован в правой руке. Для мобов 20035, 20042,
+  20038, 20043 индекс указывает quest_spawn_only, а в Java этого квеста их addSpawn не указан. Координаты
+  и событие появления для них в архиве отсутствуют.
+npcs:
+  - id: 30010
+    name: Auron
+    title: Master
+    role: start
+    spawns:
+      - x: -81861
+        y: 149197
+        z: -3125
+        heading: 16384
+        file: 17_22.xml
+  - id: 30253
+    name: Simplon
+    title: Trader
+    role: talk
+    spawns:
+      - x: -15132
+        y: 123282
+        z: -3107
+        heading: 12288
+        file: 19_21.xml
+  - id: 30288
+    name: Rains
+    title: Grand Master
+    role: change
+    spawns:
+      - x: -13579
+        y: 123017
+        z: -3103
+        heading: 49152
+        file: 19_21.xml
+  - id: 30373
+    name: Ramos
+    title: Grand Master
+    role: change
+    spawns:
+      - x: -81688
+        y: 149350
+        z: -3125
+        heading: 32768
+        file: 17_22.xml
+  - id: 30066
+    name: Pabris
+    title: Grand Master
+    role: change
+    spawns:
+      - x: 19516
+        y: 144772
+        z: -3088
+        heading: 49152
+        file: 20_22.xml
+  - id: 30026
+    name: Bitz
+    title: Grand Master
+    role: change
+    spawns:
+      - x: -83326
+        y: 242964
+        z: -3718
+        heading: 55344
+        file: 17_25.xml
+mobs:
+  - id: 20035
+    name: Tracker Skeleton
+    spawn_mode: world
+  - id: 20042
+    name: Tracker Skeleton Leader
+    spawn_mode: world
+  - id: 20038
+    name: Poison Spider
+    spawn_mode: world
+  - id: 20043
+    name: Arachnid Tracker
+    spawn_mode: world
+steps:
+  - id: accept
+    type: event
+    cond_from: created
+    cond_to: 1
+    npc_id: 30010
+    dialog_start: 30010-01.htm
+    dialog_bypass: 30010-06.htm
+    give_items:
+      - id: 1138
+        name: Auron's Letter
+        count: 1
+    prerequisites:
+      class_id: 0
+      min_level: 19
+      must_not_have_item: 1145
+    notes: 'Промежуточные страницы: 30010-05.htm.'
+  - id: simplon_accept
+    type: event
+    cond_from: 1
+    cond_to: 2
+    npc_id: 30253
+    dialog_start: 30253-01.htm
+    dialog_bypass: 30253-02.htm
+    give_items:
+      - id: 1139
+        name: Warrior Guild Mark
+        count: 1
+    take_items:
+      - id: 1138
+        name: Auron's Letter
+        count: 1
+  - id: collect_bronze_swords
+    type: kill
+    cond_from: 2
+    cond_to: 3
+    mob_ids: [20035, 20042]
+    drop_items:
+      - id: 1140
+        name: Rusted Bronze Sword
+        count: 10
+        from_any_of: true
+    notes: Каждое успешное убийство даёт 1 меч. Значение шанса в dropItems — 400000 для обоих мобов.
+  - id: simplon_exchange
+    type: deliver
+    cond_from: 3
+    cond_to: 4
+    npc_id: 30253
+    dialog: 30253-04.htm
+    give_items:
+      - id: 1141
+        name: Rusted Bronze Sword
+        count: 1
+      - id: 1143
+        name: Simplon's Letter
+        count: 1
+    take_items:
+      - id: 1140
+        name: Rusted Bronze Sword
+        count: 10
+      - id: 1139
+        name: Warrior Guild Mark
+        count: 1
+  - id: auron_exchange
+    type: event
+    cond_from: 4
+    cond_to: 5
+    npc_id: 30010
+    dialog_start: 30010-09.htm
+    dialog_bypass: 30010-11.htm
+    give_items:
+      - id: 1142
+        name: Rusted Bronze Sword
+        count: 1
+    take_items:
+      - id: 1141
+        name: Rusted Bronze Sword
+        count: 1
+      - id: 1143
+        name: Simplon's Letter
+        count: 1
+  - id: collect_spider_legs
+    type: kill
+    cond_from: 5
+    cond_to: 6
+    mob_ids: [20038, 20043]
+    drop_items:
+      - id: 1144
+        name: Poison Spider's Leg
+        count: 20
+        from_any_of: true
+    notes: Экипировать 1142 в правой руке. Скрипт выдаёт по одной лапке до 20.
+    prerequisites:
+      equipped_item_id: 1142
+  - id: auron_finish
+    type: deliver
+    cond_from: 6
+    cond_to: completed
+    npc_id: 30010
+    dialog: 30010-13.htm
+    give_items:
+      - id: 1145
+        name: Medallion of Warrior
+        count: 1
+    take_items:
+      - id: 1144
+        name: Poison Spider's Leg
+        count: -1
+      - id: 1142
+        name: Rusted Bronze Sword
+        count: 1
+    reward_exp: 3200
+    reward_sp: 1500
+  - id: change_class
+    type: other
+    npc_id: 30288
+    cond_from: completed
+    cond_to: completed
+    prerequisites:
+      class_id: 0
+      min_level: 20
+      must_have_item: 1145
+    take_items:
+      - id: 1145
+        name: Medallion of Warrior
+        count: 1
+    notes: 'В FirstClassChange.java выбрать Warrior (событие HW). Нужен основной класс. Мастера: 30288,
+      30373, 30066, 30026.'
