@@ -87,3 +87,15 @@ def xml_entry(folder: str, entry_id: int) -> ET.Element | None:
 
 def xml_sets(entry: ET.Element) -> dict[str, str]:
     return {node.attrib["name"]: node.get("val", "") for node in entry.findall("set")}
+
+
+def mobius_skill_entry(skill_id: int) -> ET.Element | None:
+    """Skill from the Mobius datapack (data/stats/skills/NNNNN-NNNNN.xml), used when no aCis datapack is set."""
+    try:
+        from l2bot.data.mobius import data_root
+
+        root = data_root()
+    except (FileNotFoundError, ImportError):
+        return None
+    start = skill_id // 100 * 100
+    return _entries(root / "stats" / "skills" / f"{start:05d}-{start + 99:05d}.xml").get(skill_id)

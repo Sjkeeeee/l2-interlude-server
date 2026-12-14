@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from functools import lru_cache
 
-from l2bot.data.datapack import xml_entry, xml_sets
+from l2bot.data.datapack import mobius_skill_entry, xml_entry, xml_sets
 
 DAMAGE_SKILL_TYPES = frozenset({
     "MDAM", "PDAM", "DRAIN", "BLOW", "DOT", "POISON", "BLEED", "CHARGEDAM", "DEATHLINK",
@@ -70,10 +70,71 @@ class SkillCombatStats:
         return not self.weapons_allowed or weapon_type.upper() in self.weapons_allowed
 
 
+_MOBIUS_EFFECT_TYPES = (
+    ("MagicalDamage", "MDAM"), ("PhysicalDamage", "PDAM"), ("HpDrain", "DRAIN"), ("FatalBlow", "BLOW"),
+    ("DamOverTime", "DOT"), ("Heal", "HEAL"), ("HealPercent", "HEAL"), ("Resurrection", "RESURRECT"),
+    ("Root", "ROOT"), ("Summon", "SUMMON"),
+)
+_MOBIUS_OPERATE = {"A1": "ACTIVE", "A2": "ACTIVE", "A3": "ACTIVE", "A4": "ACTIVE", "T": "TOGGLE", "P": "PASSIVE"}
+
+
+def _mobius_skill_stats(entry, level: int) -> SkillCombatStats | None:
+    """Skill stats from a Mobius CT_0_Interlude skill (child elements, not <set> rows)."""
+    tables = {node.attrib["name"]: (node.text or "").split() for node in entry.findall("table")}
+
+    def text(name: str, default: str = "") -> str:
+        node = entry.find(name)
+        raw = (node.text or "").strip() if node is not None else default
+        if raw.startswith("#"):
+            raw = tables[raw][level - 1]
+        return raw or default
+
+    def number(name: str) -> int:
+        raw = text(name, "0")
+        return int(float(raw))
+
+    effects = {node.get("name", "") for node in entry.findall("./effects/effect")}
+    skill_type = ""
+    for effect, kind in _MOBIUS_EFFECT_TYPES:
+        if effect in effects:
+            skill_type = kind
+            break
+    operate = text("operateType", "A1")
+    try:
+        return SkillCombatStats(
+            mp=number("mpInitialConsume") + number("mpConsume"),
+            cast_range=number("castRange"),
+            hit_seconds=number("hitTime") / 1000,
+            reuse_seconds=number("reuseDelay") / 1000,
+            target=text("targetType", "NONE"),
+            skill_type=skill_type,
+            magic=text("isMagic", "0") not in {"", "0"},
+            item_id=number("itemConsumeId"),
+            item_count=number("itemConsumeCount"),
+            operate_type=_MOBIUS_OPERATE.get(operate, "ACTIVE" if operate.startswith("C") else operate),
+            chance_trigger="",
+            radius=number("affectRange"),
+            is_debuff=text("isDebuff", "false").lower() == "true",
+            abnormal_level=0,
+            negate_types=frozenset(),
+            negate_level=0,
+            weapons_allowed=frozenset(
+                part.strip().upper() for part in text("weaponsAllowed").split(",") if part.strip()
+            ),
+        )
+    except (KeyError, ValueError, IndexError):
+        return None
+
+
 @lru_cache(maxsize=1024)
 def skill_combat_stats(skill_id: int, level: int) -> SkillCombatStats | None:
     entry = xml_entry("skills", skill_id)
-    if entry is None or not 1 <= level <= int(entry.get("levels", "0")):
+    if entry is None:
+        mobius = mobius_skill_entry(skill_id)
+        if mobius is not None and 1 <= level <= int(mobius.get("levels", "0")):
+            return _mobius_skill_stats(mobius, level)
+        return None
+    if not 1 <= level <= int(entry.get("levels", "0")):
         return None
     values = xml_sets(entry)
     tables = {node.attrib["name"]: (node.text or "").split() for node in entry.findall("table")}
