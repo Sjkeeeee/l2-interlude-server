@@ -67,6 +67,12 @@ public class ZoneCuboid extends ZoneForm
 	}
 	
 	@Override
+	protected boolean intersectsSegment2D(double fromX, double fromY, double toX, double toY)
+	{
+		return _r.intersectsLine(fromX, fromY, toX, toY);
+	}
+
+	@Override
 	public double getDistanceToZone(int x, int y)
 	{
 		final int _x1 = _r.x;

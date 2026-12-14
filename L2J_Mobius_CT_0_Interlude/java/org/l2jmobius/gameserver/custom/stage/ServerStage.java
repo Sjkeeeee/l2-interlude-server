@@ -32,6 +32,7 @@ import org.l2jmobius.gameserver.entity.item.instance.Item;
 import org.l2jmobius.gameserver.entity.item.recipe.RecipeList;
 import org.l2jmobius.gameserver.entity.item.type.CrystalType;
 import org.l2jmobius.gameserver.entity.zone.ZoneType;
+import org.l2jmobius.gameserver.interfaces.ILocational;
 import org.l2jmobius.gameserver.managers.GlobalVariablesManager;
 import org.l2jmobius.gameserver.managers.ZoneManager;
 import org.l2jmobius.gameserver.mechanics.events.EventType;
@@ -485,6 +486,28 @@ public final class ServerStage
 		return null;
 	}
 	
+	/** Check a walking segment against the same stage gates as teleport destinations. */
+	public static boolean isPathClosed(ILocational from, ILocational to)
+	{
+		if (!enabled())
+		{
+			return false;
+		}
+
+		final int stage = current();
+		final int x = from.getX();
+		final int y = from.getY();
+		final int z = from.getZ();
+		for (Map.Entry<ZoneType, Integer> e : ZONE_STAGES.entrySet())
+		{
+			if ((e.getValue() > stage) && e.getKey().getZone().intersectsSegment(x, y, z, to.getX(), to.getY(), to.getZ()))
+			{
+				return true;
+			}
+		}
+		return false;
+	}
+
 	/**
 	 * Teleport hook (gatekeepers).
 	 * @param player the player

@@ -32,6 +32,33 @@ public abstract class ZoneForm
 	public abstract boolean isInsideZone(int x, int y, int z);
 	
 	public abstract boolean intersectsRectangle(int x1, int x2, int y1, int y2);
+
+	/** Test the part of a movement segment within the zone's vertical bounds. */
+	public final boolean intersectsSegment(int fromX, int fromY, int fromZ, int toX, int toY, int toZ)
+	{
+		final int minZ = getLowZ();
+		final int maxZ = getHighZ();
+		if ((minZ > maxZ) || (Math.max(fromZ, toZ) < minZ) || (Math.min(fromZ, toZ) > maxZ))
+		{
+			return false;
+		}
+
+		if (fromZ == toZ)
+		{
+			return intersectsSegment2D(fromX, fromY, toX, toY);
+		}
+
+		final double dz = (double) toZ - fromZ;
+		final double atMinZ = ((double) minZ - fromZ) / dz;
+		final double atMaxZ = ((double) maxZ - fromZ) / dz;
+		final double start = Math.max(0, Math.min(atMinZ, atMaxZ));
+		final double end = Math.min(1, Math.max(atMinZ, atMaxZ));
+		final double dx = (double) toX - fromX;
+		final double dy = (double) toY - fromY;
+		return intersectsSegment2D(fromX + (start * dx), fromY + (start * dy), fromX + (end * dx), fromY + (end * dy));
+	}
+
+	protected abstract boolean intersectsSegment2D(double fromX, double fromY, double toX, double toY);
 	
 	public abstract double getDistanceToZone(int x, int y);
 	

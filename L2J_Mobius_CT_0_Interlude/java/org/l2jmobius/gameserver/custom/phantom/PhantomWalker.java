@@ -6,6 +6,7 @@ package org.l2jmobius.gameserver.custom.phantom;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.l2jmobius.gameserver.custom.stage.ServerStage;
 import org.l2jmobius.gameserver.entity.Location;
 import org.l2jmobius.gameserver.entity.actor.Player;
 import org.l2jmobius.gameserver.geoengine.GeoEngine;
@@ -42,6 +43,7 @@ public final class PhantomWalker
 	private int _legs;
 	private long _startedAt;
 	private Location _ordered;
+	private int _orderedStage;
 	/** Intermediate waypoints (routes.tsv "via") still to pass before the destination. */
 	private final java.util.ArrayDeque<Location> _via = new java.util.ArrayDeque<>();
 	private Location _final;
@@ -129,6 +131,17 @@ public final class PhantomWalker
 		{
 			return Status.IDLE;
 		}
+
+		final int stage = ServerStage.current();
+		if ((_ordered != null) && (_orderedStage != stage) && _player.isMoving())
+		{
+			_orderedStage = stage;
+			if (ServerStage.isPathClosed(_player, _ordered))
+			{
+				return stopAtClosedZone();
+			}
+		}
+
 		final int px = _player.getX();
 		final int py = _player.getY();
 		final double left = Math.hypot(_dest.getX() - px, _dest.getY() - py);
@@ -203,7 +216,7 @@ public final class PhantomWalker
 			_stuck = 0;
 			if (_index < _route.size())
 			{
-				order(_route.get(_index));
+				return order(_route.get(_index));
 			}
 			return Status.MOVING;
 		}
@@ -233,8 +246,7 @@ public final class PhantomWalker
 		}
 		_lastX = px;
 		_lastY = py;
-		order(wp);
-		return Status.MOVING;
+		return order(wp);
 	}
 	
 	private Status fail(String reason)
@@ -246,13 +258,33 @@ public final class PhantomWalker
 		return Status.FAILED;
 	}
 	
-	private void order(Location wp)
+	private Status stopAtClosedZone()
 	{
+		_failReason = "stage-closed";
+		if ((_ordered != null) && _player.isMoving())
+		{
+			_player.getAI().clientStopMoving(null);
+			_player.getAI().setIntentionActive();
+		}
+		clear();
+		return Status.FAILED;
+	}
+
+	private Status order(Location wp)
+	{
+		final int stage = ServerStage.current();
+		if (ServerStage.isPathClosed(_player, wp))
+		{
+			return stopAtClosedZone();
+		}
+
 		_ordered = wp;
+		_orderedStage = stage;
 		if (!_player.isAttackingNow() && !_player.isCastingNow())
 		{
 			_player.getAI().setIntentionMoveTo(wp);
 		}
+		return Status.MOVING;
 	}
 	
 	/** @return 1 planned, 0 the path budget of this second is spent (try again later), -1 no way at all. */

@@ -20,6 +20,8 @@
  */
 package org.l2jmobius.gameserver.entity.zone.form;
 
+import java.awt.geom.Line2D;
+
 import org.l2jmobius.commons.util.Rnd;
 import org.l2jmobius.gameserver.entity.Location;
 import org.l2jmobius.gameserver.entity.itemcontainer.Inventory;
@@ -59,6 +61,12 @@ public class ZoneCylinder extends ZoneForm
 		return (((dx * dx) + (dy * dy)) <= _radS) && (z >= _z1) && (z <= _z2);
 	}
 	
+	@Override
+	protected boolean intersectsSegment2D(double fromX, double fromY, double toX, double toY)
+	{
+		return Line2D.ptSegDistSq(fromX, fromY, toX, toY, _x, _y) <= _radS;
+	}
+
 	@Override
 	public boolean intersectsRectangle(int ax1, int ax2, int ay1, int ay2)
 	{
