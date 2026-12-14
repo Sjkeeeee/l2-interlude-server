@@ -1,0 +1,17 @@
+{
+  "outcome": "applied",
+  "before": [
+    {"object_id": 1, "owner": "sender", "container": "inventory", "item_id": 57, "enchant": 0, "count": 1000},
+    {"object_id": 2, "owner": "sender", "container": "inventory", "item_id": 100, "enchant": 0, "count": 5}
+  ],
+  "after": [
+    {"object_id": 1, "owner": "sender", "container": "inventory", "item_id": 57, "enchant": 0, "count": 900},
+    {"object_id": 2, "owner": "sender", "container": "inventory", "item_id": 100, "enchant": 0, "count": 3},
+    {"object_id": 3, "owner": "recipient", "container": "freight", "item_id": 100, "enchant": 0, "count": 2}
+  ],
+  "expected_deltas": [
+    {"owner": "sender", "container": "inventory", "item_id": 57, "enchant": 0, "delta": -100},
+    {"owner": "sender", "container": "inventory", "item_id": 100, "enchant": 0, "delta": -2},
+    {"owner": "recipient", "container": "freight", "item_id": 100, "enchant": 0, "delta": 2}
+  ]
+}
