@@ -23,6 +23,7 @@ package org.l2jmobius.gameserver.ui;
 import java.awt.Color;
 import java.awt.Font;
 import java.io.File;
+import java.util.List;
 import java.util.Timer;
 import java.util.TimerTask;
 import java.util.concurrent.TimeUnit;
@@ -117,15 +118,21 @@ public class SystemPanel extends JPanel
 			// Handled above.
 		}
 		
-		// Initial update task.
-		new Timer().schedule(new TimerTask()
+		// Initial update task. The panel is created before ServerConfig is loaded, so wait until the protocol list exists.
+		new Timer().scheduleAtFixedRate(new TimerTask()
 		{
 			@Override
 			public void run()
 			{
-				lblProtocol.setText((ServerConfig.PROTOCOL_LIST.size() > 1 ? "Protocols: " : "Protocol: ") + ServerConfig.PROTOCOL_LIST.toString());
+				final List<Integer> protocols = ServerConfig.PROTOCOL_LIST;
+				if (protocols == null)
+				{
+					return; // Config not loaded yet, try again on the next tick.
+				}
+				lblProtocol.setText((protocols.size() > 1 ? "Protocols: " : "Protocol: ") + protocols.toString());
+				cancel();
 			}
-		}, 4500);
+		}, 4500, 1000);
 		
 		// Repeating elapsed time task.
 		new Timer().scheduleAtFixedRate(new TimerTask()
