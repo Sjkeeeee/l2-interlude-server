@@ -1,0 +1,736 @@
+schema_version: 1
+slug: q232_test_of_the_lord
+quest_id: 232
+name: Test of the Lord
+java_file: Q232_TestOfTheLord.java
+html_dir: Q232_TestOfTheLord
+profession_level: 2
+kill_credit: last_hit
+quest_role: test
+source_class_ids:
+  - 50
+target_class_ids:
+  - 51
+min_level: 39
+mark_item_id: 3390
+rewards:
+  exp: 92955
+  sp: 16250
+  items:
+    - id: 3390
+      name: Mark of Lord
+      count: 1
+notes: Соберите пять предметов испытания по независимым веткам. У Jakal потребуется 1000 аден, у Tantus — 1000
+  Bone Arrow. First Orc вызывается Ancestor Martankus на cond 6.
+npcs:
+  - id: 30565
+    name: Kakai
+    title: Flame Lord
+    role: start
+    spawns:
+      - x: -46768
+        y: -113610
+        z: -3
+        heading: 0
+        file: 18_14.xml
+  - id: 30510
+    name: Somak
+    title: Seer
+    role: talk
+    spawns:
+      - x: 19924
+        y: 143196
+        z: -3040
+        heading: 63000
+        file: 20_22.xml
+  - id: 30515
+    name: Manakia
+    title: Seer
+    role: talk
+    spawns:
+      - x: 80459
+        y: 144592
+        z: -3529
+        heading: 0
+        file: 22_22.xml
+  - id: 30558
+    name: Jakal
+    title: Trader
+    role: talk
+    spawns:
+      - x: -44416
+        y: -111486
+        z: -222
+        heading: 57600
+        file: 18_14.xml
+  - id: 30564
+    name: Sumari
+    title: Blacksmith
+    role: talk
+    spawns:
+      - x: -43264
+        y: -112532
+        z: -220
+        heading: 32768
+        file: 18_14.xml
+  - id: 30566
+    name: Varkees
+    title: Atuba Chief
+    role: talk
+    spawns:
+      - x: -46802
+        y: -114011
+        z: -112
+        heading: 0
+        file: 18_14.xml
+  - id: 30567
+    name: Tantus
+    title: Neruga Chief
+    role: talk
+    spawns:
+      - x: -46247
+        y: -113866
+        z: -21
+        heading: 16384
+        file: 18_14.xml
+  - id: 30568
+    name: Hatos
+    title: Urutu Chief
+    role: talk
+    spawns:
+      - x: -46808
+        y: -113184
+        z: -112
+        heading: 0
+        file: 18_14.xml
+  - id: 30641
+    name: Takuna
+    title: Duda-Mara Chief
+    role: talk
+    spawns:
+      - x: 83629
+        y: 55957
+        z: -1523
+        heading: 16384
+        file: 22_19.xml
+  - id: 30642
+    name: Chianta
+    title: Gandi Chief
+    role: talk
+    spawns:
+      - x: 20000
+        y: 143108
+        z: -3045
+        heading: 63000
+        file: 20_22.xml
+  - id: 30643
+    name: First Orc
+    role: talk
+    spawn_mode: script
+    notes: Появляется на шагах summon_first_orc.
+  - id: 30649
+    name: Ancestor Martankus
+    role: talk
+    spawns:
+      - x: 21171
+        y: -107730
+        z: -3038
+        heading: 30000
+        file: 20_14.xml
+  - id: 30513
+    name: Penatus
+    title: High Prefect
+    role: change
+    spawns:
+      - x: 80420
+        y: 144499
+        z: -3536
+        heading: 0
+        file: 22_22.xml
+mobs:
+  - id: 20233
+    name: Marsh Spider
+    spawn_mode: world
+    notes: В индексе нет мировых точек. В Java этого квеста есть обработчик убийства, а отдельный вызов моба
+      не указан.
+  - id: 20269
+    name: Breka Orc Shaman
+    spawn_mode: world
+    notes: В индексе нет мировых точек. В Java этого квеста есть обработчик убийства, а отдельный вызов моба
+      не указан.
+  - id: 20270
+    name: Breka Orc Overlord
+    spawn_mode: world
+    notes: В индексе нет мировых точек. В Java этого квеста есть обработчик убийства, а отдельный вызов моба
+      не указан.
+  - id: 20564
+    name: Enchanted Monstereye
+    spawn_mode: world
+    notes: В индексе нет мировых точек. В Java этого квеста есть обработчик убийства, а отдельный вызов моба
+      не указан.
+  - id: 20583
+    name: Timak Orc
+    spawn_mode: world
+    notes: В индексе нет мировых точек. В Java этого квеста есть обработчик убийства, а отдельный вызов моба
+      не указан.
+  - id: 20584
+    name: Timak Orc Archer
+    spawn_mode: world
+    notes: В индексе нет мировых точек. В Java этого квеста есть обработчик убийства, а отдельный вызов моба
+      не указан.
+  - id: 20585
+    name: Timak Orc Soldier
+    spawn_mode: world
+    notes: В индексе нет мировых точек. В Java этого квеста есть обработчик убийства, а отдельный вызов моба
+      не указан.
+  - id: 20586
+    name: Timak Orc Warrior
+    spawn_mode: world
+    notes: В индексе нет мировых точек. В Java этого квеста есть обработчик убийства, а отдельный вызов моба
+      не указан.
+  - id: 20587
+    name: Timak Orc Shaman
+    spawn_mode: world
+    notes: В индексе нет мировых точек. В Java этого квеста есть обработчик убийства, а отдельный вызов моба
+      не указан.
+  - id: 20588
+    name: Timak Orc Overlord
+    spawn_mode: world
+    notes: В индексе нет мировых точек. В Java этого квеста есть обработчик убийства, а отдельный вызов моба
+      не указан.
+  - id: 20778
+    name: Ragna Orc Overlord
+    spawn_mode: world
+    notes: В индексе нет мировых точек. В Java этого квеста есть обработчик убийства, а отдельный вызов моба
+      не указан.
+  - id: 20779
+    name: Ragna Orc Seer
+    spawn_mode: world
+    notes: В индексе нет мировых точек. В Java этого квеста есть обработчик убийства, а отдельный вызов моба
+      не указан.
+steps:
+  - id: accept
+    type: event
+    cond_from: created
+    cond_to: 1
+    npc_id: 30565
+    dialog_start: 30565-04.htm
+    dialog_bypass: 30565-05.htm
+    give_items:
+      - id: 3391
+        name: Ordeal Necklace
+        count: 1
+    notes: Первый бонус алмазов группы 39 показывает 30565-05b.htm. Общий бонус SecondClassQuest.java выдаёт
+      Dimensional Diamond (7562) один раз за группу квестов 39-го уровня. Количество по class_id — 50 → 92.
+    prerequisites:
+      class_id: 50
+      min_level: 39
+  - id: receive_varkees_charm
+    type: event
+    cond_from: 1
+    cond_to: 1
+    npc_id: 30566
+    dialog_start: 30566-01.htm
+    dialog_bypass: 30566-02.htm
+    prerequisites:
+      must_not_have_item: 3400
+    give_items:
+      - id: 3392
+        name: Varkee's Charm
+        count: 1
+  - id: receive_manakia_orders
+    type: talk
+    cond_from: 1
+    cond_to: 1
+    npc_id: 30515
+    dialog: 30515-01.htm
+    prerequisites:
+      must_not_have_items: [3399, 3400]
+      must_have_items:
+        - 3392
+    give_items:
+      - id: 3397
+        name: Manakia's Orders
+        count: 1
+  - id: collect_breka_fangs
+    type: kill
+    requires_owner_kill: true
+    cond_from: 1
+    cond_to: 1
+    mob_ids:
+      - 20269
+      - 20270
+    prerequisites:
+      must_have_items:
+        - 3397
+    drop_items:
+      - id: 3398
+        name: Breka Orc Fang
+        count: 20
+        chance_raw: 410000
+        from_any_of: true
+    notes: Шансы Java 410000 у Shaman и 510000 у Overlord.
+  - id: receive_manakia_amulet
+    type: deliver
+    cond_from: 1
+    cond_to: 1
+    npc_id: 30515
+    dialog: 30515-03.htm
+    prerequisites:
+      must_have_items: [3397, {count: 20, id: 3398}]
+    take_items:
+      - id: 3397
+        name: Manakia's Orders
+        count: -1
+      - id: 3398
+        name: Breka Orc Fang
+        count: -1
+    give_items:
+      - id: 3399
+        name: Manakia's Amulet
+        count: 1
+  - id: receive_huge_fang
+    type: deliver
+    cond_from: 1
+    cond_to: 1
+    npc_id: 30566
+    dialog: 30566-04.htm
+    prerequisites:
+      must_have_items: [3392, 3399]
+    take_items:
+      - id: 3392
+        name: Varkee's Charm
+        count: -1
+      - id: 3399
+        name: Manakia's Amulet
+        count: -1
+    give_items:
+      - id: 3400
+        name: Huge Orc Fang
+        count: 1
+    notes: Если остальные предметы этапа уже получены, переводит на следующий cond.
+  - id: receive_tantus_charm
+    type: event
+    cond_from: 1
+    cond_to: 1
+    npc_id: 30567
+    dialog_start: 30567-01.htm
+    dialog_bypass: 30567-02.htm
+    prerequisites:
+      must_not_have_item: 3406
+    give_items:
+      - id: 3393
+        name: Tantus's Charm
+        count: 1
+  - id: buy_neruga_axe_blade
+    type: event
+    cond_from: 1
+    cond_to: 1
+    npc_id: 30558
+    dialog_start: 30558-01.htm
+    dialog_bypass: 30558-02.htm
+    prerequisites:
+      min_adena: 1000
+      must_have_items:
+        - 3393
+    take_items:
+      - id: 57
+        name: Adena
+        count: 1000
+    give_items:
+      - id: 3405
+        name: Neruga Axe Blade
+        count: 1
+  - id: receive_ceremonial_axe
+    type: deliver
+    cond_from: 1
+    cond_to: 1
+    npc_id: 30567
+    dialog: 30567-04.htm
+    prerequisites:
+      must_have_items: [3393, 3405, {count: 1000, id: 1341}]
+    take_items:
+      - id: 3393
+        name: Tantus's Charm
+        count: 1
+      - id: 3405
+        name: Neruga Axe Blade
+        count: 1
+      - id: 1341
+        name: Bone Arrow
+        count: 1000
+    give_items:
+      - id: 3406
+        name: Axe of Ceremony
+        count: 1
+    notes: Java проверяет количество стрел. Получите лезвие у Jakal до разговора. Если остальные предметы этапа
+      уже получены, переводит на следующий cond.
+  - id: receive_hatos_charm
+    type: event
+    cond_from: 1
+    cond_to: 1
+    npc_id: 30568
+    dialog_start: 30568-01.htm
+    dialog_bypass: 30568-02.htm
+    prerequisites:
+      must_not_have_item: 3404
+    give_items:
+      - id: 3394
+        name: Hatos's Charm
+        count: 1
+  - id: receive_sumari_letter
+    type: talk
+    cond_from: 1
+    cond_to: 1
+    npc_id: 30564
+    dialog: 30564-01.htm
+    prerequisites:
+      must_not_have_items: [3402, 3404]
+      must_have_items:
+        - 3394
+    give_items:
+      - id: 3401
+        name: Sumari's Letter
+        count: 1
+  - id: receive_urutu_blade
+    type: talk
+    cond_from: 1
+    cond_to: 1
+    npc_id: 30510
+    dialog: 30510-01.htm
+    prerequisites:
+      required_item_id: 3401
+    take_items:
+      - id: 3401
+        name: Sumari's Letter
+        count: 1
+    give_items:
+      - id: 3402
+        name: Urutu Blade
+        count: 1
+  - id: collect_timak_skulls
+    type: kill
+    requires_owner_kill: true
+    cond_from: 1
+    cond_to: 1
+    mob_ids:
+      - 20583
+      - 20584
+      - 20585
+      - 20586
+      - 20587
+      - 20588
+    prerequisites:
+      must_have_items:
+        - 3394
+    drop_items:
+      - id: 3403
+        name: Timak Orc Skull
+        count: 10
+        chance_raw: 710000
+        from_any_of: true
+    notes: Шансы Java 710000 у 20583–20585, 810000 у 20586 и гарантированный дроп у 20587–20588.
+  - id: receive_sword_into_skull
+    type: deliver
+    cond_from: 1
+    cond_to: 1
+    npc_id: 30568
+    dialog: 30568-04.htm
+    prerequisites:
+      must_have_items: [3394, 3402, {count: 10, id: 3403}]
+    take_items:
+      - id: 3394
+        name: Hatos's Charm
+        count: 1
+      - id: 3402
+        name: Urutu Blade
+        count: 1
+      - id: 3403
+        name: Timak Orc Skull
+        count: -1
+    give_items:
+      - id: 3404
+        name: Sword Into Skull
+        count: 1
+    notes: Если остальные предметы этапа уже получены, переводит на следующий cond.
+  - id: receive_takuna_charm
+    type: event
+    cond_from: 1
+    cond_to: 1
+    npc_id: 30641
+    dialog_start: 30641-01.htm
+    dialog_bypass: 30641-02.htm
+    prerequisites:
+      must_not_have_item: 3409
+    give_items:
+      - id: 3395
+        name: Takuna's Charm
+        count: 1
+  - id: collect_spider_feelers
+    type: kill
+    requires_owner_kill: true
+    cond_from: 1
+    cond_to: 1
+    mob_ids:
+      - 20233
+    prerequisites:
+      must_have_items:
+        - 3395
+    drop_items:
+      - id: 3407
+        name: Marsh Spider Feeler
+        count: 10
+    notes: Первые 10 гарантированных дропов — Feeler. После достижения лимита выпадают Feet.
+  - id: collect_spider_feet
+    type: kill
+    requires_owner_kill: true
+    cond_from: 1
+    cond_to: 1
+    mob_ids:
+      - 20233
+    prerequisites:
+      must_have_items:
+        - 3395
+    drop_items:
+      - id: 3408
+        name: Marsh Spider Feet
+        count: 10
+    notes: После 10 Feeler тот же моб даёт по одному Feet до 10.
+  - id: receive_spider_brooch
+    type: deliver
+    cond_from: 1
+    cond_to: 1
+    npc_id: 30641
+    dialog: 30641-04.htm
+    prerequisites:
+      must_have_items: [3395, {count: 10, id: 3407}, {count: 10, id: 3408}]
+    take_items:
+      - id: 3395
+        name: Takuna's Charm
+        count: 1
+      - id: 3407
+        name: Marsh Spider Feeler
+        count: -1
+      - id: 3408
+        name: Marsh Spider Feet
+        count: -1
+    give_items:
+      - id: 3409
+        name: Handiwork Spider Brooch
+        count: 1
+    notes: Если остальные предметы этапа уже получены, переводит на следующий cond.
+  - id: receive_chianta_charm
+    type: event
+    cond_from: 1
+    cond_to: 1
+    npc_id: 30642
+    dialog_start: 30642-01.htm
+    dialog_bypass: 30642-02.htm
+    prerequisites:
+      must_not_have_item: 3411
+    give_items:
+      - id: 3396
+        name: Chianta's Charm
+        count: 1
+  - id: collect_monstereye_corneas
+    type: kill
+    requires_owner_kill: true
+    cond_from: 1
+    cond_to: 1
+    mob_ids:
+      - 20564
+    prerequisites:
+      must_have_items:
+        - 3396
+    drop_items:
+      - id: 3410
+        name: Cornea of Enchanted Monster Eye
+        count: 20
+  - id: receive_woodcarving
+    type: deliver
+    cond_from: 1
+    cond_to: 1
+    npc_id: 30642
+    dialog: 30642-04.htm
+    prerequisites:
+      must_have_items: [3396, {count: 20, id: 3410}]
+    take_items:
+      - id: 3396
+        name: Chianta's Charm
+        count: 1
+      - id: 3410
+        name: Cornea of Enchanted Monster Eye
+        count: -1
+    give_items:
+      - id: 3411
+        name: Monster Eye Woodcarving
+        count: 1
+    notes: Если остальные предметы этапа уже получены, переводит на следующий cond.
+  - id: all_tribal_offerings
+    type: other
+    cond_from: 1
+    cond_to: 2
+    prerequisites:
+      must_have_items:
+        - 3391
+        - 3400
+        - 3404
+        - 3406
+        - 3409
+        - 3411
+    notes: Переход выполняет последний обмен при наличии Ordeal Necklace.
+  - id: receive_bear_fang_necklace
+    type: event
+    cond_from: 2
+    cond_to: 3
+    npc_id: 30565
+    dialog_start: 30565-07.htm
+    dialog_bypass: 30565-08.htm
+    take_items:
+      - id: 3391
+        name: Ordeal Necklace
+        count: 1
+      - id: 3400
+        name: Huge Orc Fang
+        count: 1
+      - id: 3404
+        name: Sword Into Skull
+        count: 1
+      - id: 3406
+        name: Axe of Ceremony
+        count: 1
+      - id: 3409
+        name: Handiwork Spider Brooch
+        count: 1
+      - id: 3411
+        name: Monster Eye Woodcarving
+        count: 1
+    give_items:
+      - id: 3412
+        name: Bear Fang Necklace
+        count: 1
+  - id: receive_martankus_charm
+    type: event
+    cond_from: 3
+    cond_to: 4
+    npc_id: 30649
+    dialog_start: 30649-01.htm
+    dialog_bypass: 30649-04.htm
+    take_items:
+      - id: 3412
+        name: Bear Fang Necklace
+        count: 1
+    give_items:
+      - id: 3413
+        name: Martankus's Charm
+        count: 1
+    notes: Продолжить через 30649-02.htm и 30649-03.htm.
+  - id: collect_ragna_notice
+    type: kill
+    requires_owner_kill: true
+    cond_from: 4
+    cond_to: 4
+    mob_ids:
+      - 20778
+      - 20779
+    prerequisites:
+      must_have_items:
+        - 3413
+    drop_items:
+      - id: 3415
+        name: Ragna Chief Notice
+        count: 1
+        from_any_of: true
+    notes: Первый засчитанный дроп — Ragna Chief Notice.
+  - id: collect_ragna_head
+    type: kill
+    requires_owner_kill: true
+    cond_from: 4
+    cond_to: 5
+    mob_ids:
+      - 20778
+      - 20779
+    prerequisites:
+      must_have_items:
+        - 3413
+        - 3415
+    drop_items:
+      - id: 3414
+        name: Ragna Orc Head
+        count: 1
+        from_any_of: true
+    notes: Следующее засчитанное убийство выдаёт Ragna Orc Head.
+  - id: receive_immortal_flame
+    type: talk
+    cond_from: 5
+    cond_to: 6
+    npc_id: 30649
+    dialog: 30649-06.htm
+    take_items:
+      - id: 3413
+        name: Martankus's Charm
+        count: 1
+      - id: 3414
+        name: Ragna Orc Head
+        count: 1
+      - id: 3415
+        name: Ragna Chief Notice
+        count: 1
+    give_items:
+      - id: 3416
+        name: Immortal Flame
+        count: 1
+  - id: summon_first_orc
+    type: event
+    reuse_open_dialog: true
+    cond_from: 6
+    cond_to: 6
+    npc_id: 30649
+    dialog_start: 30649-06.htm
+    dialog_bypass: 30649-07.htm
+    script_spawns:
+      - 30643
+    script_spawn_points:
+      - id: 30643
+        x: 21036
+        y: -107690
+        z: -3038
+    notes: Ссылка вызова First Orc есть на странице 30649-06.htm, которую Martankus открывает при выдаче
+      Immortal Flame. При новом разговоре на cond 6 он показывает 30649-07.htm без этой ссылки.
+  - id: hear_first_orc
+    type: event
+    cond_from: 6
+    cond_to: 7
+    npc_id: 30643
+    dialog_start: 30643-01.htm
+    dialog_bypass: 30643-02.htm
+    notes: Таймер f_orc_despawn удаляет First Orc через 10000 мс.
+  - id: receive_mark
+    type: talk
+    cond_from: 7
+    cond_to: completed
+    npc_id: 30565
+    dialog: 30565-11.htm
+    take_items:
+      - id: 3416
+        name: Immortal Flame
+        count: 1
+    give_items:
+      - id: 3390
+        name: Mark of Lord
+        count: 1
+    reward_exp: 92955
+    reward_sp: 16250
+  - id: second_class_change_to_overlord
+    type: other
+    npc_id: 30513
+    cond_from: completed
+    cond_to: completed
+    prerequisites:
+      class_id: 50
+      min_level: 40
+      must_have_items:
+        - 2721
+        - 3203
+        - 3390
+    notes: Смена на Overlord через SecondClassChange.java. Для неё нужны все три марки.

@@ -1,0 +1,697 @@
+schema_version: 1
+slug: q219_testimony_of_fate
+quest_id: 219
+name: Testimony of Fate
+java_file: Q219_TestimonyOfFate.java
+html_dir: Q219_TestimonyOfFate
+profession_level: 2
+kill_credit: last_hit
+quest_role: testimony
+source_class_ids: [32, 35, 39, 42]
+target_class_ids: [33, 34, 36, 37, 40, 41, 43]
+min_level: 37
+mark_item_id: 3172
+rewards:
+  exp: 68183
+  sp: 1750
+  items:
+    - id: 3172
+      name: Mark of Fate
+      count: 1
+notes: Расовое свидетельство тёмных эльфов с первой профессией. Принятие с 37 уровня, продолжение после рукописи
+  с 38 уровня. Начиная с cond 17, для двух параллельных веток нужны Pixy Garnet и Blight Treant Seed. После получения
+  марки для смены профессии соберите все три марки выбранного пути и обратитесь к мастеру из SecondClassChange.java
+  на 40 уровне. Для части NPC и мобов индекс указывает quest_spawn_only без точек. Java Q219 не задаёт им отдельный
+  вызов. Описание вызовов приведено в шагах, где он есть в скрипте.
+npcs:
+  - id: 30476
+    name: Kaira
+    title: Magister
+    role: start
+    spawns:
+      - x: 78928
+        y: 149041
+        z: -3596
+        heading: 0
+        file: 22_22.xml
+  - id: 30614
+    name: Metheus
+    title: Brother
+    role: talk
+    spawns:
+      - x: 87509
+        y: 149655
+        z: -3402
+        heading: 0
+        file: 22_22.xml
+  - id: 30463
+    name: Ixia
+    title: Master
+    role: talk
+    spawns:
+      - x: 17384
+        y: 146605
+        z: -3085
+        heading: 28672
+        file: 20_22.xml
+  - id: 30613
+    name: Alders Spirit
+    role: talk
+    spawn_mode: script
+  - id: 30114
+    name: Roa
+    title: Magister
+    role: talk
+    spawns:
+      - x: 85297
+        y: 152963
+        z: -3494
+        heading: 8192
+        file: 22_22.xml
+  - id: 30210
+    name: Norman
+    title: Warehouse Keeper
+    role: talk
+    spawns:
+      - x: -81857
+        y: 153545
+        z: -3171
+        heading: 49152
+        file: 17_22.xml
+  - id: 30358
+    name: Thifiell
+    title: Tetrarch
+    role: talk
+    spawns:
+      - x: 10775
+        y: 14190
+        z: -4242
+        heading: 14500
+        file: 20_18.xml
+  - id: 30419
+    name: Arkenia
+    title: Witch
+    role: talk
+    spawns:
+      - x: -44015
+        y: 79683
+        z: -3652
+        heading: 47152
+        file: 18_20.xml
+  - id: 31845
+    name: Bloody Pixy
+    role: talk
+    spawn_mode: world
+  - id: 31850
+    name: Blight Treant
+    role: talk
+    spawn_mode: world
+  - id: 31328
+    name: Innocentin
+    title: High Priest
+    role: change
+    spawns:
+      - x: 36476
+        y: -49032
+        z: -1104
+        heading: 55000
+        file: 21_16.xml
+  - id: 30474
+    name: Angus
+    title: Grand Master
+    role: change
+    spawns:
+      - x: 79059
+        y: 149457
+        z: -3596
+        heading: 41500
+        file: 22_22.xml
+  - id: 30195
+    name: Brecson
+    title: Grand Master
+    role: change
+    spawns:
+      - x: 83201
+        y: 55005
+        z: -1508
+        heading: 49152
+        file: 22_19.xml
+mobs:
+  - id: 20144
+    name: Hangman Tree
+    spawn_mode: world
+  - id: 20202
+    name: Dead Seeker
+    spawn_mode: world
+  - id: 20192
+    name: Tyrant
+    spawn_mode: world
+  - id: 20193
+    name: Tyrant Kingpin
+    spawn_mode: world
+  - id: 20158
+    name: Medusa
+    spawn_mode: world
+  - id: 20157
+    name: Marsh Stakato
+    spawn_mode: world
+  - id: 20230
+    name: Marsh Stakato Worker
+    spawn_mode: world
+  - id: 20232
+    name: Marsh Stakato Soldier
+    spawn_mode: world
+  - id: 20234
+    name: Marsh Stakato Drone
+    spawn_mode: world
+  - id: 20233
+    name: Marsh Spider
+    spawn_mode: world
+  - id: 20554
+    name: Grandis
+    spawn_mode: world
+  - id: 20600
+    name: Karul Bugbear
+    spawn_mode: world
+  - id: 20270
+    name: Breka Orc Overlord
+    spawn_mode: world
+  - id: 20582
+    name: Leto Lizardman Overlord
+    spawn_mode: world
+  - id: 27079
+    name: Black Willow Lurker
+    title: Quest Monster
+    spawn_mode: world
+steps:
+  - id: accept
+    type: event
+    cond_from: created
+    cond_to: 1
+    npc_id: 30476
+    dialog_start: 30476-03.htm
+    dialog_bypass: 30476-05.htm
+    prerequisites:
+      min_level: 37
+      race: dark_elf
+      profession_level: 1
+    give_items:
+      - id: 3173
+        name: Kaira's Letter
+        count: 1
+    notes: Промежуточная страница 30476-04.htm. При первом бонусе за квесты 37 уровня giveDimensionalDiamonds37
+      выдаёт 7562 и показывает 30476-05a.htm.
+  - id: metheus_jar
+    type: talk
+    cond_from: 1
+    cond_to: 2
+    npc_id: 30614
+    dialog: 30614-01.htm
+    give_items:
+      - id: 3174
+        name: Metheus's Funeral Jar
+        count: 1
+    take_items:
+      - id: 3173
+        count: 1
+  - id: recover_kasandra
+    type: kill
+    requires_owner_kill: true
+    cond_from: 2
+    cond_to: 3
+    mob_ids: [20144]
+    drop_items:
+      - id: 3175
+        name: Kasandra's Remains
+        count: 1
+    take_items:
+      - id: 3174
+        count: 1
+  - id: metheus_textbook
+    type: talk
+    cond_from: 3
+    cond_to: 5
+    npc_id: 30614
+    dialog: 30614-03.htm
+    give_items:
+      - id: 3176
+        name: Herbalism Textbook
+        count: 1
+    take_items:
+      - id: 3175
+        count: 1
+    notes: В одном вызове onTalk скрипт устанавливает cond 4 и сразу cond 5.
+  - id: ixia_list
+    type: talk
+    cond_from: 5
+    cond_to: 6
+    npc_id: 30463
+    dialog: 30463-01.htm
+    give_items:
+      - id: 3177
+        name: Ixia's List
+        count: 1
+    take_items:
+      - id: 3176
+        count: 1
+  - id: collect_belladonna_materials
+    type: kill
+    requires_owner_kill: true
+    cond_from: 6
+    cond_to: 7
+    mob_ids: [20202, 20192, 20193, 20158, 20157, 20230, 20232, 20234, 20233]
+    drop_items:
+      - id: 3180
+        name: Dead Seeker Dung
+        count: 10
+        from_mob_ids: [20202]
+      - id: 3181
+        name: Tyrant's Blood
+        count: 10
+        from_mob_ids: [20192, 20193]
+        from_any_of: true
+      - id: 3178
+        name: Medusa's Ichor
+        count: 10
+        from_mob_ids: [20158]
+      - id: 3182
+        name: Nightshade Root
+        count: 10
+        from_mob_ids: [20157, 20230, 20232, 20234]
+        from_any_of: true
+      - id: 3179
+        name: Marsh Spider Fluids
+        count: 10
+        from_mob_ids: [20233]
+    notes: 20202 → 3180 (500000), 20192/20193 → 3181 (500000/600000), 20158 → 3178 (500000), 20157/20230/20232/20234
+      → 3182 (400000/300000/500000/600000), 20233 → 3179 (500000). Числа в скобках — параметры шанса из CHANCES.
+      По одному за успешный дроп; cond 7 после сбора всех пяти партий. Подсказка 30463-02a.htm указывает Dead Seeker
+      в Execution Grounds, Tyrant в Wastelands и Stakato в Cruma Marshlands.
+  - id: ixia_belladonna
+    type: talk
+    cond_from: 7
+    cond_to: 8
+    npc_id: 30463
+    dialog: 30463-03.htm
+    give_items:
+      - id: 3183
+        name: Belladonna
+        count: 1
+    take_items:
+      - id: 3177
+        count: 1
+      - id: 3180
+        count: -1
+      - id: 3179
+        count: -1
+      - id: 3178
+        count: -1
+      - id: 3182
+        count: -1
+      - id: 3181
+        count: -1
+  - id: metheus_skull
+    type: talk
+    cond_from: 8
+    cond_to: 9
+    npc_id: 30614
+    dialog: 30614-05.htm
+    give_items:
+      - id: 3184
+        name: Alder's Skull
+        count: 1
+    take_items:
+      - id: 3183
+        count: 1
+  - id: summon_alder
+    type: talk
+    cond_from: 9
+    cond_to: 10
+    npc_id: 30476
+    dialog: 30476-09.htm
+    take_items:
+      - id: 3184
+        count: 1
+    script_spawns: [30613]
+    notes: При разговоре с Kaira Java вызывает addSpawn для 30613 у игрока. Отдельного bypass для вызова нет.
+  - id: alder_skull
+    type: talk
+    cond_from: 10
+    cond_to: 11
+    npc_id: 30613
+    dialog: 30613-01.htm
+    give_items:
+      - id: 3185
+        name: Alders Skull
+        count: 1
+    notes: Поговорите с только что вызванным духом. После выдачи предмета Java удаляет NPC.
+  - id: roa_receipt
+    type: event
+    cond_from: 11
+    cond_to: 12
+    npc_id: 30114
+    dialog_start: 30114-01.htm
+    dialog_bypass: 30114-04.htm
+    give_items:
+      - id: 3186
+        name: Alder's Receipt
+        count: 1
+    take_items:
+      - id: 3185
+        count: 1
+    notes: С 30114-02.htm можно выбрать 30114-04.htm напрямую или через 30114-03.htm.
+  - id: norman_manuscript
+    type: talk
+    cond_from: 12
+    cond_to: 13
+    npc_id: 30210
+    dialog: 30210-01.htm
+    give_items:
+      - id: 3187
+        name: Revelations Manuscript
+        count: 1
+    take_items:
+      - id: 3186
+        count: 1
+  - id: kaira_wait_level
+    type: event
+    cond_from: 13
+    cond_to: 14
+    npc_id: 30476
+    dialog_start: 30476-11.htm
+    dialog_bypass: 30476-12.htm
+    prerequisites:
+      max_level: 37
+    give_items:
+      - id: 3188
+        name: Kaira's Instructions
+        count: 1
+    notes: На уровне ниже 38 событие возвращает 30476-13.htm и оставляет рукопись в инвентаре. До 38 уровня при
+      повторном разговоре будет 30476-14.htm.
+  - id: kaira_recommendation
+    type: event
+    cond_from: 13
+    cond_to: 15
+    npc_id: 30476
+    dialog_start: 30476-11.htm
+    dialog_bypass: 30476-12.htm
+    prerequisites:
+      min_level: 38
+    give_items:
+      - id: 3189
+        name: Kaira's Recommendation
+        count: 1
+    take_items:
+      - id: 3187
+        count: 1
+  - id: kaira_resume
+    type: talk
+    cond_from: 14
+    cond_to: 15
+    npc_id: 30476
+    dialog: 30476-12.htm
+    prerequisites:
+      min_level: 38
+    give_items:
+      - id: 3189
+        name: Kaira's Recommendation
+        count: 1
+    take_items:
+      - id: 3188
+        count: 1
+      - id: 3187
+        count: 1
+  - id: thifiell_letter
+    type: talk
+    cond_from: 15
+    cond_to: 16
+    npc_id: 30358
+    dialog: 30358-01.htm
+    give_items:
+      - id: 3190
+        name: Palus Charm
+        count: 1
+      - id: 3191
+        name: Thifiell's Letter
+        count: 1
+    take_items:
+      - id: 3189
+        count: 1
+  - id: arkenia_note
+    type: event
+    cond_from: 16
+    cond_to: 17
+    npc_id: 30419
+    dialog_start: 30419-01.htm
+    dialog_bypass: 30419-02.htm
+    give_items:
+      - id: 3192
+        name: Arkenia's Note
+        count: 1
+    take_items:
+      - id: 3191
+        count: 1
+  - id: pixy_garnet
+    type: event
+    cond_from: 17
+    cond_to: 17
+    npc_id: 31845
+    dialog_start: 31845-01.htm
+    dialog_bypass: 31845-02.htm
+    prerequisites:
+      must_not_have_item: 3198
+    give_items:
+      - id: 3193
+        name: Pixy Garnet
+        count: 1
+    notes: Начало ветки Bloody Pixy. Пока гранат в инвентаре, Java даёт черепа независимо от cond.
+  - id: collect_pixy_skulls
+    type: kill
+    requires_owner_kill: true
+    cond_from: 17
+    cond_to: 17
+    mob_ids: [20554, 20600, 20270, 20582]
+    drop_items:
+      - id: 3194
+        name: Grandis's Skull
+        count: 10
+        from_mob_ids: [20554]
+      - id: 3195
+        name: Karul Bugbear Skull
+        count: 10
+        from_mob_ids: [20600]
+      - id: 3196
+        name: Breka Overlord Skull
+        count: 10
+        from_mob_ids: [20270]
+      - id: 3197
+        name: Leto Overlord Skull
+        count: 10
+        from_mob_ids: [20582]
+    prerequisites:
+      required_item_id: 3193
+    notes: 'Пары моб → предмет: 20554 → 3194, 20600 → 3195, 20270 → 3196, 20582 → 3197. Гарантированно по одному
+      до 10 каждого. В 31845-02.htm указаны Death Pass для Grandis, Hunters Valley для Karul Bugbear, Breka’s Stronghold
+      для Breka Orc Overlord и Plains of the Lizardmen для Leto Lizardman Overlord.'
+  - id: pixy_dust
+    type: talk
+    cond_from: 17
+    cond_to: 17
+    npc_id: 31845
+    dialog: 31845-04.htm
+    prerequisites:
+      must_have_items: [3193, {count: 10, id: 3194}, {count: 10, id: 3195}, {count: 10, id: 3196}, {count: 10, id: 3197}]
+    give_items:
+      - id: 3198
+        name: Red Fairy Dust
+        count: 1
+    take_items:
+      - id: 3196
+        count: -1
+      - id: 3194
+        count: -1
+      - id: 3195
+        count: -1
+      - id: 3197
+        count: -1
+      - id: 3193
+        count: 1
+    notes: Pixy проверяет наличие граната и десяти черепов каждого вида.
+  - id: treant_seed
+    type: event
+    cond_from: 17
+    cond_to: 17
+    npc_id: 31850
+    dialog_start: 31850-01.htm
+    dialog_bypass: 31850-02.htm
+    prerequisites:
+      must_not_have_item: 3201
+    give_items:
+      - id: 3199
+        name: Blight Treant Seed
+        count: 1
+    notes: Начало ветки Blight Treant. Пока семя в инвентаре, Java даёт лист независимо от cond.
+  - id: collect_willow_leaf
+    type: kill
+    requires_owner_kill: true
+    cond_from: 17
+    cond_to: 17
+    mob_ids: [27079]
+    drop_items:
+      - id: 3200
+        name: Black Willow Leaf
+        count: 1
+    prerequisites:
+      required_item_id: 3199
+    notes: Гарантированно один лист при наличии семени. Java Q219 обрабатывает смерть 27079, координат в индексе
+      нет. 31850-02.htm указывает на болота.
+  - id: treant_sap
+    type: talk
+    cond_from: 17
+    cond_to: 17
+    npc_id: 31850
+    dialog: 31850-04.htm
+    prerequisites:
+      must_have_items: [3199, 3200]
+    give_items:
+      - id: 3201
+        name: Blight Treant Sap
+        count: 1
+    take_items:
+      - id: 3200
+        count: 1
+      - id: 3199
+        count: 1
+  - id: arkenia_letter
+    type: event
+    cond_from: 17
+    cond_to: 18
+    npc_id: 30419
+    dialog_start: 30419-04.htm
+    dialog_bypass: 30419-05.htm
+    prerequisites:
+      must_have_items: [3198, 3201]
+    give_items:
+      - id: 3202
+        name: Arkenia's Letter
+        count: 1
+    take_items:
+      - id: 3192
+        count: 1
+      - id: 3201
+        count: 1
+      - id: 3198
+        count: 1
+    notes: Страница 30419-04.htm доступна, когда обе ветки завершены и получены 3201 и 3198.
+  - id: thifiell_finish
+    type: talk
+    cond_from: 18
+    cond_to: completed
+    npc_id: 30358
+    dialog: 30358-04.htm
+    give_items:
+      - id: 3172
+        name: Mark of Fate
+        count: 1
+    take_items:
+      - id: 3190
+        count: 1
+      - id: 3202
+        count: 1
+    reward_exp: 68183
+    reward_sp: 1750
+
+  - id: second_class_change
+    type: other
+    cond_from: completed
+    cond_to: completed
+    prerequisites:
+      min_level: 40
+    change_script: SecondClassChange.java
+    class_change_options:
+      - source_class_id: 32
+        target_class_id: 33
+        npc_id: 31328
+        required_item_ids: [2633, 3172, 3307]
+      - source_class_id: 32
+        target_class_id: 34
+        npc_id: 31328
+        required_item_ids: [2627, 3172, 2762]
+      - source_class_id: 35
+        target_class_id: 36
+        npc_id: 31328
+        required_item_ids: [2673, 3172, 2809]
+      - source_class_id: 35
+        target_class_id: 37
+        npc_id: 31328
+        required_item_ids: [2673, 3172, 3293]
+      - source_class_id: 39
+        target_class_id: 40
+        npc_id: 31328
+        required_item_ids: [2674, 3172, 2840]
+      - source_class_id: 39
+        target_class_id: 41
+        npc_id: 31328
+        required_item_ids: [2674, 3172, 3336]
+      - source_class_id: 42
+        target_class_id: 43
+        npc_id: 31328
+        required_item_ids: [2721, 3172, 2821]
+      - source_class_id: 32
+        target_class_id: 33
+        npc_id: 30474
+        required_item_ids: [2633, 3172, 3307]
+      - source_class_id: 32
+        target_class_id: 34
+        npc_id: 30474
+        required_item_ids: [2627, 3172, 2762]
+      - source_class_id: 35
+        target_class_id: 36
+        npc_id: 30474
+        required_item_ids: [2673, 3172, 2809]
+      - source_class_id: 35
+        target_class_id: 37
+        npc_id: 30474
+        required_item_ids: [2673, 3172, 3293]
+      - source_class_id: 39
+        target_class_id: 40
+        npc_id: 30474
+        required_item_ids: [2674, 3172, 2840]
+      - source_class_id: 39
+        target_class_id: 41
+        npc_id: 30474
+        required_item_ids: [2674, 3172, 3336]
+      - source_class_id: 42
+        target_class_id: 43
+        npc_id: 30474
+        required_item_ids: [2721, 3172, 2821]
+      - source_class_id: 32
+        target_class_id: 33
+        npc_id: 30195
+        required_item_ids: [2633, 3172, 3307]
+      - source_class_id: 32
+        target_class_id: 34
+        npc_id: 30195
+        required_item_ids: [2627, 3172, 2762]
+      - source_class_id: 35
+        target_class_id: 36
+        npc_id: 30195
+        required_item_ids: [2673, 3172, 2809]
+      - source_class_id: 35
+        target_class_id: 37
+        npc_id: 30195
+        required_item_ids: [2673, 3172, 3293]
+      - source_class_id: 39
+        target_class_id: 40
+        npc_id: 30195
+        required_item_ids: [2674, 3172, 2840]
+      - source_class_id: 39
+        target_class_id: 41
+        npc_id: 30195
+        required_item_ids: [2674, 3172, 3336]
+      - source_class_id: 42
+        target_class_id: 43
+        npc_id: 30195
+        required_item_ids: [2721, 3172, 2821]
+    notes: Обратиться к Innocentin, Angus в Гиране или Brecson в Орене на основном классе с тремя марками выбранной
+      профессии.

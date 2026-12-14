@@ -1,0 +1,80 @@
+schema_version: 1
+id: cruma_marshlands_inner
+name:
+  en: Cruma Marshlands Inner Fields
+  ru: Глубокие поля болот Крумы
+level_range: [29, 36]
+nearest_town:
+  id: dion
+  name_en: Town of Dion
+  name_ru: Дион
+  gatekeeper_npc_id: 30059
+  gatekeeper_name: Trisha
+  gatekeeper_pos: {x: 15631, y: 142885, z: -2704, heading: 16000, file: 20_22.xml}
+recommended: both
+hunting_points:
+  - id: worker_and_wasp_fields
+    x: 14324
+    y: 108983
+    z: -3531
+    radius: 6552
+    file: 20_21.xml
+    territory: dion04_2021_10
+  - id: drone_and_spider_fields
+    x: 27906
+    y: 109845
+    z: -3531
+    radius: 4794
+    file: 20_21.xml
+    territory: dion04_2021_07
+monsters:
+  - id: 20229
+    name: Stinger Wasp
+    level: 30
+    aggressive: true
+    aggro_range: 1000
+    clan: null
+  - id: 20230
+    name: Marsh Stakato Worker
+    level: 31
+    aggressive: true
+    aggro_range: 1000
+    clan: stakato_clan
+  - id: 20231
+    name: Toad Lord
+    level: 32
+    aggressive: true
+    aggro_range: 1000
+    clan: null
+  - id: 20232
+    name: Marsh Stakato Soldier
+    level: 33
+    aggressive: true
+    aggro_range: 1000
+    clan: stakato_clan
+  - id: 20233
+    name: Marsh Spider
+    level: 34
+    aggressive: true
+    aggro_range: 1000
+    clan: null
+  - id: 20234
+    name: Marsh Stakato Drone
+    level: 35
+    aggressive: true
+    aggro_range: 1000
+    clan: stakato_clan
+dangers:
+  packs:
+    - clan: stakato_clan
+      monster_ids: [20157, 20230, 20232, 20234]
+  raid_bosses:
+    - id: 25392
+      name: Captain of Queen's Royal Guards
+      level: 32
+    - id: 25023
+      name: Stakato Queen Zyrnna
+      level: 34
+  strong_mobs: []
+notes: На первом участке встречаются Stinger Wasp и Marsh Stakato Worker. На втором — Soldier, Drone и Marsh Spider.
+  Учитывайте рейдовых мобов по соседству.

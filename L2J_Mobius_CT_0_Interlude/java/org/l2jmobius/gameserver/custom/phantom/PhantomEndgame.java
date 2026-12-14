@@ -280,7 +280,7 @@ public final class PhantomEndgame
 			{
 				continue;
 			}
-			if ((boss == null) || boss.isDead() || !boss.isSpawned() || boss.isInCombat() || (boss.getCurrentHp() < boss.getMaxHp()) || ServerStage.isSealed(boss) || ServerStage.isBossSealed(boss) || (ServerStage.isLocationClosed(boss.getX(), boss.getY(), boss.getZ()) != null) || isTargeted(boss))
+			if ((boss == null) || boss.isDead() || !boss.isSpawned() || boss.isInCombat() || (boss.getCurrentHp() < boss.getMaxHp()) || !isRaidStageOpen(boss) || isTargeted(boss))
 			{
 				continue;
 			}
@@ -317,6 +317,11 @@ public final class PhantomEndgame
 			return "raid " + boss.getName() + " lv" + lvl + " with " + group.members.size();
 		}
 		return "no boss/party match (free " + free.size() + ")";
+	}
+
+	private static boolean isRaidStageOpen(Npc boss)
+	{
+		return !ServerStage.isSealed(boss) && !ServerStage.isBossSealed(boss) && (ServerStage.isLocationClosed(boss.getX(), boss.getY(), boss.getZ()) == null);
 	}
 	
 	private static boolean isTargeted(Npc boss)
@@ -482,6 +487,14 @@ public final class PhantomEndgame
 		{
 			if (over)
 			{
+				return;
+			}
+			if (epic && !isRaidStageOpen(boss))
+			{
+				lootUntil = 0;
+				result = "stage sealed, retreat";
+				over = true;
+				LOGGER.info("Phantoms: epic raid on " + boss.getName() + " ended when the stage closed");
 				return;
 			}
 			if (boss.isDead() || !boss.isSpawned())

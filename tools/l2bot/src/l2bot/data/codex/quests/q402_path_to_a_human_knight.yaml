@@ -1,0 +1,679 @@
+schema_version: 1
+slug: q402_path_to_a_human_knight
+quest_id: 402
+name: Path to a Human Knight
+java_file: Q402_PathToAHumanKnight.java
+html_dir: Q402_PathToAHumanKnight
+profession_level: 1
+source_class_ids: [0]
+target_class_id: 4
+min_level: 19
+mark_item_id: 1161
+rewards:
+  exp: 3200
+  sp: 7260
+  items:
+    - id: 1161
+      name: Sword of Ritual
+      count: 1
+notes: Шесть независимых поручений при cond 1. Нужны любые три монеты, но можно собрать все шесть.
+  SP за сдачу трёх–пяти монет = 1500 + 1920 × (число монет − 3). С шестью монетами разговор сразу
+  даёт 7260 SP. Undead Priest 27024 помечен индексом как script, а Q402 регистрирует лишь его смерть.
+  Для мобов 20775, 27024, 20038, 20043, 20050, 20024, 20027, 20030, 20103, 20106, 20108, 20404 индекс
+  указывает quest_spawn_only, а в Java этого квеста их addSpawn не указан. Координаты и событие появления
+  для них в архиве отсутствуют.
+  Sir Collin Windawood (30311) зарегистрирован в addTalkId. В onTalk для него нет обработчика.
+npcs:
+  - id: 30417
+    name: Sir Klaus Vasper
+    role: start
+    spawns:
+      - x: -82437
+        y: 150282
+        z: -3129
+        heading: 16384
+        file: 17_22.xml
+  - id: 30332
+    name: Bathis
+    title: Captain
+    role: talk
+    spawns:
+      - x: -14409
+        y: 121023
+        z: -2989
+        heading: 49152
+        file: 19_21.xml
+  - id: 30289
+    name: Raymond
+    title: High Priest
+    role: talk
+    spawns:
+      - x: -12784
+        y: 121709
+        z: -2952
+        heading: 32768
+        file: 19_21.xml
+  - id: 30379
+    name: Bezique
+    title: Captain
+    role: talk
+    spawns:
+      - x: -85019
+        y: 152887
+        z: -3178
+        heading: 32768
+        file: 17_22.xml
+  - id: 30037
+    name: Levian
+    title: High Priestess
+    role: talk
+    spawns:
+      - x: -78982
+        y: 150830
+        z: -3033
+        heading: 32768
+        file: 17_22.xml
+  - id: 30039
+    name: Gilbert
+    title: Captain
+    role: talk
+    spawns:
+      - x: -82236
+        y: 241573
+        z: -3728
+        heading: 58500
+        file: 17_25.xml
+  - id: 30031
+    name: Biotin
+    title: High Priest
+    role: talk
+    spawns:
+      - x: -84516
+        y: 245449
+        z: -3714
+        heading: 40960
+        file: 17_25.xml
+  - id: 30288
+    name: Rains
+    title: Grand Master
+    role: change
+    spawns:
+      - x: -13579
+        y: 123017
+        z: -3103
+        heading: 49152
+        file: 19_21.xml
+  - id: 30373
+    name: Ramos
+    title: Grand Master
+    role: change
+    spawns:
+      - x: -81688
+        y: 149350
+        z: -3125
+        heading: 32768
+        file: 17_22.xml
+  - id: 30066
+    name: Pabris
+    title: Grand Master
+    role: change
+    spawns:
+      - x: 19516
+        y: 144772
+        z: -3088
+        heading: 49152
+        file: 20_22.xml
+  - id: 30026
+    name: Bitz
+    title: Grand Master
+    role: change
+    spawns:
+      - x: -83326
+        y: 242964
+        z: -3718
+        heading: 55344
+        file: 17_25.xml
+  - id: 30653
+    name: Sir Aron Tanford
+    role: talk
+    spawns:
+      - x: -6774
+        y: 202086
+        z: -3649
+        heading: 0
+        file: 19_24.xml
+    notes: Диалог 30653-01.htm при активном квесте. Значение cond сохраняется.
+mobs:
+  - id: 20775
+    name: Bugbear Raider
+    spawn_mode: world
+  - id: 27024
+    name: Undead Priest
+    title: Quest Monster
+    spawn_mode: world
+  - id: 20038
+    name: Poison Spider
+    spawn_mode: world
+  - id: 20043
+    name: Arachnid Tracker
+    spawn_mode: world
+  - id: 20050
+    name: Arachnid Predator
+    spawn_mode: world
+  - id: 20024
+    name: Langk Lizardman Warrior
+    spawn_mode: world
+  - id: 20027
+    name: Langk Lizardman Scout
+    spawn_mode: world
+  - id: 20030
+    name: Langk Lizardman
+    spawn_mode: world
+  - id: 20103
+    name: Giant Spider
+    spawn_mode: world
+  - id: 20106
+    name: Talon Spider
+    spawn_mode: world
+  - id: 20108
+    name: Blade Spider
+    spawn_mode: world
+  - id: 20404
+    name: Silent Horror
+    spawn_mode: world
+steps:
+  - id: accept
+    type: event
+    cond_from: created
+    cond_to: 1
+    npc_id: 30417
+    dialog_start: 30417-01.htm
+    dialog_bypass: 30417-08.htm
+    give_items:
+      - id: 1271
+        name: Mark of Esquire
+        count: 1
+    prerequisites:
+      class_id: 0
+      min_level: 19
+      must_not_have_item: 1161
+    notes: 'Промежуточные страницы: 30417-05.htm → 30417-06.htm → 30417-07.htm.'
+  - id: accept_coin_1162
+    type: event
+    cond_from: 1
+    cond_to: 1
+    npc_id: 30332
+    dialog_start: 30332-01.htm
+    dialog_bypass: 30332-02.htm
+    give_items:
+      - id: 1168
+        name: Gludio Guard's 1st Badge
+        count: 1
+    prerequisites:
+      required_items:
+        - id: 1271
+          count: 1
+      must_not_have_item: 1162
+    notes: Отдельное поручение, cond не меняется.
+  - id: collect_coin_1162
+    type: kill
+    cond_from: 1
+    cond_to: 1
+    mob_ids: [20775]
+    drop_items:
+      - id: 1169
+        name: Bugbear Necklace
+        count: 10
+    notes: Скрипт выдаёт по одному предмету до нужного количества.
+    prerequisites:
+      required_items:
+        - id: 1168
+          count: 1
+  - id: exchange_coin_1162
+    type: deliver
+    cond_from: 1
+    cond_to: 1
+    npc_id: 30332
+    dialog: 30332-04.htm
+    give_items:
+      - id: 1162
+        name: Coin of Lords
+        count: 1
+    take_items:
+      - id: 1169
+        name: Bugbear Necklace
+        count: -1
+      - id: 1168
+        name: Gludio Guard's 1st Badge
+        count: 1
+    prerequisites:
+      required_items:
+        - id: 1169
+          count: 10
+        - id: 1168
+          count: 1
+  - id: accept_coin_1163
+    type: event
+    cond_from: 1
+    cond_to: 1
+    npc_id: 30289
+    dialog_start: 30289-01.htm
+    dialog_bypass: 30289-03.htm
+    give_items:
+      - id: 1170
+        name: Einhasad's 1st Temple Badge
+        count: 1
+    prerequisites:
+      required_items:
+        - id: 1271
+          count: 1
+      must_not_have_item: 1163
+    notes: 'Отдельное поручение, cond не меняется. Промежуточные страницы: 30289-02.htm.'
+  - id: collect_coin_1163
+    type: kill
+    cond_from: 1
+    cond_to: 1
+    mob_ids: [27024]
+    drop_items:
+      - id: 1171
+        name: Einhasad's Crucifix
+        count: 12
+    notes: Каждый успешный дроп даёт 1 предмет. Значение шанса в dropItems — 500000.
+    prerequisites:
+      required_items:
+        - id: 1170
+          count: 1
+  - id: exchange_coin_1163
+    type: deliver
+    cond_from: 1
+    cond_to: 1
+    npc_id: 30289
+    dialog: 30289-05.htm
+    give_items:
+      - id: 1163
+        name: Coin of Lords
+        count: 1
+    take_items:
+      - id: 1171
+        name: Einhasad's Crucifix
+        count: -1
+      - id: 1170
+        name: Einhasad's 1st Temple Badge
+        count: 1
+    prerequisites:
+      required_items:
+        - id: 1171
+          count: 12
+        - id: 1170
+          count: 1
+  - id: accept_coin_1164
+    type: event
+    cond_from: 1
+    cond_to: 1
+    npc_id: 30379
+    dialog_start: 30379-01.htm
+    dialog_bypass: 30379-02.htm
+    give_items:
+      - id: 1172
+        name: Gludio Guard's 2nd Badge
+        count: 1
+    prerequisites:
+      required_items:
+        - id: 1271
+          count: 1
+      must_not_have_item: 1164
+    notes: Отдельное поручение, cond не меняется.
+  - id: collect_coin_1164
+    type: kill
+    cond_from: 1
+    cond_to: 1
+    mob_ids: [20038, 20043, 20050]
+    drop_items:
+      - id: 1173
+        name: Poison Spider Leg
+        count: 20
+        from_any_of: true
+    notes: Скрипт выдаёт по одному предмету до нужного количества.
+    prerequisites:
+      required_items:
+        - id: 1172
+          count: 1
+  - id: exchange_coin_1164
+    type: deliver
+    cond_from: 1
+    cond_to: 1
+    npc_id: 30379
+    dialog: 30379-04.htm
+    give_items:
+      - id: 1164
+        name: Coin of Lords
+        count: 1
+    take_items:
+      - id: 1173
+        name: Poison Spider Leg
+        count: -1
+      - id: 1172
+        name: Gludio Guard's 2nd Badge
+        count: 1
+    prerequisites:
+      required_items:
+        - id: 1173
+          count: 20
+        - id: 1172
+          count: 1
+  - id: accept_coin_1165
+    type: event
+    cond_from: 1
+    cond_to: 1
+    npc_id: 30037
+    dialog_start: 30037-01.htm
+    dialog_bypass: 30037-02.htm
+    give_items:
+      - id: 1174
+        name: Einhasad's 2nd Temple Badge
+        count: 1
+    prerequisites:
+      required_items:
+        - id: 1271
+          count: 1
+      must_not_have_item: 1165
+    notes: Отдельное поручение, cond не меняется.
+  - id: collect_coin_1165
+    type: kill
+    cond_from: 1
+    cond_to: 1
+    mob_ids: [20024, 20027, 20030]
+    drop_items:
+      - id: 1175
+        name: Lizardman's Totem
+        count: 20
+        from_any_of: true
+    notes: Каждый успешный дроп даёт 1 предмет. Значение шанса в dropItems — 500000.
+    prerequisites:
+      required_items:
+        - id: 1174
+          count: 1
+  - id: exchange_coin_1165
+    type: deliver
+    cond_from: 1
+    cond_to: 1
+    npc_id: 30037
+    dialog: 30037-04.htm
+    give_items:
+      - id: 1165
+        name: Coin of Lords
+        count: 1
+    take_items:
+      - id: 1175
+        name: Lizardman's Totem
+        count: -1
+      - id: 1174
+        name: Einhasad's 2nd Temple Badge
+        count: 1
+    prerequisites:
+      required_items:
+        - id: 1175
+          count: 20
+        - id: 1174
+          count: 1
+  - id: accept_coin_1166
+    type: event
+    cond_from: 1
+    cond_to: 1
+    npc_id: 30039
+    dialog_start: 30039-01.htm
+    dialog_bypass: 30039-02.htm
+    give_items:
+      - id: 1176
+        name: Gludio Guard's 3rd Badge
+        count: 1
+    prerequisites:
+      required_items:
+        - id: 1271
+          count: 1
+      must_not_have_item: 1166
+    notes: Отдельное поручение, cond не меняется.
+  - id: collect_coin_1166
+    type: kill
+    cond_from: 1
+    cond_to: 1
+    mob_ids: [20103, 20106, 20108]
+    drop_items:
+      - id: 1177
+        name: Giant Spider's Husk
+        count: 20
+        from_any_of: true
+    notes: Каждый успешный дроп даёт 1 предмет. Значение шанса в dropItems — 400000.
+    prerequisites:
+      required_items:
+        - id: 1176
+          count: 1
+  - id: exchange_coin_1166
+    type: deliver
+    cond_from: 1
+    cond_to: 1
+    npc_id: 30039
+    dialog: 30039-04.htm
+    give_items:
+      - id: 1166
+        name: Coin of Lords
+        count: 1
+    take_items:
+      - id: 1177
+        name: Giant Spider's Husk
+        count: -1
+      - id: 1176
+        name: Gludio Guard's 3rd Badge
+        count: 1
+    prerequisites:
+      required_items:
+        - id: 1177
+          count: 20
+        - id: 1176
+          count: 1
+  - id: accept_coin_1167
+    type: event
+    cond_from: 1
+    cond_to: 1
+    npc_id: 30031
+    dialog_start: 30031-01.htm
+    dialog_bypass: 30031-02.htm
+    give_items:
+      - id: 1178
+        name: Einhasad's 3rd Temple Badge
+        count: 1
+    prerequisites:
+      required_items:
+        - id: 1271
+          count: 1
+      must_not_have_item: 1167
+    notes: Отдельное поручение, cond не меняется.
+  - id: collect_coin_1167
+    type: kill
+    cond_from: 1
+    cond_to: 1
+    mob_ids: [20404]
+    drop_items:
+      - id: 1179
+        name: Skull of Silent Horror
+        count: 10
+    notes: Каждый успешный дроп даёт 1 предмет. Значение шанса в dropItems — 400000.
+    prerequisites:
+      required_items:
+        - id: 1178
+          count: 1
+  - id: exchange_coin_1167
+    type: deliver
+    cond_from: 1
+    cond_to: 1
+    npc_id: 30031
+    dialog: 30031-04.htm
+    give_items:
+      - id: 1167
+        name: Coin of Lords
+        count: 1
+    take_items:
+      - id: 1179
+        name: Skull of Silent Horror
+        count: -1
+      - id: 1178
+        name: Einhasad's 3rd Temple Badge
+        count: 1
+    prerequisites:
+      required_items:
+        - id: 1179
+          count: 10
+        - id: 1178
+          count: 1
+  - id: finish_three_coins
+    type: event
+    cond_from: 1
+    cond_to: completed
+    npc_id: 30417
+    dialog_start: 30417-10.htm
+    dialog_bypass: 30417-14.htm
+    give_items:
+      - id: 1161
+        name: Sword of Ritual
+        count: 1
+    take_items:
+      - id: 1162
+        name: Coin of Lords
+        count: -1
+      - id: 1163
+        name: Coin of Lords
+        count: -1
+      - id: 1164
+        name: Coin of Lords
+        count: -1
+      - id: 1165
+        name: Coin of Lords
+        count: -1
+      - id: 1166
+        name: Coin of Lords
+        count: -1
+      - id: 1167
+        name: Coin of Lords
+        count: -1
+      - id: 1271
+        name: Mark of Esquire
+        count: 1
+    reward_exp: 3200
+    prerequisites:
+      total_item_count:
+        ids:
+          - 1162
+          - 1163
+          - 1164
+          - 1165
+          - 1166
+          - 1167
+        min: 3
+        max: 3
+    notes: Ровно три монеты дают 1500 SP.
+  - id: finish_four_or_five_coins
+    type: event
+    cond_from: 1
+    cond_to: completed
+    npc_id: 30417
+    dialog_start: 30417-11.htm
+    dialog_bypass: 30417-13.htm
+    give_items:
+      - id: 1161
+        name: Sword of Ritual
+        count: 1
+    take_items:
+      - id: 1162
+        name: Coin of Lords
+        count: -1
+      - id: 1163
+        name: Coin of Lords
+        count: -1
+      - id: 1164
+        name: Coin of Lords
+        count: -1
+      - id: 1165
+        name: Coin of Lords
+        count: -1
+      - id: 1166
+        name: Coin of Lords
+        count: -1
+      - id: 1167
+        name: Coin of Lords
+        count: -1
+      - id: 1271
+        name: Mark of Esquire
+        count: 1
+    reward_exp: 3200
+    prerequisites:
+      total_item_count:
+        ids:
+          - 1162
+          - 1163
+          - 1164
+          - 1165
+          - 1166
+          - 1167
+        min: 4
+        max: 5
+    notes: Четыре монеты дают 3420 SP, пять — 5340 SP.
+  - id: finish_six_coins
+    type: deliver
+    cond_from: 1
+    cond_to: completed
+    npc_id: 30417
+    dialog: 30417-12.htm
+    give_items:
+      - id: 1161
+        name: Sword of Ritual
+        count: 1
+    take_items:
+      - id: 1162
+        name: Coin of Lords
+        count: -1
+      - id: 1163
+        name: Coin of Lords
+        count: -1
+      - id: 1164
+        name: Coin of Lords
+        count: -1
+      - id: 1165
+        name: Coin of Lords
+        count: -1
+      - id: 1166
+        name: Coin of Lords
+        count: -1
+      - id: 1167
+        name: Coin of Lords
+        count: -1
+      - id: 1271
+        name: Mark of Esquire
+        count: 1
+    reward_exp: 3200
+    reward_sp: 7260
+    prerequisites:
+      total_item_count:
+        ids:
+          - 1162
+          - 1163
+          - 1164
+          - 1165
+          - 1166
+          - 1167
+        min: 6
+        max: 6
+  - id: change_class
+    type: other
+    npc_id: 30288
+    cond_from: completed
+    cond_to: completed
+    prerequisites:
+      class_id: 0
+      min_level: 20
+      must_have_item: 1161
+    take_items:
+      - id: 1161
+        name: Sword of Ritual
+        count: 1
+    notes: 'В FirstClassChange.java выбрать Human Knight (событие HK). Нужен основной класс. Мастера:
+      30288, 30373, 30066, 30026.'

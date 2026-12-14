@@ -1,0 +1,109 @@
+schema_version: 1
+id: cruma_marshlands_edge
+name:
+  en: Cruma Marshlands Edge
+  ru: Край болот Крумы
+level_range: [24, 30]
+nearest_town:
+  id: dion
+  name_en: Town of Dion
+  name_ru: Дион
+  gatekeeper_npc_id: 30059
+  gatekeeper_name: Trisha
+  gatekeeper_pos: {x: 15631, y: 142885, z: -2704, heading: 16000, file: 20_22.xml}
+recommended: both
+hunting_points:
+  - id: leech_field
+    x: 14307
+    y: 123866
+    z: -3531
+    radius: 4598
+    file: 20_21.xml
+    territory: dion04_2021_04
+  - id: stakato_boundary
+    x: 21219
+    y: 122946
+    z: -3531
+    radius: 4793
+    file: 20_21.xml
+    territory: dion04_2021_05
+  - id: outer_stakato_field
+    x: 8374
+    y: 109533
+    z: -3531
+    radius: 5302
+    file: 20_21.xml
+    territory: dion04_2021_02
+monsters:
+  - id: 20225
+    name: Giant Mist Leech
+    level: 25
+    aggressive: true
+    aggro_range: 1000
+    clan: giant_leech_clan
+  - id: 20226
+    name: Gray Ant
+    level: 26
+    aggressive: true
+    aggro_range: 1000
+    clan: ant_clan
+  - id: 20227
+    name: Horror Mist Ripper
+    level: 27
+    aggressive: true
+    aggro_range: 1000
+    clan: null
+  - id: 20228
+    name: Giant Crimson Ant
+    level: 28
+    aggressive: true
+    aggro_range: 1000
+    clan: ant_clan
+  - id: 20157
+    name: Marsh Stakato
+    level: 29
+    aggressive: true
+    aggro_range: 1000
+    clan: stakato_clan
+dangers:
+  packs:
+    - clan: ant_clan
+      monster_ids: [20226, 20228]
+    - clan: stakato_clan
+      monster_ids: [20157, 20230, 20232]
+  raid_bosses:
+    - id: 25041
+      name: Remmel
+      level: 35
+    - id: 25170
+      name: Lizardmen Leader Hellion
+      level: 38
+    - id: 25273
+      name: Carnamakos
+      level: 50
+    - id: 25357
+      name: Sukar Wererat Chief
+      level: 21
+  strong_mobs:
+    - id: 27104
+      name: Shadow Turen
+      level: 39
+      note: На соседней территории у границы точки.
+    - id: 20230
+      name: Marsh Stakato Worker
+      level: 31
+      note: На соседней территории у границы точки.
+    - id: 20231
+      name: Toad Lord
+      level: 32
+      note: На соседней территории у границы точки.
+    - id: 20232
+      name: Marsh Stakato Soldier
+      level: 33
+      note: На соседней территории у границы точки.
+    - id: 27139
+      name: Secret Keeper Tree
+      level: 47
+      note: На соседней территории у границы точки.
+notes: От Giant Mist Leech, Gray Ant и Horror Mist Ripper переходите к Giant Crimson Ant и Marsh Stakato. У края
+  болот встречаются более сильные стаи.

@@ -1,0 +1,101 @@
+schema_version: 1
+id: gludio_ratman_road
+name:
+  en: Gludio Ratman Road
+  ru: Дорога к крысолюдам у Глудио
+level_range: [14, 19]
+nearest_town:
+  id: gludio
+  name_en: Town of Gludio
+  name_ru: Глудио
+  gatekeeper_npc_id: 30256
+  gatekeeper_name: Bella
+  gatekeeper_pos: {x: -12736, y: 122816, z: -3114, heading: 49152, file: 19_21.xml}
+recommended: both
+hunting_points:
+  - id: vuku_approach
+    x: -14457
+    y: 100275
+    z: -2932
+    radius: 2729
+    file: 19_21.xml
+    territory: gludio38_1921_02
+  - id: ratman_fields
+    x: -3732
+    y: 102456
+    z: -3216
+    radius: 3736
+    file: 19_21.xml
+    territory: gludio38_1921_06
+  - id: sub_chieftain_fields
+    x: -3179
+    y: 106368
+    z: -3314
+    radius: 4059
+    file: 19_21.xml
+    territory: gludio38_1921_07
+monsters:
+  - id: 20009
+    name: Vuku Orc
+    level: 14
+    aggressive: true
+    aggro_range: 1000
+    clan: orc_clan
+  - id: 20011
+    name: Vuku Orc Archer
+    level: 15
+    aggressive: true
+    aggro_range: 1000
+    clan: orc_clan
+  - id: 20023
+    name: Shadow Beast
+    level: 15
+    aggressive: true
+    aggro_range: 1000
+    clan: npc_clan_20023
+  - id: 20028
+    name: Pincher
+    level: 16
+    aggressive: true
+    aggro_range: 1000
+    clan: npc_clan_20028
+  - id: 20360
+    name: Ratman Spy
+    level: 16
+    aggressive: true
+    aggro_range: 1000
+    clan: wererat_clan
+  - id: 20032
+    name: Pinrul
+    level: 17
+    aggressive: true
+    aggro_range: 1000
+    clan: npc_clan_20032
+  - id: 20358
+    name: Ratman Hunter
+    level: 18
+    aggressive: true
+    aggro_range: 1000
+    clan: wererat_clan
+  - id: 21093
+    name: Ratman Sub Chieftain
+    level: 19
+    aggressive: true
+    aggro_range: 1000
+    clan: wererat_clan
+dangers:
+  packs:
+    - clan: orc_clan
+      monster_ids: [20009, 20011]
+    - clan: wererat_clan
+      monster_ids: [20358, 20360, 21093, 21094]
+  raid_bosses:
+    - id: 25357
+      name: Sukar Wererat Chief
+      level: 21
+  strong_mobs:
+    - id: 21094
+      name: Ratman Chieftain
+      level: 20
+      note: На соседней территории у границы точки.
+notes: Начните с Vuku Orc и Shadow Beast на vuku_approach. Дальше встречаются Ratman Spy, Hunter и Sub Chieftain.
