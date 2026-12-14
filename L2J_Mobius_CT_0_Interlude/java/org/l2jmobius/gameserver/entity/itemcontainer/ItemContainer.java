@@ -491,6 +491,11 @@ public abstract class ItemContainer
 		
 		synchronized (item)
 		{
+			if (getItemByObjectId(item.getObjectId()) != item)
+			{
+				return null;
+			}
+
 			// Adjust item quantity
 			if (item.getCount() > count)
 			{
