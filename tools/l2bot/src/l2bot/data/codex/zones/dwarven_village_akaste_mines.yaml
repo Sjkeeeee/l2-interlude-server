@@ -1,0 +1,103 @@
+schema_version: 1
+id: dwarven_village_akaste_mines
+name:
+  en: Dwarven Village Akaste Mines
+  ru: Шахты Акасте у Деревни Гномов
+level_range: [9, 16]
+nearest_town:
+  id: dwarven_village
+  name_en: Dwarven Village
+  name_ru: Деревня Гномов
+  gatekeeper_npc_id: 30540
+  gatekeeper_name: Wirphy
+  gatekeeper_pos: {x: 115072, y: -178176, z: -906, heading: 0, file: 23_12.xml}
+recommended: both
+hunting_points:
+  - id: mine_approach
+    x: 136525
+    y: -173306
+    z: -1720
+    radius: 1828
+    file: 24_12.xml
+    territory: schuttgart05_2412_01
+  - id: gemstone_gallery
+    x: 142646
+    y: -170766
+    z: -1728
+    radius: 3263
+    file: 24_12.xml
+    territory: schuttgart05_2412_02
+  - id: akaste_upper_gallery
+    x: 145481
+    y: -175346
+    z: -1472
+    radius: 1795
+    file: 24_12.xml
+    territory: schuttgart05_2412_03
+monsters:
+  - id: 20331
+    name: Monster Eye Tracker
+    level: 10
+    aggressive: true
+    aggro_range: 1000
+    clan: npc_clan_20331
+  - id: 20330
+    name: Mineshaft Bat
+    level: 11
+    aggressive: true
+    aggro_range: 1000
+    clan: npc_clan_20330
+  - id: 20425
+    name: Akaste Bone Soldier
+    level: 12
+    aggressive: true
+    aggro_range: 1000
+    clan: skeleton_clan
+  - id: 20540
+    name: Gemstone Beast
+    level: 12
+    aggressive: true
+    aggro_range: 1000
+    clan: null
+  - id: 20346
+    name: Darkstone Golem
+    level: 13
+    aggressive: true
+    aggro_range: 1000
+    clan: npc_clan_20346
+  - id: 20423
+    name: Akaste Bone Archer
+    level: 14
+    aggressive: true
+    aggro_range: 1000
+    clan: skeleton_clan
+  - id: 20435
+    name: Opal Beast
+    level: 15
+    aggressive: true
+    aggro_range: 1000
+    clan: null
+  - id: 20449
+    name: Will-O-Wisp
+    level: 15
+    aggressive: true
+    aggro_range: 1000
+    clan: npc_clan_20449
+  - id: 20389
+    name: Boogle Ratman
+    level: 16
+    aggressive: true
+    aggro_range: 1000
+    clan: wererat_clan
+dangers:
+  packs:
+    - clan: skeleton_clan
+      monster_ids: [20422, 20423, 20425]
+  raid_bosses: []
+  strong_mobs:
+    - id: 20422
+      name: Akaste Bone Warlord
+      level: 17
+      note: В одной из выбранных территорий.
+notes: Monster Eye Tracker и Mineshaft Bat встречаются на подходе. В дальней галерее появляются Will-O-Wisp, Opal
+  Beast и Boogle Ratman.

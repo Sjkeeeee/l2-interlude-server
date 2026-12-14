@@ -1,0 +1,98 @@
+schema_version: 1
+id: immortal_plateau_western_trails
+name:
+  en: Immortal Plateau Western Trails
+  ru: Западные тропы Бессмертного Плато
+level_range: [9, 13]
+nearest_town:
+  id: orc_village
+  name_en: Orc Village
+  name_ru: Деревня Орков
+  gatekeeper_npc_id: 30576
+  gatekeeper_name: Tamil
+  gatekeeper_pos: {x: -45264, y: -112512, z: -235, heading: 0, file: 18_14.xml}
+recommended: both
+hunting_points:
+  - id: maraku_field
+    x: -21761
+    y: -116217
+    z: -2876
+    radius: 2573
+    file: 19_14.xml
+    territory: lyonn08_1914_15
+  - id: evil_eye_trail
+    x: -18185
+    y: -101032
+    z: -1932
+    radius: 1800
+    file: 19_14.xml
+    territory: lyonn08_1914_14
+  - id: grizzly_trail
+    x: -21359
+    y: -104988
+    z: -1690
+    radius: 3124
+    file: 19_14.xml
+    territory: lyonn08_1914_16
+monsters:
+  - id: 20363
+    name: Maraku Werewolf
+    level: 9
+    aggressive: true
+    aggro_range: 1000
+    clan: werewolf_clan
+  - id: 20313
+    name: Rakeclaw Imp Chieftain
+    level: 10
+    aggressive: true
+    aggro_range: 1000
+    clan: demonic_clan
+  - id: 20426
+    name: Evil Eye
+    level: 10
+    aggressive: true
+    aggro_range: 1000
+    clan: npc_clan_20426
+  - id: 20316
+    name: Darkwing Bat
+    level: 11
+    aggressive: true
+    aggro_range: 1000
+    clan: npc_clan_20316
+  - id: 20143
+    name: Grizzly
+    level: 12
+    aggressive: true
+    aggro_range: 1000
+    clan: npc_clan_20143
+  - id: 20320
+    name: Goblin Tomb Raider Leader
+    level: 12
+    aggressive: true
+    aggro_range: 1000
+    clan: goblin_clan
+dangers:
+  packs: []
+  raid_bosses:
+    - id: 25426
+      name: Betrayer of Urutu Freki
+      level: 25
+  strong_mobs:
+    - id: 20428
+      name: Evil Eye Patroller
+      level: 14
+      note: На соседней территории у границы точки.
+    - id: 20479
+      name: Kasha Bear
+      level: 15
+      note: На соседней территории у границы точки.
+    - id: 20476
+      name: Kasha Fang Spider
+      level: 16
+      note: На соседней территории у границы точки.
+    - id: 20478
+      name: Kasha Blade Spider
+      level: 17
+      note: На соседней территории у границы точки.
+notes: Maraku Werewolf и Evil Eye — первые цели. На grizzly_trail к Rakeclaw Imp Chieftain добавляются Grizzly
+  и Goblin Tomb Raider Leader.

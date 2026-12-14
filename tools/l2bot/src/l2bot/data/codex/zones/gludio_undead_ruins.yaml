@@ -1,0 +1,101 @@
+schema_version: 1
+id: gludio_undead_ruins
+name:
+  en: Gludio Undead Ruins
+  ru: Руины с нежитью у Глудио
+level_range: [16, 23]
+nearest_town:
+  id: gludio
+  name_en: Town of Gludio
+  name_ru: Глудио
+  gatekeeper_npc_id: 30256
+  gatekeeper_name: Bella
+  gatekeeper_pos: {x: -12736, y: 122816, z: -3114, heading: 49152, file: 19_21.xml}
+recommended: both
+hunting_points:
+  - id: ruin_entrance
+    x: -46206
+    y: 121934
+    z: -2908
+    radius: 4265
+    file: 18_21.xml
+    territory: gludio03_1821_06
+  - id: spartoi_ruins
+    x: -50766
+    y: 117885
+    z: -3238
+    radius: 3894
+    file: 18_21.xml
+    territory: gludio03_1821_10
+  - id: inner_ruins
+    x: -53070
+    y: 110741
+    z: -3328
+    radius: 1933
+    file: 18_21.xml
+    territory: gludio03_1821_20
+monsters:
+  - id: 20029
+    name: Ruin Zombie Leader
+    level: 16
+    aggressive: true
+    aggro_range: 1000
+    clan: npc_clan_20029
+  - id: 20035
+    name: Tracker Skeleton
+    level: 17
+    aggressive: true
+    aggro_range: 1000
+    clan: skeleton_clan
+  - id: 20042
+    name: Tracker Skeleton Leader
+    level: 18
+    aggressive: true
+    aggro_range: 1000
+    clan: skeleton_clan
+  - id: 20045
+    name: Skeleton Scout
+    level: 19
+    aggressive: true
+    aggro_range: 1000
+    clan: skeleton_clan
+  - id: 20051
+    name: Skeleton Bowman
+    level: 20
+    aggressive: true
+    aggro_range: 1000
+    clan: skeleton_clan
+  - id: 20054
+    name: Ruin Spartoi
+    level: 21
+    aggressive: true
+    aggro_range: 1000
+    clan: skeleton_clan
+  - id: 20060
+    name: Raging Spartoi
+    level: 22
+    aggressive: true
+    aggro_range: 1000
+    clan: skeleton_clan
+  - id: 20062
+    name: Tumran Bugbear
+    level: 23
+    aggressive: true
+    aggro_range: 1000
+    clan: bugbear_clan
+dangers:
+  packs:
+    - clan: bugbear_clan
+      monster_ids: [20062, 20064]
+    - clan: skeleton_clan
+      monster_ids: [20035, 20042, 20045, 20051, 20054, 20060]
+  raid_bosses:
+    - id: 25369
+      name: Soul Scavenger
+      level: 25
+  strong_mobs:
+    - id: 20064
+      name: Tumran Bugbear Warrior
+      level: 24
+      note: На соседней территории у границы точки.
+notes: На входе есть Ruin Zombie Leader и Tracker Skeleton. В глубине появляются Raging Spartoi и Tumran Bugbear.

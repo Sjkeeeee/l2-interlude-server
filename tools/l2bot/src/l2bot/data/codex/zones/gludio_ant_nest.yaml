@@ -1,0 +1,114 @@
+schema_version: 1
+id: gludio_ant_nest
+name:
+  en: Ant Nest
+  ru: Муравейник
+level_range: [30, 35]
+nearest_town:
+  id: gludio
+  name_en: Town of Gludio
+  name_ru: Глудио
+  gatekeeper_npc_id: 30256
+  gatekeeper_name: Bella
+  gatekeeper_pos: {x: -12736, y: 122816, z: -3114, heading: 49152, file: 19_21.xml}
+recommended: party
+hunting_points:
+  - id: overseer_tunnel
+    x: -14161
+    y: 179196
+    z: -5314
+    radius: 665
+    file: 19_23.xml
+    territory: gludio05_1923_09
+  - id: recruit_chamber
+    x: -15169
+    y: 178488
+    z: -5268
+    radius: 752
+    file: 19_23.xml
+    territory: gludio05_1923_19
+  - id: guard_tunnel
+    x: -18742
+    y: 178396
+    z: -5337
+    radius: 477
+    file: 19_23.xml
+    territory: gludio05_1923_27
+  - id: soldier_chamber
+    x: -17747
+    y: 180884
+    z: -5464
+    radius: 943
+    file: 19_23.xml
+    territory: gludio05_1923_30
+monsters:
+  - id: 20079
+    name: Ant
+    level: 30
+    aggressive: true
+    aggro_range: 1000
+    clan: ant_clan
+  - id: 20080
+    name: Ant Captain
+    level: 31
+    aggressive: true
+    aggro_range: 1000
+    clan: ant_clan
+  - id: 20081
+    name: Ant Overseer
+    level: 32
+    aggressive: true
+    aggro_range: 1000
+    clan: ant_clan
+  - id: 20082
+    name: Ant Recruit
+    level: 33
+    aggressive: true
+    aggro_range: 1000
+    clan: ant_clan
+  - id: 20084
+    name: Ant Patrol
+    level: 34
+    aggressive: true
+    aggro_range: 1000
+    clan: ant_clan
+  - id: 20086
+    name: Ant Guard
+    level: 35
+    aggressive: true
+    aggro_range: 1000
+    clan: ant_clan
+  - id: 20087
+    name: Ant Soldier
+    level: 35
+    aggressive: true
+    aggro_range: 1000
+    clan: ant_clan
+dangers:
+  packs:
+    - clan: ant_clan
+      monster_ids: [20079, 20080, 20081, 20082, 20084, 20086, 20087, 20088, 20089]
+  raid_bosses:
+    - id: 25352
+      name: Giant Wasteland Basilisk
+      level: 30
+    - id: 25354
+      name: Gargoyle Lord Sirocco
+      level: 35
+  strong_mobs:
+    - id: 20088
+      name: Ant Warrior Captain
+      level: 36
+      note: Ant Warrior Captain встречается в guard_tunnel и soldier_chamber.
+    - id: 20089
+      name: Noble Ant
+      level: 37
+      note: Noble Ant встречается в soldier_chamber.
+    - id: 29004
+      name: Guard Ant
+      level: 37
+      note: Guard Ant встречается у соседних комнат охраны queen_ant_guard_room.
+notes: Групповой маршрут по тоннелям из 19_23.xml. В overseer_tunnel встречаются Ant, Captain и Overseer. В глубине
+  добавляются Patrol, Guard и Soldier. Giant Wasteland Basilisk и Gargoyle Lord Sirocco отмечены на поверхности
+  у подходов. В XML у Queen Ant (29001) есть отдельная комната queenant_room. Данные об уровне Queen Ant в monsters.json
+  отсутствуют.

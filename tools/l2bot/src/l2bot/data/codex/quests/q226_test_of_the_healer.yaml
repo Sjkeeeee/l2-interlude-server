@@ -1,0 +1,658 @@
+schema_version: 1
+slug: q226_test_of_the_healer
+quest_id: 226
+name: Test of the Healer
+java_file: Q226_TestOfTheHealer.java
+html_dir: Q226_TestOfTheHealer
+profession_level: 2
+kill_credit: last_hit
+quest_role: test
+source_class_ids: &id001
+  - 4
+  - 15
+  - 19
+  - 29
+target_class_ids:
+  - 5
+  - 16
+  - 20
+  - 30
+min_level: 39
+mark_item_id: 2820
+rewards:
+  exp: 134839
+  sp: 50000
+  items:
+    - id: 2820
+      name: Mark of Healer
+      count: 1
+notes: У Gupu можно отказаться от пожертвования и продолжить основной маршрут. Ветка с Golden Statue требует
+  100000 аден и меняет награду. Несколько волн запускаются у Mysterious Dark Elf. Достаточно победить цель, которая
+  выдаёт письмо для текущей волны.
+npcs:
+  - id: 30473
+    name: Bandellos
+    title: Priest
+    role: start
+    spawns:
+      - x: 85829
+        y: 148365
+        z: -3392
+        heading: 16384
+        file: 22_22.xml
+  - id: 30327
+    name: Sorius
+    title: Master
+    role: talk
+    spawns:
+      - x: -13440
+        y: 122643
+        z: -3103
+        heading: 28672
+        file: 19_21.xml
+  - id: 30424
+    name: Allana
+    role: talk
+    spawns:
+      - x: -92310
+        y: 154223
+        z: -3284
+        heading: 57344
+        file: 17_22.xml
+  - id: 30428
+    name: Perrin
+    role: talk
+    spawns:
+      - x: -93275
+        y: 147654
+        z: -2674
+        heading: 0
+        file: 17_22.xml
+  - id: 30658
+    name: Gupu
+    title: Father
+    role: talk
+    spawns:
+      - x: -28103
+        y: 120634
+        z: -3724
+        heading: 16384
+        file: 19_21.xml
+  - id: 30659
+    name: Orphan Girl
+    role: talk
+    spawns:
+      - x: -28696
+        y: 121931
+        z: -3662
+        heading: 0
+        file: 19_21.xml
+      - x: -28634
+        y: 121898
+        z: -3670
+        heading: 18000
+        file: 19_21.xml
+      - x: -28882
+        y: 121966
+        z: -3672
+        heading: 15500
+        file: 19_21.xml
+      - x: -29025
+        y: 122017
+        z: -3672
+        heading: 0
+        file: 19_21.xml
+      - x: -29120
+        y: 122422
+        z: -3652
+        heading: 49152
+        file: 19_21.xml
+      - x: -28975
+        y: 122590
+        z: -3642
+        heading: 49152
+        file: 19_21.xml
+      - x: -28957
+        y: 122744
+        z: -3638
+        heading: 57344
+        file: 19_21.xml
+      - x: -28997
+        y: 122553
+        z: -3646
+        heading: 0
+        file: 19_21.xml
+      - x: -28978
+        y: 122028
+        z: -3669
+        heading: 45056
+        file: 19_21.xml
+  - id: 30660
+    name: Windy Shaoring
+    role: talk
+    spawns:
+      - x: -21101
+        y: 178989
+        z: -4094
+        heading: 0
+        file: 19_23.xml
+  - id: 30661
+    name: Mysterious Dark Elf
+    role: talk
+    spawns:
+      - x: -44358
+        y: 79442
+        z: -3709
+        heading: 48000
+        file: 18_20.xml
+      - x: -59985
+        y: 79234
+        z: -3502
+        heading: 5300
+        file: 18_20.xml
+      - x: -14158
+        y: 44933
+        z: -3556
+        heading: 45056
+        file: 19_19.xml
+  - id: 30662
+    name: Piper Longbow
+    role: talk
+    spawns:
+      - x: -13742
+        y: 44298
+        z: -3548
+        heading: 45056
+        file: 19_19.xml
+  - id: 30663
+    name: Slein Shining Blade
+    role: talk
+    spawns:
+      - x: -42525
+        y: 80087
+        z: -3855
+        heading: 49152
+        file: 18_20.xml
+  - id: 30664
+    name: Kein Flying Knife
+    role: talk
+    spawns:
+      - x: -59997
+        y: 79458
+        z: -3526
+        heading: 0
+        file: 18_20.xml
+  - id: 30665
+    name: Kristina
+    title: Saint
+    role: talk
+    spawns:
+      - x: -53664
+        y: 85862
+        z: -3508
+        heading: 53248
+        file: 18_20.xml
+  - id: 30674
+    name: Daurin Hammercrush
+    role: talk
+    spawns:
+      - x: -97611
+        y: 106574
+        z: -3388
+        heading: 0
+        file: 17_21.xml
+  - id: 30109
+    name: Hannavalt
+    title: Grand Master
+    role: change
+    spawns:
+      - x: 85655
+        y: 146471
+        z: -3399
+        heading: 32768
+        file: 22_22.xml
+  - id: 30120
+    name: Maximilian
+    title: High Priest
+    role: change
+    spawns:
+      - x: 87058
+        y: 148634
+        z: -3392
+        heading: 32768
+        file: 22_22.xml
+mobs:
+  - id: 27123
+    name: Leto Lizardman Leader
+    title: Quest Monster
+    spawn_mode: script
+    notes: Скриптовое появление на шагах summon_lizardman_leader.
+  - id: 27124
+    name: Leto Lizardman Assassin
+    title: Quest Monster
+    spawn_mode: script
+    notes: Скриптовое появление на шагах summon_assassins.
+  - id: 27125
+    name: Leto Lizardman Sniper
+    title: Quest Monster
+    spawn_mode: script
+    notes: Скриптовое появление на шагах summon_snipers.
+  - id: 27126
+    name: Leto Lizardman Wizard
+    title: Quest Monster
+    spawn_mode: script
+    notes: Скриптовое появление на шагах summon_wizards_and_lord.
+  - id: 27127
+    name: Leto Lizardman Lord
+    title: Quest Monster
+    spawn_mode: script
+    notes: Скриптовое появление на шагах summon_wizards_and_lord.
+  - id: 27134
+    name: Tatoma
+    title: Quest Monster
+    spawn_mode: script
+    notes: Скриптовое появление на шагах challenge_perrin.
+steps:
+  - id: accept
+    type: event
+    cond_from: created
+    cond_to: 1
+    npc_id: 30473
+    dialog_start: 30473-03.htm
+    dialog_bypass: 30473-04.htm
+    give_items:
+      - id: 2810
+        name: Report of Perrin
+        count: 1
+    notes: При первом получении алмазов за группу квестов уровня 39 открывается 30473-04a.htm. Общий бонус SecondClassQuest.java
+      выдаёт Dimensional Diamond (7562) один раз за группу квестов 39-го уровня. Количество по class_id — 4 →
+      104, 15 → 60, 19 → 72, 29 → 45.
+    prerequisites:
+      class_ids: *id001
+      min_level: 39
+  - id: challenge_perrin
+    type: event
+    cond_from: 1
+    cond_to: 2
+    npc_id: 30428
+    dialog_start: 30428-01.htm
+    dialog_bypass: 30428-02.htm
+    script_spawns:
+      - 27134
+    script_spawn_points:
+      - id: 27134
+        x: -93254
+        y: 147559
+        z: -2679
+    notes: Tatoma появляется у Perrin. При наличии активного экземпляра скрипт использует его.
+  - id: defeat_tatoma
+    type: kill
+    requires_owner_kill: true
+    cond_from: 2
+    cond_to: 3
+    mob_ids:
+      - 27134
+    notes: Java также принимает убийство при cond 1.
+  - id: report_to_perrin
+    type: talk
+    cond_from: 3
+    cond_to: 4
+    npc_id: 30428
+    dialog: 30428-03.htm
+    take_items:
+      - id: 2810
+        name: Report of Perrin
+        count: 1
+  - id: meet_allana
+    type: talk
+    cond_from: 4
+    cond_to: 5
+    npc_id: 30424
+    dialog: 30424-01.htm
+  - id: meet_gupu
+    type: talk
+    cond_from: 5
+    cond_to: 6
+    npc_id: 30658
+    dialog: 30658-01.htm
+  - id: decline_donation
+    type: event
+    cond_from: 6
+    cond_to: 6
+    npc_id: 30658
+    dialog_start: 30658-01.htm
+    dialog_bypass: 30658-03.htm
+    notes: Устанавливает gupu=1.
+  - id: resume_after_decline
+    type: talk
+    cond_from: 6
+    cond_to: 9
+    npc_id: 30658
+    dialog: 30658-07.htm
+    notes: Поговорить снова после отказа при gupu=1.
+  - id: pay_gupu
+    type: event
+    cond_from: 6
+    cond_to: 7
+    npc_id: 30658
+    dialog_start: 30658-01.htm
+    dialog_bypass: 30658-02.htm
+    give_items:
+      - id: 2812
+        name: Picture of Windy
+        count: 1
+    notes: Альтернативная ветка. Списывает 100000 аден (57). При нехватке открывается 30658-05.htm, cond остаётся
+      6.
+    take_items:
+      - id: 57
+        name: Adena
+        count: 100000
+  - id: get_windy_pebbles
+    type: event
+    cond_from: 7
+    cond_to: 8
+    npc_id: 30660
+    dialog_start: 30660-01.htm
+    dialog_bypass: 30660-03.htm
+    take_items:
+      - id: 2812
+        name: Picture of Windy
+        count: 1
+    give_items:
+      - id: 2814
+        name: Windy's Pebbles
+        count: 1
+    notes: Диалог проходит через 30660-02.htm.
+  - id: get_golden_statue
+    type: talk
+    cond_from: 8
+    cond_to: 8
+    npc_id: 30658
+    dialog: 30658-06.htm
+    take_items:
+      - id: 2814
+        name: Windy's Pebbles
+        count: 1
+    give_items:
+      - id: 2813
+        name: Golden Statue
+        count: 1
+  - id: finish_gupu_branch
+    type: event
+    cond_from: 8
+    cond_to: 9
+    npc_id: 30658
+    dialog_start: 30658-06.htm
+    dialog_bypass: 30658-07.htm
+    prerequisites:
+      must_have_items:
+        - 2813
+  - id: receive_sorius_order
+    type: talk
+    cond_from: 9
+    cond_to: 10
+    npc_id: 30327
+    dialog: 30327-01.htm
+    give_items:
+      - id: 2815
+        name: Order of Sorius
+        count: 1
+  - id: summon_lizardman_leader
+    type: event
+    cond_from: 10
+    cond_to: 11
+    npc_id: 30674
+    dialog_start: 30674-01.htm
+    dialog_bypass: 30674-02.htm
+    take_items:
+      - id: 2815
+        name: Order of Sorius
+        count: 1
+    script_spawns:
+      - 27123
+    script_spawn_points:
+      - id: 27123
+        x: -97441
+        y: 106585
+        z: -3405
+    notes: Лидер появляется у Daurin. Повторный разговор на cond 11 (30674-02a.htm) восстанавливает отсутствующего
+      моба.
+  - id: defeat_lizardman_leader
+    type: kill
+    requires_owner_kill: true
+    cond_from: 11
+    cond_to: 12
+    mob_ids:
+      - 27123
+    drop_items:
+      - id: 2816
+        name: 1st Secret Letter
+        count: 1
+    notes: Засчитывается также на cond 10.
+  - id: report_to_daurin
+    type: talk
+    cond_from: 12
+    cond_to: 13
+    npc_id: 30674
+    dialog: 30674-03.htm
+  - id: summon_assassins
+    type: talk
+    cond_from: 13
+    cond_to: 14
+    npc_id: 30661
+    dialog: 30661-01.htm
+    script_spawns:
+      - 27124
+    notes: Три экземпляра возле игрока у Mysterious Dark Elf.
+  - id: defeat_assassin
+    type: kill
+    requires_owner_kill: true
+    cond_from: 14
+    cond_to: 15
+    mob_ids:
+      - 27124
+    drop_items:
+      - id: 2817
+        name: 2nd Secret Letter
+        count: 1
+    notes: Одно письмо с первой засчитанной цели. Java допускает cond 13 или 14.
+  - id: summon_snipers
+    type: talk
+    cond_from: 15
+    cond_to: 16
+    npc_id: 30661
+    dialog: 30661-02.htm
+    script_spawns:
+      - 27125
+    notes: Три экземпляра возле игрока.
+  - id: defeat_sniper
+    type: kill
+    requires_owner_kill: true
+    cond_from: 16
+    cond_to: 17
+    mob_ids:
+      - 27125
+    drop_items:
+      - id: 2818
+        name: 3rd Secret Letter
+        count: 1
+    notes: Java допускает cond 15 или 16.
+  - id: summon_wizards_and_lord
+    type: talk
+    cond_from: 17
+    cond_to: 18
+    npc_id: 30661
+    dialog: 30661-03.htm
+    script_spawns:
+      - 27126
+      - 27127
+    notes: Два Wizard и один Lord возле игрока.
+  - id: defeat_lizardman_lord
+    type: kill
+    requires_owner_kill: true
+    cond_from: 18
+    cond_to: 19
+    mob_ids:
+      - 27127
+    drop_items:
+      - id: 2819
+        name: 4th Secret Letter
+        count: 1
+    notes: Wizard сопровождают лорда. Письмо и cond 19 даёт Lord при cond 17 или 18.
+  - id: report_to_mysterious_darkelf
+    type: talk
+    optional: true
+    cond_from: 19
+    cond_to: 20
+    npc_id: 30661
+    dialog: 30661-04.htm
+    notes: Промежуточный разговор. Kristina принимает письма уже на cond 19.
+  - id: report_to_piper
+    type: talk
+    optional: true
+    cond_from: 20
+    cond_to: 21
+    npc_id: 30662
+    dialog: 30662-03.htm
+    notes: Необязательный разговор. Java допускает cond 19–21.
+  - id: report_to_slein
+    type: talk
+    optional: true
+    cond_from: 20
+    cond_to: 21
+    npc_id: 30663
+    dialog: 30663-03.htm
+    notes: Необязательный разговор. Java допускает cond 19–21.
+  - id: report_to_kain
+    type: talk
+    optional: true
+    cond_from: 20
+    cond_to: 21
+    npc_id: 30664
+    dialog: 30664-03.htm
+    notes: Необязательный разговор. Java допускает cond 19–21.
+  - &kristina_letter
+    id: receive_kristina_letter
+    type: event
+    cond_from: 19
+    cond_to: 22
+    npc_id: 30665
+    dialog_start: 30665-01.htm
+    dialog_bypass: 30665-02.htm
+    take_items:
+      - id: 2816
+        name: 1st Secret Letter
+        count: 1
+      - id: 2817
+        name: 2nd Secret Letter
+        count: 1
+      - id: 2818
+        name: 3rd Secret Letter
+        count: 1
+      - id: 2819
+        name: 4th Secret Letter
+        count: 1
+    give_items:
+      - id: 2811
+        name: Kristina's Letter
+        count: 1
+    notes: Диалог доступен на cond 19–21.
+  - <<: *kristina_letter
+    id: receive_kristina_letter_after_darkelf_report
+    cond_from: 20
+  - <<: *kristina_letter
+    id: receive_kristina_letter_after_optional_report
+    cond_from: 21
+  - id: deliver_kristina_letter
+    type: talk
+    cond_from: 22
+    cond_to: 23
+    npc_id: 30327
+    dialog: 30327-03.htm
+    take_items:
+      - id: 2811
+        name: Kristina's Letter
+        count: 1
+  - id: receive_mark_without_statue
+    type: talk
+    cond_from: 23
+    cond_to: completed
+    npc_id: 30473
+    dialog: 30473-06.htm
+    give_items:
+      - id: 2820
+        name: Mark of Healer
+        count: 1
+    prerequisites:
+      must_not_have_item: 2813
+    notes: Без статуи награда при разговоре составляет 118304 EXP и 26250 SP.
+  - id: receive_mark
+    type: event
+    cond_from: 23
+    cond_to: completed
+    npc_id: 30473
+    dialog_start: 30473-07.htm
+    dialog_bypass: 30473-09.htm
+    take_items:
+      - id: 2813
+        name: Golden Statue
+        count: 1
+    notes: Если есть Golden Statue, продолжить через 30473-08.htm.
+    give_items:
+      - id: 2820
+        name: Mark of Healer
+        count: 1
+    reward_exp: 134839
+    reward_sp: 50000
+  - id: second_class_change_to_paladin
+    type: other
+    npc_id: 30109
+    cond_from: completed
+    cond_to: completed
+    prerequisites:
+      class_id: 4
+      min_level: 40
+      must_have_items:
+        - 2633
+        - 2734
+        - 2820
+    notes: Смена на Paladin через SecondClassChange.java. Для неё нужны все три марки.
+  - id: second_class_change_to_bishop
+    type: other
+    npc_id: 30120
+    cond_from: completed
+    cond_to: completed
+    prerequisites:
+      class_id: 15
+      min_level: 40
+      must_have_items:
+        - 2721
+        - 2734
+        - 2820
+    notes: Смена на Bishop через SecondClassChange.java. Для неё нужны все три марки.
+  - id: second_class_change_to_temple_knight
+    type: other
+    npc_id: 30109
+    cond_from: completed
+    cond_to: completed
+    prerequisites:
+      class_id: 19
+      min_level: 40
+      must_have_items:
+        - 2633
+        - 3140
+        - 2820
+    notes: Смена на Temple Knight через SecondClassChange.java. Для неё нужны все три марки.
+  - id: second_class_change_to_elven_elder
+    type: other
+    npc_id: 30120
+    cond_from: completed
+    cond_to: completed
+    prerequisites:
+      class_id: 29
+      min_level: 40
+      must_have_items:
+        - 2721
+        - 3140
+        - 2820
+    notes: Смена на Elven Elder через SecondClassChange.java. Для неё нужны все три марки.

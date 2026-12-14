@@ -1,0 +1,214 @@
+schema_version: 1
+slug: q406_path_to_an_elven_knight
+quest_id: 406
+name: Path to an Elven Knight
+java_file: Q406_PathToAnElvenKnight.java
+html_dir: Q406_PathToAnElvenKnight
+profession_level: 1
+source_class_ids: [18]
+target_class_id: 19
+min_level: 19
+mark_item_id: 1204
+rewards:
+  exp: 3200
+  sp: 2280
+  items:
+    - id: 1204
+      name: Elven Knight Brooch
+      count: 1
+notes: Куски топаза остаются у игрока после разговора с Sorius. Оба набора камней забирает Kluto.
+  Для мобов 20035, 20042, 20045, 20051, 20054, 20060, 20782 индекс указывает quest_spawn_only, а в
+  Java этого квеста их addSpawn не указан. Координаты и событие появления для них в архиве отсутствуют.
+npcs:
+  - id: 30327
+    name: Sorius
+    title: Master
+    role: start
+    spawns:
+      - x: -13440
+        y: 122643
+        z: -3103
+        heading: 28672
+        file: 19_21.xml
+  - id: 30317
+    name: Kluto
+    title: Blacksmith
+    role: talk
+    spawns:
+      - x: -83172
+        y: 155483
+        z: -3174
+        heading: 0
+        file: 17_22.xml
+  - id: 30154
+    name: Asterios
+    title: Hierarch
+    role: change
+    spawns:
+      - x: 44692
+        y: 52261
+        z: -2795
+        heading: 0
+        file: 21_19.xml
+  - id: 30288
+    name: Rains
+    title: Grand Master
+    role: change
+    spawns:
+      - x: -13579
+        y: 123017
+        z: -3103
+        heading: 49152
+        file: 19_21.xml
+  - id: 30373
+    name: Ramos
+    title: Grand Master
+    role: change
+    spawns:
+      - x: -81688
+        y: 149350
+        z: -3125
+        heading: 32768
+        file: 17_22.xml
+  - id: 30066
+    name: Pabris
+    title: Grand Master
+    role: change
+    spawns:
+      - x: 19516
+        y: 144772
+        z: -3088
+        heading: 49152
+        file: 20_22.xml
+mobs:
+  - id: 20035
+    name: Tracker Skeleton
+    spawn_mode: world
+  - id: 20042
+    name: Tracker Skeleton Leader
+    spawn_mode: world
+  - id: 20045
+    name: Skeleton Scout
+    spawn_mode: world
+  - id: 20051
+    name: Skeleton Bowman
+    spawn_mode: world
+  - id: 20054
+    name: Ruin Spartoi
+    spawn_mode: world
+  - id: 20060
+    name: Raging Spartoi
+    spawn_mode: world
+  - id: 20782
+    name: Ol Mahum Novice
+    spawn_mode: world
+steps:
+  - id: accept
+    type: event
+    cond_from: created
+    cond_to: 1
+    npc_id: 30327
+    dialog_start: 30327-01.htm
+    dialog_bypass: 30327-06.htm
+    prerequisites:
+      class_id: 18
+      min_level: 19
+      must_not_have_item: 1204
+    notes: 'Промежуточные страницы: 30327-05.htm.'
+  - id: collect_topaz
+    type: kill
+    cond_from: 1
+    cond_to: 2
+    mob_ids: [20035, 20042, 20045, 20051, 20054, 20060]
+    drop_items:
+      - id: 1205
+        name: Topaz Piece
+        count: 20
+        from_any_of: true
+    notes: По одному камню за успешное убийство. Аргумент шанса dropItems — 700000.
+  - id: sorius_letter
+    type: talk
+    cond_from: 2
+    cond_to: 3
+    npc_id: 30327
+    dialog: 30327-09.htm
+    give_items:
+      - id: 1202
+        name: Sorius's Letter
+        count: 1
+  - id: kluto_memo
+    type: event
+    cond_from: 3
+    cond_to: 4
+    npc_id: 30317
+    dialog_start: 30317-01.htm
+    dialog_bypass: 30317-02.htm
+    give_items:
+      - id: 1276
+        name: Kluto's Memo
+        count: 1
+    take_items:
+      - id: 1202
+        name: Sorius's Letter
+        count: 1
+  - id: collect_emerald
+    type: kill
+    cond_from: 4
+    cond_to: 5
+    mob_ids: [20782]
+    drop_items:
+      - id: 1206
+        name: Emerald Piece
+        count: 20
+    notes: По одному камню за успешное убийство. Аргумент шанса dropItems — 500000.
+  - id: kluto_box
+    type: deliver
+    cond_from: 5
+    cond_to: 6
+    npc_id: 30317
+    dialog: 30317-05.htm
+    give_items:
+      - id: 1203
+        name: Kluto Box
+        count: 1
+    take_items:
+      - id: 1206
+        name: Emerald Piece
+        count: -1
+      - id: 1205
+        name: Topaz Piece
+        count: -1
+  - id: sorius_finish
+    type: deliver
+    cond_from: 6
+    cond_to: completed
+    npc_id: 30327
+    dialog: 30327-10.htm
+    give_items:
+      - id: 1204
+        name: Elven Knight Brooch
+        count: 1
+    take_items:
+      - id: 1203
+        name: Kluto Box
+        count: 1
+      - id: 1276
+        name: Kluto's Memo
+        count: 1
+    reward_exp: 3200
+    reward_sp: 2280
+  - id: change_class
+    type: other
+    npc_id: 30154
+    cond_from: completed
+    cond_to: completed
+    prerequisites:
+      class_id: 18
+      min_level: 20
+      must_have_item: 1204
+    take_items:
+      - id: 1204
+        name: Elven Knight Brooch
+        count: 1
+    notes: 'В FirstClassChange.java выбрать Elven Knight (событие EK). Нужен основной класс. Мастера:
+      30154, 30288, 30373, 30066.'
