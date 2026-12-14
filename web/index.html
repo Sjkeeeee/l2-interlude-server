@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Регистрация L2Dex</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <main>
+    <section class="panel" aria-labelledby="title">
+      <header>
+        <p class="brand">L2Dex</p>
+        <h1 id="title">Создать аккаунт</h1>
+        <p>Эти данные понадобятся для входа в Lineage II Interlude.</p>
+      </header>
+      {{notice}}
+      <form method="post" action="/" accept-charset="UTF-8">
+        <input type="hidden" name="csrf" value="{{csrf}}">
+        <div class="field">
+          <label for="login">Логин</label>
+          <input id="login" name="login" type="text" autocomplete="username" autocapitalize="none"
+                 spellcheck="false" minlength="3" maxlength="14" pattern="[A-Za-z0-9]{3,14}"
+                 aria-describedby="login-hint" required>
+          <p class="hint" id="login-hint">От 3 до 14 латинских букв или цифр.</p>
+        </div>
+        <div class="field">
+          <label for="password">Пароль</label>
+          <input id="password" name="password" type="password" autocomplete="new-password"
+                 minlength="8" maxlength="16" aria-describedby="password-hint" required>
+          <p class="hint" id="password-hint">От 8 до 16 латинских букв, цифр или знаков без пробелов.</p>
+        </div>
+        <button type="submit">Зарегистрироваться</button>
+      </form>
+    </section>
+  </main>
+</body>
+</html>
