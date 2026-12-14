@@ -2,6 +2,8 @@
 
 ## 2026-12-14 · Задача 9 · Дроп Baium и Valakas
 
+[PR №39](https://github.com/Sjkeeeee/l2-interlude-server/pull/39).
+
 - Ветка **codex/epic-drop-tables**, база **2495c9f164d559cd619cfc9d766efed6a669d9f9**, правка **a945f648cc8d55d32ca35115b5d65e357c488115**. В **docs/CODEX_PLAN.md** исправлен ID Valakas на 29028. Под номером 29068 в обоих наборах данных числится Antharas. Сборка **ant jar** на Java **27.0.1.1** прошла.
 - Сравнены списки предметов, количество, шансы групп и веса предметов в XML Mobius и aCis **55ff8a4e**. У обоих боссов таблицы spoil пусты. Опубликованные источники описывают разные наборы Life Stone. Для изменения экономики нужно подтвердить эти позиции первичными данными Interlude. [XML Mobius](https://github.com/Sjkeeeee/l2-interlude-server/blob/2495c9f164d559cd619cfc9d766efed6a669d9f9/L2J_Mobius_CT_0_Interlude/dist/game/data/stats/npcs/29000-29099.xml) · [XML aCis](https://gitlab.com/Tryskell/acis_public/-/blob/55ff8a4ec7e186d9816cd549246b4cf1f59c9f12/aCis_datapack/data/xml/npcs/29000-29999.xml)
 
