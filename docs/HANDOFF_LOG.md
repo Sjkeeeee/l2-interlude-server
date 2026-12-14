@@ -1,5 +1,17 @@
 # Журнал передачи L2Dex
 
+## 2026-12-14 · Задача 9 · Дроп Baium и Valakas
+
+- Ветка **codex/epic-drop-tables**, база **2495c9f164d559cd619cfc9d766efed6a669d9f9**, правка **a945f648cc8d55d32ca35115b5d65e357c488115**. В **docs/CODEX_PLAN.md** исправлен ID Valakas на 29028. Под номером 29068 в обоих наборах данных числится Antharas. Сборка **ant jar** на Java **27.0.1.1** прошла.
+- Сравнены списки предметов, количество, шансы групп и веса предметов в XML Mobius и aCis **55ff8a4e**. У обоих боссов таблицы spoil пусты. Опубликованные источники описывают разные наборы Life Stone. Для изменения экономики нужно подтвердить эти позиции первичными данными Interlude. [XML Mobius](https://github.com/Sjkeeeee/l2-interlude-server/blob/2495c9f164d559cd619cfc9d766efed6a669d9f9/L2J_Mobius_CT_0_Interlude/dist/game/data/stats/npcs/29000-29099.xml) · [XML aCis](https://gitlab.com/Tryskell/acis_public/-/blob/55ff8a4ec7e186d9816cd549246b4cf1f59c9f12/aCis_datapack/data/xml/npcs/29000-29999.xml)
+
+| Босс | Совпадения | Отличия в исходных таблицах |
+| --- | --- | --- |
+| Baium 29020 | Ring of Baium 6658 выдаётся по одному в отдельной группе 100%. В обоих XML 19 одинаковых ID оружия в группе 60%, с расхождением весов до 0,0007 процентного пункта. Книга 8620 выпадает по 5–15, около 80% в обоих наборах. | 25 ID в Mobius и 21 в aCis. В Mobius есть High-Grade Life Stone 8751 и 8752 по 1–2 с шансами 40% и 35,5%. Top-Grade Life Stone 8761 и 8762 входят в группу книги по одному с шансами около 4,84% и 1,61%. Шансы рассчитаны из группы и веса предмета при одном розыгрыше. |
+| Valakas 29028 | Necklace of Valakas 6657 выдаётся по одному в отдельной группе 100%. Все 36 групп Mobius полностью совпали с aCis по ID, количеству и шансам. В обеих таблицах десять одинаковых групп адены, вместе 128–168 млн при x1. | В aCis есть 37-я группа из четырёх High-Grade Life Stone 8751 с шансом 100%. В XML Mobius эта группа отсутствует. |
+
+Сверка статическая. На стенде 9 декабря уже видели Ring of Baium и выпадение наград Valakas при проверке через **doDie**. Список увиденных наград Valakas не идентифицирует предмет 6657 отдельно. Повторный бой для сверки XML не требовался. [Запись проверки в плане](./CODEX_PLAN.md#9-baium-and-valakas-drop-verification--static--live) · [Один розыгрыш группы при x1](https://github.com/Sjkeeeee/l2-interlude-server/pull/22)
+
 ## 2026-12-13 · задача 4 · рейды фантомов
 
 Черновик для ревью [PR №33](https://github.com/Sjkeeeee/l2-interlude-server/pull/33).
