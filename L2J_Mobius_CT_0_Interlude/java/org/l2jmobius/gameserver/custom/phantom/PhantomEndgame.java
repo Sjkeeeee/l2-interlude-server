@@ -33,6 +33,7 @@ import org.l2jmobius.gameserver.entity.clan.Clan;
 import org.l2jmobius.gameserver.entity.groups.Party;
 import org.l2jmobius.gameserver.entity.groups.PartyDistributionType;
 import org.l2jmobius.gameserver.entity.item.instance.Item;
+import org.l2jmobius.gameserver.geoengine.GeoEngine;
 import org.l2jmobius.gameserver.managers.CastleManager;
 import org.l2jmobius.gameserver.managers.GrandBossManager;
 import org.l2jmobius.gameserver.managers.RaidBossSpawnManager;
@@ -1098,7 +1099,7 @@ public final class PhantomEndgame
 			for (Door d : castle.getDoors())
 			{
 				final double dist = a == null ? 0 : Math.hypot(d.getX() - a.getX(), d.getY() - a.getY());
-				if (dist > best)
+				if (!d.isWall() && (dist > best))
 				{
 					best = dist;
 					far = d;
@@ -1111,7 +1112,7 @@ public final class PhantomEndgame
 			final double len = Math.max(1, best);
 			final int x = far.getX() + (int) (((far.getX() - a.getX()) / len) * 700);
 			final int y = far.getY() + (int) (((far.getY() - a.getY()) / len) * 700);
-			final int z = org.l2jmobius.gameserver.geoengine.GeoEngine.getInstance().getHeight(x, y, far.getZ() + 200);
+			final int z = GeoEngine.getInstance().getHeight(x, y, far.getZMin());
 			return new Location(x, y, z);
 		});
 	}
@@ -1122,6 +1123,7 @@ public final class PhantomEndgame
 		private final boolean _attacker;
 		private boolean _arrived;
 		private long _arriveAt;
+		private long _gatherUntil;
 		private long _sealTry;
 		
 		SiegeTask(Siege siege, boolean attacker)
@@ -1161,6 +1163,7 @@ public final class PhantomEndgame
 				if (_arriveAt == 0)
 				{
 					_arriveAt = now + Rnd.get(1000, 20000);
+					_gatherUntil = now + 30_000;
 					return true;
 				}
 				if (now < _arriveAt)
@@ -1198,15 +1201,29 @@ public final class PhantomEndgame
 					}
 				}
 			}
-			// Enemies close by: players of the other side, then guards hitting us.
+			if ((now < _gatherUntil) && (p.getCurrentHp() >= (p.getMaxHp() * 0.9)))
+			{
+				if (!p.isCastingNow())
+				{
+					castGatherBuff(p);
+				}
+				return true;
+			}
+			// Fight visible defenders before advancing, so guards behind closed gates do not draw us off the gate.
+			final GeoEngine geo = GeoEngine.getInstance();
 			final int mySide = _attacker ? 1 : 2;
 			Creature enemy = null;
 			double best = _attacker ? 600 : 1000;
 			for (Player o : World.getVisibleObjectsInRange(p, Player.class, (int) best))
 			{
 				final int s = side(_siege, o.getClan());
-				if (!o.isDead() && (s != 0) && (s != mySide))
+				if (!o.isDead() && (s != 0) && (s != mySide) && geo.canSeeTarget(p, o))
 				{
+					if (o.isClanLeader())
+					{
+						enemy = o;
+						break;
+					}
 					final double d = p.calculateDistance2D(o);
 					if (d < best)
 					{
@@ -1219,7 +1236,7 @@ public final class PhantomEndgame
 			{
 				for (Defender g : World.getVisibleObjectsInRange(p, Defender.class, 500))
 				{
-					if (!g.isDead())
+					if (!g.isDead() && geo.canSeeTarget(p, g))
 					{
 						enemy = g;
 						break;
@@ -1229,6 +1246,18 @@ public final class PhantomEndgame
 			if (enemy != null)
 			{
 				b.walker().clear();
+				if (!p.isCastingNow())
+				{
+					final Skill control = PhantomGear.siegeControlSkill(p, enemy);
+					if (control != null)
+					{
+						p.setTarget(enemy);
+						if (p.useMagic(control, false, false))
+						{
+							return true;
+						}
+					}
+				}
 				b.fight(enemy);
 				return true;
 			}
@@ -1263,7 +1292,7 @@ public final class PhantomEndgame
 			double dd = 1200;
 			for (Door d : castle.getDoors())
 			{
-				if (!d.isDead() && !d.isOpen())
+				if (!d.isDead() && !d.isOpen() && !d.isWall() && (d.calculateDistance2D(art) < toArt))
 				{
 					final double dist = p.calculateDistance2D(d);
 					if (dist < dd)
@@ -1273,12 +1302,11 @@ public final class PhantomEndgame
 					}
 				}
 			}
-			// A door between us and the artifact (closer to it than we are) is in the way.
-			if ((door != null) && (door.calculateDistance2D(art) < toArt))
+			if (door != null)
 			{
 				if (dd > 150)
 				{
-					b.goTo(new Location(door.getX(), door.getY(), door.getZ()));
+					b.goTo(new Location(door.getX(), door.getY(), door.getZMin()));
 				}
 				else
 				{
@@ -1291,6 +1319,33 @@ public final class PhantomEndgame
 			return true;
 		}
 		
+		private static void castGatherBuff(Player player)
+		{
+			final Skill buff = PhantomGear.missingSelfBuff(player);
+			if (buff != null)
+			{
+				player.setTarget(player);
+				player.useMagic(buff, false, false);
+				return;
+			}
+			for (Player ally : World.getVisibleObjectsInRange(player, Player.class, 700))
+			{
+				if (ally.isDead() || (ally.getClanId() != player.getClanId()))
+				{
+					continue;
+				}
+				final Skill allyBuff = PhantomGear.missingSiegeBuffFor(player, ally);
+				if (allyBuff != null)
+				{
+					player.setTarget(ally);
+					if (player.useMagic(allyBuff, false, false))
+					{
+						return;
+					}
+				}
+			}
+		}
+
 		@Override
 		public void end(PhantomBrain b)
 		{
