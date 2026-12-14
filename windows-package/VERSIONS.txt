@@ -1,8 +1,8 @@
 L2Mobius-Interlude-Server package - pinned versions
 ===================================================
-Server        : fork Sjkeeeee/l2-interlude-server, main after step 6A PR (phantom price fix, one siege per clan, crash auto-restart, backup scripts)
+Server        : fork Sjkeeeee/l2-interlude-server, main after PR #36 (Dec 14: Sweep stage check, quest rates x1, l2bot tester, CI, phantom siege/raid/epic/olympiad fixes, clan hall registration fix)
                 https://github.com/Sjkeeeee/l2-interlude-server
-                L2J_Mobius CT_0_Interlude + PR #1-#26 (formulas, dupes, packet queue, boss/monster AI, geodata support,
+                L2J_Mobius CT_0_Interlude + PR #1-#36 (formulas, dupes, packet queue, boss/monster AI, geodata support,
                 data fixes, questbot, phantom players phase 1-2, server stages,
                 phantom fresh start, Elmorelab checklist fixes, sieges/bosses,
                 rates presets and retail configs, phantom endgame, ops: auto-restart + DB backups)
