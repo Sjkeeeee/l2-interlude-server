@@ -54,10 +54,15 @@ class LoginSession:
 # каждая попытка во время блока продлевает его.
 LOGIN_SPACING = 1.5
 LOGIN_BLOCK_WAIT = 305.0
+LOGIN_RESPONSE_TIMEOUT = 15.0
 
 
 class LoginBlocked(ConnectionError):
     """Login-сервер принял TCP и сразу закрыл его без Init (фильтр флуда по IP)."""
+
+
+class LoginResponseTimeout(TimeoutError):
+    """Login-сервер не прислал полный ответ до истечения тайм-аута."""
 
 
 class _LoginAttemptLock(asyncio.Lock):
@@ -220,23 +225,8 @@ class LoginClient:
         self.host = require_loopback(self.host)
         if not self.account or not self.password:
             raise ValueError("Заполните локальные учётные данные в незакоммиченном конфиге")
-        lock = await LOGIN_PACER.acquire()
         try:
-            self._reader, self._writer = await asyncio.open_connection(self.host, self.port)
-            LOGGER.info("connected", extra={"host": self.host, "port": self.port})
-            try:
-                init = await read_packet(self._reader)
-            except asyncio.IncompleteReadError as exc:
-                LOGIN_PACER.mark_blocked()
-                LOGGER.warning("login_blocked", extra={"wait": int(LOGIN_BLOCK_WAIT)})
-                self.close_quiet()
-                raise LoginBlocked(
-                    "Login-сервер сразу закрыл соединение: IP временно заблокирован фильтром флуда. "
-                    f"Повтор через {int(LOGIN_BLOCK_WAIT)} с без попыток входа."
-                ) from exc
-        finally:
-            lock.release()
-        try:
+            init = await self._connect_and_read_init()
             session_id, modulus, bf_key = self._parse_init(init)
             self.session_id = session_id
             self.blowfish_key = bf_key
@@ -245,14 +235,14 @@ class LoginClient:
             # AuthGameGuard — штатный пакет логин-протокола aCis (opcode 0x07).
             # Сервер сверяет только sessionId; четыре DWORD — поле протокола, нули допустимы.
             await self._send(PacketWriter().c(op.C_AUTH_GAMEGUARD).d(session_id).d(0).d(0).d(0).d(0).to_bytes())
-            gg = PacketReader(await self._recv())
+            gg = PacketReader(await self._recv("GGAuth"))
             if gg.c() != op.S_GG_AUTH:
                 raise ConnectionError(f"expected GGAuth, got 0x{gg.data[0]:02x}")
             LOGGER.info("gg_auth_ok")
 
             block = encrypt_credentials(modulus, self.account, self.password)
             await self._send(self.profile.auth_login(block, session_id))
-            auth = PacketReader(await self._recv())
+            auth = PacketReader(await self._recv("LoginOk"))
             opcode = auth.c()
             if opcode == op.S_LOGIN_FAIL:
                 raise ConnectionError(f"login failed, reason={auth.d()}")
@@ -264,7 +254,7 @@ class LoginClient:
             LOGGER.info("login_ok", extra={"account": self.account})
 
             await self._send(self.profile.server_list(login_ok1, login_ok2))
-            sl = PacketReader(await self._recv())
+            sl = PacketReader(await self._recv("ServerList"))
             if sl.c() != op.S_SERVER_LIST:
                 raise ConnectionError("expected ServerList")
             servers = self._parse_server_list(sl)
@@ -279,7 +269,7 @@ class LoginClient:
             await self._send(
                 PacketWriter().c(op.C_REQUEST_SERVER_LOGIN).d(login_ok1).d(login_ok2).c(chosen.server_id).to_bytes()
             )
-            play = PacketReader(await self._recv())
+            play = PacketReader(await self._recv("PlayOk"))
             poc = play.c()
             if poc == op.S_PLAY_FAIL:
                 raise ConnectionError(f"play failed, reason={play.d()}")
@@ -300,6 +290,23 @@ class LoginClient:
             )
         finally:
             await self.close()
+
+    async def _connect_and_read_init(self) -> bytes:
+        lock = await LOGIN_PACER.acquire()
+        try:
+            self._reader, self._writer = await asyncio.open_connection(self.host, self.port)
+            LOGGER.info("connected", extra={"host": self.host, "port": self.port})
+            try:
+                return await self._read_response("Init")
+            except asyncio.IncompleteReadError as exc:
+                LOGIN_PACER.mark_blocked()
+                LOGGER.warning("login_blocked", extra={"wait": int(LOGIN_BLOCK_WAIT)})
+                raise LoginBlocked(
+                    "Login-сервер сразу закрыл соединение: IP временно заблокирован фильтром флуда. "
+                    f"Повтор через {int(LOGIN_BLOCK_WAIT)} с без попыток входа."
+                ) from exc
+        finally:
+            lock.release()
 
     def _parse_init(self, cipher: bytes) -> tuple[int, bytes, bytes]:
         plain = decrypt_init(cipher)
@@ -349,16 +356,18 @@ class LoginClient:
         self._writer.write(frame(encrypt_login(self.blowfish_key, payload)))
         await self._writer.drain()
 
-    async def _recv(self) -> bytes:
+    async def _read_response(self, stage: str) -> bytes:
         assert self._reader is not None
-        return decrypt_login(self.blowfish_key, await read_packet(self._reader))
+        try:
+            async with asyncio.timeout(LOGIN_RESPONSE_TIMEOUT):
+                return await read_packet(self._reader)
+        except TimeoutError as exc:
+            raise LoginResponseTimeout(
+                f"login response timed out at {stage} ({LOGIN_RESPONSE_TIMEOUT:g} s)"
+            ) from exc
 
-    def close_quiet(self) -> None:
-        if self._writer is not None:
-            try:
-                self._writer.close()
-            except Exception:
-                pass
+    async def _recv(self, stage: str) -> bytes:
+        return decrypt_login(self.blowfish_key, await self._read_response(stage))
 
     async def close(self) -> None:
         if self._writer is not None:
