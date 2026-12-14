@@ -1,0 +1,626 @@
+schema_version: 1
+slug: q218_testimony_of_life
+quest_id: 218
+name: Testimony of Life
+java_file: Q218_TestimonyOfLife.java
+html_dir: Q218_TestimonyOfLife
+profession_level: 2
+kill_credit: last_hit
+quest_role: testimony
+source_class_ids: [19, 22, 26, 29]
+target_class_ids: [20, 21, 23, 24, 27, 28, 30]
+min_level: 37
+mark_item_id: 3140
+rewards:
+  exp: 104591
+  sp: 11250
+  items:
+    - id: 3140
+      name: Mark of Life
+      count: 1
+notes: Расовое свидетельство эльфов с первой профессией. Принятие с 37 уровня, продолжение линии Isael с 38 уровня.
+  Единорога нужно убить с Talin's Spear в правой руке. После получения марки для смены профессии соберите все три
+  марки выбранного пути и обратитесь к мастеру из SecondClassChange.java на 40 уровне. Для части NPC и мобов индекс
+  указывает quest_spawn_only без точек. Java Q218 не задаёт им отдельный вызов. Описание вызовов приведено в шагах,
+  где он есть в скрипте.
+npcs:
+  - id: 30460
+    name: Cardien
+    title: Master
+    role: start
+    spawns:
+      - x: 19472
+        y: 144334
+        z: -3088
+        heading: 8192
+        file: 20_22.xml
+  - id: 30154
+    name: Asterios
+    title: Hierarch
+    role: talk
+    spawns:
+      - x: 44692
+        y: 52261
+        z: -2795
+        heading: 0
+        file: 21_19.xml
+  - id: 30371
+    name: Thalia
+    role: talk
+    spawns:
+      - x: 51210
+        y: 82474
+        z: -3283
+        heading: 6000
+        file: 21_20.xml
+  - id: 30300
+    name: Pushkin
+    title: Blacksmith
+    role: talk
+    spawns:
+      - x: 77458
+        y: 148169
+        z: -3595
+        heading: 0
+        file: 22_22.xml
+  - id: 30419
+    name: Arkenia
+    title: Witch
+    role: talk
+    spawns:
+      - x: -44015
+        y: 79683
+        z: -3652
+        heading: 47152
+        file: 18_20.xml
+  - id: 30375
+    name: Adonius
+    title: Priest
+    role: talk
+    spawns:
+      - x: -79274
+        y: 150966
+        z: -3031
+        heading: 49152
+        file: 17_22.xml
+  - id: 30655
+    name: Isael Silvershadow
+    role: talk
+    spawns:
+      - x: 115791
+        y: 75867
+        z: -2714
+        heading: 3000
+        file: 23_20.xml
+  - id: 30109
+    name: Hannavalt
+    title: Grand Master
+    role: change
+    spawns:
+      - x: 85655
+        y: 146471
+        z: -3399
+        heading: 32768
+        file: 22_22.xml
+  - id: 30115
+    name: Jurek
+    title: Grand Magister
+    role: change
+    spawns:
+      - x: 85823
+        y: 153248
+        z: -3494
+        heading: 49152
+        file: 22_22.xml
+  - id: 30120
+    name: Maximilian
+    title: High Priest
+    role: change
+    spawns:
+      - x: 87058
+        y: 148634
+        z: -3392
+        heading: 32768
+        file: 22_22.xml
+mobs:
+  - id: 20550
+    name: Guardian Basilisk
+    spawn_mode: world
+  - id: 20176
+    name: Wyrm
+    spawn_mode: world
+  - id: 20082
+    name: Ant Recruit
+    spawn_mode: world
+  - id: 20084
+    name: Ant Patrol
+    spawn_mode: world
+  - id: 20086
+    name: Ant Guard
+    spawn_mode: world
+  - id: 20087
+    name: Ant Soldier
+    spawn_mode: world
+  - id: 20088
+    name: Ant Warrior Captain
+    spawn_mode: world
+  - id: 20233
+    name: Marsh Spider
+    spawn_mode: world
+  - id: 20145
+    name: Harpy
+    spawn_mode: world
+  - id: 20581
+    name: Leto Lizardman Shaman
+    spawn_mode: world
+  - id: 20582
+    name: Leto Lizardman Overlord
+    spawn_mode: world
+  - id: 27077
+    name: Unicorn Of Eva
+    title: Quest Monster
+    spawn_mode: world
+steps:
+  - id: accept
+    type: event
+    cond_from: created
+    cond_to: 1
+    npc_id: 30460
+    dialog_start: 30460-03.htm
+    dialog_bypass: 30460-04.htm
+    prerequisites:
+      min_level: 37
+      race: elf
+      profession_level: 1
+    give_items:
+      - id: 3141
+        name: Cardien's Letter
+        count: 1
+    notes: Если общий бонус за квесты 37 уровня ещё не получен, giveDimensionalDiamonds37 выдаёт 7562 и открывает
+      30460-04a.htm. При состоянии COMPLETED квест повторно не открывается.
+  - id: asterios_letter
+    type: event
+    cond_from: 1
+    cond_to: 2
+    npc_id: 30154
+    dialog_start: 30154-01.htm
+    dialog_bypass: 30154-07.htm
+    give_items:
+      - id: 3143
+        name: Hierarch's Letter
+        count: 1
+      - id: 3144
+        name: Moonflower Charm
+        count: 1
+    take_items:
+      - id: 3141
+        count: 1
+    notes: Обе начальные реплики сходятся в 30154-04.htm. Продолжайте через 30154-05.htm и 30154-06.htm.
+  - id: thalia_diagram
+    type: event
+    cond_from: 2
+    cond_to: 3
+    npc_id: 30371
+    dialog_start: 30371-01.htm
+    dialog_bypass: 30371-03.htm
+    give_items:
+      - id: 3145
+        name: Grail Diagram
+        count: 1
+    take_items:
+      - id: 3143
+        count: 1
+    notes: Промежуточная страница 30371-02.htm.
+  - id: pushkin_list
+    type: event
+    cond_from: 3
+    cond_to: 4
+    npc_id: 30300
+    dialog_start: 30300-01.htm
+    dialog_bypass: 30300-06.htm
+    give_items:
+      - id: 3149
+        name: Pushkin's List
+        count: 1
+    take_items:
+      - id: 3145
+        count: 1
+    notes: Последовательно откройте 30300-02.htm–30300-05.htm.
+  - id: pushkin_materials
+    type: kill
+    requires_owner_kill: true
+    cond_from: 4
+    cond_to: 4
+    mob_ids: [20550, 20176]
+    drop_items:
+      - id: 3161
+        name: Pure Mithril Ore
+        count: 10
+        from_mob_ids: [20550]
+        chance_raw: 500000
+      - id: 3163
+        name: Wyrm's Talon
+        count: 20
+        from_mob_ids: [20176]
+        chance_raw: 500000
+    notes: По одному предмету за успешный дроп. Для Guardian Basilisk 20550 и Wyrm 20176 указан шанс 500000.
+  - id: pushkin_ant_acid
+    type: kill
+    requires_owner_kill: true
+    cond_from: 4
+    cond_to: 5
+    mob_ids: [20082, 20084, 20086, 20087, 20088]
+    prerequisites:
+      must_have_items: [{id: 3161, count: 10}, {id: 3163, count: 20}]
+    hunt_approach: {x: -35510, y: 184026, z: -3952}
+    drop_items:
+      - id: 3162
+        name: Ant Soldier Acid
+        count: 20
+        from_mob_ids: [20082, 20084, 20086, 20087, 20088]
+        chance_raw: 800000
+        from_any_of: true
+    notes: 30300-06.htm направляет за кислотой в Wastelands of Gludio. Точка в центре территории gludio04_1823_23
+      из 18_23.xml, высота верхнего слоя взята из геодаты. NPC 20087 спаунится в этой территории. Каждый указанный
+      муравей даёт по одной порции с параметром шанса 800000. Сервер переводит на cond 5 после всех трёх лимитов.
+  - id: pushkin_cup
+    type: event
+    cond_from: 5
+    cond_to: 6
+    npc_id: 30300
+    dialog_start: 30300-08.htm
+    dialog_bypass: 30300-10.htm
+    give_items:
+      - id: 3150
+        name: Pure Mithril Cup
+        count: 1
+    take_items:
+      - id: 3149
+        count: 1
+      - id: 3162
+        count: -1
+      - id: 3161
+        count: -1
+      - id: 3163
+        count: -1
+    notes: Промежуточная страница 30300-09.htm.
+  - id: thalia_arkenia_letter
+    type: talk
+    cond_from: 6
+    cond_to: 7
+    npc_id: 30371
+    dialog: 30371-06.htm
+    give_items:
+      - id: 3146
+        name: Thalia's 1st Letter
+        count: 1
+    take_items:
+      - id: 3150
+        count: 1
+  - id: arkenia_contract
+    type: event
+    cond_from: 7
+    cond_to: 8
+    npc_id: 30419
+    dialog_start: 30419-01.htm
+    dialog_bypass: 30419-04.htm
+    give_items:
+      - id: 3151
+        name: Arkenia's Contract
+        count: 1
+      - id: 3152
+        name: Arkenia's Instructions
+        count: 1
+    take_items:
+      - id: 3146
+        count: 1
+    notes: Промежуточные страницы 30419-02.htm и 30419-03.htm.
+  - id: adonius_list
+    type: event
+    cond_from: 8
+    cond_to: 9
+    npc_id: 30375
+    dialog_start: 30375-01.htm
+    dialog_bypass: 30375-02.htm
+    give_items:
+      - id: 3153
+        name: Adonius's list
+        count: 1
+    take_items:
+      - id: 3152
+        count: 1
+  - id: adonius_materials
+    type: kill
+    requires_owner_kill: true
+    cond_from: 9
+    cond_to: 10
+    mob_ids: [20233, 20145]
+    drop_items:
+      - id: 3164
+        name: Spider Ichor
+        count: 20
+        from_mob_ids: [20233]
+        chance_raw: 500000
+      - id: 3165
+        name: Harpy's Down
+        count: 20
+        from_mob_ids: [20145]
+        chance_raw: 500000
+    notes: Marsh Spider 20233 даёт 3164, Harpy 20145 даёт 3165. По одному с параметром шанса 500000 у каждого. Cond
+      меняется после сбора обеих партий. 30375-02.htm указывает на пауков Cruma Marshlands.
+  - id: adonius_copy
+    type: talk
+    cond_from: 10
+    cond_to: 11
+    npc_id: 30375
+    dialog: 30375-04.htm
+    give_items:
+      - id: 3154
+        name: Andariel Scripture Copy
+        count: 1
+    take_items:
+      - id: 3153
+        count: 1
+      - id: 3165
+        count: -1
+      - id: 3164
+        count: -1
+  - id: arkenia_stardust
+    type: talk
+    cond_from: 11
+    cond_to: 12
+    npc_id: 30419
+    dialog: 30419-06.htm
+    give_items:
+      - id: 3155
+        name: Stardust
+        count: 1
+    take_items:
+      - id: 3154
+        count: 1
+      - id: 3151
+        count: 1
+  - id: thalia_wait_level
+    type: event
+    cond_from: 12
+    cond_to: 13
+    npc_id: 30371
+    dialog_start: 30371-09.htm
+    dialog_bypass: 30371-11.htm
+    prerequisites:
+      max_level: 37
+    give_items:
+      - id: 3148
+        name: Thalia's Instructions
+        count: 1
+    take_items:
+      - id: 3155
+        count: 1
+    notes: На уровне ниже 38 событие возвращает 30371-10.htm. При повторном разговоре до 38 уровня показывается
+      30371-12.htm.
+  - id: thalia_isael_letter
+    type: event
+    cond_from: 12
+    cond_to: 14
+    npc_id: 30371
+    dialog_start: 30371-09.htm
+    dialog_bypass: 30371-11.htm
+    prerequisites:
+      min_level: 38
+    give_items:
+      - id: 3147
+        name: Thalia's 2nd Letter
+        count: 1
+    take_items:
+      - id: 3155
+        count: 1
+  - id: thalia_resume
+    type: talk
+    cond_from: 13
+    cond_to: 14
+    npc_id: 30371
+    dialog: 30371-13.htm
+    prerequisites:
+      min_level: 38
+    give_items:
+      - id: 3147
+        name: Thalia's 2nd Letter
+        count: 1
+    take_items:
+      - id: 3148
+        count: 1
+  - id: isael_instructions
+    type: event
+    cond_from: 14
+    cond_to: 15
+    npc_id: 30655
+    dialog_start: 30655-01.htm
+    dialog_bypass: 30655-02.htm
+    give_items:
+      - id: 3156
+        name: Isael's Instructions
+        count: 1
+    take_items:
+      - id: 3147
+        count: 1
+  - id: recover_spear_parts
+    type: kill
+    requires_owner_kill: true
+    cond_from: 15
+    cond_to: 16
+    mob_ids: [20581, 20582]
+    drop_items:
+      - id: 3166
+        name: Talin's Spear Blade
+        count: 1
+        chance_raw: 500000
+        from_any_of: true
+      - id: 3167
+        name: Talin's Spear Shaft
+        count: 1
+        chance_raw: 500000
+        from_any_of: true
+      - id: 3168
+        name: Talin's Ruby
+        count: 1
+        chance_raw: 500000
+        from_any_of: true
+      - id: 3169
+        name: Talin's Aquamarine
+        count: 1
+        chance_raw: 500000
+        from_any_of: true
+      - id: 3170
+        name: Talin's Amethyst
+        count: 1
+        chance_raw: 500000
+        from_any_of: true
+      - id: 3171
+        name: Talin's Peridot
+        count: 1
+        chance_raw: 500000
+        from_any_of: true
+    notes: При успешном Rnd.nextBoolean() оба моба дают первую ещё отсутствующую деталь из списка 3166–3171. Нужно
+      собрать по одной каждой. В 30655-02.htm Isael указывает Plains of the Lizardmen.
+  - id: isael_assemble_spear
+    type: talk
+    cond_from: 16
+    cond_to: 17
+    npc_id: 30655
+    dialog: 30655-04.htm
+    give_items:
+      - id: 3157
+        name: Isael's Letter
+        count: 1
+      - id: 3026
+        name: Talins Spear
+        count: 1
+    take_items:
+      - id: 3166
+        count: 1
+      - id: 3167
+        count: 1
+      - id: 3168
+        count: 1
+      - id: 3169
+        count: 1
+      - id: 3170
+        count: 1
+      - id: 3171
+        count: 1
+      - id: 3156
+        count: 1
+    notes: Скрипт повторно проверяет наличие всех шести деталей. Без полного набора показывает 30655-03.htm.
+  - id: thalia_grail
+    type: talk
+    cond_from: 17
+    cond_to: 18
+    npc_id: 30371
+    dialog: 30371-16.htm
+    give_items:
+      - id: 3158
+        name: Grail of Purity
+        count: 1
+    take_items:
+      - id: 3157
+        count: 1
+  - id: unicorn_of_eva
+    type: kill
+    requires_owner_kill: true
+    cond_from: 18
+    cond_to: 19
+    mob_ids: [27077]
+    drop_items:
+      - id: 3159
+        name: Tears of Unicorn
+        count: 1
+    prerequisites:
+      equipped_right_hand_item_id: 3026
+    take_items:
+      - id: 3158
+        count: 1
+      - id: 3026
+        count: 1
+    notes: Скрипт проверяет 3026 в Paperdoll.RHAND. Индекс помечает 27077 как quest_spawn_only, а Java Q218 обрабатывает
+      смерть и не содержит события addSpawn для него.
+  - id: thalia_water
+    type: talk
+    cond_from: 19
+    cond_to: 20
+    npc_id: 30371
+    dialog: 30371-18.htm
+    give_items:
+      - id: 3160
+        name: Water of Life
+        count: 1
+    take_items:
+      - id: 3159
+        count: 1
+  - id: asterios_camomile
+    type: talk
+    cond_from: 20
+    cond_to: 21
+    npc_id: 30154
+    dialog: 30154-09.htm
+    give_items:
+      - id: 3142
+        name: Camomile Charm
+        count: 1
+    take_items:
+      - id: 3144
+        count: 1
+      - id: 3160
+        count: 1
+  - id: cardien_finish
+    type: talk
+    cond_from: 21
+    cond_to: completed
+    npc_id: 30460
+    dialog: 30460-07.htm
+    give_items:
+      - id: 3140
+        name: Mark of Life
+        count: 1
+    take_items:
+      - id: 3142
+        count: 1
+    reward_exp: 104591
+    reward_sp: 11250
+
+  - id: second_class_change
+    type: other
+    cond_from: completed
+    cond_to: completed
+    prerequisites:
+      min_level: 40
+    change_script: SecondClassChange.java
+    class_change_options:
+      - source_class_id: 19
+        target_class_id: 20
+        npc_id: 30109
+        required_item_ids: [2633, 3140, 2820]
+      - source_class_id: 19
+        target_class_id: 21
+        npc_id: 30109
+        required_item_ids: [2627, 3140, 2762]
+      - source_class_id: 22
+        target_class_id: 23
+        npc_id: 30109
+        required_item_ids: [2673, 3140, 2809]
+      - source_class_id: 22
+        target_class_id: 24
+        npc_id: 30109
+        required_item_ids: [2673, 3140, 3293]
+      - source_class_id: 26
+        target_class_id: 27
+        npc_id: 30115
+        required_item_ids: [2674, 3140, 2840]
+      - source_class_id: 26
+        target_class_id: 28
+        npc_id: 30115
+        required_item_ids: [2674, 3140, 3336]
+      - source_class_id: 29
+        target_class_id: 30
+        npc_id: 30120
+        required_item_ids: [2721, 3140, 2820]
+    notes: Обратиться к мастеру основного класса с тремя марками выбранной профессии.

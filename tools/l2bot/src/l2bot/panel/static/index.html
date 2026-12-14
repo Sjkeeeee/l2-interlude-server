@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <title>L2 Companion — панель</title>
+  <link rel="stylesheet" href="/panel.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="top">
+      <div class="brand">
+        <span class="sigil">◆</span>
+        <div>
+          <h1>L2 Companion</h1>
+          <p class="sub">панель управления</p>
+        </div>
+      </div>
+      <div class="status" id="conn">
+        <span class="dot" id="dot"></span>
+        <span id="statusText">подключение…</span>
+      </div>
+    </header>
+
+    <nav class="tabs" id="botTabs"></nav>
+    <div id="botCards" class="cards" hidden></div>
+
+    <section class="hero card">
+      <div class="hero-head">
+        <div>
+          <div class="name" id="meName">—</div>
+          <div class="meta" id="meMeta">ожидание входа в мир</div>
+        </div>
+        <div class="badges">
+          <span class="badge mode" id="modeBadge">—</span>
+          <span class="badge follow" id="followBadge">—</span>
+        </div>
+      </div>
+      <div class="bars">
+        <div class="bar-row"><span>HP</span><div class="bar hp"><i id="hpFill"></i><em id="hpText">0 / 0</em></div></div>
+        <div class="bar-row"><span>MP</span><div class="bar mp"><i id="mpFill"></i><em id="mpText">0 / 0</em></div></div>
+        <div class="bar-row"><span>CP</span><div class="bar cp"><i id="cpFill"></i><em id="cpText">0 / 0</em></div></div>
+      </div>
+      <div class="facts">
+        <div>Позиция: <b id="mePos">—</b></div>
+        <div>Цель: <b id="meTarget">нет</b></div>
+        <div>Опыт: <b id="meExp">—</b></div>
+        <div>SP: <b id="meSp">—</b></div>
+        <div>Адена: <b id="meAdena">—</b></div>
+        <div>Вес: <b id="meWeight">—</b></div>
+        <div>Старт: <b id="meStart">—</b></div>
+      </div>
+      <div class="mission-state" id="missionState"></div>
+      <div class="skills" id="skillList">скиллы неизвестны</div>
+    </section>
+
+    <section class="card" id="mapSection" hidden>
+      <h2>Окрестности</h2>
+      <div class="meta" id="mapCaption"></div>
+      <canvas id="localMap" width="640" height="280" aria-label="Карта окрестностей бота"></canvas>
+      <div class="map-legend">
+        <span><i class="map-self"></i>Бот</span>
+        <span><i class="map-leader"></i>Лидер</span>
+        <span><i class="map-npc"></i>NPC</span>
+        <span><i class="map-mob"></i>Мобы</span>
+        <span><i class="map-destination"></i>Назначение</span>
+      </div>
+    </section>
+
+    <div class="grid">
+      <section class="card">
+        <h2>Пати</h2>
+        <div id="partyList" class="party">нет группы</div>
+      </section>
+      <section class="card">
+        <h2>Бафы</h2>
+        <div id="buffList" class="buffs">нет активных бафов</div>
+      </section>
+    </div>
+
+    <section class="card">
+      <h2>Команды</h2>
+      <div class="btns" id="cmdBtns">
+        <button type="button" data-cmd="за мной">За мной</button>
+        <button type="button" data-cmd="стой">Стой</button>
+        <button type="button" data-cmd="бафни">Бафни</button>
+        <button type="button" data-cmd="хиль">Хиль</button>
+        <button type="button" data-cmd="бей мою цель">Бей мою цель</button>
+        <button type="button" data-cmd="отдых">Отдых</button>
+        <button type="button" data-cmd="иди учи скиллы">Учить сейчас</button>
+      </div>
+
+      <div class="learn-box">
+        <div class="learn-head">
+          <span>Обучение скиллов:</span>
+          <select id="learnMode">
+            <option value="off">off</option>
+            <option value="ask" selected>ask</option>
+            <option value="auto_full">auto_full</option>
+          </select>
+        </div>
+        <div id="pendingSkills" class="pending">нет доступных скиллов</div>
+      </div>
+      <div class="follow-toggle">
+        <span>Следование:</span>
+        <button type="button" id="fmFree" data-cmd="ходи сам">Свободно</button>
+        <button type="button" id="fmTarget" data-cmd="ходи по привязке">По таргету</button>
+      </div>
+      <form id="cmdForm" class="cmd-form" action="#" method="post">
+        <input id="cmdText" type="text" maxlength="200" placeholder="Команда как в пати-чате…" autocomplete="off">
+        <button type="submit">Отправить</button>
+      </form>
+      <div id="cmdReply" class="reply"></div>
+    </section>
+
+    <section class="card">
+      <h2>Настройки</h2>
+      <div class="toggles">
+        <label><input type="checkbox" id="autoHeal"> авто-хил</label>
+        <label><input type="checkbox" id="autoBuff"> авто-баф</label>
+        <label><input type="checkbox" id="autoAssist"> авто-ассист</label>
+      </div>
+      <div class="sliders">
+        <label>Порог хила: <b id="healVal">70%</b>
+          <input type="range" id="healPct" min="10" max="100" step="1" value="70">
+        </label>
+        <label>Дистанция следования: <b id="distVal">150</b>
+          <input type="range" id="followDist" min="50" max="800" step="10" value="150">
+        </label>
+      </div>
+      <p class="hint">Сохраняется в companion.yaml на этом ПК.</p>
+    </section>
+
+    <div class="grid">
+      <section class="card">
+        <h2>Пати-чат</h2>
+        <div id="chatLog" class="log chat">пока пусто</div>
+      </section>
+      <section class="card">
+        <h2>Журнал</h2>
+        <div class="log-filters">
+          <label>Уровень
+            <select id="logLevel">
+              <option value="">Все</option>
+              <option value="INFO">INFO</option>
+              <option value="WARNING">WARNING</option>
+              <option value="ERROR">ERROR</option>
+              <option value="CRITICAL">CRITICAL</option>
+            </select>
+          </label>
+          <label>Компонент <select id="logComponent"><option value="">Все</option></select></label>
+        </div>
+        <div id="actLog" class="log acts">пока пусто</div>
+      </section>
+    </div>
+  </div>
+  <script src="/panel.js"></script>
+</body>
+</html>

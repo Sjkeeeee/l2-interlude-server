@@ -1,0 +1,325 @@
+schema_version: 1
+slug: q222_test_of_the_duelist
+quest_id: 222
+name: Test of the Duelist
+java_file: Q222_TestOfTheDuelist.java
+html_dir: Q222_TestOfTheDuelist
+profession_level: 2
+kill_credit: last_hit
+quest_role: test
+source_class_ids: [1, 19, 32, 47]
+target_class_ids: [2, 21, 34, 48]
+min_level: 39
+mark_item_id: 2762
+rewards:
+  exp: 47015
+  sp: 20000
+  items:
+    - id: 2762
+      name: Mark of Duelist
+      count: 1
+notes: Испытание для Warrior, Elven Knight, Palus Knight и Monk с 39 уровня. Первый этап требует по 10 предметов
+  каждого вида, финальный — по 3. После получения марки для смены профессии соберите все три марки выбранного пути
+  и обратитесь к мастеру из SecondClassChange.java на 40 уровне. Для части NPC и мобов индекс указывает quest_spawn_only
+  без точек. Java Q222 не задаёт им отдельный вызов. Описание вызовов приведено в шагах, где он есть в скрипте.
+npcs:
+  - id: 30623
+    name: Kaien
+    title: Duelist
+    role: start
+    spawns:
+      - x: 79610
+        y: 56717
+        z: -1510
+        heading: 24576
+        file: 22_19.xml
+  - id: 30109
+    name: Hannavalt
+    title: Grand Master
+    role: change
+    spawns:
+      - x: 85655
+        y: 146471
+        z: -3399
+        heading: 32768
+        file: 22_22.xml
+  - id: 30513
+    name: Penatus
+    title: High Prefect
+    role: change
+    spawns:
+      - x: 80420
+        y: 144499
+        z: -3536
+        heading: 0
+        file: 22_22.xml
+  - id: 31328
+    name: Innocentin
+    title: High Priest
+    role: change
+    spawns:
+      - x: 36476
+        y: -49032
+        z: -1104
+        heading: 55000
+        file: 21_16.xml
+mobs:
+  - id: 20085
+    name: Puncher
+    spawn_mode: world
+  - id: 20090
+    name: Noble Ant Leader
+    spawn_mode: world
+  - id: 20234
+    name: Marsh Stakato Drone
+    spawn_mode: world
+  - id: 20202
+    name: Dead Seeker
+    spawn_mode: world
+  - id: 20270
+    name: Breka Orc Overlord
+    spawn_mode: world
+  - id: 20552
+    name: Fettered Soul
+    spawn_mode: world
+  - id: 20582
+    name: Leto Lizardman Overlord
+    spawn_mode: world
+  - id: 20564
+    name: Enchanted Monstereye
+    spawn_mode: world
+  - id: 20601
+    name: Tamlin Orc
+    spawn_mode: world
+  - id: 20602
+    name: Tamlin Orc Archer
+    spawn_mode: world
+  - id: 20214
+    name: Excuro
+    spawn_mode: world
+  - id: 20217
+    name: Krator
+    spawn_mode: world
+  - id: 20554
+    name: Grandis
+    spawn_mode: world
+  - id: 20588
+    name: Timak Orc Overlord
+    spawn_mode: world
+  - id: 20604
+    name: Lakin
+    spawn_mode: world
+steps:
+  - id: accept
+    type: event
+    cond_from: created
+    cond_to: 2
+    npc_id: 30623
+    dialog_start: 30623-03.htm
+    dialog_bypass: 30623-07.htm
+    dialog_via:
+      - 30623-04.htm
+      - 30623-05.htm
+      - 30623-06.htm
+    prerequisites:
+      min_level: 39
+      class_ids:
+        - 1
+        - 19
+        - 32
+        - 47
+    give_items:
+      - id: 2763
+        name: Order Gludio
+        count: 1
+      - id: 2764
+        name: Order Dion
+        count: 1
+      - id: 2765
+        name: Order Giran
+        count: 1
+      - id: 2766
+        name: Order Oren
+        count: 1
+      - id: 2767
+        name: Order Aden
+        count: 1
+    notes: 'Выберите 30623-04.htm, для орка он открывает 30623-05.htm. Обе версии ведут через 30623-06.htm к приёму.
+      Java последовательно записывает cond 1 и cond 2. При первом бонусе 39 уровня выдаётся 7562 по таблице DF_REWARD_39:
+      классы 1/19/32/47 получают 72/72/104/72 соответственно. Ответ с бонусом 30623-07a.htm.'
+  - id: regional_trophies
+    type: kill
+    requires_owner_kill: true
+    cond_from: 2
+    cond_to: 3
+    mob_ids: [20085, 20090, 20234, 20202, 20270, 20552, 20582, 20564, 20601, 20602]
+    drop_items:
+      - id: 2768
+        name: Puncher's Shard
+        count: 10
+        from_mob_ids: [20085]
+      - id: 2769
+        name: Noble Ant's Feeler
+        count: 10
+        from_mob_ids: [20090]
+      - id: 2770
+        name: Drone's Chitin
+        count: 10
+        from_mob_ids: [20234]
+      - id: 2771
+        name: Dead Seeker Fang
+        count: 10
+        from_mob_ids: [20202]
+      - id: 2772
+        name: Overlord Necklace
+        count: 10
+        from_mob_ids: [20270]
+      - id: 2773
+        name: Fettered Soul's Chain
+        count: 10
+        from_mob_ids: [20552]
+      - id: 2774
+        name: Chief's Amulet
+        count: 10
+        from_mob_ids: [20582]
+      - id: 2775
+        name: Enchanted Eye Meat
+        count: 10
+        from_mob_ids: [20564]
+      - id: 2776
+        name: Tamrin Orc's Ring
+        count: 10
+        from_mob_ids: [20601]
+      - id: 2777
+        name: Tamrin Orc's Arrow
+        count: 10
+        from_mob_ids: [20602]
+    notes: 'Гарантированно по одному. Пары моб → предмет: 20085 → 2768, 20090 → 2769, 20234 → 2770, 20202 → 2771,
+      20270 → 2772, 20552 → 2773, 20582 → 2774, 20564 → 2775, 20601 → 2776, 20602 → 2777. После всех десяти партий
+      — cond 3. Маршруты по регионам описаны в 30623-08.htm–30623-12.htm. Gludio: Wastelands и Ant Nest. Dion: Cruma
+      Marshlands и Execution Grounds. Giran: север Гирана и Death Pass. Oren: юг Орена и Ivory Tower. Aden: южная
+      часть региона.'
+  - id: kaien_final_order
+    type: event
+    cond_from: 3
+    cond_to: 4
+    npc_id: 30623
+    dialog_start: 30623-13.htm
+    dialog_bypass: 30623-16.htm
+    give_items:
+      - id: 2778
+        name: Final Order
+        count: 1
+    take_items:
+      - id: 2763
+        count: 1
+      - id: 2764
+        count: 1
+      - id: 2765
+        count: 1
+      - id: 2766
+        count: 1
+      - id: 2767
+        count: 1
+      - id: 2768
+        count: -1
+      - id: 2769
+        count: -1
+      - id: 2770
+        count: -1
+      - id: 2771
+        count: -1
+      - id: 2772
+        count: -1
+      - id: 2773
+        count: -1
+      - id: 2774
+        count: -1
+      - id: 2775
+        count: -1
+      - id: 2776
+        count: -1
+      - id: 2777
+        count: -1
+    notes: Через 30623-15.htm. HTML 30623-16.htm содержит подсказки по финальным целям.
+  - id: final_trophies
+    type: kill
+    requires_owner_kill: true
+    cond_from: 4
+    cond_to: 5
+    mob_ids: [20214, 20217, 20554, 20588, 20604]
+    drop_items:
+      - id: 2779
+        name: Excuro's Skin
+        count: 3
+        from_mob_ids: [20214]
+      - id: 2780
+        name: Krator's Shard
+        count: 3
+        from_mob_ids: [20217]
+      - id: 2781
+        name: Grandi's Skin
+        count: 3
+        from_mob_ids: [20554]
+      - id: 2782
+        name: Timak Orc's Belt
+        count: 3
+        from_mob_ids: [20588]
+      - id: 2783
+        name: Lakin's Mace
+        count: 3
+        from_mob_ids: [20604]
+    notes: 'Гарантированно по одному. Пары моб → предмет: 20214 → 2779, 20217 → 2780, 20554 → 2781, 20588 → 2782,
+      20604 → 2783. Cond 5 после всех пяти партий. 30623-16.htm указывает Cruma Tower для Excuro/Krator, Death Pass
+      для Grandis, запад Орена для Timak и Aden для Lakin.'
+  - id: kaien_finish
+    type: talk
+    cond_from: 5
+    cond_to: completed
+    npc_id: 30623
+    dialog: 30623-18.htm
+    give_items:
+      - id: 2762
+        name: Mark of Duelist
+        count: 1
+    take_items:
+      - id: 2778
+        count: 1
+      - id: 2779
+        count: -1
+      - id: 2780
+        count: -1
+      - id: 2781
+        count: -1
+      - id: 2782
+        count: -1
+      - id: 2783
+        count: -1
+    reward_exp: 47015
+    reward_sp: 20000
+
+  - id: second_class_change
+    type: other
+    cond_from: completed
+    cond_to: completed
+    prerequisites:
+      min_level: 40
+    change_script: SecondClassChange.java
+    class_change_options:
+      - source_class_id: 1
+        target_class_id: 2
+        npc_id: 30109
+        required_item_ids: [2627, 2734, 2762]
+      - source_class_id: 19
+        target_class_id: 21
+        npc_id: 30109
+        required_item_ids: [2627, 3140, 2762]
+      - source_class_id: 32
+        target_class_id: 34
+        npc_id: 31328
+        required_item_ids: [2627, 3172, 2762]
+      - source_class_id: 47
+        target_class_id: 48
+        npc_id: 30513
+        required_item_ids: [2627, 3203, 2762]
+    notes: Обратиться к мастеру основного класса с тремя марками выбранной профессии.

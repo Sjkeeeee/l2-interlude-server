@@ -1,0 +1,199 @@
+# Эталон: Q409 Path to an Elven Oracle. Все id, cond, предметы и награды
+# взяты из data/java/Q409_PathToAnElvenOracle.java, координаты — из data/index/npcs.json.
+schema_version: 1
+slug: q409_path_to_an_elven_oracle
+quest_id: 409
+name: Path to an Elven Oracle
+name_ru: Путь Оракула Евы
+java_file: Q409_PathToAnElvenOracle.java
+html_dir: Q409_PathToAnElvenOracle
+profession_level: 1
+source_class_ids: [25]          # Elven Mystic
+target_class_id: 29             # Elven Oracle
+min_level: 19
+mark_item_id: 1235              # Leaf of Oracle
+rewards:
+  exp: 3200
+  sp: 1130
+  items:
+    - id: 1235
+      name: Leaf of Oracle
+      count: 1
+notes: |
+  Квест первой профессии. Ящеры и Tamil не стоят в мире: их спаунит скрипт
+  рядом с Allana (событие spawn_lizards) и Perrin (диалог 30428-06.htm).
+  После получения листа отнеси его мастеру первой смены (FirstClassChange.java).
+
+npcs:
+  - id: 30293
+    name: Manuel
+    title: Priest
+    role: start
+    spawns:
+      - x: -13487
+        y: 121541
+        z: -2966
+        heading: 16384
+        file: 19_21.xml
+  - id: 30424
+    name: Allana
+    role: talk
+    spawns:
+      - x: -92310
+        y: 154223
+        z: -3284
+        heading: 57344
+        file: 17_22.xml
+  - id: 30428
+    name: Perrin
+    role: talk
+    spawns:
+      - x: -93275
+        y: 147654
+        z: -2674
+        heading: 0
+        file: 17_22.xml
+
+mobs:
+  - id: 27032
+    name: Lizardman Warrior
+    title: Quest Monster
+    spawn_mode: script          # addSpawn рядом с Allana
+  - id: 27033
+    name: Lizardman Scout
+    title: Quest Monster
+    spawn_mode: script
+  - id: 27034
+    name: Lizardman
+    title: Quest Monster
+    spawn_mode: script
+  - id: 27035
+    name: Tamil
+    title: Quest Monster
+    spawn_mode: script          # addSpawn рядом с Perrin
+
+steps:
+  - id: accept
+    type: talk
+    npc_id: 30293
+    cond_from: created
+    cond_to: 1
+    prerequisites:
+      class_id: 25
+      min_level: 19
+      must_not_have_item: 1235
+    dialog_start: 30293-01.htm
+    dialog_bypass: 30293-05.htm
+    give_items:
+      - id: 1231
+        name: Crystal Medallion
+        count: 1
+    notes: "Если класс уже Elven Oracle — 30293-02a.htm, чужой класс — 30293-02.htm, уровень < 19 — 30293-03.htm, лист уже есть — 30293-04.htm."
+
+  - id: spawn_lizards
+    type: event
+    npc_id: 30424
+    cond_from: 1
+    cond_to: 2
+    dialog_start: 30424-01.htm
+    dialog_via: [30424-08.htm, 30424-07.htm, 30424-09.htm]
+    dialog_bypass: spawn_lizards
+    script_spawns:
+      - 27032
+      - 27033
+      - 27034
+    notes: "Скрипт спаунит трёх ящеров у Allana. Мировых точек у них нет."
+
+  - id: kill_lizards
+    type: kill
+    cond_from: 2
+    cond_to: 3
+    mob_ids: [27032, 27033, 27034]
+    drop_items:
+      - id: 1234
+        name: Lizard Captain Order
+        count: 1
+        from_any_of: true
+    notes: "Дроп даётся с любого из трёх, если cond==2 и атакующий — тот же игрок (scriptValue)."
+
+  - id: allana_half_diary
+    type: talk
+    npc_id: 30424
+    cond_from: 3
+    cond_to: 4
+    dialog: 30424-02.htm
+    give_items:
+      - id: 1236
+        name: Half of Diary
+        count: 1
+
+  - id: perrin_spawn_tamil
+    type: talk
+    npc_id: 30428
+    cond_from: 4
+    dialog_start: 30428-01.htm
+    dialog_via: [30428-02.htm, 30428-03.htm]
+    dialog_bypass: 30428-06.htm
+    script_spawns: [27035]
+    notes: "Спаун Tamil рядом с Perrin. Cond пока 4."
+
+  - id: kill_tamil
+    type: kill
+    cond_from: 4
+    cond_to: 5
+    mob_ids: [27035]
+    drop_items:
+      - id: 1275
+        name: "Tamil's Necklace"
+        count: 1
+
+  - id: perrin_money
+    type: talk
+    npc_id: 30428
+    cond_from: 5
+    cond_to: 6
+    dialog: 30428-04.htm
+    take_items:
+      - id: 1275
+        count: -1
+    give_items:
+      - id: 1232
+        name: Swindler's Money
+        count: 1
+
+  - id: allana_diary
+    type: talk
+    npc_id: 30424
+    cond_from: 6
+    cond_to: 7
+    dialog: 30424-04.htm
+    take_items:
+      - id: 1236
+        count: -1
+    give_items:
+      - id: 1233
+        name: Allana's Diary
+        count: 1
+
+  - id: manuel_finish
+    type: talk
+    npc_id: 30293
+    cond_from: 7
+    cond_to: completed
+    dialog: 30293-08.htm
+    take_items:
+      - id: 1233
+        count: 1
+      - id: 1231
+        count: 1
+      - id: 1234
+        count: 1
+      - id: 1232
+        count: 1
+    give_items:
+      - id: 1235
+        name: Leaf of Oracle
+        count: 1
+    reward_exp: 3200
+    reward_sp: 1130
+    notes: "Квест завершается (exitQuest). Лист отнести NPC FirstClassChange для смены класса 25→29."

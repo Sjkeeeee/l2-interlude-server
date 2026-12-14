@@ -1,0 +1,338 @@
+schema_version: 1
+slug: q412_path_to_a_dark_wizard
+quest_id: 412
+name: Path to a Dark Wizard
+java_file: Q412_PathToADarkWizard.java
+html_dir: Q412_PathToADarkWizard
+profession_level: 1
+source_class_ids: [38]
+target_class_id: 39
+min_level: 19
+mark_item_id: 1261
+rewards:
+  exp: 3200
+  sp: 1650
+  items:
+    - id: 1261
+      name: Jewel of Darkness
+      count: 1
+notes: После принятия cond остаётся 1. Три поручения выполняются в любом порядке. Трофеи начисляются
+  только при наличии ключа, свечи или благовония соответствующей ветки. Для мобов 20015, 20022, 20517,
+  20518, 20045 индекс указывает quest_spawn_only, а в Java этого квеста их addSpawn не указан. Координаты
+  и событие появления для них в архиве отсутствуют.
+npcs:
+  - id: 30421
+    name: Varika
+    title: Witch
+    role: start
+    spawns:
+      - x: -44225
+        y: 79721
+        z: -3652
+        heading: 47152
+        file: 18_20.xml
+  - id: 30415
+    name: Charkeren
+    role: talk
+    spawns:
+      - x: -11520
+        y: 57088
+        z: -3724
+        heading: 18384
+        file: 19_19.xml
+  - id: 30418
+    name: Annika
+    role: talk
+    spawns:
+      - x: -46464
+        y: 59263
+        z: -3318
+        heading: 20480
+        file: 18_19.xml
+  - id: 30419
+    name: Arkenia
+    title: Witch
+    role: talk
+    spawns:
+      - x: -44015
+        y: 79683
+        z: -3652
+        heading: 47152
+        file: 18_20.xml
+  - id: 30290
+    name: Xenos
+    title: Grand Master
+    role: change
+    spawns:
+      - x: -84401
+        y: 149606
+        z: -3127
+        heading: 16384
+        file: 17_22.xml
+  - id: 30297
+    name: Tobias
+    title: Grand Master
+    role: change
+    spawns:
+      - x: -12892
+        y: 123143
+        z: -3102
+        heading: 0
+        file: 19_21.xml
+  - id: 30462
+    name: Tronix
+    title: Grand Master
+    role: change
+    spawns:
+      - x: 17168
+        y: 146720
+        z: -3085
+        heading: 2500
+        file: 20_22.xml
+  - id: 30358
+    name: Thifiell
+    title: Tetrarch
+    role: change
+    spawns:
+      - x: 10775
+        y: 14190
+        z: -4242
+        heading: 14500
+        file: 20_18.xml
+mobs:
+  - id: 20015
+    name: Marsh Zombie
+    spawn_mode: world
+  - id: 20022
+    name: Misery Skeleton
+    spawn_mode: world
+  - id: 20517
+    name: Skeleton Hunter
+    spawn_mode: world
+  - id: 20518
+    name: Skeleton Hunter Archer
+    spawn_mode: world
+  - id: 20045
+    name: Skeleton Scout
+    spawn_mode: world
+steps:
+  - id: accept
+    type: event
+    cond_from: created
+    cond_to: 1
+    npc_id: 30421
+    dialog_start: 30421-01.htm
+    dialog_bypass: 30421-05.htm
+    give_items:
+      - id: 1254
+        name: Seed of Despair
+        count: 1
+    prerequisites:
+      class_id: 38
+      min_level: 19
+      must_not_have_item: 1261
+  - id: charkeren_key
+    type: event
+    cond_from: 1
+    cond_to: 1
+    npc_id: 30415
+    dialog_start: 30415-01.htm
+    dialog_bypass: 30415-03.htm
+    give_items:
+      - id: 1277
+        name: Lucky Key
+        count: 1
+    prerequisites:
+      must_not_have_items:
+        - 1253
+        - 1277
+    notes: 'Промежуточные страницы: 30415-02.htm.'
+  - id: collect_family_remains
+    type: kill
+    cond_from: 1
+    cond_to: 1
+    mob_ids: [20015]
+    drop_items:
+      - id: 1257
+        name: Family's Remains
+        count: 3
+    notes: По одному за успешное убийство. Аргумент шанса dropItems — 500000.
+    prerequisites:
+      required_items:
+        - id: 1277
+          count: 1
+  - id: charkeren_seed
+    type: deliver
+    cond_from: 1
+    cond_to: 1
+    npc_id: 30415
+    dialog: 30415-05.htm
+    give_items:
+      - id: 1253
+        name: Seed of Anger
+        count: 1
+    take_items:
+      - id: 1257
+        name: Family's Remains
+        count: -1
+      - id: 1277
+        name: Lucky Key
+        count: 1
+    prerequisites:
+      required_items:
+        - id: 1277
+          count: 1
+        - id: 1257
+          count: 3
+  - id: annika_candle
+    type: event
+    cond_from: 1
+    cond_to: 1
+    npc_id: 30418
+    dialog_start: 30418-01.htm
+    dialog_bypass: 30418-02.htm
+    give_items:
+      - id: 1278
+        name: Candle
+        count: 1
+    prerequisites:
+      must_not_have_items:
+        - 1255
+        - 1278
+  - id: collect_knee_bones
+    type: kill
+    cond_from: 1
+    cond_to: 1
+    mob_ids: [20022, 20517, 20518]
+    drop_items:
+      - id: 1259
+        name: Knee Bone
+        count: 2
+        from_any_of: true
+    notes: По одному за успешное убийство. Аргумент шанса dropItems — 500000 для всех трёх.
+    prerequisites:
+      required_items:
+        - id: 1278
+          count: 1
+  - id: annika_seed
+    type: deliver
+    cond_from: 1
+    cond_to: 1
+    npc_id: 30418
+    dialog: 30418-04.htm
+    give_items:
+      - id: 1255
+        name: Seed of Horror
+        count: 1
+    take_items:
+      - id: 1278
+        name: Candle
+        count: 1
+      - id: 1259
+        name: Knee Bone
+        count: -1
+    prerequisites:
+      required_items:
+        - id: 1278
+          count: 1
+        - id: 1259
+          count: 2
+  - id: arkenia_scent
+    type: talk
+    cond_from: 1
+    cond_to: 1
+    npc_id: 30419
+    dialog: 30419-01.htm
+    give_items:
+      - id: 1279
+        name: Hub Scent
+        count: 1
+    prerequisites:
+      must_not_have_items:
+        - 1256
+        - 1279
+  - id: collect_lunacy_hearts
+    type: kill
+    cond_from: 1
+    cond_to: 1
+    mob_ids: [20045]
+    drop_items:
+      - id: 1260
+        name: Heart of Lunacy
+        count: 3
+    notes: По одному за успешное убийство. Аргумент шанса dropItems — 500000.
+    prerequisites:
+      required_items:
+        - id: 1279
+          count: 1
+  - id: arkenia_seed
+    type: deliver
+    cond_from: 1
+    cond_to: 1
+    npc_id: 30419
+    dialog: 30419-03.htm
+    give_items:
+      - id: 1256
+        name: Seed of Lunacy
+        count: 1
+    take_items:
+      - id: 1260
+        name: Heart of Lunacy
+        count: -1
+      - id: 1279
+        name: Hub Scent
+        count: 1
+    prerequisites:
+      required_items:
+        - id: 1279
+          count: 1
+        - id: 1260
+          count: 3
+  - id: varika_finish
+    type: deliver
+    cond_from: 1
+    cond_to: completed
+    npc_id: 30421
+    dialog: 30421-16.htm
+    give_items:
+      - id: 1261
+        name: Jewel of Darkness
+        count: 1
+    take_items:
+      - id: 1253
+        name: Seed of Anger
+        count: 1
+      - id: 1254
+        name: Seed of Despair
+        count: 1
+      - id: 1255
+        name: Seed of Horror
+        count: 1
+      - id: 1256
+        name: Seed of Lunacy
+        count: 1
+    reward_exp: 3200
+    reward_sp: 1650
+    prerequisites:
+      required_items:
+        - id: 1253
+          count: 1
+        - id: 1255
+          count: 1
+        - id: 1256
+          count: 1
+  - id: change_class
+    type: other
+    npc_id: 30290
+    cond_from: completed
+    cond_to: completed
+    prerequisites:
+      class_id: 38
+      min_level: 20
+      must_have_item: 1261
+    take_items:
+      - id: 1261
+        name: Jewel of Darkness
+        count: 1
+    notes: 'В FirstClassChange.java выбрать Dark Wizard (событие DW). Нужен основной класс. Мастера:
+      30290, 30297, 30462, 30358.'

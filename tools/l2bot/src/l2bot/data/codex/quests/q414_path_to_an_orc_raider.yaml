@@ -1,0 +1,278 @@
+schema_version: 1
+slug: q414_path_to_an_orc_raider
+quest_id: 414
+name: Path To An Orc Raider
+java_file: Q414_PathToAnOrcRaider.java
+html_dir: Q414_PathToAnOrcRaider
+profession_level: 1
+source_class_ids: [44]
+target_class_id: 45
+min_level: 19
+mark_item_id: 1592
+rewards:
+  exp: 3200
+  sp: 2360
+  items:
+    - id: 1592
+      name: Mark of Raider
+      count: 1
+notes: Kuruka Ratman Leader 27045 появляется при смерти Goblin Tomb Raider Leader 20320, когда число
+  Green Blood больше результата Rnd.get(20). После зубов Karukia предлагает выбрать одну из двух веток.
+  Для мобов 20320, 27054, 27320 индекс указывает quest_spawn_only, а в Java этого квеста их addSpawn
+  не указан. Координаты и событие появления для них в архиве отсутствуют.
+npcs:
+  - id: 30570
+    name: Karukia
+    title: Prefect
+    role: start
+    spawns:
+      - x: -45952
+        y: -114496
+        z: -199
+        heading: 32768
+        file: 18_14.xml
+  - id: 30501
+    name: Kasman
+    title: Prefect
+    role: talk
+    spawns:
+      - x: -80448
+        y: 153408
+        z: -3176
+        heading: 32000
+        file: 17_22.xml
+  - id: 31978
+    name: Tazeer
+    title: Prefect
+    role: talk
+    spawns:
+      - x: 90004
+        y: -143288
+        z: -1525
+        heading: 7000
+        file: 22_13.xml
+  - id: 30565
+    name: Kakai
+    title: Flame Lord
+    role: change
+    spawns:
+      - x: -46768
+        y: -113610
+        z: -3
+        heading: 0
+        file: 18_14.xml
+  - id: 30500
+    name: Osborn
+    title: High Prefect
+    role: change
+    spawns:
+      - x: -80386
+        y: 153282
+        z: -3176
+        heading: 32000
+        file: 17_22.xml
+  - id: 30505
+    name: Drikus
+    title: High Prefect
+    role: change
+    spawns:
+      - x: -12823
+        y: 124887
+        z: -3126
+        heading: 0
+        file: 19_21.xml
+  - id: 30508
+    name: Castor
+    title: High Prefect
+    role: change
+    spawns:
+      - x: 19932
+        y: 143232
+        z: -3040
+        heading: 63000
+        file: 20_22.xml
+  - id: 32097
+    name: Finker
+    title: High Prefect
+    role: change
+    spawns:
+      - x: 89943
+        y: -143213
+        z: -1525
+        heading: 62136
+        file: 22_13.xml
+mobs:
+  - id: 20320
+    name: Goblin Tomb Raider Leader
+    spawn_mode: world
+  - id: 27045
+    name: Kuruka Ratman Leader
+    title: Quest Monster
+    spawn_mode: script
+  - id: 27054
+    name: Umbar Orc
+    title: Quest Monster
+    spawn_mode: world
+  - id: 27320
+    name: Timora Orc
+    title: Quest Monster
+    spawn_mode: world
+steps:
+  - id: accept
+    type: event
+    cond_from: created
+    cond_to: 1
+    npc_id: 30570
+    dialog_start: 30570-01.htm
+    dialog_bypass: 30570-05.htm
+    give_items:
+      - id: 1579
+        name: Goblin Dwelling Map
+        count: 1
+    prerequisites:
+      class_id: 44
+      min_level: 19
+      must_not_have_item: 1592
+  - id: spawn_kuruka
+    type: kill
+    cond_from: 1
+    cond_to: 1
+    mob_ids: [20320]
+    drop_items:
+      - id: 1578
+        name: Green Blood
+        count: 1
+    notes: Если Green Blood ≤ Rnd.get(20), выдаётся ещё одна единица. Иначе все Green Blood расходуются
+      и рядом с убитым 20320 появляется 27045 на 300000 мс.
+    take_items:
+      - id: 1578
+        name: Green Blood
+        count: -1
+    script_spawns: [27045]
+  - id: collect_kuruka_teeth
+    type: kill
+    cond_from: 1
+    cond_to: 2
+    mob_ids: [27045]
+    drop_items:
+      - id: 1580
+        name: Kuruka Ratman Tooth
+        count: 10
+    notes: По одному зубу за убийство, повторяй появление 27045 до десяти.
+  - id: choose_kasman
+    type: event
+    cond_from: 2
+    cond_to: 3
+    npc_id: 30570
+    dialog_start: 30570-07.htm
+    dialog_bypass: 30570-07a.htm
+    give_items:
+      - id: 1589
+        name: Betrayer's Report
+        count: 1
+    take_items:
+      - id: 1579
+        name: Goblin Dwelling Map
+        count: 1
+      - id: 1580
+        name: Kuruka Ratman Tooth
+        count: -1
+  - id: collect_betrayer_heads
+    type: kill
+    cond_from: 3
+    cond_to: 4
+    mob_ids: [27054]
+    drop_items:
+      - id: 1591
+        name: Head of Betrayer
+        count: 2
+    notes: По одной голове за успешное убийство. Аргумент шанса dropItems — 200000.
+  - id: kasman_finish
+    type: deliver
+    cond_from: 4
+    cond_to: completed
+    npc_id: 30501
+    dialog: 30501-03.htm
+    give_items:
+      - id: 1592
+        name: Mark of Raider
+        count: 1
+    take_items:
+      - id: 1589
+        name: Betrayer's Report
+        count: 1
+      - id: 1591
+        name: Head of Betrayer
+        count: -1
+    reward_exp: 3200
+    reward_sp: 2360
+  - id: choose_tazeer
+    type: event
+    cond_from: 2
+    cond_to: 5
+    npc_id: 30570
+    dialog_start: 30570-07.htm
+    dialog_bypass: 30570-07b.htm
+    give_items:
+      - id: 1590
+        name: Betrayer's Report
+        count: 1
+    take_items:
+      - id: 1579
+        name: Goblin Dwelling Map
+        count: 1
+      - id: 1580
+        name: Kuruka Ratman Tooth
+        count: -1
+  - id: tazeer_request
+    type: event
+    cond_from: 5
+    cond_to: 6
+    npc_id: 31978
+    dialog_start: 31978-01.htm
+    dialog_bypass: 31978-03.htm
+    notes: 'Промежуточные страницы: 31978-02.htm.'
+  - id: collect_timora_head
+    type: kill
+    cond_from: 6
+    cond_to: 7
+    mob_ids: [27320]
+    drop_items:
+      - id: 8544
+        name: Timora Orc's Head
+        count: 1
+    notes: Аргумент шанса dropItems — 600000.
+  - id: tazeer_finish
+    type: deliver
+    cond_from: 7
+    cond_to: completed
+    npc_id: 31978
+    dialog: 31978-05.htm
+    give_items:
+      - id: 1592
+        name: Mark of Raider
+        count: 1
+    take_items:
+      - id: 1590
+        name: Betrayer's Report
+        count: 1
+      - id: 8544
+        name: Timora Orc's Head
+        count: 1
+    reward_exp: 3200
+    reward_sp: 2360
+  - id: change_class
+    type: other
+    npc_id: 30565
+    cond_from: completed
+    cond_to: completed
+    prerequisites:
+      class_id: 44
+      min_level: 20
+      must_have_item: 1592
+    take_items:
+      - id: 1592
+        name: Mark of Raider
+        count: 1
+    notes: 'В FirstClassChange.java выбрать Orc Raider (событие OR). Нужен основной класс. Мастера:
+      30565, 30500, 30505, 30508, 32097.'

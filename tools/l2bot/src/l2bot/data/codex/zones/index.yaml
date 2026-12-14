@@ -1,0 +1,257 @@
+schema_version: 1
+races:
+  human:
+    start_town: talking_island_village
+    levels:
+      1: [talking_island_outskirts]
+      2: [talking_island_outskirts]
+      3: [talking_island_outskirts]
+      4: [talking_island_outskirts, talking_island_western_fields]
+      5: [talking_island_outskirts, talking_island_western_fields]
+      6: [talking_island_western_fields]
+      7: [talking_island_western_fields, talking_island_werewolf_trails]
+      8: [talking_island_western_fields, talking_island_werewolf_trails]
+      9: [talking_island_werewolf_trails]
+      10: [talking_island_werewolf_trails, talking_island_stone_spider_ridge]
+      11: [talking_island_werewolf_trails, talking_island_stone_spider_ridge]
+      12: [talking_island_werewolf_trails, talking_island_stone_spider_ridge]
+      13: [talking_island_stone_spider_ridge]
+      14: [talking_island_stone_spider_ridge, gludin_langk_fields, gludio_ratman_road]
+      15: [talking_island_stone_spider_ridge, talking_island_elven_ruins, gludin_langk_fields,
+        gludio_ratman_road]
+      16: [talking_island_stone_spider_ridge, talking_island_elven_ruins, gludin_langk_fields,
+        gludio_ratman_road, gludio_undead_ruins]
+      17: [talking_island_elven_ruins, gludin_langk_fields, gludio_ratman_road, gludio_undead_ruins]
+      18: [talking_island_elven_ruins, gludin_langk_fields, gludio_ratman_road, gludio_undead_ruins]
+      19: [talking_island_elven_ruins, gludin_langk_fields, gludin_northern_hunting_fields,
+        gludio_ratman_road, gludio_undead_ruins]
+      20: [talking_island_elven_ruins, gludin_northern_hunting_fields, gludio_undead_ruins, dion_outskirts]
+      21: [talking_island_elven_ruins, gludin_northern_hunting_fields, gludio_undead_ruins,
+        gludio_maille_fields, dion_outskirts]
+      22: [talking_island_elven_ruins, gludin_northern_hunting_fields, gludio_undead_ruins,
+        gludio_maille_fields, dion_outskirts]
+      23: [gludin_northern_hunting_fields, gludio_undead_ruins, gludio_maille_fields, dion_outskirts]
+      24: [gludin_northern_hunting_fields, gludio_maille_fields, dion_outskirts, cruma_marshlands_edge]
+      25: [gludin_northern_hunting_fields, gludio_maille_fields, cruma_marshlands_edge, giran_west_execution_grounds]
+      26: [gludio_maille_fields, cruma_marshlands_edge, giran_west_execution_grounds, gludin_orc_barracks]
+      27: [gludio_maille_fields, cruma_marshlands_edge, giran_west_execution_grounds, gludin_orc_barracks]
+      28: [gludio_maille_fields, cruma_marshlands_edge, giran_west_execution_grounds, gludin_orc_barracks]
+      29: [gludio_maille_fields, cruma_marshlands_edge, cruma_marshlands_inner, giran_west_execution_grounds,
+        gludin_orc_barracks]
+      30: [gludio_maille_fields, cruma_marshlands_edge, cruma_marshlands_inner,
+        giran_west_execution_grounds, giran_west_breka_fields, gludin_orc_barracks, gludio_ant_nest]
+      31: [cruma_marshlands_inner, giran_west_execution_grounds, giran_west_breka_fields,
+        gludin_orc_barracks, gludio_ant_nest]
+      32: [cruma_marshlands_inner, giran_west_execution_grounds, giran_west_breka_fields,
+        gludin_orc_barracks, gludio_ant_nest]
+      33: [cruma_marshlands_inner, giran_west_execution_grounds, giran_west_breka_fields,
+        gludin_orc_barracks, gludio_ant_nest]
+      34: [cruma_marshlands_inner, giran_west_execution_grounds, giran_west_breka_fields,
+        oren_leto_lizardman_fields, gludin_orc_barracks, gludio_ant_nest]
+      35: [cruma_marshlands_inner, giran_west_breka_fields, giran_west_death_pass,
+        oren_leto_lizardman_fields, gludio_ant_nest]
+      36: [cruma_marshlands_inner, giran_west_breka_fields, giran_west_death_pass, oren_leto_lizardman_fields]
+      37: [giran_west_death_pass, oren_leto_lizardman_fields, oren_leto_shaman_grounds]
+      38: [giran_west_death_pass, oren_leto_lizardman_fields, oren_leto_shaman_grounds]
+      39: [giran_west_death_pass, oren_leto_shaman_grounds]
+      40: [giran_west_death_pass, oren_leto_shaman_grounds]
+  elf:
+    start_town: elven_village
+    levels:
+      1: [elven_village_outskirts]
+      2: [elven_village_outskirts]
+      3: [elven_village_outskirts]
+      4: [elven_village_outskirts]
+      5: [elven_village_outskirts, elven_forest_kaboo_paths]
+      6: [elven_forest_kaboo_paths]
+      7: [elven_forest_kaboo_paths]
+      8: [elven_forest_kaboo_paths]
+      9: [elven_forest_kaboo_paths, elven_forest_dryad_groves]
+      10: [elven_forest_kaboo_paths, elven_forest_dryad_groves]
+      11: [elven_forest_dryad_groves]
+      12: [elven_forest_dryad_groves]
+      13: [elven_forest_dryad_groves]
+      14: [elven_forest_dryad_groves, gludin_langk_fields, gludio_ratman_road]
+      15: [elven_forest_dryad_groves, gludin_langk_fields, gludio_ratman_road]
+      16: [elven_forest_dryad_groves, gludin_langk_fields, gludio_ratman_road, gludio_undead_ruins]
+      17: [gludin_langk_fields, gludio_ratman_road, gludio_undead_ruins]
+      18: [gludin_langk_fields, gludio_ratman_road, gludio_undead_ruins]
+      19: [gludin_langk_fields, gludin_northern_hunting_fields, gludio_ratman_road, gludio_undead_ruins]
+      20: [gludin_northern_hunting_fields, gludio_undead_ruins, dion_outskirts]
+      21: [gludin_northern_hunting_fields, gludio_undead_ruins, gludio_maille_fields, dion_outskirts]
+      22: [gludin_northern_hunting_fields, gludio_undead_ruins, gludio_maille_fields, dion_outskirts]
+      23: [gludin_northern_hunting_fields, gludio_undead_ruins, gludio_maille_fields, dion_outskirts]
+      24: [gludin_northern_hunting_fields, gludio_maille_fields, dion_outskirts, cruma_marshlands_edge]
+      25: [gludin_northern_hunting_fields, gludio_maille_fields, cruma_marshlands_edge, giran_west_execution_grounds]
+      26: [gludio_maille_fields, cruma_marshlands_edge, giran_west_execution_grounds, gludin_orc_barracks]
+      27: [gludio_maille_fields, cruma_marshlands_edge, giran_west_execution_grounds, gludin_orc_barracks]
+      28: [gludio_maille_fields, cruma_marshlands_edge, giran_west_execution_grounds, gludin_orc_barracks]
+      29: [gludio_maille_fields, cruma_marshlands_edge, cruma_marshlands_inner, giran_west_execution_grounds,
+        gludin_orc_barracks]
+      30: [gludio_maille_fields, cruma_marshlands_edge, cruma_marshlands_inner,
+        giran_west_execution_grounds, giran_west_breka_fields, gludin_orc_barracks, gludio_ant_nest]
+      31: [cruma_marshlands_inner, giran_west_execution_grounds, giran_west_breka_fields,
+        gludin_orc_barracks, gludio_ant_nest]
+      32: [cruma_marshlands_inner, giran_west_execution_grounds, giran_west_breka_fields,
+        gludin_orc_barracks, gludio_ant_nest]
+      33: [cruma_marshlands_inner, giran_west_execution_grounds, giran_west_breka_fields,
+        gludin_orc_barracks, gludio_ant_nest]
+      34: [cruma_marshlands_inner, giran_west_execution_grounds, giran_west_breka_fields,
+        oren_leto_lizardman_fields, gludin_orc_barracks, gludio_ant_nest]
+      35: [cruma_marshlands_inner, giran_west_breka_fields, giran_west_death_pass,
+        oren_leto_lizardman_fields, gludio_ant_nest]
+      36: [cruma_marshlands_inner, giran_west_breka_fields, giran_west_death_pass, oren_leto_lizardman_fields]
+      37: [giran_west_death_pass, oren_leto_lizardman_fields, oren_leto_shaman_grounds]
+      38: [giran_west_death_pass, oren_leto_lizardman_fields, oren_leto_shaman_grounds]
+      39: [giran_west_death_pass, oren_leto_shaman_grounds]
+      40: [giran_west_death_pass, oren_leto_shaman_grounds]
+  dark_elf:
+    start_town: dark_elven_village
+    levels:
+      1: [dark_elven_village_outskirts]
+      2: [dark_elven_village_outskirts]
+      3: [dark_elven_village_outskirts]
+      4: [dark_elven_village_outskirts]
+      5: [dark_elven_village_outskirts, dark_elven_imp_fields]
+      6: [dark_elven_imp_fields]
+      7: [dark_elven_imp_fields]
+      8: [dark_elven_imp_fields]
+      9: [dark_elven_imp_fields, dark_elven_vaiss_passage]
+      10: [dark_elven_vaiss_passage]
+      11: [dark_elven_vaiss_passage]
+      12: [dark_elven_vaiss_passage, dark_elven_swampland]
+      13: [dark_elven_vaiss_passage, dark_elven_swampland]
+      14: [dark_elven_swampland, gludin_langk_fields, gludio_ratman_road]
+      15: [dark_elven_swampland, gludin_langk_fields, gludio_ratman_road]
+      16: [dark_elven_swampland, gludin_langk_fields, gludio_ratman_road, gludio_undead_ruins]
+      17: [gludin_langk_fields, gludio_ratman_road, gludio_undead_ruins]
+      18: [gludin_langk_fields, gludio_ratman_road, gludio_undead_ruins]
+      19: [gludin_langk_fields, gludin_northern_hunting_fields, gludio_ratman_road, gludio_undead_ruins]
+      20: [gludin_northern_hunting_fields, gludio_undead_ruins, dion_outskirts]
+      21: [gludin_northern_hunting_fields, gludio_undead_ruins, gludio_maille_fields, dion_outskirts]
+      22: [gludin_northern_hunting_fields, gludio_undead_ruins, gludio_maille_fields, dion_outskirts]
+      23: [gludin_northern_hunting_fields, gludio_undead_ruins, gludio_maille_fields, dion_outskirts]
+      24: [gludin_northern_hunting_fields, gludio_maille_fields, dion_outskirts, cruma_marshlands_edge]
+      25: [gludin_northern_hunting_fields, gludio_maille_fields, cruma_marshlands_edge, giran_west_execution_grounds]
+      26: [gludio_maille_fields, cruma_marshlands_edge, giran_west_execution_grounds, gludin_orc_barracks]
+      27: [gludio_maille_fields, cruma_marshlands_edge, giran_west_execution_grounds, gludin_orc_barracks]
+      28: [gludio_maille_fields, cruma_marshlands_edge, giran_west_execution_grounds, gludin_orc_barracks]
+      29: [gludio_maille_fields, cruma_marshlands_edge, cruma_marshlands_inner, giran_west_execution_grounds,
+        gludin_orc_barracks]
+      30: [gludio_maille_fields, cruma_marshlands_edge, cruma_marshlands_inner,
+        giran_west_execution_grounds, giran_west_breka_fields, gludin_orc_barracks, gludio_ant_nest]
+      31: [cruma_marshlands_inner, giran_west_execution_grounds, giran_west_breka_fields,
+        gludin_orc_barracks, gludio_ant_nest]
+      32: [cruma_marshlands_inner, giran_west_execution_grounds, giran_west_breka_fields,
+        gludin_orc_barracks, gludio_ant_nest]
+      33: [cruma_marshlands_inner, giran_west_execution_grounds, giran_west_breka_fields,
+        gludin_orc_barracks, gludio_ant_nest]
+      34: [cruma_marshlands_inner, giran_west_execution_grounds, giran_west_breka_fields,
+        oren_leto_lizardman_fields, gludin_orc_barracks, gludio_ant_nest]
+      35: [cruma_marshlands_inner, giran_west_breka_fields, giran_west_death_pass,
+        oren_leto_lizardman_fields, gludio_ant_nest]
+      36: [cruma_marshlands_inner, giran_west_breka_fields, giran_west_death_pass, oren_leto_lizardman_fields]
+      37: [giran_west_death_pass, oren_leto_lizardman_fields, oren_leto_shaman_grounds]
+      38: [giran_west_death_pass, oren_leto_lizardman_fields, oren_leto_shaman_grounds]
+      39: [giran_west_death_pass, oren_leto_shaman_grounds]
+      40: [giran_west_death_pass, oren_leto_shaman_grounds]
+  orc:
+    start_town: orc_village
+    levels:
+      1: [orc_village_outskirts]
+      2: [orc_village_outskirts]
+      3: [orc_village_outskirts]
+      4: [orc_village_outskirts]
+      5: [orc_village_outskirts, orc_village_foothills]
+      6: [orc_village_foothills]
+      7: [orc_village_foothills]
+      8: [orc_village_foothills]
+      9: [orc_village_foothills, immortal_plateau_western_trails]
+      10: [orc_village_foothills, immortal_plateau_western_trails]
+      11: [immortal_plateau_western_trails]
+      12: [immortal_plateau_western_trails]
+      13: [immortal_plateau_western_trails, immortal_plateau_kasha_fields]
+      14: [immortal_plateau_kasha_fields, gludin_langk_fields, gludio_ratman_road]
+      15: [immortal_plateau_kasha_fields, gludin_langk_fields, gludio_ratman_road]
+      16: [immortal_plateau_kasha_fields, gludin_langk_fields, gludio_ratman_road, gludio_undead_ruins]
+      17: [gludin_langk_fields, gludio_ratman_road, gludio_undead_ruins]
+      18: [gludin_langk_fields, gludio_ratman_road, gludio_undead_ruins]
+      19: [gludin_langk_fields, gludin_northern_hunting_fields, gludio_ratman_road, gludio_undead_ruins]
+      20: [gludin_northern_hunting_fields, gludio_undead_ruins, dion_outskirts]
+      21: [gludin_northern_hunting_fields, gludio_undead_ruins, gludio_maille_fields, dion_outskirts]
+      22: [gludin_northern_hunting_fields, gludio_undead_ruins, gludio_maille_fields, dion_outskirts]
+      23: [gludin_northern_hunting_fields, gludio_undead_ruins, gludio_maille_fields, dion_outskirts]
+      24: [gludin_northern_hunting_fields, gludio_maille_fields, dion_outskirts, cruma_marshlands_edge]
+      25: [gludin_northern_hunting_fields, gludio_maille_fields, cruma_marshlands_edge, giran_west_execution_grounds]
+      26: [gludio_maille_fields, cruma_marshlands_edge, giran_west_execution_grounds, gludin_orc_barracks]
+      27: [gludio_maille_fields, cruma_marshlands_edge, giran_west_execution_grounds, gludin_orc_barracks]
+      28: [gludio_maille_fields, cruma_marshlands_edge, giran_west_execution_grounds, gludin_orc_barracks]
+      29: [gludio_maille_fields, cruma_marshlands_edge, cruma_marshlands_inner, giran_west_execution_grounds,
+        gludin_orc_barracks]
+      30: [gludio_maille_fields, cruma_marshlands_edge, cruma_marshlands_inner,
+        giran_west_execution_grounds, giran_west_breka_fields, gludin_orc_barracks, gludio_ant_nest]
+      31: [cruma_marshlands_inner, giran_west_execution_grounds, giran_west_breka_fields,
+        gludin_orc_barracks, gludio_ant_nest]
+      32: [cruma_marshlands_inner, giran_west_execution_grounds, giran_west_breka_fields,
+        gludin_orc_barracks, gludio_ant_nest]
+      33: [cruma_marshlands_inner, giran_west_execution_grounds, giran_west_breka_fields,
+        gludin_orc_barracks, gludio_ant_nest]
+      34: [cruma_marshlands_inner, giran_west_execution_grounds, giran_west_breka_fields,
+        oren_leto_lizardman_fields, gludin_orc_barracks, gludio_ant_nest]
+      35: [cruma_marshlands_inner, giran_west_breka_fields, giran_west_death_pass,
+        oren_leto_lizardman_fields, gludio_ant_nest]
+      36: [cruma_marshlands_inner, giran_west_breka_fields, giran_west_death_pass, oren_leto_lizardman_fields]
+      37: [giran_west_death_pass, oren_leto_lizardman_fields, oren_leto_shaman_grounds]
+      38: [giran_west_death_pass, oren_leto_lizardman_fields, oren_leto_shaman_grounds]
+      39: [giran_west_death_pass, oren_leto_shaman_grounds]
+      40: [giran_west_death_pass, oren_leto_shaman_grounds]
+  dwarf:
+    start_town: dwarven_village
+    levels:
+      1: [dwarven_village_outskirts]
+      2: [dwarven_village_outskirts]
+      3: [dwarven_village_outskirts]
+      4: [dwarven_village_outskirts]
+      5: [dwarven_village_outskirts, dwarven_village_utuku_fields]
+      6: [dwarven_village_utuku_fields]
+      7: [dwarven_village_utuku_fields]
+      8: [dwarven_village_utuku_fields]
+      9: [dwarven_village_utuku_fields, dwarven_village_akaste_mines]
+      10: [dwarven_village_utuku_fields, dwarven_village_akaste_mines]
+      11: [dwarven_village_akaste_mines]
+      12: [dwarven_village_akaste_mines]
+      13: [dwarven_village_akaste_mines]
+      14: [dwarven_village_akaste_mines, gludin_langk_fields, gludio_ratman_road]
+      15: [dwarven_village_akaste_mines, gludin_langk_fields, gludio_ratman_road]
+      16: [dwarven_village_akaste_mines, gludin_langk_fields, gludio_ratman_road, gludio_undead_ruins]
+      17: [gludin_langk_fields, gludio_ratman_road, gludio_undead_ruins]
+      18: [gludin_langk_fields, gludio_ratman_road, gludio_undead_ruins]
+      19: [gludin_langk_fields, gludin_northern_hunting_fields, gludio_ratman_road, gludio_undead_ruins]
+      20: [gludin_northern_hunting_fields, gludio_undead_ruins, dion_outskirts]
+      21: [gludin_northern_hunting_fields, gludio_undead_ruins, gludio_maille_fields, dion_outskirts]
+      22: [gludin_northern_hunting_fields, gludio_undead_ruins, gludio_maille_fields, dion_outskirts]
+      23: [gludin_northern_hunting_fields, gludio_undead_ruins, gludio_maille_fields, dion_outskirts]
+      24: [gludin_northern_hunting_fields, gludio_maille_fields, dion_outskirts, cruma_marshlands_edge]
+      25: [gludin_northern_hunting_fields, gludio_maille_fields, cruma_marshlands_edge, giran_west_execution_grounds]
+      26: [gludio_maille_fields, cruma_marshlands_edge, giran_west_execution_grounds, gludin_orc_barracks]
+      27: [gludio_maille_fields, cruma_marshlands_edge, giran_west_execution_grounds, gludin_orc_barracks]
+      28: [gludio_maille_fields, cruma_marshlands_edge, giran_west_execution_grounds, gludin_orc_barracks]
+      29: [gludio_maille_fields, cruma_marshlands_edge, cruma_marshlands_inner, giran_west_execution_grounds,
+        gludin_orc_barracks]
+      30: [gludio_maille_fields, cruma_marshlands_edge, cruma_marshlands_inner,
+        giran_west_execution_grounds, giran_west_breka_fields, gludin_orc_barracks, gludio_ant_nest]
+      31: [cruma_marshlands_inner, giran_west_execution_grounds, giran_west_breka_fields,
+        gludin_orc_barracks, gludio_ant_nest]
+      32: [cruma_marshlands_inner, giran_west_execution_grounds, giran_west_breka_fields,
+        gludin_orc_barracks, gludio_ant_nest]
+      33: [cruma_marshlands_inner, giran_west_execution_grounds, giran_west_breka_fields,
+        gludin_orc_barracks, gludio_ant_nest]
+      34: [cruma_marshlands_inner, giran_west_execution_grounds, giran_west_breka_fields,
+        oren_leto_lizardman_fields, gludin_orc_barracks, gludio_ant_nest]
+      35: [cruma_marshlands_inner, giran_west_breka_fields, giran_west_death_pass,
+        oren_leto_lizardman_fields, gludio_ant_nest]
+      36: [cruma_marshlands_inner, giran_west_breka_fields, giran_west_death_pass, oren_leto_lizardman_fields]
+      37: [giran_west_death_pass, oren_leto_lizardman_fields, oren_leto_shaman_grounds]
+      38: [giran_west_death_pass, oren_leto_lizardman_fields, oren_leto_shaman_grounds]
+      39: [giran_west_death_pass, oren_leto_shaman_grounds]
+      40: [giran_west_death_pass, oren_leto_shaman_grounds]

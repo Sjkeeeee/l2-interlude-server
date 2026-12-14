@@ -1,0 +1,87 @@
+schema_version: 1
+id: talking_island_stone_spider_ridge
+name:
+  en: Talking Island Stone and Spider Ridge
+  ru: Каменная гряда и пауки Говорящего Острова
+level_range: [10, 16]
+nearest_town:
+  id: talking_island_village
+  name_en: Talking Island Village
+  name_ru: Деревня Говорящего Острова
+  gatekeeper_npc_id: 30006
+  gatekeeper_name: Roxxy
+  gatekeeper_pos: {x: -84108, y: 244604, z: -3729, heading: 40960, file: 17_25.xml}
+recommended: both
+hunting_points:
+  - id: werewolf_and_golem_field
+    x: -105530
+    y: 232914
+    z: -3580
+    radius: 2780
+    file: 16_25.xml
+    territory: gludio31_1625_11
+  - id: orc_and_golem_field
+    x: -104375
+    y: 226338
+    z: -3489
+    radius: 4908
+    file: 16_24.xml
+    territory: gludio31_1624_01
+  - id: spider_ridge
+    x: -117531
+    y: 227505
+    z: -2686
+    radius: 2614
+    file: 16_24.xml
+    territory: gludio31_1624_09
+monsters:
+  - id: 20343
+    name: Werewolf Hunter
+    level: 10
+    aggressive: true
+    aggro_range: 1000
+    clan: werewolf_clan
+  - id: 20098
+    name: Orc Fighter Leader
+    level: 12
+    aggressive: true
+    aggro_range: 1000
+    clan: orc_clan
+  - id: 20342
+    name: Werewolf Chieftain
+    level: 12
+    aggressive: true
+    aggro_range: 1000
+    clan: werewolf_clan
+  - id: 20016
+    name: Stone Golem
+    level: 13
+    aggressive: true
+    aggro_range: 1000
+    clan: npc_clan_20016
+  - id: 20101
+    name: Crasher
+    level: 14
+    aggressive: true
+    aggro_range: 1000
+    clan: npc_clan_20101
+  - id: 20103
+    name: Giant Spider
+    level: 15
+    aggressive: true
+    aggro_range: 1000
+    clan: npc_clan_20103
+  - id: 20106
+    name: Talon Spider
+    level: 16
+    aggressive: true
+    aggro_range: 1000
+    clan: npc_clan_20106
+dangers:
+  packs:
+    - clan: werewolf_clan
+      monster_ids: [20132, 20342, 20343]
+  raid_bosses: []
+  strong_mobs: []
+notes: На нижней границе диапазона начните с Werewolf Hunter. Crasher, Giant Spider и Talon Spider находятся на
+  spider_ridge.

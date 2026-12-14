@@ -1,0 +1,815 @@
+schema_version: 1
+slug: q229_test_of_witchcraft
+quest_id: 229
+name: Test Of Witchcraft
+java_file: Q229_TestOfWitchcraft.java
+html_dir: Q229_TestOfWitchcraft
+profession_level: 2
+kill_credit: last_hit
+quest_role: test
+source_class_ids: &id001
+  - 4
+  - 11
+  - 32
+target_class_ids:
+  - 6
+  - 13
+  - 33
+min_level: 39
+mark_item_id: 3307
+rewards:
+  exp: 139796
+  sp: 40000
+  items:
+    - id: 3307
+      name: Mark of Witchcraft
+      count: 1
+notes: На cond 2 соберите все шесть разных Aklantoth Gem. Для 4–6 скрипт использует счётчик gem456. Первый Zeruel
+  у Orim исчезает после попадания. Второго у Evert должен поразить и добить один персонаж, вооружённый Sword
+  of Binding при отметке цели.
+npcs:
+  - id: 30630
+    name: Orim
+    title: Shadow
+    role: start
+    spawns:
+      - x: 69976
+        y: 109692
+        z: -3702
+        heading: 0
+        file: 22_21.xml
+  - id: 30063
+    name: Lara
+    title: Trader
+    role: talk
+    spawns:
+      - x: 19223
+        y: 146228
+        z: -3069
+        heading: 49152
+        file: 20_22.xml
+  - id: 30098
+    name: Alexandria
+    title: Trader
+    role: talk
+    spawns:
+      - x: 79599
+        y: 145457
+        z: -3494
+        heading: 0
+        file: 22_22.xml
+  - id: 30110
+    name: Iker
+    title: Magister
+    role: talk
+    spawns:
+      - x: 85289
+        y: 153341
+        z: -3494
+        heading: 57344
+        file: 22_22.xml
+  - id: 30188
+    name: Vadin
+    title: Priest
+    role: talk
+    spawns:
+      - x: 83469
+        y: 53215
+        z: -1454
+        heading: 0
+        file: 22_19.xml
+  - id: 30314
+    name: Nestle
+    title: Trader
+    role: talk
+    spawns:
+      - x: -80108
+        y: 153307
+        z: -3162
+        heading: 0
+        file: 17_22.xml
+  - id: 30417
+    name: Sir Klaus Vasper
+    role: talk
+    spawns:
+      - x: -82437
+        y: 150282
+        z: -3129
+        heading: 16384
+        file: 17_22.xml
+  - id: 30435
+    name: Leopold
+    role: talk
+    spawns:
+      - x: -79705
+        y: 155131
+        z: -3176
+        heading: 49152
+        file: 17_22.xml
+  - id: 30476
+    name: Kaira
+    title: Magister
+    role: talk
+    spawns:
+      - x: 78928
+        y: 149041
+        z: -3596
+        heading: 0
+        file: 22_22.xml
+  - id: 30631
+    name: Roderik
+    title: Warden
+    role: talk
+    spawns:
+      - x: 44694
+        y: 146500
+        z: -3682
+        heading: 12288
+        file: 21_22.xml
+  - id: 30632
+    name: Endrigo
+    title: Warden
+    role: talk
+    spawns:
+      - x: 45411
+        y: 149100
+        z: -3681
+        heading: 42000
+        file: 21_22.xml
+  - id: 30633
+    name: Evert
+    title: Fisher
+    role: talk
+    spawns:
+      - x: 13258
+        y: 169790
+        z: -3705
+        heading: 1000
+        file: 20_23.xml
+  - id: 30109
+    name: Hannavalt
+    title: Grand Master
+    role: change
+    spawns:
+      - x: 85655
+        y: 146471
+        z: -3399
+        heading: 32768
+        file: 22_22.xml
+  - id: 30115
+    name: Jurek
+    title: Grand Magister
+    role: change
+    spawns:
+      - x: 85823
+        y: 153248
+        z: -3494
+        heading: 49152
+        file: 22_22.xml
+  - id: 30195
+    name: Brecson
+    title: Grand Master
+    role: change
+    spawns:
+      - x: 83201
+        y: 55005
+        z: -1508
+        heading: 49152
+        file: 22_19.xml
+mobs:
+  - id: 20557
+    name: Dire Wyrm
+    spawn_mode: world
+    notes: В индексе нет мировых точек. В Java этого квеста есть обработчик убийства, а отдельный вызов моба
+      не указан.
+  - id: 20565
+    name: Enchanted Stone Golem
+    spawn_mode: world
+    notes: В индексе нет мировых точек. В Java этого квеста есть обработчик убийства, а отдельный вызов моба
+      не указан.
+  - id: 20577
+    name: Leto Lizardman
+    spawn_mode: world
+    notes: В индексе нет мировых точек. В Java этого квеста есть обработчик убийства, а отдельный вызов моба
+      не указан.
+  - id: 20578
+    name: Leto Lizardman Archer
+    spawn_mode: world
+    notes: В индексе нет мировых точек. В Java этого квеста есть обработчик убийства, а отдельный вызов моба
+      не указан.
+  - id: 20579
+    name: Leto Lizardman Soldier
+    spawn_mode: world
+    notes: В индексе нет мировых точек. В Java этого квеста есть обработчик убийства, а отдельный вызов моба
+      не указан.
+  - id: 20580
+    name: Leto Lizardman Warrior
+    spawn_mode: world
+    notes: В индексе нет мировых точек. В Java этого квеста есть обработчик убийства, а отдельный вызов моба
+      не указан.
+  - id: 20581
+    name: Leto Lizardman Shaman
+    spawn_mode: world
+    notes: В индексе нет мировых точек. В Java этого квеста есть обработчик убийства, а отдельный вызов моба
+      не указан.
+  - id: 20582
+    name: Leto Lizardman Overlord
+    spawn_mode: world
+    notes: В индексе нет мировых точек. В Java этого квеста есть обработчик убийства, а отдельный вызов моба
+      не указан.
+  - id: 20601
+    name: Tamlin Orc
+    spawn_mode: world
+    notes: В индексе нет мировых точек. В Java этого квеста есть обработчик убийства, а отдельный вызов моба
+      не указан.
+  - id: 20602
+    name: Tamlin Orc Archer
+    spawn_mode: world
+    notes: В индексе нет мировых точек. В Java этого квеста есть обработчик убийства, а отдельный вызов моба
+      не указан.
+  - id: 27099
+    name: Nameless Revenant
+    title: Quest Monster
+    spawn_mode: world
+    notes: В индексе нет мировых точек. В Java этого квеста есть обработчик убийства, а отдельный вызов моба
+      не указан.
+  - id: 27100
+    name: Skeletal Mercenary
+    title: Quest Monster
+    spawn_mode: world
+    notes: В индексе нет мировых точек. В Java этого квеста есть обработчик убийства, а отдельный вызов моба
+      не указан.
+  - id: 27101
+    name: Drevanul Prince Zeruel
+    title: Quest Monster
+    spawn_mode: script
+    notes: Скриптовое появление на шагах summon_zeruel_at_orim, summon_zeruel_at_evert.
+steps:
+  - id: accept
+    type: event
+    cond_from: created
+    cond_to: 1
+    npc_id: 30630
+    dialog_start: 30630-03.htm
+    dialog_bypass: 30630-08.htm
+    give_items:
+      - id: 3308
+        name: Orim's Diagram
+        count: 1
+    notes: Human Wizard начинает с 30630-03.htm, Knight и Palus Knight с 30630-05.htm. Пройдите цепочку диалога
+      до 30630-08.htm. Первый бонус алмазов группы 39 открывает 30630-08a.htm. Общий бонус SecondClassQuest.java
+      выдаёт Dimensional Diamond (7562) один раз за группу квестов 39-го уровня. Количество по class_id — 4 →
+      104, 11 → 122, 32 → 104. Диалог через 30630-04.htm, 30630-07.htm.
+    prerequisites:
+      class_ids: *id001
+      min_level: 39
+  - id: receive_alexandria_book
+    type: event
+    cond_from: 1
+    cond_to: 2
+    npc_id: 30098
+    dialog_start: 30098-01.htm
+    dialog_bypass: 30098-03.htm
+    take_items:
+      - id: 3308
+        name: Orim's Diagram
+        count: 1
+    give_items:
+      - id: 3309
+        name: Alexandria's Book
+        count: 1
+    notes: Через 30098-02.htm. Устанавливает gem456=1.
+  - id: receive_iker_list
+    type: event
+    cond_from: 2
+    cond_to: 2
+    prerequisites:
+      must_not_have_items: [3317]
+    npc_id: 30110
+    dialog_start: 30110-01.htm
+    dialog_bypass: 30110-03.htm
+    give_items:
+      - id: 3310
+        name: Iker's List
+        count: 1
+    notes: Через 30110-02.htm.
+  - id: collect_dire_wyrm_fangs
+    type: kill
+    requires_owner_kill: true
+    cond_from: 2
+    cond_to: 2
+    mob_ids:
+      - 20557
+    prerequisites:
+      must_have_items:
+        - 3310
+    drop_items:
+      - id: 3311
+        name: Dire Wyrm Fang
+        count: 20
+  - id: collect_enchanted_golem_heartstones
+    type: kill
+    requires_owner_kill: true
+    cond_from: 2
+    cond_to: 2
+    mob_ids:
+      - 20565
+    prerequisites:
+      must_have_items:
+        - 3310
+    drop_items:
+      - id: 3313
+        name: Enchanted Golem Heartstone
+        count: 20
+  - id: collect_lizardman_charms
+    type: kill
+    requires_owner_kill: true
+    cond_from: 2
+    cond_to: 2
+    mob_ids:
+      - 20577
+      - 20578
+      - 20579
+      - 20580
+      - 20581
+      - 20582
+    prerequisites:
+      must_have_items:
+        - 3310
+    drop_items:
+      - id: 3312
+        name: Leto Lizardman Charm
+        count: 20
+        chance_raw: 500000
+        from_any_of: true
+    notes: Шансы Java 500000 для Lizardman и Archer, 600000 для Soldier и Warrior, 700000 для Shaman и Overlord.
+  - id: receive_first_gem
+    type: deliver
+    cond_from: 2
+    cond_to: 2
+    prerequisites:
+      must_have_items: [3310, {id: 3311, count: 20}, {id: 3312, count: 20}, {id: 3313, count: 20}]
+    npc_id: 30110
+    dialog: 30110-05.htm
+    take_items:
+      - id: 3310
+        name: Iker's List
+        count: 1
+      - id: 3311
+        name: Dire Wyrm Fang
+        count: -1
+      - id: 3312
+        name: Leto Lizardman Charm
+        count: -1
+      - id: 3313
+        name: Enchanted Golem Heartstone
+        count: -1
+    give_items:
+      - id: 3317
+        name: Aklantoth 1st Gem
+        count: 1
+    notes: Условие Java проверяет суммарно 60 компонентов при лимите 20 каждого. При завершении всей коллекции
+      переводит на cond 3.
+  - id: receive_second_gem
+    type: event
+    cond_from: 2
+    cond_to: 2
+    npc_id: 30476
+    dialog_start: 30476-01.htm
+    dialog_bypass: 30476-02.htm
+    give_items:
+      - id: 3318
+        name: Aklantoth 2nd Gem
+        count: 1
+    notes: При завершении всей коллекции переводит на cond 3.
+  - id: receive_lara_memo
+    type: event
+    cond_from: 2
+    cond_to: 2
+    prerequisites:
+      must_not_have_items: [3319]
+    npc_id: 30063
+    dialog_start: 30063-01.htm
+    dialog_bypass: 30063-02.htm
+    give_items:
+      - id: 3314
+        name: Lara's Memo
+        count: 1
+  - id: collect_third_gem
+    type: kill
+    requires_owner_kill: true
+    cond_from: 2
+    cond_to: 2
+    mob_ids:
+      - 27099
+    prerequisites:
+      must_have_items:
+        - 3314
+    take_items:
+      - id: 3314
+        name: Lara's Memo
+        count: 1
+    drop_items:
+      - id: 3319
+        name: Aklantoth 3rd Gem
+        count: 1
+    notes: При завершении всей коллекции переводит на cond 3.
+  - id: receive_nestle_memo
+    type: event
+    cond_from: 2
+    cond_to: 2
+    prerequisites:
+      must_not_have_items: [3316, 3320, 3321, 3322]
+    npc_id: 30314
+    dialog_start: 30314-01.htm
+    dialog_bypass: 30314-02.htm
+    give_items:
+      - id: 3315
+        name: Nestle's Memo
+        count: 1
+    notes: Доступно при gem456=1. Устанавливает gem456=2.
+  - id: receive_leopold_journal
+    type: event
+    cond_from: 2
+    cond_to: 2
+    prerequisites:
+      must_have_items: [3315]
+    npc_id: 30435
+    dialog_start: 30435-01.htm
+    dialog_bypass: 30435-02.htm
+    take_items:
+      - id: 3315
+        name: Nestle's Memo
+        count: 1
+    give_items:
+      - id: 3316
+        name: Leopold's Journal
+        count: 1
+    notes: При gem456=2 устанавливает gem456=3.
+  - id: collect_gem_4
+    type: kill
+    requires_owner_kill: true
+    cond_from: 2
+    cond_to: 2
+    prerequisites:
+      must_have_items: [3316]
+    mob_ids:
+      - 27100
+    drop_items:
+      - id: 3320
+        name: Aklantoth 4th Gem
+        count: 1
+    notes: На gem456=3 выдаёт камень, после чего gem456=4.
+  - id: collect_gem_5
+    type: kill
+    requires_owner_kill: true
+    cond_from: 2
+    cond_to: 2
+    prerequisites:
+      must_have_items: [3316, 3320]
+    mob_ids:
+      - 27100
+    drop_items:
+      - id: 3321
+        name: Aklantoth 5th Gem
+        count: 1
+    notes: На gem456=4 выдаёт камень, после чего gem456=5.
+  - id: collect_gem_6
+    type: kill
+    requires_owner_kill: true
+    cond_from: 2
+    cond_to: 2
+    prerequisites:
+      must_have_items: [3316, 3320, 3321]
+    mob_ids:
+      - 27100
+    drop_items:
+      - id: 3322
+        name: Aklantoth 6th Gem
+        count: 1
+    take_items:
+      - id: 3316
+        name: Leopold's Journal
+        count: 1
+    notes: На gem456=5 выдаёт камень, после чего gem456=6. Если собраны остальные камни, cond становится 3.
+  - id: all_aklantoth_gems
+    type: other
+    cond_from: 2
+    cond_to: 3
+    prerequisites:
+      must_have_items:
+        - 3317
+        - 3318
+        - 3319
+        - 3320
+        - 3321
+        - 3322
+    notes: Переход делает последний успешный дроп или диалог после gem456=6.
+  - id: summon_zeruel_at_orim
+    type: event
+    cond_from: 3
+    cond_to: 4
+    npc_id: 30630
+    dialog_start: 30630-11.htm
+    dialog_bypass: 30630-14.htm
+    take_items:
+      - id: 3309
+        name: Alexandria's Book
+        count: 1
+      - id: 3317
+        name: Aklantoth 1st Gem
+        count: 1
+      - id: 3318
+        name: Aklantoth 2nd Gem
+        count: 1
+      - id: 3319
+        name: Aklantoth 3rd Gem
+        count: 1
+      - id: 3320
+        name: Aklantoth 4th Gem
+        count: 1
+      - id: 3321
+        name: Aklantoth 5th Gem
+        count: 1
+      - id: 3322
+        name: Aklantoth 6th Gem
+        count: 1
+    give_items:
+      - id: 3323
+        name: 1st Brimstone
+        count: 1
+    script_spawns:
+      - 27101
+    script_spawn_points:
+      - id: 27101
+        x: 70381
+        y: 109638
+        z: -3726
+    notes: Продолжить через 30630-12.htm и 30630-13.htm. Orim вызывает Zeruel. На cond 4 повторный разговор восстанавливает
+      отсутствующий экземпляр.
+  - id: strike_zeruel_at_orim
+    type: kill
+    requires_owner_kill: true
+    cond_from: 4
+    cond_to: 5
+    prerequisites:
+      must_have_items: [3323]
+    mob_ids:
+      - 27101
+    notes: Попадание по экземпляру Orim устанавливает cond 5 и запускает исчезновение через 1000 мс.
+  - id: receive_orim_instructions
+    type: event
+    cond_from: 5
+    cond_to: 6
+    npc_id: 30630
+    dialog_start: 30630-15.htm
+    dialog_bypass: 30630-16.htm
+    take_items:
+      - id: 3323
+        name: 1st Brimstone
+        count: 1
+    give_items:
+      - id: 3324
+        name: Orim's Instructions
+        count: 1
+      - id: 3325
+        name: Orim's 1st Letter
+        count: 1
+      - id: 3326
+        name: Orim's 2nd Letter
+        count: 1
+  - id: receive_vasper_letter
+    type: event
+    cond_from: 6
+    cond_to: 6
+    prerequisites:
+      must_have_items: [3325]
+    npc_id: 30417
+    dialog_start: 30417-01.htm
+    dialog_bypass: 30417-03.htm
+    take_items:
+      - id: 3325
+        name: Orim's 1st Letter
+        count: 1
+    give_items:
+      - id: 3327
+        name: Sir Vasper's Letter
+        count: 1
+    notes: Через 30417-02.htm.
+  - id: receive_vadin_crucifix
+    type: deliver
+    cond_from: 6
+    cond_to: 6
+    prerequisites:
+      must_have_items: [3327]
+    npc_id: 30188
+    dialog: 30188-01.htm
+    take_items:
+      - id: 3327
+        name: Sir Vasper's Letter
+        count: 1
+    give_items:
+      - id: 3328
+        name: Vadin's Crucifix
+        count: 1
+  - id: collect_tamlin_amulets
+    type: kill
+    requires_owner_kill: true
+    cond_from: 6
+    cond_to: 6
+    mob_ids:
+      - 20601
+      - 20602
+    prerequisites:
+      must_have_items:
+        - 3328
+    drop_items:
+      - id: 3329
+        name: Tamlin Orc Amulet
+        count: 20
+        chance_raw: 500000
+        from_any_of: true
+    notes: Оба вида дают по 1 с шансом 500000 в Java.
+  - id: receive_vadin_sanctions
+    type: deliver
+    cond_from: 6
+    cond_to: 6
+    prerequisites:
+      must_have_items: [3328, {id: 3329, count: 20}]
+    npc_id: 30188
+    dialog: 30188-03.htm
+    take_items:
+      - id: 3328
+        name: Vadin's Crucifix
+        count: -1
+      - id: 3329
+        name: Tamlin Orc Amulet
+        count: -1
+    give_items:
+      - id: 3330
+        name: Vadin's Sanctions
+        count: 1
+  - id: receive_sword_of_binding
+    type: deliver
+    cond_from: 6
+    cond_to: 6
+    prerequisites:
+      must_have_items: [3330]
+    npc_id: 30417
+    dialog: 30417-05.htm
+    take_items:
+      - id: 3330
+        name: Vadin's Sanctions
+        count: 1
+    give_items:
+      - id: 3029
+        name: Sword of Binding
+        count: 1
+    notes: Если Soultrap Crystal уже получен, разговор сразу переводит на cond 7.
+  - id: receive_soultrap_crystal
+    type: event
+    cond_from: 6
+    cond_to: 6
+    prerequisites:
+      must_have_items: [3326]
+    npc_id: 30110
+    dialog_start: 30110-07.htm
+    dialog_bypass: 30110-08.htm
+    take_items:
+      - id: 3326
+        name: Orim's 2nd Letter
+        count: 1
+    give_items:
+      - id: 3331
+        name: Iker's Amulet
+        count: 1
+      - id: 3332
+        name: Soultrap Crystal
+        count: 1
+    notes: При получении до Sword of Binding cond остаётся 6, и его повышает выдача меча.
+  - id: report_preparations
+    type: talk
+    cond_from: 7
+    cond_to: 8
+    npc_id: 30630
+    dialog: 30630-18.htm
+  - id: summon_zeruel_at_evert
+    type: event
+    cond_from: 8
+    cond_to: 9
+    npc_id: 30633
+    prerequisites:
+      equipped_right_hand_item_id: 3029
+    dialog_start: 30633-01.htm
+    dialog_bypass: 30633-02.htm
+    give_items:
+      - id: 3335
+        name: 2nd Brimstone
+        count: 1
+    script_spawns:
+      - 27101
+    script_spawn_points:
+      - id: 27101
+        x: 13395
+        y: 169807
+        z: -3708
+    notes: Evert вызывает экземпляр Zeruel для второго боя. При cond 9 разговор восстанавливает отсутствующего
+      Zeruel.
+  - id: bind_zeruel
+    type: kill
+    requires_owner_kill: true
+    cond_from: 9
+    cond_to: 10
+    mob_ids:
+      - 27101
+    prerequisites:
+      must_have_items:
+        - 3029
+        - 3332
+        - 3335
+      equipped_right_hand_item_id: 3029
+    take_items:
+      - id: 3332
+        name: Soultrap Crystal
+        count: 1
+      - id: 3335
+        name: 2nd Brimstone
+        count: 1
+    drop_items:
+      - id: 3333
+        name: Purgatory Key
+        count: 1
+      - id: 3334
+        name: Zeruel Bind Crystal
+        count: 1
+    notes: Ударить экземпляр Evert с Sword of Binding (3029) в правой руке. Квест засчитывает убийство игроку,
+      чей objectId записался при таком ударе.
+  - id: receive_mark
+    type: event
+    cond_from: 10
+    cond_to: completed
+    npc_id: 30630
+    dialog_start: 30630-19.htm
+    dialog_bypass: 30630-22.htm
+    take_items:
+      - id: 3331
+        name: Iker's Amulet
+        count: 1
+      - id: 3324
+        name: Orim's Instructions
+        count: 1
+      - id: 3333
+        name: Purgatory Key
+        count: 1
+      - id: 3029
+        name: Sword of Binding
+        count: 1
+      - id: 3334
+        name: Zeruel Bind Crystal
+        count: 1
+    notes: Продолжить через 30630-20.htm и 30630-21.htm.
+    give_items:
+      - id: 3307
+        name: Mark of Witchcraft
+        count: 1
+    reward_exp: 139796
+    reward_sp: 40000
+  - id: second_class_change_to_dark_avenger
+    type: other
+    npc_id: 30109
+    cond_from: completed
+    cond_to: completed
+    prerequisites:
+      class_id: 4
+      min_level: 40
+      must_have_items:
+        - 2633
+        - 2734
+        - 3307
+    notes: Смена на Dark Avenger через SecondClassChange.java. Для неё нужны все три марки.
+  - id: second_class_change_to_necromancer
+    type: other
+    npc_id: 30115
+    cond_from: completed
+    cond_to: completed
+    prerequisites:
+      class_id: 11
+      min_level: 40
+      must_have_items:
+        - 2674
+        - 2734
+        - 3307
+    notes: Смена на Necromancer через SecondClassChange.java. Для неё нужны все три марки.
+  - id: second_class_change_to_shillien_knight
+    type: other
+    npc_id: 30195
+    cond_from: completed
+    cond_to: completed
+    prerequisites:
+      class_id: 32
+      min_level: 40
+      must_have_items:
+        - 2633
+        - 3172
+        - 3307
+    notes: Смена на Shillien Knight через SecondClassChange.java. Для неё нужны все три марки.

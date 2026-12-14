@@ -1,0 +1,96 @@
+schema_version: 1
+id: elven_village_outskirts
+name:
+  en: Elven Village Outskirts
+  ru: Окрестности Деревни Эльфов
+level_range: [1, 5]
+nearest_town:
+  id: elven_village
+  name_en: Elven Village
+  name_ru: Деревня Эльфов
+  gatekeeper_npc_id: 30146
+  gatekeeper_name: Mirabel
+  gatekeeper_pos: {x: 46926, y: 51511, z: -2977, heading: 43000, file: 21_19.xml}
+recommended: solo
+hunting_points:
+  - id: red_keltir_west
+    x: 43955
+    y: 43377
+    z: -3602
+    radius: 2521
+    file: 21_19.xml
+    territory: oren02_2119_08
+  - id: red_keltir_east
+    x: 48052
+    y: 43253
+    z: -3614
+    radius: 2752
+    file: 21_19.xml
+    territory: oren02_2119_01
+  - id: wolf_and_goblin_edge
+    x: 50556
+    y: 46156
+    z: -3544
+    radius: 3350
+    file: 21_19.xml
+    territory: oren02_2119_15
+monsters:
+  - id: 20530
+    name: Young Red Keltir
+    level: 1
+    aggressive: true
+    aggro_range: 1000
+    clan: null
+  - id: 20534
+    name: Red Keltir
+    level: 2
+    aggressive: true
+    aggro_range: 1000
+    clan: null
+  - id: 20537
+    name: Elder Red Keltir
+    level: 3
+    aggressive: true
+    aggro_range: 1000
+    clan: null
+  - id: 20525
+    name: Gray Wolf
+    level: 4
+    aggressive: true
+    aggro_range: 1000
+    clan: null
+  - id: 20325
+    name: Goblin Raider
+    level: 5
+    aggressive: true
+    aggro_range: 1000
+    clan: goblin_clan
+dangers:
+  packs: []
+  raid_bosses: []
+  strong_mobs:
+    - id: 20468
+      name: Kaboo Orc
+      level: 6
+      note: На соседней территории у границы точки.
+    - id: 20470
+      name: Kaboo Orc Grunt
+      level: 7
+      note: На соседней территории у границы точки.
+    - id: 20336
+      name: Green Dryad
+      level: 8
+      note: На соседней территории у границы точки.
+    - id: 20469
+      name: Kaboo Orc Archer
+      level: 8
+      note: На соседней территории у границы точки.
+    - id: 20509
+      name: Spore Fungus
+      level: 9
+      note: На соседней территории у границы точки.
+    - id: 20471
+      name: Kaboo Orc Fighter
+      level: 10
+      note: На соседней территории у границы точки.
+notes: Первые уровни проходят на Red Keltir. Переход к Gray Wolf и Goblin Raider отмечен отдельной точкой.
