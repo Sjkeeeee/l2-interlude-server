@@ -66,6 +66,8 @@ public final class PhantomGear
 	
 	private static final Set<PlayerClass> ARCHER_LINES = Set.of(PlayerClass.HAWKEYE, PlayerClass.SILVER_RANGER, PlayerClass.PHANTOM_RANGER);
 	private static final Set<PlayerClass> DAGGER_LINES = Set.of(PlayerClass.ROGUE, PlayerClass.ELVEN_SCOUT, PlayerClass.ASSASSIN, PlayerClass.TREASURE_HUNTER, PlayerClass.PLAINS_WALKER, PlayerClass.ABYSS_WALKER);
+	static final int AGGRESSION_SKILL_ID = 28;
+	private static final int[] RAID_HEALS = {1217, 1015, 1011}; // Greater Heal, Battle Heal, Heal
 	
 	private PhantomGear()
 	{
@@ -466,6 +468,27 @@ public final class PhantomGear
 			if ((targetsClan || targetsParty || targetsAlly) && usable(player, s) && s.isContinuous() && !s.isDebuff() && !s.isDamage() && !s.hasEffectType(EffectType.HEAL) && (s.getReuseDelay() <= 60_000) && (s.getAbnormalTime() >= 60) && !mate.isAffectedBySkill(s.getId()))
 			{
 				return s;
+			}
+		}
+		return null;
+	}
+
+	static Skill raidAggression(Player tank)
+	{
+		final Skill skill = tank.getKnownSkill(AGGRESSION_SKILL_ID);
+		return (skill != null) && usable(tank, skill) ? skill : null;
+	}
+
+	/** A direct heal already learned by the phantom, with the ally in cast range. */
+	static Skill raidHeal(Player healer, Player ally)
+	{
+		final double distance = healer.calculateDistance2D(ally);
+		for (int skillId : RAID_HEALS)
+		{
+			final Skill skill = healer.getKnownSkill(skillId);
+			if ((skill != null) && (distance <= skill.getCastRange()) && usable(healer, skill))
+			{
+				return skill;
 			}
 		}
 		return null;
