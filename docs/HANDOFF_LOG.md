@@ -2,6 +2,8 @@
 
 ## 2026-12-14 · Задача 10 · Внешние ворота и билеты Teleporter
 
+[PR №40](https://github.com/Sjkeeeee/l2-interlude-server/pull/40).
+
 - Ветка **codex/castle-costs**, база **2495c9f1**, правка **14ce6f8e125dd1faf09a16181d21e7b27777e2f6**. В списке Kendrew **0355573.xml** раздел найма телепортера теперь содержит Teleporter3 **7930** по цене 120 000 аден из действующего каталога Mobius. В разделе наёмников Kendrew есть мечник **7923** за 60 000. Состав списка телепортеров Schuttgart подтверждён данными предметов Mobius и списком **355572** в aCis. [Списки покупки aCis](https://gitlab.com/Tryskell/acis_public/-/blob/55ff8a4ec7e186d9816cd549246b4cf1f59c9f12/aCis_datapack/data/xml/buyLists.xml)
 
 | Строка сравнения | Mobius | aCis **55ff8a4e** |
