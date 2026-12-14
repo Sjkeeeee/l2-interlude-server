@@ -2,6 +2,8 @@
 
 ## 2026-12-14 · Задача 11 · Плата за функции кланхоллов
 
+[PR №41](https://github.com/Sjkeeeee/l2-interlude-server/pull/41).
+
 - Ветка **codex/clan-hall-fees**, база **2495c9f1**, правка **834ab4ccd8a515185f29e3227a20e758a8aff381**. В **Feature.ini** цена восьмой ступени Support Magic исправлена с 364 000 до 52 000 аден за сутки. В Mobius и aCis на этой ступени совпадают все 19 заклинаний и их уровни. Код Mobius также задаёт 52 000 как значение по умолчанию. [Конфигурация Mobius](https://github.com/Sjkeeeee/l2-interlude-server/blob/2495c9f164d559cd619cfc9d766efed6a669d9f9/L2J_Mobius_CT_0_Interlude/java/org/l2jmobius/gameserver/config/FeatureConfig.java#L222) · [Тарифы aCis](https://gitlab.com/Tryskell/acis_public/-/blob/55ff8a4ec7e186d9816cd549246b4cf1f59c9f12/aCis_datapack/data/xml/clanHallDeco.xml)
 
 | Функция обычного кланхолла | Mobius и aCis | Отличия при сравнении |
