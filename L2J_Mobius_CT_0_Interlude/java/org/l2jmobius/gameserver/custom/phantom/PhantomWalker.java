@@ -132,7 +132,7 @@ public final class PhantomWalker
 			return Status.IDLE;
 		}
 
-		final int stage = ServerStage.current();
+		final int stage = ServerStage.enabled() ? ServerStage.current() : -1;
 		if ((_ordered != null) && (_orderedStage != stage) && _player.isMoving())
 		{
 			_orderedStage = stage;
@@ -272,7 +272,7 @@ public final class PhantomWalker
 
 	private Status order(Location wp)
 	{
-		final int stage = ServerStage.current();
+		final int stage = ServerStage.enabled() ? ServerStage.current() : -1;
 		if (ServerStage.isPathClosed(_player, wp))
 		{
 			return stopAtClosedZone();
