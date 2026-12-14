@@ -1,0 +1,28 @@
+# Квестовые рейты для x1, x3 и x7
+
+В x1, x3 и x7 квестовые предметы выдаются в количестве, заданном сценарием. Значение `QuestItemDropAmountMultiplier` остаётся `1`. Для обычных предметных наград сохраняются `UseQuestRewardMultipliers = False` и `RateQuestReward = 1`.
+
+| Конфигурация | Квестовые предметы | Обычные предметные награды | Квестовые XP, SP, адена |
+| --- | ---: | ---: | ---: |
+| [Базовая](../L2J_Mobius_CT_0_Interlude/dist/game/config/Rates.ini#L35-L61) и [x1](../L2J_Mobius_CT_0_Interlude/dist/game/config/presets/x1/Rates.ini#L9-L14) | ×1 | ×1 | ×1 |
+| [x3](../L2J_Mobius_CT_0_Interlude/dist/game/config/presets/x3/Rates.ini#L9-L14) | ×1 | ×1 | ×2 |
+| [x7](../L2J_Mobius_CT_0_Interlude/dist/game/config/presets/x7/Rates.ini#L9-L14) | ×1 | ×1 | ×3 |
+
+## Как работают исходники
+
+- Mobius умножает количество в `Quest.giveItems` для любого шаблона с `isQuestItem()`. Этим методом выдают предметы и в диалогах, и в обработчиках убийства. В `giveItemRandomly` множитель меняет количество за успешное выпадение. Шанс задаёт сценарий, а выданное количество ограничено оставшимся до `limit`. Для обычных наград у `rewardItems` отдельные настройки, адена обрабатывается своим рейтом. [giveItems](../L2J_Mobius_CT_0_Interlude/java/org/l2jmobius/gameserver/mechanics/script/Quest.java#L4773-L4798), [giveItemRandomly](../L2J_Mobius_CT_0_Interlude/java/org/l2jmobius/gameserver/mechanics/script/Quest.java#L4855-L4916), [rewardItems](../L2J_Mobius_CT_0_Interlude/java/org/l2jmobius/gameserver/mechanics/script/Quest.java#L4632-L4698).
+- В aCis 409 `giveItems` передаёт количество из вызова без множителя. Сценарии, которые хотят масштабировать фарм, явно вызывают `dropItems` или `dropItemsAlways`. Режим выдачи определяет, какие параметры зависят от `RateQuestDrop`. Есть режим с фиксированным шансом и количеством. Сам метод ограничивает выдачу требуемым количеством. Значение рейта по умолчанию — 1. [giveItems](https://gitlab.com/Tryskell/acis_public/-/blob/55ff8a4ec7e186d9816cd549246b4cf1f59c9f12/aCis_gameserver/java/net/sf/l2j/gameserver/scripting/Quest.java#L1030-1068), [dropItems](https://gitlab.com/Tryskell/acis_public/-/blob/55ff8a4ec7e186d9816cd549246b4cf1f59c9f12/aCis_gameserver/java/net/sf/l2j/gameserver/scripting/Quest.java#L1128-1220), [Config](https://gitlab.com/Tryskell/acis_public/-/blob/55ff8a4ec7e186d9816cd549246b4cf1f59c9f12/aCis_gameserver/java/net/sf/l2j/Config.java#L963).
+
+## Сверка пяти квестов
+
+| Квест | Mobius | aCis 409 |
+| --- | --- | --- |
+| Q401, первая профессия воина | `giveItems` выдаёт Medallion of Warrior у NPC и Poison Spider Leg при убийстве. [Сценарий](../L2J_Mobius_CT_0_Interlude/dist/game/data/scripts/quests/Q00401_PathOfTheWarrior/Q00401_PathOfTheWarrior.java#L137-L239) | Медальон выдаётся через `giveItems`, лапки — через `dropItemsAlways` с пределом 20. [Сценарий](https://gitlab.com/Tryskell/acis_public/-/blob/55ff8a4ec7e186d9816cd549246b4cf1f59c9f12/aCis_gameserver/java/net/sf/l2j/gameserver/scripting/quest/Q401_PathToAWarrior.java#L109-179) |
+| Q225, Test of the Searcher | Mark of Searcher, Delu Totem и Strange Map выдают через `giveItems`. [Сценарий](../L2J_Mobius_CT_0_Interlude/dist/game/data/scripts/quests/Q00225_TestOfTheSearcher/Q00225_TestOfTheSearcher.java#L219-L544) | Знак и карта выдаются через `giveItems`, тотемы — через `dropItemsAlways` с пределом 10. [Сценарий](https://gitlab.com/Tryskell/acis_public/-/blob/55ff8a4ec7e186d9816cd549246b4cf1f59c9f12/aCis_gameserver/java/net/sf/l2j/gameserver/scripting/quest/Q225_TestOfTheSearcher.java#L184-419) |
+| Q402, первая профессия рыцаря | `giveItems` выдаёт Mark of Esquire в диалоге и Bugbear Necklace при убийстве. [Сценарий](../L2J_Mobius_CT_0_Interlude/dist/game/data/scripts/quests/Q00402_PathOfTheHumanKnight/Q00402_PathOfTheHumanKnight.java#L91-L415) | Знак выдаётся через `giveItems`, ожерелья — через `dropItemsAlways` с пределом 10. [Сценарий](https://gitlab.com/Tryskell/acis_public/-/blob/55ff8a4ec7e186d9816cd549246b4cf1f59c9f12/aCis_gameserver/java/net/sf/l2j/gameserver/scripting/quest/Q402_PathToAHumanKnight.java#L70-329) |
+| Q409, первая профессия эльфийского оракула | `giveItems` выдаёт Leaf of Oracle у Manuel, Lizard Captain Order и Tamil Necklace при убийствах. [Сценарий](../L2J_Mobius_CT_0_Interlude/dist/game/data/scripts/quests/Q00409_PathOfTheElvenOracle/Q00409_PathOfTheElvenOracle.java#L125-L234) | Все три предмета выдаются через `giveItems` в количестве 1. [Сценарий](https://gitlab.com/Tryskell/acis_public/-/blob/55ff8a4ec7e186d9816cd549246b4cf1f59c9f12/aCis_gameserver/java/net/sf/l2j/gameserver/scripting/quest/Q409_PathToAnElvenOracle.java#L123-276) |
+| Q039, Red Eyed Invaders | Случайный сбор через `giveItemRandomly` с пределами 30 и 100. Снаряжение для рыбалки выдаётся через `giveItems`. [Сценарий](../L2J_Mobius_CT_0_Interlude/dist/game/data/scripts/quests/Q00039_RedEyedInvaders/Q00039_RedEyedInvaders.java#L107-L213) | Сбор через `dropItems` с теми же пределами, снаряжение — через `giveItems`. [Сценарий](https://gitlab.com/Tryskell/acis_public/-/blob/55ff8a4ec7e186d9816cd549246b4cf1f59c9f12/aCis_gameserver/java/net/sf/l2j/gameserver/scripting/quest/Q039_RedEyedInvaders.java#L114-206) |
+
+В XML медальон воина (`1145`), Leaf of Oracle (`1235`), Mark of Esquire (`1271`) и Mark of Searcher (`2809`) помечены `is_questitem=true`, поэтому их число выросло бы вместе с количеством добычи. Ожерелье Tamil приходит после убийства, но служит подтверждением одного сюжетного события. Для раздельного масштабирования нужно явно отметить собираемые предметы в сценариях и проверить шансы, лимиты и переходы состояния квестов.
+
+Сверка статическая, по исходникам Mobius и aCis 409 (`55ff8a4e`). Игровой прогон этих пяти квестов в рамках задачи о рейтах не выполнялся.
