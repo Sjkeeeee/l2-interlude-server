@@ -1,0 +1,807 @@
+schema_version: 1
+slug: q217_testimony_of_trust
+quest_id: 217
+name: Testimony of Trust
+java_file: Q217_TestimonyOfTrust.java
+html_dir: Q217_TestimonyOfTrust
+profession_level: 2
+kill_credit: last_hit
+quest_role: testimony
+source_class_ids:
+  - 1
+  - 4
+  - 7
+  - 11
+  - 15
+target_class_ids:
+  - 2
+  - 3
+  - 5
+  - 6
+  - 8
+  - 9
+  - 12
+  - 13
+  - 14
+  - 16
+  - 17
+min_level: 37
+mark_item_id: 2734
+rewards:
+  exp: 39571
+  sp: 2500
+  items:
+    - id: 2734
+      name: Mark of Trust
+      count: 1
+notes: Hollint принимает людей первой профессии с уровня 37. Seresin открывает вторую часть на уровне 38. Actea
+  и Luell появляются только при убийствах соответствующих мобов и отсутствии нужного предмета. Три материала Clayton
+  перерабатываются скриптом при достижении каждой нормы.
+npcs:
+  - id: 30191
+    name: Hollint
+    title: High Priest
+    role: start
+    spawns:
+      - x: 83634
+        y: 52927
+        z: -1443
+        heading: 16384
+        file: 22_19.xml
+  - id: 30031
+    name: Biotin
+    title: High Priest
+    role: talk
+    spawns:
+      - x: -84516
+        y: 245449
+        z: -3714
+        heading: 40960
+        file: 17_25.xml
+  - id: 30109
+    name: Hannavalt
+    title: Grand Master
+    role: change
+    spawns:
+      - x: 85655
+        y: 146471
+        z: -3399
+        heading: 32768
+        file: 22_22.xml
+  - id: 30115
+    name: Jurek
+    title: Grand Magister
+    role: change
+    spawns:
+      - x: 85823
+        y: 153248
+        z: -3494
+        heading: 49152
+        file: 22_22.xml
+  - id: 30154
+    name: Asterios
+    title: Hierarch
+    role: talk
+    spawns:
+      - x: 44692
+        y: 52261
+        z: -2795
+        heading: 0
+        file: 21_19.xml
+  - id: 30358
+    name: Thifiell
+    title: Tetrarch
+    role: talk
+    spawns:
+      - x: 10775
+        y: 14190
+        z: -4242
+        heading: 14500
+        file: 20_18.xml
+  - id: 30464
+    name: Clayton
+    title: Magister
+    role: talk
+    spawns:
+      - x: 17280
+        y: 146944
+        z: -3085
+        heading: 45056
+        file: 20_22.xml
+  - id: 30515
+    name: Manakia
+    title: Seer
+    role: talk
+    spawns:
+      - x: 80459
+        y: 144592
+        z: -3529
+        heading: 0
+        file: 22_22.xml
+  - id: 30531
+    name: Lockirin
+    title: Iron Gate's
+    role: talk
+    spawns:
+      - x: 116226
+        y: -178529
+        z: -948
+        heading: 32768
+        file: 23_12.xml
+  - id: 30565
+    name: Kakai
+    title: Flame Lord
+    role: talk
+    spawns:
+      - x: -46768
+        y: -113610
+        z: -3
+        heading: 0
+        file: 18_14.xml
+  - id: 30621
+    name: Nikola
+    title: Maestro
+    role: talk
+    spawns:
+      - x: 10580
+        y: 118027
+        z: -3672
+        heading: 59000
+        file: 20_21.xml
+  - id: 30657
+    name: Seresin
+    title: Cardinal
+    role: talk
+    spawns:
+      - x: 83183
+        y: 53715
+        z: -1452
+        heading: 32768
+        file: 22_19.xml
+mobs:
+  - id: 20013
+    name: Dryad
+    spawn_mode: world
+    notes: Индекс помечает quest_spawn_only. В Java этого квеста отсутствует вызов addSpawn для данной цели.
+  - id: 20019
+    name: Dryad Elder
+    spawn_mode: world
+    notes: Индекс помечает quest_spawn_only. В Java этого квеста отсутствует вызов addSpawn для данной цели.
+  - id: 20036
+    name: Lirein
+    spawn_mode: world
+    notes: Индекс помечает quest_spawn_only. В Java этого квеста отсутствует вызов addSpawn для данной цели.
+  - id: 20044
+    name: Lirein Elder
+    spawn_mode: world
+    notes: Индекс помечает quest_spawn_only. В Java этого квеста отсутствует вызов addSpawn для данной цели.
+  - id: 20082
+    name: Ant Recruit
+    spawn_mode: world
+    notes: Индекс помечает quest_spawn_only. В Java этого квеста отсутствует вызов addSpawn для данной цели.
+  - id: 20084
+    name: Ant Patrol
+    spawn_mode: world
+    notes: Индекс помечает quest_spawn_only. В Java этого квеста отсутствует вызов addSpawn для данной цели.
+  - id: 20086
+    name: Ant Guard
+    spawn_mode: world
+    notes: Индекс помечает quest_spawn_only. В Java этого квеста отсутствует вызов addSpawn для данной цели.
+  - id: 20087
+    name: Ant Soldier
+    spawn_mode: world
+    notes: Индекс помечает quest_spawn_only. В Java этого квеста отсутствует вызов addSpawn для данной цели.
+  - id: 20088
+    name: Ant Warrior Captain
+    spawn_mode: world
+    notes: Индекс помечает quest_spawn_only. В Java этого квеста отсутствует вызов addSpawn для данной цели.
+  - id: 20157
+    name: Marsh Stakato
+    spawn_mode: world
+    notes: Индекс помечает quest_spawn_only. В Java этого квеста отсутствует вызов addSpawn для данной цели.
+  - id: 20213
+    name: Porta
+    spawn_mode: world
+    notes: Индекс помечает quest_spawn_only. В Java этого квеста отсутствует вызов addSpawn для данной цели.
+  - id: 20230
+    name: Marsh Stakato Worker
+    spawn_mode: world
+    notes: Индекс помечает quest_spawn_only. В Java этого квеста отсутствует вызов addSpawn для данной цели.
+  - id: 20232
+    name: Marsh Stakato Soldier
+    spawn_mode: world
+    notes: Индекс помечает quest_spawn_only. В Java этого квеста отсутствует вызов addSpawn для данной цели.
+  - id: 20234
+    name: Marsh Stakato Drone
+    spawn_mode: world
+    notes: Индекс помечает quest_spawn_only. В Java этого квеста отсутствует вызов addSpawn для данной цели.
+  - id: 20550
+    name: Guardian Basilisk
+    spawn_mode: world
+    notes: Индекс помечает quest_spawn_only. В Java этого квеста отсутствует вызов addSpawn для данной цели.
+  - id: 20553
+    name: Windsus
+    spawn_mode: world
+    notes: Индекс помечает quest_spawn_only. В Java этого квеста отсутствует вызов addSpawn для данной цели.
+  - id: 27120
+    name: Luell Of Zephyr Winds
+    title: Quest Monster
+    spawn_mode: script
+    notes: При убийстве Lirein (20036) или Lirein Elder (20044) с cond 2, если нет Breath of Winds и Rnd.get(100)
+      < 33; рядом с убитым мобом на 200000 мс.
+  - id: 27121
+    name: Actea Of Verdant Wilds
+    title: Quest Monster
+    spawn_mode: script
+    notes: При убийстве Dryad (20013) или Dryad Elder (20019) с cond 2, если нет Seed of Verdure и Rnd.get(100)
+      < 33; рядом с убитым мобом на 200000 мс.
+steps:
+  - id: accept
+    type: event
+    cond_from: created
+    cond_to: 1
+    npc_id: 30191
+    dialog_start: 30191-03.htm
+    dialog_bypass: 30191-04.htm
+    give_items:
+      - id: 2735
+        name: Letter to Elf
+        count: 1
+      - id: 2736
+        name: Letter to Darkelf
+        count: 1
+    prerequisites:
+      class_ids:
+        - 1
+        - 4
+        - 7
+        - 11
+        - 15
+      min_level: 37
+      race: human
+    skip_if_has_mark_item_id: 2734
+    notes: Если отсутствует memo secondClassChange37, при старте выдаются 96 Dimensional Diamond (7562).
+  - id: take_asterios_order
+    type: event
+    cond_from: 1
+    cond_to: 2
+    npc_id: 30154
+    dialog_start: 30154-01.htm
+    dialog_bypass: 30154-03.htm
+    dialog_sequence:
+      - 30154-02.htm
+      - 30154-03.htm
+    take_items:
+      - id: 2735
+        name: Letter to Elf
+        count: 1
+    give_items:
+      - id: 2745
+        name: Order of Asterios
+        count: 1
+  - id: spawn_actea
+    type: kill
+    requires_owner_kill: true
+    cond_from: 2
+    cond_to: 2
+    mob_ids:
+      - 20013
+      - 20019
+    script_spawns:
+      - 27121
+    prerequisites:
+      must_not_have_item: 2747
+    notes: >-
+      Actea появляется у места убийства Dryad или Dryad Elder на 200000 мс при Rnd.get(100) < 33.
+      Asterios направляет в Elven Forest (30154-03.htm).
+  - id: collect_actea_seed
+    type: kill
+    requires_owner_kill: true
+    cond_from: 2
+    cond_to: 2
+    mob_ids: [27121]
+    drop_items:
+      - id: 2747
+        name: Seed of Verdure
+        count: 1
+        from_mob_ids:
+          - 27121
+    notes: Сначала забрать семя у вызванной Actea. Если Breath of Winds уже есть, скрипт переводит квест в cond 3.
+  - id: spawn_luell
+    type: kill
+    requires_owner_kill: true
+    cond_from: 2
+    cond_to: 2
+    mob_ids:
+      - 20036
+      - 20044
+    script_spawns:
+      - 27120
+    prerequisites:
+      must_not_have_item: 2746
+    notes: >-
+      Luell появляется у места убийства Lirein или Lirein Elder на 200000 мс при Rnd.get(100) < 33.
+      Asterios направляет в Elven Forest (30154-03.htm).
+  - id: collect_luell_breath
+    type: kill
+    requires_owner_kill: true
+    cond_from: 2
+    cond_to: 2
+    mob_ids: [27120]
+    drop_items:
+      - id: 2746
+        name: Breath of Winds
+        count: 1
+        from_mob_ids:
+          - 27120
+    notes: Скрипт переводит квест в cond 3 после получения обоих предметов.
+  - id: get_elf_scroll
+    type: deliver
+    cond_from: 3
+    cond_to: 4
+    npc_id: 30154
+    dialog: 30154-05.htm
+    take_items:
+      - id: 2746
+        name: Breath of Winds
+        count: 1
+      - id: 2747
+        name: Seed of Verdure
+        count: 1
+      - id: 2745
+        name: Order of Asterios
+        count: 1
+    give_items:
+      - id: 2741
+        name: Scroll of Elf Trust
+        count: 1
+  - id: take_thifiell_letter
+    type: event
+    cond_from: 4
+    cond_to: 5
+    npc_id: 30358
+    dialog_start: 30358-01.htm
+    dialog_bypass: 30358-02.htm
+    take_items:
+      - id: 2736
+        name: Letter to Darkelf
+        count: 1
+    give_items:
+      - id: 2748
+        name: Letter from Thifiell
+        count: 1
+  - id: get_clayton_order
+    type: deliver
+    cond_from: 5
+    cond_to: 6
+    npc_id: 30464
+    dialog: 30464-01.htm
+    take_items:
+      - id: 2748
+        name: Letter from Thifiell
+        count: 1
+    give_items:
+      - id: 2755
+        name: Order of Clayton
+        count: 1
+  - id: prepare_claytons_components
+    type: kill
+    requires_owner_kill: true
+    cond_from: 6
+    cond_to: 7
+    mob_ids:
+      - 20550
+      - 20082
+      - 20084
+      - 20086
+      - 20087
+      - 20088
+      - 20157
+      - 20230
+      - 20232
+      - 20234
+    drop_items:
+      - id: 2749
+        name: Blood of Guardian Basilisk
+        count: 10
+        from_mob_ids:
+          - 20550
+        per_kill: 1
+      - id: 2750
+        name: Giant Aphid
+        count: 10
+        from_mob_ids:
+          - 20082
+          - 20084
+          - 20086
+          - 20087
+          - 20088
+        from_any_of: true
+        per_kill: 1
+      - id: 2751
+        name: Stakatos Fluids
+        count: 10
+        from_mob_ids:
+          - 20157
+          - 20230
+          - 20232
+          - 20234
+        from_any_of: true
+        per_kill: 1
+    take_items:
+      - id: 2749
+        name: Blood of Guardian Basilisk
+        count: -1
+      - id: 2750
+        name: Giant Aphid
+        count: -1
+      - id: 2751
+        name: Stakatos Fluids
+        count: -1
+    give_items:
+      - id: 2752
+        name: Basilisk Plasma
+        count: 1
+      - id: 2753
+        name: Honey Dew
+        count: 1
+      - id: 2754
+        name: Stakato Ichor
+        count: 1
+    notes: >-
+      Скрипт сразу заменяет каждый комплект из 10 предметов на один итоговый. Cond 7 после получения всех трёх.
+      По 30464-01.htm Guardian Basilisk искать в Death Pass, муравьёв в Wasteland, Marsh Stakato в Cruma Marshlands у Dion.
+  - id: report_to_clayton
+    type: deliver
+    cond_from: 7
+    cond_to: 8
+    npc_id: 30464
+    dialog: 30464-03.htm
+    take_items:
+      - id: 2755
+        name: Order of Clayton
+        count: 1
+  - id: get_dark_elf_scroll
+    type: deliver
+    cond_from: 8
+    cond_to: 9
+    npc_id: 30358
+    dialog: 30358-03.htm
+    take_items:
+      - id: 2752
+        name: Basilisk Plasma
+        count: 1
+      - id: 2753
+        name: Honey Dew
+        count: 1
+      - id: 2754
+        name: Stakato Ichor
+        count: 1
+    give_items:
+      - id: 2740
+        name: Scroll of Dark Elf Trust
+        count: 1
+  - id: return_to_hollint
+    type: deliver
+    cond_from: 9
+    cond_to: 10
+    npc_id: 30191
+    dialog: 30191-05.htm
+    take_items:
+      - id: 2740
+        name: Scroll of Dark Elf Trust
+        count: 1
+      - id: 2741
+        name: Scroll of Elf Trust
+        count: 1
+    give_items:
+      - id: 2739
+        name: Letter to Seresin
+        count: 1
+  - id: seresin_requires_level_38
+    type: event
+    cond_from: 10
+    cond_to: 11
+    npc_id: 30657
+    dialog_start: 30657-01.htm
+    dialog_bypass: 30657-03.htm
+    prerequisites:
+      max_level: 37
+    notes: Java показывает 30657-02.htm; для следующего этапа нужен уровень 38.
+  - id: take_seresin_letters_10
+    type: event
+    cond_from: 10
+    cond_to: 12
+    npc_id: 30657
+    dialog_start: 30657-01.htm
+    dialog_bypass: 30657-03.htm
+    take_items:
+      - id: 2739
+        name: Letter to Seresin
+        count: 1
+    give_items:
+      - id: 2737
+        name: Letter to Dwarf
+        count: 1
+      - id: 2738
+        name: Letter to Orc
+        count: 1
+    prerequisites:
+      min_level: 38
+  - id: take_seresin_letters_11
+    type: event
+    cond_from: 11
+    cond_to: 12
+    npc_id: 30657
+    dialog_start: 30657-01.htm
+    dialog_bypass: 30657-03.htm
+    take_items:
+      - id: 2739
+        name: Letter to Seresin
+        count: 1
+    give_items:
+      - id: 2737
+        name: Letter to Dwarf
+        count: 1
+      - id: 2738
+        name: Letter to Orc
+        count: 1
+    prerequisites:
+      min_level: 38
+  - id: take_kakais_letter
+    type: event
+    cond_from: 12
+    cond_to: 13
+    npc_id: 30565
+    dialog_start: 30565-01.htm
+    dialog_bypass: 30565-02.htm
+    take_items:
+      - id: 2738
+        name: Letter to Orc
+        count: 1
+    give_items:
+      - id: 2757
+        name: Letter to Manakia
+        count: 1
+  - id: accept_manakias_task
+    type: event
+    cond_from: 13
+    cond_to: 14
+    npc_id: 30515
+    dialog_start: 30515-01.htm
+    dialog_bypass: 30515-02.htm
+    take_items:
+      - id: 2757
+        name: Letter to Manakia
+        count: 1
+  - id: collect_lota_parasites
+    type: kill
+    requires_owner_kill: true
+    cond_from: 14
+    cond_to: 15
+    mob_ids:
+      - 20553
+    drop_items:
+      - id: 2756
+        name: Parasite of Lota
+        count: 10
+        from_mob_ids:
+          - 20553
+        per_kill: 1
+        chance_raw: 500000
+    notes: Manakia указывает на Windsus у Death Pass на севере Giran (30515-02.htm).
+  - id: return_to_manakia
+    type: deliver
+    cond_from: 15
+    cond_to: 16
+    npc_id: 30515
+    dialog: 30515-04.htm
+    take_items:
+      - id: 2756
+        name: Parasite of Lota
+        count: -1
+    give_items:
+      - id: 2758
+        name: Letter of Manakia
+        count: 1
+  - id: get_orc_scroll
+    type: deliver
+    cond_from: 16
+    cond_to: 17
+    npc_id: 30565
+    dialog: 30565-04.htm
+    take_items:
+      - id: 2758
+        name: Letter of Manakia
+        count: 1
+    give_items:
+      - id: 2743
+        name: Scroll of Orc Trust
+        count: 1
+  - id: take_lockirins_letter
+    type: event
+    cond_from: 17
+    cond_to: 18
+    npc_id: 30531
+    dialog_start: 30531-01.htm
+    dialog_bypass: 30531-02.htm
+    take_items:
+      - id: 2737
+        name: Letter to Dwarf
+        count: 1
+    give_items:
+      - id: 2759
+        name: Letter to Nikola
+        count: 1
+  - id: get_nikolas_order
+    type: event
+    cond_from: 18
+    cond_to: 19
+    npc_id: 30621
+    dialog_start: 30621-01.htm
+    dialog_bypass: 30621-02.htm
+    take_items:
+      - id: 2759
+        name: Letter to Nikola
+        count: 1
+    give_items:
+      - id: 2760
+        name: Order of Nikola
+        count: 1
+  - id: gather_porta_heartstones
+    type: kill
+    requires_owner_kill: true
+    cond_from: 19
+    cond_to: 20
+    mob_ids:
+      - 20213
+    drop_items:
+      - id: 2761
+        name: Heartstone of Porta
+        count: 10
+        from_mob_ids:
+          - 20213
+        per_kill: 1
+    notes: Nikola направляет к Porta внутри Cruma Tower (30621-02.htm).
+  - id: return_to_nikola
+    type: deliver
+    cond_from: 20
+    cond_to: 21
+    npc_id: 30621
+    dialog: 30621-04.htm
+    take_items:
+      - id: 2761
+        name: Heartstone of Porta
+        count: -1
+      - id: 2760
+        name: Order of Nikola
+        count: 1
+  - id: get_dwarf_scroll
+    type: talk
+    cond_from: 21
+    cond_to: 22
+    npc_id: 30531
+    dialog: 30531-04.htm
+    give_items:
+      - id: 2742
+        name: Scroll of Dwarf Trust
+        count: 1
+  - id: receive_hollints_recommendation
+    type: deliver
+    cond_from: 22
+    cond_to: 23
+    npc_id: 30191
+    dialog: 30191-06.htm
+    take_items:
+      - id: 2742
+        name: Scroll of Dwarf Trust
+        count: 1
+      - id: 2743
+        name: Scroll of Orc Trust
+        count: 1
+    give_items:
+      - id: 2744
+        name: Recommendation of Hollint
+        count: 1
+  - id: finish_with_biotin
+    type: deliver
+    cond_from: 23
+    cond_to: completed
+    npc_id: 30031
+    dialog: 30031-01.htm
+    take_items:
+      - id: 2744
+        name: Recommendation of Hollint
+        count: 1
+    give_items:
+      - id: 2734
+        name: Mark of Trust
+        count: 1
+    reward_exp: 39571
+    reward_sp: 2500
+  - id: second_class_change
+    type: other
+    cond_from: completed
+    cond_to: completed
+    prerequisites:
+      min_level: 40
+    change_script: SecondClassChange.java
+    class_change_options:
+      - source_class_id: 1
+        target_class_id: 2
+        npc_id: 30109
+        required_item_ids:
+          - 2627
+          - 2734
+          - 2762
+      - source_class_id: 1
+        target_class_id: 3
+        npc_id: 30109
+        required_item_ids:
+          - 2627
+          - 2734
+          - 3276
+      - source_class_id: 4
+        target_class_id: 5
+        npc_id: 30109
+        required_item_ids:
+          - 2633
+          - 2734
+          - 2820
+      - source_class_id: 4
+        target_class_id: 6
+        npc_id: 30109
+        required_item_ids:
+          - 2633
+          - 2734
+          - 3307
+      - source_class_id: 7
+        target_class_id: 8
+        npc_id: 30109
+        required_item_ids:
+          - 2673
+          - 2734
+          - 2809
+      - source_class_id: 7
+        target_class_id: 9
+        npc_id: 30109
+        required_item_ids:
+          - 2673
+          - 2734
+          - 3293
+      - source_class_id: 11
+        target_class_id: 12
+        npc_id: 30115
+        required_item_ids:
+          - 2674
+          - 2734
+          - 2840
+      - source_class_id: 11
+        target_class_id: 13
+        npc_id: 30115
+        required_item_ids:
+          - 2674
+          - 2734
+          - 3307
+      - source_class_id: 11
+        target_class_id: 14
+        npc_id: 30115
+        required_item_ids:
+          - 2674
+          - 2734
+          - 3336
+      - source_class_id: 15
+        target_class_id: 16
+        npc_id: 30191
+        required_item_ids:
+          - 2721
+          - 2734
+          - 2820
+      - source_class_id: 15
+        target_class_id: 17
+        npc_id: 30191
+        required_item_ids:
+          - 2721
+          - 2734
+          - 2821
+    notes: Обратиться к мастеру своего класса на основном классе, собрав три марки выбранного пути из data/index/class_change_paths.json.

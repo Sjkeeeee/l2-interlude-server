@@ -1,0 +1,2268 @@
+schema_version: 1
+slug: shillien_elder
+name: Shillien Elder
+class_id: 43
+parent_class_id: 42
+profession_level: 2
+race: dark_elf
+role: healer
+notes: >-
+  Сочетает Greater Heal, Greater Group Heal, Recharge и набор бафов для магов и бойцов. Для
+  физического урона приоритетны Might, Focus и Death Whisper, для магического — Greater Empower и
+  Wild Magic. Wind Walk наследуется от Shillien Oracle в приложенном XML.
+
+buffs:
+  - id: 1204
+    name: Wind Walk
+    skill_type: BUFF
+    operate_type: ACTIVE
+    target: ONE
+    duration_ms: 1200000
+    hit_time_ms: 4000
+    reuse_ms: 6000
+    cast_range: 400
+    self: true
+    party: true
+    leader: true
+    auto: true
+    priority: 100
+    levels:
+      - level: 1
+        min_char_level: 20
+        magic_lvl: 20
+        mp_initial_consume: 4
+        mp_consume: 16
+      - level: 2
+        min_char_level: 30
+        magic_lvl: 30
+        mp_initial_consume: 6
+        mp_consume: 21
+  - id: 1040
+    name: Shield
+    skill_type: BUFF
+    operate_type: ACTIVE
+    target: ONE
+    duration_ms: 1200000
+    hit_time_ms: 4000
+    reuse_ms: 6000
+    cast_range: 400
+    self: true
+    party: true
+    leader: true
+    auto: true
+    priority: 99
+    levels:
+      - level: 1
+        min_char_level: 7
+        magic_lvl: 7
+        mp_initial_consume: 2
+        mp_consume: 8
+      - level: 2
+        min_char_level: 25
+        magic_lvl: 25
+        mp_initial_consume: 5
+        mp_consume: 18
+      - level: 3
+        min_char_level: 44
+        magic_lvl: 44
+        mp_initial_consume: 8
+        mp_consume: 31
+  - id: 1059
+    name: Greater Empower
+    skill_type: BUFF
+    operate_type: ACTIVE
+    target: ONE
+    duration_ms: 1200000
+    hit_time_ms: 4000
+    reuse_ms: 6000
+    cast_range: 400
+    self: true
+    party: true
+    leader: true
+    auto: true
+    priority: 98
+    levels:
+      - level: 1
+        min_char_level: 25
+        magic_lvl: 25
+        mp_initial_consume: 5
+        mp_consume: 18
+      - level: 2
+        min_char_level: 44
+        magic_lvl: 44
+        mp_initial_consume: 8
+        mp_consume: 31
+      - level: 3
+        min_char_level: 52
+        magic_lvl: 52
+        mp_initial_consume: 10
+        mp_consume: 38
+  - id: 1068
+    name: Might
+    skill_type: BUFF
+    operate_type: ACTIVE
+    target: ONE
+    duration_ms: 1200000
+    hit_time_ms: 4000
+    reuse_ms: 6000
+    cast_range: 400
+    self: false
+    party: true
+    leader: true
+    auto: true
+    priority: 97
+    notes: "Для бойцов в пати."
+    levels:
+      - level: 1
+        min_char_level: 7
+        magic_lvl: 7
+        mp_initial_consume: 2
+        mp_consume: 8
+      - level: 2
+        min_char_level: 20
+        magic_lvl: 20
+        mp_initial_consume: 4
+        mp_consume: 16
+      - level: 3
+        min_char_level: 40
+        magic_lvl: 40
+        mp_initial_consume: 7
+        mp_consume: 28
+  - id: 1268
+    name: Vampiric Rage
+    skill_type: BUFF
+    operate_type: ACTIVE
+    target: ONE
+    duration_ms: 1200000
+    hit_time_ms: 4000
+    reuse_ms: 6000
+    cast_range: 400
+    self: false
+    party: true
+    leader: true
+    auto: true
+    priority: 96
+    notes: "Для бойцов ближнего боя."
+    levels:
+      - level: 1
+        min_char_level: 30
+        magic_lvl: 30
+        mp_initial_consume: 6
+        mp_consume: 21
+      - level: 2
+        min_char_level: 44
+        magic_lvl: 44
+        mp_initial_consume: 8
+        mp_consume: 31
+      - level: 3
+        min_char_level: 58
+        magic_lvl: 58
+        mp_initial_consume: 11
+        mp_consume: 43
+      - level: 4
+        min_char_level: 72
+        magic_lvl: 72
+        mp_initial_consume: 14
+        mp_consume: 53
+  - id: 1077
+    name: Focus
+    skill_type: BUFF
+    operate_type: ACTIVE
+    target: ONE
+    duration_ms: 1200000
+    hit_time_ms: 4000
+    reuse_ms: 6000
+    cast_range: 400
+    self: false
+    party: true
+    leader: true
+    auto: true
+    priority: 95
+    notes: "Для группы с физическим уроном."
+    levels:
+      - level: 1
+        min_char_level: 25
+        magic_lvl: 25
+        mp_initial_consume: 5
+        mp_consume: 18
+      - level: 2
+        min_char_level: 44
+        magic_lvl: 44
+        mp_initial_consume: 8
+        mp_consume: 31
+      - level: 3
+        min_char_level: 52
+        magic_lvl: 52
+        mp_initial_consume: 10
+        mp_consume: 38
+  - id: 1242
+    name: Death Whisper
+    skill_type: BUFF
+    operate_type: ACTIVE
+    target: ONE
+    duration_ms: 1200000
+    hit_time_ms: 4000
+    reuse_ms: 6000
+    cast_range: 400
+    self: false
+    party: true
+    leader: true
+    auto: true
+    priority: 94
+    notes: "Для бойцов с физическими критическими ударами."
+    levels:
+      - level: 1
+        min_char_level: 40
+        magic_lvl: 40
+        mp_initial_consume: 7
+        mp_consume: 28
+      - level: 2
+        min_char_level: 48
+        magic_lvl: 48
+        mp_initial_consume: 9
+        mp_consume: 35
+      - level: 3
+        min_char_level: 56
+        magic_lvl: 56
+        mp_initial_consume: 11
+        mp_consume: 41
+  - id: 1303
+    name: Wild Magic
+    skill_type: BUFF
+    operate_type: ACTIVE
+    target: ONE
+    duration_ms: 1200000
+    hit_time_ms: 4000
+    reuse_ms: 6000
+    cast_range: 400
+    self: true
+    party: true
+    leader: true
+    auto: true
+    priority: 93
+    levels:
+      - level: 1
+        min_char_level: 62
+        magic_lvl: 62
+        mp_initial_consume: 12
+        mp_consume: 46
+      - level: 2
+        min_char_level: 70
+        magic_lvl: 70
+        mp_initial_consume: 13
+        mp_consume: 52
+  - id: 1035
+    name: Mental Shield
+    skill_type: BUFF
+    operate_type: ACTIVE
+    target: ONE
+    duration_ms: 1200000
+    hit_time_ms: 4000
+    reuse_ms: 6000
+    cast_range: 400
+    self: true
+    party: true
+    leader: true
+    auto: true
+    priority: 92
+    levels:
+      - level: 1
+        min_char_level: 25
+        magic_lvl: 25
+        mp_initial_consume: 5
+        mp_consume: 18
+      - level: 2
+        min_char_level: 40
+        magic_lvl: 40
+        mp_initial_consume: 7
+        mp_consume: 28
+      - level: 3
+        min_char_level: 48
+        magic_lvl: 48
+        mp_initial_consume: 9
+        mp_consume: 35
+      - level: 4
+        min_char_level: 56
+        magic_lvl: 56
+        mp_initial_consume: 11
+        mp_consume: 41
+  - id: 1078
+    name: Concentration
+    skill_type: BUFF
+    operate_type: ACTIVE
+    target: ONE
+    duration_ms: 1200000
+    hit_time_ms: 4000
+    reuse_ms: 6000
+    cast_range: 400
+    self: true
+    party: true
+    leader: true
+    auto: true
+    priority: 91
+    notes: "Приоритет себе и кастующим союзникам."
+    levels:
+      - level: 1
+        min_char_level: 20
+        magic_lvl: 20
+        mp_initial_consume: 4
+        mp_consume: 16
+      - level: 2
+        min_char_level: 30
+        magic_lvl: 30
+        mp_initial_consume: 6
+        mp_consume: 21
+      - level: 3
+        min_char_level: 44
+        magic_lvl: 44
+        mp_initial_consume: 8
+        mp_consume: 31
+      - level: 4
+        min_char_level: 52
+        magic_lvl: 52
+        mp_initial_consume: 10
+        mp_consume: 38
+      - level: 5
+        min_char_level: 60
+        magic_lvl: 60
+        mp_initial_consume: 11
+        mp_consume: 44
+      - level: 6
+        min_char_level: 68
+        magic_lvl: 68
+        mp_initial_consume: 13
+        mp_consume: 51
+  - id: 1240
+    name: Guidance
+    skill_type: BUFF
+    operate_type: ACTIVE
+    target: ONE
+    duration_ms: 1200000
+    hit_time_ms: 4000
+    reuse_ms: 6000
+    cast_range: 400
+    self: false
+    party: true
+    leader: true
+    auto: true
+    priority: 90
+    notes: "Для бойцов, которым нужна точность."
+    levels:
+      - level: 1
+        min_char_level: 40
+        magic_lvl: 40
+        mp_initial_consume: 7
+        mp_consume: 28
+      - level: 2
+        min_char_level: 48
+        magic_lvl: 48
+        mp_initial_consume: 9
+        mp_consume: 35
+      - level: 3
+        min_char_level: 56
+        magic_lvl: 56
+        mp_initial_consume: 11
+        mp_consume: 41
+  - id: 1430
+    name: Invocation
+    skill_type: BUFF
+    operate_type: ACTIVE
+    target: SELF
+    duration_ms: 3000
+    hit_time_ms: 2000
+    reuse_ms: 900000
+    self: true
+    party: false
+    leader: false
+    auto: false
+    priority: 89
+    notes: "Восстановление MP с обездвиживанием. Использовать в безопасном месте."
+    levels:
+      - level: 1
+        min_char_level: 56
+        magic_lvl: 56
+        mp_consume: 27
+      - level: 2
+        min_char_level: 60
+        magic_lvl: 60
+        mp_consume: 28
+      - level: 3
+        min_char_level: 64
+        magic_lvl: 64
+        mp_consume: 30
+      - level: 4
+        min_char_level: 68
+        magic_lvl: 68
+        mp_consume: 33
+      - level: 5
+        min_char_level: 72
+        magic_lvl: 72
+        mp_consume: 34
+  - id: 1392
+    name: Holy Resistance
+    skill_type: BUFF
+    operate_type: ACTIVE
+    target: ONE
+    duration_ms: 1200000
+    hit_time_ms: 4000
+    reuse_ms: 10000
+    cast_range: 400
+    self: true
+    party: true
+    leader: true
+    auto: false
+    priority: 88
+    notes: "Против светлого урона."
+    levels:
+      - level: 1
+        min_char_level: 58
+        magic_lvl: 58
+        mp_consume: 54
+      - level: 2
+        min_char_level: 66
+        magic_lvl: 66
+        mp_consume: 62
+      - level: 3
+        min_char_level: 74
+        magic_lvl: 74
+        mp_consume: 69
+  - id: 1189
+    name: Resist Wind
+    skill_type: BUFF
+    operate_type: ACTIVE
+    target: ONE
+    duration_ms: 1200000
+    hit_time_ms: 4000
+    reuse_ms: 6000
+    cast_range: 400
+    self: true
+    party: true
+    leader: true
+    auto: false
+    priority: 87
+    notes: "Против атак ветром."
+    levels:
+      - level: 1
+        min_char_level: 35
+        magic_lvl: 35
+        mp_initial_consume: 6
+        mp_consume: 24
+      - level: 2
+        min_char_level: 40
+        magic_lvl: 40
+        mp_initial_consume: 7
+        mp_consume: 28
+      - level: 3
+        min_char_level: 44
+        magic_lvl: 44
+        mp_initial_consume: 8
+        mp_consume: 31
+  - id: 1073
+    name: Kiss of Eva
+    skill_type: BUFF
+    operate_type: ACTIVE
+    target: ONE
+    duration_ms: 1200000
+    hit_time_ms: 4000
+    reuse_ms: 6000
+    cast_range: 400
+    self: true
+    party: true
+    leader: true
+    auto: false
+    priority: 86
+    notes: "Для дыхания под водой."
+    levels:
+      - level: 1
+        min_char_level: 20
+        magic_lvl: 20
+        mp_consume: 20
+      - level: 2
+        min_char_level: 52
+        magic_lvl: 52
+        mp_consume: 48
+
+heals:
+  - id: 1015
+    name: Battle Heal
+    skill_type: HEAL
+    operate_type: ACTIVE
+    target: ONE
+    hit_time_ms: 2000
+    reuse_ms: 3000
+    cast_range: 600
+    kind: single
+    hp_threshold_percent: 40
+    self: true
+    party: true
+    leader: true
+    auto: true
+    priority: 100
+    notes: "Быстрый одиночный хил при резком падении HP."
+    levels:
+      - level: 1
+        min_char_level: 14
+        magic_lvl: 10
+        mp_initial_consume: 5
+        mp_consume: 20
+        power: 83
+      - level: 2
+        min_char_level: 14
+        magic_lvl: 12
+        mp_initial_consume: 6
+        mp_consume: 22
+        power: 95
+      - level: 3
+        min_char_level: 14
+        magic_lvl: 14
+        mp_initial_consume: 7
+        mp_consume: 25
+        power: 107
+      - level: 4
+        min_char_level: 20
+        magic_lvl: 16
+        mp_initial_consume: 7
+        mp_consume: 28
+        power: 121
+      - level: 5
+        min_char_level: 20
+        magic_lvl: 18
+        mp_initial_consume: 8
+        mp_consume: 32
+        power: 135
+      - level: 6
+        min_char_level: 20
+        magic_lvl: 20
+        mp_initial_consume: 9
+        mp_consume: 35
+        power: 151
+      - level: 7
+        min_char_level: 25
+        magic_lvl: 23
+        mp_initial_consume: 10
+        mp_consume: 39
+        power: 176
+      - level: 8
+        min_char_level: 25
+        magic_lvl: 24
+        mp_initial_consume: 11
+        mp_consume: 41
+        power: 185
+      - level: 9
+        min_char_level: 25
+        magic_lvl: 25
+        mp_initial_consume: 11
+        mp_consume: 43
+        power: 195
+      - level: 10
+        min_char_level: 30
+        magic_lvl: 28
+        mp_initial_consume: 13
+        mp_consume: 49
+        power: 224
+      - level: 11
+        min_char_level: 30
+        magic_lvl: 29
+        mp_initial_consume: 13
+        mp_consume: 52
+        power: 234
+      - level: 12
+        min_char_level: 30
+        magic_lvl: 30
+        mp_initial_consume: 14
+        mp_consume: 53
+        power: 245
+      - level: 13
+        min_char_level: 35
+        magic_lvl: 33
+        mp_initial_consume: 15
+        mp_consume: 57
+        power: 278
+      - level: 14
+        min_char_level: 35
+        magic_lvl: 34
+        mp_initial_consume: 15
+        mp_consume: 59
+        power: 289
+      - level: 15
+        min_char_level: 35
+        magic_lvl: 35
+        mp_initial_consume: 16
+        mp_consume: 62
+        power: 301
+  - id: 1217
+    name: Greater Heal
+    skill_type: HEAL
+    operate_type: ACTIVE
+    target: ONE
+    hit_time_ms: 5000
+    reuse_ms: 10000
+    cast_range: 600
+    kind: single
+    hp_threshold_percent: 70
+    self: true
+    party: true
+    leader: true
+    auto: true
+    priority: 99
+    notes: "Основной одиночный хил на второй профессии. В XML у него есть компонент постепенного лечения."
+    levels:
+      - level: 1
+        min_char_level: 48
+        magic_lvl: 38
+        mp_initial_consume: 12
+        mp_consume: 46
+        power: 204
+      - level: 2
+        min_char_level: 48
+        magic_lvl: 39
+        mp_initial_consume: 12
+        mp_consume: 48
+        power: 212
+      - level: 3
+        min_char_level: 48
+        magic_lvl: 40
+        mp_initial_consume: 13
+        mp_consume: 49
+        power: 219
+      - level: 4
+        min_char_level: 52
+        magic_lvl: 42
+        mp_initial_consume: 13
+        mp_consume: 51
+        power: 235
+      - level: 5
+        min_char_level: 52
+        magic_lvl: 43
+        mp_initial_consume: 13
+        mp_consume: 52
+        power: 243
+      - level: 6
+        min_char_level: 52
+        magic_lvl: 44
+        mp_initial_consume: 14
+        mp_consume: 54
+        power: 251
+      - level: 7
+        min_char_level: 56
+        magic_lvl: 46
+        mp_initial_consume: 15
+        mp_consume: 57
+        power: 267
+      - level: 8
+        min_char_level: 56
+        magic_lvl: 47
+        mp_initial_consume: 15
+        mp_consume: 59
+        power: 275
+      - level: 9
+        min_char_level: 56
+        magic_lvl: 48
+        mp_initial_consume: 16
+        mp_consume: 61
+        power: 283
+      - level: 10
+        min_char_level: 58
+        magic_lvl: 50
+        mp_initial_consume: 16
+        mp_consume: 64
+        power: 299
+      - level: 11
+        min_char_level: 58
+        magic_lvl: 51
+        mp_initial_consume: 16
+        mp_consume: 64
+        power: 307
+      - level: 12
+        min_char_level: 58
+        magic_lvl: 52
+        mp_initial_consume: 17
+        mp_consume: 66
+        power: 316
+      - level: 13
+        min_char_level: 60
+        magic_lvl: 54
+        mp_initial_consume: 18
+        mp_consume: 69
+        power: 332
+      - level: 14
+        min_char_level: 60
+        magic_lvl: 55
+        mp_initial_consume: 18
+        mp_consume: 71
+        power: 340
+      - level: 15
+        min_char_level: 60
+        magic_lvl: 56
+        mp_initial_consume: 18
+        mp_consume: 72
+        power: 348
+      - level: 16
+        min_char_level: 62
+        magic_lvl: 57
+        mp_initial_consume: 19
+        mp_consume: 74
+        power: 356
+      - level: 17
+        min_char_level: 62
+        magic_lvl: 58
+        mp_initial_consume: 19
+        mp_consume: 76
+        power: 364
+      - level: 18
+        min_char_level: 64
+        magic_lvl: 59
+        mp_initial_consume: 20
+        mp_consume: 77
+        power: 372
+      - level: 19
+        min_char_level: 64
+        magic_lvl: 60
+        mp_initial_consume: 20
+        mp_consume: 78
+        power: 380
+      - level: 20
+        min_char_level: 66
+        magic_lvl: 61
+        mp_initial_consume: 20
+        mp_consume: 78
+        power: 387
+      - level: 21
+        min_char_level: 66
+        magic_lvl: 62
+        mp_initial_consume: 20
+        mp_consume: 80
+        power: 395
+      - level: 22
+        min_char_level: 68
+        magic_lvl: 63
+        mp_initial_consume: 21
+        mp_consume: 81
+        power: 402
+      - level: 23
+        min_char_level: 68
+        magic_lvl: 64
+        mp_initial_consume: 21
+        mp_consume: 83
+        power: 410
+      - level: 24
+        min_char_level: 70
+        magic_lvl: 65
+        mp_initial_consume: 21
+        mp_consume: 84
+        power: 417
+      - level: 25
+        min_char_level: 70
+        magic_lvl: 66
+        mp_initial_consume: 22
+        mp_consume: 86
+        power: 424
+      - level: 26
+        min_char_level: 72
+        magic_lvl: 67
+        mp_initial_consume: 22
+        mp_consume: 87
+        power: 431
+      - level: 27
+        min_char_level: 72
+        magic_lvl: 68
+        mp_initial_consume: 23
+        mp_consume: 89
+        power: 437
+      - level: 28
+        min_char_level: 74
+        magic_lvl: 69
+        mp_initial_consume: 23
+        mp_consume: 90
+        power: 444
+      - level: 29
+        min_char_level: 74
+        magic_lvl: 70
+        mp_initial_consume: 23
+        mp_consume: 91
+        power: 450
+  - id: 1219
+    name: Greater Group Heal
+    skill_type: HEAL
+    operate_type: ACTIVE
+    target: PARTY
+    hit_time_ms: 7000
+    reuse_ms: 25000
+    skill_radius: 1000
+    kind: party
+    hp_threshold_percent: 60
+    self: true
+    party: true
+    leader: true
+    auto: true
+    priority: 98
+    notes: "Групповой хил с постепенным восстановлением. Применять при потере HP у нескольких участников."
+    levels:
+      - level: 1
+        min_char_level: 48
+        magic_lvl: 38
+        mp_initial_consume: 23
+        mp_consume: 92
+        power: 163
+      - level: 2
+        min_char_level: 48
+        magic_lvl: 39
+        mp_initial_consume: 24
+        mp_consume: 95
+        power: 179
+      - level: 3
+        min_char_level: 48
+        magic_lvl: 40
+        mp_initial_consume: 25
+        mp_consume: 97
+        power: 175
+      - level: 4
+        min_char_level: 52
+        magic_lvl: 42
+        mp_initial_consume: 26
+        mp_consume: 101
+        power: 188
+      - level: 5
+        min_char_level: 52
+        magic_lvl: 43
+        mp_initial_consume: 26
+        mp_consume: 104
+        power: 194
+      - level: 6
+        min_char_level: 52
+        magic_lvl: 44
+        mp_initial_consume: 27
+        mp_consume: 107
+        power: 201
+      - level: 7
+        min_char_level: 56
+        magic_lvl: 46
+        mp_initial_consume: 29
+        mp_consume: 114
+        power: 213
+      - level: 8
+        min_char_level: 56
+        magic_lvl: 47
+        mp_initial_consume: 30
+        mp_consume: 118
+        power: 220
+      - level: 9
+        min_char_level: 56
+        magic_lvl: 48
+        mp_initial_consume: 31
+        mp_consume: 121
+        power: 226
+      - level: 10
+        min_char_level: 58
+        magic_lvl: 50
+        mp_initial_consume: 32
+        mp_consume: 127
+        power: 240
+      - level: 11
+        min_char_level: 58
+        magic_lvl: 51
+        mp_initial_consume: 32
+        mp_consume: 127
+        power: 246
+      - level: 12
+        min_char_level: 58
+        magic_lvl: 52
+        mp_initial_consume: 33
+        mp_consume: 131
+        power: 253
+      - level: 13
+        min_char_level: 60
+        magic_lvl: 54
+        mp_initial_consume: 35
+        mp_consume: 138
+        power: 266
+      - level: 14
+        min_char_level: 60
+        magic_lvl: 55
+        mp_initial_consume: 36
+        mp_consume: 141
+        power: 272
+      - level: 15
+        min_char_level: 60
+        magic_lvl: 56
+        mp_initial_consume: 36
+        mp_consume: 144
+        power: 279
+      - level: 16
+        min_char_level: 62
+        magic_lvl: 57
+        mp_initial_consume: 37
+        mp_consume: 148
+        power: 285
+      - level: 17
+        min_char_level: 62
+        magic_lvl: 58
+        mp_initial_consume: 38
+        mp_consume: 151
+        power: 291
+      - level: 18
+        min_char_level: 64
+        magic_lvl: 59
+        mp_initial_consume: 39
+        mp_consume: 154
+        power: 298
+      - level: 19
+        min_char_level: 64
+        magic_lvl: 60
+        mp_initial_consume: 39
+        mp_consume: 156
+        power: 304
+      - level: 20
+        min_char_level: 66
+        magic_lvl: 61
+        mp_initial_consume: 39
+        mp_consume: 156
+        power: 310
+      - level: 21
+        min_char_level: 66
+        magic_lvl: 62
+        mp_initial_consume: 40
+        mp_consume: 159
+        power: 316
+      - level: 22
+        min_char_level: 68
+        magic_lvl: 63
+        mp_initial_consume: 41
+        mp_consume: 162
+        power: 322
+      - level: 23
+        min_char_level: 68
+        magic_lvl: 64
+        mp_initial_consume: 42
+        mp_consume: 165
+        power: 328
+      - level: 24
+        min_char_level: 70
+        magic_lvl: 65
+        mp_initial_consume: 42
+        mp_consume: 168
+        power: 334
+      - level: 25
+        min_char_level: 70
+        magic_lvl: 66
+        mp_initial_consume: 43
+        mp_consume: 171
+        power: 339
+      - level: 26
+        min_char_level: 72
+        magic_lvl: 67
+        mp_initial_consume: 44
+        mp_consume: 174
+        power: 345
+      - level: 27
+        min_char_level: 72
+        magic_lvl: 68
+        mp_initial_consume: 45
+        mp_consume: 177
+        power: 350
+      - level: 28
+        min_char_level: 74
+        magic_lvl: 69
+        mp_initial_consume: 45
+        mp_consume: 179
+        power: 355
+      - level: 29
+        min_char_level: 74
+        magic_lvl: 70
+        mp_initial_consume: 46
+        mp_consume: 182
+        power: 360
+  - id: 1011
+    name: Heal
+    skill_type: HEAL
+    operate_type: ACTIVE
+    target: ONE
+    hit_time_ms: 5000
+    reuse_ms: 10000
+    cast_range: 600
+    kind: single
+    hp_threshold_percent: 70
+    self: true
+    party: true
+    leader: true
+    auto: true
+    priority: 97
+    levels:
+      - level: 1
+        min_char_level: 7
+        magic_lvl: 3
+        mp_initial_consume: 2
+        mp_consume: 8
+        power: 49
+      - level: 2
+        min_char_level: 7
+        magic_lvl: 5
+        mp_initial_consume: 3
+        mp_consume: 10
+        power: 58
+      - level: 3
+        min_char_level: 7
+        magic_lvl: 7
+        mp_initial_consume: 3
+        mp_consume: 11
+        power: 67
+      - level: 4
+        min_char_level: 14
+        magic_lvl: 10
+        mp_initial_consume: 4
+        mp_consume: 13
+        power: 83
+      - level: 5
+        min_char_level: 14
+        magic_lvl: 12
+        mp_initial_consume: 4
+        mp_consume: 15
+        power: 95
+      - level: 6
+        min_char_level: 14
+        magic_lvl: 14
+        mp_initial_consume: 5
+        mp_consume: 17
+        power: 107
+      - level: 7
+        min_char_level: 20
+        magic_lvl: 16
+        mp_initial_consume: 5
+        mp_consume: 19
+        power: 121
+      - level: 8
+        min_char_level: 20
+        magic_lvl: 18
+        mp_initial_consume: 6
+        mp_consume: 21
+        power: 135
+      - level: 9
+        min_char_level: 20
+        magic_lvl: 20
+        mp_initial_consume: 6
+        mp_consume: 24
+        power: 151
+      - level: 10
+        min_char_level: 25
+        magic_lvl: 23
+        mp_initial_consume: 7
+        mp_consume: 26
+        power: 176
+      - level: 11
+        min_char_level: 25
+        magic_lvl: 24
+        mp_initial_consume: 7
+        mp_consume: 28
+        power: 185
+      - level: 12
+        min_char_level: 25
+        magic_lvl: 25
+        mp_initial_consume: 8
+        mp_consume: 29
+        power: 195
+      - level: 13
+        min_char_level: 30
+        magic_lvl: 28
+        mp_initial_consume: 9
+        mp_consume: 33
+        power: 224
+      - level: 14
+        min_char_level: 30
+        magic_lvl: 29
+        mp_initial_consume: 9
+        mp_consume: 35
+        power: 234
+      - level: 15
+        min_char_level: 30
+        magic_lvl: 30
+        mp_initial_consume: 9
+        mp_consume: 35
+        power: 245
+      - level: 16
+        min_char_level: 35
+        magic_lvl: 33
+        mp_initial_consume: 10
+        mp_consume: 38
+        power: 278
+      - level: 17
+        min_char_level: 35
+        magic_lvl: 34
+        mp_initial_consume: 10
+        mp_consume: 40
+        power: 289
+      - level: 18
+        min_char_level: 35
+        magic_lvl: 35
+        mp_initial_consume: 11
+        mp_consume: 41
+        power: 301
+  - id: 1027
+    name: Group Heal
+    skill_type: HEAL
+    operate_type: ACTIVE
+    target: PARTY
+    hit_time_ms: 7000
+    reuse_ms: 25000
+    skill_radius: 1000
+    kind: party
+    hp_threshold_percent: 55
+    self: true
+    party: true
+    leader: true
+    auto: true
+    priority: 96
+    notes: "При просадке HP у нескольких участников в радиусе группы."
+    levels:
+      - level: 1
+        min_char_level: 14
+        magic_lvl: 10
+        mp_initial_consume: 7
+        mp_consume: 26
+        power: 66
+      - level: 2
+        min_char_level: 14
+        magic_lvl: 12
+        mp_initial_consume: 8
+        mp_consume: 30
+        power: 76
+      - level: 3
+        min_char_level: 14
+        magic_lvl: 14
+        mp_initial_consume: 9
+        mp_consume: 34
+        power: 86
+      - level: 4
+        min_char_level: 20
+        magic_lvl: 16
+        mp_initial_consume: 10
+        mp_consume: 38
+        power: 97
+      - level: 5
+        min_char_level: 20
+        magic_lvl: 18
+        mp_initial_consume: 11
+        mp_consume: 42
+        power: 108
+      - level: 6
+        min_char_level: 20
+        magic_lvl: 20
+        mp_initial_consume: 12
+        mp_consume: 47
+        power: 121
+      - level: 7
+        min_char_level: 25
+        magic_lvl: 23
+        mp_initial_consume: 13
+        mp_consume: 52
+        power: 141
+      - level: 8
+        min_char_level: 25
+        magic_lvl: 24
+        mp_initial_consume: 14
+        mp_consume: 55
+        power: 148
+      - level: 9
+        min_char_level: 25
+        magic_lvl: 25
+        mp_initial_consume: 15
+        mp_consume: 57
+        power: 156
+      - level: 10
+        min_char_level: 30
+        magic_lvl: 28
+        mp_initial_consume: 17
+        mp_consume: 66
+        power: 179
+      - level: 11
+        min_char_level: 30
+        magic_lvl: 29
+        mp_initial_consume: 18
+        mp_consume: 69
+        power: 188
+      - level: 12
+        min_char_level: 30
+        magic_lvl: 30
+        mp_initial_consume: 18
+        mp_consume: 70
+        power: 196
+      - level: 13
+        min_char_level: 35
+        magic_lvl: 33
+        mp_initial_consume: 19
+        mp_consume: 76
+        power: 222
+      - level: 14
+        min_char_level: 35
+        magic_lvl: 34
+        mp_initial_consume: 20
+        mp_consume: 79
+        power: 231
+      - level: 15
+        min_char_level: 35
+        magic_lvl: 35
+        mp_initial_consume: 21
+        mp_consume: 82
+        power: 241
+  - id: 1013
+    name: Recharge
+    skill_type: MANARECHARGE
+    operate_type: ACTIVE
+    target: ONE
+    hit_time_ms: 6000
+    reuse_ms: 12000
+    cast_range: 400
+    kind: mana
+    mp_threshold_percent: 40
+    self: false
+    party: true
+    leader: true
+    auto: false
+    priority: 95
+    notes: "Для союзника с низким MP. Условие в XML исключает цели, у которых есть Recharge."
+    levels:
+      - level: 1
+        min_char_level: 30
+        magic_lvl: 28
+        mp_initial_consume: 10
+        mp_consume: 39
+        power: 49
+      - level: 2
+        min_char_level: 30
+        magic_lvl: 30
+        mp_initial_consume: 11
+        mp_consume: 42
+        power: 52
+      - level: 3
+        min_char_level: 35
+        magic_lvl: 33
+        mp_initial_consume: 12
+        mp_consume: 45
+        power: 57
+      - level: 4
+        min_char_level: 35
+        magic_lvl: 35
+        mp_initial_consume: 12
+        mp_consume: 48
+        power: 60
+      - level: 5
+        min_char_level: 40
+        magic_lvl: 38
+        mp_initial_consume: 14
+        mp_consume: 53
+        power: 66
+      - level: 6
+        min_char_level: 40
+        magic_lvl: 40
+        mp_initial_consume: 14
+        mp_consume: 56
+        power: 70
+      - level: 7
+        min_char_level: 44
+        magic_lvl: 42
+        mp_initial_consume: 15
+        mp_consume: 59
+        power: 73
+      - level: 8
+        min_char_level: 44
+        magic_lvl: 44
+        mp_initial_consume: 16
+        mp_consume: 62
+        power: 77
+      - level: 9
+        min_char_level: 48
+        magic_lvl: 46
+        mp_initial_consume: 17
+        mp_consume: 65
+        power: 81
+      - level: 10
+        min_char_level: 48
+        magic_lvl: 48
+        mp_initial_consume: 18
+        mp_consume: 69
+        power: 86
+      - level: 11
+        min_char_level: 52
+        magic_lvl: 50
+        mp_initial_consume: 18
+        mp_consume: 72
+        power: 90
+      - level: 12
+        min_char_level: 52
+        magic_lvl: 52
+        mp_initial_consume: 19
+        mp_consume: 75
+        power: 94
+      - level: 13
+        min_char_level: 56
+        magic_lvl: 54
+        mp_initial_consume: 20
+        mp_consume: 78
+        power: 98
+      - level: 14
+        min_char_level: 56
+        magic_lvl: 56
+        mp_initial_consume: 21
+        mp_consume: 82
+        power: 102
+      - level: 15
+        min_char_level: 58
+        magic_lvl: 57
+        mp_initial_consume: 21
+        mp_consume: 83
+        power: 104
+      - level: 16
+        min_char_level: 58
+        magic_lvl: 58
+        mp_initial_consume: 22
+        mp_consume: 85
+        power: 106
+      - level: 17
+        min_char_level: 60
+        magic_lvl: 59
+        mp_initial_consume: 22
+        mp_consume: 87
+        power: 108
+      - level: 18
+        min_char_level: 60
+        magic_lvl: 60
+        mp_initial_consume: 22
+        mp_consume: 88
+        power: 110
+      - level: 19
+        min_char_level: 62
+        magic_lvl: 61
+        mp_initial_consume: 23
+        mp_consume: 90
+        power: 113
+      - level: 20
+        min_char_level: 62
+        magic_lvl: 62
+        mp_initial_consume: 23
+        mp_consume: 92
+        power: 115
+      - level: 21
+        min_char_level: 64
+        magic_lvl: 63
+        mp_initial_consume: 24
+        mp_consume: 93
+        power: 116
+      - level: 22
+        min_char_level: 64
+        magic_lvl: 64
+        mp_initial_consume: 24
+        mp_consume: 95
+        power: 118
+      - level: 23
+        min_char_level: 66
+        magic_lvl: 65
+        mp_initial_consume: 24
+        mp_consume: 96
+        power: 120
+      - level: 24
+        min_char_level: 66
+        magic_lvl: 66
+        mp_initial_consume: 25
+        mp_consume: 98
+        power: 122
+      - level: 25
+        min_char_level: 68
+        magic_lvl: 67
+        mp_initial_consume: 25
+        mp_consume: 99
+        power: 124
+      - level: 26
+        min_char_level: 68
+        magic_lvl: 68
+        mp_initial_consume: 26
+        mp_consume: 101
+        power: 126
+      - level: 27
+        min_char_level: 70
+        magic_lvl: 69
+        mp_initial_consume: 26
+        mp_consume: 102
+        power: 128
+      - level: 28
+        min_char_level: 70
+        magic_lvl: 70
+        mp_initial_consume: 26
+        mp_consume: 104
+        power: 129
+      - level: 29
+        min_char_level: 72
+        magic_lvl: 71
+        mp_initial_consume: 27
+        mp_consume: 105
+        power: 131
+      - level: 30
+        min_char_level: 72
+        magic_lvl: 72
+        mp_initial_consume: 27
+        mp_consume: 106
+        power: 133
+      - level: 31
+        min_char_level: 74
+        magic_lvl: 73
+        mp_initial_consume: 27
+        mp_consume: 108
+        power: 134
+      - level: 32
+        min_char_level: 74
+        magic_lvl: 74
+        mp_initial_consume: 28
+        mp_consume: 109
+        power: 136
+  - id: 1016
+    name: Resurrection
+    skill_type: RESURRECT
+    operate_type: ACTIVE
+    target: CORPSE_PLAYER
+    hit_time_ms: 6000
+    reuse_ms: 120000
+    cast_range: 400
+    kind: resurrect
+    self: false
+    party: true
+    leader: true
+    auto: false
+    priority: 94
+    levels:
+      - level: 1
+        min_char_level: 20
+        magic_lvl: 20
+        mp_initial_consume: 12
+        mp_consume: 47
+        power: 0
+      - level: 2
+        min_char_level: 30
+        magic_lvl: 30
+        mp_initial_consume: 18
+        mp_consume: 70
+        power: 20
+
+debuffs:
+  - id: 1201
+    name: Dryad Root
+    skill_type: ROOT
+    operate_type: ACTIVE
+    target: ONE
+    duration_ms: 30000
+    hit_time_ms: 2500
+    reuse_ms: 8000
+    cast_range: 600
+    priority: 100
+    auto: false
+    notes: "Остановить дополнительную цель или удержать цель на дистанции."
+    levels:
+      - level: 1
+        min_char_level: 25
+        magic_lvl: 23
+        mp_initial_consume: 5
+        mp_consume: 17
+        power: 80
+      - level: 2
+        min_char_level: 25
+        magic_lvl: 24
+        mp_initial_consume: 5
+        mp_consume: 17
+        power: 80
+      - level: 3
+        min_char_level: 25
+        magic_lvl: 25
+        mp_initial_consume: 5
+        mp_consume: 18
+        power: 80
+      - level: 4
+        min_char_level: 30
+        magic_lvl: 28
+        mp_initial_consume: 5
+        mp_consume: 20
+        power: 80
+      - level: 5
+        min_char_level: 30
+        magic_lvl: 29
+        mp_initial_consume: 6
+        mp_consume: 21
+        power: 80
+      - level: 6
+        min_char_level: 30
+        magic_lvl: 30
+        mp_initial_consume: 6
+        mp_consume: 21
+        power: 80
+      - level: 7
+        min_char_level: 35
+        magic_lvl: 33
+        mp_initial_consume: 6
+        mp_consume: 23
+        power: 80
+      - level: 8
+        min_char_level: 35
+        magic_lvl: 34
+        mp_initial_consume: 6
+        mp_consume: 24
+        power: 80
+      - level: 9
+        min_char_level: 35
+        magic_lvl: 35
+        mp_initial_consume: 6
+        mp_consume: 24
+        power: 80
+      - level: 10
+        min_char_level: 40
+        magic_lvl: 38
+        mp_initial_consume: 7
+        mp_consume: 27
+        power: 80
+      - level: 11
+        min_char_level: 40
+        magic_lvl: 39
+        mp_initial_consume: 7
+        mp_consume: 27
+        power: 80
+      - level: 12
+        min_char_level: 40
+        magic_lvl: 40
+        mp_initial_consume: 7
+        mp_consume: 28
+        power: 80
+      - level: 13
+        min_char_level: 44
+        magic_lvl: 42
+        mp_initial_consume: 8
+        mp_consume: 30
+        power: 80
+      - level: 14
+        min_char_level: 44
+        magic_lvl: 43
+        mp_initial_consume: 8
+        mp_consume: 30
+        power: 80
+      - level: 15
+        min_char_level: 44
+        magic_lvl: 44
+        mp_initial_consume: 8
+        mp_consume: 31
+        power: 80
+      - level: 16
+        min_char_level: 48
+        magic_lvl: 46
+        mp_initial_consume: 9
+        mp_consume: 33
+        power: 80
+      - level: 17
+        min_char_level: 48
+        magic_lvl: 47
+        mp_initial_consume: 9
+        mp_consume: 34
+        power: 80
+      - level: 18
+        min_char_level: 48
+        magic_lvl: 48
+        mp_initial_consume: 9
+        mp_consume: 35
+        power: 80
+      - level: 19
+        min_char_level: 52
+        magic_lvl: 50
+        mp_initial_consume: 9
+        mp_consume: 36
+        power: 80
+      - level: 20
+        min_char_level: 52
+        magic_lvl: 51
+        mp_initial_consume: 10
+        mp_consume: 37
+        power: 80
+      - level: 21
+        min_char_level: 52
+        magic_lvl: 52
+        mp_initial_consume: 10
+        mp_consume: 38
+        power: 80
+      - level: 22
+        min_char_level: 56
+        magic_lvl: 54
+        mp_initial_consume: 10
+        mp_consume: 39
+        power: 80
+      - level: 23
+        min_char_level: 56
+        magic_lvl: 55
+        mp_initial_consume: 10
+        mp_consume: 40
+        power: 80
+      - level: 24
+        min_char_level: 56
+        magic_lvl: 56
+        mp_initial_consume: 11
+        mp_consume: 41
+        power: 80
+      - level: 25
+        min_char_level: 58
+        magic_lvl: 58
+        mp_initial_consume: 11
+        mp_consume: 43
+        power: 80
+      - level: 26
+        min_char_level: 60
+        magic_lvl: 60
+        mp_initial_consume: 11
+        mp_consume: 44
+        power: 80
+      - level: 27
+        min_char_level: 62
+        magic_lvl: 62
+        mp_initial_consume: 12
+        mp_consume: 46
+        power: 80
+      - level: 28
+        min_char_level: 64
+        magic_lvl: 64
+        mp_initial_consume: 12
+        mp_consume: 48
+        power: 80
+      - level: 29
+        min_char_level: 66
+        magic_lvl: 66
+        mp_initial_consume: 13
+        mp_consume: 49
+        power: 80
+      - level: 30
+        min_char_level: 68
+        magic_lvl: 68
+        mp_initial_consume: 13
+        mp_consume: 51
+        power: 80
+      - level: 31
+        min_char_level: 70
+        magic_lvl: 70
+        mp_initial_consume: 13
+        mp_consume: 52
+        power: 80
+      - level: 32
+        min_char_level: 72
+        magic_lvl: 72
+        mp_initial_consume: 14
+        mp_consume: 53
+        power: 80
+      - level: 33
+        min_char_level: 74
+        magic_lvl: 74
+        mp_initial_consume: 14
+        mp_consume: 55
+        power: 80
+  - id: 1069
+    name: Sleep
+    skill_type: SLEEP
+    operate_type: ACTIVE
+    target: ONE
+    duration_ms: 15000
+    hit_time_ms: 10000
+    reuse_ms: 10000
+    cast_range: 600
+    priority: 99
+    auto: false
+    notes: "Контроль дополнительной цели, которую пати пока не атакует."
+    levels:
+      - level: 1
+        min_char_level: 25
+        magic_lvl: 23
+        mp_initial_consume: 5
+        mp_consume: 17
+        power: 70
+      - level: 2
+        min_char_level: 25
+        magic_lvl: 24
+        mp_initial_consume: 5
+        mp_consume: 17
+        power: 70
+      - level: 3
+        min_char_level: 25
+        magic_lvl: 25
+        mp_initial_consume: 5
+        mp_consume: 18
+        power: 70
+      - level: 4
+        min_char_level: 30
+        magic_lvl: 28
+        mp_initial_consume: 5
+        mp_consume: 20
+        power: 70
+      - level: 5
+        min_char_level: 30
+        magic_lvl: 29
+        mp_initial_consume: 6
+        mp_consume: 21
+        power: 70
+      - level: 6
+        min_char_level: 30
+        magic_lvl: 30
+        mp_initial_consume: 6
+        mp_consume: 21
+        power: 70
+      - level: 7
+        min_char_level: 35
+        magic_lvl: 33
+        mp_initial_consume: 6
+        mp_consume: 23
+        power: 70
+      - level: 8
+        min_char_level: 35
+        magic_lvl: 34
+        mp_initial_consume: 6
+        mp_consume: 24
+        power: 70
+      - level: 9
+        min_char_level: 35
+        magic_lvl: 35
+        mp_initial_consume: 6
+        mp_consume: 24
+        power: 70
+  - id: 1206
+    name: Wind Shackle
+    skill_type: DEBUFF
+    operate_type: ACTIVE
+    target: ONE
+    duration_ms: 15000
+    hit_time_ms: 1500
+    reuse_ms: 8000
+    cast_range: 600
+    priority: 98
+    auto: false
+    notes: "Замедление атак опасной физической цели."
+    levels:
+      - level: 1
+        min_char_level: 14
+        magic_lvl: 14
+        mp_initial_consume: 1
+        mp_consume: 2
+        power: 80
+      - level: 2
+        min_char_level: 20
+        magic_lvl: 20
+        mp_initial_consume: 2
+        mp_consume: 8
+        power: 80
+      - level: 3
+        min_char_level: 25
+        magic_lvl: 25
+        mp_initial_consume: 3
+        mp_consume: 9
+        power: 80
+      - level: 4
+        min_char_level: 30
+        magic_lvl: 30
+        mp_initial_consume: 3
+        mp_consume: 11
+        power: 80
+      - level: 5
+        min_char_level: 35
+        magic_lvl: 35
+        mp_initial_consume: 3
+        mp_consume: 12
+        power: 80
+      - level: 6
+        min_char_level: 40
+        magic_lvl: 40
+        mp_initial_consume: 7
+        mp_consume: 28
+        power: 80
+      - level: 7
+        min_char_level: 44
+        magic_lvl: 44
+        mp_initial_consume: 8
+        mp_consume: 31
+        power: 80
+      - level: 8
+        min_char_level: 48
+        magic_lvl: 48
+        mp_initial_consume: 9
+        mp_consume: 35
+        power: 80
+      - level: 9
+        min_char_level: 52
+        magic_lvl: 52
+        mp_initial_consume: 10
+        mp_consume: 38
+        power: 80
+      - level: 10
+        min_char_level: 56
+        magic_lvl: 56
+        mp_initial_consume: 11
+        mp_consume: 41
+        power: 80
+      - level: 11
+        min_char_level: 58
+        magic_lvl: 58
+        mp_initial_consume: 11
+        mp_consume: 43
+        power: 80
+      - level: 12
+        min_char_level: 60
+        magic_lvl: 60
+        mp_initial_consume: 11
+        mp_consume: 44
+        power: 80
+      - level: 13
+        min_char_level: 62
+        magic_lvl: 62
+        mp_initial_consume: 12
+        mp_consume: 46
+        power: 80
+      - level: 14
+        min_char_level: 64
+        magic_lvl: 64
+        mp_initial_consume: 12
+        mp_consume: 48
+        power: 80
+      - level: 15
+        min_char_level: 66
+        magic_lvl: 66
+        mp_initial_consume: 13
+        mp_consume: 49
+        power: 80
+      - level: 16
+        min_char_level: 68
+        magic_lvl: 68
+        mp_initial_consume: 13
+        mp_consume: 51
+        power: 80
+      - level: 17
+        min_char_level: 70
+        magic_lvl: 70
+        mp_initial_consume: 13
+        mp_consume: 52
+        power: 80
+      - level: 18
+        min_char_level: 72
+        magic_lvl: 72
+        mp_initial_consume: 14
+        mp_consume: 53
+        power: 80
+      - level: 19
+        min_char_level: 74
+        magic_lvl: 74
+        mp_initial_consume: 14
+        mp_consume: 55
+        power: 80
+  - id: 1398
+    name: Mana Burn
+    skill_type: MANADAM
+    operate_type: ACTIVE
+    target: ONE
+    hit_time_ms: 4000
+    reuse_ms: 8000
+    cast_range: 900
+    priority: 97
+    auto: false
+    notes: "Против цели, для которой важно снижение MP."
+    levels:
+      - level: 1
+        min_char_level: 56
+        magic_lvl: 56
+        mp_consume: 77
+        power: 117
+      - level: 2
+        min_char_level: 58
+        magic_lvl: 58
+        mp_consume: 80
+        power: 123
+      - level: 3
+        min_char_level: 60
+        magic_lvl: 60
+        mp_consume: 83
+        power: 128
+      - level: 4
+        min_char_level: 62
+        magic_lvl: 62
+        mp_consume: 87
+        power: 133
+      - level: 5
+        min_char_level: 64
+        magic_lvl: 64
+        mp_consume: 89
+        power: 138
+      - level: 6
+        min_char_level: 66
+        magic_lvl: 66
+        mp_consume: 93
+        power: 143
+      - level: 7
+        min_char_level: 68
+        magic_lvl: 68
+        mp_consume: 95
+        power: 148
+      - level: 8
+        min_char_level: 70
+        magic_lvl: 70
+        mp_consume: 98
+        power: 153
+      - level: 9
+        min_char_level: 72
+        magic_lvl: 72
+        mp_consume: 100
+        power: 157
+      - level: 10
+        min_char_level: 74
+        magic_lvl: 74
+        mp_consume: 103
+        power: 162
+
+attack:
+  - id: 1031
+    name: Disrupt Undead
+    skill_type: MDAM
+    operate_type: ACTIVE
+    target: UNDEAD
+    hit_time_ms: 2500
+    reuse_ms: 4000
+    cast_range: 400
+    priority: 100
+    auto: false
+    notes: "Только по нежити."
+    levels:
+      - level: 1
+        min_char_level: 20
+        magic_lvl: 17
+        mp_initial_consume: 4
+        mp_consume: 14
+        power: 19
+      - level: 2
+        min_char_level: 20
+        magic_lvl: 20
+        mp_initial_consume: 4
+        mp_consume: 16
+        power: 21
+      - level: 3
+        min_char_level: 25
+        magic_lvl: 23
+        mp_initial_consume: 5
+        mp_consume: 17
+        power: 24
+      - level: 4
+        min_char_level: 25
+        magic_lvl: 25
+        mp_initial_consume: 5
+        mp_consume: 18
+        power: 25
+      - level: 5
+        min_char_level: 30
+        magic_lvl: 28
+        mp_initial_consume: 5
+        mp_consume: 20
+        power: 28
+      - level: 6
+        min_char_level: 30
+        magic_lvl: 30
+        mp_initial_consume: 6
+        mp_consume: 21
+        power: 30
+      - level: 7
+        min_char_level: 35
+        magic_lvl: 33
+        mp_initial_consume: 6
+        mp_consume: 23
+        power: 33
+      - level: 8
+        min_char_level: 35
+        magic_lvl: 35
+        mp_initial_consume: 6
+        mp_consume: 24
+        power: 36
+  - id: 1177
+    name: Wind Strike
+    skill_type: MDAM
+    operate_type: ACTIVE
+    target: ONE
+    hit_time_ms: 4000
+    reuse_ms: 6000
+    cast_range: 600
+    priority: 99
+    levels:
+      - level: 1
+        min_char_level: 1
+        magic_lvl: 1
+        mp_initial_consume: 2
+        mp_consume: 7
+        power: 12
+      - level: 2
+        min_char_level: 7
+        magic_lvl: 4
+        mp_initial_consume: 2
+        mp_consume: 7
+        power: 13
+      - level: 3
+        min_char_level: 7
+        magic_lvl: 7
+        mp_initial_consume: 2
+        mp_consume: 8
+        power: 15
+      - level: 4
+        min_char_level: 14
+        magic_lvl: 11
+        mp_initial_consume: 3
+        mp_consume: 11
+        power: 18
+      - level: 5
+        min_char_level: 14
+        magic_lvl: 14
+        mp_initial_consume: 3
+        mp_consume: 12
+        power: 21
+  - id: 1147
+    name: Vampiric Touch
+    skill_type: DRAIN
+    operate_type: ACTIVE
+    target: ONE
+    hit_time_ms: 4000
+    reuse_ms: 12000
+    cast_range: 600
+    priority: 98
+    levels:
+      - level: 1
+        min_char_level: 14
+        magic_lvl: 11
+        mp_initial_consume: 5
+        mp_consume: 20
+        power: 18
+      - level: 2
+        min_char_level: 14
+        magic_lvl: 14
+        mp_initial_consume: 6
+        mp_consume: 22
+        power: 21
+  - id: 1184
+    name: Ice Bolt
+    skill_type: MDAM
+    operate_type: ACTIVE
+    target: ONE
+    duration_ms: 120000
+    hit_time_ms: 3100
+    reuse_ms: 8000
+    cast_range: 600
+    priority: 97
+    levels:
+      - level: 1
+        min_char_level: 7
+        magic_lvl: 4
+        mp_initial_consume: 2
+        mp_consume: 7
+        power: 8
+      - level: 2
+        min_char_level: 7
+        magic_lvl: 7
+        mp_initial_consume: 2
+        mp_consume: 8
+        power: 9
+      - level: 3
+        min_char_level: 14
+        magic_lvl: 11
+        mp_initial_consume: 3
+        mp_consume: 11
+        power: 11
+      - level: 4
+        min_char_level: 14
+        magic_lvl: 14
+        mp_initial_consume: 3
+        mp_consume: 12
+        power: 13
+
+toggles: []
+
+utility:
+  - id: 1018
+    name: Purify
+    skill_type: NEGATE
+    operate_type: ACTIVE
+    target: ONE
+    hit_time_ms: 4000
+    reuse_ms: 15000
+    cast_range: 600
+    priority: 100
+    auto: false
+    notes: "Снятие состояний по необходимости."
+    levels:
+      - level: 1
+        min_char_level: 44
+        magic_lvl: 44
+        mp_initial_consume: 8
+        mp_consume: 31
+      - level: 2
+        min_char_level: 52
+        magic_lvl: 52
+        mp_initial_consume: 10
+        mp_consume: 38
+      - level: 3
+        min_char_level: 62
+        magic_lvl: 62
+        mp_initial_consume: 11
+        mp_consume: 44
+  - id: 1012
+    name: Cure Poison
+    skill_type: NEGATE
+    operate_type: ACTIVE
+    target: ONE
+    hit_time_ms: 4000
+    reuse_ms: 15000
+    cast_range: 600
+    priority: 99
+    auto: false
+    notes: "Применять при отравлении."
+    levels:
+      - level: 1
+        min_char_level: 7
+        magic_lvl: 7
+        mp_initial_consume: 2
+        mp_consume: 8
+      - level: 2
+        min_char_level: 35
+        magic_lvl: 35
+        mp_initial_consume: 6
+        mp_consume: 24
+      - level: 3
+        min_char_level: 58
+        magic_lvl: 58
+        mp_initial_consume: 11
+        mp_consume: 44
+  - id: 1395
+    name: Erase
+    skill_type: ERASE
+    operate_type: ACTIVE
+    target: ONE
+    hit_time_ms: 4000
+    reuse_ms: 32000
+    cast_range: 600
+    priority: 98
+    auto: false
+    notes: "Применять против призванного существа."
+    levels:
+      - level: 1
+        min_char_level: 56
+        magic_lvl: 56
+        mp_consume: 52
+        power: 100
+      - level: 2
+        min_char_level: 58
+        magic_lvl: 58
+        mp_consume: 54
+        power: 100
+      - level: 3
+        min_char_level: 60
+        magic_lvl: 60
+        mp_consume: 55
+        power: 100
+      - level: 4
+        min_char_level: 62
+        magic_lvl: 62
+        mp_consume: 58
+        power: 100
+      - level: 5
+        min_char_level: 64
+        magic_lvl: 64
+        mp_consume: 60
+        power: 100
+      - level: 6
+        min_char_level: 66
+        magic_lvl: 66
+        mp_consume: 62
+        power: 100
+      - level: 7
+        min_char_level: 68
+        magic_lvl: 68
+        mp_consume: 64
+        power: 100
+      - level: 8
+        min_char_level: 70
+        magic_lvl: 70
+        mp_consume: 65
+        power: 100
+      - level: 9
+        min_char_level: 72
+        magic_lvl: 72
+        mp_consume: 67
+        power: 100
+      - level: 10
+        min_char_level: 74
+        magic_lvl: 74
+        mp_consume: 69
+        power: 100
+
+potions:
+  - id: 728
+    name: Mana Potion
+    kind: mana_potion
+    notes: "Если расходник доступен на сервере."
+  - id: 1539
+    name: Greater Healing Potion
+    kind: hp_potion
+    notes: "Запасное восстановление HP."
+  - id: 1832
+    name: Greater Antidote
+    kind: antidote
+    notes: "При отравлении, если снятие умением недоступно."
+
+shots:
+  - id: 3947
+    name: "Blessed Spiritshot: No Grade"
+    kind: blessed_spiritshot
+    notes: "Выбирать заряд по грейду экипированного оружия. No Grade — для оружия без грейда."
+  - id: 3948
+    name: "Blessed Spiritshot: D-Grade"
+    kind: blessed_spiritshot
+  - id: 3949
+    name: "Blessed Spiritshot: C-Grade"
+    kind: blessed_spiritshot
+  - id: 3950
+    name: "Blessed Spiritshot: B-Grade"
+    kind: blessed_spiritshot
+  - id: 3951
+    name: "Blessed Spiritshot: A-Grade"
+    kind: blessed_spiritshot
+  - id: 3952
+    name: "Blessed Spiritshot: S Grade"
+    kind: blessed_spiritshot
+
+compat:
+  party_buffs:
+    - id: 1204
+      duration_ms: 1200000
+      reuse_ms: 6000
+      hit_time_ms: 4000
+      cast_range: 400
+      self: true
+      party: true
+    - id: 1040
+      duration_ms: 1200000
+      reuse_ms: 6000
+      hit_time_ms: 4000
+      cast_range: 400
+      self: true
+      party: true
+    - id: 1059
+      duration_ms: 1200000
+      reuse_ms: 6000
+      hit_time_ms: 4000
+      cast_range: 400
+      self: true
+      party: true
+    - id: 1068
+      duration_ms: 1200000
+      reuse_ms: 6000
+      hit_time_ms: 4000
+      cast_range: 400
+      self: false
+      party: true
+    - id: 1268
+      duration_ms: 1200000
+      reuse_ms: 6000
+      hit_time_ms: 4000
+      cast_range: 400
+      self: false
+      party: true
+  party_heals:
+    - id: 1217
+      reuse_ms: 10000
+      hit_time_ms: 5000
+      cast_range: 600
+  hunt_skills: []

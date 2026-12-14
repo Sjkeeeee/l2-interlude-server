@@ -1,0 +1,513 @@
+schema_version: 1
+slug: q212_trial_of_duty
+quest_id: 212
+name: Trial of Duty
+java_file: Q212_TrialOfDuty.java
+html_dir: Q212_TrialOfDuty
+profession_level: 2
+kill_credit: last_hit
+quest_role: trial
+source_class_ids:
+  - 4
+  - 19
+  - 32
+target_class_ids:
+  - 5
+  - 6
+  - 20
+  - 33
+min_level: 35
+mark_item_id: 2633
+rewards:
+  exp: 79832
+  sp: 3750
+  items:
+    - id: 2633
+      name: Mark of Duty
+      count: 1
+notes: Для Spirit of Sir Herod нужен Old Knight Sword в правой руке в момент смерти. При исчезновении Spirit Of
+  Sir Talianus повторите охоту на Hangman Tree при cond 8.
+npcs:
+  - id: 30109
+    name: Hannavalt
+    title: Grand Master
+    role: start
+    spawns:
+      - x: 85655
+        y: 146471
+        z: -3399
+        heading: 32768
+        file: 22_22.xml
+  - id: 30116
+    name: Dustin
+    title: Priest
+    role: talk
+    spawns:
+      - x: 86912
+        y: 148802
+        z: -3392
+        heading: 40960
+        file: 22_22.xml
+  - id: 30311
+    name: Sir Collin Windawood
+    role: talk
+    spawns:
+      - x: -100332
+        y: 238019
+        z: -3573
+        heading: 36864
+        file: 16_25.xml
+  - id: 30653
+    name: Sir Aron Tanford
+    role: talk
+    spawns:
+      - x: -6774
+        y: 202086
+        z: -3649
+        heading: 0
+        file: 19_24.xml
+  - id: 30654
+    name: Sir Kiel Nighthawk
+    role: talk
+    spawns:
+      - x: 17220
+        y: 146554
+        z: -3084
+        heading: 12288
+        file: 20_22.xml
+  - id: 30655
+    name: Isael Silvershadow
+    role: talk
+    spawns:
+      - x: 115791
+        y: 75867
+        z: -2714
+        heading: 3000
+        file: 23_20.xml
+  - id: 30656
+    name: Spirit Of Sir Talianus
+    role: talk
+    spawn_mode: script
+    notes: При убийстве Hangman Tree (20144) при cond 7 или 8, когда Rnd.get(100) < 33; у убитого моба на 300000
+      мс.
+  - id: 31328
+    name: Innocentin
+    title: High Priest
+    role: change
+    spawns:
+      - x: 36476
+        y: -49032
+        z: -1104
+        heading: 55000
+        file: 21_16.xml
+mobs:
+  - id: 20144
+    name: Hangman Tree
+    spawn_mode: world
+    notes: Индекс помечает quest_spawn_only. В Java этого квеста отсутствует вызов addSpawn для данной цели.
+  - id: 20190
+    name: Skeleton Marauder
+    spawn_mode: world
+    notes: Индекс помечает quest_spawn_only. В Java этого квеста отсутствует вызов addSpawn для данной цели.
+  - id: 20191
+    name: Skeleton Raider
+    spawn_mode: world
+    notes: Индекс помечает quest_spawn_only. В Java этого квеста отсутствует вызов addSpawn для данной цели.
+  - id: 20200
+    name: Strain
+    spawn_mode: world
+    notes: Индекс помечает quest_spawn_only. В Java этого квеста отсутствует вызов addSpawn для данной цели.
+  - id: 20201
+    name: Ghoul
+    spawn_mode: world
+    notes: Индекс помечает quest_spawn_only. В Java этого квеста отсутствует вызов addSpawn для данной цели.
+  - id: 20270
+    name: Breka Orc Overlord
+    spawn_mode: world
+    notes: Индекс помечает quest_spawn_only. В Java этого квеста отсутствует вызов addSpawn для данной цели.
+  - id: 20577
+    name: Leto Lizardman
+    spawn_mode: world
+    notes: Индекс помечает quest_spawn_only. В Java этого квеста отсутствует вызов addSpawn для данной цели.
+  - id: 20578
+    name: Leto Lizardman Archer
+    spawn_mode: world
+    notes: Индекс помечает quest_spawn_only. В Java этого квеста отсутствует вызов addSpawn для данной цели.
+  - id: 20579
+    name: Leto Lizardman Soldier
+    spawn_mode: world
+    notes: Индекс помечает quest_spawn_only. В Java этого квеста отсутствует вызов addSpawn для данной цели.
+  - id: 20580
+    name: Leto Lizardman Warrior
+    spawn_mode: world
+    notes: Индекс помечает quest_spawn_only. В Java этого квеста отсутствует вызов addSpawn для данной цели.
+  - id: 20581
+    name: Leto Lizardman Shaman
+    spawn_mode: world
+    notes: Индекс помечает quest_spawn_only. В Java этого квеста отсутствует вызов addSpawn для данной цели.
+  - id: 20582
+    name: Leto Lizardman Overlord
+    spawn_mode: world
+    notes: Индекс помечает quest_spawn_only. В Java этого квеста отсутствует вызов addSpawn для данной цели.
+  - id: 27119
+    name: Spirit of Sir Herod
+    title: Quest Monster
+    spawn_mode: script
+    notes: При убийстве Skeleton Marauder (20190) или Skeleton Raider (20191) при cond 2, когда Rnd.get(10) < 1;
+      у убитого моба на 120000 мс.
+steps:
+  - id: accept
+    type: event
+    cond_from: created
+    cond_to: 1
+    npc_id: 30109
+    dialog_start: 30109-03.htm
+    dialog_bypass: 30109-04.htm
+    prerequisites:
+      class_ids:
+        - 4
+        - 19
+        - 32
+      min_level: 35
+    skip_if_has_mark_item_id: 2633
+    notes: Если отсутствует memo secondClassChange35, при старте выдаются Dimensional Diamond (7562); количество
+      по class_id — 4 — 45, 19 — 61, 32 — 61.
+  - id: take_herods_sword
+    type: talk
+    cond_from: 1
+    cond_to: 2
+    npc_id: 30653
+    dialog: 30653-01.htm
+    give_items:
+      - id: 3027
+        name: Old Knight's Sword
+        count: 1
+  - id: spawn_herod
+    type: kill
+    requires_owner_kill: true
+    cond_from: 2
+    cond_to: 2
+    mob_ids:
+      - 20190
+      - 20191
+    script_spawns:
+      - 27119
+    notes: При Rnd.get(10) < 1 появляется Spirit of Sir Herod на месте убитого моба на 120000 мс. Sir Aron указывает
+      на скелетов в Wastelands (30653-01.htm).
+  - id: defeat_herod_with_sword
+    type: kill
+    swap_weapon_in_combat: true
+    requires_owner_kill: true
+    cond_from: 2
+    cond_to: 3
+    mob_ids:
+      - 27119
+    prerequisites:
+      right_hand_item_id: 3027
+    drop_items:
+      - id: 2635
+        name: Knights Tear
+        count: 1
+        from_mob_ids:
+          - 27119
+    notes: Java проверяет Old Knight Sword в Paperdoll.RHAND на момент смерти духа.
+  - id: return_to_aron
+    type: deliver
+    cond_from: 3
+    cond_to: 4
+    npc_id: 30653
+    dialog: 30653-03.htm
+    take_items:
+      - id: 2635
+        name: Knights Tear
+        count: 1
+      - id: 3027
+        name: Old Knight's Sword
+        count: 1
+  - id: start_kiels_trial
+    type: talk
+    cond_from: 4
+    cond_to: 5
+    npc_id: 30654
+    dialog: 30654-01.htm
+  - id: collect_talianus_reports
+    type: kill
+    requires_owner_kill: true
+    cond_from: 5
+    cond_to: 6
+    mob_ids:
+      - 20200
+      - 20201
+    drop_items:
+      - id: 2638
+        name: Report Piece
+        count: 10
+        from_mob_ids:
+          - 20200
+          - 20201
+        from_any_of: true
+        per_kill: 1
+    take_items:
+      - id: 2638
+        name: Report Piece
+        count: -1
+    give_items:
+      - id: 2639
+        name: Report Piece
+        count: 1
+    notes: На 10-м фрагменте все 2638 сразу заменяются одним 2639. Sir Kiel направляет к Strain и Ghoul в Execution
+      Grounds (30654-01.htm).
+  - id: receive_orpics_mirror
+    type: talk
+    cond_from: 6
+    cond_to: 7
+    npc_id: 30654
+    dialog: 30654-03.htm
+    give_items:
+      - id: 2636
+        name: Mirror of Orpic
+        count: 1
+  - id: spawn_talianus
+    type: kill
+    requires_owner_kill: true
+    cond_from: 7
+    cond_to: 8
+    mob_ids:
+      - 20144
+    script_spawns:
+      - 30656
+    notes: При Rnd.get(100) < 33 появляется Spirit Of Sir Talianus на месте убитого Hangman Tree на 300000 мс.
+      Взять зеркало Orpic у Sir Kiel и принести его в Execution Grounds (30654-03.htm).
+  - id: respawn_talianus_if_needed
+    type: kill
+    requires_owner_kill: true
+    cond_from: 8
+    cond_to: 8
+    mob_ids:
+      - 20144
+    script_spawns:
+      - 30656
+    optional: true
+    notes: При Rnd.get(100) < 33 скрипт снова создаёт духа без изменения cond.
+  - id: hear_talianus_confession
+    type: deliver
+    cond_from: 8
+    cond_to: 9
+    npc_id: 30656
+    dialog: 30656-01.htm
+    take_items:
+      - id: 2636
+        name: Mirror of Orpic
+        count: 1
+      - id: 2639
+        name: Report Piece
+        count: 1
+    give_items:
+      - id: 2637
+        name: Tear of Confession
+        count: 1
+    notes: После разговора скрипт удаляет духа.
+  - id: return_confession_to_kiel
+    type: deliver
+    cond_from: 9
+    cond_to: 10
+    npc_id: 30654
+    dialog: 30654-05.htm
+    take_items:
+      - id: 2637
+        name: Tear of Confession
+        count: 1
+  - id: start_silvershadows_trial
+    type: talk
+    cond_from: 10
+    cond_to: 11
+    npc_id: 30655
+    dialog: 30655-02.htm
+    prerequisites:
+      min_level: 35
+    notes: На уровне ниже 35 показывается 30655-01.htm.
+  - id: collect_militas_articles
+    type: kill
+    requires_owner_kill: true
+    cond_from: 11
+    cond_to: 12
+    mob_ids:
+      - 20577
+      - 20578
+      - 20579
+      - 20580
+      - 20581
+      - 20582
+    drop_items:
+      - id: 2641
+        name: Militas Article
+        count: 20
+        from_mob_ids:
+          - 20577
+          - 20578
+          - 20579
+          - 20580
+          - 20581
+          - 20582
+        from_any_of: true
+        per_kill: 1
+    notes: В 30655-02.htm указана Plains of the Lizardmen.
+  - id: return_articles_to_silvershadow
+    type: deliver
+    cond_from: 12
+    cond_to: 13
+    npc_id: 30655
+    dialog: 30655-04.htm
+    take_items:
+      - id: 2641
+        name: Militas Article
+        count: -1
+    give_items:
+      - id: 2640
+        name: Tear of Loyalty
+        count: 1
+  - id: accept_dustins_task
+    type: event
+    cond_from: 13
+    cond_to: 14
+    npc_id: 30116
+    dialog_start: 30116-01.htm
+    dialog_bypass: 30116-05.htm
+    dialog_sequence:
+      - 30116-02.htm
+      - 30116-03.htm
+      - 30116-04.htm
+      - 30116-05.htm
+    take_items:
+      - id: 2640
+        name: Tear of Loyalty
+        count: 1
+  - id: collect_athebaldt_remains
+    type: kill
+    requires_owner_kill: true
+    cond_from: 14
+    cond_to: 15
+    mob_ids:
+      - 20270
+    drop_items:
+      - id: 2643
+        name: Athebaldt's Skull
+        count: 1
+        chance_raw: 500000
+        from_mob_ids:
+          - 20270
+      - id: 2644
+        name: Athebaldt's Ribs
+        count: 1
+        chance_raw: 500000
+        from_mob_ids:
+          - 20270
+      - id: 2645
+        name: Athebaldt's Shin
+        count: 1
+        chance_raw: 500000
+        from_mob_ids:
+          - 20270
+    notes: Каждое успешное Rnd.nextBoolean() выдаёт первый отсутствующий предмет в порядке Skull, Ribs, Shin. Cond
+      повышается при выдаче Shin.
+  - id: bring_remains_to_dustin
+    type: deliver
+    cond_from: 15
+    cond_to: 16
+    npc_id: 30116
+    dialog: 30116-07.htm
+    take_items:
+      - id: 2643
+        name: Athebaldt's Skull
+        count: 1
+      - id: 2644
+        name: Athebaldt's Ribs
+        count: 1
+      - id: 2645
+        name: Athebaldt's Shin
+        count: 1
+    give_items:
+      - id: 2642
+        name: Saints Ashes Urn
+        count: 1
+  - id: deliver_urn_to_collin
+    type: deliver
+    cond_from: 16
+    cond_to: 17
+    npc_id: 30311
+    dialog: 30311-01.htm
+    take_items:
+      - id: 2642
+        name: Saints Ashes Urn
+        count: 1
+    give_items:
+      - id: 2646
+        name: Letter of Windawood
+        count: 1
+  - id: bring_windawood_letter_to_dustin
+    type: deliver
+    cond_from: 17
+    cond_to: 18
+    npc_id: 30116
+    dialog: 30116-08.htm
+    take_items:
+      - id: 2646
+        name: Letter of Windawood
+        count: 1
+    give_items:
+      - id: 2634
+        name: Letter of Dustin
+        count: 1
+  - id: finish_with_hannavalt
+    type: deliver
+    cond_from: 18
+    cond_to: completed
+    npc_id: 30109
+    dialog: 30109-05.htm
+    take_items:
+      - id: 2634
+        name: Letter of Dustin
+        count: 1
+    give_items:
+      - id: 2633
+        name: Mark of Duty
+        count: 1
+    reward_exp: 79832
+    reward_sp: 3750
+  - id: second_class_change
+    type: other
+    cond_from: completed
+    cond_to: completed
+    prerequisites:
+      min_level: 40
+    change_script: SecondClassChange.java
+    class_change_options:
+      - source_class_id: 4
+        target_class_id: 5
+        npc_id: 30109
+        required_item_ids:
+          - 2633
+          - 2734
+          - 2820
+      - source_class_id: 4
+        target_class_id: 6
+        npc_id: 30109
+        required_item_ids:
+          - 2633
+          - 2734
+          - 3307
+      - source_class_id: 19
+        target_class_id: 20
+        npc_id: 30109
+        required_item_ids:
+          - 2633
+          - 3140
+          - 2820
+      - source_class_id: 32
+        target_class_id: 33
+        npc_id: 31328
+        required_item_ids:
+          - 2633
+          - 3172
+          - 3307
+    notes: Обратиться к мастеру своего класса на основном классе, собрав три марки выбранного пути из data/index/class_change_paths.json.

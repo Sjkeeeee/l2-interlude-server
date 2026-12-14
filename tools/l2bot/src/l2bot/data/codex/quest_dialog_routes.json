@@ -1,0 +1,1208 @@
+{
+  "211": {
+    "accept": [
+      "30644-04.htm",
+      "30644-03.htm"
+    ],
+    "open_chest_optional": [
+      "30647-01.htm"
+    ],
+    "accept_martiens_challenge": [
+      "30645-01.htm"
+    ],
+    "accept_raldos_request": [
+      "30646-03.htm",
+      "30646-02.htm",
+      "30646-01.htm"
+    ]
+  },
+  "212": {
+    "accept": [
+      "30109-03.htm"
+    ],
+    "accept_dustins_task": [
+      "30116-04.htm",
+      "30116-03.htm",
+      "30116-02.htm",
+      "30116-01.htm"
+    ]
+  },
+  "213": {
+    "accept": [
+      "30106-04.htm",
+      "30106-03.htm"
+    ],
+    "take_terrys_first_order": [
+      "30064-02.htm",
+      "30064-01.htm"
+    ],
+    "take_terrys_second_order": [
+      "30064-05.htm"
+    ],
+    "bring_runestones_to_terry": [
+      "30064-09.htm"
+    ],
+    "give_viktor_correct_name": [
+      "30684-10.htm",
+      "30684-08.htm",
+      "30684-09.htm",
+      "30684-07.htm",
+      "30684-06.htm",
+      "30684-03.htm",
+      "30684-04.htm",
+      "30684-12.htm",
+      "30684-02.htm",
+      "30684-01.htm"
+    ],
+    "viktors_wrong_name_branch": [
+      "30684-04.htm",
+      "30684-03.htm",
+      "30684-02.htm",
+      "30684-01.htm"
+    ],
+    "show_hawkeye_letter_to_viktor": [
+      "30684-10.htm",
+      "30684-08.htm",
+      "30684-09.htm",
+      "30684-07.htm",
+      "30684-06.htm",
+      "30684-03.htm",
+      "30684-04.htm",
+      "30684-12.htm",
+      "30684-02.htm",
+      "30684-01.htm"
+    ],
+    "submit_scales_to_viktor": [
+      "30684-14.htm"
+    ],
+    "give_stone_to_marina": [
+      "30715-01.htm"
+    ],
+    "collect_analysis_result": [
+      "30715-04.htm"
+    ],
+    "receive_host_list_directly": [
+      "30064-16.htm",
+      "30064-15.htm"
+    ],
+    "receive_order_to_level_up": [
+      "30064-16.htm",
+      "30064-15.htm"
+    ]
+  },
+  "214": {
+    "accept": [
+      "30461-03.htm"
+    ],
+    "accept_sylvains_test": [
+      "30070-01.htm"
+    ],
+    "ask_maria_for_crystal": [
+      "30608-01.htm"
+    ],
+    "ask_creta_about_the_thief": [
+      "30609-03.htm",
+      "30609-02.htm",
+      "30609-04.htm",
+      "30609-01.htm"
+    ],
+    "collect_the_handbag": [
+      "30608-07.htm",
+      "30608-06.htm"
+    ],
+    "give_handbag_to_creta": [
+      "30609-08.htm",
+      "30609-07.htm"
+    ],
+    "ask_lucas_to_identify_painting": [
+      "30071-03.htm"
+    ],
+    "receive_first_crystal": [
+      "30608-13.htm"
+    ],
+    "accept_jureks_test": [
+      "30115-02.htm",
+      "30115-01.htm"
+    ],
+    "take_cronos_test_directly": [
+      "30461-08.htm"
+    ],
+    "receive_mirien_instruction": [
+      "30461-08.htm"
+    ],
+    "accept_cronos_test": [
+      "30610-09.htm",
+      "30610-08.htm",
+      "30610-06.htm",
+      "30610-07.htm",
+      "30610-02.htm",
+      "30610-03.htm",
+      "30610-04.htm",
+      "30610-05.htm",
+      "30610-01.htm"
+    ],
+    "get_dieters_key": [
+      "30111-04.htm",
+      "30111-03.htm",
+      "30111-02.htm",
+      "30111-01.htm"
+    ],
+    "bring_key_to_creta": [
+      "30609-13.htm",
+      "30609-12.htm"
+    ],
+    "return_cretas_letter_to_dieter": [
+      "30111-08.htm",
+      "30111-07.htm"
+    ],
+    "deliver_dieters_letter_to_edroc": [
+      "30230-01.htm"
+    ],
+    "get_first_scripture_from_raut": [
+      "30316-01.htm"
+    ],
+    "get_triffs_ring": [
+      "30611-03.htm",
+      "30611-02.htm",
+      "30611-01.htm"
+    ],
+    "get_valkons_request": [
+      "30103-03.htm",
+      "30103-02.htm",
+      "30103-01.htm"
+    ],
+    "get_valkons_request_after_casian": [
+      "30103-03.htm",
+      "30103-02.htm",
+      "30103-01.htm"
+    ],
+    "accept_casians_collection_26": [
+      "30612-03.htm",
+      "30612-02.htm"
+    ],
+    "accept_casians_collection_27": [
+      "30612-03.htm",
+      "30612-02.htm"
+    ],
+    "receive_fourth_scripture_from_casian": [
+      "30612-06.htm"
+    ],
+    "finish_cronos_test": [
+      "30610-13.htm",
+      "30610-12.htm"
+    ]
+  },
+  "215": {
+    "accept": [
+      "30648-03.htm"
+    ],
+    "bring_flame_to_martankus": [
+      "30649-03.htm"
+    ],
+    "buy_geralds_book_optional": [
+      "30650-01.htm"
+    ],
+    "give_debris_to_uruha": [
+      "30652-01.htm"
+    ],
+    "keep_the_book_of_darkness": [
+      "30362-03.htm"
+    ],
+    "burn_the_book_of_darkness": [
+      "30362-03.htm"
+    ]
+  },
+  "216": {
+    "accept": [
+      "30103-05.htm",
+      "30103-04.htm",
+      "30103-03.htm"
+    ],
+    "ask_valkon_for_mandragora_directly": [
+      "30103-06b.htm",
+      "30103-06a.htm",
+      "30103-06.htm",
+      "30103-06d.htm",
+      "30103-05.htm",
+      "30103-04.htm",
+      "30103-03.htm"
+    ],
+    "ask_valkon_after_altran": [
+      "30103-07b.htm",
+      "30103-07a.htm",
+      "30103-07.htm"
+    ],
+    "receive_altrans_recipe": [
+      "30283-02.htm"
+    ],
+    "accept_normans_task": [
+      "30210-03.htm",
+      "30210-02.htm",
+      "30210-01.htm"
+    ],
+    "receive_dunings_instructions": [
+      "30688-01.htm"
+    ],
+    "turn_in_keys_to_norman": [
+      "30210-09.htm",
+      "30210-08.htm",
+      "30210-07.htm"
+    ],
+    "get_pinter_instructions_scavenger": [
+      "30298-03.htm",
+      "30298-02.htm"
+    ],
+    "get_pinter_instructions_artisan": [
+      "30298-03.htm",
+      "30298-02.htm"
+    ],
+    "finish_with_valkon": [
+      "30103-09.htm"
+    ]
+  },
+  "217": {
+    "accept": [
+      "30191-03.htm"
+    ],
+    "take_asterios_order": [
+      "30154-02.htm",
+      "30154-01.htm"
+    ],
+    "take_thifiell_letter": [
+      "30358-01.htm"
+    ],
+    "seresin_requires_level_38": [
+      "30657-01.htm"
+    ],
+    "take_seresin_letters_10": [
+      "30657-01.htm"
+    ],
+    "take_seresin_letters_11": [
+      "30657-01.htm"
+    ],
+    "take_kakais_letter": [
+      "30565-01.htm"
+    ],
+    "accept_manakias_task": [
+      "30515-01.htm"
+    ],
+    "take_lockirins_letter": [
+      "30531-01.htm"
+    ],
+    "get_nikolas_order": [
+      "30621-01.htm"
+    ]
+  },
+  "218": {
+    "accept": [
+      "30460-03.htm"
+    ],
+    "asterios_letter": [
+      "30154-06.htm",
+      "30154-05.htm",
+      "30154-04.htm",
+      "30154-02.htm",
+      "30154-03.htm",
+      "30154-01.htm"
+    ],
+    "thalia_diagram": [
+      "30371-02.htm",
+      "30371-01.htm"
+    ],
+    "pushkin_list": [
+      "30300-05.htm",
+      "30300-04.htm",
+      "30300-03.htm",
+      "30300-02.htm",
+      "30300-01.htm"
+    ],
+    "pushkin_cup": [
+      "30300-09.htm",
+      "30300-08.htm"
+    ],
+    "arkenia_contract": [
+      "30419-03.htm",
+      "30419-02.htm",
+      "30419-01.htm"
+    ],
+    "adonius_list": [
+      "30375-01.htm"
+    ],
+    "thalia_wait_level": [
+      "30371-09.htm"
+    ],
+    "thalia_isael_letter": [
+      "30371-09.htm"
+    ],
+    "isael_instructions": [
+      "30655-01.htm"
+    ]
+  },
+  "219": {
+    "accept": [
+      "30476-04.htm",
+      "30476-03.htm"
+    ],
+    "roa_receipt": [
+      "30114-02.htm",
+      "30114-03.htm",
+      "30114-01.htm"
+    ],
+    "kaira_wait_level": [
+      "30476-11.htm"
+    ],
+    "kaira_recommendation": [
+      "30476-11.htm"
+    ],
+    "kaira_resume": [
+      "30476-11.htm"
+    ],
+    "arkenia_note": [
+      "30419-01.htm"
+    ],
+    "pixy_garnet": [
+      "31845-01.htm"
+    ],
+    "treant_seed": [
+      "31850-01.htm"
+    ],
+    "arkenia_letter": [
+      "30419-04.htm"
+    ]
+  },
+  "220": {
+    "accept": [
+      "30514-04.htm",
+      "30514-03.htm"
+    ],
+    "chianta_orders": [
+      "30642-02.htm",
+      "30642-01.htm"
+    ],
+    "kasman_driko_letter": [
+      "30501-01.htm"
+    ],
+    "driko_contract": [
+      "30619-02.htm"
+    ],
+    "kasman_burai_letter": [
+      "30501-01.htm"
+    ],
+    "burai_guards": [
+      "30617-03.htm",
+      "30617-02.htm"
+    ],
+    "burai_respawn_guards": [
+      "30617-03.htm",
+      "30617-02.htm"
+    ],
+    "kasman_harak_letter": [
+      "30501-01.htm"
+    ],
+    "harak_scepter": [
+      "30618-02.htm"
+    ],
+    "manakia_voltar_letter": [
+      "30515-01.htm"
+    ],
+    "voltar_sons": [
+      "30615-03.htm",
+      "30615-02.htm"
+    ],
+    "manakia_kepra_letter": [
+      "30515-01.htm"
+    ],
+    "kepra_guards": [
+      "30616-04.htm",
+      "30616-03.htm",
+      "30616-02.htm"
+    ],
+    "kepra_respawn_guards": [
+      "30616-04.htm",
+      "30616-03.htm",
+      "30616-02.htm"
+    ],
+    "chianta_wait_level": [
+      "30642-05.htm"
+    ],
+    "chianta_hunt_orders": [
+      "30642-05.htm"
+    ],
+    "tanapi_orders": [
+      "30571-02.htm",
+      "30571-01.htm"
+    ]
+  },
+  "221": {
+    "accept": [
+      "30104-03.htm"
+    ],
+    "lockirin_license": [
+      "30531-02.htm",
+      "30531-01.htm"
+    ],
+    "torocco_proxy": [
+      "30555-01.htm"
+    ],
+    "keef_pay": [
+      "30534-03.htm"
+    ],
+    "piotur_seed": [
+      "30597-01.htm"
+    ],
+    "wilford_brooch": [
+      "30005-01.htm",
+      "30005-02.htm",
+      "30005-03.htm"
+    ],
+    "lilith_wafer": [
+      "30368-02.htm",
+      "30368-01.htm"
+    ],
+    "bright_list": [
+      "30466-02.htm",
+      "30466-01.htm"
+    ],
+    "emily_recipe": [
+      "30620-02.htm",
+      "30620-01.htm"
+    ],
+    "parman_wait_level": [
+      "30104-06.htm"
+    ],
+    "parman_nikola_letter": [
+      "30104-06.htm"
+    ],
+    "nikola_clay": [
+      "30621-03.htm",
+      "30621-02.htm",
+      "30621-01.htm"
+    ],
+    "copy_keyhole": [
+      "30622-01.htm"
+    ],
+    "open_titan_box": [
+      "30622-03.htm"
+    ]
+  },
+  "222": {
+    "accept": [
+      "30623-06.htm",
+      "30623-12.htm",
+      "30623-04.htm",
+      "30623-05.htm",
+      "30623-11.htm",
+      "30623-03.htm",
+      "30623-10.htm",
+      "30623-09.htm",
+      "30623-08.htm",
+      "30623-07a.htm"
+    ],
+    "kaien_final_order": [
+      "30623-15.htm",
+      "30623-17.htm",
+      "30623-13.htm"
+    ]
+  },
+  "223": {
+    "accept_warrior": [
+      "30624-05.htm",
+      "30624-03.htm",
+      "30624-04.htm"
+    ],
+    "accept_orc_raider": [
+      "30624-05.htm",
+      "30624-03.htm",
+      "30624-04.htm"
+    ],
+    "mason_ring": [
+      "30625-02.htm",
+      "30625-01.htm"
+    ],
+    "ascalon_groot_letter": [
+      "30624-09.htm"
+    ],
+    "groot_insignia": [
+      "30093-01.htm"
+    ],
+    "ascalon_mouen_letter": [
+      "30624-13.htm"
+    ],
+    "mouen_ratman_order": [
+      "30196-02.htm",
+      "30196-01.htm"
+    ],
+    "mouen_leto_order": [
+      "30196-05.htm"
+    ]
+  },
+  "224": {
+    "accept": [
+      "30702-03.htm"
+    ],
+    "hamil_tanford_letter": [
+      "30626-02.htm",
+      "30626-01.htm"
+    ],
+    "tanford_ant_hunt": [
+      "30653-01.htm"
+    ],
+    "hamil_vokian_letter": [
+      "30626-06.htm",
+      "30626-05.htm"
+    ],
+    "vokian_breka_hunt": [
+      "30514-01.htm"
+    ]
+  },
+  "225": {
+    "accept_scout_classes": [
+      "30690-03.htm",
+      "30690-04.htm"
+    ],
+    "accept_scavenger": [
+      "30690-03.htm",
+      "30690-04.htm"
+    ],
+    "alex_borys_letter": [
+      "30291-06.htm",
+      "30291-05.htm",
+      "30291-04.htm"
+    ],
+    "tyra_contract": [
+      "30420-01.htm"
+    ],
+    "jax_diary": [
+      "30730-01c.htm",
+      "30730-01b.htm",
+      "30730-01a.htm",
+      "30730-01.htm"
+    ],
+    "tree_spawn_chest": [
+      "30627-01.htm"
+    ],
+    "tree_restore_chest": [
+      "30627-01.htm"
+    ],
+    "open_wooden_chest": [
+      "30628-01.htm"
+    ]
+  },
+  "226": {
+    "accept": [
+      "30473-03.htm"
+    ],
+    "challenge_perrin": [
+      "30428-01.htm"
+    ],
+    "decline_donation": [
+      "30658-01.htm"
+    ],
+    "resume_after_decline": [
+      "30658-06.htm"
+    ],
+    "pay_gupu": [
+      "30658-01.htm"
+    ],
+    "get_windy_pebbles": [
+      "30660-02.htm",
+      "30660-01.htm"
+    ],
+    "finish_gupu_branch": [
+      "30658-06.htm"
+    ],
+    "summon_lizardman_leader": [
+      "30674-01.htm"
+    ],
+    "receive_kristina_letter": [
+      "30665-01.htm"
+    ],
+    "receive_mark": [
+      "30473-08.htm",
+      "30473-07.htm"
+    ]
+  },
+  "227": {
+    "accept": [
+      "30118-03.htm"
+    ],
+    "receive_introduction": [
+      "30118-05.htm"
+    ],
+    "receive_sla_letter": [
+      "30666-03.htm",
+      "30666-01.htm"
+    ],
+    "defend_kakan_pilgrim": [
+      "30669-02.htm",
+      "30669-01.htm"
+    ],
+    "defend_nyakuri_pilgrim": [
+      "30670-01.htm"
+    ]
+  },
+  "228": {
+    "accept": [
+      "30629-03.htm"
+    ],
+    "parina_letter": [
+      "30391-01.htm"
+    ],
+    "casian_charm": [
+      "30612-01.htm"
+    ],
+    "receive_score_of_elements": [
+      "30629-09.htm",
+      "30629-08.htm"
+    ],
+    "receive_sylph_charm": [
+      "30412-01.htm"
+    ],
+    "receive_serpent_charm": [
+      "30409-02.htm",
+      "30409-01.htm"
+    ]
+  },
+  "229": {
+    "accept": [
+      "30630-07.htm",
+      "30630-04.htm",
+      "30630-06.htm",
+      "30630-03.htm",
+      "30630-05.htm"
+    ],
+    "receive_alexandria_book": [
+      "30098-02.htm",
+      "30098-01.htm"
+    ],
+    "receive_iker_list": [
+      "30110-02.htm",
+      "30110-01.htm"
+    ],
+    "receive_second_gem": [
+      "30476-01.htm"
+    ],
+    "receive_lara_memo": [
+      "30063-01.htm"
+    ],
+    "receive_nestle_memo": [
+      "30314-01.htm"
+    ],
+    "receive_leopold_journal": [
+      "30435-01.htm"
+    ],
+    "summon_zeruel_at_orim": [
+      "30630-13.htm",
+      "30630-11.htm",
+      "30630-12.htm"
+    ],
+    "receive_orim_instructions": [
+      "30630-15.htm"
+    ],
+    "receive_vasper_letter": [
+      "30417-02.htm",
+      "30417-01.htm"
+    ],
+    "receive_soultrap_crystal": [
+      "30110-07.htm"
+    ],
+    "summon_zeruel_at_evert": [
+      "30633-01.htm"
+    ],
+    "receive_mark": [
+      "30630-21.htm",
+      "30630-20.htm",
+      "30630-19.htm"
+    ]
+  },
+  "230": {
+    "accept": [
+      "30634-07.htm",
+      "30634-06.htm",
+      "30634-05.htm",
+      "30634-04.htm",
+      "30634-03.htm"
+    ],
+    "receive_first_lara_list": [
+      "30063-01.htm"
+    ],
+    "receive_next_lara_list": [
+      "30063-03.htm",
+      "30063-06.htm",
+      "30063-08.htm",
+      "30063-10.htm",
+      "30063-12.htm",
+      "30063-14.htm"
+    ],
+    "prepare_duel_almors": [
+      "30635-03.htm"
+    ],
+    "prepare_duel_camoniell": [
+      "30636-03.htm"
+    ],
+    "prepare_duel_belthus": [
+      "30637-03.htm"
+    ],
+    "prepare_duel_basilla": [
+      "30638-03.htm"
+    ],
+    "prepare_duel_celestiel": [
+      "30639-03.htm"
+    ],
+    "prepare_duel_brynthea": [
+      "30640-03.htm"
+    ]
+  },
+  "231": {
+    "accept": [
+      "30531-03.htm"
+    ],
+    "start_balanki_branch": [
+      "30533-01.htm"
+    ],
+    "receive_kamuru_picture": [
+      "30671-01.htm"
+    ],
+    "test_toma_teleporter": [
+      "30556-02.htm",
+      "30556-04.htm",
+      "30556-01.htm"
+    ],
+    "receive_kruma_report": [
+      "30673-03.htm"
+    ]
+  },
+  "232": {
+    "accept": [
+      "30565-04.htm"
+    ],
+    "receive_varkees_charm": [
+      "30566-01.htm"
+    ],
+    "receive_tantus_charm": [
+      "30567-01.htm"
+    ],
+    "buy_neruga_axe_blade": [
+      "30558-01.htm"
+    ],
+    "receive_hatos_charm": [
+      "30568-01.htm"
+    ],
+    "receive_takuna_charm": [
+      "30641-01.htm"
+    ],
+    "receive_chianta_charm": [
+      "30642-01.htm"
+    ],
+    "receive_bear_fang_necklace": [
+      "30565-07.htm"
+    ],
+    "receive_martankus_charm": [
+      "30649-03.htm",
+      "30649-02.htm",
+      "30649-01.htm"
+    ],
+    "summon_first_orc": [
+      "30649-06.htm"
+    ],
+    "hear_first_orc": [
+      "30643-01.htm"
+    ]
+  },
+  "233": {
+    "accept": [
+      "30510-04.htm",
+      "30510-05a.htm",
+      "30510-05b.htm",
+      "30510-05c.htm",
+      "30510-05d.htm",
+      "30510-05e.htm",
+      "30510-06.htm"
+    ],
+    "receive_orim_contract": [
+      "30630-03.htm",
+      "30630-02.htm",
+      "30630-01.htm"
+    ],
+    "receive_pekiron_totem": [
+      "30682-01.htm"
+    ],
+    "receive_manakia_totem": [
+      "30515-01.htm"
+    ],
+    "receive_racoy_totem": [
+      "30507-01.htm"
+    ],
+    "receive_vivyan_letter": [
+      "30030-03.htm",
+      "30030-02.htm",
+      "30030-01.htm"
+    ],
+    "receive_mark": [
+      "30649-02.htm",
+      "30649-01.htm"
+    ]
+  },
+  "401": {
+    "accept": [
+      "30010-01.htm",
+      "30010-05.htm"
+    ],
+    "simplon_accept": [
+      "30253-01.htm"
+    ],
+    "auron_exchange": [
+      "30010-09.htm",
+      "30010-10.htm"
+    ]
+  },
+  "402": {
+    "accept": [
+      "30417-01.htm",
+      "30417-05.htm",
+      "30417-06.htm",
+      "30417-07.htm"
+    ],
+    "accept_coin_1162": [
+      "30332-01.htm"
+    ],
+    "accept_coin_1163": [
+      "30289-01.htm",
+      "30289-02.htm"
+    ],
+    "accept_coin_1164": [
+      "30379-01.htm"
+    ],
+    "accept_coin_1165": [
+      "30037-01.htm"
+    ],
+    "accept_coin_1166": [
+      "30039-01.htm"
+    ],
+    "accept_coin_1167": [
+      "30031-01.htm"
+    ],
+    "finish_three_coins": [
+      "30417-10.htm"
+    ],
+    "finish_four_or_five_coins": [
+      "30417-11.htm"
+    ]
+  },
+  "403": {
+    "accept": [
+      "30379-01.htm",
+      "30379-05.htm"
+    ],
+    "neti_weapons": [
+      "30425-01.htm",
+      "30425-02.htm",
+      "30425-03.htm",
+      "30425-04.htm"
+    ]
+  },
+  "404": {
+    "accept": [
+      "30391-04.htm"
+    ],
+    "lizardman_exchange": [
+      "30410-01.htm",
+      "30410-02.htm"
+    ]
+  },
+  "405": {
+    "accept": [
+      "30022-01.htm"
+    ]
+  },
+  "406": {
+    "accept": [
+      "30327-01.htm",
+      "30327-05.htm"
+    ],
+    "kluto_memo": [
+      "30317-01.htm"
+    ]
+  },
+  "407": {
+    "accept": [
+      "30328-01.htm"
+    ],
+    "moretti_request": [
+      "30337-01.htm",
+      "30337-02.htm"
+    ]
+  },
+  "408": {
+    "accept": [
+      "30414-01.htm"
+    ],
+    "rosella_ruby_request": [
+      "30414-01.htm",
+      "30414-06.htm",
+      "30414-11.htm"
+    ],
+    "greenis_charm": [
+      "30157-01.htm"
+    ],
+    "rosella_aquamarine_request": [
+      "30414-01.htm",
+      "30414-06.htm",
+      "30414-11.htm"
+    ],
+    "thalia_sap": [
+      "30371-01.htm"
+    ],
+    "rosella_amethyst_request": [
+      "30414-01.htm",
+      "30414-06.htm",
+      "30414-11.htm"
+    ]
+  },
+  "409": {
+    "accept": [
+      "30293-01.htm"
+    ],
+    "spawn_lizards": [
+      "30424-01.htm",
+      "30424-07.htm",
+      "30424-08.htm",
+      "30424-09.htm"
+    ],
+    "perrin_spawn_tamil": [
+      "30428-01.htm",
+      "30428-02.htm",
+      "30428-03.htm"
+    ]
+  },
+  "410": {
+    "accept": [
+      "30329-01.htm",
+      "30329-05.htm"
+    ],
+    "virgil_letter": [
+      "30329-09.htm"
+    ],
+    "kalinta_talisman": [
+      "30422-01.htm"
+    ],
+    "kalinta_coffin": [
+      "30422-05.htm"
+    ]
+  },
+  "411": {
+    "accept": [
+      "30416-01.htm"
+    ],
+    "arkenia_letter": [
+      "30419-01.htm",
+      "30419-02.htm",
+      "30419-04.htm"
+    ],
+    "leikan_note": [
+      "30382-01.htm",
+      "30382-02.htm"
+    ]
+  },
+  "412": {
+    "accept": [
+      "30421-01.htm"
+    ],
+    "charkeren_key": [
+      "30415-01.htm",
+      "30415-02.htm"
+    ],
+    "annika_candle": [
+      "30418-01.htm"
+    ]
+  },
+  "413": {
+    "accept": [
+      "30330-01.htm",
+      "30330-05.htm"
+    ],
+    "talbot_blank_sheets": [
+      "30377-01.htm"
+    ],
+    "adonius_penitent_mark": [
+      "30375-01.htm",
+      "30375-02.htm",
+      "30375-03.htm"
+    ]
+  },
+  "414": {
+    "accept": [
+      "30570-01.htm"
+    ],
+    "choose_kasman": [
+      "30570-07.htm"
+    ],
+    "choose_tazeer": [
+      "30570-07.htm"
+    ],
+    "tazeer_request": [
+      "31978-01.htm",
+      "31978-02.htm"
+    ]
+  },
+  "415": {
+    "accept": [
+      "30587-01.htm",
+      "30587-05.htm"
+    ],
+    "choose_kasman": [
+      "30587-09.htm"
+    ],
+    "choose_aren": [
+      "30587-09.htm"
+    ],
+    "aren_trial": [
+      "32056-01.htm",
+      "32056-02.htm"
+    ],
+    "aren_send_to_moira": [
+      "32056-07.htm"
+    ],
+    "moira_finish": [
+      "31979-01.htm",
+      "31979-02.htm"
+    ]
+  },
+  "416": {
+    "accept": [
+      "30585-01.htm",
+      "30585-05.htm"
+    ],
+    "hestui_spirit_claw": [
+      "30592-01.htm",
+      "30592-02.htm"
+    ],
+    "choose_umos": [
+      "30585-10.htm",
+      "30585-11a.htm"
+    ],
+    "duda_mara_spirit_net": [
+      "30593-01.htm",
+      "30593-02.htm"
+    ],
+    "umos_finish": [
+      "30502-06.htm"
+    ],
+    "choose_gandi": [
+      "30585-10.htm",
+      "30585-11a.htm"
+    ],
+    "gandi_begin": [
+      "32057-01.htm"
+    ],
+    "hear_song_of_fire": [
+      "32090-02.htm",
+      "32090-03.htm"
+    ],
+    "gandi_complete_trial": [
+      "32057-04.htm"
+    ]
+  },
+  "417": {
+    "accept": [
+      "30524-01.htm"
+    ],
+    "mion_first_order": [
+      "30519-01.htm"
+    ],
+    "mion_next_order": [
+      "30519-12.htm"
+    ],
+    "mion_next_order_late": [
+      "30519-12.htm"
+    ],
+    "mion_refuse_further_delivery": [
+      "30519-08.htm"
+    ],
+    "choose_raut": [
+      "30556-05a.htm"
+    ],
+    "raut_scroll": [
+      "30316-01.htm"
+    ],
+    "torai_exchange": [
+      "30557-01.htm",
+      "30557-02.htm"
+    ],
+    "choose_yasheni": [
+      "30556-05a.htm"
+    ],
+    "yasheni_finish": [
+      "31958-01.htm"
+    ]
+  },
+  "418": {
+    "accept": [
+      "30527-01.htm",
+      "30527-05.htm"
+    ],
+    "choose_gludio": [
+      "30527-08.htm"
+    ],
+    "kluto_letter": [
+      "30317-01.htm",
+      "30317-02.htm",
+      "30317-03.htm"
+    ],
+    "pinter_footprint": [
+      "30298-01.htm",
+      "30298-02.htm"
+    ],
+    "pinter_pass_and_box": [
+      "30298-05.htm"
+    ],
+    "kluto_finish_keep_secret": [
+      "30317-09.htm"
+    ],
+    "kluto_finish_reveal_source": [
+      "30317-09.htm",
+      "30317-11.htm"
+    ],
+    "choose_schuttgart": [
+      "30527-08.htm"
+    ],
+    "obi_start_test": [
+      "32052-01.htm",
+      "32052-02.htm",
+      "32052-02a.htm",
+      "32052-03.htm",
+      "32052-04.htm",
+      "32052-05.htm"
+    ],
+    "lockirin_finish": [
+      "30531-01.htm",
+      "30531-02.htm",
+      "30531-03.htm",
+      "30531-04.htm"
+    ],
+    "hitchi_send_back_to_obi": [
+      "31963-01.htm",
+      "31963-02.htm"
+    ],
+    "obi_finish": [
+      "32052-07.htm",
+      "32052-08.htm",
+      "32052-09.htm",
+      "32052-10.htm"
+    ],
+    "hitchi_finish": [
+      "31963-01.htm",
+      "31963-06.htm",
+      "31963-09.htm"
+    ],
+    "hitchi_send_to_rydel": [
+      "31963-01.htm",
+      "31963-06.htm"
+    ],
+    "rydel_finish": [
+      "31956-01.htm",
+      "31956-02.htm",
+      "31956-03.htm"
+    ]
+  }
+}

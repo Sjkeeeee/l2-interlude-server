@@ -1,0 +1,100 @@
+schema_version: 1
+id: giran_west_breka_fields
+name:
+  en: Giran West Breka Fields
+  ru: Поля орков Брека на западе Гирана
+level_range: [30, 36]
+nearest_town:
+  id: giran
+  name_en: Town of Giran
+  name_ru: Гиран
+  gatekeeper_npc_id: 30080
+  gatekeeper_name: Clarissa
+  gatekeeper_pos: {x: 83396, y: 147904, z: -3404, heading: 16384, file: 22_22.xml}
+recommended: both
+hunting_points:
+  - id: basilisk_and_archer_field
+    x: 82952
+    y: 129589
+    z: -3452
+    radius: 3960
+    file: 22_21.xml
+    territory: giran06_2221_29
+  - id: breka_shaman_field
+    x: 84946
+    y: 126004
+    z: -2428
+    radius: 2280
+    file: 22_21.xml
+    territory: giran06_2221_28
+  - id: breka_overlord_field
+    x: 80769
+    y: 123738
+    z: -2180
+    radius: 2819
+    file: 22_21.xml
+    territory: giran06_2221_23
+monsters:
+  - id: 20199
+    name: Amber Basilisk
+    level: 30
+    aggressive: true
+    aggro_range: 1000
+    clan: npc_clan_20199
+  - id: 20267
+    name: Breka Orc
+    level: 31
+    aggressive: true
+    aggro_range: 1000
+    clan: orc_clan
+  - id: 20268
+    name: Breka Orc Archer
+    level: 32
+    aggressive: true
+    aggro_range: 1000
+    clan: orc_clan
+  - id: 20271
+    name: Breka Orc Warrior
+    level: 33
+    aggressive: true
+    aggro_range: 1000
+    clan: orc_clan
+  - id: 20269
+    name: Breka Orc Shaman
+    level: 34
+    aggressive: true
+    aggro_range: 1000
+    clan: orc_clan
+  - id: 20270
+    name: Breka Orc Overlord
+    level: 35
+    aggressive: true
+    aggro_range: 1000
+    clan: orc_clan
+dangers:
+  packs:
+    - clan: orc_clan
+      monster_ids: [20267, 20268, 20269, 20270, 20271]
+  raid_bosses:
+    - id: 25020
+      name: Breka Warlock Pastu
+      level: 34
+  strong_mobs:
+    - id: 20235
+      name: Shackle
+      level: 45
+      note: На соседней территории у границы точки.
+    - id: 20236
+      name: Cave Servant
+      level: 46
+      note: На соседней территории у границы точки.
+    - id: 20237
+      name: Cave Servant Archer
+      level: 47
+      note: На соседней территории у границы точки.
+    - id: 20238
+      name: Cave Servant Warrior
+      level: 48
+      note: На соседней территории у границы точки.
+notes: На первом участке встречаются Amber Basilisk, Breka Orc и Archer. На двух других участках действуют Warrior,
+  Shaman и Overlord.

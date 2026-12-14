@@ -1,0 +1,108 @@
+schema_version: 1
+id: giran_west_death_pass
+name:
+  en: Giran West Death Pass
+  ru: Долина Смерти на западе Гирана
+level_range: [35, 40]
+nearest_town:
+  id: giran
+  name_en: Town of Giran
+  name_ru: Гиран
+  gatekeeper_npc_id: 30080
+  gatekeeper_name: Clarissa
+  gatekeeper_pos: {x: 83396, y: 147904, z: -3404, heading: 16384, file: 22_22.xml}
+recommended: both
+hunting_points:
+  - id: wyrm_approach
+    x: 70264
+    y: 114591
+    z: -3496
+    radius: 2806
+    file: 22_21.xml
+    territory: giran06_2221_10
+  - id: scavenger_pass
+    x: 66805
+    y: 110802
+    z: -3688
+    radius: 2017
+    file: 22_21.xml
+    territory: giran06_2221_07
+  - id: fettered_soul_fields
+    x: 78087
+    y: 103674
+    z: -3240
+    radius: 4122
+    file: 22_21.xml
+    territory: giran06_2221_17
+  - id: grandis_fields
+    x: 87248
+    y: 100037
+    z: -3372
+    radius: 4146
+    file: 22_21.xml
+    territory: giran06_2221_20
+monsters:
+  - id: 20176
+    name: Wyrm
+    level: 35
+    aggressive: true
+    aggro_range: 1000
+    clan: npc_clan_20176
+  - id: 20550
+    name: Guardian Basilisk
+    level: 36
+    aggressive: true
+    aggro_range: 1000
+    clan: npc_clan_20550
+  - id: 20551
+    name: Road Scavenger
+    level: 37
+    aggressive: true
+    aggro_range: 1000
+    clan: npc_clan_20551
+  - id: 20552
+    name: Fettered Soul
+    level: 38
+    aggressive: true
+    aggro_range: 1000
+    clan: null
+  - id: 20553
+    name: Windsus
+    level: 39
+    aggressive: true
+    aggro_range: 1000
+    clan: npc_clan_20553
+  - id: 20554
+    name: Grandis
+    level: 40
+    aggressive: true
+    aggro_range: 1000
+    clan: null
+dangers:
+  packs: []
+  raid_bosses:
+    - id: 25217
+      name: Cursed Clara
+      level: 50
+    - id: 25173
+      name: Tiger King Karuta
+      level: 45
+  strong_mobs:
+    - id: 20239
+      name: Cave Servant Captain
+      level: 49
+      note: На соседней территории у границы точки.
+    - id: 20146
+      name: Headless Knight
+      level: 50
+      note: На соседней территории у границы точки.
+    - id: 20240
+      name: Royal Cave Servant
+      level: 51
+      note: На соседней территории у границы точки.
+    - id: 20241
+      name: Hunter Gargoyle
+      level: 52
+      note: На соседней территории у границы точки.
+notes: Wyrm, Guardian Basilisk и Road Scavenger встречаются на подходе. Две дальние точки рассчитаны на Fettered
+  Soul, Windsus и Grandis.

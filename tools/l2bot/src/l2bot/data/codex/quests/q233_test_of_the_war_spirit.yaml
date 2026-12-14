@@ -1,0 +1,672 @@
+schema_version: 1
+slug: q233_test_of_the_war_spirit
+quest_id: 233
+name: Test of the War Spirit
+java_file: Q233_TestOfTheWarSpirit.java
+html_dir: Q233_TestOfTheWarSpirit
+profession_level: 2
+kill_credit: last_hit
+quest_role: test
+source_class_ids:
+  - 50
+target_class_ids:
+  - 52
+min_level: 39
+mark_item_id: 2879
+rewards:
+  exp: 63483
+  sp: 17500
+  items:
+    - id: 2879
+      name: Mark of Warspirit
+      count: 1
+notes: Четыре ветки останков выполняются параллельно на cond 1. Для каждого вида дропа возьмите договор, тотем
+  или книгу нужной ветки. После передачи останков Somak отправляет за 13 головами Tamlin Orc.
+npcs:
+  - id: 30510
+    name: Somak
+    title: Seer
+    role: start
+    spawns:
+      - x: 19924
+        y: 143196
+        z: -3040
+        heading: 63000
+        file: 20_22.xml
+  - id: 30030
+    name: Vivyan
+    title: Priestess
+    role: talk
+    spawns:
+      - x: -13269
+        y: 121884
+        z: -2966
+        heading: 49152
+        file: 19_21.xml
+  - id: 30436
+    name: Sarien
+    title: Trader
+    role: talk
+    spawns:
+      - x: -16832
+        y: 210256
+        z: -3661
+        heading: 55000
+        file: 19_24.xml
+  - id: 30507
+    name: Racoy
+    title: Seer
+    role: talk
+    spawns:
+      - x: -12788
+        y: 124976
+        z: -3117
+        heading: 0
+        file: 19_21.xml
+  - id: 30515
+    name: Manakia
+    title: Seer
+    role: talk
+    spawns:
+      - x: 80459
+        y: 144592
+        z: -3529
+        heading: 0
+        file: 22_22.xml
+  - id: 30630
+    name: Orim
+    title: Shadow
+    role: talk
+    spawns:
+      - x: 69976
+        y: 109692
+        z: -3702
+        heading: 0
+        file: 22_21.xml
+  - id: 30649
+    name: Ancestor Martankus
+    role: talk
+    spawns:
+      - x: 21171
+        y: -107730
+        z: -3038
+        heading: 30000
+        file: 20_14.xml
+  - id: 30682
+    name: Pekiron
+    title: Seer
+    role: talk
+    spawns:
+      - x: 83712
+        y: 56000
+        z: -1523
+        heading: 32000
+        file: 22_19.xml
+  - id: 30513
+    name: Penatus
+    title: High Prefect
+    role: change
+    spawns:
+      - x: 80420
+        y: 144499
+        z: -3536
+        heading: 0
+        file: 22_22.xml
+mobs:
+  - id: 20089
+    name: Noble Ant
+    spawn_mode: world
+    notes: В индексе нет мировых точек. В Java этого квеста есть обработчик убийства, а отдельный вызов моба
+      не указан.
+  - id: 20090
+    name: Noble Ant Leader
+    spawn_mode: world
+    notes: В индексе нет мировых точек. В Java этого квеста есть обработчик убийства, а отдельный вызов моба
+      не указан.
+  - id: 20158
+    name: Medusa
+    spawn_mode: world
+    notes: В индексе нет мировых точек. В Java этого квеста есть обработчик убийства, а отдельный вызов моба
+      не указан.
+  - id: 20213
+    name: Porta
+    spawn_mode: world
+    notes: В индексе нет мировых точек. В Java этого квеста есть обработчик убийства, а отдельный вызов моба
+      не указан.
+  - id: 20214
+    name: Excuro
+    spawn_mode: world
+    notes: В индексе нет мировых точек. В Java этого квеста есть обработчик убийства, а отдельный вызов моба
+      не указан.
+  - id: 20215
+    name: Mordeo
+    spawn_mode: world
+    notes: В индексе нет мировых точек. В Java этого квеста есть обработчик убийства, а отдельный вызов моба
+      не указан.
+  - id: 20581
+    name: Leto Lizardman Shaman
+    spawn_mode: world
+    notes: В индексе нет мировых точек. В Java этого квеста есть обработчик убийства, а отдельный вызов моба
+      не указан.
+  - id: 20582
+    name: Leto Lizardman Overlord
+    spawn_mode: world
+    notes: В индексе нет мировых точек. В Java этого квеста есть обработчик убийства, а отдельный вызов моба
+      не указан.
+  - id: 20601
+    name: Tamlin Orc
+    spawn_mode: world
+    notes: В индексе нет мировых точек. В Java этого квеста есть обработчик убийства, а отдельный вызов моба
+      не указан.
+  - id: 20602
+    name: Tamlin Orc Archer
+    spawn_mode: world
+    notes: В индексе нет мировых точек. В Java этого квеста есть обработчик убийства, а отдельный вызов моба
+      не указан.
+  - id: 27108
+    name: Stenoa Gorgon Queen
+    title: Quest Monster
+    spawn_mode: world
+    notes: В индексе нет мировых точек. В Java этого квеста есть обработчик убийства, а отдельный вызов моба
+      не указан.
+steps:
+  - id: accept
+    type: event
+    cond_from: created
+    cond_to: 1
+    npc_id: 30510
+    dialog_start: 30510-04.htm
+    dialog_bypass: 30510-05.htm
+    notes: Первый бонус алмазов группы уровня 39 открывает 30510-05e.htm. Общий бонус SecondClassQuest.java выдаёт
+      Dimensional Diamond (7562) один раз за группу квестов 39-го уровня. Количество по class_id — 50 → 92.
+    prerequisites:
+      class_id: 50
+      min_level: 39
+  - id: receive_orim_contract
+    type: event
+    cond_from: 1
+    cond_to: 1
+    npc_id: 30630
+    dialog_start: 30630-01.htm
+    dialog_bypass: 30630-04.htm
+    prerequisites:
+      must_not_have_item: 2887
+    give_items:
+      - id: 2883
+        name: Orim's Contract
+        count: 1
+    notes: Продолжить цепочку диалога до 30630-04.htm. Диалог через 30630-02.htm, 30630-03.htm.
+  - id: collect_braki_component_1
+    type: kill
+    requires_owner_kill: true
+    cond_from: 1
+    cond_to: 1
+    mob_ids:
+      - 20213
+    prerequisites:
+      must_have_items:
+        - 2883
+    drop_items:
+      - id: 2884
+        name: Porta's Eye
+        count: 10
+    notes: По одному гарантированному предмету с соответствующего моба.
+  - id: collect_braki_component_2
+    type: kill
+    requires_owner_kill: true
+    cond_from: 1
+    cond_to: 1
+    mob_ids:
+      - 20214
+    prerequisites:
+      must_have_items:
+        - 2883
+    drop_items:
+      - id: 2885
+        name: Excuro's Scale
+        count: 10
+    notes: По одному гарантированному предмету с соответствующего моба.
+  - id: collect_braki_component_3
+    type: kill
+    requires_owner_kill: true
+    cond_from: 1
+    cond_to: 1
+    mob_ids:
+      - 20215
+    prerequisites:
+      must_have_items:
+        - 2883
+    drop_items:
+      - id: 2886
+        name: Mordeos Talon
+        count: 10
+    notes: По одному гарантированному предмету с соответствующего моба.
+  - id: receive_braki_remains
+    type: deliver
+    cond_from: 1
+    cond_to: 1
+    npc_id: 30630
+    dialog: 30630-06.htm
+    prerequisites:
+      required_item_id: 2883
+      total_item_count: {ids: [2884, 2885, 2886], max: 30, min: 30}
+    take_items:
+      - id: 2883
+        name: Orim's Contract
+        count: 1
+      - id: 2884
+        name: Porta's Eye
+        count: 10
+      - id: 2885
+        name: Excuro's Scale
+        count: 10
+      - id: 2886
+        name: Mordeos Talon
+        count: 10
+    give_items:
+      - id: 2887
+        name: Braki's Remains
+        count: 1
+    notes: Java проверяет сумму 30, лимит каждого компонента 10. Если остальные предметы этапа уже получены,
+      переводит на следующий cond.
+  - id: receive_pekiron_totem
+    type: event
+    cond_from: 1
+    cond_to: 1
+    npc_id: 30682
+    dialog_start: 30682-01.htm
+    dialog_bypass: 30682-02.htm
+    prerequisites:
+      must_not_have_item: 2894
+    give_items:
+      - id: 2888
+        name: Pekiron's Totem
+        count: 1
+  - id: collect_tonar_bones
+    type: kill
+    requires_owner_kill: true
+    cond_from: 1
+    cond_to: 1
+    mob_ids:
+      - 20581
+      - 20582
+    prerequisites:
+      must_have_items:
+        - 2888
+    drop_items:
+      - id: 2889
+        name: Tonar's Skull
+        count: 1
+        from_any_of: true
+      - id: 2890
+        name: Tonar's Rib Bone
+        count: 1
+        from_any_of: true
+      - id: 2891
+        name: Tonar's Spine
+        count: 1
+        from_any_of: true
+      - id: 2892
+        name: Tonar's Arm Bone
+        count: 1
+        from_any_of: true
+      - id: 2893
+        name: Tonar's Thigh Bone
+        count: 1
+        from_any_of: true
+    notes: При положительном Rnd.nextBoolean() выдаётся следующая недостающая кость в порядке 2889–2893.
+  - id: receive_tonar_remains
+    type: deliver
+    cond_from: 1
+    cond_to: 1
+    npc_id: 30682
+    dialog: 30682-04.htm
+    prerequisites:
+      must_have_items: [2888, 2889, 2890, 2891, 2892, 2893]
+    take_items:
+      - id: 2888
+        name: Pekiron's Totem
+        count: 1
+      - id: 2889
+        name: Tonar's Skull
+        count: 1
+      - id: 2890
+        name: Tonar's Rib Bone
+        count: 1
+      - id: 2891
+        name: Tonar's Spine
+        count: 1
+      - id: 2892
+        name: Tonar's Arm Bone
+        count: 1
+      - id: 2893
+        name: Tonar's Thigh Bone
+        count: 1
+    give_items:
+      - id: 2894
+        name: Tonar's Remains
+        count: 1
+    notes: Если остальные предметы этапа уже получены, переводит на следующий cond.
+  - id: receive_manakia_totem
+    type: event
+    cond_from: 1
+    cond_to: 1
+    npc_id: 30515
+    dialog_start: 30515-01.htm
+    dialog_bypass: 30515-02.htm
+    prerequisites:
+      must_not_have_item: 2901
+    give_items:
+      - id: 2895
+        name: Manakia's Totem
+        count: 1
+  - id: collect_hermodt_bones
+    type: kill
+    requires_owner_kill: true
+    cond_from: 1
+    cond_to: 1
+    mob_ids:
+      - 20158
+    prerequisites:
+      must_have_items:
+        - 2895
+    drop_items:
+      - id: 2897
+        name: Hermodt's Rib Bone
+        count: 1
+      - id: 2898
+        name: Hermodt's Spine
+        count: 1
+      - id: 2899
+        name: Hermodt's Arm Bone
+        count: 1
+      - id: 2900
+        name: Hermodt's Thigh Bone
+        count: 1
+    notes: При положительном Rnd.nextBoolean() Medusa выдаёт по одной недостающей кости в порядке 2897–2900.
+  - id: collect_hermodt_skull
+    type: kill
+    requires_owner_kill: true
+    cond_from: 1
+    cond_to: 1
+    mob_ids:
+      - 27108
+    prerequisites:
+      must_have_items:
+        - 2895
+    drop_items:
+      - id: 2896
+        name: Hermodt's Skull
+        count: 1
+    notes: Череп даёт Stenoa Gorgon Queen.
+  - id: receive_hermodt_remains
+    type: deliver
+    cond_from: 1
+    cond_to: 1
+    npc_id: 30515
+    dialog: 30515-04.htm
+    prerequisites:
+      must_have_items: [2895, 2896, 2897, 2898, 2899, 2900]
+    take_items:
+      - id: 2895
+        name: Manakia's Totem
+        count: 1
+      - id: 2896
+        name: Hermodt's Skull
+        count: 1
+      - id: 2897
+        name: Hermodt's Rib Bone
+        count: 1
+      - id: 2898
+        name: Hermodt's Spine
+        count: 1
+      - id: 2899
+        name: Hermodt's Arm Bone
+        count: 1
+      - id: 2900
+        name: Hermodt's Thigh Bone
+        count: 1
+    give_items:
+      - id: 2901
+        name: Hermodt's Remains
+        count: 1
+    notes: Если остальные предметы этапа уже получены, переводит на следующий cond.
+  - id: receive_racoy_totem
+    type: event
+    cond_from: 1
+    cond_to: 1
+    npc_id: 30507
+    dialog_start: 30507-01.htm
+    dialog_bypass: 30507-02.htm
+    prerequisites:
+      must_not_have_item: 2910
+    give_items:
+      - id: 2902
+        name: Racoy's Totem
+        count: 1
+  - id: receive_vivyan_letter
+    type: event
+    cond_from: 1
+    cond_to: 1
+    npc_id: 30030
+    dialog_start: 30030-01.htm
+    dialog_bypass: 30030-04.htm
+    prerequisites:
+      must_not_have_item: 2904
+      must_have_items:
+        - 2902
+    give_items:
+      - id: 2903
+        name: Vivyan's Letter
+        count: 1
+    notes: Продолжить через промежуточные HTML-реплики Vivyan. Диалог через 30030-02.htm, 30030-03.htm.
+  - id: receive_insect_book
+    type: deliver
+    cond_from: 1
+    cond_to: 1
+    npc_id: 30436
+    dialog: 30436-01.htm
+    prerequisites:
+      must_have_items: [2902, 2903]
+    take_items:
+      - id: 2903
+        name: Vivyan's Letter
+        count: 1
+    give_items:
+      - id: 2904
+        name: Insect Diagram Book
+        count: 1
+  - id: collect_kiruna_bones
+    type: kill
+    requires_owner_kill: true
+    cond_from: 1
+    cond_to: 1
+    mob_ids:
+      - 20089
+      - 20090
+    prerequisites:
+      must_have_items:
+        - 2904
+    drop_items:
+      - id: 2905
+        name: Kiruna's Skull
+        count: 1
+        from_any_of: true
+      - id: 2906
+        name: Kiruna's Rib Bone
+        count: 1
+        from_any_of: true
+      - id: 2907
+        name: Kiruna's Spine
+        count: 1
+        from_any_of: true
+      - id: 2908
+        name: Kiruna's Arm Bone
+        count: 1
+        from_any_of: true
+      - id: 2909
+        name: Kiruna's Thigh Bone
+        count: 1
+        from_any_of: true
+    notes: При rndAnt > 70 выпадает Thighbone, затем Armbone. При > 40 — Spine, затем Ribbone. При > 10 — Skull.
+      Один результат за убийство.
+  - id: receive_kiruna_remains
+    type: deliver
+    cond_from: 1
+    cond_to: 1
+    npc_id: 30507
+    dialog: 30507-06.htm
+    prerequisites:
+      must_have_items: [2902, 2904, 2905, 2906, 2907, 2908, 2909]
+    take_items:
+      - id: 2902
+        name: Racoy's Totem
+        count: 1
+      - id: 2904
+        name: Insect Diagram Book
+        count: 1
+      - id: 2905
+        name: Kiruna's Skull
+        count: 1
+      - id: 2906
+        name: Kiruna's Rib Bone
+        count: 1
+      - id: 2907
+        name: Kiruna's Spine
+        count: 1
+      - id: 2908
+        name: Kiruna's Arm Bone
+        count: 1
+      - id: 2909
+        name: Kiruna's Thigh Bone
+        count: 1
+    give_items:
+      - id: 2910
+        name: Kiruna's Remains
+        count: 1
+    notes: Если остальные предметы этапа уже получены, переводит на следующий cond.
+  - id: all_ancestor_remains
+    type: other
+    cond_from: 1
+    cond_to: 2
+    prerequisites:
+      must_have_items:
+        - 2887
+        - 2894
+        - 2901
+        - 2910
+    notes: Переход выполняет последний из четырёх обменов.
+  - id: receive_vendetta_totem
+    type: talk
+    cond_from: 2
+    cond_to: 3
+    npc_id: 30510
+    dialog: 30510-07.htm
+    take_items:
+      - id: 2887
+        name: Braki's Remains
+        count: 1
+      - id: 2894
+        name: Tonar's Remains
+        count: 1
+      - id: 2901
+        name: Hermodt's Remains
+        count: 1
+      - id: 2910
+        name: Kiruna's Remains
+        count: 1
+    give_items:
+      - id: 2880
+        name: Vendetta Totem
+        count: 1
+  - id: collect_tamlin_heads
+    type: kill
+    requires_owner_kill: true
+    cond_from: 3
+    cond_to: 4
+    mob_ids:
+      - 20601
+      - 20602
+    prerequisites:
+      must_have_items:
+        - 2880
+    drop_items:
+      - id: 2881
+        name: Tamlin Orc Head
+        count: 13
+        chance_raw: 500000
+        from_any_of: true
+    notes: Шанс 500000 в Java. Порог перехода — 13 голов.
+  - id: receive_warspirit_totem
+    type: talk
+    cond_from: 4
+    cond_to: 5
+    npc_id: 30510
+    dialog: 30510-09.htm
+    take_items:
+      - id: 2880
+        name: Vendetta Totem
+        count: 1
+    give_items:
+      - id: 2911
+        name: Braki's Remains
+        count: 1
+      - id: 2912
+        name: Tonar's Remains
+        count: 1
+      - id: 2913
+        name: Hermodt's Remains
+        count: 1
+      - id: 2914
+        name: Kiruna's Remains
+        count: 1
+      - id: 2882
+        name: Warspirit Totem
+        count: 1
+    notes: Сохраняйте головы Tamlin Orc до финального разговора.
+  - id: receive_mark
+    type: event
+    cond_from: 5
+    cond_to: completed
+    npc_id: 30649
+    dialog_start: 30649-01.htm
+    dialog_bypass: 30649-03.htm
+    take_items:
+      - id: 2881
+        name: Tamlin Orc Head
+        count: -1
+      - id: 2882
+        name: Warspirit Totem
+        count: -1
+      - id: 2911
+        name: Braki's Remains
+        count: -1
+      - id: 2912
+        name: Tonar's Remains
+        count: -1
+      - id: 2913
+        name: Hermodt's Remains
+        count: -1
+      - id: 2914
+        name: Kiruna's Remains
+        count: -1
+    notes: Продолжить через 30649-02.htm.
+    give_items:
+      - id: 2879
+        name: Mark of Warspirit
+        count: 1
+    reward_exp: 63483
+    reward_sp: 17500
+  - id: second_class_change_to_warcryer
+    type: other
+    npc_id: 30513
+    cond_from: completed
+    cond_to: completed
+    prerequisites:
+      class_id: 50
+      min_level: 40
+      must_have_items:
+        - 2721
+        - 3203
+        - 2879
+    notes: Смена на Warcryer через SecondClassChange.java. Для неё нужны все три марки.

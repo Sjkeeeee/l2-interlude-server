@@ -1,0 +1,42 @@
+start_mode: fresh
+login:
+  host: 127.0.0.1
+  port: 2106
+game:
+  protocol: 746
+party:
+  leader: FixtureLead
+  auto_accept: true
+spawn:
+  x: -70980
+  y: 258465
+  z: -2280
+  near_leader_on_prepare: false
+formation:
+  spacing: 80
+  behind: 40
+panel:
+  enabled: true
+  host: 127.0.0.1
+  port: 8080
+  token: ''
+  open_browser: false
+nlu:
+  enabled: true
+  ollama: false
+logging:
+  level: INFO
+  file: logs/party.log
+bots:
+- from: companion.yaml.example
+  role: healer
+  preset: elven_oracle
+  spawn_offset:
+  - 0
+  - 0
+- from: chant.yaml.example
+  role: buffer
+  preset: orc_shaman
+  spawn_offset:
+  - -80
+  - 0

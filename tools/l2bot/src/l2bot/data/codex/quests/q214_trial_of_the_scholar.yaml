@@ -1,0 +1,1145 @@
+schema_version: 1
+slug: q214_trial_of_the_scholar
+quest_id: 214
+name: Trial Of The Scholar
+java_file: Q214_TrialOfTheScholar.java
+html_dir: Q214_TrialOfTheScholar
+profession_level: 2
+kill_credit: last_hit
+quest_role: trial
+source_class_ids:
+  - 11
+  - 26
+  - 39
+target_class_ids:
+  - 12
+  - 13
+  - 14
+  - 27
+  - 28
+  - 40
+  - 41
+min_level: 35
+mark_item_id: 2674
+rewards:
+  exp: 80265
+  sp: 30000
+  items:
+    - id: 2674
+      name: Mark of Scholar
+      count: 1
+notes: Три задания Sylvain, Jurek и Cronos. После Jurek для перехода к Cronos нужен 36-й уровень. На фазе 26–27
+  вторую и третью главы можно получить в любом порядке; Casian требует главы 1–3 и заметки Poitan.
+npcs:
+  - id: 30461
+    name: Mirien
+    title: Magister
+    role: start
+    spawns:
+      - x: 16427
+        y: 142131
+        z: -2688
+        heading: 15600
+        file: 20_22.xml
+  - id: 30070
+    name: Sylvain
+    title: High Priest
+    role: talk
+    spawns:
+      - x: 15795
+        y: 142347
+        z: -2680
+        heading: 64700
+        file: 20_22.xml
+  - id: 30071
+    name: Lucas
+    title: Captain
+    role: talk
+    spawns:
+      - x: 17282
+        y: 147500
+        z: -3119
+        heading: 20480
+        file: 20_22.xml
+  - id: 30103
+    name: Valkon
+    title: Warehouse Keeper
+    role: talk
+    spawns:
+      - x: 83264
+        y: 146602
+        z: -3464
+        heading: 32768
+        file: 22_22.xml
+  - id: 30111
+    name: Dieter
+    title: Magister
+    role: talk
+    spawns:
+      - x: 86359
+        y: 152970
+        z: -3494
+        heading: 24576
+        file: 22_22.xml
+  - id: 30115
+    name: Jurek
+    title: Grand Magister
+    role: talk
+    spawns:
+      - x: 85823
+        y: 153248
+        z: -3494
+        heading: 49152
+        file: 22_22.xml
+  - id: 30230
+    name: Edroc
+    title: Trader
+    role: talk
+    spawns:
+      - x: 115116
+        y: 75923
+        z: -2580
+        heading: 59000
+        file: 23_20.xml
+  - id: 30316
+    name: Raut
+    title: Warehouse Freightman
+    role: talk
+    spawns:
+      - x: -81966
+        y: 153547
+        z: -3170
+        heading: 49152
+        file: 17_22.xml
+  - id: 30458
+    name: Poitan
+    title: Blacksmith
+    role: talk
+    spawns:
+      - x: 19737
+        y: 143122
+        z: -3028
+        heading: 29500
+        file: 20_22.xml
+  - id: 30608
+    name: Maria
+    role: talk
+    spawns:
+      - x: 19041
+        y: 145964
+        z: -3068
+        heading: 8192
+        file: 20_22.xml
+  - id: 30609
+    name: Creta
+    title: Astrologer
+    role: talk
+    spawns:
+      - x: 17475
+        y: 169556
+        z: -3493
+        heading: 57344
+        file: 20_23.xml
+  - id: 30610
+    name: Cronos
+    title: Elder
+    role: talk
+    spawns:
+      - x: 117866
+        y: 76483
+        z: -2692
+        heading: 35768
+        file: 23_20.xml
+  - id: 30611
+    name: Triff
+    title: Drunkard
+    role: talk
+    spawns:
+      - x: -93523
+        y: 152513
+        z: -3623
+        heading: 28672
+        file: 17_22.xml
+  - id: 30612
+    name: Casian
+    title: Elder
+    role: talk
+    spawns:
+      - x: -16895
+        y: 194229
+        z: -4207
+        heading: 11000
+        file: 19_23.xml
+  - id: 31328
+    name: Innocentin
+    title: High Priest
+    role: change
+    spawns:
+      - x: 36476
+        y: -49032
+        z: -1104
+        heading: 55000
+        file: 21_16.xml
+mobs:
+  - id: 20068
+    name: Monster Eye Destroyer
+    spawn_mode: world
+    notes: Индекс помечает quest_spawn_only. В Java этого квеста отсутствует вызов addSpawn для данной цели.
+  - id: 20158
+    name: Medusa
+    spawn_mode: world
+    notes: Индекс помечает quest_spawn_only. В Java этого квеста отсутствует вызов addSpawn для данной цели.
+  - id: 20201
+    name: Ghoul
+    spawn_mode: world
+    notes: Индекс помечает quest_spawn_only. В Java этого квеста отсутствует вызов addSpawn для данной цели.
+  - id: 20235
+    name: Shackle
+    spawn_mode: world
+    notes: Индекс помечает quest_spawn_only. В Java этого квеста отсутствует вызов addSpawn для данной цели.
+  - id: 20269
+    name: Breka Orc Shaman
+    spawn_mode: world
+    notes: Индекс помечает quest_spawn_only. В Java этого квеста отсутствует вызов addSpawn для данной цели.
+  - id: 20279
+    name: Shackle
+    spawn_mode: script
+    notes: Индекс помечает quest_spawn_only. В Java этого квеста отсутствует вызов addSpawn для данной цели.
+  - id: 20552
+    name: Fettered Soul
+    spawn_mode: world
+    notes: Индекс помечает quest_spawn_only. В Java этого квеста отсутствует вызов addSpawn для данной цели.
+  - id: 20554
+    name: Grandis
+    spawn_mode: world
+    notes: Индекс помечает quest_spawn_only. В Java этого квеста отсутствует вызов addSpawn для данной цели.
+  - id: 20567
+    name: Enchanted Gargoyle
+    spawn_mode: world
+    notes: Индекс помечает quest_spawn_only. В Java этого квеста отсутствует вызов addSpawn для данной цели.
+  - id: 20580
+    name: Leto Lizardman Warrior
+    spawn_mode: world
+    notes: Индекс помечает quest_spawn_only. В Java этого квеста отсутствует вызов addSpawn для данной цели.
+steps:
+  - id: accept
+    type: event
+    cond_from: created
+    cond_to: 1
+    npc_id: 30461
+    dialog_start: 30461-03.htm
+    dialog_bypass: 30461-04.htm
+    give_items:
+      - id: 2675
+        name: Mirien's 1st Sigil
+        count: 1
+    prerequisites:
+      class_ids:
+        - 11
+        - 26
+        - 39
+      min_level: 35
+    skip_if_has_mark_item_id: 2674
+    notes: Если отсутствует memo secondClassChange35, при старте выдаются Dimensional Diamond (7562); количество
+      по class_id — 11 — 168, 26 — 168, 39 — 168.
+  - id: accept_sylvains_test
+    type: event
+    cond_from: 1
+    cond_to: 2
+    npc_id: 30070
+    dialog_start: 30070-01.htm
+    dialog_bypass: 30070-02.htm
+    give_items:
+      - id: 2689
+        name: High Priest's Sigil
+        count: 1
+      - id: 2692
+        name: Sylvain's Letter
+        count: 1
+  - id: ask_maria_for_crystal
+    type: event
+    cond_from: 2
+    cond_to: 3
+    npc_id: 30608
+    dialog_start: 30608-01.htm
+    dialog_bypass: 30608-02.htm
+    take_items:
+      - id: 2692
+        name: Sylvain's Letter
+        count: 1
+    give_items:
+      - id: 2679
+        name: Maria's 1st Letter
+        count: 1
+  - id: deliver_marias_first_letter
+    type: deliver
+    cond_from: 3
+    cond_to: 4
+    npc_id: 30071
+    dialog: 30071-01.htm
+    take_items:
+      - id: 2679
+        name: Maria's 1st Letter
+        count: 1
+    give_items:
+      - id: 2681
+        name: Lucas's Letter
+        count: 1
+  - id: bring_lucas_letter_to_maria
+    type: deliver
+    cond_from: 4
+    cond_to: 5
+    npc_id: 30608
+    dialog: 30608-04.htm
+    take_items:
+      - id: 2681
+        name: Lucas's Letter
+        count: 1
+    give_items:
+      - id: 2680
+        name: Maria's 2nd Letter
+        count: 1
+  - id: ask_creta_about_the_thief
+    type: event
+    cond_from: 5
+    cond_to: 6
+    npc_id: 30609
+    dialog_start: 30609-01.htm
+    dialog_bypass: 30609-05.htm
+    dialog_sequence:
+      - 30609-02.htm
+      - 30609-03.htm
+      - 30609-05.htm
+    take_items:
+      - id: 2680
+        name: Maria's 2nd Letter
+        count: 1
+    give_items:
+      - id: 2683
+        name: Creta's 1st Letter
+        count: 1
+  - id: collect_the_handbag
+    type: event
+    cond_from: 6
+    cond_to: 7
+    npc_id: 30608
+    dialog_start: 30608-06.htm
+    dialog_bypass: 30608-08.htm
+    dialog_sequence:
+      - 30608-07.htm
+      - 30608-08.htm
+    take_items:
+      - id: 2683
+        name: Creta's 1st Letter
+        count: 1
+    give_items:
+      - id: 2682
+        name: Lucilla's Handbag
+        count: 1
+  - id: give_handbag_to_creta
+    type: event
+    cond_from: 7
+    cond_to: 8
+    npc_id: 30609
+    dialog_start: 30609-07.htm
+    dialog_bypass: 30609-09.htm
+    dialog_sequence:
+      - 30609-08.htm
+      - 30609-09.htm
+    take_items:
+      - id: 2682
+        name: Lucilla's Handbag
+        count: 1
+    give_items:
+      - id: 2684
+        name: Creta's Painting1
+        count: 1
+  - id: show_creta_painting_to_maria
+    type: deliver
+    cond_from: 8
+    cond_to: 9
+    npc_id: 30608
+    dialog: 30608-10.htm
+    take_items:
+      - id: 2684
+        name: Creta's Painting1
+        count: 1
+    give_items:
+      - id: 2685
+        name: Creta's Painting2
+        count: 1
+  - id: ask_lucas_to_identify_painting
+    type: event
+    cond_from: 9
+    cond_to: 10
+    npc_id: 30071
+    dialog_start: 30071-03.htm
+    dialog_bypass: 30071-04.htm
+    take_items:
+      - id: 2685
+        name: Creta's Painting2
+        count: 1
+    give_items:
+      - id: 2686
+        name: Creta's Painting3
+        count: 1
+  - id: start_scroll_scrap_hunt
+    type: talk
+    cond_from: 10
+    cond_to: 11
+    npc_id: 30608
+    dialog: 30608-12.htm
+  - id: collect_brown_scroll_scraps
+    type: kill
+    requires_owner_kill: true
+    cond_from: 11
+    cond_to: 12
+    mob_ids:
+      - 20580
+    drop_items:
+      - id: 2687
+        name: Brown Scroll Scrap
+        count: 5
+        from_mob_ids:
+          - 20580
+        per_kill: 1
+        chance_raw: 500000
+  - id: receive_first_crystal
+    type: event
+    cond_from: 12
+    cond_to: 13
+    npc_id: 30608
+    dialog_start: 30608-13.htm
+    dialog_bypass: 30608-14.htm
+    take_items:
+      - id: 2687
+        name: Brown Scroll Scrap
+        count: -1
+      - id: 2686
+        name: Creta's Painting3
+        count: 1
+    give_items:
+      - id: 2688
+        name: Crystal of Purity
+        count: 1
+  - id: finish_sylvains_test
+    type: deliver
+    cond_from: 13
+    cond_to: 14
+    npc_id: 30070
+    dialog: 30070-04.htm
+    take_items:
+      - id: 2688
+        name: Crystal of Purity
+        count: 1
+      - id: 2689
+        name: High Priest's Sigil
+        count: 1
+    give_items:
+      - id: 2693
+        name: Symbol of Sylvain
+        count: 1
+  - id: receive_second_mirien_sigil
+    type: deliver
+    cond_from: 14
+    cond_to: 15
+    npc_id: 30461
+    dialog: 30461-06.htm
+    take_items:
+      - id: 2675
+        name: Mirien's 1st Sigil
+        count: 1
+      - id: 2693
+        name: Symbol of Sylvain
+        count: 1
+    give_items:
+      - id: 2676
+        name: Mirien's 2nd Sigil
+        count: 1
+  - id: accept_jureks_test
+    type: event
+    cond_from: 15
+    cond_to: 16
+    npc_id: 30115
+    dialog_start: 30115-01.htm
+    dialog_bypass: 30115-03.htm
+    dialog_sequence:
+      - 30115-02.htm
+      - 30115-03.htm
+    give_items:
+      - id: 2690
+        name: Grand Magister's Sigil
+        count: 1
+      - id: 2694
+        name: Jurek's List
+        count: 1
+  - id: gather_jureks_components
+    type: kill
+    requires_owner_kill: true
+    cond_from: 16
+    cond_to: 17
+    mob_ids:
+      - 20235
+      - 20279
+      - 20068
+      - 20269
+    drop_items:
+      - id: 2697
+        name: Shackle's Scalp
+        count: 2
+        from_mob_ids:
+          - 20235
+          - 20279
+        from_any_of: true
+        per_kill: 1
+        chance_raw: 500000
+      - id: 2695
+        name: Monster Eye Destroyer Skin
+        count: 5
+        from_mob_ids:
+          - 20068
+        per_kill: 1
+        chance_raw: 500000
+      - id: 2696
+        name: Shaman's Necklace
+        count: 5
+        from_mob_ids:
+          - 20269
+        per_kill: 1
+        chance_raw: 500000
+    notes: 'Порядок компонентов свободный. Cond 17 требует все три нормы. Ориентиры из 30115-03.htm: Monster Eye
+      Destroyer — Wasteland или Plains of Dion; Breka Orc Shaman — Giran; Shackle — Dragon Valley.'
+  - id: finish_jureks_test
+    type: deliver
+    cond_from: 17
+    cond_to: 18
+    npc_id: 30115
+    dialog: 30115-05.htm
+    take_items:
+      - id: 2690
+        name: Grand Magister's Sigil
+        count: 1
+      - id: 2694
+        name: Jurek's List
+        count: 1
+      - id: 2695
+        name: Monster Eye Destroyer Skin
+        count: -1
+      - id: 2697
+        name: Shackle's Scalp
+        count: -1
+      - id: 2696
+        name: Shaman's Necklace
+        count: -1
+    give_items:
+      - id: 2698
+        name: Symbol of Jurek
+        count: 1
+  - id: take_cronos_test_directly
+    type: event
+    cond_from: 18
+    cond_to: 19
+    npc_id: 30461
+    dialog_start: 30461-08.htm
+    dialog_bypass: 30461-09.htm
+    take_items:
+      - id: 2676
+        name: Mirien's 2nd Sigil
+        count: 1
+      - id: 2698
+        name: Symbol of Jurek
+        count: 1
+    give_items:
+      - id: 2677
+        name: Mirien's 3rd Sigil
+        count: 1
+    prerequisites:
+      min_level: 36
+      must_not_have_item: 2678
+    notes: Java возвращает 30461-10.htm.
+  - id: receive_mirien_instruction
+    type: event
+    cond_from: 18
+    cond_to: 18
+    npc_id: 30461
+    dialog_start: 30461-08.htm
+    dialog_bypass: 30461-09.htm
+    give_items:
+      - id: 2678
+        name: Mirien's Instruction
+        count: 1
+    prerequisites:
+      max_level: 35
+      must_not_have_item: 2678
+    notes: Достигните уровня 36. На меньшем уровне при повторном разговоре с инструкцией показывается 30461-11.htm.
+  - id: resume_mirien_trial_after_level_up
+    type: deliver
+    cond_from: 18
+    cond_to: 19
+    npc_id: 30461
+    dialog: 30461-12.htm
+    take_items:
+      - id: 2678
+        name: Mirien's Instruction
+        count: 1
+      - id: 2676
+        name: Mirien's 2nd Sigil
+        count: 1
+      - id: 2698
+        name: Symbol of Jurek
+        count: 1
+    give_items:
+      - id: 2677
+        name: Mirien's 3rd Sigil
+        count: 1
+    prerequisites:
+      min_level: 36
+      must_have_items:
+        - 2678
+  - id: accept_cronos_test
+    type: event
+    cond_from: 19
+    cond_to: 20
+    npc_id: 30610
+    dialog_start: 30610-01.htm
+    dialog_bypass: 30610-10.htm
+    dialog_sequence:
+      - 30610-02.htm
+      - 30610-06.htm
+      - 30610-08.htm
+      - 30610-09.htm
+      - 30610-10.htm
+    give_items:
+      - id: 2699
+        name: Cronos Letter
+        count: 1
+      - id: 2691
+        name: Crono's Sigil
+        count: 1
+    notes: Приведена одна допустимая последовательность. Варианты ответа на 30610-01.htm сходятся на 30610-08.htm.
+  - id: get_dieters_key
+    type: event
+    cond_from: 20
+    cond_to: 21
+    npc_id: 30111
+    dialog_start: 30111-01.htm
+    dialog_bypass: 30111-05.htm
+    dialog_sequence:
+      - 30111-02.htm
+      - 30111-03.htm
+      - 30111-04.htm
+      - 30111-05.htm
+    take_items:
+      - id: 2699
+        name: Cronos Letter
+        count: 1
+    give_items:
+      - id: 2700
+        name: Dieter's Key
+        count: 1
+  - id: bring_key_to_creta
+    type: event
+    cond_from: 21
+    cond_to: 22
+    npc_id: 30609
+    dialog_start: 30609-12.htm
+    dialog_bypass: 30609-14.htm
+    dialog_sequence:
+      - 30609-13.htm
+      - 30609-14.htm
+    take_items:
+      - id: 2700
+        name: Dieter's Key
+        count: 1
+    give_items:
+      - id: 2701
+        name: Creta's 2nd Letter
+        count: 1
+  - id: return_cretas_letter_to_dieter
+    type: event
+    cond_from: 22
+    cond_to: 23
+    npc_id: 30111
+    dialog_start: 30111-07.htm
+    dialog_bypass: 30111-09.htm
+    dialog_sequence:
+      - 30111-08.htm
+      - 30111-09.htm
+    take_items:
+      - id: 2701
+        name: Creta's 2nd Letter
+        count: 1
+    give_items:
+      - id: 2703
+        name: Dieter's Diary
+        count: 1
+      - id: 2702
+        name: Dieter's Letter
+        count: 1
+  - id: deliver_dieters_letter_to_edroc
+    type: event
+    cond_from: 23
+    cond_to: 24
+    npc_id: 30230
+    dialog_start: 30230-01.htm
+    dialog_bypass: 30230-02.htm
+    take_items:
+      - id: 2702
+        name: Dieter's Letter
+        count: 1
+    give_items:
+      - id: 2704
+        name: Raut's Letter Envelope
+        count: 1
+  - id: get_first_scripture_from_raut
+    type: event
+    cond_from: 24
+    cond_to: 25
+    npc_id: 30316
+    dialog_start: 30316-01.htm
+    dialog_bypass: 30316-02.htm
+    take_items:
+      - id: 2704
+        name: Raut's Letter Envelope
+        count: 1
+    give_items:
+      - id: 2706
+        name: Scripture Chapter 1
+        count: 1
+      - id: 2713
+        name: Strong Liquor
+        count: 1
+  - id: get_triffs_ring
+    type: event
+    cond_from: 25
+    cond_to: 26
+    npc_id: 30611
+    dialog_start: 30611-01.htm
+    dialog_bypass: 30611-04.htm
+    dialog_sequence:
+      - 30611-02.htm
+      - 30611-03.htm
+      - 30611-04.htm
+    take_items:
+      - id: 2713
+        name: Strong Liquor
+        count: 1
+    give_items:
+      - id: 2705
+        name: Triff's Ring
+        count: 1
+  - id: get_valkons_request
+    type: event
+    cond_from: 26
+    cond_to: 26
+    npc_id: 30103
+    dialog_start: 30103-01.htm
+    dialog_bypass: 30103-04.htm
+    dialog_sequence:
+      - 30103-02.htm
+      - 30103-03.htm
+      - 30103-04.htm
+    give_items:
+      - id: 2710
+        name: Valkon's Request
+        count: 1
+    prerequisites:
+      must_have_items:
+        - 2705
+      must_not_have_items: [2707, 2710, 2714]
+    notes: Valkon предлагает просьбу после получения кольца Triff, пока нет второй главы, просьбы и кристалла.
+  - id: exchange_request_for_second_crystal
+    type: deliver
+    cond_from: 26
+    cond_to: 26
+    npc_id: 30608
+    dialog: 30608-18.htm
+    take_items:
+      - id: 2710
+        name: Valkon's Request
+        count: 1
+    give_items:
+      - id: 2714
+        name: Crystal of Purity
+        count: 1
+    prerequisites:
+      must_have_items:
+        - 2710
+      must_not_have_item: 2707
+    notes: Maria выдаёт кристалл при cond > 18 с просьбой Valkon, когда нет 2693 и 2676. Вторая глава завершает обмен.
+  - id: receive_second_scripture_from_valkon
+    type: deliver
+    cond_from: 26
+    cond_to: 26
+    npc_id: 30103
+    dialog: 30103-06.htm
+    take_items:
+      - id: 2714
+        name: Crystal of Purity
+        count: 1
+    give_items:
+      - id: 2707
+        name: Scripture Chapter 2
+        count: 1
+    prerequisites:
+      must_have_items:
+        - 2705
+        - 2714
+      must_not_have_items: [2707, 2710]
+    notes: С кольцом Triff и кристаллом, если второй главы ещё нет. Java не привязывает обмен к одному cond.
+  - id: obtain_third_scripture_from_grandis
+    type: kill
+    requires_owner_kill: true
+    cond_from: 26
+    cond_to: 26
+    mob_ids:
+      - 20554
+    drop_items:
+      - id: 2708
+        name: Scripture Chapter 3
+        count: 1
+        from_mob_ids:
+          - 20554
+        per_kill: 1
+        chance_raw: 300000
+    prerequisites:
+      must_have_items:
+        - 2705
+    notes: Для дропа требуется кольцо Triff, точный cond Java не проверяет.
+  - id: collect_poitans_notes
+    type: talk
+    cond_from: 26
+    cond_to: 26
+    npc_id: 30458
+    dialog: 30458-01.htm
+    give_items:
+      - id: 2711
+        name: Poitan's Notes
+        count: 1
+    prerequisites:
+      must_not_have_item: 2711
+    notes: Poitan выдаёт заметки при cond 26 или 27.
+  - id: ask_casian_before_completing_chapters
+    type: talk
+    cond_from: 26
+    cond_to: 27
+    npc_id: 30612
+    dialog: 30612-01.htm
+    prerequisites:
+      must_have_items:
+        - 2711
+    optional: true
+    notes: Этот переход происходит, если не хватает какой-либо из глав 2706–2708. Получите недостающие главы по
+      тем же веткам перед следующим разговором.
+  - id: get_valkons_request_after_casian
+    type: event
+    cond_from: 27
+    cond_to: 27
+    npc_id: 30103
+    dialog_start: 30103-01.htm
+    dialog_bypass: 30103-04.htm
+    dialog_sequence:
+      - 30103-02.htm
+      - 30103-03.htm
+      - 30103-04.htm
+    give_items:
+      - id: 2710
+        name: Valkon's Request
+        count: 1
+    prerequisites:
+      must_have_items:
+        - 2705
+      must_not_have_items: [2707, 2710, 2714]
+    notes: Valkon предлагает просьбу после получения кольца Triff, пока нет второй главы, просьбы и кристалла.
+  - id: exchange_request_for_second_crystal_after_casian
+    type: deliver
+    cond_from: 27
+    cond_to: 27
+    npc_id: 30608
+    dialog: 30608-18.htm
+    take_items:
+      - id: 2710
+        name: Valkon's Request
+        count: 1
+    give_items:
+      - id: 2714
+        name: Crystal of Purity
+        count: 1
+    prerequisites:
+      must_have_items:
+        - 2710
+      must_not_have_item: 2707
+    notes: Maria выдаёт кристалл при cond > 18 с просьбой Valkon, когда нет 2693 и 2676. Вторая глава завершает обмен.
+  - id: receive_second_scripture_from_valkon_after_casian
+    type: deliver
+    cond_from: 27
+    cond_to: 27
+    npc_id: 30103
+    dialog: 30103-06.htm
+    take_items:
+      - id: 2714
+        name: Crystal of Purity
+        count: 1
+    give_items:
+      - id: 2707
+        name: Scripture Chapter 2
+        count: 1
+    prerequisites:
+      must_have_items:
+        - 2705
+        - 2714
+      must_not_have_items: [2707, 2710]
+    notes: С кольцом Triff и кристаллом, если второй главы ещё нет. Java не привязывает обмен к одному cond.
+  - id: obtain_third_scripture_from_grandis_after_casian
+    type: kill
+    requires_owner_kill: true
+    cond_from: 27
+    cond_to: 27
+    mob_ids:
+      - 20554
+    drop_items:
+      - id: 2708
+        name: Scripture Chapter 3
+        count: 1
+        from_mob_ids:
+          - 20554
+        per_kill: 1
+        chance_raw: 300000
+    prerequisites:
+      must_have_items:
+        - 2705
+    notes: Для дропа требуется кольцо Triff, точный cond Java не проверяет.
+  - id: collect_poitans_notes_after_casian
+    type: talk
+    cond_from: 27
+    cond_to: 27
+    npc_id: 30458
+    dialog: 30458-01.htm
+    give_items:
+      - id: 2711
+        name: Poitan's Notes
+        count: 1
+    prerequisites:
+      must_not_have_item: 2711
+    notes: Poitan выдаёт заметки при cond 26 или 27.
+  - id: accept_casians_collection_26
+    type: event
+    cond_from: 26
+    cond_to: 28
+    npc_id: 30612
+    dialog_start: 30612-02.htm
+    dialog_bypass: 30612-04.htm
+    dialog_sequence:
+      - 30612-03.htm
+      - 30612-04.htm
+    give_items:
+      - id: 2715
+        name: Casian's List
+        count: 1
+    prerequisites:
+      must_have_items:
+        - 2711
+        - 2706
+        - 2707
+        - 2708
+  - id: accept_casians_collection_27
+    type: event
+    cond_from: 27
+    cond_to: 28
+    npc_id: 30612
+    dialog_start: 30612-02.htm
+    dialog_bypass: 30612-04.htm
+    dialog_sequence:
+      - 30612-03.htm
+      - 30612-04.htm
+    give_items:
+      - id: 2715
+        name: Casian's List
+        count: 1
+    prerequisites:
+      must_have_items:
+        - 2711
+        - 2706
+        - 2707
+        - 2708
+  - id: collect_casians_components
+    type: kill
+    requires_owner_kill: true
+    cond_from: 28
+    cond_to: 29
+    mob_ids:
+      - 20158
+      - 20201
+      - 20552
+      - 20567
+    drop_items:
+      - id: 2717
+        name: Medusa's Blood
+        count: 12
+        from_mob_ids:
+          - 20158
+        per_kill: 1
+      - id: 2716
+        name: Ghoul's Skin
+        count: 10
+        from_mob_ids:
+          - 20201
+        per_kill: 1
+      - id: 2718
+        name: Fettered Soul's Ichor
+        count: 5
+        from_mob_ids:
+          - 20552
+        per_kill: 1
+      - id: 2719
+        name: Enchanted Gargoyle's Nail
+        count: 5
+        from_mob_ids:
+          - 20567
+        per_kill: 1
+    notes: 'Порядок компонентов свободный. Cond 29 требует все четыре нормы. Ориентиры из 30612-04.htm: Medusa —
+      север Giran; Ghoul — Execution Grounds у Dion; Fettered Soul — Corridor of Death; Enchanted Gargoyle — возле
+      Ivory Tower в Oren.'
+  - id: receive_fourth_scripture_from_casian
+    type: event
+    cond_from: 29
+    cond_to: 30
+    npc_id: 30612
+    dialog_start: 30612-06.htm
+    dialog_bypass: 30612-07.htm
+    take_items:
+      - id: 2715
+        name: Casian's List
+        count: 1
+      - id: 2719
+        name: Enchanted Gargoyle's Nail
+        count: -1
+      - id: 2718
+        name: Fettered Soul's Ichor
+        count: -1
+      - id: 2716
+        name: Ghoul's Skin
+        count: -1
+      - id: 2717
+        name: Medusa's Blood
+        count: -1
+      - id: 2711
+        name: Poitan's Notes
+        count: 1
+    give_items:
+      - id: 2709
+        name: Scripture Chapter 4
+        count: 1
+  - id: finish_cronos_test
+    type: event
+    cond_from: 30
+    cond_to: 31
+    npc_id: 30610
+    dialog_start: 30610-12.htm
+    dialog_bypass: 30610-14.htm
+    dialog_sequence:
+      - 30610-13.htm
+      - 30610-14.htm
+    take_items:
+      - id: 2691
+        name: Crono's Sigil
+        count: 1
+      - id: 2703
+        name: Dieter's Diary
+        count: 1
+      - id: 2706
+        name: Scripture Chapter 1
+        count: 1
+      - id: 2707
+        name: Scripture Chapter 2
+        count: 1
+      - id: 2708
+        name: Scripture Chapter 3
+        count: 1
+      - id: 2709
+        name: Scripture Chapter 4
+        count: 1
+      - id: 2705
+        name: Triff's Ring
+        count: 1
+    give_items:
+      - id: 2720
+        name: Symbol of Cronos
+        count: 1
+  - id: finish_with_mirien
+    type: deliver
+    cond_from: 31
+    cond_to: completed
+    npc_id: 30461
+    dialog: 30461-14.htm
+    take_items:
+      - id: 2677
+        name: Mirien's 3rd Sigil
+        count: 1
+      - id: 2720
+        name: Symbol of Cronos
+        count: 1
+    give_items:
+      - id: 2674
+        name: Mark of Scholar
+        count: 1
+    reward_exp: 80265
+    reward_sp: 30000
+  - id: second_class_change
+    type: other
+    cond_from: completed
+    cond_to: completed
+    prerequisites:
+      min_level: 40
+    change_script: SecondClassChange.java
+    class_change_options:
+      - source_class_id: 11
+        target_class_id: 12
+        npc_id: 30115
+        required_item_ids:
+          - 2674
+          - 2734
+          - 2840
+      - source_class_id: 11
+        target_class_id: 13
+        npc_id: 30115
+        required_item_ids:
+          - 2674
+          - 2734
+          - 3307
+      - source_class_id: 11
+        target_class_id: 14
+        npc_id: 30115
+        required_item_ids:
+          - 2674
+          - 2734
+          - 3336
+      - source_class_id: 26
+        target_class_id: 27
+        npc_id: 30115
+        required_item_ids:
+          - 2674
+          - 3140
+          - 2840
+      - source_class_id: 26
+        target_class_id: 28
+        npc_id: 30115
+        required_item_ids:
+          - 2674
+          - 3140
+          - 3336
+      - source_class_id: 39
+        target_class_id: 40
+        npc_id: 31328
+        required_item_ids:
+          - 2674
+          - 3172
+          - 2840
+      - source_class_id: 39
+        target_class_id: 41
+        npc_id: 31328
+        required_item_ids:
+          - 2674
+          - 3172
+          - 3336
+    notes: Обратиться к мастеру своего класса на основном классе, собрав три марки выбранного пути из data/index/class_change_paths.json.

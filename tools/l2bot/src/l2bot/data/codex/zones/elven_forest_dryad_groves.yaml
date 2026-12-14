@@ -1,0 +1,110 @@
+schema_version: 1
+id: elven_forest_dryad_groves
+name:
+  en: Elven Forest Dryad Groves
+  ru: Рощи дриад Эльфийского леса
+level_range: [9, 16]
+nearest_town:
+  id: elven_village
+  name_en: Elven Village
+  name_ru: Деревня Эльфов
+  gatekeeper_npc_id: 30146
+  gatekeeper_name: Mirabel
+  gatekeeper_pos: {x: 46926, y: 51511, z: -2977, heading: 43000, file: 21_19.xml}
+recommended: both
+hunting_points:
+  - id: fungus_grove
+    x: 30916
+    y: 48817
+    z: -3670
+    radius: 3998
+    file: 20_19.xml
+    territory: oren04_2019_01
+  - id: dryad_approach
+    x: 18855
+    y: 43114
+    z: -3668
+    radius: 3222
+    file: 20_19.xml
+    territory: oren04_2019_07
+  - id: elder_dryad_grove
+    x: 17352
+    y: 57396
+    z: -3418
+    radius: 6167
+    file: 20_19.xml
+    territory: oren04_2019_20
+  - id: spider_grove
+    x: 12663
+    y: 59901
+    z: -3476
+    radius: 1812
+    file: 20_19.xml
+    territory: oren04_2019_21
+monsters:
+  - id: 20509
+    name: Spore Fungus
+    level: 9
+    aggressive: true
+    aggro_range: 1000
+    clan: npc_clan_20509
+  - id: 20471
+    name: Kaboo Orc Fighter
+    level: 10
+    aggressive: true
+    aggro_range: 1000
+    clan: orc_clan
+  - id: 20473
+    name: Kaboo Orc Fighter Lieutenant
+    level: 11
+    aggressive: true
+    aggro_range: 1000
+    clan: orc_clan
+  - id: 20472
+    name: Kaboo Orc Fighter Leader
+    level: 12
+    aggressive: true
+    aggro_range: 1000
+    clan: orc_clan
+  - id: 20013
+    name: Dryad
+    level: 13
+    aggressive: true
+    aggro_range: 1000
+    clan: elemental1_clan
+  - id: 20019
+    name: Dryad Elder
+    level: 14
+    aggressive: true
+    aggro_range: 1000
+    clan: elemental1_clan
+  - id: 20460
+    name: Crimson Spider
+    level: 15
+    aggressive: true
+    aggro_range: 1000
+    clan: npc_clan_20460
+  - id: 20308
+    name: Hook Spider
+    level: 16
+    aggressive: true
+    aggro_range: 1000
+    clan: npc_clan_20308
+dangers:
+  packs:
+    - clan: elemental1_clan
+      monster_ids: [20013, 20019]
+    - clan: orc_clan
+      monster_ids: [20469, 20470, 20471, 20472, 20473, 27059]
+  raid_bosses: []
+  strong_mobs:
+    - id: 20466
+      name: Pincer Spider
+      level: 17
+      note: На соседней территории у границы точки.
+    - id: 20036
+      name: Lirein
+      level: 18
+      note: На соседней территории у границы точки.
+notes: От Spore Fungus и Kaboo Orc у входа можно перейти к Dryad и Dryad Elder. На spider_grove к ним добавляются
+  Crimson Spider и Hook Spider.

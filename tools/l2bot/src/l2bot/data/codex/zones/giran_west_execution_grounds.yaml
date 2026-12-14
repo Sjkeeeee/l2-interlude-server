@@ -1,0 +1,115 @@
+schema_version: 1
+id: giran_west_execution_grounds
+name:
+  en: Giran West Execution Grounds
+  ru: Земли Казнённых на западе Гирана
+level_range: [25, 34]
+nearest_town:
+  id: dion
+  name_en: Town of Dion
+  name_ru: Дион
+  gatekeeper_npc_id: 30059
+  gatekeeper_name: Trisha
+  gatekeeper_pos: {x: 15631, y: 142885, z: -2704, heading: 16000, file: 20_22.xml}
+recommended: both
+hunting_points:
+  - id: specter_approach
+    x: 53686
+    y: 151138
+    z: -2332
+    radius: 3863
+    file: 21_22.xml
+    territory: dion02_2122_32
+  - id: strain_fields
+    x: 44298
+    y: 142519
+    z: -3083
+    radius: 5703
+    file: 21_22.xml
+    territory: dion02_2122_23
+  - id: dead_seeker_fields
+    x: 43653
+    y: 148932
+    z: -3626
+    radius: 3318
+    file: 21_22.xml
+    territory: dion02_2122_22
+monsters:
+  - id: 20171
+    name: Specter
+    level: 26
+    aggressive: true
+    aggro_range: 1000
+    clan: npc_clan_20171
+  - id: 20197
+    name: Sorrow Maiden
+    level: 27
+    aggressive: true
+    aggro_range: 1000
+    clan: null
+  - id: 20160
+    name: Neer Crawler
+    level: 28
+    aggressive: true
+    aggro_range: 1000
+    clan: neer_crawler_clan
+  - id: 20198
+    name: Neer Ghoul Berserker
+    level: 29
+    aggressive: true
+    aggro_range: 1000
+    clan: neer_crawler_clan
+  - id: 20199
+    name: Amber Basilisk
+    level: 30
+    aggressive: true
+    aggro_range: 1000
+    clan: npc_clan_20199
+  - id: 20200
+    name: Strain
+    level: 31
+    aggressive: true
+    aggro_range: 1000
+    clan: null
+  - id: 20201
+    name: Ghoul
+    level: 32
+    aggressive: true
+    aggro_range: 1000
+    clan: null
+  - id: 20083
+    name: Granite Golem
+    level: 33
+    aggressive: true
+    aggro_range: 1000
+    clan: npc_clan_20083
+  - id: 20202
+    name: Dead Seeker
+    level: 34
+    aggressive: true
+    aggro_range: 1000
+    clan: null
+dangers:
+  packs:
+    - clan: neer_crawler_clan
+      monster_ids: [20160, 20198]
+  raid_bosses:
+    - id: 25383
+      name: Revenant of Sir Calibus
+      level: 34
+    - id: 25223
+      name: Soul Collector Acheron
+      level: 35
+    - id: 25118
+      name: Guilotine, Warden of the Execution Grounds
+      level: 35
+    - id: 25385
+      name: Evil Spirit Tempest
+      level: 36
+  strong_mobs:
+    - id: 20144
+      name: Hangman Tree
+      level: 35
+      note: На соседней территории у границы точки.
+notes: На specter_approach начинайте со Specter и Sorrow Maiden. Для старших уровней есть Strain, Ghoul и Dead
+  Seeker. К двум точкам с более сильными мобами ближе Дион.

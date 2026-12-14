@@ -1,0 +1,249 @@
+schema_version: 1
+slug: q413_path_to_a_shillien_oracle
+quest_id: 413
+name: Path to a Shillien Oracle
+java_file: Q413_PathToAShillienOracle.java
+html_dir: Q413_PathToAShillienOracle
+profession_level: 1
+source_class_ids: [38]
+target_class_id: 42
+min_level: 19
+mark_item_id: 1270
+rewards:
+  exp: 3200
+  sp: 3120
+  items:
+    - id: 1270
+      name: Orb of Abyss
+      count: 1
+notes: В первой охоте каждое убийство 20776 расходует один чистый лист и даёт одну руну. Книги Garmiel
+  и Andariel нужны для сдачи Sidra. Для мобов 20776, 20457, 20458, 20514, 20515 индекс указывает quest_spawn_only,
+  а в Java этого квеста их addSpawn не указан. Координаты и событие появления для них в архиве отсутствуют.
+npcs:
+  - id: 30330
+    name: Sidra
+    title: Magister
+    role: start
+    spawns:
+      - x: -12503
+        y: 123054
+        z: -3102
+        heading: 32768
+        file: 19_21.xml
+  - id: 30377
+    name: Talbot
+    title: Magister
+    role: talk
+    spawns:
+      - x: -84642
+        y: 149630
+        z: -3127
+        heading: 8192
+        file: 17_22.xml
+  - id: 30375
+    name: Adonius
+    title: Priest
+    role: talk
+    spawns:
+      - x: -79274
+        y: 150966
+        z: -3031
+        heading: 49152
+        file: 17_22.xml
+  - id: 30290
+    name: Xenos
+    title: Grand Master
+    role: change
+    spawns:
+      - x: -84401
+        y: 149606
+        z: -3127
+        heading: 16384
+        file: 17_22.xml
+  - id: 30297
+    name: Tobias
+    title: Grand Master
+    role: change
+    spawns:
+      - x: -12892
+        y: 123143
+        z: -3102
+        heading: 0
+        file: 19_21.xml
+  - id: 30462
+    name: Tronix
+    title: Grand Master
+    role: change
+    spawns:
+      - x: 17168
+        y: 146720
+        z: -3085
+        heading: 2500
+        file: 20_22.xml
+  - id: 30358
+    name: Thifiell
+    title: Tetrarch
+    role: change
+    spawns:
+      - x: 10775
+        y: 14190
+        z: -4242
+        heading: 14500
+        file: 20_18.xml
+mobs:
+  - id: 20776
+    name: Dark Succubus
+    spawn_mode: world
+  - id: 20457
+    name: Zombie Soldier
+    spawn_mode: world
+  - id: 20458
+    name: Zombie Warrior
+    spawn_mode: world
+  - id: 20514
+    name: Shield Skeleton
+    spawn_mode: world
+  - id: 20515
+    name: Skeleton Infantryman
+    spawn_mode: world
+steps:
+  - id: accept
+    type: event
+    cond_from: created
+    cond_to: 1
+    npc_id: 30330
+    dialog_start: 30330-01.htm
+    dialog_bypass: 30330-06.htm
+    give_items:
+      - id: 1262
+        name: Sidra's Letter
+        count: 1
+    prerequisites:
+      class_id: 38
+      min_level: 19
+      must_not_have_item: 1270
+    notes: 'Промежуточные страницы: 30330-05.htm.'
+  - id: talbot_blank_sheets
+    type: event
+    cond_from: 1
+    cond_to: 2
+    npc_id: 30377
+    dialog_start: 30377-01.htm
+    dialog_bypass: 30377-02.htm
+    give_items:
+      - id: 1263
+        name: Blank Sheet
+        count: 5
+    take_items:
+      - id: 1262
+        name: Sidra's Letter
+        count: 1
+  - id: collect_bloody_runes
+    type: kill
+    cond_from: 2
+    cond_to: 3
+    mob_ids: [20776]
+    drop_items:
+      - id: 1264
+        name: Bloody Rune
+        count: 5
+    notes: Каждое убийство расходует один лист 1263. Нужно пять рун.
+    take_items:
+      - id: 1263
+        name: Blank Sheet
+        count: 1
+  - id: talbot_book_and_prayer
+    type: deliver
+    cond_from: 3
+    cond_to: 4
+    npc_id: 30377
+    dialog: 30377-05.htm
+    give_items:
+      - id: 1265
+        name: Garmiel Book
+        count: 1
+      - id: 1266
+        name: Prayer of Adonius
+        count: 1
+    take_items:
+      - id: 1264
+        name: Bloody Rune
+        count: -1
+  - id: adonius_penitent_mark
+    type: event
+    cond_from: 4
+    cond_to: 5
+    npc_id: 30375
+    dialog_start: 30375-01.htm
+    dialog_bypass: 30375-04.htm
+    give_items:
+      - id: 1267
+        name: Penitent's Mark
+        count: 1
+    take_items:
+      - id: 1266
+        name: Prayer of Adonius
+        count: 1
+    notes: 'Промежуточные страницы: 30375-02.htm → 30375-03.htm.'
+  - id: collect_ashen_bones
+    type: kill
+    cond_from: 5
+    cond_to: 6
+    mob_ids: [20457, 20458, 20514, 20515]
+    drop_items:
+      - id: 1268
+        name: Ashen Bones
+        count: 10
+        from_any_of: true
+    notes: По одной кости за убийство до десяти.
+  - id: adonius_book
+    type: deliver
+    cond_from: 6
+    cond_to: 7
+    npc_id: 30375
+    dialog: 30375-07.htm
+    give_items:
+      - id: 1269
+        name: Andariel Book
+        count: 1
+    take_items:
+      - id: 1268
+        name: Ashen Bones
+        count: -1
+      - id: 1267
+        name: Penitent's Mark
+        count: -1
+  - id: sidra_finish
+    type: deliver
+    cond_from: 7
+    cond_to: completed
+    npc_id: 30330
+    dialog: 30330-10.htm
+    give_items:
+      - id: 1270
+        name: Orb of Abyss
+        count: 1
+    take_items:
+      - id: 1269
+        name: Andariel Book
+        count: 1
+      - id: 1265
+        name: Garmiel Book
+        count: 1
+    reward_exp: 3200
+    reward_sp: 3120
+  - id: change_class
+    type: other
+    npc_id: 30290
+    cond_from: completed
+    cond_to: completed
+    prerequisites:
+      class_id: 38
+      min_level: 20
+      must_have_item: 1270
+    take_items:
+      - id: 1270
+        name: Orb of Abyss
+        count: 1
+    notes: 'В FirstClassChange.java выбрать Shillien Oracle (событие SO). Нужен основной класс. Мастера:
+      30290, 30297, 30462, 30358.'

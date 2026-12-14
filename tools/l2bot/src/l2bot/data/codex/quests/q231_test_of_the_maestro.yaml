@@ -1,0 +1,502 @@
+schema_version: 1
+slug: q231_test_of_the_maestro
+quest_id: 231
+name: Test Of The Maestro
+java_file: Q231_TestOfTheMaestro.java
+html_dir: Q231_TestOfTheMaestro
+profession_level: 2
+kill_credit: last_hit
+quest_role: test
+source_class_ids:
+  - 56
+target_class_ids:
+  - 57
+min_level: 39
+mark_item_id: 2867
+rewards:
+  exp: 46000
+  sp: 5900
+  items:
+    - id: 2867
+      name: Mark of Maestro
+      count: 1
+notes: Три рекомендации выполняются независимо при cond 1. Java отслеживает bCond (Balanki), aCond (Arin) и fCond
+  (Filaur). После выдачи последней рекомендации Lockirin принимает их на cond 2.
+npcs:
+  - id: 30531
+    name: Lockirin
+    title: Iron Gate's
+    role: start
+    spawns:
+      - x: 116226
+        y: -178529
+        z: -948
+        heading: 32768
+        file: 23_12.xml
+  - id: 30532
+    name: Spiron
+    title: Golden Wheel's
+    role: talk
+    spawns:
+      - x: 116190
+        y: -178441
+        z: -948
+        heading: 40960
+        file: 23_12.xml
+  - id: 30533
+    name: Balanki
+    title: Silver Scale's
+    role: talk
+    spawns:
+      - x: 116016
+        y: -178615
+        z: -948
+        heading: 8192
+        file: 23_12.xml
+  - id: 30534
+    name: Keef
+    title: Bronze Key's
+    role: talk
+    spawns:
+      - x: 116190
+        y: -178615
+        z: -948
+        heading: 24576
+        file: 23_12.xml
+  - id: 30535
+    name: Filaur
+    title: Gray Pillar Member
+    role: talk
+    spawns:
+      - x: 116103
+        y: -178407
+        z: -948
+        heading: 49152
+        file: 23_12.xml
+  - id: 30536
+    name: Arin
+    title: Black Anvil's
+    role: talk
+    spawns:
+      - x: 116103
+        y: -178653
+        z: -948
+        heading: 16384
+        file: 23_12.xml
+  - id: 30556
+    name: Toma
+    title: Master
+    role: talk
+    spawns:
+      - x: 154132
+        y: -220070
+        z: -3392
+        heading: 0
+        file: 24_11.xml
+  - id: 30671
+    name: Croto
+    title: Chief
+    role: talk
+    spawns:
+      - x: 117061
+        y: -181867
+        z: -1413
+        heading: 36864
+        file: 23_12.xml
+  - id: 30672
+    name: Dubabah
+    title: Jailer
+    role: talk
+    spawns:
+      - x: 19092
+        y: -117187
+        z: -3136
+        heading: 32768
+        file: 20_14.xml
+  - id: 30673
+    name: Lorain
+    title: Researcher
+    role: talk
+    spawns:
+      - x: 16460
+        y: 113488
+        z: -3575
+        heading: 0
+        file: 20_21.xml
+  - id: 30512
+    name: Kusto
+    title: Head Blacksmith
+    role: change
+    spawns:
+      - x: 77659
+        y: 148089
+        z: -3595
+        heading: 16384
+        file: 22_22.xml
+mobs:
+  - id: 20150
+    name: King Bugbear
+    spawn_mode: script
+    notes: Скриптовое появление на шагах test_toma_teleporter.
+  - id: 20225
+    name: Giant Mist Leech
+    spawn_mode: world
+    notes: В индексе нет мировых точек. В Java этого квеста есть обработчик убийства, а отдельный вызов моба
+      не указан.
+  - id: 20229
+    name: Stinger Wasp
+    spawn_mode: world
+    notes: В индексе нет мировых точек. В Java этого квеста есть обработчик убийства, а отдельный вызов моба
+      не указан.
+  - id: 20233
+    name: Marsh Spider
+    spawn_mode: world
+    notes: В индексе нет мировых точек. В Java этого квеста есть обработчик убийства, а отдельный вызов моба
+      не указан.
+  - id: 27133
+    name: Evil Eye Lord
+    title: Quest Monster
+    spawn_mode: world
+    notes: В индексе нет мировых точек. В Java этого квеста есть обработчик убийства, а отдельный вызов моба
+      не указан.
+steps:
+  - id: accept
+    type: event
+    cond_from: created
+    cond_to: 1
+    npc_id: 30531
+    dialog_start: 30531-03.htm
+    dialog_bypass: 30531-04.htm
+    notes: Первый бонус алмазов группы уровня 39 открывает 30531-04a.htm. Общий бонус SecondClassQuest.java выдаёт
+      Dimensional Diamond (7562) один раз за группу квестов 39-го уровня. Количество по class_id — 56 → 23.
+    prerequisites:
+      class_id: 56
+      min_level: 39
+  - id: start_balanki_branch
+    type: event
+    cond_from: 1
+    cond_to: 1
+    npc_id: 30533
+    dialog_start: 30533-01.htm
+    dialog_bypass: 30533-02.htm
+    prerequisites:
+      must_not_have_items: [2869, 2868, 2864]
+    completed_dialog_text: 'Have you met with Croto, the leader of the Orcs?'
+    notes: Устанавливает bCond=1.
+  - id: receive_kamuru_picture
+    type: event
+    cond_from: 1
+    cond_to: 1
+    npc_id: 30671
+    dialog_start: 30671-01.htm
+    dialog_bypass: 30671-02.htm
+    prerequisites:
+      must_not_have_items: [2868, 2864]
+    give_items:
+      - id: 2869
+        name: Paint of Kamuru
+        count: 1
+  - id: ask_dubabah
+    type: talk
+    optional: true
+    cond_from: 1
+    cond_to: 1
+    npc_id: 30672
+    dialog: 30672-01.htm
+    notes: Необязательная подсказка о поиске Evil Eye Lord.
+  - id: collect_kamuru_necklace
+    type: kill
+    requires_owner_kill: true
+    cond_from: 1
+    cond_to: 1
+    mob_ids:
+      - 27133
+    prerequisites:
+      must_have_items:
+        - 2869
+    drop_items:
+      - id: 2870
+        name: Necklace of Kamuru
+        count: 1
+  - id: receive_detachment_letter
+    type: deliver
+    cond_from: 1
+    cond_to: 1
+    npc_id: 30671
+    dialog: 30671-04.htm
+    prerequisites:
+      must_have_items: [2869, 2870]
+    take_items:
+      - id: 2869
+        name: Paint of Kamuru
+        count: 1
+      - id: 2870
+        name: Necklace of Kamuru
+        count: 1
+    give_items:
+      - id: 2868
+        name: Letter of Solder Detachment
+        count: 1
+    notes: Устанавливает bCond=2.
+  - id: receive_balanki_recommendation
+    type: deliver
+    cond_from: 1
+    cond_to: 1
+    npc_id: 30533
+    dialog: 30533-04.htm
+    prerequisites:
+      required_item_id: 2868
+    take_items:
+      - id: 2868
+        name: Letter of Solder Detachment
+        count: 1
+    give_items:
+      - id: 2864
+        name: Recommendation of Balanki
+        count: 1
+    notes: Устанавливает bCond=3. Если остальные предметы этапа уже получены, переводит на следующий cond.
+  - id: start_arin_branch
+    type: talk
+    cond_from: 1
+    cond_to: 1
+    npc_id: 30536
+    dialog: 30536-01.htm
+    prerequisites:
+      must_not_have_items: [2916, 2872, 2866]
+    give_items:
+      - id: 2871
+        name: Paint of Teleport Device
+        count: 1
+    notes: Устанавливает aCond=1.
+  - id: test_toma_teleporter
+    type: event
+    cond_from: 1
+    cond_to: 1
+    npc_id: 30556
+    dialog_start: 30556-01.htm
+    dialog_bypass: 30556-05.htm
+    prerequisites:
+      required_item_id: 2871
+    take_items:
+      - id: 2871
+        name: Paint of Teleport Device
+        count: 1
+    give_items:
+      - id: 2916
+        name: Broken Teleport Device
+        count: 1
+    script_spawns:
+      - 20150
+    script_spawn_points:
+      - id: 20150
+        x: 140333
+        y: -194153
+        z: -3138
+      - id: 20150
+        x: 140395
+        y: -194147
+        z: -3146
+      - id: 20150
+        x: 140304
+        y: -194082
+        z: -3157
+    notes: Продолжить диалог до 30556-05.htm. Toma телепортирует игрока. Через 5000 мс таймер spawn_bugbears
+      вызывает трёх King Bugbear возле точки прибытия. Смерть мобов не проверяется для возврата к Toma. Диалог
+      через 30556-02.htm.
+  - id: receive_teleport_devices
+    type: deliver
+    cond_from: 1
+    cond_to: 1
+    npc_id: 30556
+    dialog: 30556-06.htm
+    prerequisites:
+      required_item_id: 2916
+    take_items:
+      - id: 2916
+        name: Broken Teleport Device
+        count: 1
+    give_items:
+      - id: 2872
+        name: Teleport Device
+        count: 5
+    notes: Устанавливает aCond=2.
+  - id: receive_arin_recommendation
+    type: deliver
+    cond_from: 1
+    cond_to: 1
+    npc_id: 30536
+    dialog: 30536-03.htm
+    prerequisites:
+      required_item_id: 2872
+    take_items:
+      - id: 2872
+        name: Teleport Device
+        count: -1
+    give_items:
+      - id: 2866
+        name: Recommendation of Arin
+        count: 1
+    notes: Устанавливает aCond=3. Если остальные предметы этапа уже получены, переводит на следующий cond.
+  - id: start_filaur_branch
+    type: talk
+    cond_from: 1
+    cond_to: 1
+    npc_id: 30535
+    dialog: 30535-01.htm
+    prerequisites:
+      must_not_have_items: [2875, 2874, 2865]
+    give_items:
+      - id: 2873
+        name: Architecture of Cruma
+        count: 1
+    notes: Устанавливает fCond=1.
+  - id: receive_antidote_list
+    type: deliver
+    cond_from: 1
+    cond_to: 1
+    npc_id: 30673
+    dialog: 30673-01.htm
+    prerequisites:
+      required_item_id: 2873
+    take_items:
+      - id: 2873
+        name: Architecture of Cruma
+        count: 1
+    give_items:
+      - id: 2875
+        name: Ingredients of Antidote
+        count: 1
+  - id: collect_antidote_component_1
+    type: kill
+    requires_owner_kill: true
+    cond_from: 1
+    cond_to: 1
+    mob_ids:
+      - 20229
+    prerequisites:
+      must_have_items:
+        - 2875
+    drop_items:
+      - id: 2876
+        name: Stinger Wasp Needle
+        count: 10
+    notes: Гарантированный дроп по одному за убийство.
+  - id: collect_antidote_component_2
+    type: kill
+    requires_owner_kill: true
+    cond_from: 1
+    cond_to: 1
+    mob_ids:
+      - 20233
+    prerequisites:
+      must_have_items:
+        - 2875
+    drop_items:
+      - id: 2877
+        name: Marsh Spider's Web
+        count: 10
+    notes: Гарантированный дроп по одному за убийство.
+  - id: collect_antidote_component_3
+    type: kill
+    requires_owner_kill: true
+    cond_from: 1
+    cond_to: 1
+    mob_ids:
+      - 20225
+    prerequisites:
+      must_have_items:
+        - 2875
+    drop_items:
+      - id: 2878
+        name: Blood of Leech
+        count: 10
+    notes: Гарантированный дроп по одному за убийство.
+  - id: receive_kruma_report
+    type: event
+    cond_from: 1
+    cond_to: 1
+    npc_id: 30673
+    dialog_start: 30673-03.htm
+    dialog_bypass: 30673-04.htm
+    prerequisites:
+      must_have_items: [2875, {count: 10, id: 2876}, {count: 10, id: 2877}, {count: 10, id: 2878}]
+    take_items:
+      - id: 2875
+        name: Ingredients of Antidote
+        count: 1
+      - id: 2876
+        name: Stinger Wasp Needle
+        count: -1
+      - id: 2877
+        name: Marsh Spider's Web
+        count: -1
+      - id: 2878
+        name: Blood of Leech
+        count: -1
+    give_items:
+      - id: 2874
+        name: Report of Cruma
+        count: 1
+    notes: Lorain проверяет наличие минимум 10 каждого компонента. Устанавливает fCond=2.
+  - id: receive_filaur_recommendation
+    type: deliver
+    cond_from: 1
+    cond_to: 1
+    npc_id: 30535
+    dialog: 30535-03.htm
+    prerequisites:
+      required_item_id: 2874
+    take_items:
+      - id: 2874
+        name: Report of Cruma
+        count: 1
+    give_items:
+      - id: 2865
+        name: Recommendation of Filaur
+        count: 1
+    notes: Устанавливает fCond=3. Если остальные предметы этапа уже получены, переводит на следующий cond.
+  - id: all_recommendations
+    type: other
+    cond_from: 1
+    cond_to: 2
+    prerequisites:
+      must_have_items:
+        - 2864
+        - 2865
+        - 2866
+    notes: Переход делает NPC, который выдал третью рекомендацию.
+  - id: receive_mark
+    type: talk
+    cond_from: 2
+    cond_to: completed
+    npc_id: 30531
+    dialog: 30531-06.htm
+    take_items:
+      - id: 2864
+        name: Recommendation of Balanki
+        count: 1
+      - id: 2865
+        name: Recommendation of Filaur
+        count: 1
+      - id: 2866
+        name: Recommendation of Arin
+        count: 1
+    give_items:
+      - id: 2867
+        name: Mark of Maestro
+        count: 1
+    reward_exp: 46000
+    reward_sp: 5900
+  - id: second_class_change_to_warsmith
+    type: other
+    npc_id: 30512
+    cond_from: completed
+    cond_to: completed
+    prerequisites:
+      class_id: 56
+      min_level: 40
+      must_have_items:
+        - 3119
+        - 3238
+        - 2867
+    notes: Смена на Warsmith через SecondClassChange.java. Для неё нужны все три марки.

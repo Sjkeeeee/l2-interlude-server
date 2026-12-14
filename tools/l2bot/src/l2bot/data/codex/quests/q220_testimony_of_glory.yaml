@@ -1,0 +1,857 @@
+schema_version: 1
+slug: q220_testimony_of_glory
+quest_id: 220
+name: Testimony Of Glory
+java_file: Q220_TestimonyOfGlory.java
+html_dir: Q220_TestimonyOfGlory
+profession_level: 2
+kill_credit: last_hit
+quest_role: testimony
+source_class_ids: [45, 47, 50]
+target_class_ids: [46, 48, 51, 52]
+min_level: 37
+mark_item_id: 3203
+rewards:
+  exp: 91457
+  sp: 2500
+  items:
+    - id: 3203
+      name: Mark of Glory
+      count: 1
+notes: Расовое свидетельство орков с первой профессией. У Chianta нужно собрать пять скипетров, ветки можно выполнять
+  в любом порядке. Подчинённые Voltar, Kepra и Burai появляются у этих NPC, Revenant появляется на месте гибели
+  одного из указанных орков Ragna. После получения марки для смены профессии соберите все три марки выбранного пути
+  и обратитесь к мастеру из SecondClassChange.java на 40 уровне. Для части NPC и мобов индекс указывает quest_spawn_only
+  без точек. Java Q220 не задаёт им отдельный вызов. Описание вызовов приведено в шагах, где он есть в скрипте.
+npcs:
+  - id: 30514
+    name: Vokian
+    title: Prefect
+    role: start
+    spawns:
+      - x: 80456
+        y: 144376
+        z: -3536
+        heading: 0
+        file: 22_22.xml
+  - id: 30642
+    name: Chianta
+    title: Gandi Chief
+    role: talk
+    spawns:
+      - x: 20000
+        y: 143108
+        z: -3045
+        heading: 63000
+        file: 20_22.xml
+  - id: 30501
+    name: Kasman
+    title: Prefect
+    role: talk
+    spawns:
+      - x: -80448
+        y: 153408
+        z: -3176
+        heading: 32000
+        file: 17_22.xml
+  - id: 30619
+    name: Driko
+    title: Vuku Chief
+    role: talk
+    spawns:
+      - x: -2150
+        y: 124443
+        z: -3724
+        heading: 0
+        file: 19_21.xml
+  - id: 30617
+    name: Burai
+    title: Turek Chief
+    role: talk
+    spawns:
+      - x: -94294
+        y: 110818
+        z: -3696
+        heading: 0
+        file: 17_21.xml
+  - id: 30618
+    name: Harak
+    title: Leunt Chief
+    role: talk
+    spawns:
+      - x: -55217
+        y: 200628
+        z: -3724
+        heading: 28672
+        file: 18_24.xml
+  - id: 30515
+    name: Manakia
+    title: Seer
+    role: talk
+    spawns:
+      - x: 80459
+        y: 144592
+        z: -3529
+        heading: 0
+        file: 22_22.xml
+  - id: 30615
+    name: Voltar
+    title: Breka Chief
+    role: talk
+    spawns:
+      - x: 80100
+        y: 119991
+        z: -2264
+        heading: 19000
+        file: 22_21.xml
+  - id: 30616
+    name: Kepra
+    title: Enku Chief
+    role: talk
+    spawns:
+      - x: 12805
+        y: 189249
+        z: -3601
+        heading: 19000
+        file: 20_23.xml
+  - id: 30571
+    name: Tanapi
+    title: Seer
+    role: talk
+    spawns:
+      - x: -45863
+        y: -112621
+        z: -200
+        heading: 32768
+        file: 18_14.xml
+  - id: 30565
+    name: Kakai
+    title: Flame Lord
+    role: talk
+    spawns:
+      - x: -46768
+        y: -113610
+        z: -3
+        heading: 0
+        file: 18_14.xml
+  - id: 30513
+    name: Penatus
+    title: High Prefect
+    role: change
+    spawns:
+      - x: 80420
+        y: 144499
+        z: -3536
+        heading: 0
+        file: 22_22.xml
+mobs:
+  - id: 20192
+    name: Tyrant
+    spawn_mode: world
+  - id: 20550
+    name: Guardian Basilisk
+    spawn_mode: world
+  - id: 20563
+    name: Manashen Gargoyle
+    spawn_mode: world
+  - id: 20234
+    name: Marsh Stakato Drone
+    spawn_mode: world
+  - id: 27083
+    name: Makum Bugbear Thug
+    title: Quest Monster
+    spawn_mode: script
+  - id: 27080
+    name: Pashika Son Of Voltar
+    title: Quest Monster
+    spawn_mode: script
+  - id: 27081
+    name: Vultus Son Of Voltar
+    title: Quest Monster
+    spawn_mode: script
+  - id: 27082
+    name: Enku Orc Overlord
+    title: Quest Monster
+    spawn_mode: script
+  - id: 20583
+    name: Timak Orc
+    spawn_mode: world
+  - id: 20584
+    name: Timak Orc Archer
+    spawn_mode: world
+  - id: 20585
+    name: Timak Orc Soldier
+    spawn_mode: world
+  - id: 20586
+    name: Timak Orc Warrior
+    spawn_mode: world
+  - id: 20587
+    name: Timak Orc Shaman
+    spawn_mode: world
+  - id: 20588
+    name: Timak Orc Overlord
+    spawn_mode: world
+  - id: 20601
+    name: Tamlin Orc
+    spawn_mode: world
+  - id: 20602
+    name: Tamlin Orc Archer
+    spawn_mode: world
+  - id: 20778
+    name: Ragna Orc Overlord
+    spawn_mode: world
+  - id: 20779
+    name: Ragna Orc Seer
+    spawn_mode: world
+  - id: 27086
+    name: Revenant of Tantos Chief
+    title: Quest Monster
+    spawn_mode: script
+steps:
+  - id: accept
+    type: event
+    cond_from: created
+    cond_to: 1
+    npc_id: 30514
+    dialog_start: 30514-03.htm
+    dialog_bypass: 30514-05.htm
+    prerequisites:
+      min_level: 37
+      race: orc
+      profession_level: 1
+    give_items:
+      - id: 3204
+        name: Vokian's Order
+        count: 1
+    notes: Сначала 30514-04.htm. При первом бонусе 37 уровня giveDimensionalDiamonds37 выдаёт 7562, ответ 30514-05a.htm.
+  - id: collect_vokian_materials
+    type: kill
+    requires_owner_kill: true
+    cond_from: 1
+    cond_to: 2
+    mob_ids: [20192, 20550, 20563]
+    drop_items:
+      - id: 3206
+        name: Tyrant Talon
+        count: 10
+        from_mob_ids: [20192]
+        chance_raw: 500000
+      - id: 3207
+        name: Guardian Basilisk Fang
+        count: 10
+        from_mob_ids: [20550]
+        chance_raw: 500000
+      - id: 3205
+        name: Manashen Shard
+        count: 10
+        from_mob_ids: [20563]
+        chance_raw: 750000
+    notes: 'По одному за успешный дроп: 20192 → 3206 (500000), 20550 → 3207 (500000), 20563 → 3205 (750000). Cond
+      2 после трёх партий по 10. По 30514-07a.htm Gargoyle ищется у Ivory Tower, Tyrant — в Wastelands, Basilisk
+      — в Corridors of Death.'
+  - id: vokian_necklace
+    type: talk
+    cond_from: 2
+    cond_to: 3
+    npc_id: 30514
+    dialog: 30514-08.htm
+    give_items:
+      - id: 3209
+        name: Necklace of Authority
+        count: 1
+      - id: 3208
+        name: Vokian's Order
+        count: 1
+    take_items:
+      - id: 3207
+        count: 10
+      - id: 3205
+        count: 10
+      - id: 3206
+        count: 10
+      - id: 3204
+        count: 1
+  - id: chianta_orders
+    type: event
+    cond_from: 3
+    cond_to: 4
+    npc_id: 30642
+    dialog_start: 30642-01.htm
+    dialog_bypass: 30642-03.htm
+    give_items:
+      - id: 3210
+        name: Chianta's 1st Order
+        count: 1
+    take_items:
+      - id: 3208
+        count: 1
+    notes: Сначала 30642-02.htm.
+  - id: kasman_driko_letter
+    type: event
+    cond_from: 4
+    cond_to: 4
+    npc_id: 30501
+    dialog_start: 30501-01.htm
+    dialog_bypass: 30501-02.htm
+    prerequisites:
+      must_not_have_items: [3233, 3213]
+      required_item_id: 3210
+    give_items:
+      - id: 3230
+        name: Kasman's 1st Letter
+        count: 1
+    notes: Если скипетр 3213 ещё отсутствует, выдаёт письмо при первом выборе. Появляется метка Driko; с письмом
+      уже в инвентаре ответ 30501-04.htm вместо 30501-03.htm.
+  - id: driko_contract
+    type: event
+    cond_from: 4
+    cond_to: 4
+    npc_id: 30619
+    dialog_start: 30619-02.htm
+    dialog_bypass: 30619-03.htm
+    prerequisites:
+      required_item_id: 3230
+      must_not_have_item: 3213
+    give_items:
+      - id: 3233
+        name: Driko's Contract
+        count: 1
+    take_items:
+      - id: 3230
+        count: 1
+  - id: driko_husks
+    type: kill
+    requires_owner_kill: true
+    cond_from: 4
+    cond_to: 4
+    mob_ids: [20234]
+    drop_items:
+      - id: 3234
+        name: Stakato Drone Husk
+        count: 30
+        chance_raw: 750000
+    prerequisites:
+      must_not_have_item: 3213
+      required_item_id: 3233
+    notes: Одна оболочка за успешный дроп с параметром 750000. Дроп проверяет контракт.
+  - id: driko_scepter
+    type: deliver
+    cond_from: 4
+    cond_to: 4
+    npc_id: 30619
+    dialog: 30619-05.htm
+    prerequisites:
+      must_have_items: [3233, {count: 30, id: 3234}]
+    give_items:
+      - id: 3213
+        name: Scepter of Vuku
+        count: 1
+    take_items:
+      - id: 3233
+        count: 1
+      - id: 3234
+        count: 30
+    notes: Нужны контракт и ровно 30 оболочек. Если это пятый скипетр, здесь же срабатывает переход в cond 5.
+  - id: kasman_burai_letter
+    type: event
+    cond_from: 4
+    cond_to: 4
+    npc_id: 30501
+    dialog_start: 30501-01.htm
+    dialog_bypass: 30501-05.htm
+    prerequisites:
+      must_not_have_items: [3227, 3214]
+      required_item_id: 3210
+    give_items:
+      - id: 3231
+        name: Kasman's 2nd Letter
+        count: 1
+    notes: Выдача при отсутствии 3214 и письма 3231. Появляется метка Burai.
+  - id: burai_guards
+    type: event
+    cond_from: 4
+    cond_to: 4
+    npc_id: 30617
+    dialog_start: 30617-02.htm
+    dialog_bypass: 30617-04.htm
+    prerequisites:
+      required_item_id: 3231
+      must_not_have_item: 3214
+    give_items:
+      - id: 3227
+        name: Glove of Burai
+        count: 1
+    take_items:
+      - id: 3231
+        count: 1
+    script_spawns: [27083]
+    notes: Через 30617-03.htm. При пустом списке прислужников Java создаёт у Burai двух 27083 на 200000 мс.
+  - id: burai_respawn_guards
+    type: talk
+    cond_from: 4
+    cond_to: 4
+    npc_id: 30617
+    dialog: 30617-04.htm
+    prerequisites:
+      must_not_have_item: 3214
+      required_item_id: 3227
+    script_spawns: [27083]
+    notes: Повторный разговор с перчаткой, если прислужников уже нет, создаёт двух 27083.
+  - id: burai_heads
+    type: kill
+    requires_owner_kill: true
+    cond_from: 4
+    cond_to: 4
+    mob_ids: [27083]
+    drop_items:
+      - id: 3226
+        name: Makum Bugbear Head
+        count: 2
+    prerequisites:
+      must_not_have_item: 3214
+      required_item_id: 3227
+    take_items:
+      - id: 3227
+        count: 1
+    notes: По одной голове за убийство с перчаткой. Перчатка снимается при достижении двух голов.
+  - id: burai_scepter
+    type: deliver
+    cond_from: 4
+    cond_to: 4
+    npc_id: 30617
+    dialog: 30617-05.htm
+    prerequisites:
+      must_have_items: [{count: 2, id: 3226}]
+    give_items:
+      - id: 3214
+        name: Scepter of Turek
+        count: 1
+    take_items:
+      - id: 3226
+        count: 2
+    notes: Требуются ровно две головы. Если это пятый скипетр, здесь же срабатывает переход в cond 5.
+  - id: kasman_harak_letter
+    type: event
+    cond_from: 4
+    cond_to: 4
+    npc_id: 30501
+    dialog_start: 30501-01.htm
+    dialog_bypass: 30501-08.htm
+    prerequisites:
+      must_not_have_items: [3215]
+      required_item_id: 3210
+    give_items:
+      - id: 3232
+        name: Kasman's 3rd Letter
+        count: 1
+    notes: Выдача при отсутствии 3215 и письма 3232. Появляется метка Harak.
+  - id: harak_scepter
+    type: event
+    cond_from: 4
+    cond_to: 4
+    npc_id: 30618
+    dialog_start: 30618-02.htm
+    dialog_bypass: 30618-03.htm
+    prerequisites:
+      required_item_id: 3232
+    give_items:
+      - id: 3215
+        name: Scepter of Tunath
+        count: 1
+    take_items:
+      - id: 3232
+        count: 1
+    notes: Если это пятый скипетр, здесь же срабатывает переход в cond 5.
+  - id: manakia_voltar_letter
+    type: event
+    cond_from: 4
+    cond_to: 4
+    npc_id: 30515
+    dialog_start: 30515-01.htm
+    dialog_bypass: 30515-02.htm
+    prerequisites:
+      must_not_have_items: [3223, 3211]
+      required_item_id: 3210
+    give_items:
+      - id: 3228
+        name: Manakia's 1st Letter
+        count: 1
+    notes: Выдача при отсутствии 3211 и письма 3228. Появляется метка Voltar.
+  - id: voltar_sons
+    type: event
+    cond_from: 4
+    cond_to: 4
+    npc_id: 30615
+    dialog_start: 30615-02.htm
+    dialog_bypass: 30615-04.htm
+    prerequisites:
+      required_item_id: 3228
+      must_not_have_item: 3211
+    give_items:
+      - id: 3223
+        name: Glove of Voltar
+        count: 1
+    take_items:
+      - id: 3228
+        count: 1
+    script_spawns: [27080, 27081]
+    notes: Через 30615-03.htm. Java создаёт по одному сыну у Voltar на 200000 мс, если список прислужников пуст.
+  - id: voltar_respawn_sons
+    type: talk
+    cond_from: 4
+    cond_to: 4
+    npc_id: 30615
+    dialog: 30615-05.htm
+    prerequisites:
+      must_not_have_item: 3211
+      required_item_id: 3223
+    script_spawns: [27080, 27081]
+    notes: С перчаткой повторный разговор при пустом списке прислужников создаёт обоих сыновей.
+  - id: voltar_heads
+    type: kill
+    requires_owner_kill: true
+    cond_from: 4
+    cond_to: 4
+    mob_ids: [27080, 27081]
+    drop_items:
+      - id: 3221
+        name: Pashika's Head
+        count: 1
+        from_mob_ids: [27080]
+      - id: 3222
+        name: Vultus' Head
+        count: 1
+        from_mob_ids: [27081]
+    prerequisites:
+      must_not_have_item: 3211
+      required_item_id: 3223
+    take_items:
+      - id: 3223
+        count: 1
+    notes: 27080 даёт 3221, 27081 даёт 3222. Перчатка снимается после получения обеих голов.
+  - id: voltar_scepter
+    type: deliver
+    cond_from: 4
+    cond_to: 4
+    npc_id: 30615
+    dialog: 30615-06.htm
+    prerequisites:
+      must_have_items: [3221, 3222]
+    give_items:
+      - id: 3211
+        name: Scepter of Breka
+        count: 1
+    take_items:
+      - id: 3221
+        count: 1
+      - id: 3222
+        count: 1
+    notes: Если это пятый скипетр, здесь же срабатывает переход в cond 5.
+  - id: manakia_kepra_letter
+    type: event
+    cond_from: 4
+    cond_to: 4
+    npc_id: 30515
+    dialog_start: 30515-01.htm
+    dialog_bypass: 30515-05.htm
+    prerequisites:
+      must_not_have_items: [3225, 3212]
+      required_item_id: 3210
+    give_items:
+      - id: 3229
+        name: Manakia's 2nd Letter
+        count: 1
+    notes: Выдача при отсутствии 3212 и письма 3229. Появляется метка Kepra.
+  - id: kepra_guards
+    type: event
+    cond_from: 4
+    cond_to: 4
+    npc_id: 30616
+    dialog_start: 30616-02.htm
+    dialog_bypass: 30616-05.htm
+    prerequisites:
+      required_item_id: 3229
+      must_not_have_item: 3212
+    give_items:
+      - id: 3225
+        name: Glove of Kepra
+        count: 1
+    take_items:
+      - id: 3229
+        count: 1
+    script_spawns: [27082]
+    notes: Через 30616-03.htm и 30616-04.htm. Java создаёт четырёх 27082 у Kepra на 200000 мс, если список прислужников
+      пуст.
+  - id: kepra_respawn_guards
+    type: talk
+    cond_from: 4
+    cond_to: 4
+    npc_id: 30616
+    dialog: 30616-05.htm
+    prerequisites:
+      must_not_have_item: 3212
+      required_item_id: 3225
+    script_spawns: [27082]
+    notes: Повторный разговор с перчаткой при пустом списке прислужников создаёт четырёх 27082.
+  - id: kepra_heads
+    type: kill
+    requires_owner_kill: true
+    cond_from: 4
+    cond_to: 4
+    mob_ids: [27082]
+    drop_items:
+      - id: 3224
+        name: Enku Overlord Head
+        count: 4
+    prerequisites:
+      must_not_have_item: 3212
+      required_item_id: 3225
+    take_items:
+      - id: 3225
+        count: 1
+    notes: По одной голове за убийство с перчаткой. Перчатка снимается при достижении четырёх голов.
+  - id: kepra_scepter
+    type: deliver
+    cond_from: 4
+    cond_to: 4
+    npc_id: 30616
+    dialog: 30616-06.htm
+    prerequisites:
+      must_have_items: [{count: 4, id: 3224}]
+    give_items:
+      - id: 3212
+        name: Scepter of Enku
+        count: 1
+    take_items:
+      - id: 3224
+        count: 4
+    notes: Требуются ровно четыре головы. Если это пятый скипетр, здесь же срабатывает переход в cond 5.
+  - id: all_five_scepters
+    type: other
+    cond_from: 4
+    cond_to: 5
+    prerequisites:
+      required_items:
+        - id: 3211
+          count: 1
+        - id: 3212
+          count: 1
+        - id: 3213
+          count: 1
+        - id: 3214
+          count: 1
+        - id: 3215
+          count: 1
+    notes: Автоматический переход в разговоре, который выдаёт последний скипетр.
+  - id: chianta_wait_level
+    type: event
+    cond_from: 5
+    cond_to: 5
+    npc_id: 30642
+    dialog_start: 30642-05.htm
+    dialog_bypass: 30642-07.htm
+    prerequisites:
+      max_level: 36
+    give_items:
+      - id: 3216
+        name: Chianta's 2nd Order
+        count: 1
+    take_items:
+      - id: 3210
+        count: 1
+      - id: 3230
+        count: 1
+      - id: 3228
+        count: 1
+      - id: 3229
+        count: 1
+      - id: 3211
+        count: 1
+      - id: 3212
+        count: 1
+      - id: 3215
+        count: 1
+      - id: 3214
+        count: 1
+      - id: 3213
+        count: 1
+    notes: Ветка для уровня ниже 37. Возвращается 30642-06.htm. До достижения порога при повторном разговоре будет
+      30642-08.htm.
+  - id: chianta_hunt_orders
+    type: event
+    cond_from: 5
+    cond_to: 6
+    npc_id: 30642
+    dialog_start: 30642-05.htm
+    dialog_bypass: 30642-07.htm
+    prerequisites:
+      min_level: 37
+    give_items:
+      - id: 3217
+        name: Chianta's 3rd Order
+        count: 1
+    take_items:
+      - id: 3210
+        count: 1
+      - id: 3230
+        count: 1
+      - id: 3228
+        count: 1
+      - id: 3229
+        count: 1
+      - id: 3211
+        count: 1
+      - id: 3212
+        count: 1
+      - id: 3215
+        count: 1
+      - id: 3214
+        count: 1
+      - id: 3213
+        count: 1
+  - id: chianta_resume
+    type: talk
+    cond_from: 5
+    cond_to: 6
+    npc_id: 30642
+    dialog: 30642-09.htm
+    prerequisites:
+      min_level: 37
+      required_item_id: 3216
+    give_items:
+      - id: 3217
+        name: Chianta's 3rd Order
+        count: 1
+    take_items:
+      - id: 3216
+        count: 1
+  - id: collect_timak_tamlin
+    type: kill
+    requires_owner_kill: true
+    cond_from: 6
+    cond_to: 7
+    mob_ids: [20583, 20584, 20585, 20586, 20587, 20588, 20601, 20602]
+    drop_items:
+      - id: 3219
+        name: Timak Orc Head
+        count: 20
+        from_mob_ids: [20583, 20584, 20585, 20586, 20587, 20588]
+        from_any_of: true
+      - id: 3218
+        name: Tamlin Orc Skull
+        count: 20
+        from_mob_ids: [20601, 20602]
+        chance_raw: 500000
+        from_any_of: true
+    notes: Timak 20583–20588 дают 3219 с параметром 500000 + (npc_id − 20583) × 100000. Tamlin 20601 и 20602 дают
+      3218 с 500000 и 600000. По одному за успешный дроп, cond 7 после обеих партий.
+  - id: chianta_box
+    type: talk
+    cond_from: 7
+    cond_to: 8
+    npc_id: 30642
+    dialog: 30642-11.htm
+    give_items:
+      - id: 3220
+        name: Scepter Box
+        count: 1
+    take_items:
+      - id: 3217
+        count: 1
+      - id: 3209
+        count: 1
+      - id: 3218
+        count: 20
+      - id: 3219
+        count: 20
+  - id: tanapi_orders
+    type: event
+    cond_from: 8
+    cond_to: 9
+    npc_id: 30571
+    dialog_start: 30571-01.htm
+    dialog_bypass: 30571-03.htm
+    give_items:
+      - id: 3235
+        name: Tanapi's Order
+        count: 1
+    take_items:
+      - id: 3220
+        count: 1
+    notes: Через 30571-02.htm.
+  - id: summon_revenant
+    type: kill
+    requires_owner_kill: true
+    cond_from: 9
+    cond_to: 9
+    mob_ids: [20778, 20779]
+    script_spawns: [27086]
+    notes: Смерть любого из двух Ragna вызывает 27086 в координатах погибшего моба на 200000 мс. onAttacked этих
+      мобов лишь меняет реплику. 30571-03.htm направляет искать Ragna на Immortal Plateau.
+  - id: recover_tantos_scepter
+    type: kill
+    requires_owner_kill: true
+    cond_from: 9
+    cond_to: 10
+    mob_ids: [27086]
+    drop_items:
+      - id: 3236
+        name: Scepter of Tantos
+        count: 1
+    notes: Гарантированно один скипетр. Реплики Revenant при атаке и при HP ниже 0.33 не меняют cond.
+  - id: tanapi_ritual_box
+    type: talk
+    cond_from: 10
+    cond_to: 11
+    npc_id: 30571
+    dialog: 30571-05.htm
+    give_items:
+      - id: 3237
+        name: Ritual Box
+        count: 1
+    take_items:
+      - id: 3236
+        count: 1
+      - id: 3235
+        count: 1
+  - id: kakai_finish
+    type: talk
+    cond_from: 11
+    cond_to: completed
+    npc_id: 30565
+    dialog: 30565-02.htm
+    give_items:
+      - id: 3203
+        name: Mark of Glory
+        count: 1
+    take_items:
+      - id: 3237
+        count: 1
+    reward_exp: 91457
+    reward_sp: 2500
+
+  - id: second_class_change
+    type: other
+    cond_from: completed
+    cond_to: completed
+    prerequisites:
+      min_level: 40
+    change_script: SecondClassChange.java
+    class_change_options:
+      - source_class_id: 45
+        target_class_id: 46
+        npc_id: 30513
+        required_item_ids: [2627, 3203, 3276]
+      - source_class_id: 47
+        target_class_id: 48
+        npc_id: 30513
+        required_item_ids: [2627, 3203, 2762]
+      - source_class_id: 50
+        target_class_id: 51
+        npc_id: 30513
+        required_item_ids: [2721, 3203, 3390]
+      - source_class_id: 50
+        target_class_id: 52
+        npc_id: 30513
+        required_item_ids: [2721, 3203, 2879]
+    notes: Обратиться к мастеру основного класса с тремя марками выбранной профессии.
