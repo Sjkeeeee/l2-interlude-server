@@ -1,4 +1,4 @@
-"""Read the L2OFF regions used by the local aCis GeoEngine."""
+"""Read local aCis _conv.dat or explicitly selected Mobius .l2j terrain."""
 
 from __future__ import annotations
 
@@ -109,11 +109,75 @@ class ConvRegion:
         return next((layer for layer in self._cell_layers(x, y) if layer.height < ceiling), None)
 
 
+class MobiusRegion(ConvRegion):
+    """Read-only .l2j region; same coordinates as the bot's ConvRegion."""
+    def __init__(self, data: bytes, *, blocks_per_side: int = REGION_BLOCKS):
+        if not 1 <= blocks_per_side <= REGION_BLOCKS:
+            raise ValueError("Invalid L2J region dimensions")
+        self._data = data
+        self._blocks_per_side = blocks_per_side
+        self._offsets = array("I")
+        offset = 0
+        try:
+            for _ in range(blocks_per_side ** 2):
+                self._offsets.append(offset)
+                kind = data[offset]
+                offset += 1
+                if kind == 0:
+                    offset += 2
+                elif kind == 1:
+                    offset += 128
+                elif kind == 2:
+                    for _ in range(64):
+                        offset += 1 + self._layers(offset) * 2
+                else:
+                    raise ValueError(f"Unknown L2J block type {kind}")
+        except IndexError as exc:
+            raise ValueError("Truncated L2J region") from exc
+        if offset != len(data):
+            raise ValueError("L2J region size does not match its blocks")
+
+    def _layers(self, offset):
+        count = self._data[offset]
+        if not 1 <= count <= 125:
+            raise ValueError(f"Invalid L2J layer count {count}")
+        return count
+
+    def _cell_layers(self, x, y):
+        bx, lx = divmod(x, 8)
+        by, ly = divmod(y, 8)
+        if not 0 <= bx < self._blocks_per_side or not 0 <= by < self._blocks_per_side:
+            raise IndexError((x, y))
+        offset = self._offsets[bx * self._blocks_per_side + by]
+        kind = self._data[offset]
+        offset += 1
+        cell = lx * 8 + ly
+        if kind == 0:
+            yield Cell(_SIGNED_SHORT.unpack_from(self._data, offset)[0], ALL_DIRECTIONS)
+        elif kind == 1:
+            yield Cell.unpack(_SIGNED_SHORT.unpack_from(self._data, offset + cell * 2)[0])
+        else:
+            for _ in range(cell):
+                offset += 1 + self._layers(offset) * 2
+            count = self._layers(offset)
+            for (packed,) in _SIGNED_SHORT.iter_unpack(self._data[offset + 1:offset + 1 + count * 2]):
+                yield Cell.unpack(packed)
+
+    def cell(self, x, y, near_z):
+        layers = tuple(self._cell_layers(x, y))
+        return min(layers, key=lambda layer: abs(layer.height - near_z))
+
+    def layer_below(self, x, y, ceiling):
+        return max((layer for layer in self._cell_layers(x, y) if layer.height < ceiling),
+                   key=lambda layer: layer.height, default=None)
+
+
 @lru_cache(maxsize=4)
-def _read_region(root: Path, region_x: int, region_y: int) -> ConvRegion | None:
-    path = root / f"{region_x:02d}_{region_y:02d}_conv.dat"
+def _read_region(root: Path, region_x: int, region_y: int, format: str = "conv") -> ConvRegion | None:
+    suffix, reader = ("_conv.dat", ConvRegion) if format == "conv" else (".l2j", MobiusRegion)
+    path = root / f"{region_x:02d}_{region_y:02d}{suffix}"
     try:
-        return ConvRegion(path.read_bytes())
+        return reader(path.read_bytes())
     except FileNotFoundError:
         return None
     except (OSError, ValueError) as exc:
@@ -122,13 +186,16 @@ def _read_region(root: Path, region_x: int, region_y: int) -> ConvRegion | None:
 
 
 class GeoMap:
-    def __init__(self, root: Path):
+    def __init__(self, root: Path, *, format: str = "conv"):
+        if format not in ("conv", "mobius"):
+            raise ValueError(f"Unknown geodata format: {format}")
         self.root = root
+        self.format = format
 
     def _locate(self, gx: int, gy: int) -> tuple[ConvRegion | None, int, int]:
         region_x, x = divmod(gx, REGION_CELLS)
         region_y, y = divmod(gy, REGION_CELLS)
-        region = _read_region(self.root, region_x + FIRST_REGION_X, region_y + FIRST_REGION_Y)
+        region = _read_region(self.root, region_x + FIRST_REGION_X, region_y + FIRST_REGION_Y, self.format)
         return region, x, y
 
     def cell(self, gx: int, gy: int, near_z: int) -> Cell | None:
@@ -172,8 +239,15 @@ class GeoMap:
 
 
 def configured_geomap() -> GeoMap | None:
+    format = os.environ.get("L2_GEODATA_FORMAT", "conv").strip().lower()
+    if format not in ("conv", "mobius"):
+        _LOGGER.warning("geodata_format_unavailable %s", format)
+        return None
+    if format == "mobius" and not os.environ.get("L2_GEODATA", "").strip():
+        _LOGGER.warning("Mobius geodata requires an explicit L2_GEODATA directory")
+        return None
     root = geodata_root()
-    return GeoMap(root) if root is not None else None
+    return GeoMap(root, format=format) if root is not None else None
 
 
 def geodata_root() -> Path | None:
