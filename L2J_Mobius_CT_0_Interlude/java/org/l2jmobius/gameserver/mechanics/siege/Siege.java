@@ -1459,8 +1459,9 @@ public class Siege implements Siegable
 		calendar.set(Calendar.HOUR_OF_DAY, holder.getHour());
 		calendar.set(Calendar.MINUTE, 0);
 		calendar.set(Calendar.SECOND, 0);
+		calendar.set(Calendar.MILLISECOND, 0); // Keep the date exact, otherwise the check below can tie with "now" and keep the date in the past.
 		
-		if (calendar.before(Calendar.getInstance()))
+		if (!calendar.after(Calendar.getInstance()))
 		{
 			calendar.add(Calendar.WEEK_OF_YEAR, SiegeManager.getInstance().getSiegeCycle());
 		}
