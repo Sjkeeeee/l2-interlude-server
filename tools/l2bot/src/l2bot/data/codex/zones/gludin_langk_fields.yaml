@@ -1,0 +1,80 @@
+schema_version: 1
+id: gludin_langk_fields
+name:
+  en: Gludin Langk Fields
+  ru: Поля Лангк у Глудина
+level_range: [14, 19]
+nearest_town:
+  id: gludin_village
+  name_en: Gludin Village
+  name_ru: Глудин
+  gatekeeper_npc_id: 30320
+  gatekeeper_name: Richlin
+  gatekeeper_pos: {x: -80752, y: 149776, z: -3044, heading: 20480, file: 17_22.xml}
+recommended: both
+hunting_points:
+  - id: langk_road
+    x: -75407
+    y: 161804
+    z: -3294
+    radius: 3089
+    file: 17_22.xml
+    territory: gludio34_1722_01
+  - id: vuku_field
+    x: -73731
+    y: 166511
+    z: -3414
+    radius: 4973
+    file: 17_23.xml
+    territory: gludio34_1723_01
+  - id: spider_edge
+    x: -69226
+    y: 171016
+    z: -3414
+    radius: 5362
+    file: 17_23.xml
+    territory: gludio34_1723_03
+monsters:
+  - id: 20030
+    name: Langk Lizardman
+    level: 15
+    aggressive: true
+    aggro_range: 1000
+    clan: lizardman_clan
+  - id: 20310
+    name: Brown Bear
+    level: 16
+    aggressive: true
+    aggro_range: 1000
+    clan: null
+  - id: 20017
+    name: Vuku Orc Fighter
+    level: 17
+    aggressive: true
+    aggro_range: 1000
+    clan: orc_clan
+  - id: 20038
+    name: Poison Spider
+    level: 18
+    aggressive: true
+    aggro_range: 1000
+    clan: npc_clan_20038
+  - id: 20043
+    name: Arachnid Tracker
+    level: 19
+    aggressive: true
+    aggro_range: 1000
+    clan: npc_clan_20043
+dangers:
+  packs: []
+  raid_bosses:
+    - id: 25366
+      name: Kuroboros' Priest
+      level: 23
+  strong_mobs:
+    - id: 20050
+      name: Arachnid Predator
+      level: 20
+      note: На соседней территории у границы точки.
+notes: На дороге встречаются Langk Lizardman и Brown Bear. В глубине полей стоят Vuku Orc Fighter, Poison Spider
+  и Arachnid Tracker.

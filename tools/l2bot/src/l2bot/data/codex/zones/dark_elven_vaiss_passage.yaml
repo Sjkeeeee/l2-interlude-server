@@ -1,0 +1,89 @@
+schema_version: 1
+id: dark_elven_vaiss_passage
+name:
+  en: Dark Elven Vaiss Passage
+  ru: Проход Ваисс в землях Тёмных Эльфов
+level_range: [9, 13]
+nearest_town:
+  id: dark_elven_village
+  name_en: Dark Elven Village
+  name_ru: Деревня Тёмных Эльфов
+  gatekeeper_npc_id: 30134
+  gatekeeper_name: Jasmine
+  gatekeeper_pos: {x: 9670, y: 15537, z: -4574, heading: 5892, file: 20_18.xml}
+recommended: both
+hunting_points:
+  - id: vaiss_entry
+    x: -47108
+    y: 57610
+    z: -4295
+    radius: 792
+    file: 18_19.xml
+    territory: oren10_1819_01
+  - id: orc_and_skeleton_passage
+    x: -46940
+    y: 54665
+    z: -4809
+    radius: 693
+    file: 18_19.xml
+    territory: oren10_1819_09
+  - id: skeleton_passage
+    x: -44043
+    y: 53613
+    z: -4809
+    radius: 786
+    file: 18_19.xml
+    territory: oren10_1819_11
+monsters:
+  - id: 20381
+    name: Vaiss Orc
+    level: 10
+    aggressive: true
+    aggro_range: 1000
+    clan: orc_clan
+  - id: 20382
+    name: Vaiss Orc Warrior Leader
+    level: 11
+    aggressive: true
+    aggro_range: 1000
+    clan: orc_clan
+  - id: 20517
+    name: Skeleton Hunter
+    level: 12
+    aggressive: true
+    aggro_range: 1000
+    clan: skeleton_clan
+  - id: 20349
+    name: Cave Bat
+    level: 13
+    aggressive: true
+    aggro_range: 1000
+    clan: npc_clan_20349
+  - id: 20518
+    name: Skeleton Hunter Archer
+    level: 13
+    aggressive: true
+    aggro_range: 1000
+    clan: skeleton_clan
+dangers:
+  packs:
+    - clan: orc_clan
+      monster_ids: [20381, 20382]
+    - clan: skeleton_clan
+      monster_ids: [20022, 20455, 20517, 20518]
+  raid_bosses: []
+  strong_mobs:
+    - id: 20455
+      name: Doom Soldier
+      level: 14
+      note: На соседней территории у границы точки.
+    - id: 20348
+      name: Cave Spider
+      level: 15
+      note: На соседней территории у границы точки.
+    - id: 20022
+      name: Misery Skeleton
+      level: 14
+      note: На соседней территории у границы точки.
+notes: Первые два вида Vaiss Orc встречаются у входа. В тесных проходах дальше стоят Skeleton Hunter, лучники
+  и Cave Bat.

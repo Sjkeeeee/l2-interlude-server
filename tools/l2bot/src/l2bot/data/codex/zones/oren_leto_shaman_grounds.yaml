@@ -1,0 +1,87 @@
+schema_version: 1
+id: oren_leto_shaman_grounds
+name:
+  en: Oren Leto Shaman Grounds
+  ru: Стоянки шаманов Лето у Орена
+level_range: [37, 40]
+nearest_town:
+  id: oren
+  name_en: Town of Oren
+  name_ru: Орен
+  gatekeeper_npc_id: 30177
+  gatekeeper_name: Valentina
+  gatekeeper_pos: {x: 82992, y: 53171, z: -1492, heading: 31000, file: 22_19.xml}
+recommended: party
+hunting_points:
+  - id: soldier_and_shaman_field
+    x: 88256
+    y: 81820
+    z: -3448
+    radius: 4104
+    file: 22_20.xml
+    territory: oren21_2220_32
+  - id: overlord_west
+    x: 82177
+    y: 76472
+    z: -3638
+    radius: 3205
+    file: 22_20.xml
+    territory: oren21_2220_34
+  - id: overlord_east
+    x: 86092
+    y: 76960
+    z: -3574
+    radius: 3392
+    file: 22_20.xml
+    territory: oren21_2220_33
+monsters:
+  - id: 20579
+    name: Leto Lizardman Soldier
+    level: 37
+    aggressive: true
+    aggro_range: 1000
+    clan: lizardman_clan
+  - id: 20580
+    name: Leto Lizardman Warrior
+    level: 38
+    aggressive: true
+    aggro_range: 1000
+    clan: lizardman_clan
+  - id: 20581
+    name: Leto Lizardman Shaman
+    level: 39
+    aggressive: true
+    aggro_range: 1000
+    clan: lizardman_clan
+  - id: 20582
+    name: Leto Lizardman Overlord
+    level: 40
+    aggressive: true
+    aggro_range: 1000
+    clan: lizardman_clan
+dangers:
+  packs:
+    - clan: lizardman_clan
+      monster_ids: [20577, 20578, 20579, 20580, 20581, 20582]
+  raid_bosses:
+    - id: 25134
+      name: Leto Chief Talkin
+      level: 40
+    - id: 25064
+      name: Wizard of Storm Teruk
+      level: 40
+  strong_mobs:
+    - id: 20584
+      name: Timak Orc Archer
+      level: 41
+      note: На соседней территории у границы точки.
+    - id: 20585
+      name: Timak Orc Soldier
+      level: 42
+      note: На соседней территории у границы точки.
+    - id: 20586
+      name: Timak Orc Warrior
+      level: 43
+      note: На соседней территории у границы точки.
+notes: У начала маршрута встречаются Soldier, Warrior и Shaman. Две дальние точки добавляют Leto Lizardman Overlord.
+  Учитывайте клановую помощь и ближайшие рейды.

@@ -1,0 +1,225 @@
+schema_version: 1
+slug: q411_path_to_an_assassin
+quest_id: 411
+name: Path to an Assassin
+java_file: Q411_PathToAnAssassin.java
+html_dir: Q411_PathToAnAssassin
+profession_level: 1
+source_class_ids: [31]
+target_class_id: 35
+min_level: 19
+mark_item_id: 1252
+rewards:
+  exp: 3200
+  sp: 3930
+  items:
+    - id: 1252
+      name: Iron Heart
+      count: 1
+notes: Сначала сдай коренные зубы Leikan, затем добудь слёзы для Arkenia. Для мобов 20369, 27036 индекс
+  указывает quest_spawn_only, а в Java этого квеста их addSpawn не указан. Координаты и событие появления
+  для них в архиве отсутствуют.
+npcs:
+  - id: 30416
+    name: Triskel
+    role: start
+    spawns:
+      - x: -12506
+        y: 123405
+        z: -3111
+        heading: 16384
+        file: 19_21.xml
+  - id: 30419
+    name: Arkenia
+    title: Witch
+    role: talk
+    spawns:
+      - x: -44015
+        y: 79683
+        z: -3652
+        heading: 47152
+        file: 18_20.xml
+  - id: 30382
+    name: Leikan
+    title: Guard
+    role: talk
+    spawns:
+      - x: -82822
+        y: 149258
+        z: -3120
+        heading: 49152
+        file: 17_22.xml
+  - id: 30290
+    name: Xenos
+    title: Grand Master
+    role: change
+    spawns:
+      - x: -84401
+        y: 149606
+        z: -3127
+        heading: 16384
+        file: 17_22.xml
+  - id: 30297
+    name: Tobias
+    title: Grand Master
+    role: change
+    spawns:
+      - x: -12892
+        y: 123143
+        z: -3102
+        heading: 0
+        file: 19_21.xml
+  - id: 30462
+    name: Tronix
+    title: Grand Master
+    role: change
+    spawns:
+      - x: 17168
+        y: 146720
+        z: -3085
+        heading: 2500
+        file: 20_22.xml
+  - id: 30358
+    name: Thifiell
+    title: Tetrarch
+    role: change
+    spawns:
+      - x: 10775
+        y: 14190
+        z: -4242
+        heading: 14500
+        file: 20_18.xml
+mobs:
+  - id: 20369
+    name: Moonstone Beast
+    spawn_mode: world
+  - id: 27036
+    name: Calpico
+    title: Quest Monster
+    spawn_mode: world
+steps:
+  - id: accept
+    type: event
+    cond_from: created
+    cond_to: 1
+    npc_id: 30416
+    dialog_start: 30416-01.htm
+    dialog_bypass: 30416-05.htm
+    give_items:
+      - id: 1245
+        name: Shilen's Call
+        count: 1
+    prerequisites:
+      class_id: 31
+      min_level: 19
+      must_not_have_item: 1252
+  - id: arkenia_letter
+    type: event
+    cond_from: 1
+    cond_to: 2
+    npc_id: 30419
+    dialog_start: 30419-01.htm
+    dialog_bypass: 30419-05.htm
+    give_items:
+      - id: 1246
+        name: Arkenia's Letter
+        count: 1
+    take_items:
+      - id: 1245
+        name: Shilen's Call
+        count: 1
+    notes: 'Промежуточные страницы: 30419-02.htm.'
+  - id: leikan_note
+    type: event
+    cond_from: 2
+    cond_to: 3
+    npc_id: 30382
+    dialog_start: 30382-01.htm
+    dialog_bypass: 30382-03.htm
+    give_items:
+      - id: 1247
+        name: Leikan's Note
+        count: 1
+    take_items:
+      - id: 1246
+        name: Arkenia's Letter
+        count: 1
+    notes: 'Промежуточные страницы: 30382-02.htm.'
+  - id: collect_molars
+    type: kill
+    cond_from: 3
+    cond_to: 4
+    mob_ids: [20369]
+    drop_items:
+      - id: 1248
+        name: Moonstone Beast's Molar
+        count: 10
+    notes: По одному зубу за убийство до десяти.
+  - id: leikan_exchange
+    type: deliver
+    cond_from: 4
+    cond_to: 5
+    npc_id: 30382
+    dialog: 30382-07.htm
+    take_items:
+      - id: 1248
+        name: Moonstone Beast's Molar
+        count: -1
+      - id: 1247
+        name: Leikan's Note
+        count: -1
+  - id: collect_shilen_tears
+    type: kill
+    cond_from: 5
+    cond_to: 6
+    mob_ids: [27036]
+    drop_items:
+      - id: 1250
+        name: Shilen's Tears
+        count: 1
+    notes: Скрипт даёт один предмет при смерти цели.
+  - id: arkenia_recommendation
+    type: deliver
+    cond_from: 6
+    cond_to: 7
+    npc_id: 30419
+    dialog: 30419-08.htm
+    give_items:
+      - id: 1251
+        name: Arkenia's Recommendation
+        count: 1
+    take_items:
+      - id: 1250
+        name: Shilen's Tears
+        count: -1
+  - id: triskel_finish
+    type: deliver
+    cond_from: 7
+    cond_to: completed
+    npc_id: 30416
+    dialog: 30416-06.htm
+    give_items:
+      - id: 1252
+        name: Iron Heart
+        count: 1
+    take_items:
+      - id: 1251
+        name: Arkenia's Recommendation
+        count: 1
+    reward_exp: 3200
+    reward_sp: 3930
+  - id: change_class
+    type: other
+    npc_id: 30290
+    cond_from: completed
+    cond_to: completed
+    prerequisites:
+      class_id: 31
+      min_level: 20
+      must_have_item: 1252
+    take_items:
+      - id: 1252
+        name: Iron Heart
+        count: 1
+    notes: 'В FirstClassChange.java выбрать Assassin (событие AS). Нужен основной класс. Мастера:
+      30290, 30297, 30462, 30358.'

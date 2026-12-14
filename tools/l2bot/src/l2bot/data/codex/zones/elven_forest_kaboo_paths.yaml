@@ -1,0 +1,91 @@
+schema_version: 1
+id: elven_forest_kaboo_paths
+name:
+  en: Elven Forest Kaboo Paths
+  ru: Тропы Кабу в Эльфийском лесу
+level_range: [5, 10]
+nearest_town:
+  id: elven_village
+  name_en: Elven Village
+  name_ru: Деревня Эльфов
+  gatekeeper_npc_id: 30146
+  gatekeeper_name: Mirabel
+  gatekeeper_pos: {x: 46926, y: 51511, z: -2977, heading: 43000, file: 21_19.xml}
+recommended: both
+hunting_points:
+  - id: village_road
+    x: 51707
+    y: 50504
+    z: -3534
+    radius: 2985
+    file: 21_19.xml
+    territory: oren02_2119_18
+  - id: forest_edge
+    x: 43073
+    y: 56632
+    z: -3522
+    radius: 4830
+    file: 21_19.xml
+    territory: oren04_2119_27
+  - id: kaboo_crossing
+    x: 35471
+    y: 55288
+    z: -3590
+    radius: 3484
+    file: 21_19.xml
+    territory: oren04_2119_29
+monsters:
+  - id: 20325
+    name: Goblin Raider
+    level: 5
+    aggressive: true
+    aggro_range: 1000
+    clan: goblin_clan
+  - id: 20468
+    name: Kaboo Orc
+    level: 6
+    aggressive: true
+    aggro_range: 1000
+    clan: orc_clan
+  - id: 20470
+    name: Kaboo Orc Grunt
+    level: 7
+    aggressive: true
+    aggro_range: 1000
+    clan: orc_clan
+  - id: 20336
+    name: Green Dryad
+    level: 8
+    aggressive: true
+    aggro_range: 1000
+    clan: npc_clan_20336
+  - id: 20469
+    name: Kaboo Orc Archer
+    level: 8
+    aggressive: true
+    aggro_range: 1000
+    clan: orc_clan
+  - id: 20509
+    name: Spore Fungus
+    level: 9
+    aggressive: true
+    aggro_range: 1000
+    clan: npc_clan_20509
+  - id: 20471
+    name: Kaboo Orc Fighter
+    level: 10
+    aggressive: true
+    aggro_range: 1000
+    clan: orc_clan
+dangers:
+  packs:
+    - clan: orc_clan
+      monster_ids: [20468, 20469, 20470, 20471, 20473]
+  raid_bosses: []
+  strong_mobs:
+    - id: 20473
+      name: Kaboo Orc Fighter Lieutenant
+      level: 11
+      note: На соседней территории у границы точки.
+notes: У village_road встречаются Goblin Raider и младшие Kaboo Orc. На kaboo_crossing есть лучник и боец Kaboo
+  Orc вместе со Spore Fungus.
