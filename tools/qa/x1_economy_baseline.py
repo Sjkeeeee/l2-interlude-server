@@ -91,8 +91,9 @@ def main():
             reference = int(one(item, "./set[@name='price']").get("val"))
             if entry.get("price") is not None:
                 raise ValueError("shop override outside nominal benchmark")
+            # BuyList.java casts a binary double to int (e.g. 400 × 1.15 becomes 459).
             print(f"{npc.get('name')} | {item.get('name')} ({item_id}) | {reference} | "
-                  f"{int(reference * (1 + tax / 100))}")
+                  f"{int(reference * (1 + float(tax) / 100))}")
 
 
 if __name__ == "__main__":
