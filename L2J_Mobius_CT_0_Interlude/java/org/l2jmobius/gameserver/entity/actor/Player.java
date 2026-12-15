@@ -11574,10 +11574,9 @@ public class Player extends Playable
 		
 		if (getActiveRequester() != null)
 		{
-			// Deals with sudden exit in the middle of transaction.
 			setActiveRequester(null);
-			cancelActiveTrade();
 		}
+		cancelActiveTrade();
 		
 		// If the Player is a GM, remove it from the GM List.
 		if (isGM())
