@@ -1,0 +1,71 @@
+name: Interlude Windows clean install
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/interlude-windows-install.yml'
+      - 'tools/qa/verify_windows_install.ps1'
+      - 'windows-package/**'
+      - 'L2J_Mobius_CT_0_Interlude/dist/db_installer/sql/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-install-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - name: Install pinned Temurin 27
+        shell: bash
+        env:
+          JDK_URL: https://github.com/adoptium/temurin27-binaries/releases/download/jdk-27.0.1.1%2B4/OpenJDK27U-jdk_x64_linux_hotspot_27.0.1.1_4.tar.gz
+          JDK_SHA256: 005e57ee860978acfeeff1be2b30f770664fe2b941e9b803c61c76992086d107
+        run: |
+          archive="$RUNNER_TEMP/temurin-27.tar.gz"
+          jdk="$RUNNER_TEMP/temurin-27"
+          curl --fail --location --retry 3 --silent --show-error --output "$archive" "$JDK_URL"
+          printf '%s  %s\n' "$JDK_SHA256" "$archive" | sha256sum --check
+          mkdir -p "$jdk"
+          tar --extract --gzip --file "$archive" --directory "$jdk" --strip-components=1
+          printf 'JAVA_HOME=%s\n' "$jdk" >> "$GITHUB_ENV"
+          printf '%s\n' "$jdk/bin" >> "$GITHUB_PATH"
+      - name: Build and pack
+        shell: bash
+        run: |
+          ant -f L2J_Mobius_CT_0_Interlude/build.xml jar
+          python3 windows-package/build-packages.py --out "$RUNNER_TEMP/l2dex-package"
+          python3 -m zipfile -t "$RUNNER_TEMP/l2dex-package/L2Mobius-Interlude-Server.zip"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: l2dex-package-ci
+          path: ${{ runner.temp }}/l2dex-package/L2Mobius-Interlude-Server.zip
+          if-no-files-found: error
+          retention-days: 1
+
+  install:
+    needs: package
+    runs-on: windows-2022
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: l2dex-package-ci
+          path: ${{ runner.temp }}/l2dex-package
+      - name: Install from a new directory and verify the database
+        shell: powershell
+        run: |
+          $zip = Join-Path $env:RUNNER_TEMP 'l2dex-package/L2Mobius-Interlude-Server.zip'
+          & (Join-Path $env:GITHUB_WORKSPACE 'tools/qa/verify_windows_install.ps1') -Archive $zip
