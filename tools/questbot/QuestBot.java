@@ -15,6 +15,7 @@ import java.util.regex.*;
  * Needs Swarm.class (connection code) on the classpath.
  */
 public class QuestBot {
+  static final int GUARDIAN_OF_FORBIDDEN_KNOWLEDGE = 27215;
   static Swarm.Conn c; static PrintWriter log;
   static final Map<Integer, int[]> npcs = new ConcurrentHashMap<>(); // obj -> npcId, x, y, z
   static final Map<Integer, int[]> inv = new ConcurrentHashMap<>(); // obj -> itemId, count
@@ -91,6 +92,11 @@ public class QuestBot {
     while (System.currentTimeMillis() < end && !eof) {
       int cond = cond(qid);
       if (cond >= 0) started = true;
+      if (huntSagaGuardians(qid, cond, qitems)) {
+        stuck = 0;
+        steps++;
+        continue;
+      }
       if (talkRound(qid, qn, talk, locs, s, cond, 0)) { if (doneResult != null) return doneResult; stuck = 0; continue; }
       if (!started) return "FAIL\t" + steps + " steps\tcannot start: " + snippet(html);
       if (usedAt != cond) { usedAt = cond; // quest weapons must be equipped, boxes opened: use every quest item once per cond
@@ -212,6 +218,11 @@ public class QuestBot {
 
   static List<Integer> visibleAll(int npcId) { List<Integer> l = new ArrayList<>(); for (var e : npcs.entrySet()) if (e.getValue()[0] == npcId && !died.contains(e.getKey())) l.add(e.getKey()); return l; }
   static final Map<String, Set<Integer>> productive = new HashMap<>();
+
+  /** The common saga script registers these guardians outside the individual quest's mob list. */
+  static boolean huntSagaGuardians(int qid, int cond, Set<Integer> qitems) throws IOException {
+    return qid >= 70 && qid <= 100 && cond == 6 && hunt(qid, GUARDIAN_OF_FORBIDDEN_KNOWLEDGE, qitems, 3);
+  }
 
   /** Kill batches of the target: //spawn_once 6 next to us, then target + //kill each (never a radius kill: that would also kill the quest NPCs and other players).
    *  patience = number of batches without a cond/quest item change before giving up. Returns true when the quest cond changed. */
