@@ -39,6 +39,8 @@ jobs:
           ant -f L2J_Mobius_CT_0_Interlude/build.xml jar
           python3 windows-package/build-packages.py --out "$RUNNER_TEMP/l2dex-package"
           python3 -m zipfile -t "$RUNNER_TEMP/l2dex-package/L2Mobius-Interlude-Server.zip"
+          python3 -c 'from zipfile import ZipFile; import sys; assert {"backup_db.bat", "backup_db.ps1"} <= set(ZipFile(sys.argv[1]).namelist())' "$RUNNER_TEMP/l2dex-package/L2Mobius-Interlude-Server.zip"
+          sha256sum "$RUNNER_TEMP/l2dex-package/L2Mobius-Interlude-Server.zip"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: l2dex-package-ci
