@@ -2,6 +2,7 @@
 
 ## 2026-12-16 · задача 1 · живые проверки B/A/S и экипировки фантомов
 
+- Отчёт `aa2e1ed7` опубликован в [PR №72](https://github.com/Sjkeeeee/l2-interlude-server/pull/72).
 - Ветка `codex/stage-upper-live`, сборка `2495c9f164d559cd619cfc9d766efed6a669d9f9`. `ant jar` на Java 27.0.1.1 прошёл. Этот повтор дополняет результаты [PR №27](https://github.com/Sjkeeeee/l2-interlude-server/pull/27) и [PR №30](https://github.com/Sjkeeeee/l2-interlude-server/pull/30) по D/C.
 - На B, A и S спойлер подтвердил Spoil, убил Gigant Commander (`21195`) и собрал добычу Sweep. В собственном списке торговца каждый раз видны только открытые грейды. Warsmith получил продукт открытого рецепта с расходом материалов. Рецепты A/S на B и S на A отказали без расхода. Шансы дропа и спойла и список торговца были детерминированными только на копии датапака.
 
