@@ -91,16 +91,13 @@ CREATE TABLE l2jmobiusinterlude.qa_backup_fixture
     if ($dumps.Count -ne 1 -or $dumps[0].Length -le 0) { throw 'Expected one nonempty SQL dump.' }
     $dump = $dumps[0].FullName
     $before = (Get-FileHash -LiteralPath $dump -Algorithm SHA256).Hash
+    Write-Output 'Native Windows backup: command returned success and exactly one nonempty dump exists.'
 
     & $client @connection '-e' 'CREATE DATABASE qa_restore'
     if ($LASTEXITCODE -ne 0) { throw 'Fresh restore schema creation failed.' }
-    $restore = Start-Process -FilePath $client -ArgumentList ($connection + @('qa_restore')) `
-        -RedirectStandardInput $dump -WindowStyle Hidden -PassThru
-    if (-not $restore.WaitForExit(60000)) {
-        Stop-Process -Id $restore.Id -Force
-        throw 'Restore timed out.'
-    }
-    if ($restore.ExitCode -ne 0) { throw 'Restore into the separate schema failed.' }
+    $sourceCommand = 'source ' + $dump.Replace('\', '/')
+    & $client @connection '--abort-source-on-error' 'qa_restore' '-e' $sourceCommand
+    if ($LASTEXITCODE -ne 0) { throw "MariaDB restore client exited with code $LASTEXITCODE." }
     $restored = @(& $client @connection '-e' "SELECT CONCAT(id, ':', label, ':', quantity) FROM qa_restore.qa_backup_fixture ORDER BY id; SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='qa_restore';")
     if ($LASTEXITCODE -ne 0 -or ($restored -join ',') -ne "1:stem:5,2:adena:1100,$([int]$result[0] + 1)") {
         throw 'Restored fixture or schema count differs.'
