@@ -67,7 +67,10 @@ SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='l2jmobiusinte
     Write-Output "Fresh Windows install: $($result[0]) tables; accounts, characters and items present."
 } finally {
     if ($isOwnDb) {
-        & $admin --protocol=tcp -h127.0.0.1 "-P$port" -uroot shutdown
+        $shutdownConnection = @('--protocol=tcp', '-h127.0.0.1', "-P$port", '-uroot', 'shutdown')
+        & $admin @shutdownConnection
+        $shutdownCode = $LASTEXITCODE
     }
     if (-not $db.WaitForExit(15000)) { Stop-Process -Id $db.Id -Force }
+    if ($isOwnDb -and $shutdownCode -ne 0) { throw "MariaDB shutdown exited with code $shutdownCode." }
 }
