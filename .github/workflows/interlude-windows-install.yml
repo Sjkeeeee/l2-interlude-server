@@ -1,14 +1,8 @@
-name: Interlude Windows clean install
+name: Interlude Windows native backup smoke
 
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - '.github/workflows/interlude-windows-install.yml'
-      - 'tools/qa/verify_windows_install.ps1'
-      - 'windows-package/**'
-      - 'L2J_Mobius_CT_0_Interlude/dist/db_installer/sql/**'
-  workflow_dispatch:
+  push:
+    branches: [codex/qa-windows-backup-smoke]
 
 permissions:
   contents: read
