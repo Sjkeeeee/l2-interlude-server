@@ -1,0 +1,8 @@
+TradeDone(0) for both after ordinary cancel; both inventories unchanged.
+TradeDone(1) for both after ordinary exchange.
+A:57:1100
+A:1864:3
+B:57:900
+B:1864:2
+Separate item audit: 4 TRANSFER entries.
+Recovery: pre-test dump and restored dump identical.

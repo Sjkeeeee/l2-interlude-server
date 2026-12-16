@@ -5958,7 +5958,7 @@ public class Player extends Playable
 	public void onTradeFinish(boolean successfull)
 	{
 		_activeTradeList = null;
-		sendPacket(new TradeDone(1));
+		sendPacket(new TradeDone(successfull ? 1 : 0));
 		if (successfull)
 		{
 			sendPacket(SystemMessageId.YOUR_TRADE_IS_SUCCESSFUL);

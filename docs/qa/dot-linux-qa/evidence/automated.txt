@@ -1,0 +1,25 @@
+BUILD SUCCESSFUL
+Total time: 8 seconds
+Tracked Interlude defaults are correct.
+Compiled 869 tracked datapack Java sources (924 classes).
+L2Dex c5ea66cf642a70b7623ae21a5b8be4a8522b0e59; aCis 55ff8a4ec7e186d9816cd549246b4cf1f59c9f12; Python 3.12.16; PyYAML=6.0.3, cryptography=50.0.0
+
+----------------------------------------------------------------------
+Ran 522 tests in 39.918s
+
+OK (skipped=11)
+расхождений: 0
+
+Backup regression on Linux (incl. PowerShell 7):
+.......
+----------------------------------------------------------------------
+Ran 7 tests in 3.168s
+
+OK
+
+Economy snapshot regression:
+.........
+----------------------------------------------------------------------
+Ran 9 tests in 0.027s
+
+OK

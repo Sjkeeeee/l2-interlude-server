@@ -1,0 +1,30 @@
+test_all_confirmed_ready_for_review (test_check.GateCLI.test_all_confirmed_ready_for_review) ... ok
+test_archive_modified (test_check.GateCLI.test_archive_modified) ... ok
+test_duplicate_json_key_rejected (test_check.GateCLI.test_duplicate_json_key_rejected) ... ok
+test_empty_summary_rejected (test_check.GateCLI.test_empty_summary_rejected) ... ok
+test_in_root_symlink_rejected (test_check.GateCLI.test_in_root_symlink_rejected) ... ok
+test_init_does_not_overwrite (test_check.GateCLI.test_init_does_not_overwrite) ... ok
+test_initialized_receipt_holds (test_check.GateCLI.test_initialized_receipt_holds) ... ok
+test_manifest_has_wrong_commit (test_check.GateCLI.test_manifest_has_wrong_commit) ... ok
+test_no_proof (test_check.GateCLI.test_no_proof) ... ok
+test_other_commit_rejected (test_check.GateCLI.test_other_commit_rejected) ... ok
+test_other_zip_rejected_for_one_check (test_check.GateCLI.test_other_zip_rejected_for_one_check) ... ok
+test_proof_file_missing (test_check.GateCLI.test_proof_file_missing) ... ok
+test_recorded_failure_holds (test_check.GateCLI.test_recorded_failure_holds) ... ok
+test_tampered_log (test_check.GateCLI.test_tampered_log) ... ok
+test_traversal_and_absolute_path_rejected (test_check.GateCLI.test_traversal_and_absolute_path_rejected) ... ok
+test_unknown_or_missing_check_rejected (test_check.GateCLI.test_unknown_or_missing_check_rejected) ... ok
+test_boolean_not_amount (test_x1_sessions.SessionTest.test_boolean_not_amount) ... ok
+test_duplicate_session_refused (test_x1_sessions.SessionTest.test_duplicate_session_refused) ... ok
+test_income_vs_cash (test_x1_sessions.SessionTest.test_income_vs_cash) ... ok
+test_mismatch_refused (test_x1_sessions.SessionTest.test_mismatch_refused) ... ok
+test_missing_coverage_not_zero_farm (test_x1_sessions.SessionTest.test_missing_coverage_not_zero_farm) ... ok
+test_negative_net_allowed (test_x1_sessions.SessionTest.test_negative_net_allowed) ... ok
+test_no_fake_measurements (test_x1_sessions.SessionTest.test_no_fake_measurements) ... ok
+test_not_x1 (test_x1_sessions.SessionTest.test_not_x1) ... ok
+test_repeat_candidate_refused (test_x1_sessions.SessionTest.test_repeat_candidate_refused) ... ok
+
+----------------------------------------------------------------------
+Ran 25 tests in 1.333s
+
+OK

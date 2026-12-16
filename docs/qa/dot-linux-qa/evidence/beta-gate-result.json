@@ -1,0 +1,14 @@
+{
+  "result": "HOLD",
+  "source_commit": "c5ea66cf642a70b7623ae21a5b8be4a8522b0e59",
+  "archive_sha256": "a5e50eac23076788b97ab681d742c6f8e754679003c62d715adff305d057223b",
+  "checks": {
+    "java27_build": "passed",
+    "windows_install": "pending",
+    "windows_restore": "pending",
+    "inventory_integrity": "pending",
+    "player_walkthrough": "pending",
+    "x1_economy": "pending",
+    "player_load": "pending"
+  }
+}

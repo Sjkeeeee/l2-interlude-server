@@ -1,0 +1,7 @@
+Private warehouse: 2 Stem deposited and retrieved; fee 30 adena.
+Private warehouse: 29 adena below 30 fee; deposit did not occur.
+A:57:970
+A:1864:5
+B:57:29
+B:1864:5
+Recovery: pre-test dump and restored dump identical.

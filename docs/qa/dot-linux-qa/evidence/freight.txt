@@ -1,0 +1,8 @@
+Normal freight deposit: wallet 1000, Stem 3.
+MariaDB verified recipient FREIGHT:2 before withdrawal.
+Normal freight withdraw: wallet 29, Stem 2.
+A:57:1000
+A:1864:3
+B:57:29
+B:1864:2
+Recovery: pre-test dump and restored dump identical.

@@ -1,0 +1,4 @@
+source_commit=c5ea66cf642a70b7623ae21a5b8be4a8522b0e59
+archive_sha256=a5e50eac23076788b97ab681d742c6f8e754679003c62d715adff305d057223b
+17557 members matched SHA-256, sizes, policy and CRC.
+Tracked files match archive: x1, stage D, phantoms off, template chat, empty key.

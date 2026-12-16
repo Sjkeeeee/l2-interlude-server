@@ -1,0 +1,7 @@
+Private sale: listed 2 Stem at 50 each; confirmed 100 adena and 2 Stem on both clients.
+Private sale: both clients rejoined after game restart with the same balances.
+A:57:1100
+A:1864:3
+B:57:900
+B:1864:2
+Recovery: pre-test dump and restored dump identical.
