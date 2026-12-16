@@ -1,0 +1,111 @@
+* {
+  box-sizing: border-box;
+}
+
+:root {
+  font: 16px/1.5 system-ui, sans-serif;
+  color: #f5efe5;
+  background: #171514;
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+}
+
+main {
+  min-height: 100vh;
+  display: grid;
+  align-items: center;
+  justify-items: center;
+  padding: clamp(1rem, 6vw, 3rem);
+  background: radial-gradient(ellipse at top, #3b2d24, #171514 65%);
+}
+
+.panel {
+  width: min(100%, 29rem);
+  padding: clamp(1.25rem, 5vw, 2.5rem);
+  border: 1px solid #695343;
+  border-radius: 0.75rem;
+  background: #241e1a;
+}
+
+header {
+  margin-bottom: 1.75rem;
+}
+
+h1, p {
+  margin: 0;
+}
+
+.brand {
+  margin-bottom: 0.65rem;
+  color: #e4b47a;
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+h1 {
+  margin-bottom: 0.45rem;
+  font: 500 clamp(1.85rem, 7vw, 2.4rem)/1.15 Georgia, serif;
+}
+
+header p:last-child, .hint {
+  color: #d2c5b7;
+}
+
+form {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.field {
+  display: grid;
+  gap: 0.35rem;
+}
+
+label {
+  font-weight: 650;
+}
+
+input, button {
+  min-height: 2.75rem;
+  border-radius: 0.4rem;
+  padding: 0.6rem 0.8rem;
+  font: inherit;
+}
+
+input {
+  width: 100%;
+  border: 1px solid #8d7764;
+  background: #181512;
+  color: inherit;
+}
+
+button {
+  border: 1px solid transparent;
+  background: #e4b47a;
+  color: #241910;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #f3c897;
+}
+
+:focus-visible {
+  outline: 2px solid #fac084;
+  outline-offset: 3px;
+}
+
+.hint {
+  font-size: 0.875rem;
+}
+
+.notice {
+  margin-bottom: 1.25rem;
+  padding: 0.65rem 0.8rem;
+  border-left: 3px solid #e4b47a;
+  background: #382b23;
+}
