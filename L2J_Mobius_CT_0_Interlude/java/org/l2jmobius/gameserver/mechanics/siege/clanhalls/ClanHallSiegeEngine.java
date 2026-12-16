@@ -310,7 +310,7 @@ public abstract class ClanHallSiegeEngine extends Script implements Siegable
 			_attackers.clear();
 			_hall.updateNextSiege();
 			schedulePreparation();
-			_hall.updateSiegeStatus(SiegeStatus.WAITING_BATTLE);
+			_hall.updateSiegeStatus(SiegeStatus.REGISTERING);
 			final SystemMessage sm = new SystemMessage(SystemMessageId.THE_SIEGE_OF_S1_HAS_BEEN_CANCELED_DUE_TO_LACK_OF_INTEREST);
 			sm.addString(_hall.getName());
 			World.broadcastToAllOnlinePlayers(sm);
