@@ -1,33 +1,36 @@
 """Офлайн-сверка квестов 2-й профессии со скриптами и датапаком aCis."""
 from __future__ import annotations
 
-import os
 import unittest
-from pathlib import Path
 
-REPO = Path(__file__).resolve().parents[1]
-os.environ.setdefault("L2_DATAPACK", str(REPO / "server" / "acis" / "aCis_datapack" / "data"))
-
-from l2bot.data.profession_audit import (  # noqa: E402
+from l2bot.data.profession_audit import (
+    ACIS_JAVA,
+    CLASS_ID_JAVA,
+    HTML_QUEST_DIR,
     SECOND_QUEST_IDS,
     error_tuples,
     load_java_quests,
     load_yaml_quests,
-    parse_class_ids,
     parse_second_class_change,
     run_audit,
 )
-from l2bot.data.quests import load_class_paths, load_quests  # noqa: E402
+from l2bot.data.quests import load_class_paths, load_quests
+
+
+REQUIRES_ACIS_JAVA = unittest.skipUnless(
+    ACIS_JAVA.is_dir(), "Нет исходников aCis; задайте L2_ACIS_GAMESERVER или L2_DATAPACK."
+)
 
 
 class SecondProfessionCoverageTests(unittest.TestCase):
+    @REQUIRES_ACIS_JAVA
     def test_all_interlude_second_classes_have_paths(self):
         java = parse_second_class_change()
         paths = [p for p in load_class_paths() if p.profession_level == 2]
         self.assertEqual(len(java), 31)
         self.assertEqual(len(paths), 31)
         self.assertEqual({p.key for p in paths}, set(java))
-        text = (REPO / "server/acis/aCis_gameserver/java/net/sf/l2j/gameserver/enums/actors/ClassId.java").read_text(encoding="utf-8")
+        text = CLASS_ID_JAVA.read_text(encoding="utf-8")
         # id идёт по порядковому номеру enum, profession level — третий аргумент конструктора
         import re
         body = text.split("{", 1)[1]
@@ -48,9 +51,14 @@ class SecondProfessionCoverageTests(unittest.TestCase):
     def test_quest_yaml_covers_211_to_233(self):
         quests = load_quests()
         self.assertEqual({qid for qid, q in quests.items() if q.profession_level == 2}, set(SECOND_QUEST_IDS))
-        java = load_java_quests()
-        self.assertEqual(set(java), set(SECOND_QUEST_IDS))
+        paths = [p for p in load_class_paths() if p.profession_level == 2]
+        self.assertEqual(len(paths), 31)
 
+    @REQUIRES_ACIS_JAVA
+    def test_java_quest_scripts_cover_211_to_233(self):
+        self.assertEqual(set(load_java_quests()), set(SECOND_QUEST_IDS))
+
+    @REQUIRES_ACIS_JAVA
     def test_marks_and_required_quests_match_second_class_change(self):
         java_paths = parse_second_class_change()
         yaml_quests = load_yaml_quests()
@@ -67,6 +75,8 @@ class SecondProfessionCoverageTests(unittest.TestCase):
                 self.assertEqual(marks, path.mark_item_ids)
 
 
+@REQUIRES_ACIS_JAVA
+@unittest.skipUnless(HTML_QUEST_DIR.is_dir(), "Нет HTML квестов aCis; задайте L2_DATAPACK.")
 class SecondProfessionScriptAuditTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

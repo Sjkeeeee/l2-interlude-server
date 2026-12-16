@@ -19,6 +19,13 @@ python -m unittest discover -s tests
 (можно в игнорируемый `tools/l2bot/server/acis`), а переменной `L2_DATAPACK`
 укажите его `aCis_datapack/data`. Для воспроизводимости в первом прогоне
 использована ревизия `55ff8a4e`. Это данные для регрессий, не часть Mobius.
+Для сверки Java-скриптов второй профессии укажите `L2_ACIS_GAMESERVER`
+(каталог `aCis_gameserver` или его подкаталог `java`). Если `L2_DATAPACK`
+указывает на `aCis_datapack/data` в обычном checkout aCis, соседние Java-исходники
+будут обнаружены автоматически. С одним датапаком без Java сравнение со
+скриптами пропускается, а проверка YAML продолжает выполняться. Остальному
+полному набору офлайн-тестов по-прежнему нужен датапак.
+
 Точечная проверка Mobius: `python -m unittest discover -s tests -p test_mobius_profile.py`.
 
 ## Прогон Mobius на тестовой копии

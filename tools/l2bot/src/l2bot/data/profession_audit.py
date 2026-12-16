@@ -5,6 +5,7 @@
 """
 from __future__ import annotations
 
+import os
 import re
 from dataclasses import dataclass, field
 from functools import lru_cache
@@ -19,13 +20,35 @@ from l2bot.data.spawns import spawn_search_points
 REPO = Path(__file__).resolve().parents[3]
 QUEST_YAML = Path(__file__).resolve().parent / "codex" / "quests"
 CLASS_PATHS = Path(__file__).resolve().parent / "codex" / "class_change_paths.json"
-JAVA_QUEST_DIR = REPO / "server" / "acis" / "aCis_gameserver" / "java" / "net" / "sf" / "l2j" / "gameserver" / "scripting" / "quest"
-SECOND_CLASS_CHANGE = (
-    REPO / "server" / "acis" / "aCis_gameserver" / "java" / "net" / "sf" / "l2j" / "gameserver"
-    / "scripting" / "script" / "feature" / "SecondClassChange.java"
-)
-CLASS_ID_JAVA = REPO / "server" / "acis" / "aCis_gameserver" / "java" / "net" / "sf" / "l2j" / "gameserver" / "enums" / "actors" / "ClassId.java"
-HTML_QUEST_DIR = REPO / "server" / "acis" / "aCis_datapack" / "data" / "html" / "script" / "quest"
+def _acis_reference_paths() -> tuple[Path, Path]:
+    """Resolve the optional fixture without changing other tests' environment."""
+    default_root = REPO / "server" / "acis"
+    data_setting = os.environ.get("L2_DATAPACK", "").strip()
+    if data_setting:
+        data = Path(data_setting).expanduser()
+        if data.name == "xml":
+            data = data.parent
+        elif (data / "data").is_dir():
+            data = data / "data"
+    else:
+        data = default_root / "aCis_datapack" / "data"
+
+    java_setting = os.environ.get("L2_ACIS_GAMESERVER", "").strip()
+    if java_setting:
+        server = Path(java_setting).expanduser()
+    elif data_setting and data.parent.name == "aCis_datapack":
+        server = data.parent.parent / "aCis_gameserver"
+    else:
+        server = default_root / "aCis_gameserver"
+    java = server if server.name == "java" else server / "java"
+    return java / "net" / "sf" / "l2j" / "gameserver", data
+
+
+ACIS_JAVA, ACIS_DATA = _acis_reference_paths()
+JAVA_QUEST_DIR = ACIS_JAVA / "scripting" / "quest"
+SECOND_CLASS_CHANGE = ACIS_JAVA / "scripting" / "script" / "feature" / "SecondClassChange.java"
+CLASS_ID_JAVA = ACIS_JAVA / "enums" / "actors" / "ClassId.java"
+HTML_QUEST_DIR = ACIS_DATA / "html" / "script" / "quest"
 MAX_CHANCE = 1_000_000
 SECOND_QUEST_IDS = range(211, 234)
 # Соседний рейд считается риском, если спаун ближе этого расстояния (XY).
