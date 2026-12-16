@@ -15,9 +15,11 @@ from l2bot.protocol.game import GameClient
 from l2bot.world.state import GroundItem, InventoryItem, PartyLootRule
 from sim.fake_client import FakeClient
 from sim.world_factory import make_world
+from sim.acis_fixture import requires_acis_datapack
 
 
 class PartyLootTests(unittest.IsolatedAsyncioTestCase):
+    @requires_acis_datapack
     async def test_full_inventory_still_accepts_existing_stack(self):
         bot = self.make_bot("Picker", party_pickup=False)
         world = bot.client.world
@@ -28,6 +30,7 @@ class PartyLootTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(await bot.loot.tick(bot.quest.combat))
         self.assertEqual(bot.client.events, [("action", 41)])
 
+    @requires_acis_datapack
     async def test_potion_first_then_pickup_with_restored_hp(self):
         bot = self.make_bot("Picker", party_pickup=False)
         world = bot.client.world
@@ -58,6 +61,7 @@ class PartyLootTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn(41, world.items)
         self.assertEqual(bot.client.events, [("action", 41), ("action", 42)])
 
+    @requires_acis_datapack
     async def test_filter_honors_ignore_then_allows_quest_item_in_any_filter(self):
         bot = self.make_bot("Picker", party_pickup=False)
         world = bot.client.world
@@ -70,6 +74,7 @@ class PartyLootTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(await bot.loot.tick(bot.quest.combat))
         self.assertEqual(bot.client.events, [("action", 43)])
 
+    @requires_acis_datapack
     def test_loads_loot_selectors_and_prioritizes_required(self):
         with TemporaryDirectory() as directory:
             path = Path(directory) / "bot.yaml"
@@ -86,6 +91,7 @@ class PartyLootTests(unittest.IsolatedAsyncioTestCase):
         client.world.upsert_item(GroundItem(41, 57, x=10))
         return Companion(client, PartyConfig(), hunt=HuntConfig(party_pickup=party_pickup))
 
+    @requires_acis_datapack
     async def test_party_pickup_right_after_kill_herbs_first_then_adena(self):
         # Раунд 3: лут ждал конца боевой стойки (~15 с), травы успевали исчезнуть; адена не бралась при loot_allow.
         import time as _t
@@ -113,6 +119,7 @@ class PartyLootTests(unittest.IsolatedAsyncioTestCase):
         world.last_aggressors[mob.object_id] = _t.time()
         self.assertFalse(await bot.loot.tick(bot.quest.combat))
 
+    @requires_acis_datapack
     def test_loot_rank_herb_first_adena_always(self):
         self.assertEqual(loot_rank(8600, (), (), ()), -1)
         self.assertEqual(loot_rank(57, ("type:potion",), (), ()), 1)

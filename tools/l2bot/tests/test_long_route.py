@@ -5,6 +5,7 @@ from types import SimpleNamespace
 
 from l2bot.geo.conv import ALL_DIRECTIONS, DIRECTIONS, STEP_CEILING, Cell, cell_center, geo_xy
 from l2bot.geo.pathfind import find_path, find_route, walkable_forward
+from sim.acis_fixture import requires_acis_datapack
 
 
 class GridMap:
@@ -525,6 +526,7 @@ class DetourWalkTests(unittest.IsolatedAsyncioTestCase):
 
 
 class LinkAvoidTests(unittest.TestCase):
+    @requires_acis_datapack
     def test_prefers_mob_without_aggressive_neighbour_live_round4(self):
         from l2bot.data.combat_stats import npc_combat_info
         from l2bot.world.state import Actor, WorldState

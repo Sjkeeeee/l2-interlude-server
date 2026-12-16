@@ -10,6 +10,7 @@ from l2bot.protocol.game import GameClient
 from l2bot.world.state import InventoryItem, PetKind, PetState
 from sim.fake_client import FakeClient
 from sim.world_factory import make_world
+from sim.acis_fixture import requires_acis_datapack
 
 
 class SummonTests(unittest.IsolatedAsyncioTestCase):
@@ -45,6 +46,7 @@ class SummonTests(unittest.IsolatedAsyncioTestCase):
             PacketWriter().c(0x8A).d(401).to_bytes(),
         ])
 
+    @requires_acis_datapack
     async def test_item_pet_is_fed_from_its_inventory_and_attacks_the_same_target_once(self):
         client = FakeClient(make_world())
         world = client.world

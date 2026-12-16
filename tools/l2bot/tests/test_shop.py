@@ -20,6 +20,7 @@ from l2bot.data.shops import (
 from l2bot.world.state import Actor, BuyOffer, InventoryItem, SellOffer, ShopBuyList, ShopSellList, WorldState
 from sim.fake_client import FakeClient
 from sim.q409 import QUEST
+from sim.acis_fixture import requires_acis_datapack
 
 
 def _world(*, level=7, class_id=25, adena=100000, items=None, x=45800, y=52300) -> WorldState:
@@ -54,6 +55,7 @@ def _sale_config(*, mode="ask", restock=False) -> PartyConfig:
 
 
 class ShopPlanTests(unittest.TestCase):
+    @requires_acis_datapack
     def test_upcoming_book_reserve_limits_potions_to_minimum(self):
         cfg = PartyConfig(
             learn_skills="ask", shop_buy_gear=False, shop_min_hp_potion=2, shop_target_hp_potion=10,
@@ -71,6 +73,7 @@ class ShopPlanTests(unittest.TestCase):
         cfg.learn_skills = "off"
         self.assertEqual(shop.recompute().book_reserve, 0)
 
+    @requires_acis_datapack
     def test_sale_window_waits_with_candidates_and_skips_keep_list(self):
         cfg = _sale_config()
         cfg.shop_sell_after_minutes = 1.0
@@ -87,6 +90,7 @@ class ShopPlanTests(unittest.TestCase):
             shop.accept_yes()
             self.assertEqual([sale.item_id for sale in shop.mission_plan().sales], [1864])
 
+    @requires_acis_datapack
     def test_restock_when_below_min(self) -> None:
         cfg = PartyConfig()
         plan = build_shop_plan(_world(items={}), cfg, class_id=25, role="healer")
@@ -96,6 +100,7 @@ class ShopPlanTests(unittest.TestCase):
         self.assertIn(736, ids)
         self.assertTrue(any("Lesser Healing" in n.name or "1060" in n.name for n in plan.needs) or 1060 in ids)
 
+    @requires_acis_datapack
     def test_reserve_skips_expensive(self) -> None:
         cfg = PartyConfig()
         cfg.shop_adena_reserve = 10000
@@ -110,6 +115,7 @@ class ShopPlanTests(unittest.TestCase):
         self.assertTrue(any(n.item_id in (1060, 736, 2509) for n in plan.skipped_adena))
         self.assertLessEqual(sum(n.price * n.want for n in plan.needs), 300)
 
+    @requires_acis_datapack
     def test_gear_for_mystic(self) -> None:
         cfg = PartyConfig()
         cfg.shop_buy_gear = True
@@ -118,6 +124,7 @@ class ShopPlanTests(unittest.TestCase):
         self.assertTrue(gear)
         self.assertEqual(gear[0].item_id, 7)
 
+    @requires_acis_datapack
     def test_arrows_in_buylists(self) -> None:
         self.assertEqual(arrows_for_level(1)[0], ARROW_WOOD)
         self.assertTrue(products_for_item(17))
@@ -128,6 +135,7 @@ class ShopPlanTests(unittest.TestCase):
         self.assertIsNotNone(ev)
         self.assertEqual(ev.npc_id, 30150)
 
+    @requires_acis_datapack
     def test_zero_target_skips_consumable(self) -> None:
         cfg = PartyConfig()
         cfg.shop_buy_gear = True
@@ -161,6 +169,7 @@ class ShopPlanTests(unittest.TestCase):
         cmds = understand("закупись", source="party_chat")
         self.assertTrue(any(c.intent == Intent.SHOP for c in cmds))
 
+    @requires_acis_datapack
     def test_weight_caps_combined_cart(self) -> None:
         world = _world()
         weight = item_data(SOE_ID).weight
@@ -172,6 +181,7 @@ class ShopPlanTests(unittest.TestCase):
         world.inventory_weight = world.inventory_weight_limit
         self.assertFalse(build_shop_plan(world, _soe_config()).needs)
 
+    @requires_acis_datapack
     def test_full_inventory_allows_existing_stack_only(self) -> None:
         config = _soe_config()
         world = _world()
@@ -181,6 +191,7 @@ class ShopPlanTests(unittest.TestCase):
         world.inventory_slot_limit = len(world.inventory)
         self.assertEqual(build_shop_plan(world, config).needs[0].want, 2)
 
+    @requires_acis_datapack
     def test_missing_consumables_are_reported_without_spending_the_reserve(self) -> None:
         config = _soe_config()
         config.shop_min_mp_potion = config.shop_target_mp_potion = 1
@@ -199,6 +210,7 @@ class ShopPlanTests(unittest.TestCase):
         self.assertLessEqual(sum(n.price * n.want for n in plan.needs), 500)
         self.assertEqual(world.adena, config.shop_adena_reserve + 500)
 
+    @requires_acis_datapack
     def test_sale_allowlist_excludes_protected_reserved_and_equipped_items(self) -> None:
         world = _world(items={
             1864: 7, 1865: 3, 1866: 2, QUEST.mark_item_id: 1, HP_LESSER: 2, 58: 1, 2: 1,
@@ -233,6 +245,7 @@ class ShopMissionTests(unittest.IsolatedAsyncioTestCase):
         moves = [event for event in client.events if event[0] == "move"]
         self.assertGreater(len(moves), 1)
 
+    @requires_acis_datapack
     async def test_capacity_opens_sale_before_timer_only_when_safe(self):
         world = _world(items={1864: 5})
         world.entered = True
@@ -255,6 +268,7 @@ class ShopMissionTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(await learner.tick())
         learner._run_mission.assert_awaited_once_with(do_learn=False, do_shop=True)
 
+    @requires_acis_datapack
     async def test_ask_needs_consent_and_a_safe_window(self):
         client = FakeClient(_world())
         client.world.entered = True
@@ -274,6 +288,7 @@ class ShopMissionTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(await learner.tick())
         learner._run_mission.assert_awaited_once_with(do_learn=False, do_shop=True)
 
+    @requires_acis_datapack
     async def test_rechecks_weight_and_live_price_before_sending_cart(self):
         world = _world(adena=20000)
         client = FakeClient(world)
@@ -314,6 +329,7 @@ class ShopMissionTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn("безопасного окна", report)
         self.assertEqual(client.events, [])
 
+    @requires_acis_datapack
     async def test_sale_only_waits_for_yes_and_reuses_the_town_mission(self):
         client = FakeClient(_world(items={1864: 7}))
         client.world.entered = True
@@ -336,6 +352,7 @@ class ShopMissionTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual([(sale.item_id, sale.count) for sale in sent.sales], [(1864, 7)])
         self.assertFalse(sent.needs)
 
+    @requires_acis_datapack
     async def test_sale_modes_allow_only_auto_or_approved_sales(self):
         client = FakeClient(_world(items={1864: 7}))
         client.world.entered = True
@@ -369,6 +386,7 @@ class ShopMissionTests(unittest.IsolatedAsyncioTestCase):
         client.sell_items = AsyncMock(side_effect=settle)
         return client, product
 
+    @requires_acis_datapack
     async def test_sell_before_buy_uses_server_offers_and_frees_a_slot(self):
         client, product = self.shop_client()
         world = client.world
@@ -402,6 +420,7 @@ class ShopMissionTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(world.target_id, npc.object_id)
         self.assertEqual(world.item_count(1866), 2)
 
+    @requires_acis_datapack
     async def test_sell_dialog_opens_on_second_click_standard_l2(self):
         client, _ = self.shop_client()
         plan = build_shop_plan(client.world, _sale_config(mode="auto"))
@@ -418,6 +437,7 @@ class ShopMissionTests(unittest.IsolatedAsyncioTestCase):
         self.assertNotIn("нет ссылки на продажу", report)
         client.sell_items.assert_awaited()
 
+    @requires_acis_datapack
     async def test_combat_or_wrong_html_during_sell_dialog_stops_before_request(self):
         for interrupted in (True, False):
             with self.subTest(interrupted=interrupted):
@@ -434,6 +454,7 @@ class ShopMissionTests(unittest.IsolatedAsyncioTestCase):
                     await buy_needed(client, plan, lambda: False)
                 client.sell_items.assert_not_awaited()
 
+    @requires_acis_datapack
     async def test_unconfirmed_sale_is_not_sent_again_with_stale_inventory(self):
         client, _ = self.shop_client()
         client.sell_items.side_effect = None

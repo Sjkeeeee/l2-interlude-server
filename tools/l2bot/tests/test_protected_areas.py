@@ -7,6 +7,7 @@ from l2bot.data.protected_areas import protected_area_at, protected_areas
 from l2bot.protocol.game import GameClient
 from sim.fake_client import FakeClient
 from sim.world_factory import make_world
+from sim.acis_fixture import requires_acis_datapack
 
 
 class ProtectedAreaTests(unittest.IsolatedAsyncioTestCase):
@@ -19,6 +20,7 @@ class ProtectedAreaTests(unittest.IsolatedAsyncioTestCase):
         self.start = (min(xs) - 1, y, z)
         self.end = (max(xs) + 1, y, z)
 
+    @requires_acis_datapack
     async def test_refuses_destination_in_arena_and_explains_it(self):
         client = FakeClient(make_world(x=self.start[0], y=self.start[1], z=self.start[2]))
         self.assertEqual(protected_area_at(self.inside), self.arena)
@@ -27,6 +29,7 @@ class ProtectedAreaTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn(self.arena.label, note)
         self.assertEqual(client.events, [])
 
+    @requires_acis_datapack
     async def test_move_checks_crossing_height_and_permits_exit(self):
         game = GameClient(None)
         game._send = AsyncMock()
@@ -46,6 +49,7 @@ class ProtectedAreaTests(unittest.IsolatedAsyncioTestCase):
         await game.move_to(*self.end)
         game._send.assert_awaited_once()
 
+    @requires_acis_datapack
     async def test_combat_pauses_and_notifies_once_per_entry(self):
         world = make_world(x=self.inside[0], y=self.inside[1], z=self.inside[2])
         client = FakeClient(world)

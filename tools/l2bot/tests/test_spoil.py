@@ -9,6 +9,7 @@ from l2bot.protocol.game import GameClient
 from l2bot.world.state import Actor
 from sim.fake_client import FakeClient
 from sim.world_factory import make_world
+from sim.acis_fixture import requires_acis_datapack
 
 
 class SpoilTests(unittest.IsolatedAsyncioTestCase):
@@ -34,6 +35,7 @@ class SpoilTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(actions, [("skill", SPOIL_SKILL_ID, 20), ("attack", 20), ("skill", SWEEP_SKILL_ID, 20)])
         self.assertTrue(mob.is_dead)
 
+    @requires_acis_datapack
     async def test_spoil_comes_before_stun_at_melee_reach_live_dwarf(self):
         # Живой прогон раунда 2: Scavenger в пати сначала бил Stun Attack, потом Spoil:
         # Stun проверял 40+радиусы столкновения, Spoil — «голые» 40.

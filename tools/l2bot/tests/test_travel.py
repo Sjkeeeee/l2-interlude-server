@@ -12,9 +12,11 @@ from l2bot.data.travel import (
 )
 from l2bot.world.state import Actor, WorldState
 from sim.fake_client import FakeClient
+from sim.acis_fixture import requires_acis_datapack
 
 
 class TravelTests(unittest.IsolatedAsyncioTestCase):
+    @requires_acis_datapack
     def test_route_from_gludio_to_allana_uses_regular_gatekeeper_and_gludin(self):
         gludio = next(gk for gk in all_gatekeepers() if gk.name == "Bella")
         allana = load_quests()[409].npc(30424)
@@ -27,6 +29,7 @@ class TravelTests(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(dest_is_town(destinations["Ketra Orc Village"]))
         self.assertTrue(dest_is_town(destinations["Town of Oren"]))
 
+    @requires_acis_datapack
     def test_route_from_gludio_to_santiago_considers_an_onward_hop_from_gludin(self):
         gludio = next(gk for gk in all_gatekeepers() if gk.name == "Bella")
         quest = load_quests()[215]
@@ -70,6 +73,7 @@ class TravelTests(unittest.IsolatedAsyncioTestCase):
             self.assertFalse((await _gatekeeper_towards(client, 1, 2, lambda: abort))[0])
         teleport.assert_awaited_once()
 
+    @requires_acis_datapack
     async def test_finds_distant_gatekeeper_when_leaving_santiago_without_soe(self):
         quest = load_quests()[215]
         santiago = quest.npc(quest.steps[0].npc_id)
@@ -91,6 +95,7 @@ class TravelTests(unittest.IsolatedAsyncioTestCase):
         take.assert_awaited_once()
         walk.assert_awaited_once()
 
+    @requires_acis_datapack
     async def test_q215_uses_escape_scroll_before_long_approach_to_richlin(self):
         quest = load_quests()[215]
         step = next(step for step in quest.steps if step.id == "bring_flame_to_martankus")
@@ -123,6 +128,7 @@ class TravelTests(unittest.IsolatedAsyncioTestCase):
 
         self.assertEqual(used, ["scroll", "Orc Village", "Cave of Trials"])
 
+    @requires_acis_datapack
     async def test_q215_travels_from_petron_to_nahir_and_back_via_ruins_gatekeepers(self):
         petron = load_quests()[215].npc(30036)
         home = (petron.x, petron.y, petron.z)
@@ -155,6 +161,7 @@ class TravelTests(unittest.IsolatedAsyncioTestCase):
         exit_gate = portal.await_args_list[1].args[1].gatekeeper
         self.assertEqual((exit_gate.x, exit_gate.y, exit_gate.z), (49328, 248416, -5952))
 
+    @requires_acis_datapack
     async def test_instant_portal_uses_only_the_link_offered_by_the_gatekeeper(self):
         target = spawn_search_points({27117}, (0, 0, 0))[0]
         route = elven_ruins_transition((-113490, 235526, -3646), target)

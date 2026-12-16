@@ -8,6 +8,7 @@ from l2bot.config.loader import PartyConfig, HuntConfig, load_config
 from l2bot.config.party_file import infer_role, is_party_file, load_party_setup
 from l2bot.data.skilltree import all_class_nodes
 from l2bot.presets.loader import apply_preset, bundled_presets_by_class, find_preset, load_preset, preset_to_specs
+from sim.acis_fixture import requires_acis_datapack
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -72,6 +73,7 @@ class PartyFileTests(TestCase):
 
 
 class CodexPresetPackTests(TestCase):
+    @requires_acis_datapack
     def test_all_interlude_classes_have_a_combat_profile(self):
         presets = bundled_presets_by_class()
         classes = all_class_nodes()
