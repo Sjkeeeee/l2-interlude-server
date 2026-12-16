@@ -217,6 +217,7 @@ public class Olympiad extends ListenersContainer
 		}
 		
 		final long currentTime = System.currentTimeMillis();
+		boolean saveRecoveredStatus = false;
 		switch (_period)
 		{
 			case 0:
@@ -233,6 +234,12 @@ public class Olympiad extends ListenersContainer
 			}
 			case 1:
 			{
+				// Older versions saved the period before writing its deadline.
+				if ((_olympiadEnd > 0) && (_olympiadEnd <= currentTime) && (_validationEnd <= _olympiadEnd))
+				{
+					_validationEnd = _olympiadEnd + VALIDATION_PERIOD;
+					saveRecoveredStatus = true;
+				}
 				if (_validationEnd > currentTime)
 				{
 					loadNoblesRank();
@@ -242,6 +249,7 @@ public class Olympiad extends ListenersContainer
 				{
 					_currentCycle++;
 					_period = 0;
+					saveRecoveredStatus = true;
 					deleteNobles();
 					setNewOlympiadEnd();
 				}
@@ -284,6 +292,11 @@ public class Olympiad extends ListenersContainer
 			LOGGER.log(Level.WARNING, "Olympiad System: Error loading noblesse data from database: ", e);
 		}
 		
+		if (saveRecoveredStatus)
+		{
+			saveOlympiadStatus();
+		}
+
 		LOGGER.info("Olympiad System: Loading Olympiad System....");
 		if (_period == 0)
 		{
@@ -506,6 +519,7 @@ public class Olympiad extends ListenersContainer
 			
 			saveNobleData();
 			
+			_validationEnd = System.currentTimeMillis() + VALIDATION_PERIOD;
 			_period = 1;
 			sortHerosToBe();
 			Hero.getInstance().resetData();
@@ -513,9 +527,6 @@ public class Olympiad extends ListenersContainer
 			
 			saveOlympiadStatus();
 			updateMonthlyData();
-			
-			final Calendar validationEnd = Calendar.getInstance();
-			_validationEnd = validationEnd.getTimeInMillis() + VALIDATION_PERIOD;
 			
 			loadNoblesRank();
 			_scheduledValdationTask = ThreadPool.schedule(new ValidationEndTask(), getMillisToValidationEnd());
@@ -532,6 +543,7 @@ public class Olympiad extends ListenersContainer
 			_currentCycle++;
 			deleteNobles();
 			setNewOlympiadEnd();
+			saveOlympiadStatus();
 			init();
 		}
 	}
@@ -924,6 +936,7 @@ public class Olympiad extends ListenersContainer
 	
 	protected void setNewOlympiadEnd()
 	{
+		_validationEnd = 0;
 		final SystemMessage sm = new SystemMessage(SystemMessageId.PERIOD_S1_OF_THE_GRAND_OLYMPIAD_GAMES_HAS_STARTED);
 		sm.addInt(_currentCycle);
 		World.broadcastToAllOnlinePlayers(sm);
