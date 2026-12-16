@@ -1,6 +1,7 @@
 """Bounded manual QA runs against the local Mobius test server only."""
 import argparse
 import asyncio
+import logging
 from dataclasses import replace
 
 from l2bot.ai.enter import connect_and_enter
@@ -61,6 +62,9 @@ def main() -> None:
     args = p.parse_args()
     if args.timeout <= 0:
         p.error("--timeout must be positive")
+    if args.q409:
+        logging.basicConfig(format="%(name)s %(message)s")
+        logging.getLogger("l2bot.ai.quester").setLevel(logging.INFO)
     asyncio.run(check(args))
 
 
