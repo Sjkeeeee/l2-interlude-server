@@ -174,16 +174,21 @@ public final class PhantomWalker
 		// Plan (or continue a long trip with its next section).
 		if (_index >= _route.size())
 		{
-			final int planned = ++_legs > 25 ? -1 : plan();
+			if (_legs >= 25)
+			{
+				return fail("too-long");
+			}
+			final int planned = plan();
 			if (planned < 0)
 			{
-				return fail(_legs > 25 ? "too-long" : "no-path");
+				return fail("no-path");
 			}
 			if (planned == 0)
 			{
-				// The path budget of this second is spent: try again on the next think.
+				// Wait for the next tick without counting an unplanned section.
 				return Status.MOVING;
 			}
+			_legs++;
 			_best = Double.MAX_VALUE;
 			_progressAt = now;
 		}
