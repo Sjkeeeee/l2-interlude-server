@@ -1,8 +1,8 @@
 L2Mobius-Interlude-Server package - pinned versions
 ===================================================
-Server        : fork Sjkeeeee/l2-interlude-server, main after Dot E1-E9 review (2026-12-16; PR #75-#82 on top of D1-D8: clan hall siege preparation scheduling, l2bot offline skips without aCis datapack, Q409 bot rest, first-profession quest audit, QA reports)
+Server        : fork Sjkeeeee/l2-interlude-server, main after Dot F1-F8 review (2026-12-16; PR #83-#89 on top of E1-E9: clan hall registration reopened after empty siege cancel, Q409 route log in l2bot, MariaDB restore check script, QA reports)
                 https://github.com/Sjkeeeee/l2-interlude-server
-Source commit : 7e14c68b (code; only this note changed after it)
+Source commit : 90f79b46 (code; only this note changed after it)
                 L2J_Mobius CT_0_Interlude with phantom players, server stages, rate presets,
                 quest and siege fixes, headless startup, auto-restart and DB backups
                 built with Eclipse Temurin 27.0.1.1+4 + Ant 1.10.15
