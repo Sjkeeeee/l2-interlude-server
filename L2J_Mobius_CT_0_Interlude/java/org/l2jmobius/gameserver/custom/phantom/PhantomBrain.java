@@ -915,7 +915,7 @@ public class PhantomBrain
 		}
 		if (_walker.update() == PhantomWalker.Status.FAILED)
 		{
-			// No way on foot: the place is marked bad for everybody (log/phantom_stuck.log); take another reachable spot.
+			// Take another reachable spot when the current route cannot be walked.
 			if (++_travelFails <= 2)
 			{
 				PhantomManager.getInstance().leaveSpot(this);

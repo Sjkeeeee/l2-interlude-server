@@ -21,6 +21,7 @@
 package org.l2jmobius.gameserver.entity.zone.form;
 
 import java.awt.Polygon;
+import java.awt.geom.Line2D;
 
 import org.l2jmobius.commons.util.Rnd;
 import org.l2jmobius.gameserver.entity.Location;
@@ -99,6 +100,29 @@ public class ZoneNPoly extends ZoneForm
 		return _p.intersects(Math.min(ax1, ax2), Math.min(ay1, ay2), Math.abs(ax2 - ax1), Math.abs(ay2 - ay1));
 	}
 	
+	@Override
+	protected boolean intersectsSegment2D(double fromX, double fromY, double toX, double toY)
+	{
+		if (_p.contains(fromX, fromY) || _p.contains(toX, toY))
+		{
+			return true;
+		}
+
+		for (int i = 0; i < _p.npoints; i++)
+		{
+			final int next = (i + 1) % _p.npoints;
+			final int x1 = _p.xpoints[i];
+			final int y1 = _p.ypoints[i];
+			final int x2 = _p.xpoints[next];
+			final int y2 = _p.ypoints[next];
+			if (((x1 != x2) || (y1 != y2)) && Line2D.linesIntersect(fromX, fromY, toX, toY, x1, y1, x2, y2))
+			{
+				return true;
+			}
+		}
+		return false;
+	}
+
 	@Override
 	public double getDistanceToZone(int x, int y)
 	{
