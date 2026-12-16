@@ -663,6 +663,8 @@ async def run_profession_quest(controller: QuestController, should_abort) -> str
             if client.world.me.is_dead:
                 return "Квест прерван: смерть."
             reason = controller.safety.reason(client)
+            if quest.quest_id == 409 and reason == "мало HP":
+                reason = await _recover_q409_between_steps(controller, should_abort)
             if reason:
                 return f"Квест прерван: {reason}. Продолжу, когда будет безопасно."
         LOGGER.info("quest_step", extra={"quest": quest.quest_id, "step": step.id, "type": step.type})
@@ -1115,6 +1117,38 @@ async def _rest_before_travel(
         LOGGER.info("quest_travel_rest", extra={"hp": world.hp_percent(), "mp": world.mp_percent()})
         if world.sitting and not combat.aggressors():
             await controller.client.stand()
+
+
+async def _recover_q409_between_steps(controller: QuestController, should_abort) -> str:
+    """Recover in place between Q409 steps, never bypass the quest safety check."""
+    client = controller.client
+    world = client.world
+
+    def danger() -> bool:
+        return bool(should_abort() or world.me.is_dead or controller.combat.aggressors())
+
+    def in_combat() -> bool:
+        return world.in_combat(world.me.object_id, TRAVEL_COMBAT_WINDOW)
+
+    LOGGER.info("q409_rest_check hp=%d mp=%d", world.hp_percent(), world.mp_percent())
+    # The last hit can leave the character in combat briefly even after all
+    # enemies are gone. Wait upright; do not rest while anyone is attacking.
+    for _ in range(10):
+        if danger() or not in_combat():
+            break
+        await controller.combat.sleep(1.0)
+
+    def unsafe() -> bool:
+        return danger() or in_combat()
+
+    if unsafe():
+        LOGGER.info("q409_rest_blocked hp=%d mp=%d", world.hp_percent(), world.mp_percent())
+        return controller.safety.reason(client) or "бой продолжается"
+    await _rest_before_travel(controller, unsafe)
+    LOGGER.info("q409_rest_end hp=%d mp=%d", world.hp_percent(), world.mp_percent())
+    if unsafe():
+        return controller.safety.reason(client) or "бой продолжается"
+    return controller.safety.reason(client) or ""
 
 
 async def _travel_for_quest(controller: QuestController, x: int, y: int, z: int, aborting, stop_at: int) -> tuple[bool, str]:
