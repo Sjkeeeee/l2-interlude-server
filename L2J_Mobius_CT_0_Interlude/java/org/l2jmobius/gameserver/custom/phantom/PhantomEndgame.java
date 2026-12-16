@@ -992,7 +992,8 @@ public final class PhantomEndgame
 			}
 			if (_spot == null)
 			{
-				_spot = PhantomWorld.standNear(new Location(_store.getX(), _store.getY(), _store.getZ()));
+				// The walker already stops short of its destination. An extra offset can leave it outside trade range.
+				_spot = new Location(_store.getX(), _store.getY(), _store.getZ());
 			}
 			if (p.calculateDistance2D(_store) > 120)
 			{
