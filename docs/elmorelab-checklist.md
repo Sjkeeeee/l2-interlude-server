@@ -35,7 +35,8 @@ No server bug found in the quest scripts.
 |---|---|---|
 | Periods (refresh 20:00, approve 06:00, maintenance 6 min, save rate 2h) | OK | `General.ini` = aCis `clans.properties` |
 | Seeds/crops data | OK | Boot: "CastleManorManager: Loaded 258 seeds. Manor data loaded." |
-| Live seed sale/harvest | OPEN | Needs a castle owner + a full manor day; not run |
+| Live seed sale, harvest and crop settlement | OK | Isolated Gludio test with a castle owner and accelerated manor periods. One Dark Coda yielded two Stem, with no same-manor fee. MariaDB confirmed the inventory, procurement balance and next-period rollover. |
+| Seed income and unused crop budget | OPEN | Mobius credits the treasury immediately. aCis deducts applicable tax and tribute from seed income and credits the treasury at midnight. See the task 20 entry in `HANDOFF_LOG.md`. |
 
 ## 4. Seven Signs
 | Item | Status | Evidence |
