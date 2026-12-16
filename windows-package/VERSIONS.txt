@@ -1,8 +1,8 @@
 L2Mobius-Interlude-Server package - pinned versions
 ===================================================
-Server        : fork Sjkeeeee/l2-interlude-server, main after PR #74 (2026-12-16; Dot bundles on top of #38-#73: clan hall fee, item/freight safety, Sailren party check, Schuttgart tickets, phantom routes/trade, plain-text logs, item audit log, safe DB backups, web registration, l2bot Q409)
+Server        : fork Sjkeeeee/l2-interlude-server, main after Dot D1-D8 review (2026-12-16; on top of PR #74: Olympiad validation_end save/recovery, optional buylists/custom dir, CRLF java.cfg on Linux, l2bot aCis audit paths, phantom sealAttempts/MP diagnostics, QA reports)
                 https://github.com/Sjkeeeee/l2-interlude-server
-Source commit : 7742001bb14a7b1c5c550c2d1154b378c4d257f0 (code; only this note changed after it)
+Source commit : 5001f657 (code; only this note changed after it)
                 L2J_Mobius CT_0_Interlude with phantom players, server stages, rate presets,
                 quest and siege fixes, headless startup, auto-restart and DB backups
                 built with Eclipse Temurin 27.0.1.1+4 + Ant 1.10.15
