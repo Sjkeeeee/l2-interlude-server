@@ -1,0 +1,78 @@
+{
+  "idle/game": {
+    "samples": 12,
+    "elapsed_s": 12.003,
+    "cpu_pct_one_core": {
+      "min": 0.0,
+      "median": 1.5,
+      "max": 5.99
+    },
+    "rss_mib": {
+      "min": 1398.82,
+      "median": 1398.94,
+      "max": 1398.94
+    },
+    "threads": {
+      "min": 99.0,
+      "median": 99.0,
+      "max": 99.0
+    }
+  },
+  "idle/db": {
+    "samples": 12,
+    "elapsed_s": 12.0,
+    "cpu_pct_one_core": {
+      "min": 0.0,
+      "median": 0.0,
+      "max": 1.0
+    },
+    "rss_mib": {
+      "min": 132.21,
+      "median": 132.21,
+      "max": 132.21
+    },
+    "threads": {
+      "min": 26.0,
+      "median": 26.0,
+      "max": 26.0
+    }
+  },
+  "two_clients/game": {
+    "samples": 18,
+    "elapsed_s": 18.0,
+    "cpu_pct_one_core": {
+      "min": 0.99,
+      "median": 2.0,
+      "max": 10.97
+    },
+    "rss_mib": {
+      "min": 1412.69,
+      "median": 1413.755,
+      "max": 1414.57
+    },
+    "threads": {
+      "min": 149.0,
+      "median": 157.5,
+      "max": 163.0
+    }
+  },
+  "two_clients/db": {
+    "samples": 18,
+    "elapsed_s": 18.002,
+    "cpu_pct_one_core": {
+      "min": 0.0,
+      "median": 0.0,
+      "max": 1.0
+    },
+    "rss_mib": {
+      "min": 132.5,
+      "median": 132.5,
+      "max": 132.5
+    },
+    "threads": {
+      "min": 26.0,
+      "median": 26.0,
+      "max": 26.0
+    }
+  }
+}

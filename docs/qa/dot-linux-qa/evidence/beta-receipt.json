@@ -1,0 +1,119 @@
+{
+  "schema": 1,
+  "checks": {
+    "java27_build": {
+      "status": "passed",
+      "source_commit": "c5ea66cf642a70b7623ae21a5b8be4a8522b0e59",
+      "archive_sha256": "a5e50eac23076788b97ab681d742c6f8e754679003c62d715adff305d057223b",
+      "summary": "Clean clone on Java 27; 869 scripts and 511 successful client tests, 11 skips.",
+      "evidence": [
+        {
+          "file": "automated.txt",
+          "sha256": "701f05b548aeb5b43b1fb1159b49e21c9646dfda245582c1546dce0239bd4b32"
+        },
+        {
+          "file": "archive-audit.txt",
+          "sha256": "fa4ccde26030bd0f4e882bee8d67ea01df58f4f5b2442545d61a1deff2ce518f"
+        }
+      ]
+    },
+    "windows_install": {
+      "status": "pending",
+      "source_commit": "c5ea66cf642a70b7623ae21a5b8be4a8522b0e59",
+      "archive_sha256": "a5e50eac23076788b97ab681d742c6f8e754679003c62d715adff305d057223b",
+      "summary": "Sibling artifacts only; exact Windows ZIP not installed and played.",
+      "evidence": [
+        {
+          "file": "windows-ci.md",
+          "sha256": "e42432faa24429b9276861188d69e622f51f6cd45dba7a5798fa000d21093432"
+        }
+      ]
+    },
+    "windows_restore": {
+      "status": "pending",
+      "source_commit": "c5ea66cf642a70b7623ae21a5b8be4a8522b0e59",
+      "archive_sha256": "a5e50eac23076788b97ab681d742c6f8e754679003c62d715adff305d057223b",
+      "summary": "Exact ZIP Linux recovery confirmed; exact Windows recovery still not tested.",
+      "evidence": [
+        {
+          "file": "windows-ci.md",
+          "sha256": "e42432faa24429b9276861188d69e622f51f6cd45dba7a5798fa000d21093432"
+        },
+        {
+          "file": "linux-watchdog.txt",
+          "sha256": "fb80a3a0892bf99290fc61fa9bb688f4a8210db3ac1e7d864b84dd9d77baafa7"
+        },
+        {
+          "file": "npc-buy-sell.txt",
+          "sha256": "133b156cb41a38d5abbe02d9b3e6124240d82cba9fea2b6b64b64d93716a302b"
+        }
+      ]
+    },
+    "inventory_integrity": {
+      "status": "pending",
+      "source_commit": "c5ea66cf642a70b7623ae21a5b8be4a8522b0e59",
+      "archive_sha256": "a5e50eac23076788b97ab681d742c6f8e754679003c62d715adff305d057223b",
+      "summary": "Ordinary purchase, two-line refusal, cancellation, trade, private shop, warehouse and freight passed; mid-operation rollback coverage remains open. Linux crash recovery and a synthetic uncommitted InnoDB rollback passed; this does not prove mid-operation atomicity of the game.",
+      "evidence": [
+        {
+          "file": "npc-buy-sell.txt",
+          "sha256": "133b156cb41a38d5abbe02d9b3e6124240d82cba9fea2b6b64b64d93716a302b"
+        },
+        {
+          "file": "trade-sanitized.txt",
+          "sha256": "ebc88e64db121b14b5bde7ba8c1521d82a7a143882203491a4e1d6eddb14e30b"
+        },
+        {
+          "file": "warehouse-sanitized.txt",
+          "sha256": "af6004881b7a0cef311099975fbf36eb254fe87e0400456e054f3ed5838f5139"
+        },
+        {
+          "file": "freight.txt",
+          "sha256": "b3885f212bc27c3f7886797fa4da745927d6e7deb7fa151ed8d544cd1d6b344b"
+        },
+        {
+          "file": "private-shop.txt",
+          "sha256": "294bce4b0d67e9d6abf310655a57527e32b337eec358ed490c854cbac4ddac9c"
+        },
+        {
+          "file": "batch-purchase.txt",
+          "sha256": "16104c11f2b4de4495af12b7ad7d7c8a3d114832f27360e5dfc80431bed2d46a"
+        },
+        {
+          "file": "linux-crash-recovery.txt",
+          "sha256": "371587a1be8a5b186c8e30202e593d61a23c6eba99631f0bdf38eafa5a53174d"
+        }
+      ]
+    },
+    "player_walkthrough": {
+      "status": "pending",
+      "source_commit": "c5ea66cf642a70b7623ae21a5b8be4a8522b0e59",
+      "archive_sha256": "a5e50eac23076788b97ab681d742c6f8e754679003c62d715adff305d057223b",
+      "summary": "No human walkthrough on this candidate.",
+      "evidence": []
+    },
+    "x1_economy": {
+      "status": "pending",
+      "source_commit": "c5ea66cf642a70b7623ae21a5b8be4a8522b0e59",
+      "archive_sha256": "a5e50eac23076788b97ab681d742c6f8e754679003c62d715adff305d057223b",
+      "summary": "No measured farming sessions from players.",
+      "evidence": []
+    },
+    "player_load": {
+      "status": "pending",
+      "source_commit": "c5ea66cf642a70b7623ae21a5b8be4a8522b0e59",
+      "archive_sha256": "a5e50eac23076788b97ab681d742c6f8e754679003c62d715adff305d057223b",
+      "summary": "Two automated clients only; waiting for human load evidence.",
+      "evidence": [
+        {
+          "file": "party.txt",
+          "sha256": "2b05f3035769f24334b89c180d0e31c9851a03790b2e6ba49053cca97b34250b"
+        },
+        {
+          "file": "performance.json",
+          "sha256": "001394e0e83b29672878e847faff2c8b47a1ff91c051d569e68e68f9620d5dca"
+        }
+      ]
+    }
+  }
+}

@@ -139,7 +139,7 @@ public class SendWareHouseDepositList extends ClientPacket
 		final int feePerItem = 30;
 		int currentAdena = player.getAdena();
 		int slots = 0;
-		int chargeable = 0;
+		final List<ItemHolder> accepted = new ArrayList<>(_items.size());
 		for (ItemHolder itemHolder : _items)
 		{
 			final Item item = player.checkItemManipulation(itemHolder.getId(), itemHolder.getCount(), "deposit");
@@ -150,9 +150,9 @@ public class SendWareHouseDepositList extends ClientPacket
 			}
 			if (!item.isDepositable(isPrivate) || !item.isAvailable(player, true, isPrivate))
 			{
-				continue; // Skipped by the transfer below as well: takes no slot and no fee.
+				continue; // Not included in the priced deposit plan.
 			}
-			chargeable++;
+			accepted.add(itemHolder);
 			
 			// Calculate needed adena and slots.
 			if (item.getId() == ADENA_ID)
@@ -177,7 +177,12 @@ public class SendWareHouseDepositList extends ClientPacket
 			return;
 		}
 		
-		final int fee = chargeable * feePerItem;
+		if (accepted.isEmpty())
+		{
+			return;
+		}
+
+		final int fee = accepted.size() * feePerItem;
 		// Check if enough adena and charge the fee.
 		if ((currentAdena < fee) || !player.reduceAdena(ItemProcessType.FEE, fee, manager, false))
 		{
@@ -187,7 +192,7 @@ public class SendWareHouseDepositList extends ClientPacket
 		
 		// Proceed to the transfer.
 		final InventoryUpdate playerIU = new InventoryUpdate();
-		for (ItemHolder itemHolder : _items)
+		for (ItemHolder itemHolder : accepted)
 		{
 			// Check validity of requested item.
 			final Item oldItem = player.checkItemManipulation(itemHolder.getId(), itemHolder.getCount(), "deposit");

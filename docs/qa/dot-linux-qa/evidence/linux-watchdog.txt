@@ -1,0 +1,3 @@
+Linux package GameServer wrapper confirmed restart after abrupt stop on disposable test process.
+Restored same character entered: 920 adena, 10 No Grade Soulshot.
+Recovery: pre-test dump and restored dump identical.

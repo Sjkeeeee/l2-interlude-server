@@ -1,0 +1,5 @@
+Trial 1: the second client hit the GGAuth 15-second timeout; database snapshot restored.
+Trial 2:
+Two ordinary characters share the start area; XP before: (0, 0).
+One starter mob killed in party; both ordinary clients received XP: (19, 19).
+Recovery: pre-test dump and restored dump identical.

@@ -1,0 +1,8 @@
+Fresh ordinary player entered 1
+Katerina prices: {1835: 8, 1060: 103, 736: 459}; adena 1000->920, shots 0->10
+Ordinary refusal: insufficient adena; no inventory delta.
+Ordinary NPC resale: 2 shots at 3 adena; wallet 920->926; shots 10->8.
+57:926
+1835:8
+Restored same character entered: 926 adena, 8 No Grade Soulshot.
+Recovery: pre-test dump and restored dump identical.

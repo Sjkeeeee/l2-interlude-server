@@ -1,0 +1,8 @@
+Fresh ordinary player entered 1
+Katerina prices: {1835: 8, 1060: 103, 736: 459}; adena 1000->817, shots 0->10
+Two-line ordinary basket refusal: not one line changed; wallet and all item counts matched.
+57:817
+1060:1
+1835:10
+Restored same character entered: 817 adena, 10 shots, 1 potion.
+Recovery: pre-test dump and restored dump identical.
