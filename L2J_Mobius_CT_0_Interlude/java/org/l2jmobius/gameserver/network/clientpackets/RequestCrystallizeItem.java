@@ -93,23 +93,20 @@ public class RequestCrystallizeItem extends ClientPacket
 		}
 		
 		final PlayerInventory inventory = player.getInventory();
-		if (inventory != null)
+		if (inventory == null)
 		{
-			final Item item = inventory.getItemByObjectId(_objectId);
-			if ((item == null) || item.isHeroItem() || (!PlayerConfig.ALT_ALLOW_AUGMENT_DESTROY && item.isAugmented()))
-			{
-				player.sendPacket(ActionFailed.STATIC_PACKET);
-				return;
-			}
-			
-			if (_count > item.getCount())
-			{
-				_count = player.getInventory().getItemByObjectId(_objectId).getCount();
-			}
+			return;
 		}
 		
-		final Item itemToRemove = player.getInventory().getItemByObjectId(_objectId);
-		if ((itemToRemove == null) || itemToRemove.isShadowItem() || itemToRemove.isTimeLimitedItem())
+		final Item itemToRemove = inventory.getItemByObjectId(_objectId);
+		if ((itemToRemove == null) || itemToRemove.isHeroItem() || (!PlayerConfig.ALT_ALLOW_AUGMENT_DESTROY && itemToRemove.isAugmented()))
+		{
+			player.sendPacket(ActionFailed.STATIC_PACKET);
+			return;
+		}
+
+		final int count = Math.min(_count, itemToRemove.getCount());
+		if ((count < 1) || itemToRemove.isShadowItem() || itemToRemove.isTimeLimitedItem())
 		{
 			return;
 		}
@@ -120,7 +117,7 @@ public class RequestCrystallizeItem extends ClientPacket
 			return;
 		}
 		
-		if (!player.getInventory().canManipulateWithItemId(itemToRemove.getId()))
+		if (!inventory.canManipulateWithItemId(itemToRemove.getId()))
 		{
 			player.sendMessage("You cannot use this item.");
 			return;
@@ -179,7 +176,7 @@ public class RequestCrystallizeItem extends ClientPacket
 		if (itemToRemove.isEquipped())
 		{
 			final InventoryUpdate iu = new InventoryUpdate();
-			for (Item item : player.getInventory().unEquipItemInSlotAndRecord(itemToRemove.getLocationSlot()))
+			for (Item item : inventory.unEquipItemInSlotAndRecord(itemToRemove.getLocationSlot()))
 			{
 				iu.addModifiedItem(item);
 			}
@@ -202,7 +199,7 @@ public class RequestCrystallizeItem extends ClientPacket
 		}
 		
 		// remove from inventory
-		final Item removedItem = player.getInventory().destroyItem(ItemProcessType.DESTROY, _objectId, _count, player, null);
+		final Item removedItem = inventory.destroyItem(ItemProcessType.DESTROY, itemToRemove, count, player, null);
 		if (removedItem == null) // Crystals were given even when nothing was destroyed.
 		{
 			player.sendPacket(ActionFailed.STATIC_PACKET);
@@ -217,7 +214,7 @@ public class RequestCrystallizeItem extends ClientPacket
 		// add crystals
 		final int crystalId = itemToRemove.getTemplate().getCrystalItemId();
 		final int crystalAmount = itemToRemove.getCrystalCount();
-		final Item createditem = player.getInventory().addItem(ItemProcessType.COMPENSATE, crystalId, crystalAmount, player, player);
+		final Item createditem = inventory.addItem(ItemProcessType.COMPENSATE, crystalId, crystalAmount, player, player);
 		sm = new SystemMessage(SystemMessageId.S1_HAS_BEEN_CRYSTALLIZED);
 		sm.addItemName(removedItem);
 		player.sendPacket(sm);

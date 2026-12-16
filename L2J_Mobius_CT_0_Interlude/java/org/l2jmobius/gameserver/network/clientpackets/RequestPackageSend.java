@@ -112,6 +112,13 @@ public class RequestPackageSend extends ClientPacket
 			return;
 		}
 		
+		final long fee = (long) _items.length * PlayerConfig.ALT_FREIGHT_PRICE;
+		if ((fee < 0) || (fee > Inventory.MAX_ADENA))
+		{
+			player.sendPacket(SystemMessageId.YOU_DO_NOT_HAVE_ENOUGH_ADENA);
+			return;
+		}
+
 		final ItemContainer warehouse = new PlayerFreight(_objectId);
 		if ((warehouse instanceof PlayerFreight) && !player.getAccessLevel().allowTransaction())
 		{
@@ -121,8 +128,6 @@ public class RequestPackageSend extends ClientPacket
 			return;
 		}
 		
-		// Freight price from config per item slot.
-		final int fee = _items.length * PlayerConfig.ALT_FREIGHT_PRICE;
 		long currentAdena = player.getAdena();
 		int slots = 0;
 		
@@ -161,7 +166,7 @@ public class RequestPackageSend extends ClientPacket
 		}
 		
 		// Check if enough adena and charge the fee.
-		if ((currentAdena < fee) || !player.reduceAdena(ItemProcessType.FEE, fee, manager, false))
+		if ((currentAdena < fee) || !player.reduceAdena(ItemProcessType.FEE, (int) fee, manager, false))
 		{
 			player.sendPacket(SystemMessageId.YOU_DO_NOT_HAVE_ENOUGH_ADENA);
 			warehouse.deleteMe();
