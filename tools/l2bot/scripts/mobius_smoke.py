@@ -10,6 +10,59 @@ from l2bot.ai.quester import QuestController, run_profession_quest
 from l2bot.config.loader import load_config
 
 
+# Restrict diagnostics to route telemetry; never dump raw NPC dialogs, configs,
+# or arbitrary LogRecord extras (e.g. from the connection or login layers).
+_ROUTE_EVENTS = {
+    "gk_routes": ("to", "routes"),
+    "gk_walk_fallback": ("dist",),
+    "learn_gk_teleport": ("desc", "pos"),
+    "learn_geo_no_path": ("from", "to"),
+    "learn_geo_plan_done": ("from", "to", "replans", "elapsed_s"),
+    "learn_geo_replan_timeout": ("from", "to", "replans", "elapsed_s"),
+    "learn_geo_walk_budget": ("distance", "hops", "seconds"),
+    "learn_geo_replan_aggro": ("at", "n"),
+    "learn_geo_replan_position": ("at",),
+    "learn_walk_start": ("from", "to", "hops"),
+    "learn_walk_end": ("ok", "at", "want", "dist"),
+}
+
+
+def _route_event(record: logging.LogRecord) -> bool:
+    return record.name == "l2bot.ai" and isinstance(record.msg, str) and record.msg in _ROUTE_EVENTS
+
+
+class _RouteFormatter(logging.Formatter):
+    def format(self, record: logging.LogRecord) -> str:
+        fields = {
+            key: getattr(record, key)
+            for key in _ROUTE_EVENTS.get(record.msg, ())
+            if hasattr(record, key)
+        }
+        return f"{record.msg} {fields}"
+
+
+def _enable_route_log() -> None:
+    route_logger = logging.getLogger("l2bot.ai")
+    route_logger.setLevel(logging.INFO)
+    handler = logging.StreamHandler()
+    handler.addFilter(_route_event)
+    handler.setFormatter(_RouteFormatter())
+    route_logger.addHandler(handler)
+    # A root handler does not check the root logger's level for propagated
+    # records. Keep unrelated learner records out of the root smoke log.
+    root = logging.getLogger()
+    for root_handler in root.handlers:
+        root_handler.addFilter(lambda record: _normal_smoke_log(record, root.level))
+
+
+def _normal_smoke_log(record: logging.LogRecord, root_level: int) -> bool:
+    if record.name == "l2bot.ai":
+        return False
+    if record.name.startswith("l2bot.ai.") and record.name != "l2bot.ai.quester":
+        return record.levelno >= root_level
+    return True
+
+
 async def check(args) -> None:
     cfg = load_config(args.config)
     if cfg.server != "mobius" or cfg.start_mode != "fresh":
@@ -42,7 +95,15 @@ async def check(args) -> None:
                 quest = controller.chosen()
                 if quest is None or quest.quest_id != 409:
                     raise RuntimeError("Сценарий не выбрал Q409")
-                report = await run_profession_quest(controller, lambda: False)
+                try:
+                    report = await run_profession_quest(controller, lambda: False)
+                finally:
+                    if args.q409_route_log:
+                        current = game.world.me
+                        hp = game.world.hp_percent()
+                        mp = game.world.mp_percent()
+                        print(f"Q409 final: class={current.class_id} level={current.level} "
+                              f"position=({current.x},{current.y},{current.z}) hp={hp:.0f}% mp={mp:.0f}%")
                 print(report)
                 if me.class_id != 29:
                     raise RuntimeError("Смена класса на Elven Oracle (29) не подтверждена")
@@ -58,13 +119,19 @@ def main() -> None:
     p.add_argument("--move", nargs=3, type=int, metavar=("X", "Y", "Z"))
     p.add_argument("--kill", action="store_true")
     p.add_argument("--q409", action="store_true")
+    p.add_argument("--q409-route-log", action="store_true",
+                   help="Вывести ход навигации и финальное HP/MP для изолированного прогона Q409")
     p.add_argument("--timeout", type=float, default=90)
     args = p.parse_args()
     if args.timeout <= 0:
         p.error("--timeout must be positive")
+    if args.q409_route_log and not args.q409:
+        p.error("--q409-route-log требует --q409")
     if args.q409:
         logging.basicConfig(format="%(name)s %(message)s")
         logging.getLogger("l2bot.ai.quester").setLevel(logging.INFO)
+    if args.q409_route_log:
+        _enable_route_log()
     asyncio.run(check(args))
 
 
