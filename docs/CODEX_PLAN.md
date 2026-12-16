@@ -66,8 +66,8 @@ Paths below are relative to `L2J_Mobius_CT_0_Interlude/` unless they start with 
 - **Test**: stage S, party of GM/test chars.
 
 ### 9. Baium and Valakas drop verification  (STATIC + LIVE)
-- **Goal**: compare Baium (29020) and Valakas (29068) drop/spoil tables with aCis and retail lists (Baium ring/jewels, Valakas jewelry).
-- **Where**: `dist/game/data/stats/npcs/` (npc XML for 29020, 29068), drop logic `NpcTemplate.java`.
+- **Goal**: compare Baium (29020) and Valakas (29028) drop/spoil tables with aCis and retail lists (Baium ring/jewels, Valakas jewelry).
+- **Where**: `dist/game/data/stats/npcs/` (npc XML for 29020, 29028), drop logic `NpcTemplate.java`.
 - **Accept**: table of differences with sources; fix only confirmed retail values (retail single-roll group logic from PR #22).
 - **Test**: static diff; optional live kill by a party of proper level (deep-blue rule reduces drops for over-levelled killers).
 
