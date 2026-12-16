@@ -162,6 +162,7 @@ import org.l2jmobius.gameserver.taskmanagers.GameTimeTaskManager;
 import org.l2jmobius.gameserver.taskmanagers.ItemLifeTimeTaskManager;
 import org.l2jmobius.gameserver.taskmanagers.ItemsAutoDestroyTaskManager;
 import org.l2jmobius.gameserver.ui.Gui;
+import org.l2jmobius.gameserver.util.ItemAuditLog;
 import org.l2jmobius.gameserver.util.DeadlockWatcher;
 
 public class GameServer
@@ -194,6 +195,7 @@ public class GameServer
 		
 		// Initialize config
 		ConfigLoader.init();
+		ItemAuditLog.install(GeneralConfig.LOG_ITEMS || GeneralConfig.LOG_ITEMS_SMALL_LOG || GeneralConfig.LOG_ITEMS_IDS_ONLY);
 		
 		printSection("Database");
 		DatabaseFactory.init();
