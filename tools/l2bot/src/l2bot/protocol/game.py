@@ -1336,16 +1336,27 @@ class GameClient:
                     bus.emit(EventKind.ITEM_OBTAINED, item_id=item_id, count=gained, total=count)
 
     def _on_buy_list(self, r: PacketReader) -> None:
+        if self.profile.name == "mobius" and r.remaining() < 10:
+            return
         money = r.d() if r.remaining() >= 4 else 0
         list_id = r.d() if r.remaining() >= 4 else 0
         count = r.h() if r.remaining() >= 2 else 0
         offers: list[BuyOffer] = []
+        if self.profile.name == "mobius":
+            # Mobius counts listed products before skipping empty limited stock.
+            # Accept fewer complete rows, but never a torn row or a longer payload.
+            remaining = r.remaining()
+            if remaining % 32 or remaining // 32 > count:
+                return
+            count = remaining // 32
         for _ in range(max(0, count)):
             if r.remaining() < 30:
                 break
             r.h()  # type1
-            item_id = r.d()
-            r.d()  # item id again
+            first_id = r.d()
+            second_id = r.d()
+            # aCis writes the item ID twice; Mobius uses a zero object ID first.
+            item_id = second_id if self.profile.name == "mobius" else first_id
             stock = r.d()
             r.h()  # type2
             r.h()
