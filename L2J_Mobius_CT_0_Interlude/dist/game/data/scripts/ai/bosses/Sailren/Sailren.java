@@ -20,6 +20,7 @@
  */
 package ai.bosses.Sailren;
 
+import java.util.List;
 import java.util.logging.Logger;
 
 import org.l2jmobius.gameserver.config.GrandBossConfig;
@@ -83,7 +84,7 @@ public class Sailren extends Script
 	
 	private static final Location TELEPORT_CUBE_SPAWN_LOCATION = new Location(27644, -6638, -2008);
 	
-	private static final int TELEPORT_STATUE_RADIUS = 1000;
+	private static final int PARTY_ENTRY_RADIUS = 1000;
 	
 	// Time and delay configuration.
 	private static final long MILLIS_PER_HOUR = 3600000L; // Interlude: 36 +/- 24 hours (GrandBoss.ini).
@@ -191,7 +192,7 @@ public class Sailren extends Script
 			}
 			case EVENT_ENTER:
 			{
-				return handleEnterEvent(npc, player);
+				return handleEnterEvent(player);
 			}
 			case EVENT_EXIT:
 			{
@@ -306,17 +307,16 @@ public class Sailren extends Script
 	
 	/**
 	 * Handles party entry validation and teleport to Sailren's lair.<br>
-	 * Verifies party presence, raid status, party leader and quest item, then:
+	 * Verifies the raid status, the party's proximity to its leader and the required quest item, then:
 	 * <ul>
 	 * <li>Consumes Gazkh from the party leader.</li>
-	 * <li>Teleports nearby party members to the lair center.</li>
+	 * <li>Teleports the whole party to the lair center.</li>
 	 * <li>Schedules Velociraptor spawn, fight timeout and inactivity checks.</li>
 	 * </ul>
-	 * @param npc the statue NPC
 	 * @param player the player requesting entry (usually the party leader)
 	 * @return HTML to show on the statue interaction
 	 */
-	private String handleEnterEvent(Npc npc, Player player)
+	private String handleEnterEvent(Player player)
 	{
 		String html = null;
 		final Party party = (player != null) ? player.getParty() : null;
@@ -343,18 +343,22 @@ public class Sailren extends Script
 		}
 		else
 		{
+			// Interlude (aCis StatueOfShilen): reject entry before taking Gazkh if the party is split.
+			final List<Player> members = List.copyOf(party.getMembers());
+			if (members.stream().anyMatch(member -> !member.isInsideRadius3D(player, PARTY_ENTRY_RADIUS)))
+			{
+				return "32109-party-range.html";
+			}
+
 			// Valid entry: consume Gazkh and move the party inside.
 			takeItems(player, GAZKH_ITEM_ID, 1);
 			_raidStatus = STATUS_IN_FIGHT;
 			_killCount = 0;
 			_lastAttackTime = System.currentTimeMillis();
 			
-			for (Player member : party.getMembers())
+			for (Player member : members)
 			{
-				if ((member != null) && member.isInsideRadius3D(npc, TELEPORT_STATUE_RADIUS))
-				{
-					member.teleToLocation(LAIR_CENTER);
-				}
+				member.teleToLocation(LAIR_CENTER);
 			}
 			
 			startQuestTimer(EVENT_SPAWN_VELOCIRAPTORS, INITIAL_VELOCIRAPTOR_DELAY_MILLIS, null, null);
