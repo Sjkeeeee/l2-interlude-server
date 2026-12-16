@@ -527,6 +527,7 @@ public class WildBeastReserve extends ClanHallSiegeEngine
 			onSiegeEnds();
 			getAttackers().clear();
 			_hall.updateNextSiege();
+			reopenRegistration();
 			final SystemMessage sm = new SystemMessage(SystemMessageId.THE_SIEGE_OF_S1_HAS_BEEN_CANCELED_DUE_TO_LACK_OF_INTEREST);
 			sm.addString(ClanHallTable.getInstance().getClanHallById(_hall.getId()).getName());
 			World.broadcastToAllOnlinePlayers(sm);
