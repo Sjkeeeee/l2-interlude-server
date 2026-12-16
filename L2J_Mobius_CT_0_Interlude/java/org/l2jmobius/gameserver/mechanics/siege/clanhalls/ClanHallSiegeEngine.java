@@ -83,7 +83,7 @@ public abstract class ClanHallSiegeEngine extends Script implements Siegable
 		_hall = CHSiegeManager.getInstance().getSiegableHall(hallId);
 		_hall.setSiege(this);
 		
-		_siegeTask = ThreadPool.schedule(new PrepareOwner(), _hall.getNextSiegeTime() - System.currentTimeMillis() - 3600000);
+		schedulePreparation();
 		LOGGER.config(_hall.getName() + " siege scheduled for " + _hall.getSiegeDate().getTime() + ".");
 		loadAttackers();
 	}
@@ -309,7 +309,7 @@ public abstract class ClanHallSiegeEngine extends Script implements Siegable
 			onSiegeEnds();
 			_attackers.clear();
 			_hall.updateNextSiege();
-			_siegeTask = ThreadPool.schedule(new PrepareOwner(), _hall.getSiegeDate().getTimeInMillis());
+			schedulePreparation();
 			_hall.updateSiegeStatus(SiegeStatus.WAITING_BATTLE);
 			final SystemMessage sm = new SystemMessage(SystemMessageId.THE_SIEGE_OF_S1_HAS_BEEN_CANCELED_DUE_TO_LACK_OF_INTEREST);
 			sm.addString(_hall.getName());
@@ -403,7 +403,7 @@ public abstract class ClanHallSiegeEngine extends Script implements Siegable
 		
 		onSiegeEnds();
 		
-		_siegeTask = ThreadPool.schedule(new PrepareOwner(), _hall.getNextSiegeTime() - System.currentTimeMillis() - 3600000);
+		schedulePreparation();
 		LOGGER.config("Siege of " + _hall.getName() + " scheduled for " + _hall.getSiegeDate().getTime() + ".");
 		_hall.updateSiegeStatus(SiegeStatus.REGISTERING);
 		unSpawnSiegeGuards();
@@ -413,10 +413,20 @@ public abstract class ClanHallSiegeEngine extends Script implements Siegable
 	public void updateSiege()
 	{
 		cancelSiegeTask();
-		_siegeTask = ThreadPool.schedule(new PrepareOwner(), _hall.getNextSiegeTime() - 3600000);
+		schedulePreparation();
 		LOGGER.config(_hall.getName() + " siege scheduled for " + _hall.getSiegeDate().getTime() + ".");
 	}
 	
+	private void schedulePreparation()
+	{
+		_siegeTask = ThreadPool.schedule(new PrepareOwner(), preparationDelay(_hall.getNextSiegeTime(), System.currentTimeMillis()));
+	}
+
+	static long preparationDelay(long nextSiegeTime, long now)
+	{
+		return Math.max(1L, nextSiegeTime - now - 3600000L);
+	}
+
 	public void cancelSiegeTask()
 	{
 		if (_siegeTask != null)
