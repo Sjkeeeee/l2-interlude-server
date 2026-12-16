@@ -59,7 +59,7 @@ public class BuyListData implements IXmlReader
 	{
 		_buyLists.clear();
 		parseDatapackDirectory("data/buylists", false);
-		if (GeneralConfig.CUSTOM_BUYLIST_LOAD)
+		if (GeneralConfig.CUSTOM_BUYLIST_LOAD && new File("data/buylists/custom").exists())
 		{
 			parseDatapackDirectory("data/buylists/custom", false);
 		}

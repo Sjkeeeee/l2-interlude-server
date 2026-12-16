@@ -3,7 +3,7 @@
 cd "$(dirname "$0")/game" || exit 1
 JAVA="${JAVA:-java}"
 [ -x "../runtime/java/bin/java" ] && JAVA=../runtime/java/bin/java
-JOPTS=$(cat java.cfg)
+JOPTS=$(tr -d '\r' < java.cfg)
 CRASHES=0
 while true; do
   $JAVA $JOPTS -jar ../libs/GameServer.jar
