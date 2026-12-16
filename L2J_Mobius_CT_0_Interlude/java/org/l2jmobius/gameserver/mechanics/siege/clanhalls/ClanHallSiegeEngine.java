@@ -309,8 +309,7 @@ public abstract class ClanHallSiegeEngine extends Script implements Siegable
 			onSiegeEnds();
 			_attackers.clear();
 			_hall.updateNextSiege();
-			schedulePreparation();
-			_hall.updateSiegeStatus(SiegeStatus.REGISTERING);
+			reopenRegistration();
 			final SystemMessage sm = new SystemMessage(SystemMessageId.THE_SIEGE_OF_S1_HAS_BEEN_CANCELED_DUE_TO_LACK_OF_INTEREST);
 			sm.addString(_hall.getName());
 			World.broadcastToAllOnlinePlayers(sm);
@@ -415,6 +414,16 @@ public abstract class ClanHallSiegeEngine extends Script implements Siegable
 		cancelSiegeTask();
 		schedulePreparation();
 		LOGGER.config(_hall.getName() + " siege scheduled for " + _hall.getSiegeDate().getTime() + ".");
+	}
+	
+	/**
+	 * After an empty siege is cancelled and the next date is set, schedules the next preparation
+	 * (relative delay, one hour before the next siege) and reopens registration, as in aCis rev 409.
+	 */
+	protected void reopenRegistration()
+	{
+		schedulePreparation();
+		_hall.updateSiegeStatus(SiegeStatus.REGISTERING);
 	}
 	
 	private void schedulePreparation()
