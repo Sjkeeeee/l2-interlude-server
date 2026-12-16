@@ -85,6 +85,22 @@
 | Valakas 29028 | Necklace of Valakas 6657 выдаётся по одному в отдельной группе 100%. Все 36 групп Mobius полностью совпали с aCis по ID, количеству и шансам. В обеих таблицах десять одинаковых групп адены, вместе 128–168 млн при x1. | В aCis есть 37-я группа из четырёх High-Grade Life Stone 8751 с шансом 100%. В XML Mobius эта группа отсутствует. |
 
 Сверка статическая. На стенде 9 декабря уже видели Ring of Baium и выпадение наград Valakas при проверке через **doDie**. Список увиденных наград Valakas не идентифицирует предмет 6657 отдельно. Повторный бой для сверки XML не требовался. [Запись проверки в плане](./CODEX_PLAN.md#9-baium-and-valakas-drop-verification--static--live) · [Один розыгрыш группы при x1](https://github.com/Sjkeeeee/l2-interlude-server/pull/22)
+## 2026-12-14 · Задача 10 · Внешние ворота и билеты Teleporter
+
+[PR №40](https://github.com/Sjkeeeee/l2-interlude-server/pull/40).
+
+- Ветка **codex/castle-costs**, база **2495c9f1**, правка **14ce6f8e125dd1faf09a16181d21e7b27777e2f6**. В списке Kendrew **0355573.xml** раздел найма телепортера теперь содержит Teleporter3 **7930** по цене 120 000 аден из действующего каталога Mobius. В разделе наёмников Kendrew есть мечник **7923** за 60 000. Состав списка телепортеров Schuttgart подтверждён данными предметов Mobius и списком **355572** в aCis. [Списки покупки aCis](https://gitlab.com/Tryskell/acis_public/-/blob/55ff8a4ec7e186d9816cd549246b4cf1f59c9f12/aCis_datapack/data/xml/buyLists.xml)
+
+| Строка сравнения | Mobius | aCis **55ff8a4e** |
+| --- | --- | --- |
+| Наружные ворота ×2, ×3, ×5 без владельца печати | 3 000 000 / 4 000 000 / 5 000 000 | 300 000 / 400 000 / 500 000 |
+| Модификатор Seal of Strife | Dawn ×0,8 и Dusk ×3 | Dawn ×0,8 и Dusk ×3 |
+| Цена одного Teleporter в XML магазина | 120 000 | 100 000 |
+| Сколько можно поставить | Один каждого ID. Пять вариантов у Aden и Rune, три у остальных замков | Один каждого ID, те же 31 ID в девяти замках |
+
+- Цены покупки в таблице взяты из XML. В Mobius меню показывает цену списка, а списание использует налоговый профиль продавца. В aCis окно Mercenary Manager показывает цену без налога, а обработчик покупки применяет налог замка, если продавец к нему привязан. Дополнительно в Mobius действует общий лимит наёмников замка из **Siege.ini**. [Настройки ворот Mobius](https://github.com/Sjkeeeee/l2-interlude-server/blob/2495c9f164d559cd619cfc9d766efed6a669d9f9/L2J_Mobius_CT_0_Interlude/dist/game/config/Feature.ini#L47) · [Код расчёта ворот aCis](https://gitlab.com/Tryskell/acis_public/-/blob/55ff8a4ec7e186d9816cd549246b4cf1f59c9f12/aCis_gameserver/java/net/sf/l2j/gameserver/model/actor/instance/CastleChamberlain.java#L729)
+- Проверены схема XML и все девять списков продажи. Они содержат те же 31 ID телепортеров, что aCis, с лимитом одного размещения каждого ID. **ant jar** на Java **27.0.1.1** прошёл. Проверка статическая.
+- Открыт вопрос исходных цен Interlude для ворот и билетов. Руководство Prima 2004 года приводит 115 000 аден за телепортера в более ранней версии игры. Для изменения экономики нужен датированный источник по Interlude. [Prima Official Game Guide, раздел Mercenaries](https://lineage2ertheia.com/css/images/placeholders/Lineage%20Ii%20-%20Prima%20Game%20Guide%202004.pdf#page=139)
 
 ## 2026-12-13 · задача 4 · рейды фантомов
 
