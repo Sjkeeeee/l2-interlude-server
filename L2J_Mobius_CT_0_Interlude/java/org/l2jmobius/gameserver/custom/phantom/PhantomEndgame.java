@@ -163,7 +163,7 @@ public final class PhantomEndgame
 	public static final AtomicLong MARKET_BUYS = new AtomicLong();
 	public static final AtomicLong SIEGE_REGS = new AtomicLong();
 	public static final AtomicLong SIEGE_JOINS = new AtomicLong();
-	public static final AtomicLong ENGRAVES = new AtomicLong();
+	public static final AtomicLong SEAL_ATTEMPTS = new AtomicLong();
 	public static final AtomicLong OLY_REGS = new AtomicLong();
 	
 	private static final List<RaidGroup> RAIDS_ACTIVE = new java.util.concurrent.CopyOnWriteArrayList<>();
@@ -205,7 +205,7 @@ public final class PhantomEndgame
 	
 	public static String stats()
 	{
-		return "Endgame: raids=" + RAIDS.get() + " (active " + RAIDS_ACTIVE.size() + ", kills " + RAID_KILLS.get() + ", wipes " + RAID_WIPES.get() + ", epics " + EPICS.get() + ") marketBuys=" + MARKET_BUYS.get() + " siegeRegs=" + SIEGE_REGS.get() + " siegeJoins=" + SIEGE_JOINS.get() + " engraves=" + ENGRAVES.get() + " olyRegs=" + OLY_REGS.get();
+		return "Endgame: raids=" + RAIDS.get() + " (active " + RAIDS_ACTIVE.size() + ", kills " + RAID_KILLS.get() + ", wipes " + RAID_WIPES.get() + ", epics " + EPICS.get() + ") marketBuys=" + MARKET_BUYS.get() + " siegeRegs=" + SIEGE_REGS.get() + " siegeJoins=" + SIEGE_JOINS.get() + " sealAttempts=" + SEAL_ATTEMPTS.get() + " olyRegs=" + OLY_REGS.get();
 	}
 	
 	public static List<String> raidSummary()
@@ -594,7 +594,7 @@ public final class PhantomEndgame
 				for (PhantomBrain m : members)
 				{
 					final Player mp = m.getPlayer();
-					sb.append(' ').append(PhantomGear.archetype(mp).charAt(0)).append(mp.getLevel()).append(" hp").append((int) ((mp.getCurrentHp() * 100) / mp.getMaxHp())).append(" d").append((int) mp.calculateDistance2D(boss)).append(' ').append(mp.getAI().getIntention()).append(mp.getTarget() == boss ? "@B" : (mp.getTarget() instanceof Npc n ? "@" + n.getId() : ""));
+					sb.append(' ').append(PhantomGear.archetype(mp).charAt(0)).append(mp.getLevel()).append(" hp").append((int) ((mp.getCurrentHp() * 100) / mp.getMaxHp())).append(" mp").append((int) ((mp.getCurrentMp() * 100) / Math.max(1, mp.getMaxMp()))).append(" d").append((int) mp.calculateDistance2D(boss)).append(' ').append(mp.getAI().getIntention()).append(mp.getTarget() == boss ? "@B" : (mp.getTarget() instanceof Npc n ? "@" + n.getId() : ""));
 				}
 				LOGGER.info(sb.toString());
 			}
@@ -1376,7 +1376,7 @@ public final class PhantomEndgame
 						b.walker().clear();
 						p.setTarget(a);
 						p.useMagic(seal, false, false);
-						ENGRAVES.incrementAndGet();
+						SEAL_ATTEMPTS.incrementAndGet();
 						return true;
 					}
 				}
