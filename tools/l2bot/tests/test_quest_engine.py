@@ -16,6 +16,7 @@ from l2bot.data.spawns import spawn_search_points
 from l2bot.data.travel import mithril_mines_landing
 from sim.fake_client import FakeClient
 from sim.world_factory import make_world
+from sim.acis_fixture import requires_acis_datapack
 
 
 def scenario(quest_id, cond, *, level=None):
@@ -43,6 +44,7 @@ class QuestEngineTests(unittest.IsolatedAsyncioTestCase):
         client.world.me.mp = 5
         return client, controller, goal
 
+    @requires_acis_datapack
     async def test_solo_melee_resumes_mithril_walk_after_a_low_mana_fight(self):
         client, controller, goal = self.mithril_resume()
         with patch.object(controller, "_run_mission", AsyncMock()) as mission:
@@ -56,6 +58,7 @@ class QuestEngineTests(unittest.IsolatedAsyncioTestCase):
         self.assertNotIn(("sit",), client.events)
         self.assertEqual(client.world.me.mp, 5)
 
+    @requires_acis_datapack
     async def test_mithril_resume_still_checks_health_combat_and_caster_mana(self):
         for hp, role, fighting in ((45, "melee_dd", False), (100, "mage", False), (100, "melee_dd", True)):
             with self.subTest(hp=hp, role=role, fighting=fighting):
@@ -69,6 +72,7 @@ class QuestEngineTests(unittest.IsolatedAsyncioTestCase):
                     self.assertFalse(await controller.tick())
                 mission.assert_not_awaited()
 
+    @requires_acis_datapack
     async def test_mithril_walk_keeps_trying_after_combat_while_the_route_shortens(self):
         for advances in (True, False):
             with self.subTest(advances=advances):
@@ -172,6 +176,7 @@ class QuestEngineTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(client.events[0], ("item", 9))
         self.assertEqual(client.first_hit[mob.object_id], client.world.me.object_id)
 
+    @requires_acis_datapack
     async def test_world_spawn_is_used_for_hunt_but_not_script_spawn(self):
         client, controller, quest = scenario(401, 2)
         step = next(step for step in quest.steps if step.id == "collect_bronze_swords")

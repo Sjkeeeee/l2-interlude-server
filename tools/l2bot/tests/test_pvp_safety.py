@@ -10,6 +10,7 @@ from l2bot.protocol.game import GameClient
 from l2bot.world.state import Actor, PartyMember
 from sim.fake_client import FakeClient
 from sim.world_factory import make_world
+from sim.acis_fixture import requires_acis_datapack
 
 
 class PlayerSafetyTests(unittest.IsolatedAsyncioTestCase):
@@ -75,6 +76,7 @@ class PlayerSafetyTests(unittest.IsolatedAsyncioTestCase):
         self.assertGreater(world.me.distance_to(foreign), before)
         self.assertTrue(all(event[0] == "move" for event in client.events))
 
+    @requires_acis_datapack
     def test_area_damage_is_skipped_near_an_unrelated_player(self):
         world = make_world(level=40)
         client = FakeClient(world)

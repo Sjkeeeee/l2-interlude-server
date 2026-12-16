@@ -17,6 +17,7 @@ from l2bot.data.quests import load_quests
 from l2bot.world.state import Actor, PartyMember, SkillKnown, WorldState
 from sim.fake_client import FakeClient as SimClient
 from sim.world_factory import make_world
+from sim.acis_fixture import requires_acis_datapack
 
 
 class FakeClient:
@@ -614,6 +615,7 @@ class QuestAssistTests(IsolatedAsyncioTestCase):
         fighter.client.world.leader_target_id = 0
         self.assertEqual(coordinator.assist_target(fighter), 100)
 
+    @requires_acis_datapack
     def test_defense_fallback_filters_quest_raid_player_stale_dead_far_and_idle(self):
         import time
         coordinator, (owner, fighter) = self.make_party(("quester", "fighter"))

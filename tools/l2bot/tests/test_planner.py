@@ -22,6 +22,7 @@ from l2bot.protocol import opcodes as op
 from l2bot.world.state import Actor, InventoryItem, WorldState
 from sim.fake_client import FakeClient
 from sim.world_factory import make_world
+from sim.acis_fixture import requires_acis_datapack
 
 
 class ModeTests(unittest.TestCase):
@@ -42,6 +43,7 @@ class ModeTests(unittest.TestCase):
 
 
 class ProfessionLearningTests(unittest.IsolatedAsyncioTestCase):
+    @requires_acis_datapack
     async def test_class_change_replans_and_honors_learning_mode(self):
         quest = load_quests()[409]
         for mode in ("ask", "auto_full", "off"):
@@ -71,6 +73,7 @@ class ProfessionLearningTests(unittest.IsolatedAsyncioTestCase):
 
 
 class SkillTreeTests(unittest.TestCase):
+    @requires_acis_datapack
     def test_elven_mystic_heal_needs_book(self) -> None:
         nodes = skill_nodes_for_class(25)
         heal = next(n for n in nodes if n.skill_id == 1011 and n.level == 1)
@@ -87,6 +90,7 @@ class SkillTreeTests(unittest.TestCase):
 
 
 class PlannerTests(unittest.TestCase):
+    @requires_acis_datapack
     def test_ready_when_sp_and_book(self) -> None:
         plan = build_plan(
             class_id=25,
@@ -100,6 +104,7 @@ class PlannerTests(unittest.TestCase):
         self.assertIn(1011, ready_ids)
         self.assertTrue(format_ask(plan).startswith("Доступны новые скиллы:"))
 
+    @requires_acis_datapack
     def test_need_sp_no_travel_candidates(self) -> None:
         plan = build_plan(
             class_id=25,
@@ -114,6 +119,7 @@ class PlannerTests(unittest.TestCase):
         msgs = format_need_reports(plan)
         self.assertTrue(any("Не хватает SP" in m for m in msgs))
 
+    @requires_acis_datapack
     def test_need_book_but_others_ready(self) -> None:
         # книги только на Shield 1040 (1058); Heal 1011 (1152) нет
         plan = build_plan(
@@ -184,6 +190,7 @@ if __name__ == "__main__":
     unittest.main()
 
 class ShopAndGateTests(unittest.TestCase):
+    @requires_acis_datapack
     def test_shop_hint_uses_xml_name_not_alias(self) -> None:
         from l2bot.data.skilltree import shops_for_item
         from l2bot.ai.planner import _shop_hint
@@ -197,6 +204,7 @@ class ShopAndGateTests(unittest.TestCase):
         self.assertIn("Gentler", hint)
         self.assertNotIn("gentler", hint)
 
+    @requires_acis_datapack
     def test_town_gatekeepers_skip_event_and_prefer_roxxy(self) -> None:
         from l2bot.data.travel import (
             is_event_gatekeeper,

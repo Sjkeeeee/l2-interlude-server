@@ -8,6 +8,7 @@ from l2bot.config.loader import HuntConfig, PartyConfig
 from l2bot.data.zones import load_zones, recommend_zones
 from l2bot.world.state import Actor, WorldState
 from sim.fake_client import FakeClient
+from sim.acis_fixture import requires_acis_datapack
 
 
 class ZoneRouteTests(unittest.IsolatedAsyncioTestCase):
@@ -168,6 +169,7 @@ class ZoneRouteTests(unittest.IsolatedAsyncioTestCase):
 
 
 class TwoHopRouteTests(unittest.TestCase):
+    @requires_acis_datapack
     def test_route_counts_second_gatekeeper_hop_live_q211(self):
         # Живой Q211: к Gorr у Флорана из Гирана бот выбирал Giran Harbor (41 тыс. от цели).
         from l2bot.data.travel import gatekeeper_routes

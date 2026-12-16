@@ -10,9 +10,11 @@ from l2bot.data.quests import scripted_quest_mob_ids
 from sim.fake_client import FakeClient
 from sim.q409 import STEP
 from sim.world_factory import make_world
+from sim.acis_fixture import requires_acis_datapack
 
 
 class TargetSafetyTests(unittest.IsolatedAsyncioTestCase):
+    @requires_acis_datapack
     async def test_nearest_and_direct_engage_respect_raid_toggle_and_quest_scope(self):
         client = FakeClient(make_world())
         raid = client.spawn(20, 25001, 60)  # data/xml/npcs/25000-25999.xml, Greyclaw Kutus
@@ -38,6 +40,7 @@ class TargetSafetyTests(unittest.IsolatedAsyncioTestCase):
             self.assertIsNone(combat.live(unlabelled.object_id))
         self.assertIsNone(combat.live(quest.object_id))
 
+    @requires_acis_datapack
     def test_area_skill_respects_raid_and_scripted_bystanders(self):
         client = FakeClient(make_world(level=40))
         target = client.spawn(20, 20545, 60)

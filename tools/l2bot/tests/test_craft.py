@@ -11,6 +11,7 @@ from l2bot.protocol.buffer import PacketWriter
 from l2bot.protocol.game import GameClient
 from sim.fake_client import FakeClient
 from sim.world_factory import make_world
+from sim.acis_fixture import requires_acis_datapack
 
 
 class CraftTests(unittest.IsolatedAsyncioTestCase):
@@ -34,6 +35,7 @@ class CraftTests(unittest.IsolatedAsyncioTestCase):
             PacketWriter().c(0xAF).d(1).to_bytes(),
         ])
 
+    @requires_acis_datapack
     async def test_craft_refuses_unknown_unlearned_and_missing_materials(self):
         recipe = load_recipes()[1]
         client = FakeClient(make_world())
@@ -47,6 +49,7 @@ class CraftTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn("материалов", (await craft_item(client, recipe.id, lambda: False))[1])
         client.make_recipe.assert_not_awaited()
 
+    @requires_acis_datapack
     async def test_companion_crafts_once_and_reports_after_inventory_update(self):
         recipe = load_recipes()[1]
         world = make_world()
@@ -73,6 +76,7 @@ class CraftTests(unittest.IsolatedAsyncioTestCase):
 
 
 class CraftWaitTests(unittest.IsolatedAsyncioTestCase):
+    @requires_acis_datapack
     async def test_craft_command_waits_for_combat_window_live(self):
         # Живой прогон: «крафт 1» сразу после боя получил отказ «Крафт возможен в безопасном окне».
         import time as _time

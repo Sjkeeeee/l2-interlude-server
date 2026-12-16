@@ -21,6 +21,7 @@ from l2bot.protocol import opcodes as op
 from l2bot.world.state import PetKind, PetState
 from sim.fake_client import FakeClient
 from sim.world_factory import make_world
+from sim.acis_fixture import requires_acis_datapack
 
 
 def make_controller(class_id, level, prefer="auto"):
@@ -40,6 +41,7 @@ class SecondProfessionTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(await run_profession_quest(controller, lambda: False), controller.progress_text())
         self.assertEqual(client.events, [("quests",)])
 
+    @requires_acis_datapack
     def test_all_second_quests_and_paths_use_consistent_class_mark_and_master_data(self):
         quests = load_quests()
         paths = [path for path in load_class_paths() if path.profession_level == 2]
@@ -64,6 +66,7 @@ class SecondProfessionTests(unittest.IsolatedAsyncioTestCase):
                 chosen = pick_profession_quest(first.source_class_id, prefer=path.target_slug)
                 self.assertEqual(chosen.quest_id, first.path_quest_id)
 
+    @requires_acis_datapack
     async def test_each_second_class_selects_its_three_trials_and_changes_at_the_master(self):
         quests = load_quests()
         paths = [path for path in load_class_paths() if path.profession_level == 2]
@@ -833,6 +836,7 @@ class SecondProfessionTests(unittest.IsolatedAsyncioTestCase):
                         client.put_item(drop.id, drop.id, drop.count)
                 self.assertEqual(_eligible_step(controller, quest)[0], conclusion)
 
+    @requires_acis_datapack
     async def test_q216_learns_ring_recipe_and_resumes_partial_crafting(self):
         quest = load_quests()[216]
         step = next(step for step in quest.steps if step.id == "craft_journeyman_rings")
@@ -896,6 +900,7 @@ class SecondProfessionTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(client.events.count(("sit",)), expected_rests)
                 self.assertEqual(_eligible_step(controller, quest)[0].id, "finish_with_valkon")
 
+    @requires_acis_datapack
     async def test_q221_crafts_the_key_before_opening_the_titan_box(self):
         quest = load_quests()[221]
         step = next(step for step in quest.steps if step.id == "craft_titan_key")
@@ -1230,6 +1235,7 @@ class SecondProfessionTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(_eligible_step(controller, quest)[0], repeat)
         self.assertEqual(await _run_step(controller, quest, repeat, lambda: False), (True, ""))
 
+    @requires_acis_datapack
     async def test_q230_stops_travel_when_the_current_lara_material_arrives(self):
         quest = load_quests()[230]
         step = next(s for s in quest.steps if s.id == "collect_lara_3_1_at_3")
@@ -1314,6 +1320,7 @@ class SecondProfessionTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(await _run_step(controller, quest, fight, lambda: False), (True, ""))
         self.assertEqual([call.args[0] for call in client.pet_action.await_args_list], [op.PET_ATTACK, op.PET_STOP])
 
+    @requires_acis_datapack
     async def test_q230_all_six_duels_use_the_same_servitor_until_the_victory_crystal(self):
         quest = load_quests()[230]
         for step in (s for s in quest.steps if s.summon_duel_active_item_id):
@@ -1410,6 +1417,7 @@ class SecondProfessionTests(unittest.IsolatedAsyncioTestCase):
         client.use_skill.assert_awaited_once_with(summon_id, ctrl=False)
         self.assertEqual(world.item_count(victory.id), 1)
 
+    @requires_acis_datapack
     async def test_q230_heals_the_duelling_servitor_without_hitting_or_reselecting_the_opponent(self):
         quest = load_quests()[230]
         step = next(s for s in quest.steps if s.id == "win_duel_belthus")
@@ -1467,6 +1475,7 @@ class SecondProfessionTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(client.events, [("action", opponent.object_id)])
         self.assertEqual([call.args[0] for call in client.pet_action.await_args_list], [op.PET_ATTACK, op.PET_STOP])
 
+    @requires_acis_datapack
     async def test_q230_does_not_start_on_a_wounded_opponent_or_replace_a_duelling_servitor(self):
         quest = load_quests()[230]
         step = next(s for s in quest.steps if s.summon_duel_active_item_id)

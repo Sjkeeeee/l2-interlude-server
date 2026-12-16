@@ -13,6 +13,7 @@ from l2bot.protocol.game import GameClient
 from l2bot.world.state import PartyMember
 from sim.fake_client import FakeClient
 from sim.world_factory import make_world
+from sim.acis_fixture import requires_acis_datapack
 
 HEAL = 1011
 GROUP_HEAL = 1219
@@ -192,6 +193,7 @@ class SupportTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(world.own_cast_hit_time_ms, 0)
             self.assertEqual(world.own_cast_until, 0)
 
+    @requires_acis_datapack
     async def test_party_healer_uses_potion_under_attack_without_casting_a_nuke(self):
         bot = self.make_companion(leader_hp=20)
         world = bot.client.world
@@ -294,6 +296,7 @@ class SupportTests(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(await bot._maybe_heal())
         bot._cast_on.assert_awaited_once()
 
+    @requires_acis_datapack
     async def test_resurrection_is_blocked_in_combat_and_requires_approval_for_disabled_skill(self):
         bot = self.make_companion()
         world = bot.client.world
@@ -312,6 +315,7 @@ class SupportTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(bot._cast_on.await_args.args, (5, RESURRECTION))
         bot._cast_on.assert_awaited_once()
 
+    @requires_acis_datapack
     async def test_cure_uses_observed_debuff_type_and_negate_level(self):
         bot = self.make_companion()
         world = bot.client.world
@@ -342,6 +346,7 @@ class SupportTests(unittest.IsolatedAsyncioTestCase):
         client._dispatch(0xEE, PacketWriter().c(0xEE).d(0).d(5).d(0).to_bytes())
         self.assertEqual(world.active_effects(5), {})
 
+    @requires_acis_datapack
     async def test_weaker_buff_is_skipped_even_when_forced(self):
         bot = self.make_companion()
         world = bot.client.world
@@ -354,6 +359,7 @@ class SupportTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(await bot._maybe_buff(force=True))
         self.assertEqual(bot._cast_on.await_args.args, (6, SHIELD))
 
+    @requires_acis_datapack
     async def test_group_buff_does_not_overwrite_other_recipient(self):
         bot = self.make_companion()
         bot.client.learn(CHANT_OF_SHIELDING)

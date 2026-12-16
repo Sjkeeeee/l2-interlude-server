@@ -17,6 +17,7 @@ from l2bot.protocol import opcodes as op
 from l2bot.protocol.buffer import PacketReader, PacketWriter
 from l2bot.protocol.game import GameClient
 from l2bot.protocol.transport import frame
+from sim.acis_fixture import requires_acis_datapack
 
 
 class TeleportArrivalTests(unittest.IsolatedAsyncioTestCase):
@@ -42,6 +43,7 @@ class TeleportArrivalTests(unittest.IsolatedAsyncioTestCase):
 
 
 class PartySkillCombatTests(unittest.TestCase):
+    @requires_acis_datapack
     def test_heal_and_buff_do_not_block_safe_quest_dialogue_live_q226(self):
         from l2bot.ai.learner import Safety
         from l2bot.world.state import PartyMember
@@ -150,6 +152,7 @@ class UserInfoParseTests(unittest.TestCase):
         client._on_user_info(PacketReader(prefix))
         self.assertEqual(client.world.inventory_weight_limit, 1000)
 
+    @requires_acis_datapack
     def test_inventory_delta_updates_weight_after_userinfo(self) -> None:
         from l2bot.data.shops import SOE_ID, item_data
         from l2bot.world.state import InventoryItem, WorldState

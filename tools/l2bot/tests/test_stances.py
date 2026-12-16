@@ -14,6 +14,7 @@ from l2bot.protocol.buffer import PacketWriter
 from l2bot.protocol.game import GameClient
 from sim.fake_client import FakeClient
 from sim.world_factory import make_world
+from sim.acis_fixture import requires_acis_datapack
 
 VICIOUS_STANCE = 312
 INFINITY_BLADE = 3578
@@ -48,6 +49,7 @@ class StanceTests(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(await combat.maintain_stance(automatic=False))
         self.assertEqual([event[:2] for event in client.events], [("skill", VICIOUS_STANCE)] * 2)
 
+    @requires_acis_datapack
     async def test_auto_disabled_stance_and_seeded_server_proc_do_not_send_casts(self):
         client = FakeClient(make_world(level=80))
         world = client.world

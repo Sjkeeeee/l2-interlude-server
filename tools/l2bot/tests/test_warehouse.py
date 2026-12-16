@@ -9,6 +9,7 @@ from l2bot.protocol.game import GameClient
 from l2bot.world.state import InventoryItem, WarehouseList
 from sim.fake_client import FakeClient
 from sim.world_factory import make_world
+from sim.acis_fixture import requires_acis_datapack
 
 
 class WarehouseTests(unittest.IsolatedAsyncioTestCase):
@@ -30,6 +31,7 @@ class WarehouseTests(unittest.IsolatedAsyncioTestCase):
             PacketWriter().c(0x32).d(1).d(900).d(2).to_bytes(),
         ])
 
+    @requires_acis_datapack
     async def test_approved_town_mission_deposits_and_withdraws_configured_quantities(self):
         keeper = next(row for row in warehouse_keepers() if row.npc_id == 30005)
         world = make_world(x=keeper.x, y=keeper.y, z=keeper.z)

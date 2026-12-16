@@ -18,6 +18,7 @@ from l2bot.data.zones import load_zones
 from sim.fake_client import FakeClient
 from sim.q409 import QUEST, STEP, WIND_STRIKE, combat_client
 from sim.world_factory import make_world
+from sim.acis_fixture import requires_acis_datapack
 
 
 # data/xml/npcs/20000-20999.xml
@@ -30,6 +31,7 @@ class CombatTests(unittest.IsolatedAsyncioTestCase):
         client = combat_client(**kwargs)
         return client, Combat(client, clock=client.clock, sleep=client.sleep)
 
+    @requires_acis_datapack
     async def test_kill_stays_on_one_lizard_kites_and_lands_first_hit(self):
         client, combat = self.make_combat()
         reach = int(npc_attack_reach(STEP.mob_ids[0]))
@@ -59,6 +61,7 @@ class CombatTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(all(distance <= stats.cast_range for distance in distances))
         self.assertEqual(client.first_hit, {mob.object_id: client.world.me.object_id})
 
+    @requires_acis_datapack
     async def test_quest_kiting_at_the_edge_cannot_pull_the_party_beyond_the_hunt_area(self):
         client = FakeClient(make_world(x=1000))
         combat = Combat(client, hunt=HuntConfig(radius=1000), clock=client.clock, sleep=client.sleep)
@@ -82,6 +85,7 @@ class CombatTests(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(world.sitting)
         self.assertEqual(client.events, [("stand",)])
 
+    @requires_acis_datapack
     async def test_kite_yields_to_spell_when_retreat_step_is_blocked(self):
         client, combat = self.make_combat()
         client.world.me.class_id = 29
@@ -203,6 +207,7 @@ class CombatTests(unittest.IsolatedAsyncioTestCase):
         self.assertNotIn(("action", mob.object_id), client.events)
         self.assertEqual(client.world.target_id, 0)
 
+    @requires_acis_datapack
     async def test_potion_threshold_stock_and_reuse(self):
         client, combat = self.make_combat(hp=70)
         combat.hunt.potion_hp_percent = 70
@@ -274,6 +279,7 @@ class CombatTests(unittest.IsolatedAsyncioTestCase):
         client.world.last_aggressors[mob.object_id] = time.time()
         self.assertTrue(await combat.maybe_escape(mob))
 
+    @requires_acis_datapack
     async def test_cannot_outrun_melee_mob_fights_on_live_q409(self):
         # Раунд 3: оракул бежал от Vuku Orc Fighter той же скорости и погиб в спину.
         client, combat = self.make_combat(hp=90)
@@ -307,6 +313,7 @@ class CombatTests(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(await combat.maybe_escape(mob))
         self.assertFalse(any(e[0] == "move" for e in client.events))
 
+    @requires_acis_datapack
     def test_outrun_needs_clear_margin_live_round4(self):
         client, combat = self.make_combat()
         mob = client.spawn(10, 20017, 60)  # 108.9
@@ -348,6 +355,7 @@ class CombatTests(unittest.IsolatedAsyncioTestCase):
                 await combat.engage(mob, [WIND_STRIKE])
                 self.assertEqual([row[0] for row in client.events], ["action", event])
 
+    @requires_acis_datapack
     async def test_mana_potion_requires_inventory_and_uses_xml_reuse(self):
         client, combat = self.make_combat(mp=4)
         mob = client.spawn(10, KELTIR, 80)
@@ -404,6 +412,7 @@ class CombatTests(unittest.IsolatedAsyncioTestCase):
         client.world.me.class_id = 1  # Warrior
         self.assertFalse(await combat.regenerate(HuntConfig(sit_hp_percent=20), before_pull=True))
 
+    @requires_acis_datapack
     async def test_assist_uses_leader_target_but_skips_players_raid_and_servitors(self):
         from l2bot.world.state import Actor
 
@@ -453,6 +462,7 @@ class CombatTests(unittest.IsolatedAsyncioTestCase):
                 await companion._assist()
                 self.assertEqual(bool(client.events), expect_events, client.events)
 
+    @requires_acis_datapack
     async def test_weak_priority_and_clan_pull_both_respect_candidate_range(self):
         client = FakeClient(make_world(level=40))
         combat = Combat(client, role="mage", clock=client.clock, sleep=client.sleep)
@@ -467,6 +477,7 @@ class CombatTests(unittest.IsolatedAsyncioTestCase):
         client.start_combat(friend.object_id)
         self.assertEqual(combat.find(300), near)
 
+    @requires_acis_datapack
     async def test_ranged_role_backs_out_of_melee_before_casting(self):
         client, combat = self.make_combat()
         reach = npc_attack_reach(KELTIR)
@@ -476,6 +487,7 @@ class CombatTests(unittest.IsolatedAsyncioTestCase):
         self.assertGreater(client.world.me.distance_to(mob), reach)
         self.assertLessEqual(client.world.me.distance_to(mob), skill_combat_stats(WIND_STRIKE, 5).cast_range)
 
+    @requires_acis_datapack
     async def test_ordinary_attack_uses_xml_bow_or_melee_range(self):
         for name, weapon_id in (("sword", 1), ("bow", 13)):
             with self.subTest(weapon=name):
@@ -502,6 +514,7 @@ class CombatTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(client.events[-1], ("attack", mob.object_id))
         self.assertNotIn("move", [e[0] for e in client.events])
 
+    @requires_acis_datapack
     async def test_quest_fight_nearby_uses_fighter_skills_live_cruma(self):
         # Живой прогон TestDD: _fight_nearby передавал только магические HUNT_SKILLS — у бойца n=0 навыков.
         client = FakeClient(make_world(level=39, class_id=1))
@@ -520,6 +533,7 @@ class CombatTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(seen)
         self.assertIn(3, seen[0])
 
+    @requires_acis_datapack
     async def test_weapon_restricted_skills_skip_wrong_weapon_live_warrior(self):
         # Живой прогон: Warrior с мечом пытался кастовать Power Shot (только лук, castRange 700) и не бил.
         self.assertFalse(skill_combat_stats(56, 9).allows_weapon("SWORD"))

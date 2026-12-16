@@ -15,6 +15,7 @@ from l2bot.protocol import opcodes as op
 from l2bot.protocol.buffer import PacketWriter
 from l2bot.protocol.game import GameClient
 from l2bot.world.state import SkillKnown
+from sim.acis_fixture import requires_acis_datapack
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -88,6 +89,7 @@ class SkillFilterTests(unittest.TestCase):
 
 
 class TrainerDataTests(unittest.TestCase):
+    @requires_acis_datapack
     def test_esrandell_near_elf_spawn(self) -> None:
         # спавн эльфийского мистика ~46045, 41251; тренер Esrandell 45919, 52414
         t = nearest_trainer(25, 46045, 41251)

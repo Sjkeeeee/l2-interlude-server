@@ -15,6 +15,7 @@ from l2bot.geo.conv import (
 )
 from l2bot.geo.pathfind import find_path
 from l2bot.world.state import Actor, WorldState
+from sim.acis_fixture import requires_acis_datapack
 
 
 FIXTURE = Path(__file__).parent / "fixtures" / "geo" / "16_10_conv.dat"
@@ -81,6 +82,7 @@ class PathTests(unittest.IsolatedAsyncioTestCase):
         self.assertIsNone(find_path(self.map, self.start, (*cell_center(8, 0), 64), 0))
         self.assertIsNone(find_path(self.map, self.start, self.goal, 0, max_nodes=1))
 
+    @requires_acis_datapack
     def test_uses_actual_npc_aggro_and_can_route_around_observed_exposure(self):
         calm, aggressive = 16019, 20545
         self.assertEqual(npc_combat_info(calm).aggro_range, 0)
