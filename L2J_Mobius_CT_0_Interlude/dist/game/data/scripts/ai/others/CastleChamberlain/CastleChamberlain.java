@@ -824,7 +824,7 @@ public class CastleChamberlain extends Script
 						final NpcHtmlMessage html;
 						final int tax = (st.hasMoreTokens()) ? Integer.parseInt(st.nextToken()) : 0;
 						final int taxLimit = getTaxLimit();
-						if (tax > taxLimit)
+						if ((tax < 0) || (tax > taxLimit))
 						{
 							html = getHtmlPacket(player, npc, "castletoohightaxrate.html");
 							html.replace("%tax_limit%", Integer.toString(taxLimit));
