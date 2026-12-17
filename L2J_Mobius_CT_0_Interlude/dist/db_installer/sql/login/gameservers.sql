@@ -6,4 +6,3 @@ CREATE TABLE IF NOT EXISTS `gameservers` (
   PRIMARY KEY (`server_id`)
 ) DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-INSERT INTO `gameservers` VALUES ('2', '-2ad66b3f483c22be097019f55c8abdf0', '');
