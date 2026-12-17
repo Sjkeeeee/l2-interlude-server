@@ -43,6 +43,10 @@ from l2bot.world.state import (
 
 LOGGER = logging.getLogger("l2bot.game")
 
+# Mobius Player.sitDown/standUp schedule a 2500 ms animation.
+# The loopback QA client leaves a small scheduling margin.
+_MOBIUS_WAIT_ANIMATION = 2.65
+
 PARTY_SUPPORT_TYPES = frozenset({
     "BALANCE_LIFE", "BUFF", "CANCEL_DEBUFF", "COMBATPOINTHEAL", "HEAL", "HEAL_PERCENT",
     "HEAL_STATIC", "HOT", "MANAHEAL", "MANAHEAL_PERCENT", "MANARECHARGE", "MPHOT",
@@ -91,6 +95,8 @@ class GameClient:
         self._teleport_sequence = 0
         self._appeared_sequence = 0
         self._appearance_lock = asyncio.Lock()
+        self._wait_type_lock = asyncio.Lock()
+        self._mobius_sitting_at: float | None = None
         self._quest_event = asyncio.Event()
         self._inventory_event = asyncio.Event()
         self._level_seen = 0
@@ -245,12 +251,26 @@ class GameClient:
         )
 
     async def sit(self) -> None:
-        await self._send(PacketWriter().c(op.C_WAIT_TYPE).d(0).to_bytes())
-        self.world.sitting = True
+        async with self._wait_type_lock:
+            await self._send(PacketWriter().c(op.C_WAIT_TYPE).d(0).to_bytes())
+            if self.profile.name == "mobius" and not self.world.sitting:
+                self._mobius_sitting_at = time.monotonic()
+            self.world.sitting = True
 
     async def stand(self) -> None:
-        await self._send(PacketWriter().c(op.C_WAIT_TYPE).d(1).to_bytes())
-        self.world.sitting = False
+        async with self._wait_type_lock:
+            sitting_at = self._mobius_sitting_at
+            if sitting_at is not None:
+                # The server ignores a stand sent before the sit animation ends.
+                remaining = sitting_at + _MOBIUS_WAIT_ANIMATION - time.monotonic()
+                if remaining > 0:
+                    await asyncio.sleep(remaining)
+            await self._send(PacketWriter().c(op.C_WAIT_TYPE).d(1).to_bytes())
+            if sitting_at is not None:
+                # Mobius's AI rejects moves until the stand animation is done.
+                await asyncio.sleep(_MOBIUS_WAIT_ANIMATION)
+                self._mobius_sitting_at = None
+            self.world.sitting = False
 
     async def pet_action(self, action: int) -> None:
         await self._send(PacketWriter().c(op.C_ACTION_USE).d(action).d(0).c(0).to_bytes())
