@@ -27,8 +27,19 @@ foreach ($jar in @('GameServer.jar', 'LoginServer.jar')) {
 
 # 3) database: clean shutdown
 $adm = Join-Path $Root 'runtime\mariadb\bin\mariadb-admin.exe'
-if (Test-Path -LiteralPath $adm) {
+$listener = Get-NetTCPConnection -State Listen -LocalAddress '127.0.0.1' -LocalPort $port -ErrorAction SilentlyContinue
+if ($listener) {
+    $mariadbd = Join-Path $Root 'runtime\mariadb\bin\mariadbd.exe'
+    $running = Get-Process -Id $listener.OwningProcess -ErrorAction SilentlyContinue
+    if (!$running -or $running.Path -ine $mariadbd -or !(Test-Path -LiteralPath $adm)) {
+        Write-Error "MariaDB listener on port $port does not belong to this installation."
+        exit 1
+    }
     Write-Host 'Stopping MariaDB ...'
-    & $adm --protocol=tcp -h127.0.0.1 "-P$port" -uroot shutdown 2>$null
+    & $adm --protocol=tcp '--host=127.0.0.1' "--port=$port" '--user=root' shutdown 2>$null
+    if ($LASTEXITCODE -ne 0) {
+        Write-Error "Could not shut down MariaDB on 127.0.0.1:$port."
+        exit 1
+    }
 }
 Write-Host 'Done.'
