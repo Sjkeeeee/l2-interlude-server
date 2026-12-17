@@ -156,7 +156,7 @@ public class Heal extends AbstractEffect
 			}
 			mAtkMul = 4;
 		}
-		else
+		else if (sps || bss)
 		{
 			mAtkMul = bss ? mAtkMul * 4 : mAtkMul + 1;
 		}
