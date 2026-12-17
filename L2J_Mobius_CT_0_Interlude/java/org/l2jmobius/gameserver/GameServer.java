@@ -451,7 +451,12 @@ public class GameServer
 		LOGGER.info(StringUtil.concat(getClass().getSimpleName(), ": Maximum number of connected players is ", ServerConfig.MAXIMUM_ONLINE_USERS, "."));
 		LOGGER.info(StringUtil.concat(getClass().getSimpleName(), ": Server loaded in ", ((System.currentTimeMillis() - START_TIME) / 1000), " seconds."));
 		
-		new ConnectionManager<>(new InetSocketAddress(ServerConfig.PORT_GAME), GameClient::new, new GamePacketHandler());
+		final InetSocketAddress gameAddress = switch (ServerConfig.GAMESERVER_HOSTNAME)
+		{
+			case "", "*", "0.0.0.0" -> new InetSocketAddress(ServerConfig.PORT_GAME);
+			default -> new InetSocketAddress(ServerConfig.GAMESERVER_HOSTNAME, ServerConfig.PORT_GAME);
+		};
+		new ConnectionManager<>(gameAddress, GameClient::new, new GamePacketHandler());
 		
 		LoginServerThread.getInstance().start();
 		
