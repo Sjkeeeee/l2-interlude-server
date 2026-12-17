@@ -2622,8 +2622,11 @@ public abstract class Creature extends WorldObject
 			getAI().stopAITask();
 		}
 		
-		// Enable AI.
-		_disabledAI = false;
+		// Reset normal AI on decay, but preserve a stage seal across scripted teleports.
+		if (!isNpc() || !asNpc().isStageSealed())
+		{
+			_disabledAI = false;
+		}
 		
 		_onCreatureSkillUse = null;
 		
