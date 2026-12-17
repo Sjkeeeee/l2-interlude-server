@@ -182,6 +182,11 @@ public class SevenSigns
 		}
 		else
 		{
+			if (isMinorPeriod() && (_lastSave.getTimeInMillis() > 7))
+			{
+				_nextPeriodChange.setTimeInMillis(_lastSave.getTimeInMillis());
+			}
+
 			setCalendarForNextPeriodChange();
 			milliToChange = getMilliToPeriodChange();
 		}
@@ -191,6 +196,11 @@ public class SevenSigns
 		LOGGER.info("SevenSigns: Next period begins in " + TimeUtil.formatDuration(milliToChange));
 	}
 	
+	private boolean isMinorPeriod()
+	{
+		return (_activePeriod == PERIOD_COMP_RECRUITING) || (_activePeriod == PERIOD_COMP_RESULTS);
+	}
+
 	private boolean isNextPeriodChangeInPast()
 	{
 		final Calendar lastPeriodChange = Calendar.getInstance();
@@ -214,9 +224,8 @@ public class SevenSigns
 			case PERIOD_COMP_RECRUITING:
 			case PERIOD_COMP_RESULTS:
 			{
-				// because of the short duration of this period, just check it from last save
-				lastPeriodChange.setTimeInMillis(_lastSave.getTimeInMillis() + PERIOD_MINOR_LENGTH);
-				break;
+				final long periodStart = _lastSave.getTimeInMillis();
+				return (periodStart > 7) && (System.currentTimeMillis() >= (periodStart + PERIOD_MINOR_LENGTH));
 			}
 		}
 		
@@ -986,7 +995,11 @@ public class SevenSigns
 				ps.setInt(18 + i, SevenSignsFestival.getInstance().getAccumulatedBonus(i));
 			}
 			
-			_lastSave = Calendar.getInstance();
+			// A save during a minor period must not shift the persisted transition deadline.
+			if (!isMinorPeriod() || (_lastSave.getTimeInMillis() <= 7))
+			{
+				_lastSave = Calendar.getInstance();
+			}
 			ps.setLong(18 + SevenSignsFestival.FESTIVAL_COUNT, _lastSave.getTimeInMillis());
 			ps.execute();
 		}
@@ -1598,6 +1611,8 @@ public class SevenSigns
 				}
 			}
 			
+			// Keep the start of the new minor period stable across shutdown and daily saves.
+			_lastSave = Calendar.getInstance();
 			// Make sure all Seven Signs data is saved for future use.
 			saveSevenSignsData();
 			saveSevenSignsStatus();
@@ -1609,6 +1624,10 @@ public class SevenSigns
 			spawnSevenSignsNPC();
 			
 			LOGGER.info("SevenSigns: The " + getCurrentPeriodName() + " period has begun!");
+			if (isMinorPeriod())
+			{
+				_nextPeriodChange.setTimeInMillis(_lastSave.getTimeInMillis());
+			}
 			setCalendarForNextPeriodChange();
 			
 			final SevenSignsPeriodChange sspc = new SevenSignsPeriodChange();
