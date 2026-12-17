@@ -23,8 +23,10 @@ package conquerablehalls.BanditStronghold;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -71,6 +73,7 @@ public class BanditStronghold extends ClanHallSiegeEngine
 	
 	private static final int ROYAL_FLAG = 35422;
 	private static final int FLAG_RED = 35423;
+	private static final int FLAG_PURPLE = 35427;
 	
 	private static final int ALLY_1 = 35428;
 	private static final int ALLY_2 = 35429;
@@ -428,29 +431,31 @@ public class BanditStronghold extends ClanHallSiegeEngine
 	{
 		if (_hall.isInSiege())
 		{
-			final int npcId = npc.getId();
-			for (int keys : _data.keySet())
-			{
-				if (_data.get(keys).npc == npcId)
-				{
-					removeParticipant(keys, true);
-				}
-			}
-			
 			synchronized (this)
 			{
+				// Associate the death with the spawned warrior, not the chosen template:
+				// more than one clan can choose the same warrior type.
+				final Integer defeated = _data.entrySet().stream().filter(e -> e.getValue().warrior == npc).map(Entry::getKey).findFirst().orElse(null);
+				if (defeated == null)
+				{
+					return;
+				}
+
+				removeParticipant(defeated, true);
 				final List<Integer> clanIds = new ArrayList<>(_data.keySet());
 				if (_firstPhase)
 				{
-					if (((clanIds.size() == 1) && (_hall.getOwnerId() <= 0)) || (_data.get(clanIds.get(0)).npc == 0))
+					if ((clanIds.size() == 1) && (_hall.getOwnerId() == 0))
 					{
+						_winner = ClanTable.getInstance().getClan(clanIds.get(0));
 						_missionAccomplished = true;
 						cancelSiegeTask();
 						endSiege();
 					}
-					else if ((_data.size() == 2) && (_hall.getOwnerId() > 0))
+					else if ((clanIds.size() == 2) && _data.containsKey(_hall.getOwnerId()))
 					{
 						cancelSiegeTask();
+						_siegeTask = ThreadPool.schedule(new SiegeEnds(), 2400000);
 						_firstPhase = false;
 						_hall.getSiegeZone().setActive(false);
 						for (int doorId : INNER_DOORS_TO_OPEN)
@@ -479,11 +484,11 @@ public class BanditStronghold extends ClanHallSiegeEngine
 						}, 300000);
 					}
 				}
-				else
+				else if (clanIds.size() == 1)
 				{
 					_missionAccomplished = true;
 					_winner = ClanTable.getInstance().getClan(clanIds.get(0));
-					removeParticipant(clanIds.get(0), false);
+					cancelSiegeTask();
 					endSiege();
 				}
 			}
@@ -505,7 +510,7 @@ public class BanditStronghold extends ClanHallSiegeEngine
 	@Override
 	public void prepareOwner()
 	{
-		if (_hall.getOwnerId() > 0)
+		if ((_hall.getOwnerId() > 0) && !_data.containsKey(_hall.getOwnerId()))
 		{
 			registerClan(ClanTable.getInstance().getClan(_hall.getOwnerId()));
 		}
@@ -556,7 +561,9 @@ public class BanditStronghold extends ClanHallSiegeEngine
 			}
 		}
 		
-		ThreadPool.schedule(() ->
+		_winner = null;
+		_firstPhase = true;
+		_siegeTask = ThreadPool.schedule(() ->
 		{
 			for (int door : OUTTER_DOORS_TO_OPEN)
 			{
@@ -565,7 +572,8 @@ public class BanditStronghold extends ClanHallSiegeEngine
 			
 			_hall.getZone().banishNonSiegeParticipants();
 			
-			startSiege();
+			// The grace period is over. Enter the shared combat lifecycle once.
+			super.startSiege();
 		}, 300000);
 	}
 	
@@ -591,7 +599,7 @@ public class BanditStronghold extends ClanHallSiegeEngine
 	@Override
 	public void endSiege()
 	{
-		if (_hall.getOwnerId() > 0)
+		if ((_hall.getOwnerId() > 0) && (!_firstPhase || (_missionAccomplished && (getWinner() != null))))
 		{
 			final Clan clan = ClanTable.getInstance().getClan(_hall.getOwnerId());
 			clan.setHideoutId(0);
@@ -606,7 +614,7 @@ public class BanditStronghold extends ClanHallSiegeEngine
 	{
 		if (!_data.isEmpty())
 		{
-			for (int clanId : _data.keySet())
+			for (int clanId : new ArrayList<>(_data.keySet()))
 			{
 				if (_hall.getOwnerId() == clanId)
 				{
@@ -664,9 +672,14 @@ public class BanditStronghold extends ClanHallSiegeEngine
 	
 	void doSpawns(int clanId, ClanData data)
 	{
+		if (_firstPhase && (clanId == _hall.getOwnerId()))
+		{
+			return;
+		}
+
 		try
 		{
-			final NpcTemplate mahumTemplate = NpcData.getInstance().getTemplate(data.npc);
+			final NpcTemplate mahumTemplate = NpcData.getInstance().getTemplate(data.npc != 0 ? data.npc : ALLY_2);
 			final NpcTemplate flagTemplate = NpcData.getInstance().getTemplate(data.flag);
 			if (flagTemplate == null)
 			{
@@ -726,7 +739,7 @@ public class BanditStronghold extends ClanHallSiegeEngine
 		getAttackers().put(clanId, sc);
 		
 		final ClanData data = new ClanData();
-		data.flag = ROYAL_FLAG + _data.size();
+		data.flag = clanId == _hall.getOwnerId() ? ROYAL_FLAG : FLAG_RED + (int) _data.keySet().stream().filter(id -> id != _hall.getOwnerId()).count();
 		data.players.add(clan.getLeaderId());
 		_data.put(clanId, data);
 		
@@ -904,6 +917,7 @@ public class BanditStronghold extends ClanHallSiegeEngine
 			
 			rset.close();
 			statement.close();
+			normalizeLegacyFlags(con);
 		}
 		catch (Exception e)
 		{
@@ -911,6 +925,67 @@ public class BanditStronghold extends ClanHallSiegeEngine
 		}
 	}
 	
+	/**
+	 * Older registrations allocated the royal slot to the first challenger.
+	 * Reassign only that legacy layout; retain all clans, warriors and members.
+	 */
+	private void normalizeLegacyFlags(Connection con) throws SQLException
+	{
+		final int owner = _hall.getOwnerId();
+		if (_data.entrySet().stream().allMatch(e -> e.getKey() == owner ? e.getValue().flag == ROYAL_FLAG : (e.getValue().flag >= FLAG_RED) && (e.getValue().flag <= FLAG_PURPLE)))
+		{
+			return;
+		}
+
+		final List<Entry<Integer, ClanData>> entries = new ArrayList<>(_data.entrySet());
+		entries.sort(Comparator.comparingInt(e -> e.getValue().flag));
+		final Map<Integer, Integer> newFlags = new HashMap<>();
+		int challengerFlag = FLAG_RED;
+		for (Entry<Integer, ClanData> entry : entries)
+		{
+			final int flag = entry.getKey() == owner ? ROYAL_FLAG : challengerFlag++;
+			if (flag > FLAG_PURPLE)
+			{
+				throw new SQLException("Too many Bandit Stronghold challengers in stored registrations.");
+			}
+			newFlags.put(entry.getKey(), flag);
+		}
+
+		// Flag is the primary key. Replace only this hall's rows atomically so a
+		// former royal-slot holder can move without colliding with another flag.
+		con.setAutoCommit(false);
+		try (PreparedStatement clear = con.prepareStatement(SQL_CLEAR_CLAN);
+			PreparedStatement insert = con.prepareStatement(SQL_SAVE_CLAN))
+		{
+			clear.setInt(1, _hall.getId());
+			if (clear.executeUpdate() != entries.size())
+			{
+				throw new SQLException("Stored registrations changed while normalizing Bandit Stronghold flags.");
+			}
+			for (Entry<Integer, ClanData> entry : entries)
+			{
+				insert.setInt(1, _hall.getId());
+				insert.setInt(2, newFlags.get(entry.getKey()));
+				insert.setInt(3, entry.getValue().npc);
+				insert.setInt(4, entry.getKey());
+				insert.addBatch();
+			}
+			insert.executeBatch();
+			con.commit();
+		}
+		catch (SQLException e)
+		{
+			con.rollback();
+			throw e;
+		}
+		finally
+		{
+			con.setAutoCommit(true);
+		}
+
+		newFlags.forEach((clanId, flag) -> _data.get(clanId).flag = flag);
+	}
+
 	private void loadAttackerMembers(int clanId)
 	{
 		try (Connection con = DatabaseFactory.getConnection())
