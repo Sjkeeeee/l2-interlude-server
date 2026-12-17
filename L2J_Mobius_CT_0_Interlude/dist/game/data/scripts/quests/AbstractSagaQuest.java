@@ -1143,7 +1143,7 @@ public abstract class AbstractSagaQuest extends Quest
 			}
 			else
 			{
-				giveItems(player, _items[3], getRandom(1, 4));
+				giveItems(player, _items[3], 1);
 			}
 		}
 	}

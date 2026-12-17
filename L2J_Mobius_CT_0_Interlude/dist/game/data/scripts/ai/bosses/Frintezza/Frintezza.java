@@ -1352,6 +1352,7 @@ public class Frintezza extends Script
 					startQuestTimer("close", 1000, npc, null);
 					startQuestTimer("attack_stop", 1000, npc, null);
 					startQuestTimer("room1_del", 1000, npc, null);
+					startQuestTimer("room2_del", 1000, npc, null);
 					startQuestTimer("room3_del", 1000, npc, null);
 					startQuestTimer("minions_despawn", 1000, npc, null);
 					GrandBossManager.getInstance().setStatus(FRINTEZZA, DORMANT);

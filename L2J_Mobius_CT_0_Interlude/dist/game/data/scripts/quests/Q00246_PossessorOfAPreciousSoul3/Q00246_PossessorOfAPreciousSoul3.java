@@ -247,7 +247,7 @@ public class Q00246_PossessorOfAPreciousSoul3 extends Quest
 			{
 				for (Player member : player.getParty().getMembers())
 				{
-					if (member.calculateDistance3D(npc) > PlayerConfig.ALT_PARTY_RANGE)
+					if (!member.isSubClassActive() || (member.calculateDistance3D(npc) > PlayerConfig.ALT_PARTY_RANGE))
 					{
 						continue;
 					}
@@ -260,7 +260,7 @@ public class Q00246_PossessorOfAPreciousSoul3 extends Quest
 					}
 				}
 			}
-			else
+			else if (player.isSubClassActive())
 			{
 				pst = player.getQuestState(getName());
 				if ((pst != null) && pst.isCond(4) && !hasQuestItems(player, RAIN_SONG))

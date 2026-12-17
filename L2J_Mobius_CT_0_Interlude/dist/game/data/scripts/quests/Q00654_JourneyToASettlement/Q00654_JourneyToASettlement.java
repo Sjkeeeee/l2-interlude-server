@@ -43,7 +43,7 @@ public class Q00654_JourneyToASettlement extends Quest
 	private static final int CANYON_ANTELOPE_SLAVE = 21295;
 	
 	// Drop
-	private static final int DROP_CHANCE = 30; // Retail 30%
+	private static final int DROP_CHANCE = 5; // Retail 5% (aCis rev 409)
 	private static final int DROP_AMOUNT = 1; // Retail 1
 	
 	public Q00654_JourneyToASettlement()

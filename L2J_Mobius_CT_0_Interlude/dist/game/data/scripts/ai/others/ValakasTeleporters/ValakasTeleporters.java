@@ -95,6 +95,10 @@ public class ValakasTeleporters extends Script
 					int status = GrandBossManager.getInstance().getStatus(29028);
 					if (((status == 0) || (status == 1)) && (qs.getInt("allowEnter") == 1))
 					{
+						if (status == 0)
+						{
+							playerCount = 0;
+						}
 						if (playerCount >= 200)
 						{
 							htmltext = "31385-03.htm";
@@ -166,6 +170,10 @@ public class ValakasTeleporters extends Script
 		{
 			case 31540: // Watcher of Valakas Klein
 			{
+				if (GrandBossManager.getInstance().getStatus(29028) == 0)
+				{
+					playerCount = 0;
+				}
 				if (playerCount < 50)
 				{
 					return "31540-01.htm";

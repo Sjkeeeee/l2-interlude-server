@@ -64,8 +64,9 @@ public class Q00241_PossessorOfAPreciousSoul1 extends Quest
 	private static final int VIRGILS_LETTER = 7677;
 	
 	// Rewards
-	private static final int CRIMSON_MOSS_CHANCE = 30;
-	private static final int MALRUK_SUCCUBUS_CLAW_CHANCE = 60;
+	private static final int CRIMSON_MOSS_CHANCE = 10;
+	private static final int MALRUK_SUCCUBUS_CLAW_CHANCE = 10;
+	private static final int MALRUK_SUCCUBUS_TUREN_CLAW_CHANCE = 12;
 	
 	public Q00241_PossessorOfAPreciousSoul1()
 	{
@@ -481,7 +482,8 @@ public class Q00241_PossessorOfAPreciousSoul1 extends Quest
 				}
 				
 				st = partyMember.getQuestState(getName());
-				if ((MALRUK_SUCCUBUS_CLAW_CHANCE >= getRandom(100)) && (getQuestItemsCount(partyMember, MALRUK_SUCCUBUS_CLAW) < 10))
+				final int clawChance = (npc.getId() == MALRUK_SUCCUBUS_TUREN) ? MALRUK_SUCCUBUS_TUREN_CLAW_CHANCE : MALRUK_SUCCUBUS_CLAW_CHANCE;
+				if ((getRandom(100) < clawChance) && (getQuestItemsCount(partyMember, MALRUK_SUCCUBUS_CLAW) < 10))
 				{
 					giveItems(partyMember, MALRUK_SUCCUBUS_CLAW, 1);
 					if (getQuestItemsCount(partyMember, MALRUK_SUCCUBUS_CLAW) == 10)
@@ -508,7 +510,7 @@ public class Q00241_PossessorOfAPreciousSoul1 extends Quest
 				}
 				
 				st = partyMember.getQuestState(getName());
-				if ((CRIMSON_MOSS_CHANCE >= getRandom(100)) && (getQuestItemsCount(partyMember, CRIMSON_MOSS) < 5))
+				if ((getRandom(100) < CRIMSON_MOSS_CHANCE) && (getQuestItemsCount(partyMember, CRIMSON_MOSS) < 5))
 				{
 					giveItems(partyMember, CRIMSON_MOSS, 1);
 					if (getQuestItemsCount(partyMember, CRIMSON_MOSS) == 5)
