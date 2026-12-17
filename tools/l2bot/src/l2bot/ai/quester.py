@@ -1067,6 +1067,7 @@ async def _fight_nearby(
 TRAVEL_REST_HP = 80   # квестовый переход по полям агрессивных мобов — выходим почти с полным HP
 TRAVEL_REST_MP = 50
 TRAVEL_REST_LIMIT = 150.0
+Q409_REST_RETRY_LIMIT = 150.0
 TRAVEL_COMBAT_WINDOW = 3.0
 
 
@@ -1145,6 +1146,20 @@ async def _recover_q409_between_steps(controller: QuestController, should_abort)
         LOGGER.info("q409_rest_blocked hp=%d mp=%d", world.hp_percent(), world.mp_percent())
         return controller.safety.reason(client) or "бой продолжается"
     await _rest_before_travel(controller, unsafe)
+    # Отдых перед переходом прерывается, если рядом ещё числится недавний агрессор,
+    # и встаёт с низким HP. Пока безопасно и HP ниже порога безопасности, отдыхаем снова
+    # (живой Q409: отдых 7 с, HP 36 -> 39 %, шаг обрывался «мало HP»).
+    deadline = time.monotonic() + Q409_REST_RETRY_LIMIT
+    while (
+        not unsafe()
+        and getattr(world.me, "max_hp", 1) and world.hp_percent() < getattr(controller.safety, "min_hp", 50)
+        and time.monotonic() < deadline
+    ):
+        hp_before = world.hp_percent()
+        await _rest_before_travel(controller, unsafe)
+        if world.hp_percent() <= hp_before and not getattr(world, "sitting", False):
+            # Отдых ничего не дал: дальше ждать нечего.
+            break
     LOGGER.info("q409_rest_end hp=%d mp=%d", world.hp_percent(), world.mp_percent())
     if unsafe():
         return controller.safety.reason(client) or "бой продолжается"

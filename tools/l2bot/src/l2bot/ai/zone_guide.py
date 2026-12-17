@@ -163,13 +163,17 @@ async def _travel_to_point(
         timeout = min(600.0, max(90.0, distance() / ROUTE_WALK_SPEED))
         return await _walk_far(client, *goal, aborting, arrive, timeout=timeout, avoid_aggro=avoid_aggro)
 
+    # Цель в городе: телепорт в поле по пути (живой Q409: Gludin -> Abandoned Camp) оставляет
+    # бота среди агрессивных мобов без геодаты до города.
+    goal_in_town = town_at(x, y) is not None
+
     async def finish() -> tuple[bool, str]:
         # после телепорта цель может быть всё ещё далеко: следующий прыжок через врата, а не 30 тыс. пешком
         # (живой Q211: SoE → Деревня Тёмных Эльфов → Глудио, потом 8 мин пешком к Kash в Дион)
         for _ in range(2):
             if distance() <= 8000 or aborting():
                 break
-            hopped, _note = await _gatekeeper_towards(client, x, y, aborting, better_than_walk=True)
+            hopped, _note = await _gatekeeper_towards(client, x, y, aborting, better_than_walk=True, town=goal_in_town)
             if not hopped:
                 break
         return (True, "") if await walk() else (False, "После телепорта не дошёл до точки.")
@@ -197,7 +201,7 @@ async def _travel_to_point(
     can_recall_first = distance() > WALK_FIRST_DISTANCE and escape_scroll_oid() is not None
     approach_limit = WALK_FIRST_DISTANCE if can_recall_first else 40_000
     teleported, note = await _gatekeeper_towards(
-        client, x, y, aborting, better_than_walk=True, approach_limit=approach_limit,
+        client, x, y, aborting, better_than_walk=True, approach_limit=approach_limit, town=goal_in_town,
     )
     if teleported:
         return await finish()
@@ -213,7 +217,7 @@ async def _travel_to_point(
             return True, ""
         if distance() <= 8000:
             return await finish()
-        teleported, note = await _gatekeeper_towards(client, x, y, aborting, better_than_walk=True)
+        teleported, note = await _gatekeeper_towards(client, x, y, aborting, better_than_walk=True, town=goal_in_town)
         if teleported or distance() <= 25000:
             return await finish()
 
@@ -224,7 +228,7 @@ async def _travel_to_point(
         # до цели 58 000 — бот трижды писал «нет подходящего телепорта»). Берём любой маршрут через врата.
         # Из Orc Barracks без свитка путь к Richlin начинается за обычным радиусом поиска.
         teleported, note2 = await _gatekeeper_towards(
-            client, x, y, aborting, better_than_walk=False, approach_limit=80_000,
+            client, x, y, aborting, better_than_walk=False, approach_limit=80_000, town=goal_in_town,
         )
         if teleported:
             return await finish()
