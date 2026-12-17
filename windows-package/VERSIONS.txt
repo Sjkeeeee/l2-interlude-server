@@ -1,8 +1,8 @@
 L2Mobius-Interlude-Server package - pinned versions
 ===================================================
-Server        : fork Sjkeeeee/l2-interlude-server, main after stage 2 part 1 (2026-12-17; combat formulas and key Interlude skills checked against aCis rev 409: cancel, magic failure, cubic damage, heal spiritshots, Fear, Anchor, hero skills, ALLY target)
+Server        : fork Sjkeeeee/l2-interlude-server, main after stage 2 (2026-12-17; part 1 combat formulas and key Interlude skills checked against aCis rev 409; PRs #96-#100 merged: Stakato Nest duplicate spawn, castle tax lower bound, Seven Signs short phases kept across restart, Valakas stage seal kept on teleport)
                 https://github.com/Sjkeeeee/l2-interlude-server
-Source commit : 94fe5f95 (code; only this note changed after it)
+Source commit : ba4c5274 (code; only this note changed after it)
                 L2J_Mobius CT_0_Interlude with phantom players, server stages, rate presets,
                 quest and siege fixes, headless startup, auto-restart and DB backups
                 built with Eclipse Temurin 27.0.1.1+4 + Ant 1.10.15
