@@ -23,8 +23,10 @@ package conquerablehalls.BanditStronghold;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -71,6 +73,7 @@ public class BanditStronghold extends ClanHallSiegeEngine
 	
 	private static final int ROYAL_FLAG = 35422;
 	private static final int FLAG_RED = 35423;
+	private static final int FLAG_PURPLE = 35427;
 	
 	private static final int ALLY_1 = 35428;
 	private static final int ALLY_2 = 35429;
@@ -914,6 +917,7 @@ public class BanditStronghold extends ClanHallSiegeEngine
 			
 			rset.close();
 			statement.close();
+			normalizeLegacyFlags(con);
 		}
 		catch (Exception e)
 		{
@@ -921,6 +925,67 @@ public class BanditStronghold extends ClanHallSiegeEngine
 		}
 	}
 	
+	/**
+	 * Older registrations allocated the royal slot to the first challenger.
+	 * Reassign only that legacy layout; retain all clans, warriors and members.
+	 */
+	private void normalizeLegacyFlags(Connection con) throws SQLException
+	{
+		final int owner = _hall.getOwnerId();
+		if (_data.entrySet().stream().allMatch(e -> e.getKey() == owner ? e.getValue().flag == ROYAL_FLAG : (e.getValue().flag >= FLAG_RED) && (e.getValue().flag <= FLAG_PURPLE)))
+		{
+			return;
+		}
+
+		final List<Entry<Integer, ClanData>> entries = new ArrayList<>(_data.entrySet());
+		entries.sort(Comparator.comparingInt(e -> e.getValue().flag));
+		final Map<Integer, Integer> newFlags = new HashMap<>();
+		int challengerFlag = FLAG_RED;
+		for (Entry<Integer, ClanData> entry : entries)
+		{
+			final int flag = entry.getKey() == owner ? ROYAL_FLAG : challengerFlag++;
+			if (flag > FLAG_PURPLE)
+			{
+				throw new SQLException("Too many Bandit Stronghold challengers in stored registrations.");
+			}
+			newFlags.put(entry.getKey(), flag);
+		}
+
+		// Flag is the primary key. Replace only this hall's rows atomically so a
+		// former royal-slot holder can move without colliding with another flag.
+		con.setAutoCommit(false);
+		try (PreparedStatement clear = con.prepareStatement(SQL_CLEAR_CLAN);
+			PreparedStatement insert = con.prepareStatement(SQL_SAVE_CLAN))
+		{
+			clear.setInt(1, _hall.getId());
+			if (clear.executeUpdate() != entries.size())
+			{
+				throw new SQLException("Stored registrations changed while normalizing Bandit Stronghold flags.");
+			}
+			for (Entry<Integer, ClanData> entry : entries)
+			{
+				insert.setInt(1, _hall.getId());
+				insert.setInt(2, newFlags.get(entry.getKey()));
+				insert.setInt(3, entry.getValue().npc);
+				insert.setInt(4, entry.getKey());
+				insert.addBatch();
+			}
+			insert.executeBatch();
+			con.commit();
+		}
+		catch (SQLException e)
+		{
+			con.rollback();
+			throw e;
+		}
+		finally
+		{
+			con.setAutoCommit(true);
+		}
+
+		newFlags.forEach((clanId, flag) -> _data.get(clanId).flag = flag);
+	}
+
 	private void loadAttackerMembers(int clanId)
 	{
 		try (Connection con = DatabaseFactory.getConnection())
