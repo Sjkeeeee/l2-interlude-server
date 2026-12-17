@@ -428,29 +428,31 @@ public class BanditStronghold extends ClanHallSiegeEngine
 	{
 		if (_hall.isInSiege())
 		{
-			final int npcId = npc.getId();
-			for (int keys : _data.keySet())
-			{
-				if (_data.get(keys).npc == npcId)
-				{
-					removeParticipant(keys, true);
-				}
-			}
-			
 			synchronized (this)
 			{
+				// Associate the death with the spawned warrior, not the chosen template:
+				// more than one clan can choose the same warrior type.
+				final Integer defeated = _data.entrySet().stream().filter(e -> e.getValue().warrior == npc).map(Entry::getKey).findFirst().orElse(null);
+				if (defeated == null)
+				{
+					return;
+				}
+
+				removeParticipant(defeated, true);
 				final List<Integer> clanIds = new ArrayList<>(_data.keySet());
 				if (_firstPhase)
 				{
-					if (((clanIds.size() == 1) && (_hall.getOwnerId() <= 0)) || (_data.get(clanIds.get(0)).npc == 0))
+					if ((clanIds.size() == 1) && (_hall.getOwnerId() == 0))
 					{
+						_winner = ClanTable.getInstance().getClan(clanIds.get(0));
 						_missionAccomplished = true;
 						cancelSiegeTask();
 						endSiege();
 					}
-					else if ((_data.size() == 2) && (_hall.getOwnerId() > 0))
+					else if ((clanIds.size() == 2) && _data.containsKey(_hall.getOwnerId()))
 					{
 						cancelSiegeTask();
+						_siegeTask = ThreadPool.schedule(new SiegeEnds(), 2400000);
 						_firstPhase = false;
 						_hall.getSiegeZone().setActive(false);
 						for (int doorId : INNER_DOORS_TO_OPEN)
@@ -479,11 +481,11 @@ public class BanditStronghold extends ClanHallSiegeEngine
 						}, 300000);
 					}
 				}
-				else
+				else if (clanIds.size() == 1)
 				{
 					_missionAccomplished = true;
 					_winner = ClanTable.getInstance().getClan(clanIds.get(0));
-					removeParticipant(clanIds.get(0), false);
+					cancelSiegeTask();
 					endSiege();
 				}
 			}
@@ -505,7 +507,7 @@ public class BanditStronghold extends ClanHallSiegeEngine
 	@Override
 	public void prepareOwner()
 	{
-		if (_hall.getOwnerId() > 0)
+		if ((_hall.getOwnerId() > 0) && !_data.containsKey(_hall.getOwnerId()))
 		{
 			registerClan(ClanTable.getInstance().getClan(_hall.getOwnerId()));
 		}
@@ -556,7 +558,9 @@ public class BanditStronghold extends ClanHallSiegeEngine
 			}
 		}
 		
-		ThreadPool.schedule(() ->
+		_winner = null;
+		_firstPhase = true;
+		_siegeTask = ThreadPool.schedule(() ->
 		{
 			for (int door : OUTTER_DOORS_TO_OPEN)
 			{
@@ -565,7 +569,8 @@ public class BanditStronghold extends ClanHallSiegeEngine
 			
 			_hall.getZone().banishNonSiegeParticipants();
 			
-			startSiege();
+			// The grace period is over. Enter the shared combat lifecycle once.
+			super.startSiege();
 		}, 300000);
 	}
 	
@@ -591,7 +596,7 @@ public class BanditStronghold extends ClanHallSiegeEngine
 	@Override
 	public void endSiege()
 	{
-		if (_hall.getOwnerId() > 0)
+		if ((_hall.getOwnerId() > 0) && (!_firstPhase || (_missionAccomplished && (getWinner() != null))))
 		{
 			final Clan clan = ClanTable.getInstance().getClan(_hall.getOwnerId());
 			clan.setHideoutId(0);
@@ -606,7 +611,7 @@ public class BanditStronghold extends ClanHallSiegeEngine
 	{
 		if (!_data.isEmpty())
 		{
-			for (int clanId : _data.keySet())
+			for (int clanId : new ArrayList<>(_data.keySet()))
 			{
 				if (_hall.getOwnerId() == clanId)
 				{
@@ -664,9 +669,14 @@ public class BanditStronghold extends ClanHallSiegeEngine
 	
 	void doSpawns(int clanId, ClanData data)
 	{
+		if (_firstPhase && (clanId == _hall.getOwnerId()))
+		{
+			return;
+		}
+
 		try
 		{
-			final NpcTemplate mahumTemplate = NpcData.getInstance().getTemplate(data.npc);
+			final NpcTemplate mahumTemplate = NpcData.getInstance().getTemplate(data.npc != 0 ? data.npc : ALLY_2);
 			final NpcTemplate flagTemplate = NpcData.getInstance().getTemplate(data.flag);
 			if (flagTemplate == null)
 			{
@@ -726,7 +736,7 @@ public class BanditStronghold extends ClanHallSiegeEngine
 		getAttackers().put(clanId, sc);
 		
 		final ClanData data = new ClanData();
-		data.flag = ROYAL_FLAG + _data.size();
+		data.flag = clanId == _hall.getOwnerId() ? ROYAL_FLAG : FLAG_RED + (int) _data.keySet().stream().filter(id -> id != _hall.getOwnerId()).count();
 		data.players.add(clan.getLeaderId());
 		_data.put(clanId, data);
 		
