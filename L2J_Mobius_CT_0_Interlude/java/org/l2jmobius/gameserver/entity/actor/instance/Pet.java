@@ -60,6 +60,7 @@ import org.l2jmobius.gameserver.entity.item.instance.Item;
 import org.l2jmobius.gameserver.entity.item.type.ArmorType;
 import org.l2jmobius.gameserver.entity.item.type.WeaponType;
 import org.l2jmobius.gameserver.entity.itemcontainer.Inventory;
+import org.l2jmobius.gameserver.entity.itemcontainer.ItemContainer;
 import org.l2jmobius.gameserver.entity.itemcontainer.PetInventory;
 import org.l2jmobius.gameserver.entity.zone.ZoneId;
 import org.l2jmobius.gameserver.handler.IItemHandler;
@@ -557,6 +558,17 @@ public class Pet extends Summon
 			if ((target.getItemLootShedule() != null) && ((target.getOwnerId() == getOwner().getObjectId()) || getOwner().isInLooterParty(target.getOwnerId())))
 			{
 				target.resetOwnerTimer();
+			}
+			
+			// A pet stack at its maximum was clamped by changeCount and the picked up rest was lost: leave it on the ground.
+			if (target.isStackable() && !target.getTemplate().hasExImmediateEffect() && (!getOwner().isInParty() || (getOwner().getParty().getDistributionType() == PartyDistributionType.FINDERS_KEEPERS)))
+			{
+				final Item existing = _inventory.getItemByItemId(target.getId());
+				if ((existing != null) && ItemContainer.isStackOverflow(target.getId(), existing.getCount(), target.getCount()))
+				{
+					sendPacket(ActionFailed.STATIC_PACKET);
+					return;
+				}
 			}
 			
 			// Remove from the ground!

@@ -32,6 +32,7 @@ import org.l2jmobius.gameserver.entity.actor.Npc;
 import org.l2jmobius.gameserver.entity.actor.Player;
 import org.l2jmobius.gameserver.entity.item.enums.ItemProcessType;
 import org.l2jmobius.gameserver.entity.item.instance.Item;
+import org.l2jmobius.gameserver.entity.itemcontainer.ItemContainer;
 import org.l2jmobius.gameserver.entity.itemcontainer.PlayerInventory;
 import org.l2jmobius.gameserver.mechanics.multisell.Entry;
 import org.l2jmobius.gameserver.mechanics.multisell.Ingredient;
@@ -179,6 +180,23 @@ public class MultiSellChoose extends ClientPacket
 				{
 					player.sendPacket(SystemMessageId.YOUR_INVENTORY_IS_FULL);
 					return;
+				}
+				
+				// A product stack at its maximum (MAX_ADENA for adena) was clamped by changeCount and the rest was lost.
+				for (Ingredient e : entry.getProducts())
+				{
+					if ((e.getItemId() < 0) || !e.isStackable())
+					{
+						continue;
+					}
+					
+					final Item existing = inv.getItemByItemId(e.getItemId());
+					final long current = existing == null ? 0 : existing.getCount();
+					if (ItemContainer.isStackOverflow(e.getItemId(), current, (long) e.getItemCount() * _amount))
+					{
+						player.sendPacket(SystemMessageId.YOU_HAVE_EXCEEDED_THE_QUANTITY_THAT_CAN_BE_INPUTTED);
+						return;
+					}
 				}
 				
 				final List<Ingredient> ingredientsList = new ArrayList<>(entry.getIngredients().size());

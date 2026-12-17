@@ -4526,6 +4526,19 @@ public class Player extends Playable
 				target.resetOwnerTimer();
 			}
 			
+			// A stack at its maximum (MAX_ADENA for adena) was clamped by changeCount and the picked up rest was lost: leave it on the ground.
+			if (target.isStackable() && !target.getTemplate().hasExImmediateEffect())
+			{
+				final boolean solo = !isInParty() || (_party.getDistributionType() == PartyDistributionType.FINDERS_KEEPERS) || CursedWeaponsManager.getInstance().isCursed(target.getId());
+				final Item existing = solo ? _inventory.getItemByItemId(target.getId()) : null;
+				if ((existing != null) && ItemContainer.isStackOverflow(target.getId(), existing.getCount(), target.getCount()))
+				{
+					sendPacket(ActionFailed.STATIC_PACKET);
+					sendPacket(target.getId() == Inventory.ADENA_ID ? SystemMessageId.YOU_HAVE_EXCEEDED_YOUR_OUT_OF_POCKET_ADENA_LIMIT : SystemMessageId.YOU_HAVE_EXCEEDED_THE_QUANTITY_THAT_CAN_BE_INPUTTED);
+					return;
+				}
+			}
+			
 			// Remove the Item from the world and send server->client GetItem packets.
 			target.pickupMe(this);
 			if (GeneralConfig.SAVE_DROPPED_ITEM)

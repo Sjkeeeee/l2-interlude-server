@@ -42,6 +42,7 @@ import org.l2jmobius.gameserver.entity.item.enums.ItemProcessType;
 import org.l2jmobius.gameserver.entity.item.holders.ItemHolder;
 import org.l2jmobius.gameserver.entity.item.instance.Item;
 import org.l2jmobius.gameserver.entity.itemcontainer.Inventory;
+import org.l2jmobius.gameserver.entity.itemcontainer.ItemContainer;
 import org.l2jmobius.gameserver.managers.DuelManager;
 import org.l2jmobius.gameserver.managers.ItemManager;
 import org.l2jmobius.gameserver.managers.PcCafePointsManager;
@@ -621,12 +622,29 @@ public class Party extends AbstractPlayerGroup
 	{
 		if (item.getId() == Inventory.ADENA_ID)
 		{
+			// A member share that would pass MAX_ADENA was clamped and the rest of the pile was lost.
+			if (adenaShareWouldOverflow(player, item.getCount(), player))
+			{
+				item.dropMe(player, player.getX(), player.getY(), player.getZ());
+				return;
+			}
+			
 			distributeAdena(player, item.getCount(), player);
 			ItemManager.destroyItem(ItemProcessType.LOOT, item, player, null);
 			return;
 		}
 		
 		final Player target = getActualLooter(player, item.getId(), false, player);
+		if (item.isStackable())
+		{
+			final Item existing = target.getInventory().getItemByItemId(item.getId());
+			if ((existing != null) && ItemContainer.isStackOverflow(item.getId(), existing.getCount(), item.getCount()))
+			{
+				item.dropMe(player, player.getX(), player.getY(), player.getZ());
+				return;
+			}
+		}
+		
 		target.addItem(ItemProcessType.LOOT, item, player, true);
 		
 		// Send messages to other party members about reward.
@@ -702,6 +720,38 @@ public class Party extends AbstractPlayerGroup
 	 * @param adena Total amount of adena to distribute.
 	 * @param target The target creature (used for range checking).
 	 */
+	private boolean adenaShareWouldOverflow(Player player, int adena, Creature target)
+	{
+		final List<Player> toReward = new ArrayList<>();
+		for (Player member : _members)
+		{
+			if (LocationUtil.checkIfInRange(PlayerConfig.ALT_PARTY_RANGE, target, member, true))
+			{
+				toReward.add(member);
+			}
+		}
+		
+		if (toReward.isEmpty() || (adena <= 0))
+		{
+			return false;
+		}
+		
+		final int baseShare = adena / toReward.size();
+		final int remainder = adena % toReward.size();
+		for (Player member : toReward)
+		{
+			final Item existing = member.getInventory().getAdenaInstance();
+			final long current = existing == null ? 0 : existing.getCount();
+			final long share = baseShare + (remainder > 0 ? 1 : 0);
+			if (ItemContainer.isStackOverflow(Inventory.ADENA_ID, current, share))
+			{
+				return true;
+			}
+		}
+		
+		return false;
+	}
+	
 	public void distributeAdena(Player player, int adena, Creature target)
 	{
 		// List to collect party members eligible to receive adena.
