@@ -1,8 +1,8 @@
 L2Mobius-Interlude-Server package - pinned versions
 ===================================================
-Server        : fork Sjkeeeee/l2-interlude-server, main after stage 2 (2026-12-17; part 1 combat formulas & key Interlude skills + part 2 progression quests & 8 epic boss AI scripts checked against aCis rev 409; PRs #96-#100 merged)
+Server        : fork Sjkeeeee/l2-interlude-server, main after stage 2 (2026-12-17; part 1 combat formulas & key Interlude skills + part 2 progression quests & 8 epic boss AI scripts checked against aCis rev 409; PRs #96-#100 merged; stage 3 PRs #101-#104 merged: Heal without spiritshots fixed for players and NPCs (#101) and for summons, plus QA reports)
                 https://github.com/Sjkeeeee/l2-interlude-server
-Source commit : 1cc2c2ef (code; only this note changed after it)
+Source commit : c168c205 (code; only this note changed after it)
                 L2J_Mobius CT_0_Interlude with phantom players, server stages, rate presets,
                 quest and siege fixes, headless startup, auto-restart and DB backups
                 built with Eclipse Temurin 27.0.1.1+4 + Ant 1.10.15
