@@ -21,6 +21,7 @@
 package org.l2jmobius.gameserver.mechanics.stats;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 import org.l2jmobius.commons.util.Rnd;
@@ -935,12 +936,11 @@ public class Formulas
 			}
 		}
 		
-		final int mAtk = attacker.getCubicPower();
 		final boolean isPvP = target.isPlayable();
 		final boolean isPvE = target.isAttackable();
 		
-		// Cubics MDAM Formula (similar to PDAM formula, but using 91 instead of 70, also resisted by mDef).
-		double damage = 91 * ((mAtk + skill.getPower(isPvP, isPvE)) / mDef);
+		// Interlude cubic magic damage (aCis rev 409 cubic calcMagicDam): 91 * skill power / M.Def. The cubic power is not added.
+		double damage = (91 * skill.getPower(isPvP, isPvE)) / mDef;
 		
 		// Failure calculation
 		final Player owner = attacker.getOwner();
@@ -1136,7 +1136,8 @@ public class Formulas
 			return (int) ((skillTime / attacker.getMAtkSpd()) * 333);
 		}
 		
-		return (int) ((skillTime / attacker.getPAtkSpd()) * 300);
+		// Interlude (aCis rev 409 calcAtkSpd): physical skills use the same 333 factor as magic skills.
+		return (int) ((skillTime / attacker.getPAtkSpd()) * 333);
 	}
 	
 	/**
@@ -1391,7 +1392,7 @@ public class Formulas
 		// and the Mobius trait and debuff vulnerability stats stand for the aCis vulnerability stats.
 		final double statMod = getDebuffStatModifier(skill.getBasicProperty(), skill.getBasicProperty() == BaseStat.NONE ? 1 : skill.getBasicProperty().calcBonus(target), skill.isMagic());
 		final double traitMod = calcGeneralTraitBonus(attacker, target, skill.getTraitType(), false);
-		final double buffDebuffMod = 1 + (target.calcStat(skill.isDebuff() ? Stat.DEBUFF_VULN : Stat.BUFF_VULN, 1, null, null) / 100);
+		final double buffDebuffMod = 1 + (target.calcStat(skill.isDebuff() ? Stat.DEBUFF_VULN : Stat.BUFF_VULN, 0, null, null) / 100);
 		double mAtkMod = 1;
 		if (skill.isMagic())
 		{
@@ -1454,7 +1455,7 @@ public class Formulas
 		final Player owner = attacker.getOwner();
 		final double statMod = getDebuffStatModifier(skill.getBasicProperty(), skill.getBasicProperty().calcBonus(target), skill.isMagic());
 		final double traitMod = calcGeneralTraitBonus(owner, target, skill.getTraitType(), false);
-		final double buffDebuffMod = 1 + (target.calcStat(skill.isDebuff() ? Stat.DEBUFF_VULN : Stat.BUFF_VULN, 1, null, null) / 100);
+		final double buffDebuffMod = 1 + (target.calcStat(skill.isDebuff() ? Stat.DEBUFF_VULN : Stat.BUFF_VULN, 0, null, null) / 100);
 		double mAtkMod = 1;
 		if (skill.isMagic())
 		{
@@ -1482,20 +1483,33 @@ public class Formulas
 		return (Math.sqrt(bss ? mAtk * 4.0 : mAtk) / mDef) * 11.0;
 	}
 	
+	/**
+	 * Interlude magic failure check, ported from aCis rev 409 (net.sf.l2j.gameserver.skills.Formulas#calcMagicSuccess).<br>
+	 * lvlDifference = target level - (skill magic level or attacker level) - level dependency. While the target is not above that level the failure chance is 1%,
+	 * otherwise it is 1% x 1.166^lvlDifference, plus 60% when the caster is a player with a weapon grade penalty. The failure chance is capped at 99%.
+	 * @param attacker the caster
+	 * @param target the target
+	 * @param skill the skill
+	 * @return {@code true} if the magic succeeds
+	 */
 	public static boolean calcMagicSuccess(Creature attacker, Creature target, Skill skill)
 	{
-		if (skill.getPower() == -1)
+		final int lvlDifference = target.getLevel() - ((skill.getMagicLevel() > 0 ? skill.getMagicLevel() : attacker.getLevel()) + skill.getLvlBonusRate());
+		double rate = 100;
+		
+		if (lvlDifference > 0)
 		{
-			return true;
+			rate = MathUtil.pow(1.166, lvlDifference) * 100;
 		}
 		
-		final double lvlModifier = MathUtil.pow(1.3, target.getLevel() - (PlayerConfig.CALCULATE_MAGIC_SUCCESS_BY_SKILL_MAGIC_LEVEL && (skill.getMagicLevel() > 0) ? skill.getMagicLevel() : attacker.getLevel()));
+		if (attacker.isPlayer() && (attacker.asPlayer().getExpertiseWeaponPenalty() > 0))
+		{
+			rate += 6000;
+		}
 		
-		// General magic resist.
-		final double resModifier = target.calcStat(Stat.MAGIC_SUCCESS_RES, 1, null, skill);
-		final int rate = 100 - Math.round((float) (lvlModifier * resModifier));
+		rate = Math.min(rate, 9900);
 		
-		return (Rnd.get(100) < rate);
+		return Rnd.get(10000) > rate;
 	}
 	
 	public static double calcManaDam(Creature attacker, Creature target, Skill skill, byte shld, boolean sps, boolean bss, boolean mcrit)
@@ -1589,7 +1603,8 @@ public class Formulas
 	
 	public static boolean calcPhysicalSkillEvasion(Creature creature, Creature target, Skill skill)
 	{
-		if (skill.isMagic() || skill.isDebuff())
+		// Interlude (aCis rev 409 calcPhysicalSkillEvasion): every non-magic skill can be evaded, physical debuffs included.
+		if (skill.isMagic())
 		{
 			return false;
 		}
@@ -1922,12 +1937,17 @@ public class Formulas
 		{
 			case "buff":
 			{
-				// Resist Modifier.
+				// Interlude cancel, ported from aCis rev 409: the buffs and dances are shuffled, and at most "max" of them are examined in that order,
+				// whether or not each one is removed. Each examined buff is removed with chance (2 x level difference + base rate + buff period / 120)
+				// x cancel vulnerability, clamped to 25..75.
+				// Cancel skills (aCis skillhandlers/Cancel) use the skill power and compare the skill magic level with the target level.
+				// Cancel effects on other skills (aCis effects/EffectCancel: 342 Touch of Death, 5008, 5042) use the effect rate, which holds the aCis
+				// effectPower, and compare the skill magic level with the magic level of each buff.
 				final int cancelMagicLvl = skill == null ? creature.getLevel() : skill.getMagicLevel();
-				final double vuln = target.calcStat(Stat.CANCEL_VULN, 0, target, null);
-				final double prof = creature.calcStat(Stat.CANCEL_PROF, 0, target, null);
-				final double resMod = 1 + (((vuln + prof) * -1) / 100);
-				final double finalRate = rate / resMod;
+				final boolean cancelSkill = (skill != null) && ((skill.getId() == 1056) || (skill.getId() == 3592) || (skill.getId() == 5113) || (skill.getId() == 5118));
+				final double baseRate = cancelSkill ? skill.getPower() : rate;
+				final double vuln = 1 + (target.calcStat(Stat.CANCEL_VULN, 0, target, null) / 100);
+				final int diffLevel = cancelMagicLvl - target.getLevel();
 				
 				// Prevent initialization.
 				final List<BuffInfo> buffs = target.getEffectList().hasBuffs() ? new ArrayList<>(target.getEffectList().getBuffs()) : new ArrayList<>(1);
@@ -1935,17 +1955,26 @@ public class Formulas
 				{
 					buffs.addAll(target.getEffectList().getDances());
 				}
+				Collections.shuffle(buffs);
 				
-				for (int i = buffs.size() - 1; i >= 0; i--) // reverse order
+				int count = max;
+				for (BuffInfo info : buffs)
 				{
-					final BuffInfo info = buffs.get(i);
-					if (!info.getSkill().canBeStolen() || (!calcCancelSuccess(info, cancelMagicLvl, (int) finalRate, skill)))
+					final Skill buff = info.getSkill();
+					// Don't cancel toggles, debuffs, Noblesse Blessing, Blessing of Protection or Fortune of Noblesse.
+					if (!buff.canBeStolen() || (buff.getId() == 1323) || (buff.getId() == 1325) || (buff.getId() == 5182))
 					{
 						continue;
 					}
 					
-					canceled.add(info);
-					if (canceled.size() >= max)
+					final int buffDiff = cancelSkill ? diffLevel : (cancelMagicLvl - buff.getMagicLevel());
+					if (calcCancelSuccess(buffDiff, baseRate, vuln))
+					{
+						canceled.add(info);
+					}
+					
+					count--;
+					if (count == 0)
 					{
 						break;
 					}
@@ -1974,11 +2003,17 @@ public class Formulas
 		return canceled;
 	}
 	
-	public static boolean calcCancelSuccess(BuffInfo info, int cancelMagicLvl, int rate, Skill skill)
+	/**
+	 * Interlude cancel chance for one buff (aCis rev 409 Cancel and EffectCancel calcCancelSuccess). Buffs tick once per second, so the period term is 1 / 120.
+	 * @param diffLevel skill magic level minus target level, or minus the buff magic level for cancel effects
+	 * @param baseRate the cancel skill power
+	 * @param vuln the target cancel vulnerability multiplier
+	 * @return {@code true} if the buff is removed
+	 */
+	public static boolean calcCancelSuccess(int diffLevel, double baseRate, double vuln)
 	{
-		// Lvl Bonus Modifier.
-		final int chance = (int) (rate * (info.getSkill().getMagicLevel() > 0 ? 1 + ((cancelMagicLvl - info.getSkill().getMagicLevel()) / 100.) : 1));
-		return Rnd.get(100) < Math.clamp(chance, skill.getMinChance(), skill.getMaxChance());
+		final double chance = ((2 * diffLevel) + baseRate + (1 / 120.0)) * vuln;
+		return Rnd.get(100) < Math.clamp(chance, 25, 75);
 	}
 	
 	/**
@@ -1996,6 +2031,12 @@ public class Formulas
 		// An herb buff will affect both master and servitor, but the buff duration will be half of the normal duration.
 		// If a servitor is not summoned, the master will receive the full buff duration.
 		if ((target != null) && target.isServitor() && skill.isAbnormalInstant())
+		{
+			time /= 2;
+		}
+		
+		// Interlude (aCis rev 409 EffectFear): Horror, Fear and Curse Fear last 20 s on monsters but half of that on players and summons.
+		if ((target != null) && target.isPlayable() && ((skill.getId() == 65) || (skill.getId() == 1092) || (skill.getId() == 1169)))
 		{
 			time /= 2;
 		}

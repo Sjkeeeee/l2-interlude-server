@@ -212,6 +212,7 @@
 		<affectRange>150</affectRange>
 		<effectPoint>100</effectPoint>
 		<hitTime>6000</hitTime>
+		<power>40</power>
 		<magicLevel>#magicLevel</magicLevel>
 		<mpConsume>#mpConsume</mpConsume>
 		<reuseDelay>6000</reuseDelay>
@@ -323,6 +324,7 @@
 		<effectPoint>-100</effectPoint>
 		<hitTime>2500</hitTime>
 		<isMagic>2</isMagic> <!-- Static Skill -->
+		<power>40</power>
 		<magicLevel>90</magicLevel>
 		<reuseDelay>6000</reuseDelay>
 		<effects>

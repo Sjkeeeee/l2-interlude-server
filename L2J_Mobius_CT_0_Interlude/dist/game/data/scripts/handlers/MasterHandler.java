@@ -245,6 +245,7 @@ import handlers.items.SummonItems;
 import handlers.punishments.BanHandler;
 import handlers.punishments.ChatBanHandler;
 import handlers.punishments.JailHandler;
+import handlers.skill.targets.Ally;
 import handlers.skill.targets.Area;
 import handlers.skill.targets.AreaCorpseMob;
 import handlers.skill.targets.AreaFriendly;
@@ -561,6 +562,7 @@ public class MasterHandler
 			OwnerPet.class,
 			Party.class,
 			PartyClan.class,
+			Ally.class,
 			PartyMember.class,
 			PartyNotMe.class,
 			PartyOther.class,

@@ -2259,7 +2259,7 @@
 			</effect>
 			<effect name="DispelByCategory">
 				<slot>buff</slot>
-				<rate>25</rate>
+				<rate>80</rate>
 				<max>5</max>
 			</effect>
 			<effect name="CpDamPercent">
@@ -3382,7 +3382,7 @@
 		<hitTime>1000</hitTime>
 		<itemConsumeCount>40</itemConsumeCount>
 		<itemConsumeId>1785</itemConsumeId> <!-- Soul Ore -->
-		<magicLevel>-1</magicLevel>
+		<magicLevel>76</magicLevel>
 		<mpConsume>72</mpConsume>
 		<reuseDelay>1200000</reuseDelay>
 		<staticReuse>true</staticReuse>
@@ -3408,7 +3408,7 @@
 		<hitTime>1000</hitTime>
 		<itemConsumeCount>40</itemConsumeCount>
 		<itemConsumeId>1785</itemConsumeId> <!-- Soul Ore -->
-		<magicLevel>-1</magicLevel>
+		<magicLevel>76</magicLevel>
 		<mpConsume>72</mpConsume>
 		<reuseDelay>1200000</reuseDelay>
 		<staticReuse>true</staticReuse>

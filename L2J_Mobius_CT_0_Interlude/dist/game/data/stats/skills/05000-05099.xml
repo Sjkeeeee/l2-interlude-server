@@ -135,7 +135,7 @@
 		<!-- Level 4: Instantly decreases the effect of HP regeneration magic. -->
 		<!-- Level 5: Instantly immobilizes the target by making it dance involuntarily. -->
 		<table name="#abnormalTypes">NONE NONE ULTIMATE_BUFF HEAL_EFFECT_DOWN STUN</table>
-		<table name="#activateRate">0 0 0 90 70</table>
+		<table name="#activateRate">0 0 0 0 20</table>
 		<table name="#attackAndSpeed">1 1 1.2 1 1</table>
 		<table name="#basicProperties">NONE NONE NONE MEN CON</table>
 		<table name="#effectname1">Buff Buff Buff Buff Stun</table>
@@ -686,7 +686,7 @@
 			<effect name="MagicalDamage" />
 			<effect name="DispelByCategory">
 				<slot>buff</slot>
-				<rate>25</rate>
+				<rate>40</rate>
 				<max>20</max>
 			</effect>
 		</effects>

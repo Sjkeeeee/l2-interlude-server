@@ -323,7 +323,7 @@
 		<table name="#enchMagicLvl">76 76 76 77 77 77 78 78 78 79 79 79 80 80 80 81 81 81 82 82 82 83 83 83 84 84 84 85 85 85</table>
 		<icon>icon.skill1305</icon>
 		<operateType>A1</operateType>
-		<targetType>PARTY_CLAN</targetType>
+		<targetType>ALLY</targetType>
 		<affectRange>900</affectRange>
 		<effectPoint>#effectPoints</effectPoint>
 		<hitTime>2500</hitTime>
@@ -2264,7 +2264,7 @@
 				<mul stat="mCritRate">2.0</mul>
 				<mul stat="regMp">1.2</mul>
 				<mul stat="runSpd">0.8</mul>
-				<mul stat="debuffVuln">0.9</mul>
+				<sub stat="debuffVuln">10</sub>
 			</effect>
 		</effects>
 	</skill>
@@ -2296,7 +2296,7 @@
 				<mul stat="runSpd">0.9</mul>
 				<mul stat="maxHp">1.2</mul>
 				<mul stat="regHp">1.2</mul>
-				<mul stat="debuffVuln">0.9</mul>
+				<sub stat="debuffVuln">10</sub>
 			</effect>
 		</effects>
 	</skill>
@@ -2337,7 +2337,7 @@
 						<player behind="true" />
 					</and>
 				</mul>
-				<mul stat="debuffVuln">0.9</mul>
+				<sub stat="debuffVuln">10</sub>
 			</effect>
 		</effects>
 	</skill>
@@ -2507,7 +2507,7 @@
 				<mul stat="mAtk">1.2</mul>
 				<mul stat="mDef">1.2</mul>
 				<mul stat="runSpd">0.8</mul>
-				<mul stat="debuffVuln">0.8</mul>
+				<sub stat="debuffVuln">20</sub>
 			</effect>
 		</effects>
 	</skill>
@@ -2515,7 +2515,7 @@
 		<!-- Temporarily increases alliance members' critical power. Effect 3. -->
 		<icon>icon.skill1364</icon>
 		<operateType>A2</operateType>
-		<targetType>PARTY_CLAN</targetType>
+		<targetType>ALLY</targetType>
 		<abnormalLevel>3</abnormalLevel>
 		<abnormalTime>1200</abnormalTime>
 		<abnormalType>CRITICAL_DMG_UP</abnormalType>
@@ -2537,7 +2537,7 @@
 		<!-- Temporarily increases alliance members' M. Atk. Effect 3. -->
 		<icon>icon.skill1365</icon>
 		<operateType>A2</operateType>
-		<targetType>PARTY_CLAN</targetType>
+		<targetType>ALLY</targetType>
 		<abnormalLevel>3</abnormalLevel>
 		<abnormalTime>1200</abnormalTime>
 		<abnormalType>MA_UP</abnormalType>
@@ -2706,23 +2706,23 @@
 		<!-- Temporarily yet significantly increases P. Atk., P. Def., and resistance to buff canceling attacks for alliance and clan members. Consumes 80 Spirit Ore. -->
 		<icon>icon.skill1374</icon>
 		<operateType>A2</operateType>
-		<targetType>CLAN</targetType>
+		<targetType>ALLY</targetType>
 		<abnormalLevel>1</abnormalLevel>
 		<abnormalTime>120</abnormalTime>
 		<abnormalType>HERO_BUFF</abnormalType>
-		<affectRange>600</affectRange>
+		<affectRange>900</affectRange>
 		<blockedInOlympiad>true</blockedInOlympiad>
 		<effectPoint>331</effectPoint>
 		<hitTime>2500</hitTime>
 		<isMagic>1</isMagic> <!-- Magic Skill -->
 		<itemConsumeCount>80</itemConsumeCount>
 		<itemConsumeId>3031</itemConsumeId> <!-- Spirit Ore -->
-		<magicLevel>-1</magicLevel>
+		<magicLevel>76</magicLevel>
 		<mpInitialConsume>289</mpInitialConsume>
 		<reuseDelay>1200000</reuseDelay>
 		<effects>
 			<effect name="Buff">
-				<sub stat="cancelVuln">100</sub>
+				<sub stat="cancelVuln">40</sub>
 				<add stat="pAtk">250</add>
 				<add stat="pDef">500</add>
 			</effect>
@@ -2738,7 +2738,7 @@
 		<abnormalType>HERO_DEBUFF</abnormalType>
 		<activateRate>80</activateRate>
 		<affectLimit>10-10</affectLimit>
-		<affectRange>450</affectRange>
+		<affectRange>200</affectRange>
 		<basicProperty>MEN</basicProperty>
 		<blockedInOlympiad>true</blockedInOlympiad>
 		<canBeDispeled>false</canBeDispeled>
@@ -2748,10 +2748,10 @@
 		<isMagic>1</isMagic> <!-- Magic Skill -->
 		<itemConsumeCount>80</itemConsumeCount>
 		<itemConsumeId>3031</itemConsumeId> <!-- Spirit Ore -->
-		<lvlBonusRate>1</lvlBonusRate>
-		<magicLevel>80</magicLevel>
+		<lvlBonusRate>2</lvlBonusRate>
+		<magicLevel>76</magicLevel>
 		<mpInitialConsume>109</mpInitialConsume>
-		<reuseDelay>300000</reuseDelay>
+		<reuseDelay>1200000</reuseDelay>
 		<trait>DERANGEMENT</trait>
 		<effects>
 			<effect name="Mute">
@@ -2775,7 +2775,7 @@
 		<abnormalVisualEffect>TURN_FLEE</abnormalVisualEffect>
 		<activateRate>80</activateRate>
 		<affectLimit>10-10</affectLimit>
-		<affectRange>450</affectRange>
+		<affectRange>200</affectRange>
 		<basicProperty>MEN</basicProperty>
 		<blockedInOlympiad>true</blockedInOlympiad>
 		<canBeDispeled>false</canBeDispeled>
@@ -2785,10 +2785,10 @@
 		<isMagic>1</isMagic> <!-- Magic Skill -->
 		<itemConsumeCount>80</itemConsumeCount>
 		<itemConsumeId>3031</itemConsumeId> <!-- Spirit Ore -->
-		<lvlBonusRate>2</lvlBonusRate>
-		<magicLevel>80</magicLevel>
+		<lvlBonusRate>1</lvlBonusRate>
+		<magicLevel>76</magicLevel>
 		<mpInitialConsume>109</mpInitialConsume>
-		<reuseDelay>300000</reuseDelay>
+		<reuseDelay>1200000</reuseDelay>
 		<trait>DERANGEMENT</trait>
 		<effects>
 			<effect name="Fear">

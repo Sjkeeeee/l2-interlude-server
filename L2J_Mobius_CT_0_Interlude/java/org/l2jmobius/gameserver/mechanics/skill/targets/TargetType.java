@@ -48,6 +48,7 @@ public enum TargetType
 	OWNER_PET,
 	PARTY,
 	PARTY_CLAN,
+	ALLY,
 	PARTY_MEMBER,
 	PARTY_NOTME,
 	PARTY_OTHER,

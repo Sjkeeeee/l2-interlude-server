@@ -43,6 +43,73 @@ public class Heal extends AbstractEffect
 		_power = params.getDouble("power", 0);
 	}
 	
+	// Interlude spiritshot heal bonus, from aCis rev 409 healSps.xml: { skill magic level, correction, needed M.Atk }.
+	private static final int[][] HEAL_SPS_BY_MAGIC_LEVEL =
+	{
+		{ 1, 17, 6 },
+		{ 7, 27, 20 },
+		{ 14, 42, 30 },
+		{ 35, 103, 120 },
+		{ 40, 120, 180 },
+		{ 44, 135, 230 },
+		{ 48, 152, 280 },
+		{ 52, 170, 350 },
+		{ 56, 188, 430 },
+		{ 58, 197, 470 },
+		{ 60, 207, 520 },
+		{ 62, 216, 560 },
+		{ 64, 227, 605 },
+		{ 66, 238, 650 },
+		{ 68, 248, 700 },
+		{ 70, 259, 750 },
+		{ 72, 270, 800 },
+		{ 74, 281, 850 },
+		{ 76, 292, 900 },
+		{ 77, 298, 925 },
+		{ 78, 305, 950 },
+		{ 79, 310, 975 },
+		{ 80, 316, 1000 },
+		{ 81, 322, 1025 },
+		{ 82, 328, 1050 },
+		{ 83, 334, 1075 },
+		{ 84, 340, 1100 },
+		{ 85, 346, 1125 }
+	};
+	
+	/**
+	 * Spiritshot bonus for heals (aCis rev 409 HealSpsData#calculateHealSps): the correction of the highest table magic level not above the skill magic level,
+	 * reduced by half the M.Atk deficit when the caster is below the needed M.Atk. Skill 1401 level 11 has its own entry.
+	 */
+	private static double calcHealSps(Skill skill, double mAtk)
+	{
+		int[] row = null;
+		if ((skill.getId() == 1401) && (skill.getLevel() == 11))
+		{
+			row = new int[]
+			{
+				0, 286, 875
+			};
+		}
+		if ((row == null) && (skill.getMagicLevel() > 0))
+		{
+			for (int[] entry : HEAL_SPS_BY_MAGIC_LEVEL)
+			{
+				if ((entry[0] <= skill.getMagicLevel()) && ((row == null) || (entry[0] > row[0])))
+				{
+					row = entry;
+				}
+			}
+		}
+		
+		if (row == null)
+		{
+			return 0;
+		}
+		
+		final double mAtkDiff = row[2] - mAtk;
+		return (mAtkDiff <= 0) ? row[1] : (row[1] - (mAtkDiff / 2d));
+	}
+
 	@Override
 	public EffectType getEffectType()
 	{
@@ -72,13 +139,21 @@ public class Heal extends AbstractEffect
 		// Player mage or summon using Spiritshots.
 		if (((sps || bss) && (effector.isPlayer() && effector.asPlayer().isMageClass())) || effector.isSummon())
 		{
-			staticShotBonus = skill.getMpConsume();
+			// Interlude (aCis rev 409 calcHealAmount): the shot bonus comes from the healSps table, and spiritshots give 41% of it.
+			staticShotBonus = calcHealSps(skill, effector.getMAtk(effector, null));
+			if (sps)
+			{
+				staticShotBonus *= 0.41;
+			}
 			mAtkMul = bss ? 4 : 2;
-			staticShotBonus *= bss ? 2.4 : 1.0;
 		}
 		else if ((sps || bss) && effector.isNpc()) // NPC using Spiritshots.
 		{
-			staticShotBonus = 2.4 * skill.getMpConsume();
+			staticShotBonus = calcHealSps(skill, effector.getMAtk(effector, null));
+			if (sps)
+			{
+				staticShotBonus *= 0.41;
+			}
 			mAtkMul = 4;
 		}
 		else

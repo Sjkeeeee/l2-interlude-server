@@ -1406,10 +1406,10 @@
 		<operateType>A2</operateType>
 		<targetType>ONE</targetType>
 		<abnormalLevel>1</abnormalLevel>
-		<abnormalTime>120</abnormalTime>
+		<abnormalTime>30</abnormalTime>
 		<abnormalType>SILENCE</abnormalType>
 		<abnormalVisualEffect>SILENCE</abnormalVisualEffect>
-		<activateRate>5</activateRate>
+		<activateRate>80</activateRate>
 		<basicProperty>MEN</basicProperty>
 		<effectPoint>-100</effectPoint>
 		<isDebuff>true</isDebuff>
@@ -1444,6 +1444,7 @@
 	<skill id="3592" levels="1" name="Dispell">
 		<operateType>A1</operateType>
 		<targetType>ONE</targetType>
+		<power>80</power>
 		<magicLevel>80</magicLevel>
 		<effects>
 			<effect name="DispelByCategory">

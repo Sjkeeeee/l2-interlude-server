@@ -8759,6 +8759,7 @@ public class Player extends Playable
 			case PARTY:
 			case CLAN:
 			case PARTY_CLAN:
+			case ALLY:
 			case GROUND:
 			case SELF:
 			case AREA_SUMMON:
@@ -8977,6 +8978,7 @@ public class Player extends Playable
 			case PARTY:
 			case CLAN: // For such skills, checkPvpSkill() is called from Skill.getTargetList().
 			case PARTY_CLAN: // For such skills, checkPvpSkill() is called from Skill.getTargetList().
+			case ALLY:
 			case AURA:
 			case FRONT_AURA:
 			case BEHIND_AURA:

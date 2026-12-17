@@ -1690,6 +1690,7 @@ public abstract class Creature extends WorldObject
 			case PARTY:
 			case CLAN:
 			case PARTY_CLAN:
+			case ALLY:
 			case COMMAND_CHANNEL:
 			{
 				doit = true;

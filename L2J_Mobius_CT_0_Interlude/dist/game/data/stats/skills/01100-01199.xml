@@ -2403,7 +2403,7 @@
 		<operateType>A2</operateType>
 		<targetType>ONE</targetType>
 		<abnormalLevel>1</abnormalLevel>
-		<abnormalTime>10</abnormalTime>
+		<abnormalTime>20</abnormalTime>
 		<abnormalType>TURN_FLEE</abnormalType>
 		<abnormalVisualEffect>TURN_FLEE</abnormalVisualEffect>
 		<activateRate>40</activateRate>
@@ -2508,14 +2508,14 @@
 		<castRange>400</castRange>
 		<effectPoint>#effectPoints</effectPoint>
 		<effectRange>900</effectRange>
-		<hitTime>6000</hitTime>
+		<hitTime>4000</hitTime>
 		<isDebuff>true</isDebuff>
 		<isMagic>1</isMagic> <!-- Magic Skill -->
-		<lvlBonusRate>2</lvlBonusRate>
+		<lvlBonusRate>1</lvlBonusRate>
 		<magicLevel>#magicLevel</magicLevel>
 		<mpConsume>#mpConsume</mpConsume>
 		<mpInitialConsume>#mpInitialConsume</mpInitialConsume>
-		<reuseDelay>#reuseDelay</reuseDelay>
+		<reuseDelay>120000</reuseDelay>
 		<trait>PARALYZE</trait>
 		<enchant1 name="activateRate">#ench1ActivateRates</enchant1>
 		<enchant1 name="magicLevel">#enchMagicLvl</enchant1>
