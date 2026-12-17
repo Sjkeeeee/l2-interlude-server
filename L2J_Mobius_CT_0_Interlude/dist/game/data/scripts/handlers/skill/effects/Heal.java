@@ -137,7 +137,7 @@ public class Heal extends AbstractEffect
 		final boolean bss = skill.isMagic() && effector.isChargedShot(ShotType.BLESSED_SPIRITSHOTS);
 		
 		// Player mage or summon using Spiritshots.
-		if (((sps || bss) && (effector.isPlayer() && effector.asPlayer().isMageClass())) || effector.isSummon())
+		if ((sps || bss) && (((effector.isPlayer() && effector.asPlayer().isMageClass())) || effector.isSummon()))
 		{
 			// Interlude (aCis rev 409 calcHealAmount): the shot bonus comes from the healSps table, and spiritshots give 41% of it.
 			staticShotBonus = calcHealSps(skill, effector.getMAtk(effector, null));
