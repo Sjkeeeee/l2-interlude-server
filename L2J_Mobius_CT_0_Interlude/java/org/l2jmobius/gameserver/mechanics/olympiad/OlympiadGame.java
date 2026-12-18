@@ -306,10 +306,10 @@ class OlympiadGame
 					item.unChargeAllShots();
 				}
 				
-				// enable skills with cool time <= 15 minutes
+				// enable skills with cool time below 15 minutes
 				for (Skill skill : player.getAllSkills())
 				{
-					if (skill.getReuseDelay() <= 900000)
+					if (skill.getReuseDelay() < 900000)
 					{
 						player.enableSkill(skill);
 					}
