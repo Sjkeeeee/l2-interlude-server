@@ -168,6 +168,7 @@ import org.l2jmobius.gameserver.util.DeadlockWatcher;
 public class GameServer
 {
 	private static final Logger LOGGER = Logger.getLogger(GameServer.class.getName());
+	private static volatile ConnectionManager<GameClient> _connections;
 	
 	private static final long START_TIME = System.currentTimeMillis();
 	private long _sectionStartTime = START_TIME;
@@ -456,11 +457,23 @@ public class GameServer
 			case "", "*", "0.0.0.0" -> new InetSocketAddress(ServerConfig.PORT_GAME);
 			default -> new InetSocketAddress(ServerConfig.GAMESERVER_HOSTNAME, ServerConfig.PORT_GAME);
 		};
-		new ConnectionManager<>(gameAddress, GameClient::new, new GamePacketHandler());
+		_connections = new ConnectionManager<>(gameAddress, GameClient::new, new GamePacketHandler());
 		
 		LoginServerThread.getInstance().start();
 		
 		Toolkit.getDefaultToolkit().beep();
+	}
+
+	static boolean quiesceNetwork()
+	{
+		final ConnectionManager<GameClient> connections = _connections;
+		return (connections == null) || connections.quiescePackets();
+	}
+
+	static boolean closeNetwork()
+	{
+		final ConnectionManager<GameClient> connections = _connections;
+		return (connections == null) || connections.shutdown();
 	}
 	
 	private void printSection(String section)

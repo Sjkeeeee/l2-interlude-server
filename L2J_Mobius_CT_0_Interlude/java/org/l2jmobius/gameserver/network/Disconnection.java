@@ -23,6 +23,7 @@ package org.l2jmobius.gameserver.network;
 import java.util.logging.Logger;
 
 import org.l2jmobius.commons.threads.ThreadPool;
+import org.l2jmobius.gameserver.Shutdown;
 import org.l2jmobius.gameserver.entity.actor.Player;
 import org.l2jmobius.gameserver.managers.AntiFeedManager;
 import org.l2jmobius.gameserver.network.serverpackets.ServerPacket;
@@ -107,29 +108,37 @@ public class Disconnection
 	 * Stores the player's data and deletes it if the player is online.<br>
 	 * If an error occurs during the process, a warning is logged.
 	 */
-	public void storeAndDelete()
+	public boolean storeAndDelete()
 	{
 		try
 		{
 			if (_player != null)
 			{
-				_player.storeMe();
-				
-				if (_player.isOnline())
+				synchronized (_player.getDisconnectionLock())
 				{
-					_player.deleteMe();
-					
-					LOGGER_ACCOUNTING.info("Logged out, " + _player);
+					if (Shutdown.isShuttingDown() && !_player.isOnline())
+					{
+						return true;
+					}
+
+					_player.storeMe();
+					if (_player.isOnline())
+					{
+						_player.deleteMe();
+						LOGGER_ACCOUNTING.info("Logged out, " + _player);
+					}
 				}
 			}
 			else if (_client != null)
 			{
 				LOGGER_ACCOUNTING.info("Logged out, " + _client);
 			}
+			return true;
 		}
 		catch (Exception e)
 		{
 			LOGGER.warning(getClass().getSimpleName() + ": Problem with storeAndDelete: " + e.getMessage());
+			return false;
 		}
 	}
 	
@@ -137,14 +146,15 @@ public class Disconnection
 	 * Stores and deletes the player's data, then closes the connection with the given packet.
 	 * @param packet the ServerPacket to send before closing the connection (can be null).
 	 */
-	public void storeAndDeleteWith(ServerPacket packet)
+	public boolean storeAndDeleteWith(ServerPacket packet)
 	{
-		storeAndDelete();
+		final boolean saved = storeAndDelete();
 		
 		if (_client != null)
 		{
 			_client.close(packet);
 		}
+		return saved;
 	}
 	
 	/**

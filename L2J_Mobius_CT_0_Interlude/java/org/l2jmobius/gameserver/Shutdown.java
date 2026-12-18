@@ -20,6 +20,8 @@
  */
 package org.l2jmobius.gameserver;
 
+import java.util.List;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -81,7 +83,8 @@ public class Shutdown extends Thread
 	};
 	
 	private static Shutdown _counterInstance;
-	private static boolean _countdownFinished;
+	private static final AtomicBoolean STOPPING = new AtomicBoolean();
+	private static final long STOP_WAIT_MILLIS = 5000;
 	
 	private static volatile int _secondsShut;
 	private static volatile int _shutdownMode;
@@ -131,7 +134,7 @@ public class Shutdown extends Thread
 			return;
 		}
 		
-		if (_countdownFinished)
+		if (isShuttingDown())
 		{
 			return;
 		}
@@ -147,14 +150,12 @@ public class Shutdown extends Thread
 			case GM_SHUTDOWN:
 			{
 				getInstance().setMode(GM_SHUTDOWN);
-				startShutdownActions();
 				System.exit(0);
 				break;
 			}
 			case GM_RESTART:
 			{
 				getInstance().setMode(GM_RESTART);
-				startShutdownActions();
 				System.exit(2);
 				break;
 			}
@@ -236,7 +237,7 @@ public class Shutdown extends Thread
 	 */
 	public void abort(Player player)
 	{
-		if (_countdownFinished)
+		if (isShuttingDown())
 		{
 			LOGGER.warning("GM: " + (player != null ? player.getName() + "(" + player.getObjectId() + ") " : "") + "shutdown ABORT failed because countdown has finished.");
 			return;
@@ -332,228 +333,171 @@ public class Shutdown extends Thread
 		}
 	}
 	
-	/**
-	 * Actions performed when shutdown countdown completes.
-	 */
+	public static boolean isShuttingDown()
+	{
+		return STOPPING.get();
+	}
+
+	/** The JVM hook performs the same save sequence for admin stops, restarts and console shutdown. */
 	private void startShutdownActions()
 	{
-		if (_countdownFinished)
+		if (!STOPPING.compareAndSet(false, true))
 		{
 			return;
 		}
-		
-		_countdownFinished = true;
-		
-		final TimeCounter tc = new TimeCounter();
-		final TimeCounter tc1 = new TimeCounter();
-		
-		try
+
+		final TimeCounter elapsed = new TimeCounter();
+		LOGGER.info(MODE_TEXT[_shutdownMode] + " received. Shutting down.");
+		boolean quiescent = GameServer.quiesceNetwork();
+		quiescent &= stopThread(GameTimeTaskManager.getInstance());
+		quiescent &= stopThread(LoginServerThread.getInstance());
+		quiescent &= ThreadPool.shutdownForPersistence(STOP_WAIT_MILLIS);
+		if (quiescent)
 		{
-			if ((OfflineTradeConfig.OFFLINE_TRADE_ENABLE || OfflineTradeConfig.OFFLINE_CRAFT_ENABLE) && OfflineTradeConfig.RESTORE_OFFLINERS && !OfflineTradeConfig.STORE_OFFLINE_TRADE_IN_REALTIME)
+			LOGGER.info("Game packets and background tasks stopped before persistence.");
+		}
+		else
+		{
+			LOGGER.severe("Some gameplay workers are still active during shutdown.");
+		}
+
+		boolean saved = true;
+		if ((OfflineTradeConfig.OFFLINE_TRADE_ENABLE || OfflineTradeConfig.OFFLINE_CRAFT_ENABLE) && OfflineTradeConfig.RESTORE_OFFLINERS && !OfflineTradeConfig.STORE_OFFLINE_TRADE_IN_REALTIME)
+		{
+			saved &= saveStep("Offline Traders Table: Offline shops stored", () -> OfflineTraderTable.getInstance().storeOffliners());
+		}
+		if (OfflinePlayConfig.RESTORE_AUTO_PLAY_OFFLINERS && AutoPlayConfig.ENABLE_AUTO_ASSIST)
+		{
+			saved &= saveStep("Offline Play Table: Offline groups stored", () -> OfflinePlayTable.getInstance().storeOfflineGroups());
+		}
+
+		if (disconnectAllCharacters())
+		{
+			LOGGER.info("All players disconnected and saved.");
+		}
+		else
+		{
+			saved = false;
+		}
+		saved &= saveData();
+
+		final boolean networkClosed = GameServer.closeNetwork();
+		if (quiescent && networkClosed)
+		{
+			if (DatabaseFactory.close())
 			{
-				OfflineTraderTable.getInstance().storeOffliners();
-				LOGGER.info("Offline Traders Table: Offline shops stored(" + tc.getEstimatedTimeAndRestartCounter() + "ms).");
+				LOGGER.info("Database Factory: Database connection has been shut down.");
+			}
+			else
+			{
+				saved = false;
 			}
 		}
-		catch (Throwable t)
+		else
 		{
-			LOGGER.log(Level.WARNING, "Error saving offline shops.", t);
+			saved = false;
+			LOGGER.severe("Database pool left open until JVM exit because server work is still running.");
 		}
-		
-		try
+
+		if (saved && DatabaseConfig.BACKUP_DATABASE)
 		{
-			if (OfflinePlayConfig.RESTORE_AUTO_PLAY_OFFLINERS && AutoPlayConfig.ENABLE_AUTO_ASSIST)
-			{
-				OfflinePlayTable.getInstance().storeOfflineGroups();
-				LOGGER.info("Offline Play Table: Offline play groups stored(" + tc.getEstimatedTimeAndRestartCounter() + "ms).");
-			}
+			saved = saveStep("Database backup completed", () -> DatabaseBackup.performBackup("game"));
 		}
-		catch (Throwable t)
+
+		if (saved)
 		{
-			LOGGER.log(Level.WARNING, "Error saving offline play groups.", t);
+			LOGGER.info("The server has been successfully shut down in " + (elapsed.getEstimatedTime() / 1000) + " seconds.");
 		}
-		
-		try
+		else
 		{
-			disconnectAllCharacters();
-			LOGGER.info("All players disconnected and saved(" + tc.getEstimatedTimeAndRestartCounter() + "ms).");
+			LOGGER.severe("Server shutdown completed with persistence or termination errors.");
 		}
-		catch (Throwable t)
-		{
-			// ignore
-		}
-		
-		// ensure all services are stopped
-		
-		try
-		{
-			GameTimeTaskManager.getInstance().interrupt();
-			LOGGER.info("Game Time Task Manager: Thread interruped(" + tc.getEstimatedTimeAndRestartCounter() + "ms).");
-		}
-		catch (Throwable t)
-		{
-			// ignore
-		}
-		
-		// stop all thread pools
-		try
-		{
-			ThreadPool.shutdown();
-			LOGGER.info("Thread Pool Manager: Manager has been shut down(" + tc.getEstimatedTimeAndRestartCounter() + "ms).");
-		}
-		catch (Throwable t)
-		{
-			// ignore
-		}
-		
-		try
-		{
-			LoginServerThread.getInstance().interrupt();
-			LOGGER.info("Login Server Thread: Thread interruped(" + tc.getEstimatedTimeAndRestartCounter() + "ms).");
-		}
-		catch (Throwable t)
-		{
-			// ignore
-		}
-		
-		// last byebye, save all data and quit this server
-		saveData();
-		tc.restartCounter();
-		
-		// commit data, last chance
-		try
-		{
-			DatabaseFactory.close();
-			LOGGER.info("Database Factory: Database connection has been shut down(" + tc.getEstimatedTimeAndRestartCounter() + "ms).");
-		}
-		catch (Throwable t)
-		{
-			// ignore
-		}
-		
-		// Backup database.
-		if (DatabaseConfig.BACKUP_DATABASE)
-		{
-			DatabaseBackup.performBackup("game");
-		}
-		
-		LOGGER.info("The server has been successfully shut down in " + (tc1.getEstimatedTime() / 1000) + "seconds.");
 	}
-	
-	/**
-	 * This sends a last byebye, disconnects all players and saves data.
-	 */
-	private void saveData()
+
+	private static boolean stopThread(Thread thread)
 	{
-		switch (_shutdownMode)
-		{
-			case SIGTERM:
-			{
-				LOGGER.info("SIGTERM received. Shutting down NOW!");
-				break;
-			}
-			case GM_SHUTDOWN:
-			{
-				LOGGER.info("GM shutdown received. Shutting down NOW!");
-				break;
-			}
-			case GM_RESTART:
-			{
-				LOGGER.info("GM restart received. Restarting NOW!");
-				break;
-			}
-		}
-		
-		final TimeCounter tc = new TimeCounter();
-		
-		// Seven Signs data is now saved along with Festival data.
-		if (!SevenSigns.getInstance().isSealValidationPeriod())
-		{
-			SevenSignsFestival.getInstance().saveFestivalData(false);
-			LOGGER.info("SevenSignsFestival: Festival data saved(" + tc.getEstimatedTimeAndRestartCounter() + "ms).");
-		}
-		
-		// Save Seven Signs data before closing. :)
-		SevenSigns.getInstance().saveSevenSignsData();
-		LOGGER.info("SevenSigns: Seven Signs data saved(" + tc.getEstimatedTimeAndRestartCounter() + "ms).");
-		SevenSigns.getInstance().saveSevenSignsStatus();
-		LOGGER.info("SevenSigns: Seven Signs status saved(" + tc.getEstimatedTimeAndRestartCounter() + "ms).");
-		
-		// Save all raidboss and GrandBoss status ^_^
-		RaidBossSpawnManager.getInstance().cleanUp();
-		LOGGER.info("RaidBossSpawnManager: All raidboss info saved(" + tc.getEstimatedTimeAndRestartCounter() + "ms).");
-		GrandBossManager.getInstance().cleanUp();
-		LOGGER.info("GrandBossManager: All Grand Boss info saved(" + tc.getEstimatedTimeAndRestartCounter() + "ms).");
-		Olympiad.getInstance().saveOlympiadStatus();
-		LOGGER.info("Olympiad System: Data saved(" + tc.getEstimatedTimeAndRestartCounter() + "ms).");
-		Hero.getInstance().shutdown();
-		LOGGER.info("Hero System: Data saved(" + tc.getEstimatedTimeAndRestartCounter() + "ms).");
-		ClanTable.getInstance().shutdown();
-		LOGGER.info("Clan System: Data saved(" + tc.getEstimatedTimeAndRestartCounter() + "ms).");
-		
-		// Save Cursed Weapons data before closing.
-		CursedWeaponsManager.getInstance().saveData();
-		LOGGER.info("Cursed Weapons Manager: Data saved(" + tc.getEstimatedTimeAndRestartCounter() + "ms).");
-		
-		// Save all manor data.
-		if (!GeneralConfig.ALT_MANOR_SAVE_ALL_ACTIONS)
-		{
-			CastleManorManager.getInstance().storeMe();
-			LOGGER.info("Castle Manor Manager: Data saved(" + tc.getEstimatedTimeAndRestartCounter() + "ms).");
-		}
-		
-		CHSiegeManager.getInstance().onServerShutDown();
-		LOGGER.info("CHSiegeManager: Siegable hall attacker lists saved!");
-		
-		// Save all global (non-player specific) Quest data that needs to persist after reboot.
-		ScriptManager.getInstance().save();
-		LOGGER.info("Script Manager: Data saved(" + tc.getEstimatedTimeAndRestartCounter() + "ms).");
-		
-		// Save all global variables data.
-		GlobalVariablesManager.getInstance().storeMe();
-		LOGGER.info("Global Variables Manager: Variables saved(" + tc.getEstimatedTimeAndRestartCounter() + "ms).");
-		
-		// Save Fishing tournament data.
-		if (GeneralConfig.ALT_FISH_CHAMPIONSHIP_ENABLED)
-		{
-			FishingChampionshipManager.getInstance().shutdown();
-			LOGGER.info("Fishing Championship Manager: Data saved(" + tc.getEstimatedTimeAndRestartCounter() + "ms).");
-		}
-		
-		// Schemes save.
-		SchemeBufferTable.getInstance().saveSchemes();
-		LOGGER.info("SchemeBufferTable: Data saved(" + tc.getEstimatedTimeAndRestartCounter() + "ms).");
-		
-		// Save items on ground before closing.
-		if (GeneralConfig.SAVE_DROPPED_ITEM)
-		{
-			ItemsOnGroundManager.getInstance().saveInDb();
-			LOGGER.info("Items On Ground Manager: Data saved(" + tc.getEstimatedTimeAndRestartCounter() + "ms).");
-			ItemsOnGroundManager.getInstance().cleanUp();
-			LOGGER.info("Items On Ground Manager: Cleaned up(" + tc.getEstimatedTimeAndRestartCounter() + "ms).");
-		}
-		
+		thread.interrupt();
 		try
 		{
-			Thread.sleep(5000);
+			thread.join(STOP_WAIT_MILLIS);
+			return !thread.isAlive();
+		}
+		catch (InterruptedException e)
+		{
+			Thread.currentThread().interrupt();
+			return false;
+		}
+	}
+
+	private static boolean saveStep(String label, Runnable operation)
+	{
+		final TimeCounter time = new TimeCounter();
+		try
+		{
+			operation.run();
+			LOGGER.info(label + " (" + time.getEstimatedTime() + " ms).");
+			return true;
 		}
 		catch (Exception e)
 		{
-			// This will never happen.
+			LOGGER.log(Level.SEVERE, "Shutdown save failed: " + label, e);
+			return false;
 		}
 	}
-	
-	/**
-	 * This disconnects all clients from the server.
-	 */
-	private void disconnectAllCharacters()
+
+	private boolean saveData()
 	{
-		for (Player player : World.getPlayers())
+		boolean saved = true;
+		if (!SevenSigns.getInstance().isSealValidationPeriod())
 		{
-			Disconnection.of(player).storeAndDeleteWith(ServerClose.STATIC_PACKET);
+			saved &= saveStep("SevenSignsFestival: Festival data saved", () -> SevenSignsFestival.getInstance().saveFestivalData(false));
 		}
+		saved &= saveStep("SevenSigns: Seven Signs data saved", () -> SevenSigns.getInstance().saveSevenSignsData());
+		saved &= saveStep("SevenSigns: Seven Signs status saved", () -> SevenSigns.getInstance().saveSevenSignsStatus());
+		saved &= saveStep("RaidBossSpawnManager: All raidboss info saved", () -> RaidBossSpawnManager.getInstance().cleanUp());
+		saved &= saveStep("GrandBossManager: All Grand Boss info saved", () -> GrandBossManager.getInstance().cleanUp());
+		saved &= saveStep("Olympiad System: Data saved", () -> Olympiad.getInstance().saveOlympiadStatus());
+		saved &= saveStep("Hero System: Data saved", () -> Hero.getInstance().shutdown());
+		saved &= saveStep("Clan System: Data saved", () -> ClanTable.getInstance().shutdown());
+		saved &= saveStep("Cursed Weapons Manager: Data saved", () -> CursedWeaponsManager.getInstance().saveData());
+		if (!GeneralConfig.ALT_MANOR_SAVE_ALL_ACTIONS)
+		{
+			saved &= saveStep("Castle Manor Manager: Data saved", () -> CastleManorManager.getInstance().storeMe());
+		}
+		saved &= saveStep("CHSiegeManager: Siegable hall attacker lists saved", () -> CHSiegeManager.getInstance().onServerShutDown());
+		saved &= saveStep("Script Manager: Data saved", () -> ScriptManager.getInstance().save());
+		saved &= saveStep("Global Variables Manager: Variables saved", () -> GlobalVariablesManager.getInstance().storeMe());
+		if (GeneralConfig.ALT_FISH_CHAMPIONSHIP_ENABLED)
+		{
+			saved &= saveStep("Fishing Championship Manager: Data saved", () -> FishingChampionshipManager.getInstance().shutdown());
+		}
+		saved &= saveStep("SchemeBufferTable: Data saved", () -> SchemeBufferTable.getInstance().saveSchemes());
+		if (GeneralConfig.SAVE_DROPPED_ITEM)
+		{
+			saved &= saveStep("Items On Ground Manager: Data saved", () -> ItemsOnGroundManager.getInstance().saveInDb());
+			saved &= saveStep("Items On Ground Manager: Cleaned up", () -> ItemsOnGroundManager.getInstance().cleanUp());
+		}
+		return saved;
 	}
-	
+
+	private boolean disconnectAllCharacters()
+	{
+		boolean saved = true;
+		for (Player player : List.copyOf(World.getPlayers()))
+		{
+			try
+			{
+				saved &= Disconnection.of(player).storeAndDeleteWith(ServerClose.STATIC_PACKET);
+			}
+			catch (Exception e)
+			{
+				saved = false;
+				LOGGER.log(Level.SEVERE, "Shutdown could not save character " + player.getObjectId(), e);
+			}
+		}
+		return saved;
+	}
+
 	/**
 	 * A simple class used to track down the estimated time of method executions.<br>
 	 * Once this class is created, it saves the start time, and when you want to get the estimated time, use the getEstimatedTime() method.
@@ -570,13 +514,6 @@ public class Shutdown extends Thread
 		public void restartCounter()
 		{
 			_startTime = System.currentTimeMillis();
-		}
-		
-		public long getEstimatedTimeAndRestartCounter()
-		{
-			final long toReturn = System.currentTimeMillis() - _startTime;
-			restartCounter();
-			return toReturn;
 		}
 		
 		public long getEstimatedTime()

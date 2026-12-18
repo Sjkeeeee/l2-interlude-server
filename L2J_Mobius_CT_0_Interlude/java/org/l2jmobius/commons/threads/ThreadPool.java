@@ -234,6 +234,42 @@ public class ThreadPool
 			LOGGER.warning(StringUtil.concat("ThreadPool: Exception occurred during shutdown: ", t.getMessage()));
 		}
 	}
+
+	/** Stops background work and allows writes already in progress to finish. */
+	public static boolean shutdownForPersistence(long timeoutMillis)
+	{
+		for (ScheduledThreadPoolExecutor pool : new ScheduledThreadPoolExecutor[] { SCHEDULED_POOL, HIGH_PRIORITY_SCHEDULED_POOL })
+		{
+			if (pool != null)
+			{
+				pool.setExecuteExistingDelayedTasksAfterShutdownPolicy(false);
+				pool.setContinueExistingPeriodicTasksAfterShutdownPolicy(false);
+				pool.shutdown();
+			}
+		}
+		if (INSTANT_POOL != null)
+		{
+			INSTANT_POOL.shutdown();
+		}
+
+		final long deadline = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(timeoutMillis);
+		try
+		{
+			for (ThreadPoolExecutor pool : new ThreadPoolExecutor[] { SCHEDULED_POOL, HIGH_PRIORITY_SCHEDULED_POOL, INSTANT_POOL })
+			{
+				if ((pool != null) && !pool.awaitTermination(Math.max(0, deadline - System.nanoTime()), TimeUnit.NANOSECONDS))
+				{
+					return false;
+				}
+			}
+			return true;
+		}
+		catch (InterruptedException e)
+		{
+			Thread.currentThread().interrupt();
+			return false;
+		}
+	}
 	
 	/**
 	 * Handles tasks rejected by ThreadPoolExecutor by running them in new thread or current thread.<br>

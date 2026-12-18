@@ -31,6 +31,7 @@ import org.l2jmobius.commons.network.buffer.WriteBuffer;
 import org.l2jmobius.commons.threads.ThreadPool;
 import org.l2jmobius.commons.util.TraceUtil;
 import org.l2jmobius.gameserver.LoginServerThread;
+import org.l2jmobius.gameserver.Shutdown;
 import org.l2jmobius.gameserver.LoginServerThread.SessionKey;
 import org.l2jmobius.gameserver.config.PlayerConfig;
 import org.l2jmobius.gameserver.config.ServerConfig;
@@ -89,7 +90,7 @@ public class GameClient extends Client<org.l2jmobius.commons.network.Connection<
 	{
 		LOGGER_ACCOUNTING.finer("Client disconnected: " + this);
 		LoginServerThread.getInstance().sendLogout(_accountName);
-		if ((_player == null) || !_player.isInOfflineMode())
+		if (!Shutdown.isShuttingDown() && ((_player == null) || !_player.isInOfflineMode()))
 		{
 			Disconnection.of(this).onDisconnection();
 		}

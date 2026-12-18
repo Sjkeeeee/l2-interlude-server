@@ -44,7 +44,7 @@ public class DatabaseFactory
 {
 	private static final Logger LOGGER = Logger.getLogger(DatabaseFactory.class.getName());
 	
-	private static HikariDataSource DATABASE_POOL;
+	private static volatile HikariDataSource DATABASE_POOL;
 	
 	private DatabaseFactory()
 	{
@@ -258,9 +258,15 @@ public class DatabaseFactory
 	 */
 	public static Connection getConnection()
 	{
+		final HikariDataSource pool = DATABASE_POOL;
+		if ((pool == null) || pool.isClosed())
+		{
+			throw new IllegalStateException("The database connection pool is unavailable.");
+		}
+
 		try
 		{
-			return DATABASE_POOL.getConnection();
+			return pool.getConnection();
 		}
 		catch (SQLException e)
 		{
@@ -268,23 +274,64 @@ public class DatabaseFactory
 			throw new RuntimeException("Unable to obtain a database connection.", e);
 		}
 	}
+
+	@FunctionalInterface
+	public interface Transaction
+	{
+		void run(Connection connection) throws SQLException;
+	}
+
+	/** Commits a complete set of writes or rolls it back before returning the connection to HikariCP. */
+	public static void writeTransaction(Transaction action) throws SQLException
+	{
+		try (Connection connection = getConnection())
+		{
+			writeTransaction(connection, action);
+		}
+	}
+
+	static void writeTransaction(Connection connection, Transaction action) throws SQLException
+	{
+		connection.setAutoCommit(false);
+		try
+		{
+			action.run(connection);
+			connection.commit();
+		}
+		catch (SQLException | RuntimeException | Error failure)
+		{
+			try
+			{
+				connection.rollback();
+			}
+			catch (SQLException rollbackFailure)
+			{
+				failure.addSuppressed(rollbackFailure);
+			}
+			throw failure;
+		}
+	}
 	
 	/**
 	 * Closes the HikariCP connection pool gracefully.
 	 */
-	public static synchronized void close()
+	public static synchronized boolean close()
 	{
-		if ((DATABASE_POOL != null) && !DATABASE_POOL.isClosed())
+		final HikariDataSource pool = DATABASE_POOL;
+		DATABASE_POOL = null;
+		if ((pool != null) && !pool.isClosed())
 		{
 			try
 			{
-				DATABASE_POOL.close();
+				pool.close();
 				LOGGER.info("Database: HikariCP pool closed successfully.");
 			}
 			catch (Exception e)
 			{
 				LOGGER.log(Level.SEVERE, "Database: There was a problem closing the data source.", e);
+				return false;
 			}
 		}
+		return true;
 	}
 }
