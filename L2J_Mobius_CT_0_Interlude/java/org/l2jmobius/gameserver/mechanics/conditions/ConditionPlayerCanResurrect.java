@@ -114,7 +114,7 @@ public class ConditionPlayerCanResurrect extends Condition
 							effector.sendPacket(SystemMessageId.IF_A_BASE_CAMP_DOES_NOT_EXIST_RESURRECTION_IS_NOT_POSSIBLE);
 						}
 					}
-					else
+					else if (!siege.checkIsDefender(clan) && !siege.checkIsAttacker(clan))
 					{
 						canResurrect = false;
 						if (effector.isPlayer())
