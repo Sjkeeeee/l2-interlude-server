@@ -7467,8 +7467,8 @@ public class Player extends Playable
 						
 						final Skill skill = info.getSkill();
 						
-						// Do not save heals.
-						if (skill.getAbnormalType() == AbnormalType.LIFE_FORCE_OTHERS)
+						// Do not persist temporary herbs or heals.
+						if (skill.isAbnormalInstant() || (skill.getAbnormalType() == AbnormalType.LIFE_FORCE_OTHERS))
 						{
 							continue;
 						}
@@ -7916,8 +7916,8 @@ public class Player extends Playable
 						addTimeStamp(skill, rs.getLong("reuse_delay"), systime);
 					}
 					
-					// Restore Type 1 The remaning skills lost effect upon logout but were still under a high reuse delay.
-					if (rs.getInt("restore_type") > 0)
+					// Restore Type 1 is reuse only; also ignore temporary herbs in legacy saves.
+					if ((rs.getInt("restore_type") > 0) || skill.isAbnormalInstant())
 					{
 						continue;
 					}

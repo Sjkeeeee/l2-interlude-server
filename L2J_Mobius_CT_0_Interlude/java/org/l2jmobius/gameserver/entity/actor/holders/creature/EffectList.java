@@ -481,13 +481,22 @@ public class EffectList
 	}
 	
 	/**
-	 * Gets the buffs count without including the hidden buffs (after getting an Herb buff).<br>
+	 * Gets the number of regular buffs, excluding hidden buffs, the short buff and Seven Signs effects.<br>
 	 * Prevents initialization.
 	 * @return the number of buffs in this creature effect list
 	 */
 	public int getBuffCount()
 	{
-		return hasBuffs() ? _buffs.size() - _hiddenBuffs.get() - (_shortBuff != null ? 1 : 0) : 0;
+		int count = 0;
+		for (BuffInfo info : _buffs)
+		{
+			if (!info.getSkill().is7Signs())
+			{
+				count++;
+			}
+		}
+
+		return count - _hiddenBuffs.get() - (_shortBuff != null ? 1 : 0);
 	}
 	
 	/**
@@ -1406,7 +1415,7 @@ public class EffectList
 				BuffInfo toRemove = null;
 				for (BuffInfo buffInfo : sameKind)
 				{
-					if (!buffInfo.isInUse())
+					if (!buffInfo.isInUse() || buffInfo.getSkill().is7Signs())
 					{
 						continue;
 					}
