@@ -28,7 +28,7 @@ import org.l2jmobius.gameserver.mechanics.skill.Skill;
  */
 public class HeroSkillTable
 {
-	private static final Skill[] _heroSkills = new Skill[5];
+	private final Skill[] _heroSkills = new Skill[5];
 	private static final int[] _heroSkillsId =
 	{
 		395,
@@ -53,7 +53,7 @@ public class HeroSkillTable
 	
 	public static Skill[] getHeroSkills()
 	{
-		return _heroSkills;
+		return getInstance()._heroSkills;
 	}
 	
 	public static boolean isHeroSkill(int skillId)
