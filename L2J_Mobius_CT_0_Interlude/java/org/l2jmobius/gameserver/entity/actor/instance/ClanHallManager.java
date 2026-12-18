@@ -1609,6 +1609,12 @@ public class ClanHallManager extends Merchant
 			}
 			else if (actualCommand.equalsIgnoreCase("support"))
 			{
+				final ClanHallFunction support = getClanHall().getFunction(ClanHall.FUNC_SUPPORT);
+				if (!player.hasAccess(ClanAccess.HALL_FUNCTIONS) || (support == null) || (support.getLevel() == 0))
+				{
+					return;
+				}
+
 				if (player.isCursedWeaponEquipped())
 				{
 					// Custom system message
@@ -1658,16 +1664,6 @@ public class ClanHallManager extends Merchant
 							}
 						}
 						
-						if (getClanHall().getFunction(ClanHall.FUNC_SUPPORT) == null)
-						{
-							return;
-						}
-						
-						if (getClanHall().getFunction(ClanHall.FUNC_SUPPORT).getLevel() == 0)
-						{
-							return;
-						}
-						
 						final NpcHtmlMessage html = new NpcHtmlMessage(getObjectId());
 						html.setFile(player, "data/html/clanHallManager/support-done.htm");
 						html.replace("%mp%", String.valueOf((int) getCurrentMp()));
@@ -1702,13 +1698,14 @@ public class ClanHallManager extends Merchant
 			}
 			else if (actualCommand.equalsIgnoreCase("support_back"))
 			{
-				if (getClanHall().getFunction(ClanHall.FUNC_SUPPORT).getLevel() == 0)
+				final ClanHallFunction support = getClanHall().getFunction(ClanHall.FUNC_SUPPORT);
+				if (!player.hasAccess(ClanAccess.HALL_FUNCTIONS) || (support == null) || (support.getLevel() == 0))
 				{
 					return;
 				}
 				
 				final NpcHtmlMessage html = new NpcHtmlMessage(getObjectId());
-				html.setFile(player, "data/html/clanHallManager/support" + getClanHall().getFunction(ClanHall.FUNC_SUPPORT).getLevel() + ".htm");
+				html.setFile(player, "data/html/clanHallManager/support" + support.getLevel() + ".htm");
 				html.replace("%mp%", String.valueOf((int) getStatus().getCurrentMp()));
 				sendHtmlMessage(player, html);
 				return;
