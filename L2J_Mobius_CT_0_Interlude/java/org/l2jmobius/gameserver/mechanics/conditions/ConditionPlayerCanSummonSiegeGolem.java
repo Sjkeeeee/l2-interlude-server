@@ -59,7 +59,7 @@ public class ConditionPlayerCanSummonSiegeGolem extends Condition
 			canSummonSiegeGolem = false;
 		}
 		
-		if ((castle != null) && (castle.getResidenceId() == 0))
+		if ((castle != null) && ((castle.getResidenceId() == 0) || (castle.getZone() == null) || !castle.getZone().isInsideZone(player)))
 		{
 			player.sendPacket(SystemMessageId.INVALID_TARGET);
 			canSummonSiegeGolem = false;

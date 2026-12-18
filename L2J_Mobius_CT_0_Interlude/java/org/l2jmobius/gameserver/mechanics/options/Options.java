@@ -219,7 +219,6 @@ public class Options
 			final long remainingTime = player.getSkillRemainingReuseTime(skill.getReuseHashCode());
 			if (remainingTime > 0)
 			{
-				player.addTimeStamp(skill, remainingTime);
 				player.disableSkill(skill, remainingTime);
 			}
 			

@@ -23,9 +23,9 @@ package org.l2jmobius.gameserver.entity.zone.type;
 import org.l2jmobius.gameserver.config.FeatureConfig;
 import org.l2jmobius.gameserver.entity.actor.Creature;
 import org.l2jmobius.gameserver.entity.actor.Player;
-import org.l2jmobius.gameserver.entity.actor.Summon;
 import org.l2jmobius.gameserver.entity.actor.enums.player.MountType;
 import org.l2jmobius.gameserver.entity.actor.enums.player.TeleportWhereType;
+import org.l2jmobius.gameserver.entity.actor.instance.Servitor;
 import org.l2jmobius.gameserver.entity.zone.AbstractZoneSettings;
 import org.l2jmobius.gameserver.entity.zone.ZoneId;
 import org.l2jmobius.gameserver.entity.zone.ZoneType;
@@ -61,7 +61,7 @@ public class SiegeZone extends ZoneType
 	{
 		private int _siegableId = -1;
 		private Siegable _siege = null;
-		private boolean _isActiveSiege = false;
+		private volatile boolean _isActiveSiege = false;
 		
 		protected Settings()
 		{
@@ -232,6 +232,11 @@ public class SiegeZone extends ZoneType
 		creature.setInsideZone(ZoneId.PVP, false);
 		creature.setInsideZone(ZoneId.SIEGE, false);
 		creature.setInsideZone(ZoneId.NO_SUMMON_FRIEND, false); // FIXME: Custom ?
+		if (!creature.isTeleporting() && !creature.isInsideZone(ZoneId.SIEGE))
+		{
+			dismissSiegeWeapon(creature);
+		}
+
 		if (getSettings().isActiveSiege() && creature.isPlayer())
 		{
 			final Player player = creature.asPlayer();
@@ -257,14 +262,6 @@ public class SiegeZone extends ZoneType
 		player.stopFameTask();
 		player.setInSiege(false);
 		
-		final Summon summon = player.getSummon();
-		if (summon != null)
-		{
-			summon.abortAttack();
-			summon.abortCast();
-			summon.stopAllEffects();
-			summon.unSummon(player);
-		}
 	}
 	
 	@Override
@@ -301,6 +298,10 @@ public class SiegeZone extends ZoneType
 				creature.setInsideZone(ZoneId.PVP, false);
 				creature.setInsideZone(ZoneId.SIEGE, false);
 				creature.setInsideZone(ZoneId.NO_SUMMON_FRIEND, false);
+				if (!creature.isInsideZone(ZoneId.SIEGE))
+				{
+					dismissSiegeWeapon(creature);
+				}
 				
 				if (creature.isPlayer())
 				{
@@ -313,6 +314,29 @@ public class SiegeZone extends ZoneType
 					}
 				}
 			}
+		}
+	}
+
+	private void dismissSiegeWeapon(Creature creature)
+	{
+		if (!(creature instanceof Servitor servitor) || !servitor.isSiegeWeapon() || !servitor.isSpawned())
+		{
+			return;
+		}
+
+		final Player owner = servitor.getOwner();
+		if ((owner == null) || (owner.getSummon() != servitor))
+		{
+			return;
+		}
+
+		if (servitor.isDead())
+		{
+			servitor.deleteMe();
+		}
+		else
+		{
+			servitor.unSummon(owner);
 		}
 	}
 	

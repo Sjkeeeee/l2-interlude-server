@@ -36,9 +36,11 @@ import org.l2jmobius.gameserver.entity.actor.Creature;
 import org.l2jmobius.gameserver.entity.actor.Player;
 import org.l2jmobius.gameserver.entity.actor.Summon;
 import org.l2jmobius.gameserver.entity.actor.enums.creature.InstanceType;
+import org.l2jmobius.gameserver.entity.actor.enums.creature.Race;
 import org.l2jmobius.gameserver.entity.actor.templates.NpcTemplate;
 import org.l2jmobius.gameserver.entity.item.enums.ItemProcessType;
 import org.l2jmobius.gameserver.entity.item.holders.ItemHolder;
+import org.l2jmobius.gameserver.entity.zone.ZoneId;
 import org.l2jmobius.gameserver.mechanics.skill.AbnormalType;
 import org.l2jmobius.gameserver.mechanics.skill.BuffInfo;
 import org.l2jmobius.gameserver.mechanics.skill.EffectScope;
@@ -81,10 +83,21 @@ public class Servitor extends Summon implements Runnable
 	public void onSpawn()
 	{
 		super.onSpawn();
+		if (isSiegeWeapon() && !isInsideZone(ZoneId.SIEGE))
+		{
+			unSummon(getOwner());
+			return;
+		}
+
 		if (_summonLifeTask == null)
 		{
 			_summonLifeTask = ThreadPool.scheduleAtFixedRate(this, 0, 5000);
 		}
+	}
+
+	public boolean isSiegeWeapon()
+	{
+		return getTemplate().getRace() == Race.SIEGE_WEAPON;
 	}
 	
 	@Override

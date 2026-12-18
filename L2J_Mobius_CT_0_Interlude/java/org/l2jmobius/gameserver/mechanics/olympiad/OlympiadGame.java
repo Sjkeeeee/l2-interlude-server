@@ -270,6 +270,11 @@ class OlympiadGame
 					{
 						summon.unSummon(player);
 					}
+				else
+				{
+					summon.abortAttack();
+					summon.abortCast();
+				}
 				}
 				
 				// stop any cubic that has been given by other player.
