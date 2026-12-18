@@ -831,17 +831,20 @@ public class CastleManorManager implements IXmlReader
 		}
 	}
 	
-	public synchronized void updateCurrentProcure(int castleId, Collection<CropProcure> items)
+	public synchronized void updateCurrentProcure(Map<Integer, List<CropProcure>> updatesByManor)
 	{
 		try (Connection con = DatabaseFactory.getConnection();
 			PreparedStatement ps = con.prepareStatement("UPDATE castle_manor_procure SET amount = ? WHERE castle_id = ? AND crop_id = ? AND next_period = 0"))
 		{
-			for (CropProcure cp : items)
+			for (Entry<Integer, List<CropProcure>> entry : updatesByManor.entrySet())
 			{
-				ps.setLong(1, cp.getAmount());
-				ps.setInt(2, castleId);
-				ps.setInt(3, cp.getId());
-				ps.addBatch();
+				for (CropProcure cp : entry.getValue())
+				{
+					ps.setLong(1, cp.getAmount());
+					ps.setInt(2, entry.getKey());
+					ps.setInt(3, cp.getId());
+					ps.addBatch();
+				}
 			}
 			
 			ps.executeBatch();
