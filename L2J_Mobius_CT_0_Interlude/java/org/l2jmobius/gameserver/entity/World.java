@@ -209,7 +209,7 @@ public class World
 	 */
 	public static void removeObject(WorldObject object)
 	{
-		_allObjects.remove(object.getObjectId());
+		_allObjects.computeIfPresent(object.getObjectId(), (_, current) -> (current == object) ? null : current);
 		if (object.isPlayer())
 		{
 			final Player player = object.asPlayer();
@@ -218,17 +218,17 @@ public class World
 				return;
 			}
 			
-			_allPlayers.remove(object.getObjectId());
+			_allPlayers.computeIfPresent(player.getObjectId(), (_, current) -> (current == player) ? null : current);
 			
 			if (FactionSystemConfig.FACTION_SYSTEM_ENABLED)
 			{
 				if (player.isGood())
 				{
-					_allGoodPlayers.remove(player.getObjectId());
+					_allGoodPlayers.computeIfPresent(player.getObjectId(), (_, current) -> (current == player) ? null : current);
 				}
 				else if (player.isEvil())
 				{
-					_allEvilPlayers.remove(player.getObjectId());
+					_allEvilPlayers.computeIfPresent(player.getObjectId(), (_, current) -> (current == player) ? null : current);
 				}
 			}
 		}

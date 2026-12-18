@@ -48,14 +48,22 @@ public class ZoneBuildManager
 	
 	public void addPoint(Player player, Location location)
 	{
-		List<Location> locations = PLAYER_LOCATIONS.get(player);
+		final List<Location> locations = PLAYER_LOCATIONS.compute(player, (_, current) ->
+		{
+			if (!player.isOnline())
+			{
+				return null;
+			}
+
+			final List<Location> updated = (current == null) ? new ArrayList<>() : new ArrayList<>(current);
+			updated.add(location);
+			return List.copyOf(updated);
+		});
 		if (locations == null)
 		{
-			locations = new ArrayList<>();
-			PLAYER_LOCATIONS.put(player, locations);
+			return;
 		}
-		
-		locations.add(location);
+
 		player.sendMessage("Point saved " + location);
 		displayZones(player);
 		
@@ -117,7 +125,16 @@ public class ZoneBuildManager
 	
 	public void clearZone(Player player)
 	{
-		final List<Location> locations = PLAYER_LOCATIONS.remove(player);
+		clearZoneDisplay(player, PLAYER_LOCATIONS.remove(player));
+	}
+
+	public void removePlayer(Player player)
+	{
+		PLAYER_LOCATIONS.remove(player);
+	}
+
+	private void clearZoneDisplay(Player player, List<Location> locations)
+	{
 		if ((locations != null) && !locations.isEmpty())
 		{
 			int packetCount = 1;
@@ -196,11 +213,13 @@ public class ZoneBuildManager
 		
 		if (modifiedLocations.size() <= 1)
 		{
-			clearZone(player);
+			if (PLAYER_LOCATIONS.remove(player, locations))
+			{
+				clearZoneDisplay(player, locations);
+			}
 		}
-		else
+		else if (PLAYER_LOCATIONS.replace(player, locations, List.copyOf(modifiedLocations)))
 		{
-			PLAYER_LOCATIONS.put(player, modifiedLocations);
 			displayZones(player);
 		}
 	}

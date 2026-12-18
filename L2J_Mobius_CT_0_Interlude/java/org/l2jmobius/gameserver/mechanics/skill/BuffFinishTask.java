@@ -96,6 +96,7 @@ public class BuffFinishTask
 		if (_task != null)
 		{
 			_task.cancel(true);
+			_task = null;
 		}
 	}
 }

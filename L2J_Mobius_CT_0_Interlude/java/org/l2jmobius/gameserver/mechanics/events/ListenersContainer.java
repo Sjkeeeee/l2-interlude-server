@@ -36,7 +36,7 @@ import org.l2jmobius.gameserver.mechanics.events.listeners.AbstractEventListener
  */
 public class ListenersContainer
 {
-	private Map<EventType, Queue<AbstractEventListener>> _listeners = null;
+	private volatile Map<EventType, Queue<AbstractEventListener>> _listeners = null;
 	
 	/**
 	 * Registers listener for a callback when specified event is executed.
@@ -50,7 +50,12 @@ public class ListenersContainer
 			throw new NullPointerException("Listener cannot be null!");
 		}
 		
-		getListeners().computeIfAbsent(listener.getType(), _ -> new PriorityBlockingQueue<>()).add(listener);
+		getListeners().compute(listener.getType(), (_, current) ->
+		{
+			final Queue<AbstractEventListener> queue = (current != null) ? current : new PriorityBlockingQueue<>();
+			queue.add(listener);
+			return queue;
+		});
 		return listener;
 	}
 	
@@ -66,22 +71,14 @@ public class ListenersContainer
 			throw new NullPointerException("Listener cannot be null!");
 		}
 		
-		if (_listeners == null)
+		final Map<EventType, Queue<AbstractEventListener>> listeners = _listeners;
+		if (listeners != null)
 		{
-			throw new NullPointerException("Listeners container is not initialized!");
-		}
-		
-		final EventType type = listener.getType();
-		final Queue<AbstractEventListener> eventListenerQueue = _listeners.get(type);
-		if (eventListenerQueue == null)
-		{
-			throw new IllegalAccessError("Listeners container doesn't had " + type + " event type added!");
-		}
-		
-		eventListenerQueue.remove(listener);
-		if (eventListenerQueue.isEmpty())
-		{
-			_listeners.remove(type);
+			listeners.computeIfPresent(listener.getType(), (_, queue) ->
+			{
+				queue.remove(listener);
+				return queue.isEmpty() ? null : queue;
+			});
 		}
 		
 		return listener;
