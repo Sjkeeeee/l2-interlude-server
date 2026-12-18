@@ -249,8 +249,8 @@ public class TeleportHolder
 	
 	/**
 	 * Calculate fee amount for requested teleport.<br>
-	 * For characters below level 40 teleport service is free.<br>
-	 * From 8.00 pm to 00.00 from Monday till Tuesday for all characters there's a 50% discount on teleportation services
+	 * For characters on the base class through the configured level, normal teleport service is free.<br>
+	 * Paid normal teleport service is half price on Saturday and Sunday from 20:00 until midnight.
 	 * @param player player which request teleport
 	 * @param loc location where player should be teleported
 	 * @return fee amount
@@ -264,18 +264,18 @@ public class TeleportHolder
 				return 0;
 			}
 			
-			final Calendar cal = Calendar.getInstance();
-			final int hour = cal.get(Calendar.HOUR_OF_DAY);
-			final int dayOfWeek = cal.get(Calendar.DAY_OF_WEEK);
-			if ((hour >= 20) && ((dayOfWeek >= Calendar.MONDAY) && (dayOfWeek <= Calendar.TUESDAY)))
-			{
-				return loc.getFeeCount() / 2;
-			}
+			return calculateNormalPrice(loc.getFeeCount(), Calendar.getInstance());
 		}
 		
 		return loc.getFeeCount();
 	}
 	
+	private static int calculateNormalPrice(int fee, Calendar time)
+	{
+		final int day = time.get(Calendar.DAY_OF_WEEK);
+		return ((fee > 0) && (time.get(Calendar.HOUR_OF_DAY) >= 20) && ((day == Calendar.SATURDAY) || (day == Calendar.SUNDAY))) ? Math.max(fee / 2, 1) : fee;
+	}
+
 	private boolean isNormalTeleport()
 	{
 		return _type == TeleportType.NORMAL;
