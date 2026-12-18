@@ -31,6 +31,7 @@ import org.l2jmobius.gameserver.data.sql.ClanHallTable;
 import org.l2jmobius.gameserver.data.sql.ClanTable;
 import org.l2jmobius.gameserver.entity.clan.Clan;
 import org.l2jmobius.gameserver.entity.item.enums.ItemProcessType;
+import org.l2jmobius.gameserver.entity.item.instance.Item;
 import org.l2jmobius.gameserver.entity.itemcontainer.Inventory;
 import org.l2jmobius.gameserver.managers.ClanHallAuctionManager;
 import org.l2jmobius.gameserver.network.SystemMessageId;
@@ -121,11 +122,11 @@ public class AuctionableHall extends ClanHall
 		{
 			if ((System.currentTimeMillis() + (3600000 * 24)) <= (_paidUntil + CH_RATE))
 			{
-				ThreadPool.schedule(new FeeTask(), System.currentTimeMillis() + (3600000 * 24));
+				ThreadPool.schedule(new FeeTask(), 24 * 3600000L);
 			}
 			else
 			{
-				ThreadPool.schedule(new FeeTask(), (_paidUntil + CH_RATE) - System.currentTimeMillis());
+				ThreadPool.schedule(new FeeTask(), Math.max(0, (_paidUntil + CH_RATE) - currentTime));
 			}
 		}
 		else
@@ -157,8 +158,10 @@ public class AuctionableHall extends ClanHall
 				}
 				
 				final Clan clan = ClanTable.getInstance().getClan(getOwnerId());
-				if (ClanTable.getInstance().getClan(getOwnerId()).getWarehouse().getAdena() >= getLease())
+				final Item adena = clan.getWarehouse().destroyItemByItemId(ItemProcessType.FEE, Inventory.ADENA_ID, getLease(), null, null);
+				if (adena != null)
 				{
+					adena.updateDatabase(true);
 					if (_paidUntil != 0)
 					{
 						while (_paidUntil <= _time)
@@ -171,7 +174,6 @@ public class AuctionableHall extends ClanHall
 						_paidUntil = _time + CH_RATE;
 					}
 					
-					ClanTable.getInstance().getClan(getOwnerId()).getWarehouse().destroyItemByItemId(ItemProcessType.FEE, Inventory.ADENA_ID, getLease(), null, null);
 					ThreadPool.schedule(new FeeTask(), _paidUntil - _time);
 					_paid = true;
 					updateDb();
@@ -179,7 +181,7 @@ public class AuctionableHall extends ClanHall
 				else
 				{
 					_paid = false;
-					if (_time > (_paidUntil + CH_RATE))
+					if (_time >= (_paidUntil + CH_RATE))
 					{
 						if (ClanHallTable.getInstance().loaded())
 						{
@@ -200,7 +202,7 @@ public class AuctionableHall extends ClanHall
 						clan.broadcastToOnlineMembers(sm);
 						if ((_time + (3600000 * 24)) <= (_paidUntil + CH_RATE))
 						{
-							ThreadPool.schedule(new FeeTask(), _time + (3600000 * 24));
+							ThreadPool.schedule(new FeeTask(), 24 * 3600000L);
 						}
 						else
 						{
