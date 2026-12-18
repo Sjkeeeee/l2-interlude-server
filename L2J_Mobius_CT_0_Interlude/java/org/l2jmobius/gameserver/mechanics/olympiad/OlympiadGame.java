@@ -694,6 +694,8 @@ class OlympiadGame
 					_sm2.addInt(pointDiff);
 					broadcastMessage(_sm2, false);
 					
+					rewardWinner(_playerTwo, _gpreward);
+
 					// Notify to scripts
 					if (EventDispatcher.getInstance().hasListener(EventType.ON_OLYMPIAD_MATCH_RESULT, Olympiad.getInstance()))
 					{
@@ -740,6 +742,8 @@ class OlympiadGame
 					_sm2.addInt(pointDiff);
 					broadcastMessage(_sm2, false);
 					
+					rewardWinner(_playerOne, _gpreward);
+
 					// Notify to scripts
 					if (EventDispatcher.getInstance().hasListener(EventType.ON_OLYMPIAD_MATCH_RESULT, Olympiad.getInstance()))
 					{
@@ -852,15 +856,7 @@ class OlympiadGame
 				// Save Fight Result
 				saveResults(_playerOneID, _playerTwoID, _playerOneClass, _playerTwoClass, 1, _startTime, fightTime, (_type == CompetitionType.CLASSED ? 1 : 0));
 				
-				final Item item = _playerOne.getInventory().addItem(ItemProcessType.REWARD, OlympiadConfig.OLYMPIAD_BATTLE_REWARD_ITEM, _gpreward, _playerOne, null);
-				final InventoryUpdate iu = new InventoryUpdate();
-				iu.addModifiedItem(item);
-				_playerOne.sendInventoryUpdate(iu);
-				
-				final SystemMessage sm = new SystemMessage(SystemMessageId.YOU_HAVE_EARNED_S2_S1_S);
-				sm.addItemName(item);
-				sm.addInt(_gpreward);
-				_playerOne.sendPacket(sm);
+				rewardWinner(_playerOne, _gpreward);
 				
 				// Notify to scripts
 				if (EventDispatcher.getInstance().hasListener(EventType.ON_OLYMPIAD_MATCH_RESULT, Olympiad.getInstance()))
@@ -895,15 +891,7 @@ class OlympiadGame
 				// Save Fight Result
 				saveResults(_playerOneID, _playerTwoID, _playerOneClass, _playerTwoClass, 2, _startTime, fightTime, (_type == CompetitionType.CLASSED ? 1 : 0));
 				
-				final Item item = _playerTwo.getInventory().addItem(ItemProcessType.REWARD, OlympiadConfig.OLYMPIAD_BATTLE_REWARD_ITEM, _gpreward, _playerTwo, null);
-				final InventoryUpdate iu = new InventoryUpdate();
-				iu.addModifiedItem(item);
-				_playerTwo.sendInventoryUpdate(iu);
-				
-				final SystemMessage sm = new SystemMessage(SystemMessageId.YOU_HAVE_EARNED_S2_S1_S);
-				sm.addItemName(item);
-				sm.addInt(_gpreward);
-				_playerTwo.sendPacket(sm);
+				rewardWinner(_playerTwo, _gpreward);
 				
 				// Notify to scripts
 				if (EventDispatcher.getInstance().hasListener(EventType.ON_OLYMPIAD_MATCH_RESULT, Olympiad.getInstance()))
@@ -990,6 +978,29 @@ class OlympiadGame
 		}
 	}
 	
+	private static void rewardWinner(Player winner, int reward)
+	{
+		if (reward <= 0)
+		{
+			return;
+		}
+
+		final Item item = winner.getInventory().addItem(ItemProcessType.REWARD, OlympiadConfig.OLYMPIAD_BATTLE_REWARD_ITEM, reward, winner, null);
+		if (item == null)
+		{
+			return;
+		}
+
+		final InventoryUpdate update = new InventoryUpdate();
+		update.addModifiedItem(item);
+		winner.sendInventoryUpdate(update);
+
+		final SystemMessage message = new SystemMessage(SystemMessageId.YOU_HAVE_EARNED_S2_S1_S);
+		message.addItemName(item);
+		message.addInt(reward);
+		winner.sendPacket(message);
+	}
+
 	protected boolean makeCompetitionStart()
 	{
 		_startTime = System.currentTimeMillis();
