@@ -27,7 +27,9 @@ import org.l2jmobius.gameserver.entity.actor.Player;
 import org.l2jmobius.gameserver.entity.actor.enums.creature.InstanceType;
 import org.l2jmobius.gameserver.entity.actor.templates.NpcTemplate;
 import org.l2jmobius.gameserver.entity.item.enums.ItemProcessType;
+import org.l2jmobius.gameserver.entity.item.instance.Item;
 import org.l2jmobius.gameserver.mechanics.olympiad.Olympiad;
+import org.l2jmobius.gameserver.mechanics.variables.PlayerVariables;
 import org.l2jmobius.gameserver.network.serverpackets.ExHeroList;
 import org.l2jmobius.gameserver.network.serverpackets.NpcHtmlMessage;
 
@@ -177,11 +179,21 @@ public class OlympiadManager extends Npc
 				}
 				case 10:
 				{
-					final int passes = player.getVariables().getInt(Olympiad.UNCLAIMED_OLYMPIAD_PASSES_VAR, 0);
-					if (passes > 0)
+					synchronized (player)
 					{
-						player.getVariables().remove(Olympiad.UNCLAIMED_OLYMPIAD_PASSES_VAR);
-						player.addItem(ItemProcessType.REWARD, GATE_PASS, passes * OlympiadConfig.OLYMPIAD_GP_PER_POINT, player, true);
+						final PlayerVariables variables = player.getVariables();
+						final int passes = variables.getInt(Olympiad.UNCLAIMED_OLYMPIAD_PASSES_VAR, 0);
+						if (passes > 0)
+						{
+							final Item award = player.addItem(ItemProcessType.REWARD, GATE_PASS, passes, player, true);
+							if (award != null)
+							{
+								// Flush an existing stack even when lazy item persistence is enabled.
+								award.updateDatabase(true);
+								variables.remove(Olympiad.UNCLAIMED_OLYMPIAD_PASSES_VAR);
+								variables.saveNow();
+							}
+						}
 					}
 					break;
 				}
