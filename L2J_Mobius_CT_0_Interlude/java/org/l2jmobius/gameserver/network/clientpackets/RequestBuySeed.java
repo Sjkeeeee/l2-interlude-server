@@ -105,11 +105,14 @@ public class RequestBuySeed extends ClientPacket
 		}
 		
 		final CastleManorManager manor = CastleManorManager.getInstance();
-		if (manor.isUnderMaintenance())
+		if (!manor.withCurrentTrade(() -> processTrade(player, manor)))
 		{
 			player.sendPacket(ActionFailed.STATIC_PACKET);
-			return;
 		}
+	}
+
+	private void processTrade(Player player, CastleManorManager manor)
+	{
 		
 		final Castle castle = CastleManager.getInstance().getCastleById(_manorId);
 		if (castle == null)

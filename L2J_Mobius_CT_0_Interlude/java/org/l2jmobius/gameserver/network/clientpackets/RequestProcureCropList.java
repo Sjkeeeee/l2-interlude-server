@@ -90,11 +90,14 @@ public class RequestProcureCropList extends ClientPacket
 		}
 		
 		final CastleManorManager manor = CastleManorManager.getInstance();
-		if (manor.isUnderMaintenance())
+		if (!manor.withCurrentTrade(() -> processTrade(player, manor)))
 		{
 			player.sendPacket(ActionFailed.STATIC_PACKET);
-			return;
 		}
+	}
+
+	private void processTrade(Player player, CastleManorManager manor)
+	{
 		
 		final ClientDialog dialog = player.getClientDialog(ClientDialog.Type.MANOR_CROPS);
 		if ((dialog == null) || !(dialog.source() instanceof Merchant manager))
