@@ -20,14 +20,13 @@
  */
 package org.l2jmobius.gameserver.network.clientpackets;
 
-import static org.l2jmobius.gameserver.entity.actor.Npc.INTERACTION_DISTANCE;
-
 import org.l2jmobius.gameserver.config.PlayerConfig;
 import org.l2jmobius.gameserver.config.custom.OfflineTradeConfig;
 import org.l2jmobius.gameserver.data.sql.OfflineTraderTable;
 import org.l2jmobius.gameserver.entity.World;
 import org.l2jmobius.gameserver.entity.actor.Player;
 import org.l2jmobius.gameserver.entity.actor.enums.player.PrivateStoreType;
+import org.l2jmobius.gameserver.network.ClientDialog;
 import org.l2jmobius.gameserver.network.PacketLogger;
 import org.l2jmobius.gameserver.network.holders.RequestTrade;
 import org.l2jmobius.gameserver.network.holders.TradeList;
@@ -93,19 +92,9 @@ public class RequestPrivateStoreSell extends ClientPacket
 			return;
 		}
 		
-		final Player object = World.getPlayer(_storePlayerId);
-		if (object == null)
-		{
-			return;
-		}
-		
-		final Player storePlayer = object;
-		if (!player.isInsideRadius3D(storePlayer, INTERACTION_DISTANCE))
-		{
-			return;
-		}
-		
-		if ((player.getInstanceId() != storePlayer.getInstanceId()) && (player.getInstanceId() != -1))
+		final ClientDialog dialog = player.getClientDialog(ClientDialog.Type.PRIVATE_SELL);
+		final Player storePlayer = World.getPlayer(_storePlayerId);
+		if ((dialog == null) || (storePlayer == null) || (dialog.source() != storePlayer))
 		{
 			return;
 		}

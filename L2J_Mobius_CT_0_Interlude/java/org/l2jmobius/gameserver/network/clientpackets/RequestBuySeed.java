@@ -23,9 +23,11 @@ package org.l2jmobius.gameserver.network.clientpackets;
 import static org.l2jmobius.gameserver.entity.itemcontainer.Inventory.MAX_ADENA;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import org.l2jmobius.gameserver.config.GeneralConfig;
 import org.l2jmobius.gameserver.config.PlayerConfig;
@@ -41,6 +43,7 @@ import org.l2jmobius.gameserver.managers.CastleManorManager;
 import org.l2jmobius.gameserver.managers.PunishmentManager;
 import org.l2jmobius.gameserver.mechanics.siege.Castle;
 import org.l2jmobius.gameserver.mechanics.siege.manor.SeedProduction;
+import org.l2jmobius.gameserver.network.ClientDialog;
 import org.l2jmobius.gameserver.network.SystemMessageId;
 import org.l2jmobius.gameserver.network.serverpackets.ActionFailed;
 import org.l2jmobius.gameserver.network.serverpackets.SystemMessage;
@@ -65,11 +68,12 @@ public class RequestBuySeed extends ClientPacket
 		}
 		
 		_items = new ArrayList<>(count);
+		final Set<Integer> seen = new HashSet<>();
 		for (int i = 0; i < count; i++)
 		{
 			final int itemId = readInt();
 			final int cnt = readInt();
-			if ((cnt > Integer.MAX_VALUE) || (cnt < 1) || (itemId < 1))
+			if ((cnt > Integer.MAX_VALUE) || (cnt < 1) || (itemId < 1) || !seen.add(itemId))
 			{
 				_items = null;
 				return;
@@ -114,8 +118,8 @@ public class RequestBuySeed extends ClientPacket
 			return;
 		}
 		
-		final Npc manager = player.getLastFolkNPC();
-		if (!(manager instanceof Merchant) || !manager.canInteract(player) || (manager.getTemplate().getParameters().getInt("manor_id", -1) != _manorId))
+		final ClientDialog dialog = player.getClientDialog(ClientDialog.Type.MANOR_SEEDS);
+		if ((dialog == null) || (dialog.listId() != _manorId) || !(dialog.source() instanceof Merchant manager) || (manager.getTemplate().getParameters().getInt("manor_id", -1) != _manorId))
 		{
 			player.sendPacket(ActionFailed.STATIC_PACKET);
 			return;

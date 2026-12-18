@@ -624,11 +624,7 @@ public class Npc extends Creature
 	
 	public boolean canInteract(Player player)
 	{
-		if (player.isCastingNow() || player.isCastingSimultaneouslyNow())
-		{
-			return false;
-		}
-		else if (player.isDead() || player.isFakeDeath())
+		if (!isSpawned() || !player.canUseClientInteraction() || player.isCastingNow() || player.isCastingSimultaneouslyNow())
 		{
 			return false;
 		}

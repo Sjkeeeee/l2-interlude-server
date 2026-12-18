@@ -262,6 +262,7 @@ import org.l2jmobius.gameserver.mechanics.stats.Formulas;
 import org.l2jmobius.gameserver.mechanics.stats.Stat;
 import org.l2jmobius.gameserver.mechanics.variables.AccountVariables;
 import org.l2jmobius.gameserver.mechanics.variables.PlayerVariables;
+import org.l2jmobius.gameserver.network.ClientDialog;
 import org.l2jmobius.gameserver.network.Disconnection;
 import org.l2jmobius.gameserver.network.GameClient;
 import org.l2jmobius.gameserver.network.SystemMessageId;
@@ -571,7 +572,8 @@ public class Player extends Playable
 	private TradeList _buyList;
 	
 	// Multisell
-	private PreparedListContainer _currentMultiSell = null;
+	private volatile PreparedListContainer _currentMultiSell;
+	private volatile ClientDialog _clientDialog;
 	
 	private boolean _newbie = false;
 	private boolean _noble = false;
@@ -4645,6 +4647,11 @@ public class Player extends Playable
 		setRecentFakeDeath(false);
 	}
 	
+	public boolean canUseClientInteraction()
+	{
+		return !isAlikeDead() && !isStunned() && !isParalyzed() && !isSleeping() && !isControlBlocked() && !isTeleporting() && !isInOlympiadMode() && !inObserverMode();
+	}
+
 	public boolean canOpenPrivateStore()
 	{
 		if ((PrivateStoreRangeConfig.SHOP_MIN_RANGE_FROM_NPC > 0) || (PrivateStoreRangeConfig.SHOP_MIN_RANGE_FROM_PLAYER > 0))
@@ -4656,7 +4663,7 @@ public class Player extends Playable
 			}
 		}
 		
-		return !isAlikeDead() && !_inOlympiadMode && !isMounted() && !isInsideZone(ZoneId.NO_STORE) && !isCastingNow();
+		return canUseClientInteraction() && !isMounted() && !isInsideZone(ZoneId.NO_STORE) && !isCastingNow();
 	}
 	
 	@Override
@@ -4746,9 +4753,25 @@ public class Player extends Playable
 	
 	public void setMultiSell(PreparedListContainer list)
 	{
+		if (list != null)
+		{
+			_clientDialog = null;
+		}
 		_currentMultiSell = list;
 	}
 	
+	public void openClientDialog(ClientDialog.Type type, WorldObject source, int listId)
+	{
+		_currentMultiSell = null;
+		_clientDialog = new ClientDialog(type, source, listId);
+	}
+
+	public ClientDialog getClientDialog(ClientDialog.Type type)
+	{
+		final ClientDialog dialog = _clientDialog;
+		return ((dialog != null) && (dialog.type() == type) && dialog.canUse(this)) ? dialog : null;
+	}
+
 	/**
 	 * Set a target. <b><u>Actions</u>:</b>
 	 * <ul>
@@ -5063,6 +5086,7 @@ public class Player extends Playable
 		{
 			return false;
 		}
+		setLastFolkNPC(null);
 		
 		if (isMounted())
 		{
@@ -5906,6 +5930,7 @@ public class Player extends Playable
 	 */
 	public void setActiveWarehouse(ItemContainer warehouse)
 	{
+		_clientDialog = null;
 		_activeWarehouse = warehouse;
 	}
 	
@@ -6079,6 +6104,10 @@ public class Player extends Playable
 	public void setPrivateStoreType(PrivateStoreType privateStoreType)
 	{
 		_privateStoreType = privateStoreType;
+		if (privateStoreType != PrivateStoreType.NONE)
+		{
+			setLastFolkNPC(null);
+		}
 		if (OfflineTradeConfig.OFFLINE_DISCONNECT_FINISHED && (privateStoreType == PrivateStoreType.NONE) && ((_client == null) || _client.isDetached()))
 		{
 			OfflineTraderTable.getInstance().removeTrader(getObjectId());
@@ -9397,6 +9426,13 @@ public class Player extends Playable
 	 */
 	public void setLastFolkNPC(Npc folkNpc)
 	{
+		if ((folkNpc == null) || (_lastFolkNpc != folkNpc))
+		{
+			_clientDialog = null;
+			_currentMultiSell = null;
+			_activeWarehouse = null;
+			clearHtmlActions(HtmlActionScope.NPC_HTML);
+		}
 		_lastFolkNpc = folkNpc;
 	}
 	
@@ -10999,6 +11035,7 @@ public class Player extends Playable
 	@Override
 	public synchronized void onTeleported()
 	{
+		setLastFolkNPC(null);
 		super.onTeleported();
 		
 		setLastServerPosition(getX(), getY(), getZ());
@@ -11201,6 +11238,12 @@ public class Player extends Playable
 	public void clearHtmlActions(HtmlActionScope scope)
 	{
 		_htmlActionCaches[scope.ordinal()].clear();
+		_htmlActionOriginObjectIds[scope.ordinal()] = 0;
+	}
+
+	public boolean hasNpcHtml(Npc npc)
+	{
+		return _htmlActionOriginObjectIds[HtmlActionScope.NPC_HTML.ordinal()] == npc.getObjectId();
 	}
 	
 	public void setHtmlActionOriginObjectId(HtmlActionScope scope, int npcObjId)

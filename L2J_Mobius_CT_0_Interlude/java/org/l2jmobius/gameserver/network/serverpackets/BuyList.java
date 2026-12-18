@@ -25,9 +25,12 @@ import java.util.Collection;
 import org.l2jmobius.commons.network.buffer.WriteBuffer;
 import org.l2jmobius.gameserver.config.RatesConfig;
 import org.l2jmobius.gameserver.custom.stage.ServerStage;
+import org.l2jmobius.gameserver.entity.actor.Player;
+import org.l2jmobius.gameserver.entity.actor.instance.Merchant;
 import org.l2jmobius.gameserver.entity.item.ItemTemplate;
 import org.l2jmobius.gameserver.mechanics.buylist.BuyListHolder;
 import org.l2jmobius.gameserver.mechanics.buylist.Product;
+import org.l2jmobius.gameserver.network.ClientDialog;
 import org.l2jmobius.gameserver.network.GameClient;
 import org.l2jmobius.gameserver.network.ServerPackets;
 
@@ -36,17 +39,30 @@ public class BuyList extends ServerPacket
 	private final int _listId;
 	private final Collection<Product> _list;
 	private final int _money;
+	private final Merchant _merchant;
 	private double _taxRate = 0;
 	
 	public BuyList(BuyListHolder list, int currentMoney, double taxRate)
 	{
+		this(list, currentMoney, taxRate, null);
+	}
+
+	public BuyList(BuyListHolder list, int currentMoney, double taxRate, Merchant merchant)
+	{
 		_listId = list.getListId();
+		_merchant = merchant;
 		// Server stage: items above the open grade are hidden.
 		_list = list.getProducts().stream().filter(p -> !ServerStage.isShopLocked(p.getItemId(), false)).toList();
 		_money = currentMoney;
 		_taxRate = taxRate;
 	}
 	
+	@Override
+	public void runImpl(Player player)
+	{
+		player.openClientDialog(ClientDialog.Type.MERCHANT_BUY, _merchant, _listId);
+	}
+
 	@Override
 	public void writeImpl(GameClient client, WriteBuffer buffer)
 	{

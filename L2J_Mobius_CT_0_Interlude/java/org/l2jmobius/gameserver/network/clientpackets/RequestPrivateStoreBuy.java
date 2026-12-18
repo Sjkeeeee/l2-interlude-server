@@ -20,8 +20,6 @@
  */
 package org.l2jmobius.gameserver.network.clientpackets;
 
-import static org.l2jmobius.gameserver.entity.actor.Npc.INTERACTION_DISTANCE;
-
 import java.util.HashSet;
 import java.util.Set;
 
@@ -30,10 +28,10 @@ import org.l2jmobius.gameserver.config.PlayerConfig;
 import org.l2jmobius.gameserver.config.custom.OfflineTradeConfig;
 import org.l2jmobius.gameserver.data.sql.OfflineTraderTable;
 import org.l2jmobius.gameserver.entity.World;
-import org.l2jmobius.gameserver.entity.WorldObject;
 import org.l2jmobius.gameserver.entity.actor.Player;
 import org.l2jmobius.gameserver.entity.actor.enums.player.PrivateStoreType;
 import org.l2jmobius.gameserver.managers.PunishmentManager;
+import org.l2jmobius.gameserver.network.ClientDialog;
 import org.l2jmobius.gameserver.network.PacketLogger;
 import org.l2jmobius.gameserver.network.holders.RequestTrade;
 import org.l2jmobius.gameserver.network.holders.TradeList;
@@ -57,6 +55,7 @@ public class RequestPrivateStoreBuy extends ClientPacket
 		}
 		
 		_items = new HashSet<>();
+		final Set<Integer> seen = new HashSet<>();
 		for (int i = 0; i < count; i++)
 		{
 			final int objectId = readInt();
@@ -67,7 +66,7 @@ public class RequestPrivateStoreBuy extends ClientPacket
 			}
 			
 			final int price = readInt();
-			if ((objectId < 1) || (cnt < 1) || (price < 0))
+			if ((objectId < 1) || (cnt < 1) || (price < 0) || !seen.add(objectId))
 			{
 				_items = null;
 				return;
@@ -98,24 +97,14 @@ public class RequestPrivateStoreBuy extends ClientPacket
 			return;
 		}
 		
-		final WorldObject object = World.getPlayer(_storePlayerId);
-		if (object == null)
+		final ClientDialog dialog = player.getClientDialog(ClientDialog.Type.PRIVATE_BUY);
+		final Player storePlayer = World.getPlayer(_storePlayerId);
+		if ((dialog == null) || (storePlayer == null) || (dialog.source() != storePlayer))
 		{
 			return;
 		}
 		
 		if (player.isCursedWeaponEquipped())
-		{
-			return;
-		}
-		
-		final Player storePlayer = object.asPlayer();
-		if (!player.isInsideRadius3D(storePlayer, INTERACTION_DISTANCE))
-		{
-			return;
-		}
-		
-		if ((player.getInstanceId() != storePlayer.getInstanceId()) && (player.getInstanceId() != -1))
 		{
 			return;
 		}

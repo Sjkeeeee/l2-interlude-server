@@ -25,7 +25,9 @@ import java.util.List;
 
 import org.l2jmobius.commons.network.buffer.WriteBuffer;
 import org.l2jmobius.gameserver.entity.actor.Player;
+import org.l2jmobius.gameserver.entity.actor.instance.Merchant;
 import org.l2jmobius.gameserver.entity.item.instance.Item;
+import org.l2jmobius.gameserver.network.ClientDialog;
 import org.l2jmobius.gameserver.network.GameClient;
 import org.l2jmobius.gameserver.network.ServerPackets;
 
@@ -35,11 +37,18 @@ import org.l2jmobius.gameserver.network.ServerPackets;
 public class SellList extends ServerPacket
 {
 	private final int _money;
+	private final Merchant _merchant;
 	private final List<Item> _items = new ArrayList<>();
 	
 	public SellList(Player player)
 	{
+		this(player, null);
+	}
+
+	public SellList(Player player, Merchant merchant)
+	{
 		_money = player.getAdena();
+		_merchant = merchant;
 		for (Item item : player.getInventory().getItems())
 		{
 			if (!item.isEquipped() && item.getTemplate().isSellable() && ((player.getSummon() == null) || (item.getObjectId() != player.getSummon().getControlObjectId())))
@@ -49,6 +58,12 @@ public class SellList extends ServerPacket
 		}
 	}
 	
+	@Override
+	public void runImpl(Player player)
+	{
+		player.openClientDialog(ClientDialog.Type.MERCHANT_SELL, _merchant, 0);
+	}
+
 	@Override
 	public void writeImpl(GameClient client, WriteBuffer buffer)
 	{

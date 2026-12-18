@@ -20,25 +20,22 @@
  */
 package org.l2jmobius.gameserver.network.clientpackets;
 
-import static org.l2jmobius.gameserver.entity.actor.Npc.INTERACTION_DISTANCE;
 import static org.l2jmobius.gameserver.entity.itemcontainer.Inventory.MAX_ADENA;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import org.l2jmobius.gameserver.config.GeneralConfig;
 import org.l2jmobius.gameserver.config.PlayerConfig;
 import org.l2jmobius.gameserver.config.custom.MerchantZeroSellPriceConfig;
-import org.l2jmobius.gameserver.data.xml.BuyListData;
-import org.l2jmobius.gameserver.entity.WorldObject;
-import org.l2jmobius.gameserver.entity.actor.Creature;
 import org.l2jmobius.gameserver.entity.actor.Player;
 import org.l2jmobius.gameserver.entity.actor.instance.Merchant;
 import org.l2jmobius.gameserver.entity.item.enums.ItemProcessType;
 import org.l2jmobius.gameserver.entity.item.holders.UniqueItemHolder;
 import org.l2jmobius.gameserver.entity.item.instance.Item;
-import org.l2jmobius.gameserver.managers.PunishmentManager;
-import org.l2jmobius.gameserver.mechanics.buylist.BuyListHolder;
+import org.l2jmobius.gameserver.network.ClientDialog;
 import org.l2jmobius.gameserver.network.SystemMessageId;
 import org.l2jmobius.gameserver.network.serverpackets.ActionFailed;
 import org.l2jmobius.gameserver.network.serverpackets.StatusUpdate;
@@ -49,7 +46,6 @@ import org.l2jmobius.gameserver.network.serverpackets.StatusUpdate;
 public class RequestSellItem extends ClientPacket
 {
 	private static final int BATCH_LENGTH = 12;
-	private static final int CUSTOM_CB_SELL_LIST = 0; // Client uses 0 for selling. No need for specific id (423).
 	
 	private int _listId;
 	private List<UniqueItemHolder> _items = null;
@@ -65,12 +61,13 @@ public class RequestSellItem extends ClientPacket
 		}
 		
 		_items = new ArrayList<>(size);
+		final Set<Integer> seen = new HashSet<>();
 		for (int i = 0; i < size; i++)
 		{
 			final int objectId = readInt();
 			final int itemId = readInt();
 			final int count = readInt();
-			if ((count > Integer.MAX_VALUE) || (objectId < 1) || (itemId < 1) || (count < 1))
+			if ((count > Integer.MAX_VALUE) || (objectId < 1) || (itemId < 1) || (count < 1) || !seen.add(objectId))
 			{
 				_items = null;
 				return;
@@ -108,48 +105,13 @@ public class RequestSellItem extends ClientPacket
 			return;
 		}
 		
-		final WorldObject target = player.getTarget();
-		Creature merchant = null;
-		if (!player.isGM() && (_listId != CUSTOM_CB_SELL_LIST))
-		{
-			if ((target == null) || (!player.isInsideRadius3D(target, INTERACTION_DISTANCE)) || (player.getInstanceId() != target.getInstanceId()))
-			{
-				player.sendPacket(ActionFailed.STATIC_PACKET);
-				return;
-			}
-			
-			if (target instanceof Merchant)
-			{
-				merchant = target.asCreature();
-			}
-			else
-			{
-				player.sendPacket(ActionFailed.STATIC_PACKET);
-				return;
-			}
-		}
-		
-		if ((merchant == null) && !player.isGM() && (_listId != CUSTOM_CB_SELL_LIST))
+		final ClientDialog dialog = player.getClientDialog(ClientDialog.Type.MERCHANT_SELL);
+		if ((dialog == null) || (dialog.listId() != _listId))
 		{
 			player.sendPacket(ActionFailed.STATIC_PACKET);
 			return;
 		}
-		
-		if (_listId != 0) // Sell.
-		{
-			final BuyListHolder buyList = BuyListData.getInstance().getBuyList(_listId);
-			if (buyList == null)
-			{
-				PunishmentManager.handleIllegalPlayerAction(player, "Warning!! Character " + player.getName() + " of account " + player.getAccountName() + " sent a false BuyList list_id " + _listId, GeneralConfig.DEFAULT_PUNISH);
-				return;
-			}
-			
-			if ((merchant != null) && !buyList.isNpcAllowed(merchant.getId()))
-			{
-				player.sendPacket(ActionFailed.STATIC_PACKET);
-				return;
-			}
-		}
+		final Merchant merchant = (Merchant) dialog.source();
 		
 		int totalPrice = 0;
 		

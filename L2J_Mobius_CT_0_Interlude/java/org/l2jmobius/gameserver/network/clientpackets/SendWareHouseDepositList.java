@@ -23,7 +23,9 @@ package org.l2jmobius.gameserver.network.clientpackets;
 import static org.l2jmobius.gameserver.entity.itemcontainer.Inventory.ADENA_ID;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import org.l2jmobius.gameserver.config.PlayerConfig;
 import org.l2jmobius.gameserver.entity.actor.Npc;
@@ -34,6 +36,7 @@ import org.l2jmobius.gameserver.entity.item.instance.Item;
 import org.l2jmobius.gameserver.entity.itemcontainer.ItemContainer;
 import org.l2jmobius.gameserver.entity.itemcontainer.PlayerWarehouse;
 import org.l2jmobius.gameserver.network.PacketLogger;
+import org.l2jmobius.gameserver.network.ClientDialog;
 import org.l2jmobius.gameserver.network.SystemMessageId;
 import org.l2jmobius.gameserver.network.serverpackets.ActionFailed;
 import org.l2jmobius.gameserver.network.serverpackets.EnchantResult;
@@ -59,11 +62,12 @@ public class SendWareHouseDepositList extends ClientPacket
 		}
 		
 		_items = new ArrayList<>(size);
+		final Set<Integer> seen = new HashSet<>();
 		for (int i = 0; i < size; i++)
 		{
 			final int objId = readInt();
 			final int count = readInt();
-			if ((count > Integer.MAX_VALUE) || (objId < 1) || (count < 1))
+			if ((count > Integer.MAX_VALUE) || (objId < 1) || (count < 1) || !seen.add(objId))
 			{
 				_items = null;
 				return;
@@ -107,8 +111,8 @@ public class SendWareHouseDepositList extends ClientPacket
 			return;
 		}
 		
-		final Npc manager = player.getLastFolkNPC();
-		if (((manager == null) || !manager.isWarehouse() || !manager.canInteract(player)) && !player.isGM())
+		final ClientDialog dialog = player.getClientDialog(ClientDialog.Type.WAREHOUSE_DEPOSIT);
+		if ((dialog == null) || !(dialog.source() instanceof Npc manager) || !manager.isWarehouse())
 		{
 			player.sendPacket(SystemMessageId.YOU_FAILED_AT_SENDING_THE_PACKAGE_BECAUSE_YOU_ARE_TOO_FAR_FROM_THE_WAREHOUSE);
 			return;

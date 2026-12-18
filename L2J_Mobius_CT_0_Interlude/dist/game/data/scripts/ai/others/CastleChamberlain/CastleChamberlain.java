@@ -50,6 +50,7 @@ import org.l2jmobius.gameserver.mechanics.siege.Castle;
 import org.l2jmobius.gameserver.mechanics.siege.Castle.CastleFunction;
 import org.l2jmobius.gameserver.mechanics.siege.manor.SeedProduction;
 import org.l2jmobius.gameserver.mechanics.skill.holders.SkillHolder;
+import org.l2jmobius.gameserver.network.ClientDialog;
 import org.l2jmobius.gameserver.network.SystemMessageId;
 import org.l2jmobius.gameserver.network.serverpackets.ExShowCropInfo;
 import org.l2jmobius.gameserver.network.serverpackets.ExShowCropSetting;
@@ -1453,6 +1454,7 @@ public class CastleChamberlain extends Script
 						return;
 					}
 					
+					player.openClientDialog(ClientDialog.Type.MANOR_SEED_SETTINGS, npc, castleId);
 					player.sendPacket(new ExShowSeedSetting(castleId));
 					break;
 				}
@@ -1464,6 +1466,7 @@ public class CastleChamberlain extends Script
 						return;
 					}
 					
+					player.openClientDialog(ClientDialog.Type.MANOR_CROP_SETTINGS, npc, castleId);
 					player.sendPacket(new ExShowCropSetting(castleId));
 					break;
 				}

@@ -21,8 +21,9 @@
 package org.l2jmobius.gameserver.network.clientpackets;
 
 import java.util.StringTokenizer;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
-import org.l2jmobius.commons.util.StringUtil;
 import org.l2jmobius.commons.util.TraceUtil;
 import org.l2jmobius.gameserver.config.GeneralConfig;
 import org.l2jmobius.gameserver.entity.World;
@@ -35,24 +36,26 @@ import org.l2jmobius.gameserver.handler.BypassHandler;
 import org.l2jmobius.gameserver.handler.CommunityBoardHandler;
 import org.l2jmobius.gameserver.handler.IBypassHandler;
 import org.l2jmobius.gameserver.managers.CaptchaManager;
+import org.l2jmobius.gameserver.managers.CastleManager;
 import org.l2jmobius.gameserver.mechanics.events.EventDispatcher;
 import org.l2jmobius.gameserver.mechanics.events.EventType;
 import org.l2jmobius.gameserver.mechanics.events.holders.actor.npc.OnNpcManorBypass;
 import org.l2jmobius.gameserver.mechanics.events.holders.actor.player.OnPlayerBypass;
 import org.l2jmobius.gameserver.mechanics.olympiad.Hero;
 import org.l2jmobius.gameserver.mechanics.olympiad.Olympiad;
+import org.l2jmobius.gameserver.network.ClientDialog;
 import org.l2jmobius.gameserver.network.Disconnection;
 import org.l2jmobius.gameserver.network.PacketLogger;
 import org.l2jmobius.gameserver.network.serverpackets.ActionFailed;
 import org.l2jmobius.gameserver.network.serverpackets.LeaveWorld;
 import org.l2jmobius.gameserver.network.serverpackets.NpcHtmlMessage;
-import org.l2jmobius.gameserver.util.LocationUtil;
 
 /**
  * @version $Revision: 1.12.4.5 $ $Date: 2005/04/11 10:06:11 $
  */
 public class RequestBypassToServer extends ClientPacket
 {
+	private static final Pattern MANOR_COMMAND = Pattern.compile("manor_menu_select\\?ask=([1-9][0-9]?)&state=(-?[0-9]{1,9})&time=([01])");
 	private static final String[] _possibleNonHtmlCommands =
 	{
 		"item_",
@@ -111,7 +114,7 @@ public class RequestBypassToServer extends ClientPacket
 				return;
 			}
 			
-			if ((bypassOriginId > 0) && !LocationUtil.isInsideRangeOfObjectId(player, bypassOriginId, Npc.INTERACTION_DISTANCE))
+			if ((bypassOriginId > 0) && !ClientDialog.canReach(player, World.findObject(bypassOriginId)))
 			{
 				// No logging here, this could be a common case where the player has the html still open and run too far away and then clicks a html action.
 				return;
@@ -139,26 +142,29 @@ public class RequestBypassToServer extends ClientPacket
 			}
 			else if (_command.startsWith("npc_"))
 			{
-				final int endOfId = _command.indexOf('_', 5);
-				String id;
-				if (endOfId > 0)
+				final int endOfId = _command.indexOf('_', 4);
+				if (endOfId <= 4)
 				{
-					id = _command.substring(4, endOfId);
+					return;
 				}
-				else
+
+				final int objectId;
+				try
 				{
-					id = _command.substring(4);
+					objectId = Integer.parseInt(_command, 4, endOfId, 10);
+				}
+				catch (NumberFormatException e)
+				{
+					return;
+				}
+				final WorldObject object = World.findObject(objectId);
+				if (!(object instanceof Npc npc) || !npc.canInteract(player) || ((bypassOriginId == 0) ? (player.getLastFolkNPC() != npc) : (bypassOriginId != objectId)))
+				{
+					player.sendPacket(ActionFailed.STATIC_PACKET);
+					return;
 				}
 				
-				if (StringUtil.isNumeric(id))
-				{
-					final WorldObject object = World.findObject(Integer.parseInt(id));
-					if ((object != null) && object.isNpc() && (endOfId > 0) && player.isInsideRadius2D(object, Npc.INTERACTION_DISTANCE))
-					{
-						object.asNpc().onBypassFeedback(player, _command.substring(endOfId + 1));
-					}
-				}
-				
+				npc.onBypassFeedback(player, _command.substring(endOfId + 1));
 				player.sendPacket(ActionFailed.STATIC_PACKET);
 			}
 			else if (_command.startsWith("item_"))
@@ -220,14 +226,21 @@ public class RequestBypassToServer extends ClientPacket
 			else if (_command.startsWith("manor_menu_select"))
 			{
 				final Npc lastNpc = player.getLastFolkNPC();
-				if (GeneralConfig.ALLOW_MANOR && (lastNpc != null) && lastNpc.canInteract(player) && EventDispatcher.getInstance().hasListener(EventType.ON_NPC_MANOR_BYPASS, lastNpc))
+				if (!GeneralConfig.ALLOW_MANOR || (lastNpc == null) || !player.hasNpcHtml(lastNpc) || !lastNpc.canInteract(player) || !EventDispatcher.getInstance().hasListener(EventType.ON_NPC_MANOR_BYPASS, lastNpc))
 				{
-					final String[] split = _command.substring(_command.indexOf('?') + 1).split("&");
-					final int ask = Integer.parseInt(split[0].split("=")[1]);
-					final int state = Integer.parseInt(split[1].split("=")[1]);
-					final boolean time = split[2].split("=")[1].equals("1");
-					EventDispatcher.getInstance().notifyEventAsync(new OnNpcManorBypass(player, lastNpc, ask, state, time), lastNpc);
+					return;
 				}
+				final Matcher request = MANOR_COMMAND.matcher(_command);
+				if (!request.matches())
+				{
+					return;
+				}
+				final int state = Integer.parseInt(request.group(2));
+				if ((state != -1) && (CastleManager.getInstance().getCastleById(state) == null))
+				{
+					return;
+				}
+				EventDispatcher.getInstance().notifyEvent(new OnNpcManorBypass(player, lastNpc, Integer.parseInt(request.group(1)), state, "1".equals(request.group(3))), lastNpc);
 			}
 			else if (_command.startsWith("report"))
 			{

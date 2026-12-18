@@ -34,7 +34,7 @@ public class RequestOlympiadMatchList extends ClientPacket
 	protected void runImpl()
 	{
 		final Player player = getPlayer();
-		if ((player == null) || !player.inObserverMode())
+		if ((player == null) || !player.inObserverMode() || (Olympiad.getSpectatorArena(player) < 0))
 		{
 			return;
 		}

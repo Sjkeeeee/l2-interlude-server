@@ -25,6 +25,7 @@ import org.l2jmobius.gameserver.entity.clan.ClanAccess;
 import org.l2jmobius.gameserver.managers.CastleManorManager;
 import org.l2jmobius.gameserver.mechanics.siege.manor.Seed;
 import org.l2jmobius.gameserver.mechanics.siege.manor.SeedProduction;
+import org.l2jmobius.gameserver.network.ClientDialog;
 import org.l2jmobius.gameserver.network.serverpackets.ActionFailed;
 
 /**
@@ -69,7 +70,7 @@ public class RequestSetSeed extends ClientPacket
 	@Override
 	protected void runImpl()
 	{
-		if (_items.isEmpty())
+		if ((_items == null) || _items.isEmpty())
 		{
 			return;
 		}
@@ -88,7 +89,8 @@ public class RequestSetSeed extends ClientPacket
 		}
 		
 		// Check player privileges
-		if ((player.getClan() == null) || (player.getClan().getCastleId() != _manorId) || !player.hasAccess(ClanAccess.CASTLE_MANOR) || !player.getLastFolkNPC().canInteract(player))
+		final ClientDialog dialog = player.getClientDialog(ClientDialog.Type.MANOR_SEED_SETTINGS);
+		if ((dialog == null) || (dialog.listId() != _manorId) || (player.getClan() == null) || (player.getClan().getCastleId() != _manorId) || !player.hasAccess(ClanAccess.CASTLE_MANOR))
 		{
 			player.sendPacket(ActionFailed.STATIC_PACKET);
 			return;

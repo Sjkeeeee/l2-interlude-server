@@ -40,12 +40,12 @@ public class Sell implements IBypassHandler
 	@Override
 	public boolean onCommand(String command, Player player, Creature target)
 	{
-		if (!(target instanceof Merchant))
+		if (!(target instanceof Merchant merchant))
 		{
 			return false;
 		}
 		
-		player.sendPacket(new SellList(player));
+		player.sendPacket(new SellList(player, merchant));
 		player.sendPacket(ActionFailed.STATIC_PACKET);
 		
 		return true;

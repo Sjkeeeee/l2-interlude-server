@@ -27,7 +27,10 @@ import java.util.List;
 
 import org.l2jmobius.gameserver.config.GeneralConfig;
 import org.l2jmobius.gameserver.config.PlayerConfig;
+import org.l2jmobius.gameserver.custom.stage.ServerStage;
 import org.l2jmobius.gameserver.data.xml.MultisellData;
+import org.l2jmobius.gameserver.entity.World;
+import org.l2jmobius.gameserver.entity.WorldObject;
 import org.l2jmobius.gameserver.entity.actor.Npc;
 import org.l2jmobius.gameserver.entity.actor.Player;
 import org.l2jmobius.gameserver.entity.item.enums.ItemProcessType;
@@ -85,7 +88,7 @@ public class MultiSellChoose extends ClientPacket
 	protected void runImpl()
 	{
 		final Player player = getPlayer();
-		if (player == null)
+		if ((player == null) || !player.canUseClientInteraction() || player.isInStoreMode())
 		{
 			return;
 		}
@@ -109,25 +112,14 @@ public class MultiSellChoose extends ClientPacket
 			return;
 		}
 		
-		final Npc npc = player.getLastFolkNPC();
-		if (!list.isNpcAllowed(-1))
+		final int npcObjectId = list.getNpcObjectId();
+		final WorldObject source = (npcObjectId > 0) ? World.findObject(npcObjectId) : null;
+		final Npc npc = (source instanceof Npc origin) ? origin : null;
+		if (((npcObjectId > 0) && ((npc == null) || !npc.canInteract(player))) ||
+			(!list.isNpcAllowed(-1) && !player.isGM() && ((npc == null) || !list.isNpcAllowed(npc.getId()))))
 		{
-			if ((npc == null) //
-				|| !list.isNpcAllowed(npc.getId()) //
-				|| !list.checkNpcObjectId(npc.getObjectId()) //
-				|| (player.getInstanceId() != npc.getInstanceId()) //
-				|| !player.isInsideRadius3D(npc, Npc.INTERACTION_DISTANCE))
-			{
-				if (player.isGM())
-				{
-					player.sendMessage("Multisell " + _listId + " is restricted. Under current conditions cannot be used. Only GMs are allowed to use it.");
-				}
-				else
-				{
-					player.setMultiSell(null);
-					return;
-				}
-			}
+			player.setMultiSell(null);
+			return;
 		}
 		
 		for (Entry entry : list.getEntries())
@@ -142,7 +134,7 @@ public class MultiSellChoose extends ClientPacket
 				}
 				
 				final PlayerInventory inv = player.getInventory();
-				int slots = 0;
+				long slots = 0;
 				long weight = 0; // long: count * amount * weight overflowed int and passed the weight check.
 				for (Ingredient e : entry.getProducts())
 				{
@@ -156,6 +148,11 @@ public class MultiSellChoose extends ClientPacket
 					if (e.getItemId() < 0)
 					{
 						continue;
+					}
+					if (ServerStage.isShopLocked(e.getItemId(), true))
+					{
+						player.setMultiSell(null);
+						return;
 					}
 					
 					if (!e.isStackable())

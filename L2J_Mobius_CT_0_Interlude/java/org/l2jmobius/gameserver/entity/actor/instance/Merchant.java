@@ -103,7 +103,7 @@ public class Merchant extends Folk
 		final double taxRate = (applyTax) ? _mpc.getTotalTaxRate() : 0;
 		player.setInventoryBlockingStatus(true);
 		
-		player.sendPacket(new BuyList(buyList, player.getAdena(), taxRate));
+		player.sendPacket(new BuyList(buyList, player.getAdena(), taxRate, this));
 		// player.sendPacket(new ExBuySellList(player, buyList, taxRate, false));
 		player.sendPacket(ActionFailed.STATIC_PACKET);
 	}

@@ -22,6 +22,7 @@ import org.l2jmobius.gameserver.entity.item.enums.ItemProcessType;
 import org.l2jmobius.gameserver.entity.item.instance.Item;
 import org.l2jmobius.gameserver.entity.itemcontainer.PlayerFreight;
 import org.l2jmobius.gameserver.handler.IBypassHandler;
+import org.l2jmobius.gameserver.network.ClientDialog;
 import org.l2jmobius.gameserver.network.SystemMessageId;
 import org.l2jmobius.gameserver.network.serverpackets.PackageToList;
 import org.l2jmobius.gameserver.network.serverpackets.WareHouseWithdrawalList;
@@ -40,7 +41,7 @@ public class Freight implements IBypassHandler
 	@Override
 	public boolean onCommand(String command, Player player, Creature target)
 	{
-		if (!target.isNpc())
+		if ((target == null) || !target.isNpc())
 		{
 			return false;
 		}
@@ -61,6 +62,7 @@ public class Freight implements IBypassHandler
 						}
 					}
 					
+					player.openClientDialog(ClientDialog.Type.WAREHOUSE_WITHDRAW, target, WareHouseWithdrawalList.FREIGHT);
 					player.sendPacket(new WareHouseWithdrawalList(player, WareHouseWithdrawalList.FREIGHT));
 				}
 				else

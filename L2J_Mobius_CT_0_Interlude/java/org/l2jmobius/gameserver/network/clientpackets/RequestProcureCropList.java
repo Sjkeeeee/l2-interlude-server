@@ -22,7 +22,6 @@ import java.util.List;
 import org.l2jmobius.gameserver.config.GeneralConfig;
 import org.l2jmobius.gameserver.config.PlayerConfig;
 import org.l2jmobius.gameserver.data.xml.ItemData;
-import org.l2jmobius.gameserver.entity.actor.Npc;
 import org.l2jmobius.gameserver.entity.actor.Player;
 import org.l2jmobius.gameserver.entity.actor.instance.Merchant;
 import org.l2jmobius.gameserver.entity.item.ItemTemplate;
@@ -31,6 +30,7 @@ import org.l2jmobius.gameserver.entity.item.holders.UniqueItemHolder;
 import org.l2jmobius.gameserver.entity.item.instance.Item;
 import org.l2jmobius.gameserver.managers.CastleManorManager;
 import org.l2jmobius.gameserver.mechanics.siege.manor.CropProcure;
+import org.l2jmobius.gameserver.network.ClientDialog;
 import org.l2jmobius.gameserver.network.SystemMessageId;
 import org.l2jmobius.gameserver.network.serverpackets.ActionFailed;
 import org.l2jmobius.gameserver.network.serverpackets.SystemMessage;
@@ -96,8 +96,8 @@ public class RequestProcureCropList extends ClientPacket
 			return;
 		}
 		
-		final Npc manager = player.getLastFolkNPC();
-		if (!(manager instanceof Merchant) || !manager.canInteract(player))
+		final ClientDialog dialog = player.getClientDialog(ClientDialog.Type.MANOR_CROPS);
+		if ((dialog == null) || !(dialog.source() instanceof Merchant manager))
 		{
 			player.sendPacket(ActionFailed.STATIC_PACKET);
 			return;
