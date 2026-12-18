@@ -363,6 +363,17 @@ public class Servitor extends Summon implements Runnable
 			CharSummonTable.getInstance().removeServitor(owner);
 		}
 	}
+
+	@Override
+	public void deleteMe(Player owner)
+	{
+		if (_summonLifeTask != null)
+		{
+			_summonLifeTask.cancel(false);
+		}
+
+		super.deleteMe(owner);
+	}
 	
 	@Override
 	public boolean destroyItem(ItemProcessType process, int objectId, int count, WorldObject reference, boolean sendMessage)
@@ -391,8 +402,12 @@ public class Servitor extends Summon implements Runnable
 	@Override
 	public void run()
 	{
+		if (isTeleporting())
+		{
+			return;
+		}
+
 		final int usedtime = 5000;
-		_lifeTimeRemaining -= usedtime;
 		if (isDead() || !isSpawned())
 		{
 			if (_summonLifeTask != null)
@@ -401,6 +416,8 @@ public class Servitor extends Summon implements Runnable
 			}
 			return;
 		}
+
+		_lifeTimeRemaining -= usedtime;
 		
 		// check if the summon's lifetime has ran out
 		if (_lifeTimeRemaining < 0)

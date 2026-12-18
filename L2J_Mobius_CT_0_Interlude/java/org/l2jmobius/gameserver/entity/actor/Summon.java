@@ -466,7 +466,12 @@ public abstract class Summon extends Playable
 			stopAllEffects();
 			final ZoneRegion oldRegion = ZoneManager.getInstance().getRegion(this);
 			decayMe();
-			oldRegion.removeFromZones(this);
+			if (oldRegion != null)
+			{
+				oldRegion.removeFromZones(this);
+			}
+
+			super.deleteMe(); // Finish the Creature cleanup after storing the summon and its effects.
 			
 			setTarget(null);
 			if (owner != null)

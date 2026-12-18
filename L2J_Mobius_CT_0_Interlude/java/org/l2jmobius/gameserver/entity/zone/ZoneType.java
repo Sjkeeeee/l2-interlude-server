@@ -21,6 +21,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.logging.Logger;
 
 import org.l2jmobius.gameserver.entity.WorldObject;
@@ -435,17 +436,31 @@ public abstract class ZoneType extends ListenersContainer
 	 */
 	public void removeCharacter(Creature creature)
 	{
-		// Was the character inside this zone?
-		if (_characterList.containsKey(creature.getObjectId()))
+		final int objectId = creature.getObjectId();
+		if (_characterList.get(objectId) != creature)
+		{
+			return;
+		}
+
+		final AtomicBoolean removed = new AtomicBoolean();
+		_characterList.computeIfPresent(objectId, (_, current) ->
+		{
+			if (current == creature)
+			{
+				removed.set(true);
+				return null;
+			}
+
+			return current;
+		});
+
+		if (removed.get())
 		{
 			// Notify to scripts.
 			if (EventDispatcher.getInstance().hasListener(EventType.ON_CREATURE_ZONE_EXIT, this))
 			{
 				EventDispatcher.getInstance().notifyEventAsync(new OnCreatureZoneExit(creature, this), this);
 			}
-			
-			// Unregister player.
-			_characterList.remove(creature.getObjectId());
 			
 			// Notify Zone implementation.
 			onExit(creature);

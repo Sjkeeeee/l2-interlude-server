@@ -214,6 +214,7 @@ import org.l2jmobius.gameserver.managers.RebirthManager;
 import org.l2jmobius.gameserver.managers.RecipeManager;
 import org.l2jmobius.gameserver.managers.ScriptManager;
 import org.l2jmobius.gameserver.managers.SiegeManager;
+import org.l2jmobius.gameserver.managers.ZoneBuildManager;
 import org.l2jmobius.gameserver.managers.ZoneManager;
 import org.l2jmobius.gameserver.mechanics.effects.EffectFlag;
 import org.l2jmobius.gameserver.mechanics.effects.EffectType;
@@ -612,7 +613,7 @@ public class Player extends Playable
 	private int _hennaCON;
 	
 	/** The Summon of the Player */
-	private Summon _summon = null;
+	private volatile Summon _summon = null;
 	/** The Decoy of the Player */
 	private Decoy _decoy = null;
 	/** The Trap of the Player */
@@ -5742,7 +5743,8 @@ public class Player extends Playable
 	 */
 	public boolean hasPet()
 	{
-		return (_summon != null) && _summon.isPet();
+		final Summon summon = _summon;
+		return (summon != null) && summon.isPet();
 	}
 	
 	/**
@@ -5750,7 +5752,8 @@ public class Player extends Playable
 	 */
 	public boolean hasServitor()
 	{
-		return (_summon != null) && _summon.isServitor();
+		final Summon summon = _summon;
+		return (summon != null) && summon.isServitor();
 	}
 	
 	/**
@@ -10481,9 +10484,10 @@ public class Player extends Playable
 			_charges.set(0);
 			stopChargeTask();
 			
-			if (hasServitor())
+			final Summon summon = getSummon();
+			if ((summon != null) && summon.isServitor())
 			{
-				_summon.unSummon(this);
+				summon.unSummon(this);
 			}
 			
 			if (classIndex == 0)
@@ -11732,6 +11736,7 @@ public class Player extends Playable
 		}
 		
 		PlayerAutoSaveTaskManager.getInstance().remove(this);
+		ZoneBuildManager.getInstance().removePlayer(this);
 		
 		return super.deleteMe();
 	}
