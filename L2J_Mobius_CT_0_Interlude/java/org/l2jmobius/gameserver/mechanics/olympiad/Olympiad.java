@@ -46,6 +46,7 @@ import org.l2jmobius.gameserver.network.serverpackets.ExOlympiadMatchEnd;
 import org.l2jmobius.gameserver.network.serverpackets.ExOlympiadUserInfo;
 import org.l2jmobius.gameserver.network.serverpackets.NpcHtmlMessage;
 import org.l2jmobius.gameserver.network.serverpackets.SystemMessage;
+import org.l2jmobius.gameserver.mechanics.variables.PlayerVariables;
 import org.l2jmobius.gameserver.util.StatSet;
 
 /**
@@ -413,7 +414,12 @@ public class Olympiad extends ListenersContainer
 				final Player player = World.getPlayer(noblesId);
 				if (player != null)
 				{
-					player.getVariables().set(UNCLAIMED_OLYMPIAD_PASSES_VAR, points);
+					synchronized (player)
+					{
+						final PlayerVariables variables = player.getVariables();
+						variables.set(UNCLAIMED_OLYMPIAD_PASSES_VAR, points);
+						variables.saveNow();
+					}
 				}
 				else
 				{
@@ -641,18 +647,13 @@ public class Olympiad extends ListenersContainer
 			NOBLES.put(noble.getObjectId(), statDat);
 		}
 		
-		if (classBased && (getNoblePoints(noble.getObjectId()) < 3))
+		// aCis rev 409 requires a positive balance for either queue.
+		if (getNoblePoints(noble.getObjectId()) <= 0)
 		{
-			noble.sendMessage("Cannot register when you have less than 3 points");
+			noble.sendMessage("You need Olympiad points to register.");
 			return false;
 		}
-		
-		if (!classBased && (getNoblePoints(noble.getObjectId()) < 5))
-		{
-			noble.sendMessage("Cannot register when you have less than 5 points");
-			return false;
-		}
-		
+
 		if (classBased)
 		{
 			if (_classBasedRegisters.containsKey(noble.getPlayerClass().getId()))
@@ -1600,20 +1601,20 @@ public class Olympiad extends ListenersContainer
 		}
 		
 		final StatSet noble = NOBLES.get(objectId);
-		if ((noble == null) || (noble.getInt(POINTS) == 0))
+		if (noble == null)
 		{
 			return 0;
 		}
-		
-		// Hero point bonus
-		int points = Hero.getInstance().isHero(objectId) ? OlympiadConfig.OLYMPIAD_HERO_POINTS : 0;
-		
-		points *= OlympiadConfig.OLYMPIAD_GP_PER_POINT;
-		
-		// This is a one time calculation.
+
+		// aCis rev 409: 50–1000 earned points, plus the hero bonus even before claiming the title.
+		final int earned = Math.min(1000, noble.getInt(POINTS));
+		final Hero hero = Hero.getInstance();
+		final int heroBonus = (hero.isHero(objectId) || hero.isUnclaimedHero(objectId)) ? OlympiadConfig.OLYMPIAD_HERO_POINTS : 0;
+		final long points = (earned < 50 ? 0L : earned) + heroBonus;
+
+		// Store the final number of passes. The NPC must not convert it a second time.
 		noble.set(POINTS, 0);
-		
-		return points;
+		return Math.clamp(points * OlympiadConfig.OLYMPIAD_GP_PER_POINT, 0, Integer.MAX_VALUE);
 	}
 	
 	public boolean isRegisteredInComp(Player player)
