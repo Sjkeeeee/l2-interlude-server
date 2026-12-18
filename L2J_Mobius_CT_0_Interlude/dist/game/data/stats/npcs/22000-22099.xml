@@ -6385,10 +6385,13 @@
 					<item id="5530" min="1" max="1" chance="0.29888" /> <!-- Berserker Blade Edge -->
 					<item id="8335" min="1" max="1" chance="0.29888" /> <!-- Ecliptic Sword Blade -->
 					<item id="1866" min="1" max="1" chance="32.5254" /> <!-- Suede -->
-					<item id="1871" min="1" max="1" chance="58.5458" /> <!-- Charcoal -->
+					<item id="1871" min="1" max="1" chance="58.50028" /> <!-- Charcoal -->
 					<item id="1885" min="1" max="1" chance="5.04694" /> <!-- High Grade Suede -->
 					<item id="4041" min="1" max="1" chance="0.59863" /> <!-- Mold Hardener -->
 					<item id="5220" min="1" max="1" chance="2.68549" /> <!-- Metal Hardener -->
+				</group>
+				<group chance="0.02557236">
+					<item id="8321" min="1" max="1" chance="100" /> <!-- Recipe: Ice Storm Hammer (100%) -->
 				</group>
 			</drop>
 			<spoil>
@@ -6461,6 +6464,9 @@
 					<item id="4043" min="1" max="1" chance="0.45581" /> <!-- Asofe -->
 					<item id="5550" min="1" max="1" chance="0.22779" /> <!-- Durable Metal Plate -->
 					<item id="1864" min="1" max="3" chance="46.8698" /> <!-- Stem -->
+				</group>
+				<group chance="0.0265980274">
+					<item id="8310" min="1" max="1" chance="100" /> <!-- Recipe: Spell Breaker (60%) -->
 				</group>
 			</drop>
 		</dropLists>
