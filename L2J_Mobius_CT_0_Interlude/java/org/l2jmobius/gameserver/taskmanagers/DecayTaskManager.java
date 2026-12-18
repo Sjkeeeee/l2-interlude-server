@@ -20,10 +20,11 @@
  */
 package org.l2jmobius.gameserver.taskmanagers;
 
-import java.util.Iterator;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 import org.l2jmobius.commons.threads.ThreadPool;
 import org.l2jmobius.gameserver.config.NpcConfig;
@@ -38,8 +39,9 @@ import org.l2jmobius.gameserver.entity.actor.templates.NpcTemplate;
  */
 public class DecayTaskManager implements Runnable
 {
+	private static final Logger LOGGER = Logger.getLogger(DecayTaskManager.class.getName());
+
 	private static final Map<Creature, Long> DECAY_SCHEDULES = new ConcurrentHashMap<>();
-	private static boolean _working = false;
 	
 	protected DecayTaskManager()
 	{
@@ -49,31 +51,23 @@ public class DecayTaskManager implements Runnable
 	@Override
 	public void run()
 	{
-		if (_working)
+		final long currentTime = System.currentTimeMillis();
+		for (Entry<Creature, Long> entry : DECAY_SCHEDULES.entrySet())
 		{
-			return;
-		}
-		
-		_working = true;
-		
-		if (!DECAY_SCHEDULES.isEmpty())
-		{
-			final long currentTime = System.currentTimeMillis();
-			final Iterator<Entry<Creature, Long>> iterator = DECAY_SCHEDULES.entrySet().iterator();
-			Entry<Creature, Long> entry;
-			
-			while (iterator.hasNext())
+			final Creature creature = entry.getKey();
+			// Claim only the observed deadline. The callback may schedule another decay.
+			if ((currentTime > entry.getValue()) && DECAY_SCHEDULES.remove(creature, entry.getValue()))
 			{
-				entry = iterator.next();
-				if (currentTime > entry.getValue())
+				try
 				{
-					entry.getKey().onDecay();
-					iterator.remove();
+					creature.onDecay();
+				}
+				catch (RuntimeException e)
+				{
+					LOGGER.log(Level.WARNING, "Corpse decay failed for object " + creature.getObjectId(), e);
 				}
 			}
 		}
-		
-		_working = false;
 	}
 	
 	/**

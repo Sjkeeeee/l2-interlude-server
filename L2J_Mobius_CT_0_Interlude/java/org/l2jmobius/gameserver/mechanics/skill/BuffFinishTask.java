@@ -64,7 +64,7 @@ public class BuffFinishTask
 		
 		if (_buffInfos.isEmpty() && (_task != null))
 		{
-			_task.cancel(true);
+			_task.cancel(false);
 			_task = null;
 		}
 	}
@@ -95,7 +95,7 @@ public class BuffFinishTask
 		
 		if (_task != null)
 		{
-			_task.cancel(true);
+			_task.cancel(false);
 			_task = null;
 		}
 	}

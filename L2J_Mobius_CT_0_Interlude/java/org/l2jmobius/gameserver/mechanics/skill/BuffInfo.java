@@ -69,7 +69,8 @@ public class BuffInfo
 	/** If {@code true} then this effect has been cancelled. */
 	private volatile SkillFinishType _finishType = SkillFinishType.NORMAL;
 	/** If {@code true} then this effect is in use (or has been stop because an Herb took place). */
-	private boolean _isInUse = true;
+	private volatile boolean _isInUse = true;
+	private volatile boolean _finished;
 	
 	/**
 	 * Buff Info constructor.
@@ -109,9 +110,30 @@ public class BuffInfo
 	 * @param effect the effect that owns the task
 	 * @param effectTaskInfo the task info
 	 */
-	private void addTask(AbstractEffect effect, EffectTaskInfo effectTaskInfo)
+	private synchronized void scheduleTick(AbstractEffect effect)
 	{
-		_tasks.put(effect, effectTaskInfo);
+		if (_finished)
+		{
+			return;
+		}
+
+		final long period = effect.getTicks() * PlayerConfig.EFFECT_TICK_RATIO;
+		final EffectTickTask effectTask = new EffectTickTask(this, effect);
+		_tasks.put(effect, new EffectTaskInfo(effectTask, ThreadPool.scheduleAtFixedRate(effectTask, period, period)));
+	}
+
+	private synchronized boolean startDuration()
+	{
+		if (_finished)
+		{
+			return false;
+		}
+
+		if (_abnormalTime > 0)
+		{
+			_effected.addBuffInfoTime(this);
+		}
+		return true;
 	}
 	
 	/**
@@ -233,16 +255,23 @@ public class BuffInfo
 	 */
 	public void stopAllEffects(SkillFinishType type, boolean broadcast)
 	{
-		setFinishType(type);
-		
-		// Remove this buff info from BuffFinishTask.
-		_effected.removeBuffInfoTime(this);
+		synchronized (this)
+		{
+			if (_finished)
+			{
+				return;
+			}
+
+			_finished = true;
+			setFinishType(type);
+			_effected.removeBuffInfoTime(this);
+		}
 		finishEffects(broadcast);
 	}
 	
 	public void initializeEffects()
 	{
-		if ((_effected == null) || (_skill == null))
+		if ((_effected == null) || (_skill == null) || !startDuration())
 		{
 			return;
 		}
@@ -255,12 +284,6 @@ public class BuffInfo
 			_effected.sendPacket(sm);
 		}
 		
-		// Creates a task that will stop all the effects.
-		if (_abnormalTime > 0)
-		{
-			_effected.addBuffInfoTime(this);
-		}
-		
 		boolean update = false;
 		for (AbstractEffect effect : _effects)
 		{
@@ -271,6 +294,10 @@ public class BuffInfo
 			
 			// Call on start.
 			effect.onStart(_effector, _effected, _skill);
+			if (_finished)
+			{
+				return;
+			}
 			
 			// Do not add continuous effect if target just died from the initial effect, otherwise they'll be ticked forever.
 			if (_effected.isDead() && !_skill.isPassive())
@@ -281,9 +308,7 @@ public class BuffInfo
 			// If it's a continuous effect, if has ticks schedule a task with period, otherwise schedule a simple task to end it.
 			if (effect.getTicks() > 0)
 			{
-				// The task for the effect ticks.
-				final EffectTickTask effectTask = new EffectTickTask(this, effect);
-				addTask(effect, new EffectTaskInfo(effectTask, ThreadPool.scheduleAtFixedRate(effectTask, effect.getTicks() * PlayerConfig.EFFECT_TICK_RATIO, effect.getTicks() * PlayerConfig.EFFECT_TICK_RATIO)));
+				scheduleTick(effect);
 			}
 			
 			// Add stats.
@@ -311,6 +336,11 @@ public class BuffInfo
 	 */
 	public void onTick(AbstractEffect effect)
 	{
+		if (_finished)
+		{
+			return;
+		}
+
 		// Damage over time on a creature removed from the world (deleteMe stopped its BuffFinishTask) would tick forever.
 		if (!_effected.isSpawned() && !_effected.isTeleporting() && isDamageOverTime(effect))
 		{
@@ -320,7 +350,7 @@ public class BuffInfo
 				task.getScheduledFuture().cancel(false);
 			}
 			
-			_effected.getEffectList().stopSkillEffects(SkillFinishType.REMOVED, _skill);
+			_effected.getEffectList().remove(SkillFinishType.REMOVED, this);
 			return;
 		}
 		
@@ -341,10 +371,10 @@ public class BuffInfo
 				final ScheduledFuture<?> schedule = task.getScheduledFuture();
 				if ((schedule != null) && !schedule.isCancelled() && !schedule.isDone())
 				{
-					schedule.cancel(true); // Don't allow to finish current run.
+					schedule.cancel(false);
 				}
 				
-				_effected.getEffectList().stopSkillEffects(SkillFinishType.REMOVED, _skill); // Remove the buff from the effect list.
+				_effected.getEffectList().remove(SkillFinishType.REMOVED, this); // Remove the buff from the effect list.
 			}
 		}
 	}
@@ -363,10 +393,12 @@ public class BuffInfo
 			final ScheduledFuture<?> schedule = effectTask.getScheduledFuture();
 			if ((schedule != null) && !schedule.isCancelled() && !schedule.isDone())
 			{
-				schedule.cancel(true); // Don't allow to finish current run.
+				schedule.cancel(false);
 			}
 		}
 		
+		_tasks.clear();
+
 		// Remove stats
 		removeStats();
 		

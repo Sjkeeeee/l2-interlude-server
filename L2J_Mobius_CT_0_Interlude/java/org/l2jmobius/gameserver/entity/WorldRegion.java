@@ -45,11 +45,11 @@ public class WorldRegion
 	private final Set<Fence> _fences = ConcurrentHashMap.newKeySet();
 	/** Array containing nearby regions forming this world region's effective area. */
 	private WorldRegion[] _surroundingRegions;
-	private final ConcurrentHashMap<WorldRegion, Boolean> _surroundingRegionCache = new ConcurrentHashMap<>();
 	private final int _regionX;
 	private final int _regionY;
 	private final int _regionZ;
-	private boolean _active = GeneralConfig.GRIDS_ALWAYS_ON;
+	private volatile boolean _active = GeneralConfig.GRIDS_ALWAYS_ON;
+	private boolean _aiUpdateScheduled;
 	private ScheduledFuture<?> _neighborsTask = null;
 	private final AtomicInteger _activeNeighbors = new AtomicInteger();
 	
@@ -204,8 +204,43 @@ public class WorldRegion
 			}
 		}
 		
-		// Turn the AI on or off to match the region's activation.
-		switchAI(value);
+		scheduleAIUpdate();
+	}
+
+	private void scheduleAIUpdate()
+	{
+		if (!_aiUpdateScheduled)
+		{
+			// Switching an NPC off can teleport it into another region. Never hold
+			// the region monitor while calling into creature or movement code.
+			final ScheduledFuture<?> task = ThreadPool.schedule(this::applyAIUpdate, 0);
+			_aiUpdateScheduled = (task != null) && !task.isCancelled();
+		}
+	}
+
+	private void applyAIUpdate()
+	{
+		final boolean active;
+		synchronized (this)
+		{
+			active = _active;
+		}
+
+		try
+		{
+			switchAI(active);
+		}
+		finally
+		{
+			synchronized (this)
+			{
+				_aiUpdateScheduled = false;
+				if (_active != active)
+				{
+					scheduleAIUpdate();
+				}
+			}
+		}
 	}
 	
 	/**
@@ -409,7 +444,9 @@ public class WorldRegion
 			return false;
 		}
 		
-		return _surroundingRegionCache.computeIfAbsent(region, r -> (_regionX >= (r.getRegionX() - 1)) && (_regionX <= (r.getRegionX() + 1)) && (_regionY >= (r.getRegionY() - 1)) && (_regionY <= (r.getRegionY() + 1)) && (_regionZ >= (r.getRegionZ() - 1)) && (_regionZ <= (r.getRegionZ() + 1)));
+		return (Math.abs(_regionX - region._regionX) <= 1)
+			&& (Math.abs(_regionY - region._regionY) <= 1)
+			&& (Math.abs(_regionZ - region._regionZ) <= 1);
 	}
 	
 	public int getRegionX()

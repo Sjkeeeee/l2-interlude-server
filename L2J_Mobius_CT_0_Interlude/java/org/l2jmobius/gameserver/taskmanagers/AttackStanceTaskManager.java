@@ -16,7 +16,6 @@
  */
 package org.l2jmobius.gameserver.taskmanagers;
 
-import java.util.Iterator;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.concurrent.ConcurrentHashMap;
@@ -25,7 +24,7 @@ import java.util.logging.Logger;
 
 import org.l2jmobius.commons.threads.ThreadPool;
 import org.l2jmobius.gameserver.entity.actor.Creature;
-import org.l2jmobius.gameserver.entity.actor.Player;
+import org.l2jmobius.gameserver.entity.actor.Summon;
 import org.l2jmobius.gameserver.entity.actor.instance.Cubic;
 import org.l2jmobius.gameserver.network.serverpackets.AutoAttackStop;
 
@@ -40,7 +39,6 @@ public class AttackStanceTaskManager implements Runnable
 	public static final long COMBAT_TIME = 15000;
 	
 	private static final Map<Creature, Long> CREATURE_ATTACK_STANCES = new ConcurrentHashMap<>();
-	private static boolean _working = false;
 	
 	protected AttackStanceTaskManager()
 	{
@@ -50,54 +48,30 @@ public class AttackStanceTaskManager implements Runnable
 	@Override
 	public void run()
 	{
-		if (_working)
+		final long currentTime = System.currentTimeMillis();
+		for (Entry<Creature, Long> entry : CREATURE_ATTACK_STANCES.entrySet())
 		{
-			return;
-		}
-		
-		_working = true;
-		
-		if (!CREATURE_ATTACK_STANCES.isEmpty())
-		{
+			final Creature creature = entry.getKey();
+			if (((currentTime - entry.getValue()) <= COMBAT_TIME) || !CREATURE_ATTACK_STANCES.remove(creature, entry.getValue()))
+			{
+				continue;
+			}
+
 			try
 			{
-				final long currentTime = System.currentTimeMillis();
-				final Iterator<Entry<Creature, Long>> iterator = CREATURE_ATTACK_STANCES.entrySet().iterator();
-				Entry<Creature, Long> entry;
-				Creature creature;
-				
-				while (iterator.hasNext())
+				creature.broadcastPacket(new AutoAttackStop(creature.getObjectId()));
+				creature.getAI().setAutoAttacking(false);
+				final Summon summon = creature.isPlayer() ? creature.asPlayer().getSummon() : null;
+				if (summon != null)
 				{
-					entry = iterator.next();
-					if ((currentTime - entry.getValue()) > COMBAT_TIME)
-					{
-						creature = entry.getKey();
-						if (creature != null)
-						{
-							creature.broadcastPacket(new AutoAttackStop(creature.getObjectId()));
-							creature.getAI().setAutoAttacking(false);
-							if (creature.isPlayer())
-							{
-								final Player player = creature.asPlayer();
-								if (player.hasSummon())
-								{
-									player.getSummon().broadcastPacket(new AutoAttackStop(player.getSummon().getObjectId()));
-								}
-							}
-						}
-						
-						iterator.remove();
-					}
+					summon.broadcastPacket(new AutoAttackStop(summon.getObjectId()));
 				}
 			}
-			catch (Exception e)
+			catch (RuntimeException e)
 			{
-				// Unless caught here, players remain in attack positions.
-				LOGGER.log(Level.WARNING, "Error in AttackStanceTaskManager: " + e.getMessage(), e);
+				LOGGER.log(Level.WARNING, "Could not stop attack stance for object " + creature.getObjectId(), e);
 			}
 		}
-		
-		_working = false;
 	}
 	
 	/**

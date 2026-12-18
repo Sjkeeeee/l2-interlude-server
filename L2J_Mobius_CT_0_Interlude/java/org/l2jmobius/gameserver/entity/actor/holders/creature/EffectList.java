@@ -29,7 +29,7 @@ import java.util.Queue;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentLinkedQueue;
-import java.util.concurrent.ScheduledFuture;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -39,6 +39,7 @@ import org.l2jmobius.commons.threads.ThreadPool;
 import org.l2jmobius.gameserver.config.PlayerConfig;
 import org.l2jmobius.gameserver.entity.actor.Creature;
 import org.l2jmobius.gameserver.entity.actor.Player;
+import org.l2jmobius.gameserver.entity.groups.Party;
 import org.l2jmobius.gameserver.mechanics.effects.AbstractEffect;
 import org.l2jmobius.gameserver.mechanics.effects.EffectFlag;
 import org.l2jmobius.gameserver.mechanics.effects.EffectType;
@@ -95,7 +96,7 @@ public class EffectList
 	/** Hidden buffs count, prevents iterations. */
 	private final AtomicInteger _hiddenBuffs = new AtomicInteger();
 	/** Delay task **/
-	private ScheduledFuture<?> _updateEffectIconTask;
+	private final AtomicBoolean _effectIconUpdateQueued = new AtomicBoolean();
 	
 	/**
 	 * Constructor for effect list.
@@ -1462,127 +1463,138 @@ public class EffectList
 		
 		updateEffectFlags();
 		
-		if (_updateEffectIconTask == null)
+		if (_effectIconUpdateQueued.compareAndSet(false, true))
 		{
-			_updateEffectIconTask = ThreadPool.schedule(() ->
+			final var update = ThreadPool.schedule(this::sendEffectIcons, 300);
+			if ((update == null) || update.isCancelled())
 			{
-				AbnormalStatusUpdate asu = null;
-				PartySpelled ps = null;
-				ExOlympiadSpelledInfo os = null;
-				boolean isSummon = false;
-				
-				if (_owner.isPlayer())
-				{
-					if (_partyOnly)
-					{
-						_partyOnly = false;
-					}
-					else
-					{
-						asu = new AbnormalStatusUpdate();
-					}
-					
-					if (_owner.isInParty())
-					{
-						ps = new PartySpelled(_owner);
-					}
-					
-					final Player player = _owner.asPlayer();
-					if (player.isInOlympiadMode() && player.isOlympiadStart())
-					{
-						os = new ExOlympiadSpelledInfo(player);
-					}
-				}
-				else if (_owner.isSummon())
-				{
-					isSummon = true;
-					ps = new PartySpelled(_owner);
-				}
-				
-				// Buffs.
-				if (hasBuffs())
-				{
-					for (BuffInfo info : _buffs)
-					{
-						if (info.getSkill().isHealingPotionSkill())
-						{
-							shortBuffStatusUpdate(info);
-						}
-						else
-						{
-							addIcon(info, asu, ps, os, isSummon);
-						}
-					}
-				}
-				
-				// Songs and dances.
-				if (hasDances())
-				{
-					for (BuffInfo info : _dances)
-					{
-						addIcon(info, asu, ps, os, isSummon);
-					}
-				}
-				
-				// Toggles.
-				if (hasToggles())
-				{
-					for (BuffInfo info : _toggles)
-					{
-						addIcon(info, asu, ps, os, isSummon);
-					}
-				}
-				
-				// Debuffs.
-				if (hasDebuffs())
-				{
-					for (BuffInfo info : _debuffs)
-					{
-						addIcon(info, asu, ps, os, isSummon);
-					}
-				}
-				
-				if (asu != null)
-				{
-					_owner.sendPacket(asu);
-				}
-				
-				if (ps != null)
-				{
-					if (_owner.isSummon())
-					{
-						final Player summonOwner = _owner.asSummon().getOwner();
-						if (summonOwner != null)
-						{
-							summonOwner.sendPacket(ps);
-						}
-					}
-					else if (_owner.isPlayer() && _owner.isInParty())
-					{
-						_owner.getParty().broadcastPacket(ps);
-					}
-				}
-				
-				if (os != null)
-				{
-					final List<Player> specs = Olympiad.getInstance().getSpectators(_owner.asPlayer().getOlympiadGameId());
-					if ((specs != null) && !specs.isEmpty())
-					{
-						for (Player spec : specs)
-						{
-							if (spec != null)
-							{
-								spec.sendPacket(os);
-							}
-						}
-					}
-				}
-				
-				_updateEffectIconTask = null;
-			}, 300);
+				_effectIconUpdateQueued.set(false);
+			}
 		}
 	}
+
+	private void sendEffectIcons()
+	{
+		_effectIconUpdateQueued.set(false);
+		AbnormalStatusUpdate asu = null;
+		PartySpelled ps = null;
+		ExOlympiadSpelledInfo os = null;
+		boolean isSummon = false;
+
+		if (_owner.isPlayer())
+		{
+			if (_partyOnly)
+			{
+				_partyOnly = false;
+			}
+			else
+			{
+				asu = new AbnormalStatusUpdate();
+			}
+
+			if (_owner.isInParty())
+			{
+				ps = new PartySpelled(_owner);
+			}
+
+			final Player player = _owner.asPlayer();
+			if (player.isInOlympiadMode() && player.isOlympiadStart())
+			{
+				os = new ExOlympiadSpelledInfo(player);
+			}
+		}
+		else if (_owner.isSummon())
+		{
+			isSummon = true;
+			ps = new PartySpelled(_owner);
+		}
+
+		// Buffs.
+		if (hasBuffs())
+		{
+			for (BuffInfo info : _buffs)
+			{
+				if (info.getSkill().isHealingPotionSkill())
+				{
+					shortBuffStatusUpdate(info);
+				}
+				else
+				{
+					addIcon(info, asu, ps, os, isSummon);
+				}
+			}
+		}
+
+		// Songs and dances.
+		if (hasDances())
+		{
+			for (BuffInfo info : _dances)
+			{
+				addIcon(info, asu, ps, os, isSummon);
+			}
+		}
+
+		// Toggles.
+		if (hasToggles())
+		{
+			for (BuffInfo info : _toggles)
+			{
+				addIcon(info, asu, ps, os, isSummon);
+			}
+		}
+
+		// Debuffs.
+		if (hasDebuffs())
+		{
+			for (BuffInfo info : _debuffs)
+			{
+				addIcon(info, asu, ps, os, isSummon);
+			}
+		}
+
+		if (asu != null)
+		{
+			_owner.sendPacket(asu);
+		}
+
+		if (ps != null)
+		{
+			if (_owner.isSummon())
+			{
+				final Player summonOwner = _owner.asSummon().getOwner();
+				if (summonOwner != null)
+				{
+					summonOwner.sendPacket(ps);
+				}
+			}
+			else if (_owner.isPlayer())
+			{
+				final Party party = _owner.getParty();
+				if (party != null)
+				{
+					party.broadcastPacket(ps);
+				}
+			}
+		}
+
+		if (os != null)
+		{
+			final List<Player> specs = Olympiad.getInstance().getSpectators(_owner.asPlayer().getOlympiadGameId());
+			if ((specs != null) && !specs.isEmpty())
+			{
+				for (Player spec : specs)
+				{
+					if (spec != null)
+					{
+						spec.sendPacket(os);
+					}
+				}
+			}
+		}
+
+	}
 	
+
 	private void addIcon(BuffInfo info, AbnormalStatusUpdate asu, PartySpelled ps, ExOlympiadSpelledInfo os, boolean isSummon)
 	{
 		// Avoid null and not in use buffs.

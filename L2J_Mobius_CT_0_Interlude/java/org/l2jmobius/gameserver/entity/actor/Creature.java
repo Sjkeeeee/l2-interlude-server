@@ -166,6 +166,7 @@ import org.l2jmobius.gameserver.network.serverpackets.StopMove;
 import org.l2jmobius.gameserver.network.serverpackets.SystemMessage;
 import org.l2jmobius.gameserver.network.serverpackets.TeleportToLocation;
 import org.l2jmobius.gameserver.taskmanagers.AttackStanceTaskManager;
+import org.l2jmobius.gameserver.taskmanagers.DecayTaskManager;
 import org.l2jmobius.gameserver.taskmanagers.CreatureSeeTaskManager;
 import org.l2jmobius.gameserver.taskmanagers.GameTimeTaskManager;
 import org.l2jmobius.gameserver.taskmanagers.MovementTaskManager;
@@ -2636,6 +2637,12 @@ public abstract class Creature extends WorldObject
 	
 	public boolean deleteMe()
 	{
+		DecayTaskManager.getInstance().cancel(this);
+		if (!isSummon())
+		{
+			AttackStanceTaskManager.getInstance().removeAttackStanceTask(this);
+		}
+
 		if (hasAI())
 		{
 			getAI().stopAITask();
