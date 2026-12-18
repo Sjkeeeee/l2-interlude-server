@@ -8209,13 +8209,21 @@ public class Player extends Playable
 				continue;
 			}
 			
-			_hennaINT += ((_hennaINT + h.getStatINT()) > 5) ? 5 - _hennaINT : h.getStatINT();
-			_hennaSTR += ((_hennaSTR + h.getStatSTR()) > 5) ? 5 - _hennaSTR : h.getStatSTR();
-			_hennaMEN += ((_hennaMEN + h.getStatMEN()) > 5) ? 5 - _hennaMEN : h.getStatMEN();
-			_hennaCON += ((_hennaCON + h.getStatCON()) > 5) ? 5 - _hennaCON : h.getStatCON();
-			_hennaWIT += ((_hennaWIT + h.getStatWIT()) > 5) ? 5 - _hennaWIT : h.getStatWIT();
-			_hennaDEX += ((_hennaDEX + h.getStatDEX()) > 5) ? 5 - _hennaDEX : h.getStatDEX();
+			_hennaINT += h.getStatINT();
+			_hennaSTR += h.getStatSTR();
+			_hennaMEN += h.getStatMEN();
+			_hennaCON += h.getStatCON();
+			_hennaWIT += h.getStatWIT();
+			_hennaDEX += h.getStatDEX();
 		}
+
+		// Apply the positive cap to the final sum, not to each intermediate slot.
+		_hennaINT = Math.min(5, _hennaINT);
+		_hennaSTR = Math.min(5, _hennaSTR);
+		_hennaMEN = Math.min(5, _hennaMEN);
+		_hennaCON = Math.min(5, _hennaCON);
+		_hennaWIT = Math.min(5, _hennaWIT);
+		_hennaDEX = Math.min(5, _hennaDEX);
 	}
 	
 	/**
