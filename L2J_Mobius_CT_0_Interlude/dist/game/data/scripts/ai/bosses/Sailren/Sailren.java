@@ -127,9 +127,9 @@ public class Sailren extends Script
 	private static final byte STATUS_DEAD = 2;
 	
 	// Runtime state.
-	private static byte _raidStatus = STATUS_ALIVE;
+	private static volatile byte _raidStatus = STATUS_ALIVE;
 	private static int _killCount = 0;
-	private static long _lastAttackTime = 0;
+	private static volatile long _lastAttackTime = 0;
 	
 	/**
 	 * Initializes Sailren AI, validates the zone and restores respawn state from global variables.<br>
@@ -179,7 +179,7 @@ public class Sailren extends Script
 	 * @return HTML filename to send to the client, or the result of the parent implementation
 	 */
 	@Override
-	public String onEvent(String event, Npc npc, Player player)
+	public synchronized String onEvent(String event, Npc npc, Player player)
 	{
 		switch (event)
 		{
@@ -204,12 +204,18 @@ public class Sailren extends Script
 			}
 			case EVENT_SPAWN_VELOCIRAPTORS:
 			{
-				spawnVelociraptors();
+				if (_raidStatus == STATUS_IN_FIGHT)
+				{
+					spawnVelociraptors();
+				}
 				break;
 			}
 			case EVENT_SPAWN_SAILREN:
 			{
-				spawnSailrenWithCinematic();
+				if (_raidStatus == STATUS_IN_FIGHT)
+				{
+					spawnSailrenWithCinematic();
+				}
 				break;
 			}
 			case EVENT_ANIMATION:
@@ -428,6 +434,11 @@ public class Sailren extends Script
 	 */
 	private void handleTimeout()
 	{
+		// These timers are not attached to an NPC and survive zone cleanup.
+		cancelQuestTimer(EVENT_SPAWN_VELOCIRAPTORS, null, null);
+		cancelQuestTimer(EVENT_SPAWN_SAILREN, null, null);
+		cancelQuestTimer(EVENT_CHECK_INACTIVITY, null, null);
+
 		if (_raidStatus == STATUS_IN_FIGHT)
 		{
 			_raidStatus = STATUS_ALIVE;
@@ -517,9 +528,9 @@ public class Sailren extends Script
 	 * @param isSummon flag indicating whether the kill came from a summon
 	 */
 	@Override
-	public void onKill(Npc npc, Player killer, boolean isSummon)
+	public synchronized void onKill(Npc npc, Player killer, boolean isSummon)
 	{
-		if ((killer == null) || (SAILREN_ZONE == null) || !SAILREN_ZONE.isCharacterInZone(killer))
+		if ((_raidStatus != STATUS_IN_FIGHT) || (killer == null) || (SAILREN_ZONE == null) || !SAILREN_ZONE.isCharacterInZone(killer))
 		{
 			return;
 		}

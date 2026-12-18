@@ -2077,6 +2077,7 @@
 			<skill name="SelfRangeCancel_a" id="4177" level="7" /> <!-- BOSS Cancel Magic -->
 			<skill name="SelfBuff_a" id="4175" level="7" /> <!-- BOSS Haste -->
 			<skill name="PhysicalSpecial_a" id="4720" level="7" /> <!-- BOSS Strike -->
+			<skill name="SelfRangePhysicalSpecial_a" id="4735" level="7" /> <!-- BOSS Spinning Slash -->
 		</parameters>
 		<race>DEMONIC</race>
 		<sex>MALE</sex>
@@ -2103,6 +2104,7 @@
 			<skill id="4416" level="9" /> <!-- Demons -->
 			<skill id="4494" level="1" /> <!-- Raid Boss -->
 			<skill id="4720" level="7" /> <!-- BOSS Strike -->
+			<skill id="4735" level="7" /> <!-- BOSS Spinning Slash -->
 			<skill id="4880" level="1" /> <!-- Raid Boss - Level 72 -->
 		</skillList>
 		<exCrtEffect>true</exCrtEffect>
