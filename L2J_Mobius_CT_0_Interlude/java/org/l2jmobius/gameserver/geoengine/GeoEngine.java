@@ -163,21 +163,12 @@ public class GeoEngine
 			return false;
 		}
 		
-		final int regionOffset = (regionX * GEO_REGIONS_Y) + regionY;
 		try
 		{
-			final IRegion region = REGIONS.get(regionOffset);
-			if (region instanceof Region)
-			{
-				final ByteBuffer buffer = ByteBuffer.wrap(Files.readAllBytes(geoFilePath)).order(ByteOrder.LITTLE_ENDIAN);
-				((Region) region).load(buffer);
-				LOGGER.info(getClass().getSimpleName() + ": Reloaded region " + regionX + "_" + regionY + " from bytes.");
-				return true;
-			}
-			
-			// Not a real region? fallback load.
-			loadRegion(geoFilePath, regionX, regionY);
-			LOGGER.info(getClass().getSimpleName() + ": Replaced NullRegion with new region " + regionX + "_" + regionY);
+			// Publish only after decoding the full tile; readers keep the old region on failure.
+			final ByteBuffer buffer = ByteBuffer.wrap(Files.readAllBytes(geoFilePath)).order(ByteOrder.LITTLE_ENDIAN);
+			setRegion(regionX, regionY, new Region(buffer));
+			LOGGER.info(getClass().getSimpleName() + ": Reloaded region " + regionX + "_" + regionY);
 			return true;
 		}
 		catch (Exception e)
