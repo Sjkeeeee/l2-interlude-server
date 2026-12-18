@@ -17,8 +17,10 @@
 package org.l2jmobius.gameserver.network.clientpackets;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
 
 import org.l2jmobius.gameserver.config.GeneralConfig;
@@ -32,6 +34,7 @@ import org.l2jmobius.gameserver.entity.item.holders.UniqueItemHolder;
 import org.l2jmobius.gameserver.entity.item.instance.Item;
 import org.l2jmobius.gameserver.managers.CastleManorManager;
 import org.l2jmobius.gameserver.mechanics.siege.manor.CropProcure;
+import org.l2jmobius.gameserver.mechanics.siege.manor.Seed;
 import org.l2jmobius.gameserver.network.ClientDialog;
 import org.l2jmobius.gameserver.network.SystemMessageId;
 import org.l2jmobius.gameserver.network.serverpackets.ActionFailed;
@@ -43,6 +46,7 @@ import org.l2jmobius.gameserver.network.serverpackets.SystemMessage;
 public class RequestProcureCropList extends ClientPacket
 {
 	private static final int BATCH_LENGTH = 16; // length of the one item
+	private static final long OVER_MAX_LOAD = (long) Integer.MAX_VALUE + 1;
 	
 	private List<CropHolder> _items = null;
 	
@@ -115,8 +119,10 @@ public class RequestProcureCropList extends ClientPacket
 			return;
 		}
 		
-		int slots = 0;
-		long weight = 0; // Was int: count * weight could wrap and pass the weight check.
+		long slots = 0;
+		long weight = 0;
+		final Set<Integer> newStacks = new HashSet<>();
+		final List<ProcureEntry> entries = new ArrayList<>(_items.size());
 		for (CropHolder i : _items)
 		{
 			final Item item = player.getInventory().getItemByObjectId(i.getObjectId());
@@ -127,19 +133,37 @@ public class RequestProcureCropList extends ClientPacket
 			}
 			
 			final CropProcure cp = i.getCropProcure();
-			if ((cp == null) || (cp.getAmount() < i.getCount()))
+			if ((cp == null) || (cp.getPrice() <= 0) || (cp.getAmount() < i.getCount()))
 			{
 				player.sendPacket(ActionFailed.STATIC_PACKET);
 				return;
 			}
 			
-			final ItemTemplate template = ItemData.getInstance().getTemplate(i.getRewardId());
-			weight += ((long) i.getCount() * template.getWeight());
+			final Seed seed = manor.getSeedByCrop(cp.getId());
+			final int rewardId = (seed == null) ? 0 : seed.getReward(cp.getReward());
+			final ItemTemplate template = ItemData.getInstance().getTemplate(rewardId);
+			if ((template == null) || (template.getWeight() < 0))
+			{
+				player.sendPacket(ActionFailed.STATIC_PACKET);
+				return;
+			}
+
+			final long price = (long) i.getCount() * cp.getPrice();
+			final int rewardCount = (template.getReferencePrice() > 0) ? (int) Math.min(Integer.MAX_VALUE, price / template.getReferencePrice()) : 0;
+			final int fee = (castleId == i.getManorId()) ? 0 : (int) Math.min(Integer.MAX_VALUE, price / 20);
+			entries.add(new ProcureEntry(i, cp, rewardId, rewardCount, fee));
+			if (rewardCount < 1)
+			{
+				continue;
+			}
+
+			// Preflight the same output amount that will be granted. Saturate above any player's max load.
+			weight = Math.min(OVER_MAX_LOAD, weight + ((long) rewardCount * template.getWeight()));
 			if (!template.isStackable())
 			{
-				slots += i.getCount();
+				slots += rewardCount;
 			}
-			else if (player.getInventory().getItemByItemId(i.getRewardId()) == null)
+			else if ((player.getInventory().getItemByItemId(rewardId) == null) && newStacks.add(rewardId))
 			{
 				slots++;
 			}
@@ -159,16 +183,11 @@ public class RequestProcureCropList extends ClientPacket
 		// Used when Config.ALT_MANOR_SAVE_ALL_ACTIONS == true.
 		final Map<Integer, List<CropProcure>> updatesByManor = GeneralConfig.ALT_MANOR_SAVE_ALL_ACTIONS ? new TreeMap<>() : null;
 		
-		// Proceed the purchase
-		for (CropHolder i : _items)
+		// Complete the preflighted exchanges in the same order.
+		for (ProcureEntry entry : entries)
 		{
-			final int rewardPrice = ItemData.getInstance().getTemplate(i.getRewardId()).getReferencePrice();
-			if (rewardPrice == 0)
-			{
-				continue;
-			}
-			
-			final int rewardItemCount = (int) Math.min(Integer.MAX_VALUE, i.getPrice() / rewardPrice);
+			final CropHolder i = entry.crop();
+			final int rewardItemCount = entry.rewardCount();
 			if (rewardItemCount < 1)
 			{
 				final SystemMessage sm = new SystemMessage(SystemMessageId.FAILED_IN_TRADING_S2_OF_CROP_S1);
@@ -179,7 +198,7 @@ public class RequestProcureCropList extends ClientPacket
 			}
 			
 			// Fee for selling to other manors.
-			final int fee = (castleId == i.getManorId()) ? 0 : ((int) Math.min(Integer.MAX_VALUE, (long) (i.getPrice() * 0.05)));
+			final int fee = entry.fee();
 			if ((fee != 0) && (player.getAdena() < fee))
 			{
 				SystemMessage sm = new SystemMessage(SystemMessageId.FAILED_IN_TRADING_S2_OF_CROP_S1);
@@ -192,7 +211,7 @@ public class RequestProcureCropList extends ClientPacket
 				continue;
 			}
 			
-			final CropProcure cp = i.getCropProcure();
+			final CropProcure cp = entry.procure();
 			// Order: fee, then the crop, then the procure amount. The amount was decreased first, so a failed fee or crop
 			// destroy used up the castle purchase limit for nothing. Each later failure gives back what was already taken.
 			if ((fee > 0) && !player.reduceAdena(ItemProcessType.FEE, fee, manager, true))
@@ -220,7 +239,7 @@ public class RequestProcureCropList extends ClientPacket
 				continue;
 			}
 			
-			player.addItem(ItemProcessType.REWARD, i.getRewardId(), rewardItemCount, manager, true);
+			player.addItem(ItemProcessType.REWARD, entry.rewardId(), rewardItemCount, manager, true);
 			if (updatesByManor != null)
 			{
 				updatesByManor.computeIfAbsent(i.getManorId(), id -> new ArrayList<>()).add(cp);
@@ -233,11 +252,14 @@ public class RequestProcureCropList extends ClientPacket
 		}
 	}
 	
-	private class CropHolder extends UniqueItemHolder
+	private record ProcureEntry(CropHolder crop, CropProcure procure, int rewardId, int rewardCount, int fee)
+	{
+	}
+
+	private static class CropHolder extends UniqueItemHolder
 	{
 		private final int _manorId;
 		private CropProcure _cp;
-		private int _rewardId = 0;
 		
 		public CropHolder(int objectId, int id, int count, int manorId)
 		{
@@ -250,11 +272,6 @@ public class RequestProcureCropList extends ClientPacket
 			return _manorId;
 		}
 		
-		public long getPrice()
-		{
-			return (long) getCount() * _cp.getPrice(); // Was int and could wrap.
-		}
-		
 		public CropProcure getCropProcure()
 		{
 			if (_cp == null)
@@ -265,14 +282,5 @@ public class RequestProcureCropList extends ClientPacket
 			return _cp;
 		}
 		
-		public int getRewardId()
-		{
-			if (_rewardId == 0)
-			{
-				_rewardId = CastleManorManager.getInstance().getSeedByCrop(_cp.getId()).getReward(_cp.getReward());
-			}
-			
-			return _rewardId;
-		}
 	}
 }
