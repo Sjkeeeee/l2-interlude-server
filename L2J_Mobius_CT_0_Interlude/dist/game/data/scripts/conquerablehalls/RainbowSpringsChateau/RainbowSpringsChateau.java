@@ -262,10 +262,6 @@ public class RainbowSpringsChateau extends ClanHallSiegeEngine
 						{
 							htmltext = "35604-10.htm";
 						}
-						else if (getAttackers().size() >= 4)
-						{
-							htmltext = "35604-18.htm";
-						}
 						else if ((clan.getLevel() < 3) || (clan.getMembersCount() < 5))
 						{
 							htmltext = "35604-08.htm";
@@ -280,7 +276,6 @@ public class RainbowSpringsChateau extends ClanHallSiegeEngine
 							else
 							{
 								final int count = warDecrees.getCount();
-								_warDecreesCount.put(clan.getId(), count);
 								player.destroyItem(ItemProcessType.DESTROY, warDecrees, npc, true);
 								registerClan(clan, count, true);
 								htmltext = "35604-06.htm";
@@ -320,7 +315,7 @@ public class RainbowSpringsChateau extends ClanHallSiegeEngine
 							if (_warDecreesCount.containsKey(clan.getId()))
 							{
 								player.addItem(ItemProcessType.REFUND, WAR_DECREES, _warDecreesCount.get(clan.getId()) / 2, npc, true);
-								_warDecreesCount.remove(clan.getId());
+								registerClan(clan, 0, false);
 								htmltext = "35604-14.htm";
 							}
 							else
@@ -363,18 +358,8 @@ public class RainbowSpringsChateau extends ClanHallSiegeEngine
 						}
 						else
 						{
-							final int clanId = player.getId();
-							boolean nonClanMemberInParty = false;
-							for (Player member : party.getMembers())
-							{
-								if (member.getId() != clanId)
-								{
-									nonClanMemberInParty = true;
-									break;
-								}
-							}
-							
-							if (nonClanMemberInParty)
+							final int clanId = clan.getId();
+							if (party.getMembers().stream().anyMatch(member -> member.getClanId() != clanId))
 							{
 								htmltext = "35603-05.htm";
 							}
@@ -382,8 +367,7 @@ public class RainbowSpringsChateau extends ClanHallSiegeEngine
 							{
 								htmltext = "35603-06.htm";
 							}
-							
-							if ((clan.getCastleId() > 0) || (clan.getHideoutId() > 0))
+							else if ((clan.getCastleId() > 0) || ((clan.getHideoutId() > 0) && (_hall.getOwnerId() != clanId)))
 							{
 								htmltext = "35603-08.htm";
 							}
@@ -398,9 +382,8 @@ public class RainbowSpringsChateau extends ClanHallSiegeEngine
 							else
 							{
 								portToArena(player, _acceptedClans.indexOf(clan));
+								return null;
 							}
-							
-							return null;
 						}
 						break;
 					}
@@ -833,11 +816,8 @@ public class RainbowSpringsChateau extends ClanHallSiegeEngine
 	@Override
 	public void prepareOwner()
 	{
-		if (_hall.getOwnerId() > 0)
-		{
-			registerClan(ClanTable.getInstance().getClan(_hall.getOwnerId()), 10000, true);
-		}
-		
+		selectFinalAttackers();
+
 		_hall.banishForeigners();
 		final SystemMessage msg = new SystemMessage(SystemMessageId.THE_REGISTRATION_TERM_FOR_S1_HAS_ENDED);
 		msg.addString(ClanHallTable.getInstance().getClanHallById(_hall.getId()).getName());
@@ -865,6 +845,8 @@ public class RainbowSpringsChateau extends ClanHallSiegeEngine
 		unSpawnGourds();
 		unSpawnYetis();
 		unSpawnChests();
+		_acceptedClans.clear();
+		_warDecreesCount.clear();
 		clearTables();
 	}
 	
@@ -1066,45 +1048,40 @@ public class RainbowSpringsChateau extends ClanHallSiegeEngine
 	{
 		if (register)
 		{
-			final SiegeClan sc = new SiegeClan(clan.getId(), SiegeClanType.ATTACKER);
-			getAttackers().put(clan.getId(), sc);
-			
-			final int spotLeft = 4;
-			for (int i = 0; i < spotLeft; i++)
-			{
-				long counter = 0;
-				Clan fightclan = null;
-				for (int clanId : _warDecreesCount.keySet())
-				{
-					final Clan actingClan = ClanTable.getInstance().getClan(clanId);
-					if ((actingClan == null) || (actingClan.getDissolvingExpiryTime() > 0))
-					{
-						_warDecreesCount.remove(clanId);
-						continue;
-					}
-					
-					final int counts = _warDecreesCount.get(clanId);
-					if (counts > counter)
-					{
-						counter = counts;
-						fightclan = actingClan;
-					}
-				}
-				
-				if ((fightclan != null) && (_acceptedClans.size() < 4))
-				{
-					_acceptedClans.add(clan);
-				}
-			}
-			
-			updateAttacker(clan.getId(), count, false);
+			_warDecreesCount.put(clan.getId(), count);
 		}
 		else
 		{
-			updateAttacker(clan.getId(), 0, true);
+			_warDecreesCount.remove(clan.getId());
+		}
+
+		updateAttacker(clan.getId(), register ? count : 0, !register);
+	}
+
+	private void selectFinalAttackers()
+	{
+		_acceptedClans.clear();
+		getAttackers().clear();
+		final int ownerId = _hall.getOwnerId();
+		final Clan owner = ClanTable.getInstance().getClan(ownerId);
+		if (owner != null)
+		{
+			_acceptedClans.add(owner);
+		}
+
+		_warDecreesCount.entrySet().stream().filter(entry -> (entry.getKey() != ownerId) && (entry.getValue() > 0))
+			.sorted(Map.Entry.<Integer, Integer>comparingByValue().reversed().thenComparing(Map.Entry.comparingByKey()))
+			.map(entry -> ClanTable.getInstance().getClan(entry.getKey()))
+			.filter(clan -> (clan != null) && (clan.getDissolvingExpiryTime() == 0) && (clan.getCastleId() == 0) && (clan.getHideoutId() == 0))
+			.limit(ARENAS.length - _acceptedClans.size())
+			.forEachOrdered(_acceptedClans::add);
+
+		for (Clan clan : _acceptedClans)
+		{
+			getAttackers().put(clan.getId(), new SiegeClan(clan.getId(), SiegeClanType.ATTACKER));
 		}
 	}
-	
+
 	private void updateAttacker(int clanId, int count, boolean remove)
 	{
 		try (Connection con = DatabaseFactory.getConnection())
@@ -1143,11 +1120,6 @@ public class RainbowSpringsChateau extends ClanHallSiegeEngine
 				final int clanId = rset.getInt("clanId");
 				final int count = rset.getInt("war_decrees_count");
 				_warDecreesCount.put(clanId, count);
-				for (int clan : _warDecreesCount.keySet())
-				{
-					final Clan loadClan = ClanTable.getInstance().getClan(clan);
-					_acceptedClans.add(loadClan);
-				}
 			}
 			
 			rset.close();

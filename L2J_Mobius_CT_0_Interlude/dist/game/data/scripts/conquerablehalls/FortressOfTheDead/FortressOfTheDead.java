@@ -56,6 +56,13 @@ public class FortressOfTheDead extends ClanHallSiegeEngine
 	}
 	
 	@Override
+	public void onSiegeStarts()
+	{
+		_damageToLidia.clear();
+		super.onSiegeStarts();
+	}
+
+	@Override
 	public void onSpawn(Npc npc)
 	{
 		if (npc.getId() == LIDIA)
