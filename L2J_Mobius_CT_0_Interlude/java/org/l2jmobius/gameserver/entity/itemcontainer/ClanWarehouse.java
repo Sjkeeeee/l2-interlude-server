@@ -21,6 +21,7 @@
 package org.l2jmobius.gameserver.entity.itemcontainer;
 
 import org.l2jmobius.gameserver.config.PlayerConfig;
+import org.l2jmobius.gameserver.data.sql.ClanTable;
 import org.l2jmobius.gameserver.entity.actor.Player;
 import org.l2jmobius.gameserver.entity.clan.Clan;
 import org.l2jmobius.gameserver.entity.item.enums.ItemLocation;
@@ -59,6 +60,15 @@ public class ClanWarehouse extends Warehouse
 		return _clan.getLeader().getPlayer();
 	}
 	
+	/**
+	 * Rechecks an already open NPC dialog against the currently registered clan/member.
+	 * This admission check does not serialize authority changes or item operations.
+	 */
+	public boolean isCurrentMemberWarehouse(Player actor)
+	{
+		return (actor.getActiveWarehouse() == this) && (actor.getClan() == _clan) && (_clan.getWarehouse() == this) && (ClanTable.getInstance().getClan(_clan.getId()) == _clan) && (_clan.getLevel() >= 1) && _clan.isMember(actor.getObjectId());
+	}
+
 	@Override
 	public ItemLocation getBaseLocation()
 	{
