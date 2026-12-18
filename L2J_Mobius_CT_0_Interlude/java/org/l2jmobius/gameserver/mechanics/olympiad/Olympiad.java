@@ -218,6 +218,7 @@ public class Olympiad extends ListenersContainer
 		
 		final long currentTime = System.currentTimeMillis();
 		boolean saveRecoveredStatus = false;
+		boolean scheduleRestoredWeeklyChange = false;
 		switch (_period)
 		{
 			case 0:
@@ -228,7 +229,7 @@ public class Olympiad extends ListenersContainer
 				}
 				else
 				{
-					scheduleWeeklyChange();
+					scheduleRestoredWeeklyChange = true;
 				}
 				break;
 			}
@@ -274,7 +275,7 @@ public class Olympiad extends ListenersContainer
 				statData.set(CLASS_ID, rset.getInt(CLASS_ID));
 				statData.set(CHAR_NAME, rset.getString(CHAR_NAME));
 				final int compDone = rset.getInt(COMP_DONE);
-				statData.set(POINTS, Math.clamp(rset.getInt(POINTS), 0, (OlympiadConfig.OLYMPIAD_MAX_POINTS * compDone) + (OlympiadConfig.OLYMPIAD_WEEKLY_POINTS * 4)));
+				statData.set(POINTS, Math.clamp(rset.getLong(POINTS), 0, Integer.MAX_VALUE));
 				statData.set(COMP_DONE, compDone);
 				statData.set(COMP_WON, rset.getInt(COMP_WON));
 				statData.set(COMP_LOST, rset.getInt(COMP_LOST));
@@ -292,6 +293,12 @@ public class Olympiad extends ListenersContainer
 			LOGGER.log(Level.WARNING, "Olympiad System: Error loading noblesse data from database: ", e);
 		}
 		
+		// An overdue weekly update can run immediately; restore the nobles before scheduling it.
+		if (scheduleRestoredWeeklyChange)
+		{
+			scheduleWeeklyChange();
+		}
+
 		if (saveRecoveredStatus)
 		{
 			saveOlympiadStatus();
@@ -1140,7 +1147,7 @@ public class Olympiad extends ListenersContainer
 		
 		for (StatSet nobleInfo : NOBLES.values())
 		{
-			nobleInfo.set(POINTS, Math.clamp(nobleInfo.getInt(POINTS, 0) + WEEKLY_POINTS, 0, (nobleInfo.getInt(COMP_DONE, 0) * OlympiadConfig.OLYMPIAD_MAX_POINTS) + (OlympiadConfig.OLYMPIAD_WEEKLY_POINTS * 4)));
+			nobleInfo.set(POINTS, Math.clamp((long) nobleInfo.getInt(POINTS, 0) + WEEKLY_POINTS, 0, Integer.MAX_VALUE));
 		}
 	}
 	
