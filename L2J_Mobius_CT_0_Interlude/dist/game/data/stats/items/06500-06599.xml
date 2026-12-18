@@ -1079,7 +1079,6 @@
 			<stat type="pAtkRange">40</stat>
 		</stats>
 		<skills>
-			<skill id="3552" level="1" /> <!-- Special Ability: PvP Damage -->
 			<skill id="3570" level="1" type="ON_ENCHANT_4" /> <!-- Special Ability: Robust Health -->
 		</skills>
 	</item>
@@ -1459,6 +1458,7 @@
 		<set name="soulshots" val="1" />
 		<set name="spiritshots" val="1" />
 		<set name="mp_consume" val="11" />
+		<set name="reduced_mp_consume" val="26,1" />
 		<set name="element_enabled" val="true" />
 		<set name="enchant_enabled" val="true" />
 		<set name="reuse_delay" val="820" />
@@ -1471,6 +1471,9 @@
 			<stat type="randomDamage">5</stat>
 			<stat type="pAtkRange">500</stat>
 		</stats>
+		<skills>
+			<skill id="3552" level="1" /> <!-- Special Ability: PvP Damage -->
+		</skills>
 	</item>
 	<item id="6594" type="Weapon" name="Shining Bow - Focus">
 		<set name="icon" val="icon.weapon_shining_bow_i01" />
@@ -1499,6 +1502,9 @@
 			<stat type="randomDamage">5</stat>
 			<stat type="pAtkRange">500</stat>
 		</stats>
+		<skills>
+			<skill id="3567" level="1" /> <!-- Special Ability: Focus -->
+		</skills>
 	</item>
 	<item id="6595" type="Weapon" name="Shining Bow - Critical Slow">
 		<set name="icon" val="icon.weapon_shining_bow_i01" />
@@ -1527,6 +1533,10 @@
 			<stat type="randomDamage">5</stat>
 			<stat type="pAtkRange">500</stat>
 		</stats>
+		<skills>
+			<skill id="3552" level="1" /> <!-- Special Ability: PvP Damage -->
+			<skill id="3574" level="1" type_chance="16" type="ON_CRITICAL_SKILL" /> <!-- Special Ability: Crt. Slow -->
+		</skills>
 	</item>
 	<item id="6596" type="Weapon" name="Dragon Hunter Axe - HP Regeneration">
 		<!-- <Soul Crystal Enhancement>. Increases HP regeneration rate. Increases damage inflicted during PvP. -->
