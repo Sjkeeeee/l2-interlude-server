@@ -117,6 +117,13 @@ public class RequestPackageSend extends ClientPacket
 			return;
 		}
 		
+		if (!player.getAccessLevel().allowTransaction())
+		{
+			player.sendPacket(SystemMessageId.YOU_ARE_NOT_AUTHORIZED_TO_DO_THAT);
+			player.sendPacket(ActionFailed.STATIC_PACKET);
+			return;
+		}
+
 		final long fee = (long) _items.length * PlayerConfig.ALT_FREIGHT_PRICE;
 		if ((fee < 0) || (fee > Inventory.MAX_ADENA))
 		{
@@ -125,14 +132,7 @@ public class RequestPackageSend extends ClientPacket
 		}
 
 		final ItemContainer warehouse = new PlayerFreight(_objectId);
-		if ((warehouse instanceof PlayerFreight) && !player.getAccessLevel().allowTransaction())
-		{
-			player.sendPacket(SystemMessageId.YOU_ARE_NOT_AUTHORIZED_TO_DO_THAT);
-			player.sendPacket(ActionFailed.STATIC_PACKET);
-			warehouse.deleteMe();
-			return;
-		}
-		
+
 		long currentAdena = player.getAdena();
 		int slots = 0;
 		
