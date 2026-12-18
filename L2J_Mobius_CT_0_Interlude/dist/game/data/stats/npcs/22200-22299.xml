@@ -1005,12 +1005,9 @@
 					<item id="5529" min="1" max="1" chance="22.4676" /> <!-- Dragon Slayer Edge -->
 					<item id="5546" min="1" max="1" chance="11.1952" /> <!-- Sword of Miracles Edge -->
 					<item id="8627" min="1" max="1" chance="11.1952" /> <!-- Elixir of Life (S-Grade) -->
-					<item id="8633" min="1" max="1" chance="28.0407" /> <!-- Elixir of Mental Strength (S-Grade) -->
-					<item id="8906" min="1" max="1" chance="21.5037" /> <!-- Ancient Spellbook: Miracle -->
+					<item id="8633" min="1" max="1" chance="28.04068" /> <!-- Elixir of Mental Strength (S-Grade) -->
+					<item id="8906" min="1" max="1" chance="2.492072611286" /> <!-- Ancient Spellbook: Miracle -->
 					<item id="8954" min="1" max="1" chance="5.59762" /> <!-- Blue Primeval Crystal -->
-				</group>
-				<group chance="100">
-					<item id="8906" min="1" max="1" chance="0.2133" /> <!-- Ancient Spellbook: Miracle -->
 				</group>
 			</drop>
 		</dropLists>
@@ -1062,6 +1059,9 @@
 					<item id="8633" min="1" max="1" chance="4.65623" /> <!-- Elixir of Mental Strength (S-Grade) -->
 					<item id="8627" min="1" max="1" chance="11.8663" /> <!-- Elixir of Life (S-Grade) -->
 					<item id="8955" min="1" max="1" chance="1.86249" /> <!-- Green Primeval Crystal -->
+				</group>
+				<group chance="0.1280000742">
+					<item id="8900" min="1" max="1" chance="100" /> <!-- Ancient Spellbook: Cyclone -->
 				</group>
 			</drop>
 			<spoil>
@@ -1257,12 +1257,10 @@
 				</group>
 				<group chance="6.7171">
 					<item id="5545" min="1" max="1" chance="19.8493" /> <!-- Dark Legion's Edge Blade -->
-					<item id="8898" min="1" max="1" chance="70.8922" /> <!-- Ancient Tactical Manual: Symbol of the Assassin -->
+					<item id="8898" min="1" max="1" chance="1.275847785503" /> <!-- Ancient Tactical Manual: Symbol of the Assassin -->
+					<item id="8901" min="1" max="1" chance="1.905567569338" /> <!-- Ancient Spellbook: Raging Waves -->
 					<item id="8627" min="1" max="1" chance="3.08169" /> <!-- Elixir of Life (S-Grade) -->
 					<item id="8633" min="1" max="1" chance="6.17677" /> <!-- Elixir of Mental Strength (S-Grade) -->
-				</group>
-				<group chance="100">
-					<item id="8898" min="1" max="1" chance="0.2571" /> <!-- Ancient Tactical Manual: Symbol of the Assassin -->
 				</group>
 			</drop>
 		</dropLists>

@@ -4644,7 +4644,7 @@
 					<item id="1894" min="1" max="1" chance="1.01628" /> <!-- Crafted Leather -->
 					<item id="1882" min="1" max="1" chance="7.82998" /> <!-- Leather -->
 					<item id="1872" min="1" max="1" chance="44.3695" /> <!-- Animal Bone -->
-					<item id="1867" min="1" max="1" chance="44.3695" /> <!-- Animal Skin -->
+					<item id="1867" min="1" max="1" chance="44.06724" /> <!-- Animal Skin -->
 					<item id="948" min="1" max="1" chance="0.0563" /> <!-- Scroll: Enchant Armor (Grade B) -->
 					<item id="8728" min="1" max="1" chance="0.16931" /> <!-- Life Stone: level 61 -->
 					<item id="8738" min="1" max="1" chance="0.22562" /> <!-- Mid-Grade Life Stone: level 61 -->
