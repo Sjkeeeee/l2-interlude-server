@@ -24,11 +24,14 @@ import java.io.File;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
+import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneId;
+import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
-import java.util.Calendar;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
@@ -37,6 +40,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ScheduledFuture;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -52,6 +57,7 @@ import org.l2jmobius.gameserver.config.GeneralConfig;
 import org.l2jmobius.gameserver.entity.clan.Clan;
 import org.l2jmobius.gameserver.entity.clan.ClanMember;
 import org.l2jmobius.gameserver.entity.item.enums.ItemProcessType;
+import org.l2jmobius.gameserver.entity.itemcontainer.Inventory;
 import org.l2jmobius.gameserver.entity.itemcontainer.ItemContainer;
 import org.l2jmobius.gameserver.mechanics.siege.Castle;
 import org.l2jmobius.gameserver.mechanics.siege.manor.CropProcure;
@@ -70,72 +76,69 @@ public class CastleManorManager implements IXmlReader
 	private static final Logger LOGGER = Logger.getLogger(CastleManorManager.class.getName());
 	
 	private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("dd/MM HH:mm:ss");
+	private static final long UNAFFORDABLE = (long) Inventory.MAX_ADENA + 1;
 	
 	// SQL queries
-	private static final String INSERT_PRODUCT = "INSERT INTO castle_manor_production VALUES (?, ?, ?, ?, ?, ?)";
-	private static final String INSERT_CROP = "INSERT INTO castle_manor_procure VALUES (?, ?, ?, ?, ?, ?, ?)";
+	private static final String INSERT_PRODUCT = "INSERT INTO castle_manor_production (castle_id, seed_id, amount, start_amount, price, next_period) VALUES (?, ?, ?, ?, ?, ?)";
+	private static final String INSERT_CROP = "INSERT INTO castle_manor_procure (castle_id, crop_id, amount, start_amount, price, reward_type, next_period) VALUES (?, ?, ?, ?, ?, ?, ?)";
 	
 	// Current manor status
-	private ManorMode _mode = ManorMode.APPROVED;
+	private volatile ManorMode _mode = ManorMode.APPROVED;
 	
 	// Temporary date
-	private Calendar _nextModeChange = null;
+	private volatile long _nextModeChange;
+	private final Clock _clock;
+	private ScheduledFuture<?> _clockTask;
+	private long _lastApproval;
+	private long _lastRefresh;
+	private long _pendingStep;
+	private boolean _ready;
 	
 	// Seeds holder
 	private static final Map<Integer, Seed> _seeds = new HashMap<>();
 	
 	// Manor period settings
-	private final Map<Integer, List<CropProcure>> _procure = new HashMap<>();
-	private final Map<Integer, List<CropProcure>> _procureNext = new HashMap<>();
-	private final Map<Integer, List<SeedProduction>> _production = new HashMap<>();
-	private final Map<Integer, List<SeedProduction>> _productionNext = new HashMap<>();
+	private final Map<Integer, List<CropProcure>> _procure = new ConcurrentHashMap<>();
+	private final Map<Integer, List<CropProcure>> _procureNext = new ConcurrentHashMap<>();
+	private final Map<Integer, List<SeedProduction>> _production = new ConcurrentHashMap<>();
+	private final Map<Integer, List<SeedProduction>> _productionNext = new ConcurrentHashMap<>();
 	
 	public CastleManorManager()
 	{
-		if (GeneralConfig.ALLOW_MANOR)
-		{
-			// Load seed data from XML and castle manor data from the database.
-			load();
-			loadDb();
-			
-			// Set the initial manor mode based on the current time.
-			final Calendar currentTime = Calendar.getInstance();
-			final int hour = currentTime.get(Calendar.HOUR_OF_DAY);
-			final int min = currentTime.get(Calendar.MINUTE);
-			final int maintenanceMin = GeneralConfig.ALT_MANOR_REFRESH_MIN + GeneralConfig.ALT_MANOR_MAINTENANCE_MIN;
-			// Fixed: the old check "(hour >= refresh) && (min >= maintenanceMin)" started in APPROVED mode when booting during the first minutes of any later hour (e.g. 21:03).
-			final boolean afterMaintenance = (hour > GeneralConfig.ALT_MANOR_REFRESH_TIME) || ((hour == GeneralConfig.ALT_MANOR_REFRESH_TIME) && (min >= maintenanceMin));
-			final boolean beforeApprove = (hour < GeneralConfig.ALT_MANOR_APPROVE_TIME) || ((hour == GeneralConfig.ALT_MANOR_APPROVE_TIME) && (min < GeneralConfig.ALT_MANOR_APPROVE_MIN));
-			if (afterMaintenance || beforeApprove)
-			{
-				_mode = ManorMode.MODIFIABLE;
-			}
-			else if ((hour == GeneralConfig.ALT_MANOR_REFRESH_TIME) && (min >= GeneralConfig.ALT_MANOR_REFRESH_MIN) && (min < maintenanceMin))
-			{
-				_mode = ManorMode.MAINTENANCE;
-			}
-			else
-			{
-				_mode = ManorMode.APPROVED;
-			}
-			
-			// Schedule the mode change task.
-			scheduleModeChange();
-			
-			// Schedule auto-save if not saving all actions.
-			if (!GeneralConfig.ALT_MANOR_SAVE_ALL_ACTIONS)
-			{
-				ThreadPool.scheduleAtFixedRate(this::storeMe, GeneralConfig.ALT_MANOR_SAVE_PERIOD_RATE * 60 * 60 * 1000, GeneralConfig.ALT_MANOR_SAVE_PERIOD_RATE * 60 * 60 * 1000);
-			}
-		}
-		else
+		this(Clock.systemDefaultZone());
+	}
+
+	private CastleManorManager(Clock clock)
+	{
+		_clock = clock;
+		if (!GeneralConfig.ALLOW_MANOR)
 		{
 			_mode = ManorMode.DISABLED;
-			_nextModeChange = null;
 			LOGGER.info(getClass().getSimpleName() + ": Manor system is deactivated.");
+			return;
+		}
+
+		load();
+		try
+		{
+			loadDb();
+			loadCycle();
+			_ready = true;
+			changeMode();
+		}
+		catch (SQLException e)
+		{
+			_mode = ManorMode.MAINTENANCE;
+			LOGGER.log(Level.SEVERE, getClass().getSimpleName() + ": Unable to restore the manor cycle. Manor is held in maintenance.", e);
+		}
+
+		if (_ready && !GeneralConfig.ALT_MANOR_SAVE_ALL_ACTIONS)
+		{
+			final long period = GeneralConfig.ALT_MANOR_SAVE_PERIOD_RATE * 3600000L;
+			ThreadPool.scheduleAtFixedRate(this::storeMe, period, period);
 		}
 	}
-	
+
 	@Override
 	public void load()
 	{
@@ -180,7 +183,7 @@ public class CastleManorManager implements IXmlReader
 		}
 	}
 	
-	private void loadDb()
+	private void loadDb() throws SQLException
 	{
 		try (Connection con = DatabaseFactory.getConnection();
 			PreparedStatement stProduction = con.prepareStatement("SELECT * FROM castle_manor_production WHERE castle_id=?");
@@ -206,8 +209,12 @@ public class CastleManorManager implements IXmlReader
 						final int seedId = rs.getInt("seed_id");
 						if (_seeds.containsKey(seedId))
 						{
-							final SeedProduction seedProduction = new SeedProduction(seedId, rs.getInt("amount"), rs.getInt("price"), rs.getInt("start_amount"));
-							
+							final SeedProduction seedProduction = new SeedProduction(seedId, readPlanField(rs, "amount"), readPlanField(rs, "price"), readPlanField(rs, "start_amount"));
+							if (seedProduction.getAmount() > seedProduction.getStartAmount())
+							{
+								throw new SQLException("Manor amount exceeds its planned quota for castle " + castleId);
+							}
+
 							// Separate current and next period productions.
 							if (rs.getBoolean("next_period"))
 							{
@@ -241,8 +248,12 @@ public class CastleManorManager implements IXmlReader
 						final int cropId = rs.getInt("crop_id");
 						if (knownCropIds.contains(cropId))
 						{
-							final CropProcure cropProcure = new CropProcure(cropId, rs.getInt("amount"), rs.getInt("reward_type"), rs.getInt("start_amount"), rs.getInt("price"));
-							
+							final CropProcure cropProcure = new CropProcure(cropId, readPlanField(rs, "amount"), readPlanField(rs, "reward_type"), readPlanField(rs, "start_amount"), readPlanField(rs, "price"));
+							if (cropProcure.getAmount() > cropProcure.getStartAmount())
+							{
+								throw new SQLException("Manor amount exceeds its planned quota for castle " + castleId);
+							}
+
 							// Separate current and next period procurements.
 							if (rs.getBoolean("next_period"))
 							{
@@ -266,83 +277,176 @@ public class CastleManorManager implements IXmlReader
 			
 			LOGGER.info(getClass().getSimpleName() + ": Manor data loaded.");
 		}
-		catch (Exception e)
-		{
-			LOGGER.log(Level.WARNING, getClass().getSimpleName() + ": Unable to load manor data!", e);
-		}
 	}
-	
-	private void scheduleModeChange()
+
+	private static int readPlanField(ResultSet row, String name) throws SQLException
 	{
-		// Initialize next mode change time to the current date with seconds reset to zero.
-		_nextModeChange = Calendar.getInstance();
-		_nextModeChange.set(Calendar.SECOND, 0);
-		
-		// Determine mode-specific time for the next change.
-		switch (_mode)
+		final long value = row.getLong(name);
+		if ((value < 0) || (value > Integer.MAX_VALUE))
 		{
-			case MODIFIABLE:
-			{
-				_nextModeChange.set(Calendar.HOUR_OF_DAY, GeneralConfig.ALT_MANOR_APPROVE_TIME);
-				_nextModeChange.set(Calendar.MINUTE, GeneralConfig.ALT_MANOR_APPROVE_MIN);
-				
-				// If the time has already passed today, schedule for tomorrow.
-				if (_nextModeChange.before(Calendar.getInstance()))
-				{
-					_nextModeChange.add(Calendar.DATE, 1);
-				}
-				break;
-			}
-			case MAINTENANCE:
-			{
-				_nextModeChange.set(Calendar.HOUR_OF_DAY, GeneralConfig.ALT_MANOR_REFRESH_TIME);
-				_nextModeChange.set(Calendar.MINUTE, GeneralConfig.ALT_MANOR_REFRESH_MIN + GeneralConfig.ALT_MANOR_MAINTENANCE_MIN);
-				
-				// If the time has already passed today, schedule for tomorrow.
-				if (_nextModeChange.before(Calendar.getInstance()))
-				{
-					_nextModeChange.add(Calendar.DATE, 1);
-				}
-				break;
-			}
-			case APPROVED:
-			{
-				_nextModeChange.set(Calendar.HOUR_OF_DAY, GeneralConfig.ALT_MANOR_REFRESH_TIME);
-				_nextModeChange.set(Calendar.MINUTE, GeneralConfig.ALT_MANOR_REFRESH_MIN);
-				
-				// If the time has already passed today, schedule for tomorrow.
-				if (_nextModeChange.before(Calendar.getInstance()))
-				{
-					_nextModeChange.add(Calendar.DATE, 1);
-				}
-				break;
-			}
-			case DISABLED:
-			{
-				// If mode is DISABLED, don't schedule.
-				return;
-			}
-			default:
-			{
-				// For any unexpected mode, don't schedule.
-				return;
-			}
+			throw new SQLException("Invalid manor plan field " + name);
 		}
-		
-		// Schedule mode change.
-		long delay = _nextModeChange.getTimeInMillis() - System.currentTimeMillis();
-		
-		// Ensure delay is not negative (minimum 1 second).
-		if (delay < 1000)
-		{
-			delay = 1000; // Schedule for at least 1 second from now.
-			_nextModeChange.setTimeInMillis(System.currentTimeMillis() + delay);
-		}
-		
-		ThreadPool.schedule(this::changeMode, delay);
+		return (int) value;
 	}
-	
-	public void changeMode()
+
+	private static final String CYCLE_CREATE = "CREATE TABLE IF NOT EXISTS castle_manor_cycle (id TINYINT PRIMARY KEY, last_approval BIGINT NOT NULL, last_refresh BIGINT NOT NULL, pending_step BIGINT NOT NULL) ENGINE=InnoDB";
+	private static final String CYCLE_SELECT = "SELECT last_approval, last_refresh, pending_step FROM castle_manor_cycle WHERE id=1";
+	private static final String CYCLE_STORE = "REPLACE INTO castle_manor_cycle (id, last_approval, last_refresh, pending_step) VALUES (1, ?, ?, ?)";
+
+	private void loadCycle() throws SQLException
+	{
+		try (Connection con = DatabaseFactory.getConnection(); Statement st = con.createStatement())
+		{
+			try
+			{
+				try (ResultSet rs = st.executeQuery(CYCLE_SELECT))
+				{
+					if (rs.next())
+					{
+						_lastApproval = rs.getLong(1);
+						_lastRefresh = rs.getLong(2);
+						_pendingStep = rs.getLong(3);
+						return;
+					}
+				}
+			}
+			catch (SQLException error)
+			{
+				if (!"42S02".equals(error.getSQLState()))
+				{
+					throw error;
+				}
+				// Upgrade an existing server that predates the manor cycle checkpoint.
+				try
+				{
+					st.executeUpdate(CYCLE_CREATE);
+				}
+				catch (SQLException migrationError)
+				{
+					throw new SQLException("Apply castle_manor_cycle.sql with a schema administrator before enabling Manor.", migrationError);
+				}
+			}
+
+			// A legacy install cannot tell whether a past event was applied. Adopt the current
+			// cycle without charging its treasury or awarding crops again.
+			final ZonedDateTime now = ZonedDateTime.now(_clock);
+			_lastApproval = lastBoundary(now, GeneralConfig.ALT_MANOR_APPROVE_TIME, GeneralConfig.ALT_MANOR_APPROVE_MIN).toInstant().toEpochMilli();
+			_lastRefresh = lastBoundary(now, GeneralConfig.ALT_MANOR_REFRESH_TIME, GeneralConfig.ALT_MANOR_REFRESH_MIN).toInstant().toEpochMilli();
+			writeCycle(con, 0);
+		}
+	}
+
+	private void writeCycle(Connection con, long pending) throws SQLException
+	{
+		try (PreparedStatement statement = con.prepareStatement(CYCLE_STORE))
+		{
+			statement.setLong(1, _lastApproval);
+			statement.setLong(2, _lastRefresh);
+			statement.setLong(3, pending);
+			statement.executeUpdate();
+		}
+	}
+
+	private static ZonedDateTime lastBoundary(ZonedDateTime now, int hour, int minute)
+	{
+		final ZonedDateTime today = now.toLocalDate().atStartOfDay(now.getZone()).withHour(hour).withMinute(minute);
+		return today.isAfter(now) ? today.minusDays(1) : today;
+	}
+
+	private boolean applyBoundary(ManorMode before, long boundary, boolean promoteNext) throws SQLException
+	{
+		// Record intent before effects outside the snapshot transaction (treasury and clan inventory).
+		// On abrupt interruption we cannot safely replay those effects, so hold the manor for review.
+		try (Connection con = DatabaseFactory.getConnection())
+		{
+			writeCycle(con, boundary);
+			_pendingStep = boundary;
+		}
+		_mode = before;
+		applyModeChange(promoteNext);
+		if (before == ManorMode.APPROVED)
+		{
+			_lastRefresh = boundary;
+		}
+		else
+		{
+			_lastApproval = boundary;
+		}
+		if (!saveSnapshot(true))
+		{
+			return false;
+		}
+		_pendingStep = 0;
+		return true;
+	}
+
+	private synchronized void changeMode()
+	{
+		if (_pendingStep != 0)
+		{
+			_mode = ManorMode.MAINTENANCE;
+			LOGGER.warning(getClass().getSimpleName() + ": A manor transition was interrupted. Processing is held to avoid repeating an economic settlement.");
+			return;
+		}
+		if (_clockTask != null)
+		{
+			_clockTask.cancel(false);
+		}
+		_nextModeChange = 0;
+
+		final ZonedDateTime now = ZonedDateTime.now(_clock);
+		final ZonedDateTime refreshAt = lastBoundary(now, GeneralConfig.ALT_MANOR_REFRESH_TIME, GeneralConfig.ALT_MANOR_REFRESH_MIN);
+		final ZonedDateTime approveAt = lastBoundary(now, GeneralConfig.ALT_MANOR_APPROVE_TIME, GeneralConfig.ALT_MANOR_APPROVE_MIN);
+		final long refresh = refreshAt.toInstant().toEpochMilli();
+		final long approve = approveAt.toInstant().toEpochMilli();
+		final ZonedDateTime opensAt = refreshAt.plusMinutes(GeneralConfig.ALT_MANOR_MAINTENANCE_MIN);
+		try
+		{
+			// A missed approval does not prevent settlement of the existing period.
+			// It only prevents the unfunded next plan from becoming active.
+			if ((refresh > _lastRefresh) && !applyBoundary(ManorMode.APPROVED, refresh, _lastApproval > _lastRefresh))
+			{
+				_mode = ManorMode.MAINTENANCE;
+				return;
+			}
+			if ((approve > _lastApproval) && (approve > refresh) && !applyBoundary(ManorMode.MODIFIABLE, approve, false))
+			{
+				_mode = ManorMode.MAINTENANCE;
+				return;
+			}
+		}
+		catch (SQLException | RuntimeException e)
+		{
+			_mode = ManorMode.MAINTENANCE;
+			LOGGER.log(Level.SEVERE, getClass().getSimpleName() + ": Could not reconcile the manor cycle. Manor is held in maintenance.", e);
+			return;
+		}
+
+		if (now.isBefore(opensAt))
+		{
+			_mode = ManorMode.MAINTENANCE;
+		}
+		else if (approve > refresh)
+		{
+			_mode = ManorMode.APPROVED;
+		}
+		else if (_mode == ManorMode.MAINTENANCE)
+		{
+			applyModeChange(false); // Reopen and notify leaders after maintenance.
+		}
+		else
+		{
+			_mode = ManorMode.MODIFIABLE;
+		}
+
+		final long nextApproval = approveAt.plusDays(1).toInstant().toEpochMilli();
+		final long nextRefresh = refreshAt.plusDays(1).toInstant().toEpochMilli();
+		final long nextNormal = Math.min(nextApproval, nextRefresh);
+		_nextModeChange = now.isBefore(opensAt) ? Math.min(nextNormal, opensAt.toInstant().toEpochMilli()) : nextNormal;
+		_clockTask = ThreadPool.schedule(this::changeMode, Math.max(1000L, _nextModeChange - _clock.millis()));
+	}
+
+	private void applyModeChange(boolean promoteNext)
 	{
 		switch (_mode)
 		{
@@ -380,19 +484,30 @@ public class CastleManorManager implements IXmlReader
 								// Add harvested crops to the clan warehouse.
 								if (harvestedAmount > 0)
 								{
-									cwh.addItem(ItemProcessType.REWARD, getSeedByCrop(crop.getId()).getMatureId(), harvestedAmount, null, null);
+									final Seed seed = getSeedByCrop(crop.getId(), castleId);
+									if (seed != null)
+									{
+										cwh.addItem(ItemProcessType.REWARD, seed.getMatureId(), harvestedAmount, null, null).updateDatabase(true);
+									}
 								}
 							}
 							
 							// Add unspent amount to castle treasury.
 							if (crop.getAmount() > 0)
 							{
-								castle.addToTreasuryNoTax(crop.getAmount() * crop.getPrice());
+								castle.addToTreasuryNoTax((long) crop.getAmount() * crop.getPrice());
 							}
 						}
 					}
 					
-					// Update current production and procurements to the next period's data.
+					if (!promoteNext)
+					{
+						_production.put(castleId, Collections.emptyList());
+						_procure.put(castleId, Collections.emptyList());
+						continue;
+					}
+
+					// Update current production and procurements to the funded next period's data.
 					_production.put(castleId, _productionNext.get(castleId));
 					_procure.put(castleId, _procureNext.get(castleId));
 					
@@ -405,26 +520,24 @@ public class CastleManorManager implements IXmlReader
 					else
 					{
 						// Reset production and procurement amounts for the next period.
-						final List<SeedProduction> productionList = new ArrayList<>(_productionNext.get(castleId));
-						for (SeedProduction seed : productionList)
+						final List<SeedProduction> productionList = new ArrayList<>();
+						for (SeedProduction seed : _productionNext.get(castleId))
 						{
-							seed.setAmount(seed.getStartAmount());
+							productionList.add(new SeedProduction(seed.getId(), seed.getStartAmount(), seed.getPrice(), seed.getStartAmount()));
 						}
 						
 						_productionNext.put(castleId, productionList);
 						
-						final List<CropProcure> procureList = new ArrayList<>(_procureNext.get(castleId));
-						for (CropProcure crop : procureList)
+						final List<CropProcure> procureList = new ArrayList<>();
+						for (CropProcure crop : _procureNext.get(castleId))
 						{
-							crop.setAmount(crop.getStartAmount());
+							procureList.add(new CropProcure(crop.getId(), crop.getStartAmount(), crop.getReward(), crop.getStartAmount(), crop.getPrice()));
 						}
 						
 						_procureNext.put(castleId, procureList);
 					}
 				}
 				
-				// Save the updated manor data.
-				storeMe();
 				break;
 			}
 			case MAINTENANCE:
@@ -465,23 +578,24 @@ public class CastleManorManager implements IXmlReader
 					final ItemContainer cwh = owner.getWarehouse();
 					
 					// Calculate the necessary slots in the warehouse for new crops.
-					int requiredSlots = 0;
+					final Set<Integer> newMatureItems = new HashSet<>();
 					for (CropProcure crop : _procureNext.get(castleId))
 					{
-						if ((crop.getStartAmount() > 0) && (cwh.getAllItemsByItemId(getSeedByCrop(crop.getId()).getMatureId()) == null))
+						final Seed seed = getSeedByCrop(crop.getId(), castleId);
+						if ((crop.getStartAmount() > 0) && (seed != null) && (cwh.getItemByItemId(seed.getMatureId()) == null))
 						{
-							requiredSlots++;
+							newMatureItems.add(seed.getMatureId());
 						}
 					}
 					
 					final long manorCost = getManorCost(castleId, true);
 					
 					// Check if there's enough capacity and funds.
-					if (!cwh.validateCapacity(requiredSlots) || (castle.getTreasury() < manorCost)) // Fixed: was "&&", so a castle without funds still ran the manor with a negative treasury.
+					if (!cwh.validateCapacity(newMatureItems.size()) || (manorCost >= UNAFFORDABLE) || !castle.addToTreasuryNoTax(-manorCost))
 					{
 						// Clear next period data if insufficient resources.
-						_productionNext.get(castleId).clear();
-						_procureNext.get(castleId).clear();
+						_productionNext.put(castleId, Collections.emptyList());
+						_procureNext.put(castleId, Collections.emptyList());
 						
 						// Notify clan leader.
 						final ClanMember clanLeader = owner.getLeader();
@@ -490,17 +604,8 @@ public class CastleManorManager implements IXmlReader
 							clanLeader.getPlayer().sendPacket(SystemMessageId.THE_AMOUNT_IS_NOT_SUFFICIENT_AND_SO_THE_MANOR_IS_NOT_IN_OPERATION);
 						}
 					}
-					else // Deduct manor cost from treasury.
-					{
-						castle.addToTreasuryNoTax(-manorCost);
-					}
 				}
 				
-				// Store changes if configured to save all actions.
-				if (GeneralConfig.ALT_MANOR_SAVE_ALL_ACTIONS)
-				{
-					storeMe();
-				}
 				break;
 			}
 			case DISABLED:
@@ -509,13 +614,42 @@ public class CastleManorManager implements IXmlReader
 				return;
 			}
 		}
-		
-		// Schedule the next mode change.
-		scheduleModeChange();
 	}
 	
-	public void setNextSeedProduction(List<SeedProduction> list, int castleId)
+	private void reconcileIfDue()
 	{
+		if ((_nextModeChange != 0) && (_clock.millis() >= _nextModeChange))
+		{
+			changeMode();
+		}
+	}
+
+	/**
+	 * Run an ordinary buy or procurement while holding the same gate as the period change.
+	 * The caller resolves the current plan and completes payment and quota changes inside this action.
+	 * @param action the trade, including validation
+	 * @return whether the manor was accepting trades
+	 */
+	public synchronized boolean withCurrentTrade(Runnable action)
+	{
+		reconcileIfDue();
+		if ((_mode != ManorMode.APPROVED) && (_mode != ManorMode.MODIFIABLE))
+		{
+			return false;
+		}
+
+		action.run();
+		return true;
+	}
+
+	public synchronized void setNextSeedProduction(List<SeedProduction> list, int castleId)
+	{
+		reconcileIfDue();
+		if (_mode != ManorMode.MODIFIABLE)
+		{
+			return;
+		}
+
 		_productionNext.put(castleId, list);
 		
 		// Save actions to the database if configured to do so.
@@ -554,8 +688,14 @@ public class CastleManorManager implements IXmlReader
 		}
 	}
 	
-	public void setNextCropProcure(List<CropProcure> list, int castleId)
+	public synchronized void setNextCropProcure(List<CropProcure> list, int castleId)
 	{
+		reconcileIfDue();
+		if (_mode != ManorMode.MODIFIABLE)
+		{
+			return;
+		}
+
 		_procureNext.put(castleId, list);
 		
 		// Save actions to the database if configured to do so.
@@ -595,7 +735,7 @@ public class CastleManorManager implements IXmlReader
 		}
 	}
 	
-	public void updateCurrentProduction(int castleId, Collection<SeedProduction> items)
+	public synchronized void updateCurrentProduction(int castleId, Collection<SeedProduction> items)
 	{
 		try (Connection con = DatabaseFactory.getConnection();
 			PreparedStatement ps = con.prepareStatement("UPDATE castle_manor_production SET amount = ? WHERE castle_id = ? AND seed_id = ? AND next_period = 0"))
@@ -616,7 +756,7 @@ public class CastleManorManager implements IXmlReader
 		}
 	}
 	
-	public void updateCurrentProcure(int castleId, Collection<CropProcure> items)
+	public synchronized void updateCurrentProcure(int castleId, Collection<CropProcure> items)
 	{
 		try (Connection con = DatabaseFactory.getConnection();
 			PreparedStatement ps = con.prepareStatement("UPDATE castle_manor_procure SET amount = ? WHERE castle_id = ? AND crop_id = ? AND next_period = 0"))
@@ -681,22 +821,62 @@ public class CastleManorManager implements IXmlReader
 		
 		for (SeedProduction seed : productionList)
 		{
-			Seed s = getSeed(seed.getId());
-			totalCost += (s != null) ? (s.getSeedReferencePrice() * seed.getStartAmount()) : 1;
+			final Seed data = getSeed(seed.getId());
+			if ((data == null) || (data.getSeedReferencePrice() < 0) || (seed.getStartAmount() < 0))
+			{
+				return UNAFFORDABLE;
+			}
+			totalCost = Math.min(UNAFFORDABLE, totalCost + ((long) data.getSeedReferencePrice() * seed.getStartAmount()));
 		}
 		
 		for (CropProcure crop : procureList)
 		{
-			totalCost += crop.getPrice() * crop.getStartAmount();
+			if ((crop.getPrice() < 0) || (crop.getStartAmount() < 0))
+			{
+				return UNAFFORDABLE;
+			}
+			totalCost = Math.min(UNAFFORDABLE, totalCost + ((long) crop.getPrice() * crop.getStartAmount()));
 		}
 		
 		return totalCost;
 	}
 	
-	public boolean storeMe()
+	public synchronized boolean storeMe()
 	{
-		try (Connection con = DatabaseFactory.getConnection();
-			PreparedStatement deleteProductionStmt = con.prepareStatement("DELETE FROM castle_manor_production");
+		return _ready && (_pendingStep == 0) && saveSnapshot(false);
+	}
+
+	private boolean saveSnapshot(boolean updateCycle)
+	{
+		try (Connection con = DatabaseFactory.getConnection())
+		{
+			con.setAutoCommit(false);
+			try
+			{
+				storeSnapshot(con);
+				if (updateCycle)
+				{
+					writeCycle(con, 0);
+				}
+				con.commit();
+				return true;
+			}
+			catch (SQLException e)
+			{
+				con.rollback();
+				throw e;
+			}
+		}
+		catch (SQLException e)
+		{
+			LOGGER.log(Level.SEVERE, getClass().getSimpleName() + ": Unable to store manor data!", e);
+			return false;
+		}
+	}
+
+	private void storeSnapshot(Connection con) throws SQLException
+	{
+		try (PreparedStatement deleteProductionStmt = con.prepareStatement("DELETE FROM castle_manor_production");
 			PreparedStatement insertProductionStmt = con.prepareStatement(INSERT_PRODUCT);
 			PreparedStatement deleteProcureStmt = con.prepareStatement("DELETE FROM castle_manor_procure");
 			PreparedStatement insertProcureStmt = con.prepareStatement(INSERT_CROP))
@@ -775,16 +955,10 @@ public class CastleManorManager implements IXmlReader
 			// Execute batch insert for procure data.
 			insertProcureStmt.executeBatch();
 			
-			return true;
-		}
-		catch (Exception e)
-		{
-			LOGGER.log(Level.SEVERE, getClass().getSimpleName() + ": Unable to store manor data!", e);
-			return false;
 		}
 	}
-	
-	public void resetManorData(int castleId)
+
+	public synchronized void resetManorData(int castleId)
 	{
 		if (!GeneralConfig.ALLOW_MANOR)
 		{
@@ -792,10 +966,10 @@ public class CastleManorManager implements IXmlReader
 		}
 		
 		// Clear existing production and procurement data for the specified castle.
-		_procure.get(castleId).clear();
-		_procureNext.get(castleId).clear();
-		_production.get(castleId).clear();
-		_productionNext.get(castleId).clear();
+		_procure.put(castleId, Collections.emptyList());
+		_procureNext.put(castleId, Collections.emptyList());
+		_production.put(castleId, Collections.emptyList());
+		_productionNext.put(castleId, Collections.emptyList());
 		
 		// Save changes to the database if configured to do so.
 		if (GeneralConfig.ALT_MANOR_SAVE_ALL_ACTIONS)
@@ -841,12 +1015,12 @@ public class CastleManorManager implements IXmlReader
 	
 	public String getNextModeChange()
 	{
-		if (_nextModeChange == null)
+		if (_nextModeChange == 0)
 		{
 			return "Disabled";
 		}
 		
-		return DATE_FORMAT.format(Instant.ofEpochMilli(_nextModeChange.getTimeInMillis()).atZone(ZoneId.systemDefault()));
+		return DATE_FORMAT.format(Instant.ofEpochMilli(_nextModeChange).atZone(ZoneId.systemDefault()));
 	}
 	
 	public List<Seed> getCrops()

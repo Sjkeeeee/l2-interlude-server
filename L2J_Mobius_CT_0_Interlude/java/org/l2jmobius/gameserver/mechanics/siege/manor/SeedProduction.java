@@ -63,6 +63,11 @@ public class SeedProduction
 	
 	public boolean decreaseAmount(int value)
 	{
+		if (value <= 0)
+		{
+			return false;
+		}
+
 		int current;
 		int next;
 		do
