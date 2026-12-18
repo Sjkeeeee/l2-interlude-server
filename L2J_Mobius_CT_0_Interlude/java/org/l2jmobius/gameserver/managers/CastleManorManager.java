@@ -93,6 +93,7 @@ public class CastleManorManager implements IXmlReader
 	private long _lastRefresh;
 	private long _pendingStep;
 	private boolean _ready;
+	private boolean _draftWriteUncertain;
 	
 	// Seeds holder
 	private static final Map<Integer, Seed> _seeds = new HashMap<>();
@@ -382,6 +383,12 @@ public class CastleManorManager implements IXmlReader
 
 	private synchronized void changeMode()
 	{
+		if (_draftWriteUncertain)
+		{
+			return;
+		}
+
+
 		if (_pendingStep != 0)
 		{
 			_mode = ManorMode.MAINTENANCE;
@@ -650,42 +657,62 @@ public class CastleManorManager implements IXmlReader
 			return;
 		}
 
-		_productionNext.put(castleId, list);
-		
 		// Save actions to the database if configured to do so.
 		if (GeneralConfig.ALT_MANOR_SAVE_ALL_ACTIONS)
 		{
-			try (Connection con = DatabaseFactory.getConnection();
-				PreparedStatement deleteStmt = con.prepareStatement("DELETE FROM castle_manor_production WHERE castle_id = ? AND next_period = 1");
-				PreparedStatement insertStmt = con.prepareStatement(INSERT_PRODUCT))
+			try (Connection con = DatabaseFactory.getConnection())
 			{
-				// Delete existing production data for the next period.
-				deleteStmt.setInt(1, castleId);
-				deleteStmt.executeUpdate();
-				
-				// Insert new production data if list is not empty.
-				for (SeedProduction sp : list)
+				con.setAutoCommit(false);
+				boolean commitAttempted = false;
+				try
 				{
-					insertStmt.setInt(1, castleId);
-					insertStmt.setInt(2, sp.getId());
-					insertStmt.setLong(3, sp.getAmount());
-					insertStmt.setLong(4, sp.getStartAmount());
-					insertStmt.setLong(5, sp.getPrice());
-					insertStmt.setBoolean(6, true);
-					insertStmt.addBatch();
+					try (PreparedStatement deleteStmt = con.prepareStatement("DELETE FROM castle_manor_production WHERE castle_id = ? AND next_period = 1");
+						PreparedStatement insertStmt = con.prepareStatement(INSERT_PRODUCT))
+					{
+						// Delete existing production data for the next period.
+						deleteStmt.setInt(1, castleId);
+						deleteStmt.executeUpdate();
+
+						// Insert new production data if list is not empty.
+						for (SeedProduction sp : list)
+						{
+							insertStmt.setInt(1, castleId);
+							insertStmt.setInt(2, sp.getId());
+							insertStmt.setLong(3, sp.getAmount());
+							insertStmt.setLong(4, sp.getStartAmount());
+							insertStmt.setLong(5, sp.getPrice());
+							insertStmt.setBoolean(6, true);
+							insertStmt.addBatch();
+						}
+
+						// Execute batch insert for new production data.
+						if (!list.isEmpty())
+						{
+							insertStmt.executeBatch();
+						}
+					}
+					commitAttempted = true;
+					con.commit();
 				}
-				
-				// Execute batch insert for new production data.
-				if (!list.isEmpty())
+				catch (SQLException | RuntimeException e)
 				{
-					insertStmt.executeBatch();
+					if (!rollbackDraft(con, e) || commitAttempted)
+					{
+						holdUncertainDraft();
+					}
+					throw e;
 				}
+
+				_productionNext.put(castleId, list);
 			}
 			catch (Exception e)
 			{
 				LOGGER.log(Level.SEVERE, getClass().getSimpleName() + ": Unable to store manor data!", e);
 			}
+			return;
 		}
+
+		_productionNext.put(castleId, list);
 	}
 	
 	public synchronized void setNextCropProcure(List<CropProcure> list, int castleId)
@@ -696,45 +723,93 @@ public class CastleManorManager implements IXmlReader
 			return;
 		}
 
-		_procureNext.put(castleId, list);
-		
 		// Save actions to the database if configured to do so.
 		if (GeneralConfig.ALT_MANOR_SAVE_ALL_ACTIONS)
 		{
-			try (Connection con = DatabaseFactory.getConnection();
-				PreparedStatement deleteStmt = con.prepareStatement("DELETE FROM castle_manor_procure WHERE castle_id = ? AND next_period = 1");
-				PreparedStatement insertStmt = con.prepareStatement(INSERT_CROP))
+			try (Connection con = DatabaseFactory.getConnection())
 			{
-				// Delete existing procure data for the next period.
-				deleteStmt.setInt(1, castleId);
-				deleteStmt.executeUpdate();
-				
-				// Insert new procure data if list is not empty.
-				for (CropProcure cp : list)
+				con.setAutoCommit(false);
+				boolean commitAttempted = false;
+				try
 				{
-					insertStmt.setInt(1, castleId);
-					insertStmt.setInt(2, cp.getId());
-					insertStmt.setLong(3, cp.getAmount());
-					insertStmt.setLong(4, cp.getStartAmount());
-					insertStmt.setLong(5, cp.getPrice());
-					insertStmt.setInt(6, cp.getReward());
-					insertStmt.setBoolean(7, true);
-					insertStmt.addBatch();
+					try (PreparedStatement deleteStmt = con.prepareStatement("DELETE FROM castle_manor_procure WHERE castle_id = ? AND next_period = 1");
+						PreparedStatement insertStmt = con.prepareStatement(INSERT_CROP))
+					{
+						// Delete existing procure data for the next period.
+						deleteStmt.setInt(1, castleId);
+						deleteStmt.executeUpdate();
+
+						// Insert new procure data if list is not empty.
+						for (CropProcure cp : list)
+						{
+							insertStmt.setInt(1, castleId);
+							insertStmt.setInt(2, cp.getId());
+							insertStmt.setLong(3, cp.getAmount());
+							insertStmt.setLong(4, cp.getStartAmount());
+							insertStmt.setLong(5, cp.getPrice());
+							insertStmt.setInt(6, cp.getReward());
+							insertStmt.setBoolean(7, true);
+							insertStmt.addBatch();
+						}
+
+						// Execute batch insert for new procure data.
+						if (!list.isEmpty())
+						{
+							insertStmt.executeBatch();
+						}
+					}
+					commitAttempted = true;
+					con.commit();
 				}
-				
-				// Execute batch insert for new procure data.
-				if (!list.isEmpty())
+				catch (SQLException | RuntimeException e)
 				{
-					insertStmt.executeBatch();
+					if (!rollbackDraft(con, e) || commitAttempted)
+					{
+						holdUncertainDraft();
+					}
+					throw e;
 				}
+
+				_procureNext.put(castleId, list);
 			}
 			catch (Exception e)
 			{
 				LOGGER.log(Level.SEVERE, getClass().getSimpleName() + ": Unable to store manor data!", e);
 			}
+			return;
 		}
+
+		_procureNext.put(castleId, list);
 	}
 	
+	private static boolean rollbackDraft(Connection con, Exception cause)
+	{
+		try
+		{
+			con.rollback();
+			return true;
+		}
+		catch (SQLException rollbackError)
+		{
+			cause.addSuppressed(rollbackError);
+			return false;
+		}
+	}
+
+	private void holdUncertainDraft()
+	{
+		// Do not overwrite or promote a draft whose durable state is unknown.
+		_draftWriteUncertain = true;
+		_mode = ManorMode.MAINTENANCE;
+		_nextModeChange = 0;
+		if (_clockTask != null)
+		{
+			_clockTask.cancel(false);
+			_clockTask = null;
+		}
+		LOGGER.warning(getClass().getSimpleName() + ": Manor draft write outcome is unknown. Restart to reload the durable state after checking the database.");
+	}
+
 	public synchronized void updateCurrentProduction(int castleId, Collection<SeedProduction> items)
 	{
 		try (Connection con = DatabaseFactory.getConnection();
@@ -843,7 +918,7 @@ public class CastleManorManager implements IXmlReader
 	
 	public synchronized boolean storeMe()
 	{
-		return _ready && (_pendingStep == 0) && saveSnapshot(false);
+		return _ready && !_draftWriteUncertain && (_pendingStep == 0) && saveSnapshot(false);
 	}
 
 	private boolean saveSnapshot(boolean updateCycle)
@@ -962,6 +1037,11 @@ public class CastleManorManager implements IXmlReader
 	{
 		if (!GeneralConfig.ALLOW_MANOR)
 		{
+			return;
+		}
+		if (_draftWriteUncertain)
+		{
+			LOGGER.warning(getClass().getSimpleName() + ": Skipped resetting the manor draft for castle " + castleId + " until the stored state can be checked.");
 			return;
 		}
 		
