@@ -21,6 +21,7 @@ import org.l2jmobius.gameserver.entity.actor.Creature;
 import org.l2jmobius.gameserver.entity.actor.Player;
 import org.l2jmobius.gameserver.entity.actor.instance.SiegeFlag;
 import org.l2jmobius.gameserver.mechanics.conditions.Condition;
+import org.l2jmobius.gameserver.mechanics.conditions.ConditionPlayerCanCreateBase;
 import org.l2jmobius.gameserver.mechanics.effects.AbstractEffect;
 import org.l2jmobius.gameserver.mechanics.skill.Skill;
 import org.l2jmobius.gameserver.util.StatSet;
@@ -32,6 +33,7 @@ import org.l2jmobius.gameserver.util.StatSet;
 public class HeadquarterCreate extends AbstractEffect
 {
 	private static final int HQ_NPC_ID = 35062;
+	private static final Condition CAN_CREATE_BASE = new ConditionPlayerCanCreateBase(true);
 	private final boolean _isAdvanced;
 	
 	public HeadquarterCreate(Condition attachCond, Condition applyCond, StatSet set, StatSet params)
@@ -50,11 +52,12 @@ public class HeadquarterCreate extends AbstractEffect
 	@Override
 	public void onStart(Creature effector, Creature effected, Skill skill)
 	{
-		final Player player = effector.asPlayer();
-		if (!player.isClanLeader())
+		if (!CAN_CREATE_BASE.test(effector, effected, skill))
 		{
 			return;
 		}
+
+		final Player player = effector.asPlayer();
 		
 		final SiegeFlag flag = new SiegeFlag(player, NpcData.getInstance().getTemplate(HQ_NPC_ID), _isAdvanced, false);
 		flag.setTitle(player.getClan().getName());

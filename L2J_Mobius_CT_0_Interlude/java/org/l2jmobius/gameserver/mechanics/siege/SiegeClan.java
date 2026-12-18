@@ -56,7 +56,7 @@ public class SiegeClan
 	
 	public void removeFlags()
 	{
-		_flag.forEach(Npc::decayMe);
+		_flag.forEach(Npc::deleteMe);
 		_flag.clear();
 	}
 	

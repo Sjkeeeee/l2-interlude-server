@@ -145,9 +145,9 @@ public class PlayerStatus extends PlayableStatus
 			// Check and calculate transfered damage.
 			final PlayerStat stat = player.getStat();
 			final Summon summon = player.getSummon();
-			if (player.hasServitor() && LocationUtil.checkIfInRange(1000, player, summon, true))
+			if ((summon != null) && summon.isServitor() && summon.isSpawned() && !summon.isAlikeDead() && (summon.getInstanceId() == player.getInstanceId()) && LocationUtil.checkIfInRange(900, player, summon, true))
 			{
-				tDmg = ((int) amount * (int) stat.calcStat(Stat.TRANSFER_DAMAGE_PERCENT, 0, null, null)) / 100;
+				tDmg = (int) (amount * stat.calcStat(Stat.TRANSFER_DAMAGE_PERCENT, 0, null, null) / 100);
 				
 				// Only transfer dmg up to current HP, it should not be killed.
 				tDmg = Math.min((int) summon.getCurrentHp() - 1, tDmg);
