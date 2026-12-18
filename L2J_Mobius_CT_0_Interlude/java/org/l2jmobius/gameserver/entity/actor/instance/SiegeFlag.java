@@ -25,7 +25,7 @@ import org.l2jmobius.gameserver.entity.actor.Creature;
 import org.l2jmobius.gameserver.entity.actor.Npc;
 import org.l2jmobius.gameserver.entity.actor.Player;
 import org.l2jmobius.gameserver.entity.actor.enums.creature.InstanceType;
-import org.l2jmobius.gameserver.entity.actor.status.SiegeFlagStatus;
+import org.l2jmobius.gameserver.entity.actor.stat.NpcStat;
 import org.l2jmobius.gameserver.entity.actor.templates.NpcTemplate;
 import org.l2jmobius.gameserver.entity.clan.Clan;
 import org.l2jmobius.gameserver.managers.CHSiegeManager;
@@ -41,7 +41,6 @@ public class SiegeFlag extends Npc
 {
 	private final Clan _clan;
 	private Siegable _siege;
-	private final boolean _isAdvanced;
 	private boolean _canTalk;
 	
 	/**
@@ -76,8 +75,17 @@ public class SiegeFlag extends Npc
 		}
 		
 		sc.addFlag(this);
-		_isAdvanced = advanced;
-		getStatus();
+		// Headquarters use their fixed structure HP, not the NPC constitution multiplier.
+		final int templateHp = (int) template.getBaseHpMax();
+		setStat(new NpcStat(this)
+		{
+			@Override
+			public int getMaxHp()
+			{
+				return advanced ? templateHp : templateHp / 2;
+			}
+		});
+		initCharStatusUpdateValues();
 		setInvul(false);
 	}
 	
@@ -145,23 +153,6 @@ public class SiegeFlag extends Npc
 				player.sendPacket(ActionFailed.STATIC_PACKET);
 			}
 		}
-	}
-	
-	public boolean isAdvancedHeadquarter()
-	{
-		return _isAdvanced;
-	}
-	
-	@Override
-	public SiegeFlagStatus getStatus()
-	{
-		return (SiegeFlagStatus) super.getStatus();
-	}
-	
-	@Override
-	public void initCharStatus()
-	{
-		setStatus(new SiegeFlagStatus(this));
 	}
 	
 	@Override
