@@ -1254,6 +1254,12 @@ public class Item extends WorldObject
 	 */
 	public void updateDatabase(boolean force)
 	{
+		// Inside a trade/private store transaction the write is deferred and committed together with the other side.
+		if (ItemDatabaseTransaction.defer(this, force))
+		{
+			return;
+		}
+		
 		_dbLock.lock();
 		
 		try
@@ -1283,6 +1289,129 @@ public class Item extends WorldObject
 		{
 			_dbLock.unlock();
 		}
+	}
+	
+	// Pending result of a write done inside ItemDatabaseTransaction, applied only after the transaction commits.
+	private static final byte DB_PENDING_NONE = 0;
+	private static final byte DB_PENDING_STORED = 1;
+	private static final byte DB_PENDING_DELETED = 2;
+	private byte _pendingDbState = DB_PENDING_NONE;
+	
+	void lockDatabase()
+	{
+		_dbLock.lock();
+	}
+	
+	void unlockDatabase()
+	{
+		_dbLock.unlock();
+	}
+	
+	/**
+	 * Writes the current state of this item on the given connection without touching the database flags.
+	 * Used by ItemDatabaseTransaction; the caller holds the database lock and applies the flags after commit or rollback.
+	 * @param con the transaction connection
+	 * @param force if the update should necessarily be done
+	 * @throws Exception if a statement fails, so the transaction can be rolled back
+	 */
+	void writeDatabase(Connection con, boolean force) throws Exception
+	{
+		_pendingDbState = DB_PENDING_NONE;
+		if (_wear)
+		{
+			return;
+		}
+		
+		if (_existsInDb)
+		{
+			if ((_ownerId == 0) || (_loc == ItemLocation.VOID) || (_loc == ItemLocation.REFUND) || ((_count == 0) && (_loc != ItemLocation.LEASE)))
+			{
+				try (PreparedStatement ps = con.prepareStatement("DELETE FROM items WHERE object_id = ?"))
+				{
+					ps.setInt(1, getObjectId());
+					ps.executeUpdate();
+				}
+				try (PreparedStatement ps = con.prepareStatement("DELETE FROM item_attributes WHERE itemId = ?"))
+				{
+					ps.setInt(1, getObjectId());
+					ps.executeUpdate();
+				}
+				try (PreparedStatement ps = con.prepareStatement("DELETE FROM item_variables WHERE id = ?"))
+				{
+					ps.setInt(1, getObjectId());
+					ps.executeUpdate();
+				}
+				_pendingDbState = DB_PENDING_DELETED;
+			}
+			else if (!_storedInDb && (!GeneralConfig.LAZY_ITEMS_UPDATE || force))
+			{
+				try (PreparedStatement ps = con.prepareStatement("UPDATE items SET owner_id=?,count=?,loc=?,loc_data=?,enchant_level=?,custom_type1=?,custom_type2=?,mana_left=?,time=? WHERE object_id = ?"))
+				{
+					ps.setInt(1, _ownerId);
+					ps.setInt(2, _count);
+					ps.setString(3, _loc.name());
+					ps.setInt(4, _locData);
+					ps.setInt(5, _enchantLevel);
+					ps.setInt(6, _type1);
+					ps.setInt(7, _type2);
+					ps.setInt(8, _mana);
+					ps.setLong(9, _time);
+					ps.setInt(10, getObjectId());
+					ps.executeUpdate();
+				}
+				_pendingDbState = DB_PENDING_STORED;
+			}
+		}
+		else if ((getObjectId() != 0) && (_ownerId != 0) && (_loc != ItemLocation.VOID) && (_loc != ItemLocation.REFUND) && ((_count != 0) || (_loc == ItemLocation.LEASE)))
+		{
+			try (PreparedStatement ps = con.prepareStatement("INSERT INTO items (owner_id,item_id,count,loc,loc_data,enchant_level,object_id,custom_type1,custom_type2,mana_left,time) VALUES (?,?,?,?,?,?,?,?,?,?,?)"))
+			{
+				ps.setInt(1, _ownerId);
+				ps.setInt(2, _itemId);
+				ps.setInt(3, _count);
+				ps.setString(4, _loc.name());
+				ps.setInt(5, _locData);
+				ps.setInt(6, _enchantLevel);
+				ps.setInt(7, getObjectId());
+				ps.setInt(8, _type1);
+				ps.setInt(9, _type2);
+				ps.setInt(10, _mana);
+				ps.setLong(11, _time);
+				ps.executeUpdate();
+			}
+			
+			if (_augmentation != null)
+			{
+				try (PreparedStatement ps = con.prepareStatement("REPLACE INTO item_attributes VALUES(?,?)"))
+				{
+					ps.setInt(1, getObjectId());
+					ps.setInt(2, _augmentation.getAugmentationId());
+					ps.executeUpdate();
+				}
+			}
+			_pendingDbState = DB_PENDING_STORED;
+		}
+	}
+	
+	void markDatabaseCommitted()
+	{
+		if (_pendingDbState == DB_PENDING_STORED)
+		{
+			_existsInDb = true;
+			_storedInDb = true;
+		}
+		else if (_pendingDbState == DB_PENDING_DELETED)
+		{
+			_existsInDb = false;
+			_storedInDb = false;
+		}
+		_pendingDbState = DB_PENDING_NONE;
+	}
+	
+	void markDatabaseNotStored()
+	{
+		_storedInDb = false;
+		_pendingDbState = DB_PENDING_NONE;
 	}
 	
 	/**

@@ -33,6 +33,7 @@ import org.l2jmobius.gameserver.entity.actor.Player;
 import org.l2jmobius.gameserver.entity.item.ItemTemplate;
 import org.l2jmobius.gameserver.entity.item.enums.ItemProcessType;
 import org.l2jmobius.gameserver.entity.item.instance.Item;
+import org.l2jmobius.gameserver.entity.item.instance.ItemDatabaseTransaction;
 import org.l2jmobius.gameserver.entity.itemcontainer.Inventory;
 import org.l2jmobius.gameserver.entity.itemcontainer.ItemContainer;
 import org.l2jmobius.gameserver.entity.itemcontainer.PlayerInventory;
@@ -608,6 +609,16 @@ public class TradeList
 	 */
 	private void doExchange(TradeList partnerList)
 	{
+		// Both inventories are written in one JDBC transaction, under locks ordered by player object id.
+		ItemDatabaseTransaction.run(_owner, partnerList.getOwner(), _owner.getInventory(), partnerList.getOwner().getInventory(), () -> exchange(partnerList));
+	}
+	
+	/**
+	 * Proceeds with trade
+	 * @param partnerList
+	 */
+	private void exchange(TradeList partnerList)
+	{
 		boolean success = false;
 		
 		// Check weight and slots.
@@ -665,6 +676,14 @@ public class TradeList
 	 * @return int: result of trading. 0 - ok, 1 - canceled (no adena), 2 - failed (item error)
 	 */
 	public synchronized int privateStoreBuy(Player player, Set<RequestTrade> items)
+	{
+		final int[] result = new int[1];
+		// Payment and items of both sides are written in one JDBC transaction, under locks ordered by player object id.
+		ItemDatabaseTransaction.run(_owner, player, _owner.getInventory(), player.getInventory(), () -> result[0] = storeBuy(player, items));
+		return result[0];
+	}
+	
+	private int storeBuy(Player player, Set<RequestTrade> items)
 	{
 		if (_locked)
 		{
@@ -920,6 +939,14 @@ public class TradeList
 	 * @return : boolean true if success
 	 */
 	public synchronized boolean privateStoreSell(Player player, RequestTrade[] items)
+	{
+		final boolean[] result = new boolean[1];
+		// Payment and items of both sides are written in one JDBC transaction, under locks ordered by player object id.
+		ItemDatabaseTransaction.run(_owner, player, _owner.getInventory(), player.getInventory(), () -> result[0] = storeSell(player, items));
+		return result[0];
+	}
+	
+	private boolean storeSell(Player player, RequestTrade[] items)
 	{
 		if (_locked || !_owner.isOnline() || !player.isOnline())
 		{
