@@ -20,6 +20,9 @@
  */
 package org.l2jmobius.gameserver.network.clientpackets;
 
+import java.util.HashSet;
+import java.util.Set;
+
 import org.l2jmobius.gameserver.config.GeneralConfig;
 import org.l2jmobius.gameserver.config.PlayerConfig;
 import org.l2jmobius.gameserver.entity.actor.Npc;
@@ -33,6 +36,7 @@ import org.l2jmobius.gameserver.entity.itemcontainer.ItemContainer;
 import org.l2jmobius.gameserver.entity.itemcontainer.PlayerWarehouse;
 import org.l2jmobius.gameserver.managers.PunishmentManager;
 import org.l2jmobius.gameserver.network.PacketLogger;
+import org.l2jmobius.gameserver.network.ClientDialog;
 import org.l2jmobius.gameserver.network.SystemMessageId;
 import org.l2jmobius.gameserver.network.serverpackets.ActionFailed;
 import org.l2jmobius.gameserver.network.serverpackets.EnchantResult;
@@ -58,11 +62,12 @@ public class SendWareHouseWithDrawList extends ClientPacket
 		}
 		
 		_items = new ItemHolder[count];
+		final Set<Integer> seen = new HashSet<>();
 		for (int i = 0; i < count; i++)
 		{
 			final int objId = readInt();
 			final int cnt = readInt();
-			if ((cnt > Integer.MAX_VALUE) || (objId < 1) || (cnt < 1)) // cnt 0 was accepted.
+			if ((cnt > Integer.MAX_VALUE) || (objId < 1) || (cnt < 1) || !seen.add(objId)) // cnt 0 was accepted.
 			{
 				_items = null;
 				return;
@@ -105,8 +110,8 @@ public class SendWareHouseWithDrawList extends ClientPacket
 			return;
 		}
 		
-		final Npc manager = player.getLastFolkNPC();
-		if (((manager == null) || !manager.isWarehouse() || !manager.canInteract(player)) && !player.isGM())
+		final ClientDialog dialog = player.getClientDialog(ClientDialog.Type.WAREHOUSE_WITHDRAW);
+		if ((dialog == null) || !(dialog.source() instanceof Npc manager) || !manager.isWarehouse())
 		{
 			player.sendPacket(SystemMessageId.YOU_FAILED_AT_SENDING_THE_PACKAGE_BECAUSE_YOU_ARE_TOO_FAR_FROM_THE_WAREHOUSE);
 			return;

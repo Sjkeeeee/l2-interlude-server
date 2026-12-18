@@ -30,17 +30,17 @@ import org.l2jmobius.gameserver.entity.item.instance.Item;
 
 public class PreparedListContainer extends ListContainer
 {
-	private int _npcObjectId = 0;
+	private final int _npcObjectId;
 	
 	public PreparedListContainer(ListContainer template, boolean inventoryOnly, Player player, Npc npc)
 	{
 		super(template.getListId());
 		setMaintainEnchantment(template.getMaintainEnchantment());
 		setApplyTaxes(false);
+		_npcObjectId = (npc != null) ? npc.getObjectId() : 0;
 		double taxRate = 0;
 		if (npc != null)
 		{
-			_npcObjectId = npc.getObjectId();
 			if (template.getApplyTaxes() && npc.isInTown() && (npc.getCastle().getOwnerId() > 0))
 			{
 				setApplyTaxes(true);
@@ -97,8 +97,8 @@ public class PreparedListContainer extends ListContainer
 		_npcsAllowed = template._npcsAllowed;
 	}
 	
-	public boolean checkNpcObjectId(int npcObjectId)
+	public int getNpcObjectId()
 	{
-		return (_npcObjectId == 0) || (_npcObjectId == npcObjectId);
+		return _npcObjectId;
 	}
 }

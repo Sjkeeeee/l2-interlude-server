@@ -42,7 +42,7 @@ public class RequestPrivateStoreManageBuy extends ClientPacket
 		}
 		
 		// Player shouldn't be able to set stores if he/she is alike dead (dead or fake death), or in olympiad.
-		if (player.isAlikeDead() || player.isInOlympiadMode())
+		if (!player.canUseClientInteraction())
 		{
 			return;
 		}

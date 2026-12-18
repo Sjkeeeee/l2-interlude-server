@@ -26,6 +26,7 @@ import org.l2jmobius.gameserver.config.custom.WarehouseSortingConfig;
 import org.l2jmobius.gameserver.entity.actor.Creature;
 import org.l2jmobius.gameserver.entity.actor.Player;
 import org.l2jmobius.gameserver.handler.IBypassHandler;
+import org.l2jmobius.gameserver.network.ClientDialog;
 import org.l2jmobius.gameserver.network.SystemMessageId;
 import org.l2jmobius.gameserver.network.enums.WarehouseListType;
 import org.l2jmobius.gameserver.network.serverpackets.ActionFailed;
@@ -69,7 +70,7 @@ public class PrivateWarehouse implements IBypassHandler
 				}
 				else
 				{
-					showWithdrawWindow(player, null, (byte) 0);
+					showWithdrawWindow(player, target, null, (byte) 0);
 				}
 				
 				return true;
@@ -79,15 +80,15 @@ public class PrivateWarehouse implements IBypassHandler
 				final String[] param = command.split(" ");
 				if (param.length > 2)
 				{
-					showWithdrawWindow(player, WarehouseListType.valueOf(param[1]), SortedWareHouseWithdrawalList.getOrder(param[2]));
+					showWithdrawWindow(player, target, WarehouseListType.valueOf(param[1]), SortedWareHouseWithdrawalList.getOrder(param[2]));
 				}
 				else if (param.length > 1)
 				{
-					showWithdrawWindow(player, WarehouseListType.valueOf(param[1]), SortedWareHouseWithdrawalList.A2Z);
+					showWithdrawWindow(player, target, WarehouseListType.valueOf(param[1]), SortedWareHouseWithdrawalList.A2Z);
 				}
 				else
 				{
-					showWithdrawWindow(player, WarehouseListType.ALL, SortedWareHouseWithdrawalList.A2Z);
+					showWithdrawWindow(player, target, WarehouseListType.ALL, SortedWareHouseWithdrawalList.A2Z);
 				}
 				
 				return true;
@@ -97,6 +98,7 @@ public class PrivateWarehouse implements IBypassHandler
 				player.sendPacket(ActionFailed.STATIC_PACKET);
 				player.setActiveWarehouse(player.getWarehouse());
 				player.setInventoryBlockingStatus(true);
+				player.openClientDialog(ClientDialog.Type.WAREHOUSE_DEPOSIT, target, WareHouseDepositList.PRIVATE);
 				player.sendPacket(new WareHouseDepositList(player, WareHouseDepositList.PRIVATE));
 				return true;
 			}
@@ -111,7 +113,7 @@ public class PrivateWarehouse implements IBypassHandler
 		return false;
 	}
 	
-	private void showWithdrawWindow(Player player, WarehouseListType itemtype, byte sortorder)
+	private void showWithdrawWindow(Player player, Creature target, WarehouseListType itemtype, byte sortorder)
 	{
 		player.sendPacket(ActionFailed.STATIC_PACKET);
 		player.setActiveWarehouse(player.getWarehouse());
@@ -122,6 +124,7 @@ public class PrivateWarehouse implements IBypassHandler
 			return;
 		}
 		
+		player.openClientDialog(ClientDialog.Type.WAREHOUSE_WITHDRAW, target, WareHouseWithdrawalList.PRIVATE);
 		if (itemtype != null)
 		{
 			player.sendPacket(new SortedWareHouseWithdrawalList(player, WareHouseWithdrawalList.PRIVATE, itemtype, sortorder));

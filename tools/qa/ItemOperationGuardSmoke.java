@@ -44,12 +44,12 @@ public final class ItemOperationGuardSmoke
 		check("stack normal", !ItemContainer.isStackOverflow(1864, 5, 2));
 		
 		// Source guards per handler.
-		guard("MultiSellChoose.java", "(_amount < 1) || (_amount > GeneralConfig.MULTISELL_AMOUNT_LIMIT)", "list.getListId() != _listId", "isCountOverflow(e.getItemCount(), _amount)", "ItemContainer.isStackOverflow(e.getItemId(), current", "!player.isInsideRadius3D(npc, Npc.INTERACTION_DISTANCE)");
+		guard("MultiSellChoose.java", "(_amount < 1) || (_amount > GeneralConfig.MULTISELL_AMOUNT_LIMIT)", "list.getListId() != _listId", "isCountOverflow(e.getItemCount(), _amount)", "ItemContainer.isStackOverflow(e.getItemId(), current", "npc.canInteract(player)", "ServerStage.isShopLocked");
 		guard("SetPrivateStoreListSell.java", "(cnt < 1) || (price < 0)", "player.getActiveTradeList() != null", "(MAX_ADENA / _count) < _price");
 		guard("SetPrivateStoreListBuy.java", "(cnt < 1) || (price < 0)", "totalCost > player.getAdena()");
-		guard("RequestPrivateStoreBuy.java", "(cnt < 1) || (price < 0)", "!player.isInsideRadius3D(storePlayer, INTERACTION_DISTANCE)");
-		guard("RequestPrivateStoreSell.java", "(cnt < 1) || (price < 0)", "!player.isInsideRadius3D(storePlayer, INTERACTION_DISTANCE)");
-		guard("RequestEnchantItem.java", "player.getInventory().getItemByObjectId(item.getObjectId()) != item", "player.isProcessingTransaction() || player.isInStoreMode()");
+		guard("RequestPrivateStoreBuy.java", "(cnt < 1) || (price < 0)", "getClientDialog(ClientDialog.Type.PRIVATE_BUY)", "dialog.source() != storePlayer");
+		guard("RequestPrivateStoreSell.java", "(cnt < 1) || (price < 0)", "getClientDialog(ClientDialog.Type.PRIVATE_SELL)", "dialog.source() != storePlayer");
+		guard("RequestEnchantItem.java", "player.getInventory().getItemByObjectId(item.getObjectId()) != item", "player.isProcessingTransaction() || player.isInStoreMode()", "ServerStage.refuseItem(player, item)");
 		guard("RequestCrystallizeItem.java", "if (_count < 1)", "inventory.getItemByObjectId(_objectId)", "if (removedItem == null)");
 		guard("RequestGiveItemToPet.java", "(_amount <= 0)", "_amount > item.getCount()", "player.getInventory().getItemByObjectId(_objectId)");
 		guard("RequestGetItemFromPet.java", "(_amount <= 0)", "_amount > item.getCount()", "pet.getInventory().getItemByObjectId(_objectId)");
@@ -57,8 +57,17 @@ public final class ItemOperationGuardSmoke
 		guard("RequestDropItem.java", "if (_count < 0)", "(_count == 0)", "_count > item.getCount()", "player.validateItemManipulation(_objectId, ItemProcessType.DROP)");
 		guard("AddTradeItem.java", "if (_count < 1)", "player.validateItemManipulation(_objectId, ItemProcessType.TRANSFER)");
 		guard("TradeDone.java", "player.calculateDistance3D(trade.getPartner()) > 150", "trade.isLocked()");
-		guard("SendWareHouseDepositList.java", "(count < 1)", "player.checkItemManipulation(itemHolder.getId(), itemHolder.getCount(), \"deposit\")", "!manager.canInteract(player)");
-		guard("SendWareHouseWithDrawList.java", "(cnt < 1)", "item.getCount() < i.getCount()", "!manager.canInteract(player)");
+		guard("SendWareHouseDepositList.java", "(count < 1)", "player.checkItemManipulation(itemHolder.getId(), itemHolder.getCount(), \"deposit\")", "getClientDialog(ClientDialog.Type.WAREHOUSE_DEPOSIT)");
+		guard("SendWareHouseWithDrawList.java", "(cnt < 1)", "item.getCount() < i.getCount()", "getClientDialog(ClientDialog.Type.WAREHOUSE_WITHDRAW)");
+		guard("RequestBuyItem.java", "getClientDialog(ClientDialog.Type.MERCHANT_BUY)", "ServerStage.isShopLocked");
+		guard("RequestSellItem.java", "getClientDialog(ClientDialog.Type.MERCHANT_SELL)");
+		guard("RequestBuySeed.java", "getClientDialog(ClientDialog.Type.MANOR_SEEDS)");
+		guard("RequestProcureCropList.java", "getClientDialog(ClientDialog.Type.MANOR_CROPS)");
+
+		final String dialog = Files.readString(PACKETS.getParent().resolve("ClientDialog.java"));
+		check("NPC windows recheck interaction", dialog.contains("npc.canInteract(player)"));
+		check("player windows recheck instance and range", dialog.contains("source.getInstanceId() == player.getInstanceId()") && dialog.contains("player.isInsideRadius3D(source, Npc.INTERACTION_DISTANCE)"));
+		check("windows respect player state and store mode", dialog.contains("!player.canUseClientInteraction() || player.isInStoreMode()"));
 		
 		final Path holders = PACKETS.getParent().resolve("holders").resolve("TradeList.java");
 		final String trade = Files.readString(holders);

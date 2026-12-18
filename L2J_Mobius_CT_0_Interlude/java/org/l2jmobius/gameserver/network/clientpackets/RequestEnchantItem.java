@@ -24,6 +24,7 @@ import java.util.logging.Logger;
 
 import org.l2jmobius.gameserver.config.GeneralConfig;
 import org.l2jmobius.gameserver.config.PlayerConfig;
+import org.l2jmobius.gameserver.custom.stage.ServerStage;
 import org.l2jmobius.gameserver.data.xml.EnchantItemData;
 import org.l2jmobius.gameserver.entity.actor.Player;
 import org.l2jmobius.gameserver.entity.item.ItemTemplate;
@@ -76,6 +77,12 @@ public class RequestEnchantItem extends ClientPacket
 			player.setActiveEnchantItemId(Player.ID_NONE);
 			return;
 		}
+		if (!player.canUseClientInteraction())
+		{
+			player.setActiveEnchantItemId(Player.ID_NONE);
+			player.sendPacket(new EnchantResult(0));
+			return;
+		}
 		
 		if (player.isProcessingTransaction() || player.isInStoreMode())
 		{
@@ -92,6 +99,13 @@ public class RequestEnchantItem extends ClientPacket
 			player.setActiveEnchantItemId(Player.ID_NONE);
 			player.sendPacket(new EnchantResult(0));
 			player.sendPacket(SystemMessageId.YOU_HAVE_CANCELLED_THE_ENCHANTING_PROCESS);
+			return;
+		}
+
+		if (!item.isEnchantable() || ServerStage.refuseItem(player, item) || ServerStage.refuseItem(player, scroll))
+		{
+			player.setActiveEnchantItemId(Player.ID_NONE);
+			player.sendPacket(new EnchantResult(0));
 			return;
 		}
 		

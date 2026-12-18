@@ -28,6 +28,7 @@ import org.l2jmobius.gameserver.mechanics.events.annotations.RegisterEvent;
 import org.l2jmobius.gameserver.mechanics.events.annotations.RegisterType;
 import org.l2jmobius.gameserver.mechanics.events.holders.actor.npc.OnNpcManorBypass;
 import org.l2jmobius.gameserver.mechanics.script.Script;
+import org.l2jmobius.gameserver.network.ClientDialog;
 import org.l2jmobius.gameserver.network.SystemMessageId;
 import org.l2jmobius.gameserver.network.serverpackets.BuyListSeed;
 import org.l2jmobius.gameserver.network.serverpackets.ExShowCropInfo;
@@ -129,11 +130,13 @@ public class ManorManager extends Script
 					return;
 				}
 				
+				player.openClientDialog(ClientDialog.Type.MANOR_SEEDS, npc, castleId);
 				player.sendPacket(new BuyListSeed(player.getAdena(), castleId));
 				break;
 			}
 			case 2: // Crop sales
 			{
+				player.openClientDialog(ClientDialog.Type.MANOR_CROPS, npc, castleId);
 				player.sendPacket(new ExShowSellCropList(player.getInventory(), castleId));
 				break;
 			}

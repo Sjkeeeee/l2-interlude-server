@@ -73,7 +73,7 @@ public class SetPrivateStoreListSell extends ClientPacket
 	protected void runImpl()
 	{
 		final Player player = getPlayer();
-		if (player == null)
+		if ((player == null) || (player.getPrivateStoreType() != PrivateStoreType.SELL_MANAGE))
 		{
 			return;
 		}

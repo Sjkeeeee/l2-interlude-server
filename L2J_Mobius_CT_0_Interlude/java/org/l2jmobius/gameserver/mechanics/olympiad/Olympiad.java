@@ -1167,6 +1167,11 @@ public class Olympiad extends ListenersContainer
 	
 	public static void addSpectator(int id, Player spectator, boolean storeCoords)
 	{
+		if (!isArenaId(id))
+		{
+			return;
+		}
+
 		if (!Olympiad.getInstance().inCompPeriod())
 		{
 			spectator.sendPacket(SystemMessageId.THE_GRAND_OLYMPIAD_GAMES_ARE_NOT_CURRENTLY_IN_PROGRESS);
@@ -1780,29 +1785,46 @@ public class Olympiad extends ListenersContainer
 	
 	public static void bypassChangeArena(String command, Player player)
 	{
-		if (!player.inObserverMode())
+		if (!player.inObserverMode() || player.isTeleporting())
 		{
 			return;
 		}
 		
-		final String[] commands = command.split(" ");
-		final int id = Integer.parseInt(commands[1]);
+		final String[] commands = command.split("\\s+");
+		if ((commands.length != 2) || !"OlympiadArenaChange".equals(commands[0]))
+		{
+			return;
+		}
+		final int id;
+		try
+		{
+			id = Integer.parseInt(commands[1]);
+		}
+		catch (NumberFormatException e)
+		{
+			return;
+		}
+		if (!isArenaId(id))
+		{
+			return;
+		}
 		final int arena = getSpectatorArena(player);
-		if (arena >= 0)
-		{
-			Olympiad.removeSpectator(arena, player);
-			player.sendPacket(ExOlympiadMatchEnd.STATIC_PACKET);
-		}
-		else
+		if ((arena < 0) || (arena == id) || !getInstance().inCompPeriod() || getInstance().isRegisteredInComp(player) || player.isRegisteredOnEvent())
 		{
 			return;
 		}
-		
-		Olympiad.addSpectator(id, player, false);
-		
+
+		removeSpectator(arena, player);
+		player.sendPacket(ExOlympiadMatchEnd.STATIC_PACKET);
+		OlympiadManager.STADIUMS[id].addSpectator(id, player, false);
 		handleSpectatorEnter(id, player);
 	}
 	
+	private static boolean isArenaId(int id)
+	{
+		return (id >= 0) && (id < OlympiadManager.STADIUMS.length);
+	}
+
 	public static Olympiad getInstance()
 	{
 		return SingletonHolder._instance;

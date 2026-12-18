@@ -20,19 +20,18 @@
  */
 package org.l2jmobius.gameserver.network.clientpackets;
 
-import static org.l2jmobius.gameserver.entity.actor.Npc.INTERACTION_DISTANCE;
 import static org.l2jmobius.gameserver.entity.itemcontainer.Inventory.MAX_ADENA;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import org.l2jmobius.gameserver.config.GeneralConfig;
 import org.l2jmobius.gameserver.config.PlayerConfig;
 import org.l2jmobius.gameserver.config.RatesConfig;
 import org.l2jmobius.gameserver.custom.stage.ServerStage;
 import org.l2jmobius.gameserver.data.xml.BuyListData;
-import org.l2jmobius.gameserver.entity.WorldObject;
-import org.l2jmobius.gameserver.entity.actor.Creature;
 import org.l2jmobius.gameserver.entity.actor.Player;
 import org.l2jmobius.gameserver.entity.actor.instance.Merchant;
 import org.l2jmobius.gameserver.entity.item.enums.ItemProcessType;
@@ -40,6 +39,7 @@ import org.l2jmobius.gameserver.entity.item.holders.ItemHolder;
 import org.l2jmobius.gameserver.managers.PunishmentManager;
 import org.l2jmobius.gameserver.mechanics.buylist.BuyListHolder;
 import org.l2jmobius.gameserver.mechanics.buylist.Product;
+import org.l2jmobius.gameserver.network.ClientDialog;
 import org.l2jmobius.gameserver.network.PacketLogger;
 import org.l2jmobius.gameserver.network.SystemMessageId;
 import org.l2jmobius.gameserver.network.serverpackets.ActionFailed;
@@ -48,7 +48,6 @@ import org.l2jmobius.gameserver.network.serverpackets.StatusUpdate;
 public class RequestBuyItem extends ClientPacket
 {
 	private static final int BATCH_LENGTH = 8;
-	private static final int CUSTOM_CB_SELL_LIST = 423;
 	
 	private int _listId;
 	private List<ItemHolder> _items = null;
@@ -73,11 +72,12 @@ public class RequestBuyItem extends ClientPacket
 		}
 		
 		_items = new ArrayList<>(size);
+		final Set<Integer> seen = new HashSet<>();
 		for (int i = 0; i < size; i++)
 		{
 			final int itemId = readInt();
 			final int count = readInt();
-			if ((count > Integer.MAX_VALUE) || (itemId < 1) || (count < 1))
+			if ((count > Integer.MAX_VALUE) || (itemId < 1) || (count < 1) || !seen.add(itemId))
 			{
 				_items = null;
 				return;
@@ -122,26 +122,15 @@ public class RequestBuyItem extends ClientPacket
 			return;
 		}
 		
-		final WorldObject target = player.getTarget();
-		Creature merchant = null;
-		if (!player.isGM() && (_listId != CUSTOM_CB_SELL_LIST))
-		{
-			if (!(target instanceof Merchant) || (!player.isInsideRadius3D(target, INTERACTION_DISTANCE)) || (player.getInstanceId() != target.getInstanceId()))
-			{
-				player.sendPacket(ActionFailed.STATIC_PACKET);
-				return;
-			}
-			
-			merchant = target.asCreature();
-		}
-		
-		double castleTaxRate = 0;
-		double baseTaxRate = 0;
-		if ((merchant == null) && !player.isGM() && (_listId != CUSTOM_CB_SELL_LIST))
+		final ClientDialog dialog = player.getClientDialog(ClientDialog.Type.MERCHANT_BUY);
+		if ((dialog == null) || (dialog.listId() != _listId) || ((dialog.source() == null) && !player.isGM()))
 		{
 			player.sendPacket(ActionFailed.STATIC_PACKET);
 			return;
 		}
+		final Merchant merchant = (Merchant) dialog.source();
+		double castleTaxRate = 0;
+		double baseTaxRate = 0;
 		
 		final BuyListHolder buyList = BuyListData.getInstance().getBuyList(_listId);
 		if (buyList == null)
@@ -158,19 +147,11 @@ public class RequestBuyItem extends ClientPacket
 				return;
 			}
 			
-			if (merchant instanceof Merchant)
-			{
-				castleTaxRate = ((Merchant) merchant).getMpc().getCastleTaxRate();
-				baseTaxRate = ((Merchant) merchant).getMpc().getBaseTaxRate();
-			}
-			else
-			{
-				baseTaxRate = 0.5;
-			}
+			castleTaxRate = merchant.getMpc().getCastleTaxRate();
+			baseTaxRate = merchant.getMpc().getBaseTaxRate();
 		}
 		
-		// long: the int sum of several lines wrapped (1.5e9 + 1.5e9 + 1.294967396e9 = 100 adena) and only
-		// a negative final value was refused, so three expensive lines could be bought for a few adena.
+		// Check the combined price before charging the inventory.
 		long subTotal = 0;
 		
 		// Check for buylist validity and calculates summary values.

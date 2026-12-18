@@ -23,6 +23,7 @@ package org.l2jmobius.gameserver.network.serverpackets;
 import org.l2jmobius.commons.network.buffer.WriteBuffer;
 import org.l2jmobius.gameserver.entity.actor.Player;
 import org.l2jmobius.gameserver.managers.SellBuffsManager;
+import org.l2jmobius.gameserver.network.ClientDialog;
 import org.l2jmobius.gameserver.network.GameClient;
 import org.l2jmobius.gameserver.network.ServerPackets;
 import org.l2jmobius.gameserver.network.holders.TradeItem;
@@ -38,6 +39,15 @@ public class PrivateStoreListSell extends ServerPacket
 		_seller = seller;
 	}
 	
+	@Override
+	public void runImpl(Player player)
+	{
+		if (!_seller.isSellingBuffs())
+		{
+			player.openClientDialog(ClientDialog.Type.PRIVATE_BUY, _seller, 0);
+		}
+	}
+
 	@Override
 	public void writeImpl(GameClient client, WriteBuffer buffer)
 	{
