@@ -271,6 +271,13 @@ public class ServerConfig
 	private static void loadHexid()
 	{
 		final File hexIdFile = new File(HEXID_FILE);
+		// Fresh installs intentionally have no HexID until LoginServer registers them.
+		if (Files.notExists(hexIdFile.toPath()))
+		{
+			LOGGER.info("No HexID file yet; requesting registration from LoginServer.");
+			return;
+		}
+
 		if (hexIdFile.exists())
 		{
 			final ConfigReader hexId = new ConfigReader(HEXID_FILE);
