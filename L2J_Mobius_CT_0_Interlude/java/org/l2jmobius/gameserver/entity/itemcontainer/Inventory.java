@@ -550,7 +550,7 @@ public abstract class Inventory extends ItemContainer
 					}
 				}
 			}
-			else if (armorSet.containShield(item.getId()))
+			else if (armorSet.containShield(item.getId()) && armorSet.containAll(player))
 			{
 				for (SkillHolder holder : armorSet.getShieldSkillId())
 				{

@@ -790,9 +790,9 @@
 		<effects>
 			<effect name="Buff">
 				<mul stat="pAtkSpd">#pAtkSpd</mul>
-				<mul stat="pvpPhysDmg">1.05</mul>
-				<mul stat="pvpPhysSkillsDmg">1.05</mul>
-				<mul stat="pvpMagicalDmg">1.05</mul>
+				<mul stat="pvpPhysDmg">#pvpBonus</mul>
+				<mul stat="pvpPhysSkillsDmg">#pvpBonus</mul>
+				<mul stat="pvpMagicalDmg">#pvpBonus</mul>
 			</effect>
 		</effects>
 	</skill>

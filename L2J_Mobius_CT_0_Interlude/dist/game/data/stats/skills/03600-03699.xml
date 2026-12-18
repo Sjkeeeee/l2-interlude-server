@@ -146,8 +146,8 @@
 		<magicLevel>1</magicLevel>
 		<effects>
 			<effect name="Buff">
-				<mul stat="pAtkSpd">1.05</mul>
-				<mul stat="pAtk">1.05</mul>
+				<mul stat="pDef">1.05</mul>
+				<add stat="maxHp">85</add>
 			</effect>
 		</effects>
 	</skill>
@@ -159,8 +159,8 @@
 		<magicLevel>1</magicLevel>
 		<effects>
 			<effect name="Buff">
-				<mul stat="pAtkSpd">1.05</mul>
-				<mul stat="critDmg">1.05</mul>
+				<mul stat="pDef">1.05</mul>
+				<add stat="rEvas">3</add>
 			</effect>
 		</effects>
 	</skill>
@@ -172,7 +172,7 @@
 		<magicLevel>1</magicLevel>
 		<effects>
 			<effect name="Buff">
-				<mul stat="regMp">1.05</mul>
+				<mul stat="pDef">1.05</mul>
 				<mul stat="mAtkSpd">1.05</mul>
 			</effect>
 		</effects>
