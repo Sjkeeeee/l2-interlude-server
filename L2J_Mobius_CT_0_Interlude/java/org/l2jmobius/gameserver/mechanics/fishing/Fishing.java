@@ -154,20 +154,17 @@ public class Fishing implements Runnable
 		if (win)
 		{
 			final FishingMonster fishingMonster = FishingMonstersData.getInstance().getFishingMonster(_fisher.getLevel());
-			if (fishingMonster != null)
+			if ((fishingMonster != null) && (Rnd.get(100) <= fishingMonster.getProbability()))
 			{
-				if (Rnd.get(100) <= fishingMonster.getProbability())
-				{
-					_fisher.sendPacket(SystemMessageId.YOU_CAUGHT_SOMETHING_SMELLY_AND_SCARY_MAYBE_YOU_SHOULD_THROW_IT_BACK);
-					final Npc monster = Quest.addSpawn(fishingMonster.getFishingMonsterId(), _fisher);
-					monster.setTarget(_fisher);
-				}
-				else
-				{
-					_fisher.sendPacket(SystemMessageId.YOU_CAUGHT_SOMETHING);
-					_fisher.addItem(ItemProcessType.PICKUP, _fishId, 1, null, true);
-					FishingChampionshipManager.getInstance().newFish(_fisher, _lureId);
-				}
+				_fisher.sendPacket(SystemMessageId.YOU_CAUGHT_SOMETHING_SMELLY_AND_SCARY_MAYBE_YOU_SHOULD_THROW_IT_BACK);
+				final Npc monster = Quest.addSpawn(fishingMonster.getFishingMonsterId(), _fisher);
+				monster.setTarget(_fisher);
+			}
+			else
+			{
+				_fisher.sendPacket(SystemMessageId.YOU_CAUGHT_SOMETHING);
+				_fisher.addItem(ItemProcessType.PICKUP, _fishId, 1, null, true);
+				FishingChampionshipManager.getInstance().newFish(_fisher, _lureId);
 			}
 		}
 		
