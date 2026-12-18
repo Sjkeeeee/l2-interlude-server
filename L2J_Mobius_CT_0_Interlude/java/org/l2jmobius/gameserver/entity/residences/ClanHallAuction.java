@@ -40,6 +40,7 @@ import org.l2jmobius.gameserver.entity.World;
 import org.l2jmobius.gameserver.entity.actor.Player;
 import org.l2jmobius.gameserver.entity.clan.Clan;
 import org.l2jmobius.gameserver.entity.item.enums.ItemProcessType;
+import org.l2jmobius.gameserver.entity.item.instance.Item;
 import org.l2jmobius.gameserver.entity.itemcontainer.ItemContainer;
 import org.l2jmobius.gameserver.managers.ClanHallAuctionManager;
 import org.l2jmobius.gameserver.managers.IdManager;
@@ -269,7 +270,8 @@ public class ClanHallAuction
 	 */
 	public synchronized void setBid(Player bidder, int bid)
 	{
-		final int requiredAdena = _highestBidderName.equals(bidder.getClan().getLeaderName()) ? bid - _highestBidderMaxBid : bid;
+		final Bidder previousBid = _bidders.get(bidder.getClanId());
+		final int requiredAdena = (previousBid != null) ? bid - previousBid.getBid() : bid;
 		if ((((_highestBidderId > 0) && (bid > _highestBidderMaxBid)) || ((_highestBidderId == 0) && (bid >= _startingBid))) && takeItem(bidder, requiredAdena))
 		{
 			updateInDB(bidder, bid);
@@ -314,7 +316,10 @@ public class ClanHallAuction
 		// avoid overflow on return
 		final int limit = MAX_ADENA - cwh.getAdena();
 		amount = Math.min(amount, limit);
-		cwh.addItem(ItemProcessType.REFUND, ADENA_ID, amount, null, null);
+		if (amount > 0)
+		{
+			cwh.addItem(ItemProcessType.REFUND, ADENA_ID, amount, null, null).updateDatabase(true);
+		}
 	}
 	
 	/**
@@ -325,10 +330,15 @@ public class ClanHallAuction
 	 */
 	private boolean takeItem(Player bidder, int quantity)
 	{
-		if ((bidder.getClan() != null) && (bidder.getClan().getWarehouse().getAdena() >= quantity))
+		final Clan clan = bidder.getClan();
+		if ((clan != null) && (quantity > 0))
 		{
-			bidder.getClan().getWarehouse().destroyItemByItemId(ItemProcessType.BUY, ADENA_ID, quantity, bidder, bidder);
-			return true;
+			final Item adena = clan.getWarehouse().destroyItemByItemId(ItemProcessType.BUY, ADENA_ID, quantity, bidder, bidder);
+			if (adena != null)
+			{
+				adena.updateDatabase(true);
+				return true;
+			}
 		}
 		
 		bidder.sendPacket(SystemMessageId.THERE_IS_NOT_ENOUGH_ADENA_IN_THE_CLAN_HALL_WAREHOUSE);
