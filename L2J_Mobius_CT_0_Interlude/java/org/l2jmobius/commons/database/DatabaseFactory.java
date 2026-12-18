@@ -253,6 +253,15 @@ public class DatabaseFactory
 	}
 	
 	/**
+	 * Discards a borrowed connection whose transaction state cannot be confirmed.
+	 * @param connection the open connection obtained from this pool
+	 */
+	public static void discardConnection(Connection connection)
+	{
+		DATABASE_POOL.evictConnection(connection);
+	}
+
+	/**
 	 * Retrieves a connection from the pool.
 	 * @return A valid database connection.
 	 */

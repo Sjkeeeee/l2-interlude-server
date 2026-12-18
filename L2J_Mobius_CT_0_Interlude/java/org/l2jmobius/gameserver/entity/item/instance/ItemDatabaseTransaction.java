@@ -17,6 +17,7 @@
 package org.l2jmobius.gameserver.entity.item.instance;
 
 import java.sql.Connection;
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.IdentityHashMap;
 import java.util.List;
@@ -165,50 +166,44 @@ public final class ItemDatabaseTransaction
 				locked++;
 			}
 			
-			try (Connection con = DatabaseFactory.getConnection())
+			final Connection con = DatabaseFactory.getConnection();
+			if (con == null)
 			{
-				final boolean autoCommit = con.getAutoCommit();
-				con.setAutoCommit(false);
-				try
+				throw new SQLException("Item batch could not borrow a database connection.");
+			}
+			boolean discarded = false;
+			try
+			{
+				ItemSqlBatch.write(con, () ->
 				{
 					for (Item item : items)
 					{
 						item.writeDatabase(con, Boolean.TRUE.equals(forces.get(item)));
 					}
-					con.commit();
-					for (Item item : items)
-					{
-						item.markDatabaseCommitted();
-					}
-				}
-				catch (Exception e)
+				}, DatabaseFactory::discardConnection);
+				for (Item item : items)
 				{
-					try
-					{
-						con.rollback();
-					}
-					catch (Exception rollbackError)
-					{
-						LOGGER.log(Level.SEVERE, "ItemDatabaseTransaction: rollback failed: " + rollbackError.getMessage(), rollbackError);
-					}
-					
-					// Nothing was committed: keep the items unsaved so the next regular save writes the current state.
+					item.markDatabaseCommitted();
+				}
+			}
+			catch (ItemSqlBatch.Failure failure)
+			{
+				discarded = failure.wasDiscarded();
+				if (failure.writesStarted())
+				{
 					for (Item item : items)
 					{
 						item.markDatabaseNotStored();
 					}
-					LOGGER.log(Level.SEVERE, "ItemDatabaseTransaction: item changes of a trade were rolled back: " + e.getMessage(), e);
 				}
-				finally
+				LOGGER.log(Level.SEVERE, failure.getMessage(), failure);
+			}
+			finally
+			{
+				// Eviction disposes the pool entry; do not close the detached proxy again.
+				if (!discarded)
 				{
-					try
-					{
-						con.setAutoCommit(autoCommit);
-					}
-					catch (Exception ignored)
-					{
-						// Connection is closed below.
-					}
+					con.close();
 				}
 			}
 		}
