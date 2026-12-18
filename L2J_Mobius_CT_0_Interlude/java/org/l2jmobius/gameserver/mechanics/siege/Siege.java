@@ -909,7 +909,8 @@ public class Siege implements Siegable
 			return;
 		}
 		
-		final int allyId = getCastle().getOwnerId() != 0 ? ClanTable.getInstance().getClan(getCastle().getOwnerId()).getAllyId() : 0;
+		final Clan owner = getCastle().getOwner();
+		final int allyId = owner != null ? owner.getAllyId() : 0;
 		if ((allyId != 0) && (player.getClan().getAllyId() == allyId) && !force)
 		{
 			player.sendPacket(SystemMessageId.YOU_CANNOT_REGISTER_ON_THE_ATTACKING_SIDE_BECAUSE_YOU_ARE_PART_OF_AN_ALLIANCE_WITH_THE_CLAN_THAT_OWNS_THE_CASTLE);
@@ -929,6 +930,12 @@ public class Siege implements Siegable
 			return;
 		}
 		
+		if (hasAllyOnOppositeSide(player.getClan(), true))
+		{
+			player.sendPacket(SystemMessageId.CANNOT_ACCEPT_CLAN_ALLY_IS_REGISTERED_AS_AN_ENEMY_DURING_SIEGE_BATTLE);
+			return;
+		}
+
 		if (checkIfCanRegister(player, ATTACKER))
 		{
 			saveSiegeClan(player.getClan(), ATTACKER, false); // Save to database
@@ -946,6 +953,11 @@ public class Siege implements Siegable
 	
 	public void registerDefender(Player player, boolean force)
 	{
+		if (player.getClan() == null)
+		{
+			return;
+		}
+
 		if (getCastle().getOwnerId() <= 0)
 		{
 			player.sendMessage("You cannot register as a defender because " + getCastle().getName() + " is owned by NPC.");
@@ -965,12 +977,36 @@ public class Siege implements Siegable
 			return;
 		}
 		
+		if (hasAllyOnOppositeSide(player.getClan(), false))
+		{
+			player.sendPacket(SystemMessageId.CANNOT_ACCEPT_CLAN_ALLY_IS_REGISTERED_AS_AN_ENEMY_DURING_SIEGE_BATTLE);
+			return;
+		}
+
 		if (checkIfCanRegister(player, DEFENDER_NOT_APPROVED))
 		{
 			saveSiegeClan(player.getClan(), DEFENDER_NOT_APPROVED, false); // Save to database
 		}
 	}
 	
+	private boolean hasAllyOnOppositeSide(Clan clan, boolean registeringAsAttacker)
+	{
+		for (Clan ally : ClanTable.getInstance().getClanAllies(clan.getAllyId()))
+		{
+			if (ally.getId() == clan.getId())
+			{
+				continue;
+			}
+
+			if (registeringAsAttacker ? (checkIsDefender(ally) || checkIsDefenderWaiting(ally)) : checkIsAttacker(ally))
+			{
+				return true;
+			}
+		}
+
+		return false;
+	}
+
 	/**
 	 * Remove clan from siege
 	 * @param clanId The int of player's clan id
