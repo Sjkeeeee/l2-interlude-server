@@ -45,6 +45,11 @@ public class RequestPledgeSetAcademyMaster extends ClientPacket
 	protected void runImpl()
 	{
 		final Player player = getPlayer();
+		if ((player == null) || ((_set != 0) && (_set != 1)) || !player.canUseClientInteraction())
+		{
+			return;
+		}
+
 		final Clan clan = player.getClan();
 		if (clan == null)
 		{
@@ -59,7 +64,7 @@ public class RequestPledgeSetAcademyMaster extends ClientPacket
 		
 		final ClanMember currentMember = clan.getClanMember(_currPlayerName);
 		final ClanMember targetMember = clan.getClanMember(_targetPlayerName);
-		if ((currentMember == null) || (targetMember == null))
+		if ((currentMember == null) || (targetMember == null) || (currentMember == targetMember))
 		{
 			return;
 		}
@@ -82,7 +87,11 @@ public class RequestPledgeSetAcademyMaster extends ClientPacket
 		SystemMessage sm = null;
 		if (_set == 0)
 		{
-			// test: do we get the current sponsor & apprentice from this packet or no?
+			if ((apprenticeMember.getSponsor() != sponsorMember.getObjectId()) || (sponsorMember.getApprentice() != apprenticeMember.getObjectId()))
+			{
+				return;
+			}
+
 			if (apprentice != null)
 			{
 				apprentice.setSponsor(0);
@@ -107,6 +116,11 @@ public class RequestPledgeSetAcademyMaster extends ClientPacket
 		}
 		else
 		{
+			if ((apprenticeMember.getPledgeType() != Clan.SUBUNIT_ACADEMY) || (sponsorMember.getPledgeType() == Clan.SUBUNIT_ACADEMY))
+			{
+				return;
+			}
+
 			if ((apprenticeMember.getSponsor() != 0) || (sponsorMember.getApprentice() != 0) || (apprenticeMember.getApprentice() != 0) || (sponsorMember.getSponsor() != 0))
 			{
 				// TODO retail message

@@ -42,7 +42,7 @@ public class RequestPledgeSetMemberPowerGrade extends ClientPacket
 	protected void runImpl()
 	{
 		final Player player = getPlayer();
-		if (player == null)
+		if ((player == null) || !Clan.isValidRank(_powerGrade) || !player.canUseClientInteraction())
 		{
 			return;
 		}

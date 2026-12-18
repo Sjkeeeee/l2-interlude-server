@@ -22,6 +22,7 @@ package org.l2jmobius.gameserver.network.clientpackets;
 
 import org.l2jmobius.gameserver.entity.World;
 import org.l2jmobius.gameserver.entity.actor.Player;
+import org.l2jmobius.gameserver.entity.groups.CommandChannel;
 import org.l2jmobius.gameserver.entity.groups.Party;
 import org.l2jmobius.gameserver.network.serverpackets.ExMPCCShowPartyMemberInfo;
 
@@ -49,11 +50,12 @@ public class RequestExMPCCShowPartyMembersInfo extends ClientPacket
 		}
 		
 		final Player target = World.getPlayer(_partyLeaderId);
-		// Only parties of the requester's own command channel; any leader id showed any party's members.
 		final Party party = player.getParty();
-		if ((target != null) && (target.getParty() != null) && (party != null) && party.isInCommandChannel() && (party.getCommandChannel() == target.getParty().getCommandChannel()))
+		final Party targetParty = target != null ? target.getParty() : null;
+		final CommandChannel channel = party != null ? party.getCommandChannel() : null;
+		if ((channel != null) && (targetParty != null) && targetParty.isLeader(target) && (channel == targetParty.getCommandChannel()))
 		{
-			player.sendPacket(new ExMPCCShowPartyMemberInfo(target.getParty()));
+			player.sendPacket(new ExMPCCShowPartyMemberInfo(targetParty));
 		}
 	}
 }

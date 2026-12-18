@@ -16,6 +16,9 @@
  */
 package org.l2jmobius.gameserver.network.clientpackets;
 
+import java.util.HashSet;
+import java.util.Set;
+
 import org.l2jmobius.gameserver.config.PlayerConfig;
 import org.l2jmobius.gameserver.entity.actor.Npc;
 import org.l2jmobius.gameserver.entity.actor.Player;
@@ -25,6 +28,7 @@ import org.l2jmobius.gameserver.entity.item.instance.Item;
 import org.l2jmobius.gameserver.entity.itemcontainer.Inventory;
 import org.l2jmobius.gameserver.entity.itemcontainer.ItemContainer;
 import org.l2jmobius.gameserver.entity.itemcontainer.PlayerFreight;
+import org.l2jmobius.gameserver.network.ClientDialog;
 import org.l2jmobius.gameserver.network.PacketLogger;
 import org.l2jmobius.gameserver.network.SystemMessageId;
 import org.l2jmobius.gameserver.network.serverpackets.ActionFailed;
@@ -55,11 +59,12 @@ public class RequestPackageSend extends ClientPacket
 		}
 		
 		_items = new ItemHolder[count];
+		final Set<Integer> seen = new HashSet<>();
 		for (int i = 0; i < count; i++)
 		{
 			final int objId = readInt();
 			final int cnt = readInt();
-			if ((objId < 1) || (cnt < 1)) // cnt 0 was accepted.
+			if ((objId < 1) || (cnt < 1) || !seen.add(objId))
 			{
 				_items = null;
 				return;
@@ -73,7 +78,7 @@ public class RequestPackageSend extends ClientPacket
 	protected void runImpl()
 	{
 		final Player player = getPlayer();
-		if ((_items == null) || (player == null) || !player.getAccountChars().containsKey(_objectId))
+		if ((_items == null) || (player == null) || (_objectId == player.getObjectId()) || !player.getAccountChars().containsKey(_objectId))
 		{
 			return;
 		}
@@ -84,8 +89,8 @@ public class RequestPackageSend extends ClientPacket
 			return;
 		}
 		
-		final Npc manager = player.getLastFolkNPC();
-		if (((manager == null) || !player.isInsideRadius2D(manager, Npc.INTERACTION_DISTANCE)))
+		final ClientDialog dialog = player.getClientDialog(ClientDialog.Type.FREIGHT_SEND);
+		if ((dialog == null) || (dialog.listId() != _objectId) || !(dialog.source() instanceof Npc manager))
 		{
 			player.sendPacket(SystemMessageId.YOU_FAILED_AT_SENDING_THE_PACKAGE_BECAUSE_YOU_ARE_TOO_FAR_FROM_THE_WAREHOUSE);
 			return;
@@ -101,7 +106,7 @@ public class RequestPackageSend extends ClientPacket
 		}
 		
 		// Check for active trade list, private store and death.
-		if ((player.getActiveTradeList() != null) || player.isInStoreMode() || player.isAlikeDead())
+		if (player.isProcessingTransaction() || player.isCrafting() || player.isFlying())
 		{
 			return;
 		}

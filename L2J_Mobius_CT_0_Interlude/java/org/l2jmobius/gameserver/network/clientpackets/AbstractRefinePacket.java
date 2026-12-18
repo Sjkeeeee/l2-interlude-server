@@ -393,12 +393,7 @@ public abstract class AbstractRefinePacket extends ClientPacket
 			return false;
 		}
 		
-		if (player.isEnchanting() || player.isProcessingTransaction())
-		{
-			return false;
-		}
-		
-		return true;
+		return player.canUseClientInteraction() && !player.isFlying() && !player.isCrafting() && !player.isEnchanting() && !player.isProcessingTransaction();
 	}
 	
 	/**

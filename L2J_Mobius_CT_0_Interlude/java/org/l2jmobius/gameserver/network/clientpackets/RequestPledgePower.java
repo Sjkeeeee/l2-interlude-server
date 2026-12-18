@@ -21,7 +21,9 @@
 package org.l2jmobius.gameserver.network.clientpackets;
 
 import org.l2jmobius.gameserver.entity.actor.Player;
+import org.l2jmobius.gameserver.entity.clan.Clan;
 import org.l2jmobius.gameserver.entity.clan.ClanAccess;
+import org.l2jmobius.gameserver.entity.clan.ClanPrivileges;
 import org.l2jmobius.gameserver.network.serverpackets.ManagePledgePower;
 
 public class RequestPledgePower extends ClientPacket
@@ -49,15 +51,22 @@ public class RequestPledgePower extends ClientPacket
 	protected void runImpl()
 	{
 		final Player player = getPlayer();
-		if (player == null)
+		if ((player == null) || !Clan.isValidRank(_rank) || (_action < 0) || (_action > 2))
+		{
+			return;
+		}
+
+		final Clan clan = player.getClan();
+		if (clan == null)
 		{
 			return;
 		}
 		
 		if (_action == 2)
 		{
-			if (player.isClanLeader())
+			if (player.isClanLeader() && player.canUseClientInteraction())
 			{
+				_privs &= ClanPrivileges.getCompleteMask();
 				if (_rank == 9)
 				{
 					// The rights below cannot be bestowed upon Academy members:
@@ -70,12 +79,12 @@ public class RequestPledgePower extends ClientPacket
 					_privs &= ClanAccess.ACCESS_WAREHOUSE.getMask() | ClanAccess.HALL_OPEN_DOOR.getMask() | ClanAccess.CASTLE_OPEN_DOOR.getMask();
 				}
 				
-				player.getClan().setRankPrivs(_rank, _privs);
+				clan.setRankPrivs(_rank, _privs);
 			}
 		}
 		else
 		{
-			player.sendPacket(new ManagePledgePower(player.getClan(), _action, _rank));
+			player.sendPacket(new ManagePledgePower(clan, _action, _rank));
 		}
 	}
 }

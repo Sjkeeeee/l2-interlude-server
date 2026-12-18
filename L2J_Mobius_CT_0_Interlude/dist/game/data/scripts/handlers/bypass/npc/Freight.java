@@ -79,6 +79,7 @@ public class Freight implements IBypassHandler
 			}
 			else
 			{
+				player.openClientDialog(ClientDialog.Type.FREIGHT_TARGET, target, 0);
 				player.sendPacket(new PackageToList(player.getAccountChars()));
 			}
 		}

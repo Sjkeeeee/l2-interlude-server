@@ -22,9 +22,8 @@ package org.l2jmobius.gameserver.managers;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.logging.Logger;
+import java.util.concurrent.ConcurrentMap;
 
 import org.l2jmobius.commons.threads.ThreadPool;
 import org.l2jmobius.commons.util.Rnd;
@@ -37,6 +36,7 @@ import org.l2jmobius.gameserver.data.holders.RecipeStatHolder;
 import org.l2jmobius.gameserver.data.xml.ItemData;
 import org.l2jmobius.gameserver.data.xml.RecipeData;
 import org.l2jmobius.gameserver.entity.actor.Player;
+import org.l2jmobius.gameserver.entity.actor.enums.player.PrivateStoreType;
 import org.l2jmobius.gameserver.entity.item.ItemTemplate;
 import org.l2jmobius.gameserver.entity.item.enums.ItemProcessType;
 import org.l2jmobius.gameserver.entity.item.instance.Item;
@@ -61,7 +61,7 @@ import org.l2jmobius.gameserver.taskmanagers.GameTimeTaskManager;
 
 public class RecipeManager
 {
-	protected static final Map<Integer, RecipeItemMaker> _activeMakers = new ConcurrentHashMap<>();
+	private static final ConcurrentMap<Integer, RecipeItemMaker> _activeMakers = new ConcurrentHashMap<>();
 	
 	protected RecipeManager()
 	{
@@ -84,7 +84,11 @@ public class RecipeManager
 	
 	public void requestMakeItemAbort(Player player)
 	{
-		_activeMakers.remove(player.getObjectId()); // TODO: anything else here?
+		final RecipeItemMaker maker = _activeMakers.get(player.getObjectId());
+		if ((maker != null) && ((maker._player == player) || (maker._target == player)))
+		{
+			maker._cancelled = true;
+		}
 	}
 	
 	public void requestManufactureItem(Player manufacturer, int recipeListId, Player player)
@@ -107,26 +111,7 @@ public class RecipeManager
 			return;
 		}
 		
-		// Check if manufacturer is under manufacturing store or private store.
-		if (PlayerConfig.ALT_GAME_CREATION && _activeMakers.containsKey(manufacturer.getObjectId()))
-		{
-			player.sendPacket(SystemMessageId.PLEASE_CLOSE_THE_THE_SETUP_WINDOW_FOR_YOUR_PRIVATE_MANUFACTURING_STORE_OR_PRIVATE_STORE_AND_TRY_AGAIN);
-			return;
-		}
-		
-		final RecipeItemMaker maker = new RecipeItemMaker(manufacturer, recipeList, player);
-		if (maker._isValid)
-		{
-			if (PlayerConfig.ALT_GAME_CREATION)
-			{
-				_activeMakers.put(manufacturer.getObjectId(), maker);
-				ThreadPool.schedule(maker, 100);
-			}
-			else
-			{
-				maker.run();
-			}
-		}
+		startCrafting(manufacturer, recipeList, player);
 	}
 	
 	public void requestMakeItem(Player player, int recipeListId)
@@ -156,35 +141,57 @@ public class RecipeManager
 			return;
 		}
 		
-		// Check if player is busy (possible if alt game creation is enabled).
-		if (PlayerConfig.ALT_GAME_CREATION && _activeMakers.containsKey(player.getObjectId()))
+		startCrafting(player, recipeList, player);
+	}
+
+	private void startCrafting(Player manufacturer, RecipeList recipeList, Player customer)
+	{
+		final RecipeItemMaker maker = new RecipeItemMaker(manufacturer, recipeList, customer);
+		if (!reserveParticipants(_activeMakers, manufacturer.getObjectId(), customer.getObjectId(), maker))
 		{
-			final SystemMessage sm = new SystemMessage(SystemMessageId.S2_S1);
-			sm.addItemName(recipeList.getItemId());
-			sm.addString("You are busy creating.");
-			player.sendPacket(sm);
+			customer.sendMessage("You or the manufacturer are already creating an item.");
 			return;
 		}
-		
-		final RecipeItemMaker maker = new RecipeItemMaker(player, recipeList, player);
-		if (maker._isValid)
+
+		try
 		{
+			if (!maker.prepare())
+			{
+				return;
+			}
 			if (PlayerConfig.ALT_GAME_CREATION)
 			{
-				_activeMakers.put(player.getObjectId(), maker);
-				ThreadPool.schedule(maker, 100);
+				maker.schedule(maker, 100);
 			}
 			else
 			{
 				maker.run();
 			}
 		}
+		catch (RuntimeException | Error e)
+		{
+			maker.release();
+			throw e;
+		}
+	}
+
+	static <T> boolean reserveParticipants(ConcurrentMap<Integer, T> reservations, int manufacturerId, int customerId, T operation)
+	{
+		if (reservations.putIfAbsent(manufacturerId, operation) != null)
+		{
+			return false;
+		}
+		if ((manufacturerId != customerId) && (reservations.putIfAbsent(customerId, operation) != null))
+		{
+			reservations.remove(manufacturerId, operation);
+			return false;
+		}
+		return true;
 	}
 	
 	private static class RecipeItemMaker implements Runnable
 	{
-		private static final Logger LOGGER = Logger.getLogger(RecipeItemMaker.class.getName());
-		protected boolean _isValid;
+		private volatile boolean _cancelled;
 		protected List<RecipeItemInfo> _items = null;
 		protected final RecipeList _recipeList;
 		protected final Player _player; // "crafter"
@@ -205,38 +212,34 @@ public class RecipeManager
 			_player = pPlayer;
 			_target = pTarget;
 			_recipeList = pRecipeList;
-			_isValid = false;
 			_skillId = _recipeList.isDwarvenRecipe() ? CommonSkill.CREATE_DWARVEN.getId() : CommonSkill.CREATE_COMMON.getId();
 			_skillLevel = _player.getSkillLevel(_skillId);
 			_skill = _player.getKnownSkill(_skillId);
+		}
+
+		private boolean prepare()
+		{
 			_player.setCrafting(true);
 			
-			if (_player.isAlikeDead())
+			if (!canContinue())
 			{
 				_player.sendPacket(ActionFailed.STATIC_PACKET);
 				abort();
-				return;
-			}
-			
-			if (_target.isAlikeDead())
-			{
-				_target.sendPacket(ActionFailed.STATIC_PACKET);
-				abort();
-				return;
+				return false;
 			}
 			
 			if (_target.isProcessingTransaction())
 			{
 				_target.sendPacket(ActionFailed.STATIC_PACKET);
 				abort();
-				return;
+				return false;
 			}
 			
 			if (_player.isProcessingTransaction())
 			{
 				_player.sendPacket(ActionFailed.STATIC_PACKET);
 				abort();
-				return;
+				return false;
 			}
 			
 			// Validate recipe list.
@@ -244,7 +247,7 @@ public class RecipeManager
 			{
 				_player.sendPacket(ActionFailed.STATIC_PACKET);
 				abort();
-				return;
+				return false;
 			}
 			
 			// Validate skill level.
@@ -252,7 +255,7 @@ public class RecipeManager
 			{
 				_player.sendPacket(ActionFailed.STATIC_PACKET);
 				abort();
-				return;
+				return false;
 			}
 			
 			// Check that customer can afford to pay for creation services.
@@ -262,15 +265,15 @@ public class RecipeManager
 				if (item == null) // A recipe known but not offered in the workshop was made for free (price 0).
 				{
 					abort();
-					return;
+					return false;
 				}
 				
 				_price = item.getCost();
-				if (_target.getAdena() < _price) // check price
+				if ((_price < 0) || (_price > Inventory.MAX_ADENA) || (_target.getAdena() < _price))
 				{
 					_target.sendPacket(SystemMessageId.YOU_DO_NOT_HAVE_ENOUGH_ADENA);
 					abort();
-					return;
+					return false;
 				}
 			}
 			
@@ -279,19 +282,21 @@ public class RecipeManager
 			if (_items == null)
 			{
 				abort();
-				return;
+				return false;
 			}
 			
-			for (RecipeItemInfo i : _items)
+			final long totalItems = _items.stream().mapToLong(RecipeItemInfo::getQuantity).sum();
+			if (totalItems > Integer.MAX_VALUE)
 			{
-				_totalItems += i.getQuantity();
+				abort();
+				return false;
 			}
+			_totalItems = (int) totalItems;
 			
 			// Initial statUse checks.
 			if (!calculateStatUse(false, false))
 			{
-				abort();
-				return;
+				return false; // calculateStatUse already reported the failure and released the reservation.
 			}
 			
 			// Initial AltStatChange checks.
@@ -304,12 +309,42 @@ public class RecipeManager
 			updateCurMp();
 			updateCurLoad();
 			
-			_player.setCrafting(false);
-			_isValid = true;
+			return true;
 		}
 		
 		@Override
 		public void run()
+		{
+			try
+			{
+				runStep();
+			}
+			catch (RuntimeException | Error e)
+			{
+				release();
+				throw e;
+			}
+		}
+
+		private boolean canContinue()
+		{
+			if (_cancelled || !_player.isOnline() || !_target.isOnline() || !_player.canUseClientInteraction() || !_target.canUseClientInteraction() || _target.isInStoreMode())
+			{
+				return false;
+			}
+
+			return (_target == _player) || ((_player.getPrivateStoreType() == PrivateStoreType.MANUFACTURE) && (_player.getInstanceId() == _target.getInstanceId()) && _player.isInsideRadius3D(_target, 150) && (_player.getManufactureItems().get(_recipeList.getId()) != null));
+		}
+
+		private void schedule(Runnable action, long delay)
+		{
+			if (ThreadPool.schedule(action, delay) == null)
+			{
+				abort();
+			}
+		}
+
+		private void runStep()
 		{
 			if (!PlayerConfig.IS_CRAFTING_ENABLED)
 			{
@@ -318,21 +353,7 @@ public class RecipeManager
 				return;
 			}
 			
-			if ((_player == null) || (_target == null))
-			{
-				LOGGER.warning("player or target == null (disconnected?), aborting" + _target + _player);
-				abort();
-				return;
-			}
-			
-			// if (!_player.isOnline() || !_target.isOnline())
-			// {
-			// LOGGER.warning("Player or target is not online, aborting " + _target + _player);
-			// abort();
-			// return;
-			// }
-			
-			if (PlayerConfig.ALT_GAME_CREATION && !_activeMakers.containsKey(_player.getObjectId()))
+			if (!canContinue())
 			{
 				if (_target != _player)
 				{
@@ -366,25 +387,13 @@ public class RecipeManager
 					// FIXME: please fix this packet to show crafting animation (somebody)
 					_player.broadcastSkillPacket(new MagicSkillUse(_player, _skillId, _skillLevel, _delay, 0), _player);
 					_player.sendPacket(new SetupGauge(_player.getObjectId(), 0, _delay));
-					ThreadPool.schedule(this, 100 + _delay);
+					schedule(this, 100L + _delay);
 				}
 				else
 				{
-					// For alt mode, sleep delay msec before finishing.
+					// Finish after the animation without occupying an executor thread.
 					_player.sendPacket(new SetupGauge(_player.getObjectId(), 0, _delay));
-					
-					try
-					{
-						Thread.sleep(_delay);
-					}
-					catch (Exception e)
-					{
-						// Ignore.
-					}
-					finally
-					{
-						finishCrafting();
-					}
+					schedule(this::finishCrafting, _delay);
 				}
 				
 			} // For old craft mode just finish.
@@ -396,9 +405,30 @@ public class RecipeManager
 		
 		private void finishCrafting()
 		{
+			try
+			{
+				if (!canContinue() || _target.isProcessingTransaction() || _player.isProcessingTransaction() || ServerStage.refuseCraft(_target, _recipeList))
+				{
+					updateMakeInfo(false);
+					return;
+				}
+
+				settleCrafting();
+			}
+			finally
+			{
+				release();
+			}
+		}
+
+		private void settleCrafting()
+		{
 			if (!PlayerConfig.ALT_GAME_CREATION)
 			{
-				calculateStatUse(false, true);
+				if (!calculateStatUse(false, true))
+				{
+					return;
+				}
 			}
 			
 			// First take adena for manufacture.
@@ -409,7 +439,7 @@ public class RecipeManager
 				if ((adenaInstance == null) || (_target.transferItem(ItemProcessType.TRANSFER, adenaInstance.getObjectId(), _price, _player.getInventory(), _player) == null))
 				{
 					_target.sendPacket(SystemMessageId.YOU_DO_NOT_HAVE_ENOUGH_ADENA);
-					abort();
+					updateMakeInfo(false);
 					return;
 				}
 			}
@@ -420,8 +450,13 @@ public class RecipeManager
 				// The customer already paid above: give the fee back, nothing was made.
 				if ((_target != _player) && (_price > 0))
 				{
-					_player.transferItem(ItemProcessType.REFUND, _player.getInventory().getAdenaInstance().getObjectId(), _price, _target.getInventory(), _target);
+					final Item adena = _player.getInventory().getAdenaInstance();
+					if (adena != null)
+					{
+						_player.transferItem(ItemProcessType.REFUND, adena.getObjectId(), _price, _target.getInventory(), _target);
+					}
 				}
+				updateMakeInfo(false);
 			}
 			
 			if (_items != null)
@@ -462,8 +497,6 @@ public class RecipeManager
 			// update load and mana bar of craft window
 			updateCurMp();
 			updateCurLoad();
-			_activeMakers.remove(_player.getObjectId());
-			_player.setCrafting(false);
 		}
 		
 		private void updateMakeInfo(boolean success)
@@ -555,67 +588,56 @@ public class RecipeManager
 		// StatUse
 		private boolean calculateStatUse(boolean isWait, boolean isReduce)
 		{
-			boolean ret = true;
+			double hp = 0;
+			double mp = 0;
 			for (RecipeStatHolder statUse : _recipeList.getStatUse())
 			{
-				final double modifiedValue = statUse.getValue() / _creationPasses;
+				final double cost = statUse.getValue() / _creationPasses;
 				if (statUse.getType() == StatType.HP)
 				{
-					// we do not want to kill the player, so its CurrentHP must be greater than the reduce value
-					if (_player.getCurrentHp() <= modifiedValue)
-					{
-						// rest (wait for HP)
-						if (PlayerConfig.ALT_GAME_CREATION && isWait)
-						{
-							_player.sendPacket(new SetupGauge(_player.getObjectId(), 0, _delay));
-							ThreadPool.schedule(this, 100 + _delay);
-						}
-						else
-						{
-							_target.sendPacket(SystemMessageId.NOT_ENOUGH_HP);
-							abort();
-						}
-						
-						ret = false;
-					}
-					else if (isReduce)
-					{
-						_player.reduceCurrentHp(modifiedValue, _player, _skill);
-					}
+					hp += cost;
 				}
 				else if (statUse.getType() == StatType.MP)
 				{
-					if (_player.getCurrentMp() < modifiedValue)
-					{
-						// rest (wait for MP)
-						if (PlayerConfig.ALT_GAME_CREATION && isWait)
-						{
-							_player.sendPacket(new SetupGauge(_player.getObjectId(), 0, _delay));
-							ThreadPool.schedule(this, 100 + _delay);
-						}
-						else
-						{
-							_target.sendPacket(SystemMessageId.NOT_ENOUGH_MP);
-							abort();
-						}
-						
-						ret = false;
-					}
-					else if (isReduce)
-					{
-						_player.reduceCurrentMp(modifiedValue);
-					}
+					mp += cost;
 				}
 				else
 				{
-					// there is an unknown StatUse value
 					_target.sendMessage("Recipe error!!!, please tell this to your GM.");
-					ret = false;
 					abort();
+					return false;
 				}
 			}
-			
-			return ret;
+
+			final boolean lacksHp = (hp > 0) && (_player.getCurrentHp() <= hp);
+			final boolean lacksMp = _player.getCurrentMp() < mp;
+			if (lacksHp || lacksMp)
+			{
+				if (PlayerConfig.ALT_GAME_CREATION && isWait)
+				{
+					_player.sendPacket(new SetupGauge(_player.getObjectId(), 0, _delay));
+					schedule(this, 100L + _delay);
+				}
+				else
+				{
+					_target.sendPacket(lacksHp ? SystemMessageId.NOT_ENOUGH_HP : SystemMessageId.NOT_ENOUGH_MP);
+					abort();
+				}
+				return false;
+			}
+
+			if (isReduce)
+			{
+				if (hp > 0)
+				{
+					_player.reduceCurrentHp(hp, _player, _skill);
+				}
+				if (mp > 0)
+				{
+					_player.reduceCurrentMp(mp);
+				}
+			}
+			return true;
 		}
 		
 		private List<RecipeItemInfo> listItems(boolean remove)
@@ -639,7 +661,6 @@ public class RecipeManager
 						sm.addInt(recipe.getQuantity() - itemQuantityAmount);
 						_target.sendPacket(sm);
 						
-						abort();
 						return null;
 					}
 					
@@ -666,7 +687,6 @@ public class RecipeManager
 						sm.addItemName(tmp.getItemId());
 						sm.addInt(tmp.getQuantity());
 						_target.sendPacket(sm);
-						abort();
 						return null;
 					}
 					
@@ -692,9 +712,24 @@ public class RecipeManager
 		
 		private void abort()
 		{
-			updateMakeInfo(false);
-			_player.setCrafting(false);
-			_activeMakers.remove(_player.getObjectId());
+			try
+			{
+				updateMakeInfo(false);
+			}
+			finally
+			{
+				release();
+			}
+		}
+
+		private void release()
+		{
+			if (_activeMakers.get(_player.getObjectId()) == this)
+			{
+				_player.setCrafting(false);
+				_activeMakers.remove(_player.getObjectId(), this);
+			}
+			_activeMakers.remove(_target.getObjectId(), this);
 		}
 		
 		private void rewardPlayer()

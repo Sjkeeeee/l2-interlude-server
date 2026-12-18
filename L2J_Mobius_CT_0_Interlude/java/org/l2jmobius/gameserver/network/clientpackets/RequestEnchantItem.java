@@ -67,7 +67,7 @@ public class RequestEnchantItem extends ClientPacket
 		}
 		
 		final Player player = getPlayer();
-		if ((player == null) || (_objectId == 0))
+		if ((player == null) || (_objectId < 1))
 		{
 			return;
 		}
@@ -77,7 +77,7 @@ public class RequestEnchantItem extends ClientPacket
 			player.setActiveEnchantItemId(Player.ID_NONE);
 			return;
 		}
-		if (!player.canUseClientInteraction())
+		if (!player.canUseClientInteraction() || player.isCrafting() || player.isFlying())
 		{
 			player.setActiveEnchantItemId(Player.ID_NONE);
 			player.sendPacket(new EnchantResult(0));
@@ -93,7 +93,7 @@ public class RequestEnchantItem extends ClientPacket
 		}
 		
 		final Item item = player.getInventory().getItemByObjectId(_objectId);
-		Item scroll = player.getInventory().getItemByObjectId(player.getActiveEnchantItemId());
+		final Item scroll = player.getInventory().getItemByObjectId(player.getActiveEnchantItemId());
 		if ((item == null) || (scroll == null))
 		{
 			player.setActiveEnchantItemId(Player.ID_NONE);
@@ -125,36 +125,30 @@ public class RequestEnchantItem extends ClientPacket
 			return;
 		}
 		
-		// Attempting to destroy scroll.
-		final Item destroyedScrollItem = player.getInventory().destroyItem(ItemProcessType.FEE, scroll.getObjectId(), 1, player, item);
-		if (destroyedScrollItem == null)
-		{
-			player.setActiveEnchantItemId(Player.ID_NONE);
-			player.sendPacket(new EnchantResult(0));
-			player.sendPacket(SystemMessageId.INCORRECT_ITEM_COUNT_2);
-			PunishmentManager.handleIllegalPlayerAction(player, player + " tried to enchant with a scroll he doesn't have", GeneralConfig.DEFAULT_PUNISH);
-			return;
-		}
-		
 		final InventoryUpdate iu = new InventoryUpdate();
-		if (destroyedScrollItem.getCount() > 0)
-		{
-			iu.addModifiedItem(destroyedScrollItem);
-		}
-		else
-		{
-			iu.addRemovedItem(destroyedScrollItem);
-		}
-		
 		synchronized (item)
 		{
 			// Last validation check (a private warehouse item keeps the same owner id, so the inventory is checked as well).
-			if ((item.getOwnerId() != player.getObjectId()) || (player.getInventory().getItemByObjectId(item.getObjectId()) != item) || !item.isEnchantable())
+			if ((item.getOwnerId() != player.getObjectId()) || (player.getInventory().getItemByObjectId(item.getObjectId()) != item) || !item.isEnchantable() || !scrollTemplate.isValid(item))
 			{
 				player.setActiveEnchantItemId(Player.ID_NONE);
 				player.sendPacket(new EnchantResult(0));
 				player.sendPacket(SystemMessageId.INAPPROPRIATE_ENCHANT_CONDITIONS);
 				return;
+			}
+
+			player.setActiveEnchantItemId(Player.ID_NONE);
+			final Item destroyedScrollItem = player.getInventory().destroyItem(ItemProcessType.FEE, scroll.getObjectId(), 1, player, item);
+			if (destroyedScrollItem == null)
+			{
+				player.sendPacket(new EnchantResult(0));
+				player.sendPacket(SystemMessageId.INCORRECT_ITEM_COUNT_2);
+				return;
+			}
+
+			if (destroyedScrollItem.getCount() > 0)
+			{
+				iu.addModifiedItem(destroyedScrollItem);
 			}
 			
 			final EnchantResultType resultType = scrollTemplate.calculateSuccess(player, item);

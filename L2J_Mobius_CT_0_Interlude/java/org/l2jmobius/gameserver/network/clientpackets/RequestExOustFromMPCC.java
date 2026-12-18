@@ -22,6 +22,8 @@ package org.l2jmobius.gameserver.network.clientpackets;
 
 import org.l2jmobius.gameserver.entity.World;
 import org.l2jmobius.gameserver.entity.actor.Player;
+import org.l2jmobius.gameserver.entity.groups.CommandChannel;
+import org.l2jmobius.gameserver.entity.groups.Party;
 import org.l2jmobius.gameserver.network.SystemMessageId;
 import org.l2jmobius.gameserver.network.serverpackets.SystemMessage;
 
@@ -49,25 +51,28 @@ public class RequestExOustFromMPCC extends ClientPacket
 		}
 		
 		final Player target = World.getPlayer(_name);
-		if ((target != null) && target.isInParty() && player.isInParty() && player.getParty().isInCommandChannel() && target.getParty().isInCommandChannel() && player.getParty().getCommandChannel().getLeader().equals(player) && player.getParty().getCommandChannel().equals(target.getParty().getCommandChannel()))
+		final Party party = player.getParty();
+		final Party targetParty = target != null ? target.getParty() : null;
+		final CommandChannel channel = party != null ? party.getCommandChannel() : null;
+		if ((targetParty != null) && (channel != null) && (channel.getLeader() == player) && (channel == targetParty.getCommandChannel()))
 		{
 			// Naming a member of the leader's own party ousted that party instead of the leader using leave.
-			if (target.getParty() == player.getParty())
+			if (targetParty == party)
 			{
 				return;
 			}
 			
-			target.getParty().getCommandChannel().removeParty(target.getParty());
+			channel.removeParty(targetParty);
 			
 			SystemMessage sm = new SystemMessage(SystemMessageId.YOU_WERE_DISMISSED_FROM_THE_COMMAND_CHANNEL);
-			target.getParty().broadcastPacket(sm);
+			targetParty.broadcastPacket(sm);
 			
 			// Check if CC has not been canceled.
-			if (player.getParty().isInCommandChannel())
+			if (party.getCommandChannel() == channel)
 			{
 				sm = new SystemMessage(SystemMessageId.S1_S_PARTY_HAS_BEEN_DISMISSED_FROM_THE_COMMAND_CHANNEL);
-				sm.addString(target.getParty().getLeader().getName());
-				player.getParty().getCommandChannel().broadcastPacket(sm);
+				sm.addString(target.getName());
+				channel.broadcastPacket(sm);
 			}
 		}
 		else

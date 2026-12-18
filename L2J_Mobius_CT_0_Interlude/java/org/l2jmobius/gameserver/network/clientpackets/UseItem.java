@@ -72,7 +72,7 @@ public class UseItem extends ClientPacket
 	protected void runImpl()
 	{
 		final Player player = getPlayer();
-		if (player == null)
+		if ((player == null) || player.isTeleporting() || player.inObserverMode())
 		{
 			return;
 		}
@@ -91,7 +91,7 @@ public class UseItem extends ClientPacket
 		}
 		
 		final Item item = player.getInventory().getItemByObjectId(_objectId);
-		if (item == null)
+		if ((item == null) || (item.getOwnerId() != player.getObjectId()))
 		{
 			return;
 		}

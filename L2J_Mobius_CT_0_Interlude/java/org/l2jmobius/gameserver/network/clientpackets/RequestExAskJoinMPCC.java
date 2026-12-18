@@ -18,6 +18,8 @@ package org.l2jmobius.gameserver.network.clientpackets;
 
 import org.l2jmobius.gameserver.entity.World;
 import org.l2jmobius.gameserver.entity.actor.Player;
+import org.l2jmobius.gameserver.entity.clan.Clan;
+import org.l2jmobius.gameserver.entity.groups.CommandChannel;
 import org.l2jmobius.gameserver.entity.groups.Party;
 import org.l2jmobius.gameserver.network.SystemMessageId;
 import org.l2jmobius.gameserver.network.serverpackets.ExAskJoinMPCC;
@@ -42,7 +44,7 @@ public class RequestExAskJoinMPCC extends ClientPacket
 	protected void runImpl()
 	{
 		final Player player = getPlayer();
-		if (player == null)
+		if ((player == null) || player.isTeleporting() || player.inObserverMode() || player.isProcessingRequest())
 		{
 			return;
 		}
@@ -53,129 +55,62 @@ public class RequestExAskJoinMPCC extends ClientPacket
 			return;
 		}
 		
-		// invite yourself? ;)
-		if (player.isInParty() && target.isInParty() && player.getParty().equals(target.getParty()))
+		final Party party = player.getParty();
+		final Party targetParty = target.getParty();
+		if ((party == null) || (party == targetParty))
 		{
 			return;
 		}
-		
-		SystemMessage sm;
-		
-		// activeChar is in a Party?
-		if (player.isInParty())
+
+		final CommandChannel channel = party.getCommandChannel();
+		if (!party.isLeader(player) || ((channel != null) && (channel.getLeader() != player)))
 		{
-			final Party activeParty = player.getParty();
-			
-			// activeChar is PartyLeader? && activeChars Party is already in a CommandChannel?
-			if (activeParty.getLeader().equals(player))
-			{
-				// If activeChars Party is in CC, is activeChar CCLeader?
-				if (activeParty.isInCommandChannel() && activeParty.getCommandChannel().getLeader().equals(player))
-				{
-					// in CC and the CCLeader
-					// target in a party?
-					if (target.isInParty())
-					{
-						// targets party already in a CChannel?
-						if (target.getParty().isInCommandChannel())
-						{
-							sm = new SystemMessage(SystemMessageId.S1_S_PARTY_IS_ALREADY_A_MEMBER_OF_THE_COMMAND_CHANNEL);
-							sm.addString(target.getName());
-							player.sendPacket(sm);
-						}
-						else
-						{
-							// ready to open a new CC
-							// send request to targets Party's PartyLeader
-							askJoinMPCC(player, target);
-						}
-					}
-					else
-					{
-						player.sendMessage(target.getName() + " doesn't have party and cannot be invited to Command Channel.");
-					}
-				}
-				else if (activeParty.isInCommandChannel() && !activeParty.getCommandChannel().getLeader().equals(player))
-				{
-					// in CC, but not the CCLeader
-					sm = new SystemMessage(SystemMessageId.YOU_DO_NOT_HAVE_AUTHORITY_TO_INVITE_SOMEONE_TO_THE_COMMAND_CHANNEL);
-					player.sendPacket(sm);
-				}
-				else
-				{
-					// target in a party?
-					if (target.isInParty())
-					{
-						// targets party already in a CChannel?
-						if (target.getParty().isInCommandChannel())
-						{
-							sm = new SystemMessage(SystemMessageId.S1_S_PARTY_IS_ALREADY_A_MEMBER_OF_THE_COMMAND_CHANNEL);
-							sm.addString(target.getName());
-							player.sendPacket(sm);
-						}
-						else
-						{
-							// ready to open a new CC
-							// send request to targets Party's PartyLeader
-							askJoinMPCC(player, target);
-						}
-					}
-					else
-					{
-						player.sendMessage(target.getName() + " doesn't have party and cannot be invited to Command Channel.");
-					}
-				}
-			}
-			else
-			{
-				player.sendPacket(SystemMessageId.YOU_DO_NOT_HAVE_AUTHORITY_TO_INVITE_SOMEONE_TO_THE_COMMAND_CHANNEL);
-			}
-		}
-	}
-	
-	private void askJoinMPCC(Player requestor, Player target)
-	{
-		boolean hasRight = false;
-		if (requestor.isClanLeader() && (requestor.getClan().getLevel() >= 5))
-		{
-			// Clan leader of level5 Clan or higher.
-			hasRight = true;
-		}
-		else if (requestor.getInventory().getItemByItemId(8871) != null)
-		{
-			// 8871 Strategy Guide.
-			// TODO: Should destroyed after successful invite?
-			hasRight = true;
-		}
-		else if ((requestor.getPledgeClass() >= 5) && (requestor.getKnownSkill(391) != null))
-		{
-			// At least Baron or higher and the skill Clan Imperium.
-			hasRight = true;
-		}
-		
-		if (!hasRight)
-		{
-			requestor.sendPacket(SystemMessageId.COMMAND_CHANNELS_CAN_ONLY_BE_FORMED_BY_A_PARTY_LEADER_WHO_IS_ALSO_THE_LEADER_OF_A_LEVEL_5_CLAN);
+			player.sendPacket(SystemMessageId.YOU_DO_NOT_HAVE_AUTHORITY_TO_INVITE_SOMEONE_TO_THE_COMMAND_CHANNEL);
 			return;
 		}
-		
-		// Get the target's party leader, and do whole actions on him.
-		final Player targetLeader = target.getParty().getLeader();
-		SystemMessage sm;
-		if (!targetLeader.isProcessingRequest())
+
+		if (targetParty == null)
 		{
-			requestor.onTransactionRequest(targetLeader);
-			sm = new SystemMessage(SystemMessageId.S1_HAS_INVITED_YOU_TO_JOIN_A_COMMAND_CHANNEL_DO_YOU_WISH_TO_ACCEPT);
-			sm.addString(requestor.getName());
-			targetLeader.sendPacket(sm);
-			targetLeader.sendPacket(new ExAskJoinMPCC(requestor.getName()));
-			requestor.sendMessage("You invited " + targetLeader.getName() + " to your Command Channel.");
+			player.sendMessage(target.getName() + " doesn't have party and cannot be invited to Command Channel.");
+			return;
 		}
-		else
+		if (targetParty.isInCommandChannel())
 		{
-			sm = new SystemMessage(SystemMessageId.S1_IS_BUSY_PLEASE_TRY_AGAIN_LATER);
+			final SystemMessage sm = new SystemMessage(SystemMessageId.S1_S_PARTY_IS_ALREADY_A_MEMBER_OF_THE_COMMAND_CHANNEL);
+			sm.addString(target.getName());
+			player.sendPacket(sm);
+			return;
+		}
+
+		if (!canInvite(player))
+		{
+			player.sendPacket(SystemMessageId.COMMAND_CHANNELS_CAN_ONLY_BE_FORMED_BY_A_PARTY_LEADER_WHO_IS_ALSO_THE_LEADER_OF_A_LEVEL_5_CLAN);
+			return;
+		}
+
+		final Player targetLeader = targetParty.getLeader();
+		if ((targetLeader == null) || (targetLeader.isOnlineInt() != 1) || targetLeader.isTeleporting() || targetLeader.inObserverMode())
+		{
+			return;
+		}
+		if (!player.offerCommandChannelInvitation(targetLeader, party, targetParty))
+		{
+			final SystemMessage sm = new SystemMessage(SystemMessageId.S1_IS_BUSY_PLEASE_TRY_AGAIN_LATER);
 			sm.addString(targetLeader.getName());
-			requestor.sendPacket(sm);
+			player.sendPacket(sm);
+			return;
 		}
+
+		final SystemMessage sm = new SystemMessage(SystemMessageId.S1_HAS_INVITED_YOU_TO_JOIN_A_COMMAND_CHANNEL_DO_YOU_WISH_TO_ACCEPT);
+		sm.addString(player.getName());
+		targetLeader.sendPacket(sm);
+		targetLeader.sendPacket(new ExAskJoinMPCC(player.getName()));
+		player.sendMessage("You invited " + targetLeader.getName() + " to your Command Channel.");
+	}
+
+	static boolean canInvite(Player player)
+	{
+		final Clan clan = player.getClan();
+		return ((clan != null) && player.isClanLeader() && (clan.getLevel() >= 5)) || (player.getInventory().getItemByItemId(8871) != null) || ((player.getPledgeClass() >= 5) && (player.getKnownSkill(391) != null));
 	}
 }

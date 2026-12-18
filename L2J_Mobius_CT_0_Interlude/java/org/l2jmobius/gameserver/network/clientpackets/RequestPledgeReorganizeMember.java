@@ -44,13 +44,13 @@ public class RequestPledgeReorganizeMember extends ClientPacket
 	@Override
 	protected void runImpl()
 	{
-		if (_isMemberSelected == 0)
+		if (_isMemberSelected != 1)
 		{
 			return;
 		}
 		
 		final Player player = getPlayer();
-		if (player == null)
+		if ((player == null) || !player.canUseClientInteraction())
 		{
 			return;
 		}
@@ -73,7 +73,7 @@ public class RequestPledgeReorganizeMember extends ClientPacket
 		}
 		
 		final ClanMember member2 = clan.getClanMember(_selectedMember);
-		if ((member2 == null) || (member2.getObjectId() == clan.getLeaderId()))
+		if ((member2 == null) || (member1 == member2) || (member2.getObjectId() == clan.getLeaderId()) || (member2.getPledgeType() != _newPledgeType))
 		{
 			return;
 		}

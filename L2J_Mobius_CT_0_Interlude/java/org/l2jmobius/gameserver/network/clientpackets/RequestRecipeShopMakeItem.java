@@ -20,32 +20,30 @@
  */
 package org.l2jmobius.gameserver.network.clientpackets;
 
-import org.l2jmobius.gameserver.entity.World;
 import org.l2jmobius.gameserver.entity.actor.Player;
 import org.l2jmobius.gameserver.entity.actor.enums.player.PrivateStoreType;
 import org.l2jmobius.gameserver.managers.RecipeManager;
+import org.l2jmobius.gameserver.network.ClientDialog;
 import org.l2jmobius.gameserver.util.LocationUtil;
 
 public class RequestRecipeShopMakeItem extends ClientPacket
 {
 	private int _id;
 	private int _recipeId;
-	@SuppressWarnings("unused")
-	private long _unknown;
 	
 	@Override
 	protected void readImpl()
 	{
 		_id = readInt();
 		_recipeId = readInt();
-		_unknown = readInt();
+		readInt(); // Reserved client field.
 	}
 	
 	@Override
 	protected void runImpl()
 	{
 		final Player player = getPlayer();
-		if (player == null)
+		if ((player == null) || (_recipeId < 1) || player.isProcessingTransaction() || player.isEnchanting() || player.isFlying())
 		{
 			return;
 		}
@@ -55,20 +53,9 @@ public class RequestRecipeShopMakeItem extends ClientPacket
 			return;
 		}
 		
-		final Player manufacturer = World.getPlayer(_id);
-		if (manufacturer == null)
+		final ClientDialog dialog = player.getClientDialog(ClientDialog.Type.RECIPE_SHOP);
+		if ((dialog == null) || !(dialog.source() instanceof Player manufacturer) || (manufacturer.getObjectId() != _id) || !LocationUtil.checkIfInRange(150, player, manufacturer, true))
 		{
-			return;
-		}
-		
-		if ((manufacturer.getInstanceId() != player.getInstanceId()) && (player.getInstanceId() != -1))
-		{
-			return;
-		}
-		
-		if (player.isInStoreMode())
-		{
-			player.sendMessage("You cannot create items while trading.");
 			return;
 		}
 		
@@ -84,9 +71,6 @@ public class RequestRecipeShopMakeItem extends ClientPacket
 			return;
 		}
 		
-		if (LocationUtil.checkIfInRange(150, player, manufacturer, true))
-		{
-			RecipeManager.getInstance().requestManufactureItem(manufacturer, _recipeId, player);
-		}
+		RecipeManager.getInstance().requestManufactureItem(manufacturer, _recipeId, player);
 	}
 }

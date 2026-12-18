@@ -53,7 +53,7 @@ public class RequestAutoSoulShot extends ClientPacket
 			return;
 		}
 		
-		if (!player.isInStoreMode() && (player.getActiveRequester() == null) && !player.isDead())
+		if (!player.isInStoreMode() && !player.hasIncomingRequest() && !player.isDead())
 		{
 			final Item item = player.getInventory().getItemByItemId(_itemId);
 			if (item == null)

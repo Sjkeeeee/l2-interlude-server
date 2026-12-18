@@ -85,7 +85,7 @@ public class RequestActionUse extends ClientPacket
 		}
 		
 		// Don't do anything if player is dead or confused.
-		if ((player.isFakeDeath() && (_actionId != 0)) || player.isDead() || player.isOutOfControl())
+		if (player.isTeleporting() || player.inObserverMode() || (player.isFakeDeath() && (_actionId != 0)) || player.isDead() || player.isOutOfControl())
 		{
 			player.sendPacket(ActionFailed.STATIC_PACKET);
 			return;

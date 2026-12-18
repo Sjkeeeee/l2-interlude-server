@@ -28,6 +28,7 @@ import org.l2jmobius.gameserver.entity.actor.Player;
 import org.l2jmobius.gameserver.entity.actor.holders.player.BlockList;
 import org.l2jmobius.gameserver.entity.groups.Party;
 import org.l2jmobius.gameserver.entity.groups.PartyDistributionType;
+import org.l2jmobius.gameserver.network.GameClient;
 import org.l2jmobius.gameserver.network.SystemMessageId;
 import org.l2jmobius.gameserver.network.serverpackets.ActionFailed;
 import org.l2jmobius.gameserver.network.serverpackets.AskJoinParty;
@@ -53,7 +54,7 @@ public class RequestJoinParty extends ClientPacket
 	protected void runImpl()
 	{
 		final Player requestor = getPlayer();
-		if (requestor == null)
+		if ((requestor == null) || requestor.isTeleporting() || requestor.inObserverMode())
 		{
 			return;
 		}
@@ -89,7 +90,8 @@ public class RequestJoinParty extends ClientPacket
 			return;
 		}
 		
-		if ((target.getClient() == null) || target.getClient().isDetached())
+		final GameClient targetClient = target.getClient();
+		if ((targetClient == null) || targetClient.isDetached() || target.isTeleporting() || target.inObserverMode())
 		{
 			requestor.sendMessage("Player is in offline mode.");
 			return;
@@ -250,13 +252,11 @@ public class RequestJoinParty extends ClientPacket
 			return;
 		}
 		
-		if (!target.isProcessingRequest())
+		if (requestor.offerPartyInvitation(target, party, party.getDistributionType()))
 		{
-			requestor.onTransactionRequest(target);
-			
 			// in case a leader change has happened, use party's mode
-			target.sendPacket(new AskJoinParty(requestor.getName(), party.getDistributionType()));
 			party.setPendingInvitation(true);
+			target.sendPacket(new AskJoinParty(requestor.getName(), party.getDistributionType()));
 		}
 		else
 		{
@@ -278,12 +278,10 @@ public class RequestJoinParty extends ClientPacket
 			return;
 		}
 		
-		if (!target.isProcessingRequest())
+		if (requestor.offerPartyInvitation(target, null, partyDistributionType))
 		{
-			target.sendPacket(new AskJoinParty(requestor.getName(), partyDistributionType));
-			target.setActiveRequester(requestor);
-			requestor.onTransactionRequest(target);
 			requestor.setPartyDistributionType(partyDistributionType);
+			target.sendPacket(new AskJoinParty(requestor.getName(), partyDistributionType));
 		}
 		else
 		{

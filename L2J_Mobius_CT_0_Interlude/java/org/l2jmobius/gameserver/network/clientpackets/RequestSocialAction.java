@@ -61,7 +61,7 @@ public class RequestSocialAction extends ClientPacket
 			return;
 		}
 		
-		if ((player.getPrivateStoreType() == PrivateStoreType.NONE) && (player.getActiveRequester() == null) && !player.isAlikeDead() && (!player.isAllSkillsDisabled() || player.isInDuel()) && (player.getAI().getIntention() == Intention.IDLE))
+		if ((player.getPrivateStoreType() == PrivateStoreType.NONE) && !player.hasIncomingRequest() && !player.isAlikeDead() && (!player.isAllSkillsDisabled() || player.isInDuel()) && (player.getAI().getIntention() == Intention.IDLE))
 		{
 			player.broadcastPacket(new SocialAction(player.getObjectId(), _actionId));
 		}

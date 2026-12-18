@@ -2008,6 +2008,11 @@ public class Clan
 			_privs.put(i, new RankPrivs(i, 0, new ClanPrivileges()));
 		}
 	}
+
+	public static boolean isValidRank(int rank)
+	{
+		return (rank >= 1) && (rank <= 9);
+	}
 	
 	public ClanPrivileges getRankPrivs(int rank)
 	{

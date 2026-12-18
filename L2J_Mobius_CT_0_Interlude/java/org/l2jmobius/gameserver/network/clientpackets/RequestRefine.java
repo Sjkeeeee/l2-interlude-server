@@ -21,6 +21,7 @@ import org.l2jmobius.gameserver.entity.actor.Player;
 import org.l2jmobius.gameserver.entity.item.enums.ItemProcessType;
 import org.l2jmobius.gameserver.entity.item.instance.Item;
 import org.l2jmobius.gameserver.mechanics.options.Augmentation;
+import org.l2jmobius.gameserver.network.ClientDialog;
 import org.l2jmobius.gameserver.network.SystemMessageId;
 import org.l2jmobius.gameserver.network.serverpackets.ExVariationResult;
 import org.l2jmobius.gameserver.network.serverpackets.InventoryUpdate;
@@ -50,7 +51,7 @@ public class RequestRefine extends AbstractRefinePacket
 	protected void runImpl()
 	{
 		final Player player = getPlayer();
-		if (player == null)
+		if ((player == null) || (player.getClientDialog(ClientDialog.Type.REFINE) == null) || !getClient().getFloodProtectors().canPerformTransaction())
 		{
 			return;
 		}
@@ -95,6 +96,18 @@ public class RequestRefine extends AbstractRefinePacket
 		}
 		
 		final int lifeStoneLevel = ls.getLevel();
+		final Augmentation aug = AugmentationData.getInstance().generateRandomAugmentation(lifeStoneLevel, lifeStoneGrade, targetItem.getTemplate().getBodyPart(), refinerItem.getId(), targetItem);
+		if (aug == null)
+		{
+			player.sendPacket(new ExVariationResult(0, 0, 0));
+			return;
+		}
+
+		if (!takeMaterials(player, refinerItem, gemStoneItem, _gemStoneCount))
+		{
+			player.sendPacket(new ExVariationResult(0, 0, 0));
+			return;
+		}
 		
 		// unequip item
 		if (targetItem.isEquipped())
@@ -109,19 +122,6 @@ public class RequestRefine extends AbstractRefinePacket
 			player.broadcastUserInfo();
 		}
 		
-		// consume the life stone
-		if (!player.destroyItem(ItemProcessType.FEE, refinerItem, 1, null, false))
-		{
-			return;
-		}
-		
-		// consume the gemstones
-		if (!player.destroyItem(ItemProcessType.FEE, gemStoneItem, _gemStoneCount, null, false))
-		{
-			return;
-		}
-		
-		final Augmentation aug = AugmentationData.getInstance().generateRandomAugmentation(lifeStoneLevel, lifeStoneGrade, targetItem.getTemplate().getBodyPart(), refinerItem.getId(), targetItem);
 		targetItem.setAugmentation(aug);
 		
 		final int stat12 = 0x0000FFFF & aug.getAugmentationId();
@@ -135,5 +135,32 @@ public class RequestRefine extends AbstractRefinePacket
 		final StatusUpdate su = new StatusUpdate(player);
 		su.addAttribute(StatusUpdate.CUR_LOAD, player.getCurrentLoad());
 		player.sendPacket(su);
+	}
+
+	private static boolean takeMaterials(Player player, Item lifeStone, Item gems, int count)
+	{
+		// Use the same ascending object-ID order as inventory transfers.
+		final Item first = lifeStone.getObjectId() < gems.getObjectId() ? lifeStone : gems;
+		final Item second = first == lifeStone ? gems : lifeStone;
+		synchronized (first)
+		{
+			synchronized (second)
+			{
+				if ((player.getInventory().getItemByObjectId(lifeStone.getObjectId()) != lifeStone) || (player.getInventory().getItemByObjectId(gems.getObjectId()) != gems) || (lifeStone.getCount() < 1) || (count < 1) || (gems.getCount() < count))
+				{
+					return false;
+				}
+				if (!player.destroyItem(ItemProcessType.FEE, lifeStone, 1, null, false))
+				{
+					return false;
+				}
+				if (player.destroyItem(ItemProcessType.FEE, gems, count, null, false))
+				{
+					return true;
+				}
+			}
+		}
+		player.addItem(ItemProcessType.REFUND, lifeStone.getId(), 1, null, false);
+		return false;
 	}
 }
