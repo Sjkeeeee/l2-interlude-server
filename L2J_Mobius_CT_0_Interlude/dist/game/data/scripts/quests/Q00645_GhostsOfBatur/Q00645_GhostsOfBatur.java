@@ -121,18 +121,27 @@ public class Q00645_GhostsOfBatur extends Quest
 	@Override
 	public void onKill(Npc npc, Player killer, boolean isSummon)
 	{
+		// Drop goes to the randomly selected party member with cond 1 (aCis rev 409), limit 180 Cursed Grave Goods.
 		final Player player = getRandomPartyMember(killer, 1);
 		if ((player != null) && LocationUtil.checkIfInRange(PlayerConfig.ALT_PARTY_RANGE, npc, player, false) && (getRandom(100) < 75))
 		{
 			final QuestState qs = getQuestState(player, false);
-			giveItems(killer, CURSED_GRAVE_GOODS, 1);
-			if (qs.isCond(1) && (getQuestItemsCount(killer, CURSED_GRAVE_GOODS) >= 500))
+			if ((qs == null) || !qs.isCond(1))
 			{
-				qs.setCond(2, true);
+				return;
 			}
-			else
+			
+			if (getQuestItemsCount(player, CURSED_GRAVE_GOODS) < 180)
 			{
-				playSound(killer, QuestSound.ITEMSOUND_QUEST_ITEMGET);
+				giveItems(player, CURSED_GRAVE_GOODS, 1);
+				if (getQuestItemsCount(player, CURSED_GRAVE_GOODS) >= 180)
+				{
+					qs.setCond(2, true);
+				}
+				else
+				{
+					playSound(player, QuestSound.ITEMSOUND_QUEST_ITEMGET);
+				}
 			}
 		}
 	}

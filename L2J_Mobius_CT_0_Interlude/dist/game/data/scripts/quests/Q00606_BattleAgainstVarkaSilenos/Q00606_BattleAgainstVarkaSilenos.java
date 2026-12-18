@@ -61,6 +61,14 @@ public class Q00606_BattleAgainstVarkaSilenos extends Quest
 	private static final int MANE = 7233;
 	
 	// Misc
+	private static final int[] KETRA_MARKS =
+	{
+		7211,
+		7212,
+		7213,
+		7214,
+		7215,
+	};
 	private static final int MIN_LEVEL = 74;
 	private static final int MANE_COUNT = 100;
 	
@@ -69,7 +77,6 @@ public class Q00606_BattleAgainstVarkaSilenos extends Quest
 		super(606, "War with Varka Silenos");
 		addStartNpc(KADUN);
 		addTalkId(KADUN);
-		addKillId(MOBS.keySet());
 		registerQuestItems(MANE);
 	}
 	
@@ -87,6 +94,11 @@ public class Q00606_BattleAgainstVarkaSilenos extends Quest
 		{
 			case "31370-03.htm":
 			{
+				// Requires level 74+ and an active alliance (aCis rev 409).
+				if ((player.getLevel() < MIN_LEVEL) || !(hasAtLeastOneQuestItem(player, KETRA_MARKS) && !player.getVariables().getBoolean("varka_ketra_betrayed", false)))
+				{
+					return "31370-02.htm";
+				}
 				qs.startQuest();
 				break;
 			}
@@ -120,16 +132,7 @@ public class Q00606_BattleAgainstVarkaSilenos extends Quest
 		return htmltext;
 	}
 	
-	@Override
-	public void onKill(Npc npc, Player killer, boolean isSummon)
-	{
-		final Player member = getRandomPartyMember(killer, 1);
-		if ((member != null) && (getRandom(1000) < MOBS.get(npc.getId())))
-		{
-			giveItems(member, MANE, 1);
-			playSound(member, QuestSound.ITEMSOUND_QUEST_ITEMGET);
-		}
-	}
+	// Kill drops are handled by the alliance quest (Q00605_AllianceWithKetraOrcs), which applies the 50% gate and replaces the badge drop (aCis rev 409).
 	
 	@Override
 	public String onTalk(Npc npc, Player player)
@@ -140,7 +143,7 @@ public class Q00606_BattleAgainstVarkaSilenos extends Quest
 		{
 			case State.CREATED:
 			{
-				htmltext = (player.getLevel() >= MIN_LEVEL) ? "31370-01.htm" : "31370-02.htm";
+				htmltext = ((player.getLevel() >= MIN_LEVEL) && hasAtLeastOneQuestItem(player, KETRA_MARKS) && !player.getVariables().getBoolean("varka_ketra_betrayed", false)) ? "31370-01.htm" : "31370-02.htm";
 				break;
 			}
 			case State.STARTED:

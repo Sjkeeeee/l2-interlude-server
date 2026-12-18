@@ -35,7 +35,7 @@ public class Q00615_MagicalPowerOfFirePart1 extends Quest
 	private static final int NARAN = 31378;
 	private static final int UDAN = 31379;
 	private static final int ASEFA_BOX = 31559;
-	private static final int ASEFA_EYE = 31684;
+	private static final int ASEFA_EYE = 31685; // Asefa's Eye (31684 is Eye of Udan Mardui)
 	
 	// Monsters
 	private static final int[] KETRA_MOBS =
@@ -172,7 +172,7 @@ public class Q00615_MagicalPowerOfFirePart1 extends Quest
 				{
 					case State.CREATED:
 					{
-						htmltext = (player.getLevel() >= MIN_LEVEL) ? (hasAtLeastOneQuestItem(player, VARKA_MARKS)) ? "31378-01.htm" : "31378-00a.html" : "31378-00b.html";
+						htmltext = (player.getLevel() >= MIN_LEVEL) ? (hasAtLeastOneQuestItem(player, VARKA_MARKS[1], VARKA_MARKS[2], VARKA_MARKS[3], VARKA_MARKS[4]) && !player.getVariables().getBoolean("varka_ketra_betrayed", false)) ? "31378-01.htm" : "31378-00a.html" : "31378-00b.html";
 						break;
 					}
 					case State.STARTED:

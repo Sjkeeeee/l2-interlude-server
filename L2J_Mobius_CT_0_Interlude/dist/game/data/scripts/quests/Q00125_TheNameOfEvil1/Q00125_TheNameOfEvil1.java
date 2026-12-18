@@ -273,24 +273,24 @@ public class Q00125_TheNameOfEvil1 extends Quest
 			return;
 		}
 		
+		// Drops go to the selected party member at cond 3, 5% chance (aCis rev 409).
 		final QuestState qs = getQuestState(partyMember, false);
 		final int npcId = npc.getId();
-		final Integer ornithomimusChance = ORNITHOMIMUS.get(npcId);
-		if (ornithomimusChance != null)
+		if (ORNITHOMIMUS.containsKey(npcId))
 		{
-			if ((getQuestItemsCount(player, ORNITHOMIMUS_CLAW) < 2) && (getRandom(1000) < ornithomimusChance))
+			if ((getQuestItemsCount(partyMember, ORNITHOMIMUS_CLAW) < 2) && (getRandom(100) < 5))
 			{
-				giveItems(player, ORNITHOMIMUS_CLAW, 1);
-				playSound(player, QuestSound.ITEMSOUND_QUEST_ITEMGET);
+				giveItems(partyMember, ORNITHOMIMUS_CLAW, 1);
+				playSound(partyMember, QuestSound.ITEMSOUND_QUEST_ITEMGET);
 			}
 		}
-		else if (DEINONYCHUS.containsKey(npcId) && (getQuestItemsCount(player, DEINONYCHUS_BONE) < 2) && (getRandom(1000) < DEINONYCHUS.get(npcId)))
+		else if (DEINONYCHUS.containsKey(npcId) && (getQuestItemsCount(partyMember, DEINONYCHUS_BONE) < 2) && (getRandom(100) < 5))
 		{
-			giveItems(player, DEINONYCHUS_BONE, 1);
-			playSound(player, QuestSound.ITEMSOUND_QUEST_ITEMGET);
+			giveItems(partyMember, DEINONYCHUS_BONE, 1);
+			playSound(partyMember, QuestSound.ITEMSOUND_QUEST_ITEMGET);
 		}
 		
-		if ((getQuestItemsCount(player, ORNITHOMIMUS_CLAW) == 2) && (getQuestItemsCount(player, DEINONYCHUS_BONE) == 2))
+		if ((getQuestItemsCount(partyMember, ORNITHOMIMUS_CLAW) >= 2) && (getQuestItemsCount(partyMember, DEINONYCHUS_BONE) >= 2))
 		{
 			qs.setCond(4, true);
 		}

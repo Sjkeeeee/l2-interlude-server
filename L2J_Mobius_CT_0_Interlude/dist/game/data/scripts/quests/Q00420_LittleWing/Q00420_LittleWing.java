@@ -733,7 +733,7 @@ public class Q00420_LittleWing extends Quest
 			}
 			case 20202:
 			{
-				if (hasQuestItems(player, SCALE_OF_WYVERN_SHAMHAI) && (getQuestItemsCount(player, EGG_OF_WYVERN_SHAMHAI) < 20))
+				if (hasQuestItems(player, SCALE_OF_WYVERN_SHAMHAI) && (getQuestItemsCount(player, EGG_OF_WYVERN_SHAMHAI) < 20) && (getRandom(10) < 5))
 				{
 					giveItems(player, EGG_OF_WYVERN_SHAMHAI, 1);
 					if (getQuestItemsCount(player, EGG_OF_WYVERN_SHAMHAI) < 20)

@@ -120,7 +120,7 @@ public class Q00607_ProveYourCourageKetra extends Quest
 		{
 			case State.CREATED:
 			{
-				htmltext = (player.getLevel() >= MIN_LEVEL) ? (hasQuestItems(player, KETRA_ALLIANCE_THREE)) ? "31370-01.htm" : "31370-02.htm" : "31370-03.htm";
+				htmltext = (player.getLevel() >= MIN_LEVEL) ? (hasQuestItems(player, KETRA_ALLIANCE_THREE) && !player.getVariables().getBoolean("varka_ketra_betrayed", false)) ? "31370-01.htm" : "31370-02.htm" : "31370-03.htm";
 				break;
 			}
 			case State.STARTED:

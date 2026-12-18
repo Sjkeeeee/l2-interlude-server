@@ -156,11 +156,13 @@ public class VarkaKetra extends Script
 			{
 				decreaseAlliance(player, KETRA_MARKS);
 				exitQuests(player, KETRA_QUESTS);
+				player.getVariables().set("varka_ketra_betrayed", true);
 			}
 			else if (ArrayUtil.contains(VARKA, npc.getId()) && hasAtLeastOneQuestItem(player, VARKA_MARKS))
 			{
 				decreaseAlliance(player, VARKA_MARKS);
 				exitQuests(player, VARKA_QUESTS);
+				player.getVariables().set("varka_ketra_betrayed", true);
 			}
 		}
 	}
@@ -202,12 +204,14 @@ public class VarkaKetra extends Script
 	@Override
 	public boolean onNpcHate(Attackable mob, Player player, boolean isSummon)
 	{
+		// aCis rev 409: after betrayal the alliance is reset to neutral (old friends become aggro) until the player
+		// re-talks to the alliance NPC, even though the downgraded mark remains in the inventory.
+		final boolean betrayed = player.getVariables().getBoolean("varka_ketra_betrayed", false);
 		if (ArrayUtil.contains(KETRA, mob.getId()))
 		{
-			return !hasAtLeastOneQuestItem(player, KETRA_MARKS);
+			return betrayed || !hasAtLeastOneQuestItem(player, KETRA_MARKS);
 		}
-		
-		return !hasAtLeastOneQuestItem(player, VARKA_MARKS);
+		return betrayed || !hasAtLeastOneQuestItem(player, VARKA_MARKS);
 	}
 	
 	public static void main(String[] args)

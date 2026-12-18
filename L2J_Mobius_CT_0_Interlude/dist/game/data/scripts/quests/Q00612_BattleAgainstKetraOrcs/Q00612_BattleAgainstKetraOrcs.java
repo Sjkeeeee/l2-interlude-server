@@ -61,6 +61,14 @@ public class Q00612_BattleAgainstKetraOrcs extends Quest
 	private static final int MOLAR = 7234;
 	
 	// Misc
+	private static final int[] VARKA_MARKS =
+	{
+		7221,
+		7222,
+		7223,
+		7224,
+		7225,
+	};
 	private static final int MIN_LEVEL = 74;
 	private static final int MOLAR_COUNT = 100;
 	
@@ -69,7 +77,6 @@ public class Q00612_BattleAgainstKetraOrcs extends Quest
 		super(612, "War with Ketra Orcs");
 		addStartNpc(ASHAS);
 		addTalkId(ASHAS);
-		addKillId(MOBS.keySet());
 		registerQuestItems(MOLAR);
 	}
 	
@@ -87,6 +94,11 @@ public class Q00612_BattleAgainstKetraOrcs extends Quest
 		{
 			case "31377-03.htm":
 			{
+				// Requires level 74+ and an active alliance (aCis rev 409).
+				if ((player.getLevel() < MIN_LEVEL) || !(hasAtLeastOneQuestItem(player, VARKA_MARKS) && !player.getVariables().getBoolean("varka_ketra_betrayed", false)))
+				{
+					return "31377-02.htm";
+				}
 				qs.startQuest();
 				break;
 			}
@@ -120,16 +132,7 @@ public class Q00612_BattleAgainstKetraOrcs extends Quest
 		return htmltext;
 	}
 	
-	@Override
-	public void onKill(Npc npc, Player killer, boolean isSummon)
-	{
-		final Player member = getRandomPartyMember(killer, 1);
-		if ((member != null) && (getRandom(1000) < MOBS.get(npc.getId())))
-		{
-			giveItems(member, MOLAR, 1);
-			playSound(member, QuestSound.ITEMSOUND_QUEST_ITEMGET);
-		}
-	}
+	// Kill drops are handled by the alliance quest (Q00611_AllianceWithVarkaSilenos), which applies the 50% gate and replaces the badge drop (aCis rev 409).
 	
 	@Override
 	public String onTalk(Npc npc, Player player)
@@ -140,7 +143,7 @@ public class Q00612_BattleAgainstKetraOrcs extends Quest
 		{
 			case State.CREATED:
 			{
-				htmltext = (player.getLevel() >= MIN_LEVEL) ? "31377-01.htm" : "31377-02.htm";
+				htmltext = ((player.getLevel() >= MIN_LEVEL) && hasAtLeastOneQuestItem(player, VARKA_MARKS) && !player.getVariables().getBoolean("varka_ketra_betrayed", false)) ? "31377-01.htm" : "31377-02.htm";
 				break;
 			}
 			case State.STARTED:

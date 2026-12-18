@@ -43,7 +43,7 @@ public class Q00622_SpecialtyLiquorDelivery extends Quest
 	
 	// Rewards
 	private static final int ADENA = 57;
-	private static final int HASTE_POTION = 1062;
+	private static final int HASTE_POTION = 734; // Haste Potion (aCis rev 409); 1062 is an unusable duplicate item
 	private static final int[] RECIPES =
 	{
 		6847,

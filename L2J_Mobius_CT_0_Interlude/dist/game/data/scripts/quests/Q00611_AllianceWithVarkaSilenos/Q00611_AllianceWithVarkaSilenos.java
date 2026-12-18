@@ -19,6 +19,8 @@ package quests.Q00611_AllianceWithVarkaSilenos;
 import java.util.HashMap;
 import java.util.Map;
 
+import quests.Q00612_BattleAgainstKetraOrcs.Q00612_BattleAgainstKetraOrcs;
+
 import org.l2jmobius.gameserver.entity.actor.Npc;
 import org.l2jmobius.gameserver.entity.actor.Player;
 import org.l2jmobius.gameserver.mechanics.script.Quest;
@@ -158,6 +160,29 @@ public class Q00611_AllianceWithVarkaSilenos extends Quest
 		200, // cond 5
 	};
 	
+	// Support for Q612: chances out of 1,000 (aCis rev 409).
+	private static final Map<Integer, Integer> MOLAR_CHANCES = new HashMap<>();
+	static
+	{
+		MOLAR_CHANCES.put(21324, 500); // Ketra Orc Footman
+		MOLAR_CHANCES.put(21327, 510); // Ketra Orc Raider
+		MOLAR_CHANCES.put(21328, 522); // Ketra Orc Scout
+		MOLAR_CHANCES.put(21329, 519); // Ketra Orc Shaman
+		MOLAR_CHANCES.put(21331, 529); // Ketra Orc Warrior
+		MOLAR_CHANCES.put(21332, 529); // Ketra Orc Lieutenant
+		MOLAR_CHANCES.put(21334, 539); // Ketra Orc Medium
+		MOLAR_CHANCES.put(21336, 548); // Ketra Orc White Captain
+		MOLAR_CHANCES.put(21338, 558); // Ketra Orc Seer
+		MOLAR_CHANCES.put(21339, 568); // Ketra Orc General
+		MOLAR_CHANCES.put(21340, 568); // Ketra Orc Battalion Commander
+		MOLAR_CHANCES.put(21342, 578); // Ketra Orc Grand Seer
+		MOLAR_CHANCES.put(21343, 664); // Ketra Commander
+		MOLAR_CHANCES.put(21345, 713); // Ketra's Head Shaman
+		MOLAR_CHANCES.put(21347, 738); // Ketra Prophet
+	}
+	private static final int KETRA_MOLAR = 7234; // Molar of Ketra Orc
+	private static final String MOLAR_CHANCES_QUEST = Q00612_BattleAgainstKetraOrcs.class.getSimpleName();
+	
 	public Q00611_AllianceWithVarkaSilenos()
 	{
 		super(611, "Alliance with Varka Silenos");
@@ -216,6 +241,9 @@ public class Q00611_AllianceWithVarkaSilenos extends Quest
 				{
 					return "31378-03.htm";
 				}
+				
+				// Renewing the alliance clears the betrayal state (aCis rev 409 restores the alliance level here).
+				player.getVariables().remove("varka_ketra_betrayed");
 				
 				qs.setState(State.STARTED);
 				playSound(player, QuestSound.ITEMSOUND_QUEST_ACCEPT);
@@ -302,6 +330,19 @@ public class Q00611_AllianceWithVarkaSilenos extends Quest
 		final Player member = getRandomPartyMemberState(killer, State.STARTED);
 		if (member != null)
 		{
+			// Q612 support (aCis rev 409): with a 50% gate the Molar of Ketra Orc drops instead of the badge.
+			final QuestState battleQs = member.getQuestState(MOLAR_CHANCES_QUEST);
+			final Integer itemChance = MOLAR_CHANCES.get(npc.getId());
+			if ((battleQs != null) && battleQs.isStarted() && (itemChance != null) && getRandomBoolean())
+			{
+				if (getRandom(1000) < itemChance)
+				{
+					giveItems(member, KETRA_MOLAR, 1);
+					playSound(member, QuestSound.ITEMSOUND_QUEST_ITEMGET);
+				}
+				return;
+			}
+			
 			final QuestState qs = getQuestState(member, false);
 			final DropInfo info = MOBS.get(npc.getId());
 			if ((qs.getCond() >= info.getMinCond()) && (qs.getCond() < 6) && canGetItem(qs, info.getItemId()) && (getRandom(1000) < info.getChance()))

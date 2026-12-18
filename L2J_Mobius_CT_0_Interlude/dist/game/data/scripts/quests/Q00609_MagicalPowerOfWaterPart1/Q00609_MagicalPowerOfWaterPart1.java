@@ -172,7 +172,7 @@ public class Q00609_MagicalPowerOfWaterPart1 extends Quest
 				{
 					case State.CREATED:
 					{
-						htmltext = (player.getLevel() >= MIN_LEVEL) ? (hasAtLeastOneQuestItem(player, KETRA_MARKS)) ? "31371-01.htm" : "31371-00a.html" : "31371-00b.html";
+						htmltext = (player.getLevel() >= MIN_LEVEL) ? (hasAtLeastOneQuestItem(player, KETRA_MARKS[1], KETRA_MARKS[2], KETRA_MARKS[3], KETRA_MARKS[4]) && !player.getVariables().getBoolean("varka_ketra_betrayed", false)) ? "31371-01.htm" : "31371-00a.html" : "31371-00b.html";
 						break;
 					}
 					case State.STARTED:

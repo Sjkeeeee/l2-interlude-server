@@ -20,6 +20,9 @@
  */
 package quests.Q00421_LittleWingsBigAdventure;
 
+import java.util.HashMap;
+import java.util.Map;
+
 import org.l2jmobius.gameserver.data.xml.SkillData;
 import org.l2jmobius.gameserver.entity.actor.Attackable;
 import org.l2jmobius.gameserver.entity.actor.Creature;
@@ -34,7 +37,7 @@ import org.l2jmobius.gameserver.mechanics.script.QuestState;
 import org.l2jmobius.gameserver.mechanics.script.State;
 import org.l2jmobius.gameserver.mechanics.skill.Skill;
 import org.l2jmobius.gameserver.network.enums.ChatType;
-import org.l2jmobius.gameserver.util.MathUtil;
+
 
 /**
  * iCond is an internal variable, used because cond isn't developped on that quest (only 3 states) :
@@ -53,6 +56,37 @@ public class Q00421_LittleWingsBigAdventure extends Quest
 	
 	// Item
 	private static final int FAIRY_LEAF = 4325;
+	
+	// Fairy trees (aCis rev 409 TREES_DATA): mask, required attacks before the leaf check, leaf chance in percent.
+	private static final Map<Integer, int[]> TREES_DATA = new HashMap<>();
+	static
+	{
+		TREES_DATA.put(27185, new int[] // Fairy Tree of Wind
+		{
+			4,
+			270,
+			3
+		});
+		TREES_DATA.put(27186, new int[] // Fairy Tree of Star
+		{
+			8,
+			400,
+			2
+		});
+		TREES_DATA.put(27187, new int[] // Fairy Tree of Twilight
+		{
+			16,
+			150,
+			2
+		});
+		TREES_DATA.put(27188, new int[] // Fairy Tree of Abyss
+		{
+			32,
+			270,
+			2
+		});
+	}
+	private static final int FAIRY_TREE_OF_ABYSS = 27188;
 	
 	public Q00421_LittleWingsBigAdventure()
 	{
@@ -238,7 +272,7 @@ public class Q00421_LittleWingsBigAdventure extends Quest
 							htmltext = "30747-18.htm";
 							
 							final Skill skill = SkillData.getInstance().getSkill(4167, 1);
-							if ((skill != null) && player.isAffectedBySkill(skill.getId()))
+							if (skill != null)
 							{
 								skill.applyEffects(npc, player);
 							}
@@ -272,35 +306,85 @@ public class Q00421_LittleWingsBigAdventure extends Quest
 		final QuestState st = getQuestState(attacker, false);
 		if ((st == null) || !st.isCond(2))
 		{
+			// Attacking player does not have the quest at cond 2: try to curse the attacker when the tree is below 67% HP (aCis rev 409).
+			if (((npc.getCurrentHp() / npc.getMaxHp()) < 0.67) && (getRandom(100) < 30))
+			{
+				castOn(npc, isPet ? attacker.getSummon() : attacker, 4243, 1);
+			}
+			return;
+		}
+		
+		final int[] td = TREES_DATA.get(npc.getId());
+		if (td == null)
+		{
 			return;
 		}
 		
 		// A pet was the attacker, and the objectId is the good one.
-		if (isPet && (attacker.getSummon().getControlObjectId() == st.getInt("summonOid")))
+		if (isPet)
 		{
-			// Random luck is reached and you still have some leaves ; go further.
-			if ((getRandom(100) < 1) && hasQuestItems(st.getPlayer(), FAIRY_LEAF))
+			final Summon pet = attacker.getSummon();
+			final int iCond = st.getInt("iCond");
+			final int mask = td[0];
+			if ((iCond & mask) == 0)
 			{
-				final int idMask = (int) MathUtil.pow(2, (npc.getId() - 27182) - 1);
-				final int iCond = st.getInt("iCond");
-				if ((iCond | idMask) != iCond)
+				// Leaf not consumed by this tree yet, check summoned pet.
+				if ((pet != null) && (pet.getControlObjectId() == st.getInt("summonOid")))
 				{
-					st.set("iCond", String.valueOf(iCond | idMask));
-					npc.broadcastSay(ChatType.GENERAL, "Give me a Fairy Leaf...!");
-					takeItems(st.getPlayer(), FAIRY_LEAF, 1);
-					npc.broadcastSay(ChatType.GENERAL, "Leave now, before you incur the wrath of the guardian ghost...");
-					
-					// Four leafs have been used ; update quest state.
-					if (st.getInt("iCond") == 63)
+					final int attack = st.getInt("attack") + 1;
+					if (attack > td[1])
 					{
-						st.setCond(3, true);
+						// Check leaf present and chance.
+						if ((getRandom(100) < td[2]) && hasQuestItems(st.getPlayer(), FAIRY_LEAF))
+						{
+							st.set("iCond", String.valueOf(iCond | mask));
+							st.set("attack", "0");
+							npc.broadcastSay(ChatType.GENERAL, "Give me a Fairy Leaf...!");
+							takeItems(st.getPlayer(), FAIRY_LEAF, 1);
+							
+							// Four leafs have been used ; update quest state.
+							if (st.getInt("iCond") == 63)
+							{
+								st.setCond(3, true);
+							}
+							else
+							{
+								playSound(st.getPlayer(), QuestSound.ITEMSOUND_QUEST_ITEMGET);
+							}
+						}
 					}
 					else
 					{
-						playSound(st.getPlayer(), QuestSound.ITEMSOUND_QUEST_ITEMGET);
+						st.set("attack", String.valueOf(attack));
+						
+						// Cast Dryad Root on attacker, when abyss tree.
+						if ((npc.getId() == FAIRY_TREE_OF_ABYSS) && (getRandom(100) < 2))
+						{
+							castOn(npc, pet, 1201, 33);
+						}
 					}
 				}
 			}
+			else
+			{
+				// Leaf consumed by this tree.
+				npc.broadcastSay(ChatType.GENERAL, "Leave now, before you incur the wrath of the guardian ghost...");
+			}
+		}
+		else if (getRandom(100) < 30)
+		{
+			// Attacker is player with quest, try to curse him.
+			castOn(npc, attacker, 4243, 1);
+		}
+	}
+	
+	private static void castOn(Npc npc, Creature target, int skillId, int level)
+	{
+		final Skill skill = SkillData.getInstance().getSkill(skillId, level);
+		if ((skill != null) && (target != null))
+		{
+			npc.setTarget(target);
+			npc.doCast(skill);
 		}
 	}
 	
@@ -313,7 +397,7 @@ public class Q00421_LittleWingsBigAdventure extends Quest
 		if ((getRandom(100) < 30) && (originalKiller != null))
 		{
 			final Skill skill = SkillData.getInstance().getSkill(4243, 1);
-			if ((skill != null) && originalKiller.isAffectedBySkill(skill.getId()))
+			if (skill != null)
 			{
 				skill.applyEffects(npc, originalKiller);
 			}

@@ -120,7 +120,7 @@ public class Q00614_SlayTheEnemyCommanderVarka extends Quest
 		{
 			case State.CREATED:
 			{
-				htmltext = (player.getLevel() >= MIN_LEVEL) ? (hasQuestItems(player, VARKA_ALLIANCE_FOUR)) ? "31377-01.htm" : "31377-02.htm" : "31377-03.htm";
+				htmltext = (player.getLevel() >= MIN_LEVEL) ? (hasQuestItems(player, VARKA_ALLIANCE_FOUR) && !player.getVariables().getBoolean("varka_ketra_betrayed", false)) ? "31377-01.htm" : "31377-02.htm" : "31377-03.htm";
 				break;
 			}
 			case State.STARTED:

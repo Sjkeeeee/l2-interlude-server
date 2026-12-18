@@ -23,6 +23,7 @@ package ai.areas.ImperialTomb.FourSepulchers;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -108,6 +109,10 @@ public class FourSepulchers extends Script implements IXmlReader
 	private static final int USED_PASS = 7261;
 	private static final int CHAPEL_KEY = 7260;
 	private static final int ANTIQUE_BROOCH = 7262;
+	private static final int GOBLET_OF_ALECTIA = 7256;
+	private static final int GOBLET_OF_TISHAS = 7257;
+	private static final int GOBLET_OF_MEKARA = 7258;
+	private static final int GOBLET_OF_MORIGUL = 7259;
 	
 	// Locations
 	private static final Map<Integer, Location> START_HALL_SPAWNS = new HashMap<>();
@@ -517,18 +522,27 @@ public class FourSepulchers extends Script implements IXmlReader
 				final int currentWave = STORED_PROGRESS.get(sepulcherId);
 				STORED_PROGRESS.put(sepulcherId, currentWave + 1);
 				
-				if ((killer.getParty() != null) && (sepulcherId > 0))
+				// Goblets are tied to the Shadow of Halisha boss (aCis rev 409 HALISHA_GOBLETS):
+				// Conqueror's (25346) -> Mekara, Emperor's (25342) -> Tishas, Great Sage's (25339) -> Alectia, Judge's (25349) -> Morigul.
+				final int goblet = switch (npc.getId())
 				{
-					for (Player mem : killer.getParty().getMembers())
+					case CONQUEROR_BOSS -> GOBLET_OF_MEKARA;
+					case EMPEROR_BOSS -> GOBLET_OF_TISHAS;
+					case GREAT_SAGES_BOSS -> GOBLET_OF_ALECTIA;
+					default -> GOBLET_OF_MORIGUL;
+				};
+				
+				// Solo killers receive the goblet as well (aCis iterates party members or the killer).
+				final List<Player> members = (killer.getParty() != null) ? killer.getParty().getMembers() : Collections.singletonList(killer);
+				for (Player mem : members)
+				{
+					if (LocationUtil.checkIfInRange(PlayerConfig.ALT_PARTY_RANGE, killer, mem, true))
 					{
-						if (LocationUtil.checkIfInRange(PlayerConfig.ALT_PARTY_RANGE, killer, mem, true))
+						final QuestState qs = mem.getQuestState(Q00620_FourGoblets.class.getSimpleName());
+						if ((qs != null) && qs.isStarted() && !hasAtLeastOneQuestItem(mem, ANTIQUE_BROOCH) && !hasAtLeastOneQuestItem(mem, goblet))
 						{
-							final QuestState qs = mem.getQuestState(Q00620_FourGoblets.class.getSimpleName());
-							if ((qs != null) && qs.isStarted() && !hasAtLeastOneQuestItem(mem, ANTIQUE_BROOCH) && !hasAtLeastOneQuestItem(mem, 7255 + sepulcherId))
-							{
-								giveItems(mem, 7255 + sepulcherId, 1);
-								mem.sendPacket(QuestSound.ITEMSOUND_QUEST_MIDDLE.getPacket());
-							}
+							giveItems(mem, goblet, 1);
+							mem.sendPacket(QuestSound.ITEMSOUND_QUEST_MIDDLE.getPacket());
 						}
 					}
 				}

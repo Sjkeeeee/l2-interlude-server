@@ -19,6 +19,8 @@ package quests.Q00605_AllianceWithKetraOrcs;
 import java.util.HashMap;
 import java.util.Map;
 
+import quests.Q00606_BattleAgainstVarkaSilenos.Q00606_BattleAgainstVarkaSilenos;
+
 import org.l2jmobius.gameserver.entity.actor.Npc;
 import org.l2jmobius.gameserver.entity.actor.Player;
 import org.l2jmobius.gameserver.mechanics.script.Quest;
@@ -158,6 +160,29 @@ public class Q00605_AllianceWithKetraOrcs extends Quest
 		200, // cond 5
 	};
 	
+	// Support for Q606: chances out of 1,000 (aCis rev 409).
+	private static final Map<Integer, Integer> MANE_CHANCES = new HashMap<>();
+	static
+	{
+		MANE_CHANCES.put(21350, 500); // Varka Silenos Recruit
+		MANE_CHANCES.put(21353, 510); // Varka Silenos Scout
+		MANE_CHANCES.put(21354, 522); // Varka Silenos Hunter
+		MANE_CHANCES.put(21355, 519); // Varka Silenos Shaman
+		MANE_CHANCES.put(21357, 529); // Varka Silenos Priest
+		MANE_CHANCES.put(21358, 529); // Varka Silenos Warrior
+		MANE_CHANCES.put(21360, 539); // Varka Silenos Medium
+		MANE_CHANCES.put(21362, 548); // Varka Silenos Officer
+		MANE_CHANCES.put(21364, 558); // Varka Silenos Seer
+		MANE_CHANCES.put(21365, 568); // Varka Silenos Great Magus
+		MANE_CHANCES.put(21366, 568); // Varka Silenos General
+		MANE_CHANCES.put(21368, 568); // Varka Silenos Great Seer
+		MANE_CHANCES.put(21369, 664); // Varka's Commander
+		MANE_CHANCES.put(21371, 713); // Varka's Head Magus
+		MANE_CHANCES.put(21373, 738); // Varka's Prophet
+	}
+	private static final int VARKA_MANE = 7233; // Varka Silenos Mane
+	private static final String MANE_CHANCES_QUEST = Q00606_BattleAgainstVarkaSilenos.class.getSimpleName();
+	
 	public Q00605_AllianceWithKetraOrcs()
 	{
 		super(605, "Alliance with Ketra Orcs");
@@ -216,6 +241,9 @@ public class Q00605_AllianceWithKetraOrcs extends Quest
 				{
 					return "31371-03.htm";
 				}
+				
+				// Renewing the alliance clears the betrayal state (aCis rev 409 restores the alliance level here).
+				player.getVariables().remove("varka_ketra_betrayed");
 				
 				qs.setState(State.STARTED);
 				playSound(player, QuestSound.ITEMSOUND_QUEST_ACCEPT);
@@ -302,6 +330,19 @@ public class Q00605_AllianceWithKetraOrcs extends Quest
 		final Player member = getRandomPartyMemberState(killer, State.STARTED);
 		if (member != null)
 		{
+			// Q606 support (aCis rev 409): with a 50% gate the Varka Silenos Mane drops instead of the badge.
+			final QuestState battleQs = member.getQuestState(MANE_CHANCES_QUEST);
+			final Integer itemChance = MANE_CHANCES.get(npc.getId());
+			if ((battleQs != null) && battleQs.isStarted() && (itemChance != null) && getRandomBoolean())
+			{
+				if (getRandom(1000) < itemChance)
+				{
+					giveItems(member, VARKA_MANE, 1);
+					playSound(member, QuestSound.ITEMSOUND_QUEST_ITEMGET);
+				}
+				return;
+			}
+			
 			final QuestState qs = getQuestState(member, false);
 			final DropInfo info = MOBS.get(npc.getId());
 			if ((qs.getCond() >= info.getMinCond()) && (qs.getCond() < 6) && canGetItem(qs, info.getItemId()) && (getRandom(1000) < info.getChance()))

@@ -49,7 +49,9 @@ public class PaganKeys extends Script
 	
 	private PaganKeys()
 	{
-		addKillId(ZOMBIE_WORKER, TRIOLS_LAYPERSON, TRIOLS_PRIEST);
+		// Disabled: aCis rev 409 has no scripted key drops. Anteroom Key (8273) and Chapel Key (8274) already drop from the
+		// droplists of Zombie Worker 22140 and Triol's Layperson 22142, and Key of Darkness (8275) drops from Triol's Priests 22146/22151.
+		// Triol's Priest 22168 does not drop Key of Darkness in aCis rev 409.
 	}
 	
 	@Override

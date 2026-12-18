@@ -69,7 +69,7 @@ public class Q00636_TruthBeyondTheGate extends Quest
 		{
 			giveItems(player, VISITOR_MARK, 1);
 			qs.unset("cond");
-			qs.exitQuest(true, true);
+			qs.exitQuest(false, true); // one-time quest (aCis rev 409 exitQuest(false))
 		}
 		
 		return htmltext;

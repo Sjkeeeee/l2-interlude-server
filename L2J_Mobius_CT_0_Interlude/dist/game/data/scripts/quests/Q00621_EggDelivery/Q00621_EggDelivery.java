@@ -43,7 +43,7 @@ public class Q00621_EggDelivery extends Quest
 	private static final int FEE_OF_BOILED_EGG = 7196;
 	
 	// Rewards
-	private static final int HASTE_POTION = 1062;
+	private static final int HASTE_POTION = 734; // Haste Potion (aCis rev 409); 1062 is an unusable duplicate item
 	private static final int[] RECIPES =
 	{
 		6847,

@@ -118,9 +118,9 @@ public class Q00115_TheOtherSideOfTruth extends Quest
 				}
 				else
 				{
+					takeItems(player, TABLET, 1);
 					qs.exitQuest(false, true);
-					giveAdena(player, 115673, true);
-					addExpAndSp(player, 493595, 40442);
+					giveAdena(player, 60040, true); // aCis rev 409 reward
 				}
 				break;
 			}

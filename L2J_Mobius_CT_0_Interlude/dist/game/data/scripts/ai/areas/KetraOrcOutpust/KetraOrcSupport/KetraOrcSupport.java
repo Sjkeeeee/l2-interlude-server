@@ -100,6 +100,12 @@ public class KetraOrcSupport extends Script
 	
 	private int getAllianceLevel(Player player)
 	{
+		// Betrayed players are neutral until they renew the alliance with the alliance NPC (aCis rev 409).
+		if (player.getVariables().getBoolean("varka_ketra_betrayed", false))
+		{
+			return 0;
+		}
+		
 		for (int i = 0; i < KETRA_MARKS.length; i++)
 		{
 			if (hasQuestItems(player, KETRA_MARKS[i]))
