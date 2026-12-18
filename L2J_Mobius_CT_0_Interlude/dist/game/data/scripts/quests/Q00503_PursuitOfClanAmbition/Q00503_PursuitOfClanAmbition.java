@@ -154,6 +154,11 @@ public class Q00503_PursuitOfClanAmbition extends Quest
 			}
 			case "30760-20.htm":
 			{
+				if (!player.isClanLeader() || !st.isStarted() || !hasQuestItems(player, SCEPTER_OF_JUDGMENT))
+				{
+					return null;
+				}
+
 				takeItems(player, SCEPTER_OF_JUDGMENT, -1);
 				giveItems(player, SEAL_OF_ASPIRATION, 1);
 				addExpAndSp(player, 0, 250000);
@@ -171,6 +176,11 @@ public class Q00503_PursuitOfClanAmbition extends Quest
 			}
 			case "30760-23.htm":
 			{
+				if (!player.isClanLeader() || !st.isStarted() || !hasQuestItems(player, SCEPTER_OF_JUDGMENT))
+				{
+					return null;
+				}
+
 				takeItems(player, SCEPTER_OF_JUDGMENT, -1);
 				giveItems(player, SEAL_OF_ASPIRATION, 1);
 				addExpAndSp(player, 0, 250000);

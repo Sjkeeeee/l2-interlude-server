@@ -348,18 +348,26 @@ public class ClanTable
 	
 	public void scheduleRemoveClan(int clanId)
 	{
+		final Clan clan = getClan(clanId);
+		if (clan == null)
+		{
+			return;
+		}
+
+		final long deadline = clan.getDissolvingExpiryTime();
+		if (deadline == 0)
+		{
+			return;
+		}
+
 		ThreadPool.schedule(() ->
 		{
-			if (getClan(clanId) == null)
-			{
-				return;
-			}
-			
-			if (getClan(clanId).getDissolvingExpiryTime() != 0)
+			// A restored/replaced dissolution request must not be handled by its old timer.
+			if ((getClan(clanId) == clan) && (clan.getDissolvingExpiryTime() == deadline) && (deadline <= System.currentTimeMillis()))
 			{
 				destroyClan(clanId);
 			}
-		}, Math.max(getClan(clanId).getDissolvingExpiryTime() - System.currentTimeMillis(), 300000));
+		}, Math.max(deadline - System.currentTimeMillis(), 300000));
 	}
 	
 	public boolean isAllyExists(String allyName)
