@@ -20,6 +20,7 @@ import java.util.Collection;
 
 import org.l2jmobius.gameserver.entity.actor.Player;
 import org.l2jmobius.gameserver.entity.item.instance.Item;
+import org.l2jmobius.gameserver.network.ClientDialog;
 import org.l2jmobius.gameserver.network.serverpackets.PackageSendableList;
 
 /**
@@ -39,12 +40,23 @@ public class RequestPackageSendableItemList extends ClientPacket
 	protected void runImpl()
 	{
 		final Player player = getPlayer();
-		if (player == null)
+		if ((player == null) || (_objectId == player.getObjectId()) || !player.getAccountChars().containsKey(_objectId))
 		{
 			return;
 		}
 		
+		ClientDialog dialog = player.getClientDialog(ClientDialog.Type.FREIGHT_TARGET);
+		if (dialog == null)
+		{
+			dialog = player.getClientDialog(ClientDialog.Type.FREIGHT_SEND);
+		}
+		if (dialog == null)
+		{
+			return;
+		}
+
 		final Collection<Item> items = player.getInventory().getAvailableItems(true, false, false);
+		player.openClientDialog(ClientDialog.Type.FREIGHT_SEND, dialog.source(), _objectId);
 		player.sendPacket(new PackageSendableList(items, _objectId, player.getAdena()));
 	}
 }

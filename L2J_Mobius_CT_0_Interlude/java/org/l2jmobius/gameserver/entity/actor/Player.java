@@ -43,6 +43,8 @@ import java.util.concurrent.Future;
 import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicLong;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.concurrent.locks.ReentrantLock;
 import java.util.logging.Level;
 
@@ -520,7 +522,7 @@ public class Player extends Playable
 	public int _telemode = 0;
 	
 	private boolean _inCrystallize;
-	private boolean _isCrafting;
+	private volatile boolean _isCrafting;
 	
 	private long _offlineShopStart = 0;
 	
@@ -691,8 +693,8 @@ public class Player extends Playable
 	
 	// This is needed to find the inviting player for Party response.
 	// There can only be one active party request at once.
-	private Player _activeRequester;
-	private long _requestExpireTime = 0;
+	private final AtomicReference<IncomingRequest> _activeRequester = new AtomicReference<>();
+	private final AtomicLong _requestExpireTime = new AtomicLong();
 	private final RequestPartner _request = new RequestPartner(this);
 	private Item _arrowItem;
 	
@@ -5867,7 +5869,7 @@ public class Player extends Playable
 	 */
 	public void setActiveRequester(Player requester)
 	{
-		_activeRequester = requester;
+		_activeRequester.set(requester == null ? null : new IncomingRequest(requester, null));
 	}
 	
 	/**
@@ -5875,13 +5877,90 @@ public class Player extends Playable
 	 */
 	public Player getActiveRequester()
 	{
-		final Player requester = _activeRequester;
-		if ((requester != null) && requester.isRequestExpired() && (_activeTradeList == null))
+		final IncomingRequest request = getIncomingRequest();
+		return (request != null) && (request.partyInvitation() == null) ? request.requester() : null;
+	}
+
+	public boolean hasIncomingRequest()
+	{
+		return getIncomingRequest() != null;
+	}
+
+	private IncomingRequest getIncomingRequest()
+	{
+		final IncomingRequest request = _activeRequester.get();
+		if ((request != null) && request.isExpired() && (_activeTradeList == null))
 		{
-			_activeRequester = null;
+			return _activeRequester.compareAndSet(request, null) ? null : _activeRequester.get();
 		}
-		
-		return _activeRequester;
+
+		return request;
+	}
+
+	public boolean offerPartyInvitation(Player partner, Party party, PartyDistributionType distribution)
+	{
+		return offerPartyInvitation(partner, party, null, distribution);
+	}
+
+	public boolean offerCommandChannelInvitation(Player partner, Party party, Party targetParty)
+	{
+		return offerPartyInvitation(partner, party, targetParty, party.getDistributionType());
+	}
+
+	private boolean offerPartyInvitation(Player partner, Party party, Party targetParty, PartyDistributionType distribution)
+	{
+		if (partner.isProcessingRequest())
+		{
+			return false;
+		}
+
+		final long expiresAt = GameTimeTaskManager.getInstance().getGameTicks() + (REQUEST_TIMEOUT * GameTimeTaskManager.TICKS_PER_SECOND);
+		final PartyInvitation invitation = new PartyInvitation(this, party, targetParty, distribution, expiresAt);
+		_requestExpireTime.set(expiresAt);
+		if (!partner._activeRequester.compareAndSet(null, new IncomingRequest(this, invitation)))
+		{
+			invitation.finish();
+			return false;
+		}
+
+		return true;
+	}
+
+	public PartyInvitation takePartyInvitation()
+	{
+		return takePartyInvitation(false);
+	}
+
+	public PartyInvitation takeCommandChannelInvitation()
+	{
+		return takePartyInvitation(true);
+	}
+
+	private PartyInvitation takePartyInvitation(boolean commandChannel)
+	{
+		final IncomingRequest request = getIncomingRequest();
+		if ((request == null) || (request.partyInvitation() == null) || ((request.partyInvitation().targetParty() != null) != commandChannel) || request.isExpired() || !_activeRequester.compareAndSet(request, null))
+		{
+			return null;
+		}
+
+		return request.partyInvitation();
+	}
+
+	public record PartyInvitation(Player requester, Party party, Party targetParty, PartyDistributionType distribution, long expiresAt)
+	{
+		public void finish()
+		{
+			requester._requestExpireTime.compareAndSet(expiresAt, 0);
+		}
+	}
+
+	private record IncomingRequest(Player requester, PartyInvitation partyInvitation)
+	{
+		private boolean isExpired()
+		{
+			return partyInvitation != null ? partyInvitation.expiresAt() <= GameTimeTaskManager.getInstance().getGameTicks() : requester.isRequestExpired();
+		}
 	}
 	
 	/**
@@ -5889,7 +5968,7 @@ public class Player extends Playable
 	 */
 	public boolean isProcessingRequest()
 	{
-		return (getActiveRequester() != null) || (_requestExpireTime > GameTimeTaskManager.getInstance().getGameTicks());
+		return hasIncomingRequest() || (_requestExpireTime.get() > GameTimeTaskManager.getInstance().getGameTicks());
 	}
 	
 	/**
@@ -5897,7 +5976,7 @@ public class Player extends Playable
 	 */
 	public boolean isProcessingTransaction()
 	{
-		return (getActiveRequester() != null) || (_activeTradeList != null) || (_requestExpireTime > GameTimeTaskManager.getInstance().getGameTicks());
+		return hasIncomingRequest() || (_activeTradeList != null) || (_requestExpireTime.get() > GameTimeTaskManager.getInstance().getGameTicks());
 	}
 	
 	/**
@@ -5906,7 +5985,7 @@ public class Player extends Playable
 	 */
 	public void onTransactionRequest(Player partner)
 	{
-		_requestExpireTime = GameTimeTaskManager.getInstance().getGameTicks() + (REQUEST_TIMEOUT * GameTimeTaskManager.TICKS_PER_SECOND);
+		_requestExpireTime.set(GameTimeTaskManager.getInstance().getGameTicks() + (REQUEST_TIMEOUT * GameTimeTaskManager.TICKS_PER_SECOND));
 		partner.setActiveRequester(this);
 	}
 	
@@ -5916,7 +5995,7 @@ public class Player extends Playable
 	 */
 	public boolean isRequestExpired()
 	{
-		return _requestExpireTime <= GameTimeTaskManager.getInstance().getGameTicks();
+		return _requestExpireTime.get() <= GameTimeTaskManager.getInstance().getGameTicks();
 	}
 	
 	/**
@@ -5924,7 +6003,7 @@ public class Player extends Playable
 	 */
 	public void onTransactionResponse()
 	{
-		_requestExpireTime = 0;
+		_requestExpireTime.set(0);
 	}
 	
 	/**
@@ -11642,10 +11721,7 @@ public class Player extends Playable
 			}
 		}
 		
-		if (getActiveRequester() != null)
-		{
-			setActiveRequester(null);
-		}
+		_activeRequester.set(null);
 		cancelActiveTrade();
 		
 		// If the Player is a GM, remove it from the GM List.
@@ -13505,7 +13581,7 @@ public class Player extends Playable
 	
 	public boolean canMakeSocialAction()
 	{
-		return (_privateStoreType == PrivateStoreType.NONE) && (getActiveRequester() == null) && !isAlikeDead() && !isAllSkillsDisabled() && !isCastingNow() && !isCastingSimultaneouslyNow() && (getAI().getIntention() == Intention.IDLE);
+		return (_privateStoreType == PrivateStoreType.NONE) && !hasIncomingRequest() && !isAlikeDead() && !isAllSkillsDisabled() && !isCastingNow() && !isCastingSimultaneouslyNow() && (getAI().getIntention() == Intention.IDLE);
 	}
 	
 	public void setMultiSocialAction(int id, int targetId)

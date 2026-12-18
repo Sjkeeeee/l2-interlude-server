@@ -23,6 +23,8 @@ package org.l2jmobius.gameserver.network.serverpackets;
 import org.l2jmobius.commons.network.buffer.WriteBuffer;
 import org.l2jmobius.gameserver.entity.actor.Player;
 import org.l2jmobius.gameserver.entity.item.recipe.ManufactureItem;
+import org.l2jmobius.gameserver.entity.actor.enums.player.PrivateStoreType;
+import org.l2jmobius.gameserver.network.ClientDialog;
 import org.l2jmobius.gameserver.network.GameClient;
 import org.l2jmobius.gameserver.network.ServerPackets;
 
@@ -35,6 +37,15 @@ public class RecipeShopSellList extends ServerPacket
 	{
 		_buyer = buyer;
 		_manufacturer = manufacturer;
+	}
+
+	@Override
+	public void runImpl(Player player)
+	{
+		if ((player == _buyer) && (_manufacturer != player) && (_manufacturer.getPrivateStoreType() == PrivateStoreType.MANUFACTURE))
+		{
+			player.openClientDialog(ClientDialog.Type.RECIPE_SHOP, _manufacturer, 0);
+		}
 	}
 	
 	@Override

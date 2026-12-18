@@ -110,7 +110,7 @@ public class Action extends ClientPacket
 		}
 		
 		// Check if the target is valid, if the player haven't a shop or isn't the requester of a transaction (ex : FriendInvite, JoinAlly, JoinParty...).
-		if (player.getActiveRequester() != null)
+		if (player.hasIncomingRequest())
 		{
 			// Actions prohibited when in trade.
 			player.sendPacket(ActionFailed.STATIC_PACKET);

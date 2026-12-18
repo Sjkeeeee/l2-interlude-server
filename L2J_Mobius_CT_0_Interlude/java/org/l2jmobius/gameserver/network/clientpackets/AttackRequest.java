@@ -117,7 +117,7 @@ public class AttackRequest extends ClientPacket
 		}
 		else
 		{
-			if ((target.getObjectId() != player.getObjectId()) && !player.isInStoreMode() && (player.getActiveRequester() == null))
+			if ((target.getObjectId() != player.getObjectId()) && !player.isInStoreMode() && !player.hasIncomingRequest())
 			{
 				target.onForcedAttack(player);
 			}

@@ -27,7 +27,6 @@ import org.l2jmobius.gameserver.entity.groups.matching.PartyMatchRoomList;
 import org.l2jmobius.gameserver.network.SystemMessageId;
 import org.l2jmobius.gameserver.network.serverpackets.ExManagePartyRoomMember;
 import org.l2jmobius.gameserver.network.serverpackets.JoinParty;
-import org.l2jmobius.gameserver.network.serverpackets.SystemMessage;
 
 public class RequestAnswerJoinParty extends ClientPacket
 {
@@ -43,17 +42,49 @@ public class RequestAnswerJoinParty extends ClientPacket
 	protected void runImpl()
 	{
 		final Player player = getPlayer();
-		if (player == null)
+		if ((player == null) || (_response < -1) || (_response > 1))
 		{
 			return;
 		}
 		
-		final Player requestor = player.getActiveRequester();
-		if (requestor == null)
+		final Player.PartyInvitation invitation = player.takePartyInvitation();
+		if (invitation == null)
 		{
 			return;
 		}
 		
+		try
+		{
+			respond(player, invitation);
+		}
+		finally
+		{
+			if (invitation.party() != null)
+			{
+				invitation.party().setPendingInvitation(false);
+			}
+			invitation.finish();
+		}
+	}
+
+	private void respond(Player player, Player.PartyInvitation invitation)
+	{
+		final Player requestor = invitation.requester();
+		final Party party = invitation.party();
+		if ((_response == 1) && !canAccept(player, requestor, party))
+		{
+			requestor.sendPacket(new JoinParty(0));
+			return;
+		}
+
+		if ((_response == 1) && (party != null) && (party.getMemberCount() >= 9))
+		{
+			player.sendPacket(SystemMessageId.THE_PARTY_IS_FULL);
+			requestor.sendPacket(SystemMessageId.THE_PARTY_IS_FULL);
+			requestor.sendPacket(new JoinParty(0));
+			return;
+		}
+
 		requestor.sendPacket(new JoinParty(_response));
 		
 		switch (_response)
@@ -70,22 +101,15 @@ public class RequestAnswerJoinParty extends ClientPacket
 			}
 			case 1: // Party accept by player
 			{
-				if (requestor.isInParty())
+				if (party != null)
 				{
-					if (requestor.getParty().getMemberCount() >= 9)
-					{
-						final SystemMessage sm = new SystemMessage(SystemMessageId.THE_PARTY_IS_FULL);
-						player.sendPacket(sm);
-						requestor.sendPacket(sm);
-						return;
-					}
-					
-					player.joinParty(requestor.getParty());
+					player.joinParty(party);
 				}
 				else
 				{
-					requestor.setParty(new Party(requestor, requestor.getPartyDistributionType()));
-					player.joinParty(requestor.getParty());
+					final Party newParty = new Party(requestor, invitation.distribution());
+					requestor.setParty(newParty);
+					player.joinParty(newParty);
 				}
 				
 				if (requestor.isInPartyMatchRoom() && player.isInPartyMatchRoom())
@@ -135,12 +159,25 @@ public class RequestAnswerJoinParty extends ClientPacket
 			}
 		}
 		
-		if (requestor.isInParty())
+	}
+
+	private static boolean canAccept(Player player, Player requestor, Party party)
+	{
+		if (player.isInParty() || (requestor.isOnlineInt() != 1) || player.isTeleporting() || requestor.isTeleporting() || player.inObserverMode() || requestor.inObserverMode() || (requestor.getParty() != party))
 		{
-			requestor.getParty().setPendingInvitation(false); // if party is null, there is no need of decreasing
+			return false;
 		}
-		
-		player.setActiveRequester(null);
-		requestor.onTransactionResponse();
+
+		if ((party != null) && (!party.isLeader(requestor) || party.isInDimensionalRift()))
+		{
+			return false;
+		}
+
+		if (!player.isInOlympiadMode() && !requestor.isInOlympiadMode())
+		{
+			return true;
+		}
+
+		return player.isInOlympiadMode() && requestor.isInOlympiadMode() && (player.getOlympiadGameId() == requestor.getOlympiadGameId()) && (player.getOlympiadSide() == requestor.getOlympiadSide());
 	}
 }

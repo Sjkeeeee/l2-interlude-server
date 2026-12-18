@@ -25,6 +25,7 @@ import java.util.logging.Level;
 import org.l2jmobius.gameserver.entity.actor.Creature;
 import org.l2jmobius.gameserver.entity.actor.Player;
 import org.l2jmobius.gameserver.handler.IBypassHandler;
+import org.l2jmobius.gameserver.network.ClientDialog;
 import org.l2jmobius.gameserver.network.serverpackets.ExShowVariationCancelWindow;
 import org.l2jmobius.gameserver.network.serverpackets.ExShowVariationMakeWindow;
 
@@ -38,7 +39,7 @@ public class Augment implements IBypassHandler
 	@Override
 	public boolean onCommand(String command, Player player, Creature target)
 	{
-		if (!target.isNpc())
+		if ((target == null) || !target.isNpc() || !target.asNpc().canInteract(player))
 		{
 			return false;
 		}
@@ -49,11 +50,13 @@ public class Augment implements IBypassHandler
 			{
 				case 1:
 				{
+					player.openClientDialog(ClientDialog.Type.REFINE, target, 0);
 					player.sendPacket(ExShowVariationMakeWindow.STATIC_PACKET);
 					return true;
 				}
 				case 2:
 				{
+					player.openClientDialog(ClientDialog.Type.REFINE_CANCEL, target, 0);
 					player.sendPacket(ExShowVariationCancelWindow.STATIC_PACKET);
 					return true;
 				}

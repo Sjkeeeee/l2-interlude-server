@@ -26,6 +26,7 @@ import org.l2jmobius.gameserver.entity.actor.Player;
 import org.l2jmobius.gameserver.entity.item.enums.ItemProcessType;
 import org.l2jmobius.gameserver.entity.item.instance.Item;
 import org.l2jmobius.gameserver.managers.PunishmentManager;
+import org.l2jmobius.gameserver.network.ClientDialog;
 import org.l2jmobius.gameserver.network.SystemMessageId;
 import org.l2jmobius.gameserver.network.serverpackets.ExVariationCancelResult;
 import org.l2jmobius.gameserver.network.serverpackets.InventoryUpdate;
@@ -48,13 +49,27 @@ public class RequestRefineCancel extends ClientPacket
 	protected void runImpl()
 	{
 		final Player player = getPlayer();
-		if (player == null)
+		if ((player == null) || (player.getClientDialog(ClientDialog.Type.REFINE_CANCEL) == null) || !getClient().getFloodProtectors().canPerformTransaction())
 		{
 			return;
 		}
 		
 		final Item targetItem = player.getInventory().getItemByObjectId(_targetItemObjId);
 		if (targetItem == null)
+		{
+			player.sendPacket(new ExVariationCancelResult(0));
+			return;
+		}
+
+		synchronized (targetItem)
+		{
+			removeAugmentation(player, targetItem);
+		}
+	}
+
+	private void removeAugmentation(Player player, Item targetItem)
+	{
+		if (player.getInventory().getItemByObjectId(targetItem.getObjectId()) != targetItem)
 		{
 			player.sendPacket(new ExVariationCancelResult(0));
 			return;

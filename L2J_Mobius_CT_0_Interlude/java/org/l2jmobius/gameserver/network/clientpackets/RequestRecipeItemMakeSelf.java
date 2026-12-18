@@ -37,7 +37,7 @@ public class RequestRecipeItemMakeSelf extends ClientPacket
 	protected void runImpl()
 	{
 		final Player player = getPlayer();
-		if (player == null)
+		if ((player == null) || (_id < 1) || !player.canUseClientInteraction() || player.isProcessingTransaction() || player.isEnchanting() || player.isFlying())
 		{
 			return;
 		}

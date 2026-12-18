@@ -49,7 +49,7 @@ public class RequestRecipeBookOpen extends ClientPacket
 			return;
 		}
 		
-		if (player.getActiveRequester() != null)
+		if (player.hasIncomingRequest())
 		{
 			player.sendMessage("You may not alter your recipe book while trading.");
 			return;

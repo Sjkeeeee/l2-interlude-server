@@ -18,8 +18,8 @@ package org.l2jmobius.gameserver.network.clientpackets;
 
 import org.l2jmobius.gameserver.entity.actor.Player;
 import org.l2jmobius.gameserver.entity.groups.CommandChannel;
+import org.l2jmobius.gameserver.entity.groups.Party;
 import org.l2jmobius.gameserver.network.SystemMessageId;
-import org.l2jmobius.gameserver.network.serverpackets.SystemMessage;
 
 /**
  * format: (ch) d
@@ -39,40 +39,48 @@ public class RequestExAcceptJoinMPCC extends ClientPacket
 	protected void runImpl()
 	{
 		final Player player = getPlayer();
-		if (player != null)
+		if ((player == null) || ((_response != 0) && (_response != 1)))
 		{
-			final Player requestor = player.getActiveRequester();
-			SystemMessage sm;
-			if (requestor == null)
+			return;
+		}
+
+		final Player.PartyInvitation invitation = player.takeCommandChannelInvitation();
+		if (invitation == null)
+		{
+			return;
+		}
+
+		try
+		{
+			final Player requestor = invitation.requester();
+			if (_response == 0)
+			{
+				requestor.sendMessage("The player declined to join your Command Channel.");
+				return;
+			}
+
+			final Party party = invitation.party();
+			final Party targetParty = invitation.targetParty();
+			if ((requestor.isOnlineInt() != 1) || requestor.isTeleporting() || player.isTeleporting() || requestor.inObserverMode() || player.inObserverMode() || (requestor.getParty() != party) || (player.getParty() != targetParty) || !party.isLeader(requestor) || !targetParty.isLeader(player) || targetParty.isInCommandChannel() || !RequestExAskJoinMPCC.canInvite(requestor))
 			{
 				return;
 			}
-			
-			if (_response == 1)
+
+			final CommandChannel channel = party.getCommandChannel();
+			if (channel == null)
 			{
-				boolean newCc = false;
-				if (!requestor.getParty().isInCommandChannel())
-				{
-					new CommandChannel(requestor); // Create new CC
-					sm = new SystemMessage(SystemMessageId.THE_COMMAND_CHANNEL_HAS_BEEN_FORMED);
-					requestor.sendPacket(sm);
-					newCc = true;
-				}
-				
-				requestor.getParty().getCommandChannel().addParty(player.getParty());
-				if (!newCc)
-				{
-					sm = new SystemMessage(SystemMessageId.YOU_HAVE_JOINED_THE_COMMAND_CHANNEL);
-					player.sendPacket(sm);
-				}
+				new CommandChannel(requestor).addParty(targetParty);
+				requestor.sendPacket(SystemMessageId.THE_COMMAND_CHANNEL_HAS_BEEN_FORMED);
 			}
-			else
+			else if (channel.getLeader() == requestor)
 			{
-				requestor.sendMessage("The player declined to join your Command Channel.");
+				channel.addParty(targetParty);
+				player.sendPacket(SystemMessageId.YOU_HAVE_JOINED_THE_COMMAND_CHANNEL);
 			}
-			
-			player.setActiveRequester(null);
-			requestor.onTransactionResponse();
+		}
+		finally
+		{
+			invitation.finish();
 		}
 	}
 }
