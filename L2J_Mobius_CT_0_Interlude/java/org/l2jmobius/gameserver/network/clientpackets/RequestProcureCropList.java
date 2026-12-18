@@ -18,6 +18,8 @@ package org.l2jmobius.gameserver.network.clientpackets;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
 
 import org.l2jmobius.gameserver.config.GeneralConfig;
 import org.l2jmobius.gameserver.config.PlayerConfig;
@@ -155,8 +157,7 @@ public class RequestProcureCropList extends ClientPacket
 		}
 		
 		// Used when Config.ALT_MANOR_SAVE_ALL_ACTIONS == true.
-		final int updateListSize = GeneralConfig.ALT_MANOR_SAVE_ALL_ACTIONS ? _items.size() : 0;
-		final List<CropProcure> updateList = new ArrayList<>(updateListSize);
+		final Map<Integer, List<CropProcure>> updatesByManor = GeneralConfig.ALT_MANOR_SAVE_ALL_ACTIONS ? new TreeMap<>() : null;
 		
 		// Proceed the purchase
 		for (CropHolder i : _items)
@@ -220,15 +221,15 @@ public class RequestProcureCropList extends ClientPacket
 			}
 			
 			player.addItem(ItemProcessType.REWARD, i.getRewardId(), rewardItemCount, manager, true);
-			if (GeneralConfig.ALT_MANOR_SAVE_ALL_ACTIONS)
+			if (updatesByManor != null)
 			{
-				updateList.add(cp);
+				updatesByManor.computeIfAbsent(i.getManorId(), id -> new ArrayList<>()).add(cp);
 			}
 		}
 		
-		if (GeneralConfig.ALT_MANOR_SAVE_ALL_ACTIONS)
+		if ((updatesByManor != null) && !updatesByManor.isEmpty())
 		{
-			manor.updateCurrentProcure(castleId, updateList);
+			manor.updateCurrentProcure(updatesByManor);
 		}
 	}
 	
