@@ -83,7 +83,7 @@ public class Servitor extends Summon implements Runnable
 	public void onSpawn()
 	{
 		super.onSpawn();
-		if (isSiegeWeapon() && !isInsideZone(ZoneId.SIEGE))
+		if (isSiegeWeapon() && !isTeleporting() && !isInsideZone(ZoneId.SIEGE))
 		{
 			unSummon(getOwner());
 			return;
@@ -98,6 +98,20 @@ public class Servitor extends Summon implements Runnable
 	public boolean isSiegeWeapon()
 	{
 		return getTemplate().getRace() == Race.SIEGE_WEAPON;
+	}
+
+	@Override
+	public synchronized void onTeleported()
+	{
+		super.onTeleported();
+		if (isSiegeWeapon() && isSpawned())
+		{
+			revalidateZone(true);
+			if (!isInsideZone(ZoneId.SIEGE))
+			{
+				unSummon(getOwner());
+			}
+		}
 	}
 	
 	@Override
