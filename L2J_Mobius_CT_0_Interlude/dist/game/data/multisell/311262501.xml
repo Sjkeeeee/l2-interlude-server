@@ -124,6 +124,36 @@
 		<production count="1" id="6592" />
 	</item>
 	<item>
+		<!-- Shining Bow -->
+		<ingredient count="1" id="6368" />
+		<!-- Red Soul Crystal: Stage 13 -->
+		<ingredient count="1" id="5908" />
+		<!-- Gemstone S -->
+		<ingredient count="82" id="2134" />
+		<!-- Shining Bow - Cheap Shot -->
+		<production count="1" id="6593" />
+	</item>
+	<item>
+		<!-- Shining Bow -->
+		<ingredient count="1" id="6368" />
+		<!-- Green Soul Crystal: Stage 13 -->
+		<ingredient count="1" id="5911" />
+		<!-- Gemstone S -->
+		<ingredient count="82" id="2134" />
+		<!-- Shining Bow - Focus -->
+		<production count="1" id="6594" />
+	</item>
+	<item>
+		<!-- Shining Bow -->
+		<ingredient count="1" id="6368" />
+		<!-- Blue Soul Crystal: Stage 13 -->
+		<ingredient count="1" id="5914" />
+		<!-- Gemstone S -->
+		<ingredient count="82" id="2134" />
+		<!-- Shining Bow - Critical Slow -->
+		<production count="1" id="6595" />
+	</item>
+	<item>
 		<!-- Draconic Bow -->
 		<ingredient count="1" id="7575" />
 		<!-- Red Soul Crystal: Stage 13 -->

@@ -1510,6 +1510,12 @@
 		<production count="1" id="234" />
 	</item>
 	<item>
+		<!-- Demon's Dagger - Mortal Strike -->
+		<ingredient count="1" id="4782" />
+		<!-- Demon's Dagger -->
+		<production count="1" id="234" />
+	</item>
+	<item>
 		<!-- Demon's Dagger - Critical Damage -->
 		<ingredient count="1" id="6359" />
 		<!-- Demon's Dagger -->
