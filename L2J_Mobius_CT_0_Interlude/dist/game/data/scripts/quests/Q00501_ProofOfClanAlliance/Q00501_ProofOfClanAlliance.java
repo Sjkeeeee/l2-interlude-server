@@ -214,7 +214,7 @@ public class Q00501_ProofOfClanAlliance extends Quest
 					st2.set("chests", "0");
 					for (int[] coords : CHESTS_SPAWN)
 					{
-						final Npc chest = addSpawn(CHEST_IDS.get(getRandom(CHEST_IDS.size())), coords[0], coords[1], coords[2], 0, false, 0);
+						final Npc chest = addSpawn(CHEST_IDS.get(getRandom(CHEST_IDS.size())), coords[0], coords[1], coords[2], 0, false, 300000);
 						chest.setScriptValue(clan.getId());
 					}
 					
