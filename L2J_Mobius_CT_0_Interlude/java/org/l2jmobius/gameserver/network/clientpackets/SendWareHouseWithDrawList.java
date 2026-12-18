@@ -137,6 +137,13 @@ public class SendWareHouseWithDrawList extends ClientPacket
 			return;
 		}
 		
+		// The clan or its warehouse can change after the NPC opens the dialog.
+		if ((warehouse instanceof ClanWarehouse clanWarehouse) && !clanWarehouse.isCurrentMemberWarehouse(player))
+		{
+			player.sendPacket(SystemMessageId.YOU_DO_NOT_HAVE_THE_RIGHT_TO_USE_THE_CLAN_WAREHOUSE);
+			return;
+		}
+
 		if (PlayerConfig.ALT_MEMBERS_CAN_WITHDRAW_FROM_CLANWH)
 		{
 			if ((warehouse instanceof ClanWarehouse) && !player.hasAccess(ClanAccess.ACCESS_WAREHOUSE))

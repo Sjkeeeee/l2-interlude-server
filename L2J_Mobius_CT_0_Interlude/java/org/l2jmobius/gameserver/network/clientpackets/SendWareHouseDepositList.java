@@ -33,6 +33,7 @@ import org.l2jmobius.gameserver.entity.actor.Player;
 import org.l2jmobius.gameserver.entity.item.enums.ItemProcessType;
 import org.l2jmobius.gameserver.entity.item.holders.ItemHolder;
 import org.l2jmobius.gameserver.entity.item.instance.Item;
+import org.l2jmobius.gameserver.entity.itemcontainer.ClanWarehouse;
 import org.l2jmobius.gameserver.entity.itemcontainer.ItemContainer;
 import org.l2jmobius.gameserver.entity.itemcontainer.PlayerWarehouse;
 import org.l2jmobius.gameserver.network.PacketLogger;
@@ -183,6 +184,13 @@ public class SendWareHouseDepositList extends ClientPacket
 		
 		if (accepted.isEmpty())
 		{
+			return;
+		}
+
+		// The clan or its warehouse can change after the NPC opens the dialog.
+		if ((warehouse instanceof ClanWarehouse clanWarehouse) && !clanWarehouse.isCurrentMemberWarehouse(player))
+		{
+			player.sendPacket(SystemMessageId.YOU_DO_NOT_HAVE_THE_RIGHT_TO_USE_THE_CLAN_WAREHOUSE);
 			return;
 		}
 
