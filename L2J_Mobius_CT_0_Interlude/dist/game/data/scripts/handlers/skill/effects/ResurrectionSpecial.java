@@ -69,7 +69,7 @@ public class ResurrectionSpecial extends AbstractEffect
 		final Player caster = effector.asPlayer();
 		if (effected.isPlayer())
 		{
-			player.reviveRequest(caster, false, _power);
+			player.reviveRequestWithFullRecovery(caster, _power);
 		}
 		
 		if (effected.isPet())

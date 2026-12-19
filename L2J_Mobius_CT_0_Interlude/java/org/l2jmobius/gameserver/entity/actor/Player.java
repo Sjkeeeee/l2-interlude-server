@@ -781,6 +781,7 @@ public class Player extends Playable
 	private int _reviveRequested = 0;
 	private double _revivePower = 0;
 	private boolean _revivePet = false;
+	private boolean _reviveRestoresVitals;
 	
 	private double _cpUpdateIncCheck = .0;
 	private double _cpUpdateDecCheck = .0;
@@ -10946,6 +10947,7 @@ public class Player extends Playable
 		_revivePet = false;
 		_reviveRequested = 0;
 		_revivePower = 0;
+		_reviveRestoresVitals = false;
 		
 		// Teleport summon to player.
 		if (isInsideZone(ZoneId.PEACE) && (_summon != null) && !_summon.isInsideZone(ZoneId.SIEGE))
@@ -10989,6 +10991,16 @@ public class Player extends Playable
 	
 	public void reviveRequest(Player reviver, boolean pet, int power)
 	{
+		reviveRequest(reviver, pet, power, false);
+	}
+
+	public void reviveRequestWithFullRecovery(Player reviver, int power)
+	{
+		reviveRequest(reviver, false, power, true);
+	}
+
+	private void reviveRequest(Player reviver, boolean pet, int power, boolean restoreVitals)
+	{
 		if (isResurrectionBlocked())
 		{
 			return;
@@ -11016,6 +11028,7 @@ public class Player extends Playable
 			_reviveRequested = 1;
 			_revivePower = Formulas.calculateSkillResurrectRestorePercent(power, reviver);
 			_revivePet = pet;
+			_reviveRestoresVitals = restoreVitals;
 			
 			final ConfirmDlg dlg = new ConfirmDlg(SystemMessageId.S1_IS_MAKING_AN_ATTEMPT_AT_RESURRECTION_DO_YOU_WANT_TO_CONTINUE_WITH_THIS_RESURRECTION.getId());
 			dlg.getSystemMessage().addPcName(reviver);
@@ -11034,6 +11047,7 @@ public class Player extends Playable
 		{
 			if (!_revivePet)
 			{
+				final boolean restoreVitals = _reviveRestoresVitals;
 				if (_revivePower != 0)
 				{
 					doRevive(_revivePower);
@@ -11041,6 +11055,11 @@ public class Player extends Playable
 				else
 				{
 					doRevive();
+				}
+
+				if (restoreVitals && !isDead())
+				{
+					setCurrentHpMp(getMaxHp(), getMaxMp());
 				}
 			}
 			else if (hasPet())
@@ -11059,6 +11078,7 @@ public class Player extends Playable
 		_revivePet = false;
 		_reviveRequested = 0;
 		_revivePower = 0;
+		_reviveRestoresVitals = false;
 	}
 	
 	public boolean isReviveRequested()
@@ -11075,6 +11095,7 @@ public class Player extends Playable
 	{
 		_reviveRequested = 0;
 		_revivePower = 0;
+		_reviveRestoresVitals = false;
 	}
 	
 	public void onActionRequest()

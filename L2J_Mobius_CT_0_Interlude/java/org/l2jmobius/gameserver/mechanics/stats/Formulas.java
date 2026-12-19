@@ -35,6 +35,7 @@ import org.l2jmobius.gameserver.data.sql.ClanHallTable;
 import org.l2jmobius.gameserver.data.xml.HitConditionBonusData;
 import org.l2jmobius.gameserver.data.xml.KarmaLossData;
 import org.l2jmobius.gameserver.entity.actor.Creature;
+import org.l2jmobius.gameserver.entity.actor.enums.creature.Position;
 import org.l2jmobius.gameserver.entity.actor.Player;
 import org.l2jmobius.gameserver.entity.actor.instance.Cubic;
 import org.l2jmobius.gameserver.entity.actor.instance.SiegeFlag;
@@ -566,7 +567,7 @@ public class Formulas
 		final double critDamMul = attacker.calcStat(Stat.CRITICAL_DAMAGE, 1, target, skill);
 		final double rndMul = Rnd.get(95, 105) / 100.0;
 		final double critDamPosMul = ((attacker.calcStat(Stat.CRITICAL_DAMAGE_POS, 1, target, skill) - 1) / 2) + 1; // Divided by 2 for blow types.
-		final double posMul = attacker.isBehind(target) ? 1.1 : (attacker.isInFrontOf(target) ? 1 : 1.025);
+		final double posMul = getBlowDamageFacingMultiplier(attacker, target, skill);
 		double pvpMul = 1;
 		if (isPvP)
 		{
@@ -1891,20 +1892,59 @@ public class Formulas
 		return getLethalRate(attacker, target, baseRate, magicLevel) > Rnd.get(1000);
 	}
 	
-	public static boolean calcBlowSuccess(Creature creature, Creature target, Skill skill)
+	// Only the six player dagger blows in the Interlude datapack use the reference sectors.
+	private static Position getSkillBlowFacing(Creature attacker, Creature target, Skill skill)
+	{
+		if (attacker.isPlayer())
+		{
+			switch (skill.getId())
+			{
+				case 16, 30, 263, 321, 344, 409:
+				{
+					final double bearing = Math.toDegrees(Math.atan2((double) attacker.getY() - target.getY(), (double) attacker.getX() - target.getX()));
+					return getDaggerFacing(bearing, (target.getHeading() & 0xFFFF) * (360.0 / 65536));
+				}
+			}
+		}
+		return Position.getPosition(attacker, target);
+	}
+
+	private static Position getDaggerFacing(double bearing, double targetHeading)
+	{
+		final double offset = Math.abs(Math.IEEEremainder(bearing - targetHeading, 360));
+		return (offset <= 60) ? Position.FRONT : ((offset >= 120) ? Position.BACK : Position.SIDE);
+	}
+
+	private static double getBlowDamageFacingMultiplier(Creature attacker, Creature target, Skill skill)
+	{
+		final Position position = getSkillBlowFacing(attacker, target, skill);
+		return getPhysicalPositionMultiplier(position == Position.BACK, position == Position.FRONT, true);
+	}
+
+	private static double getBlowLandChance(Creature attacker, Creature target, Skill skill)
 	{
 		final double blowChance = skill.getBlowChance();
 		if (blowChance <= 0)
 		{
+			return 0;
+		}
+
+		final double dexMod = BaseStat.DEX.calcBonus(attacker);
+		final double blowRateMul = attacker.calcStat(Stat.BLOW_RATE, 1, target, null);
+		final Position position = getSkillBlowFacing(attacker, target, skill);
+		return calcBlowChance(blowChance, dexMod, blowRateMul, position == Position.BACK, position == Position.FRONT, skill.getId() == 30);
+	}
+
+	public static boolean calcBlowSuccess(Creature attacker, Creature target, Skill skill)
+	{
+		if (skill.getBlowChance() <= 0)
+		{
 			return false;
 		}
-		
-		final double dexMod = BaseStat.DEX.calcBonus(creature);
-		final double blowRateMul = creature.calcStat(Stat.BLOW_RATE, 1, target, null);
-		final double rate = calcBlowChance(blowChance, dexMod, blowRateMul, creature.isBehind(target), creature.isInFrontOf(target), skill.getId() == 30);
+		final double rate = getBlowLandChance(attacker, target, skill);
 		return (Rnd.get(1000) / 10.0) < rate;
 	}
-	
+
 	public static List<BuffInfo> calcStealEffects(Creature target, int amount)
 	{
 		final List<BuffInfo> canceled = new ArrayList<>(amount);
