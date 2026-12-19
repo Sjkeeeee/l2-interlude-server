@@ -323,7 +323,7 @@ public abstract class ItemContainer
 	public static boolean isStackOverflow(int itemId, long current, long add)
 	{
 		final long max = itemId == Inventory.ADENA_ID ? Inventory.MAX_ADENA : Integer.MAX_VALUE;
-		return (add > 0) && ((current + add) > max);
+		return (add > 0) && ((current < 0) || (current > max) || (add > (max - current)));
 	}
 	
 	/**
