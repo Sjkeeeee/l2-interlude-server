@@ -115,6 +115,16 @@ public class SendWareHouseDepositList extends ClientPacket
 				}
 			});
 		}
+		else if (warehouse instanceof PlayerWarehouse personal)
+		{
+			personal.runMutation(() ->
+			{
+				if ((personal.getOwner() == player) && (player.getActiveWarehouse() == personal))
+				{
+					deposit(player, personal);
+				}
+			});
+		}
 		else
 		{
 			deposit(player, warehouse);

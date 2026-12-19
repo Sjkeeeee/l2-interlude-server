@@ -8423,7 +8423,7 @@ public class Player extends Playable
 		return _hennaDEX;
 	}
 	
-	public void autoSave()
+	public synchronized void autoSave()
 	{
 		storeMe();
 		
@@ -11791,26 +11791,29 @@ public class Player extends Playable
 			LOGGER.log(Level.SEVERE, "deleteMe()", e);
 		}
 		
-		// Update database with items in its inventory and remove them from the world.
-		try
+		synchronized (this)
 		{
-			_inventory.deleteMe();
+			// Update database with items in its inventory and remove them from the world.
+			try
+			{
+				_inventory.deleteMe();
+			}
+			catch (Exception e)
+			{
+				LOGGER.log(Level.SEVERE, "deleteMe()", e);
+			}
+
+			// Update database with items in its warehouse and remove them from the world.
+			try
+			{
+				getWarehouse().deleteMe();
+			}
+			catch (Exception e)
+			{
+				LOGGER.log(Level.SEVERE, "deleteMe()", e);
+			}
 		}
-		catch (Exception e)
-		{
-			LOGGER.log(Level.SEVERE, "deleteMe()", e);
-		}
-		
-		// Update database with items in its warehouse and remove them from the world.
-		try
-		{
-			getWarehouse().deleteMe();
-		}
-		catch (Exception e)
-		{
-			LOGGER.log(Level.SEVERE, "deleteMe()", e);
-		}
-		
+
 		try
 		{
 			_freight.deleteMe();
