@@ -75,6 +75,8 @@ public class Sailren extends Script
 	
 	// Location constants.
 	private static final Location LAIR_CENTER = new Location(27549, -6638, -2008);
+	private static final Location CLEANUP_EXIT_ONE = new Location(23575, -7727, -1272);
+	private static final Location CLEANUP_EXIT_TWO = new Location(23421, -8167, -1326);
 	
 	private static final Location VELOCIRAPTOR_BASE_LOCATION = new Location(27313, -6766, -1975);
 	private static final int VELOCIRAPTOR_SPAWN_RANDOM = 150;
@@ -427,7 +429,7 @@ public class Sailren extends Script
 	 * This method:
 	 * <ul>
 	 * <li>Resets raid status flags.</li>
-	 * <li>Teleports all players in the zone back to town.</li>
+	 * <li>Teleports all players in the zone outside the lair.</li>
 	 * <li>Removes all NPCs present inside the zone.</li>
 	 * </ul>
 	 * It is invoked either when the fight duration expires or when an inactivity timeout is triggered.
@@ -455,7 +457,7 @@ public class Sailren extends Script
 				
 				if (creature.isPlayer())
 				{
-					creature.teleToLocation(TeleportWhereType.TOWN);
+					creature.teleToLocation(getRandom(2) == 0 ? CLEANUP_EXIT_ONE : CLEANUP_EXIT_TWO);
 				}
 				else if (creature.isNpc())
 				{
