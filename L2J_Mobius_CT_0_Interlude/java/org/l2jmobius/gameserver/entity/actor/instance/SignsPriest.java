@@ -652,7 +652,10 @@ public class SignsPriest extends Npc
 						break;
 					}
 					
-					player.reduceAncientAdena(ItemProcessType.SELL, ancientAdenaConvert, this, true);
+					if (!player.reduceAncientAdena(ItemProcessType.SELL, ancientAdenaConvert, this, true))
+					{
+						break;
+					}
 					player.addAdena(ItemProcessType.BUY, ancientAdenaConvert, this, true);
 					showChatWindow(player, SevenSigns.SEVEN_SIGNS_HTML_PATH + "blkmrkt_5.htm");
 					break;
