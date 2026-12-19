@@ -22,8 +22,10 @@ package org.l2jmobius.gameserver.network.clientpackets;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
 
 import org.l2jmobius.gameserver.config.GeneralConfig;
 import org.l2jmobius.gameserver.config.PlayerConfig;
@@ -35,9 +37,9 @@ import org.l2jmobius.gameserver.entity.actor.Npc;
 import org.l2jmobius.gameserver.entity.actor.Player;
 import org.l2jmobius.gameserver.entity.item.enums.ItemProcessType;
 import org.l2jmobius.gameserver.entity.item.instance.Item;
-import org.l2jmobius.gameserver.entity.itemcontainer.ItemContainer;
 import org.l2jmobius.gameserver.entity.itemcontainer.PlayerInventory;
 import org.l2jmobius.gameserver.mechanics.multisell.Entry;
+import org.l2jmobius.gameserver.mechanics.multisell.ExchangeOutput;
 import org.l2jmobius.gameserver.mechanics.multisell.Ingredient;
 import org.l2jmobius.gameserver.mechanics.multisell.PreparedListContainer;
 import org.l2jmobius.gameserver.mechanics.options.Augmentation;
@@ -135,7 +137,8 @@ public class MultiSellChoose extends ClientPacket
 				
 				final PlayerInventory inv = player.getInventory();
 				long slots = 0;
-				long weight = 0; // long: count * amount * weight overflowed int and passed the weight check.
+				long weight = 0;
+				final Map<Integer, Long> stackCredits = new HashMap<>();
 				for (Ingredient e : entry.getProducts())
 				{
 					// Products are checked like ingredients (aCis rev 409 checks ingredients with count > Integer.MAX_VALUE / amount).
@@ -155,16 +158,17 @@ public class MultiSellChoose extends ClientPacket
 						return;
 					}
 					
+					final int quantity = e.getItemCount() * _amount;
 					if (!e.isStackable())
 					{
-						slots += e.getItemCount() * _amount;
+						slots += quantity;
 					}
-					else if (player.getInventory().getItemByItemId(e.getItemId()) == null)
+					else if (quantity > 0)
 					{
-						slots++;
+						stackCredits.merge(e.getItemId(), (long) quantity, Long::sum);
 					}
 					
-					weight += (long) e.getItemCount() * _amount * e.getWeight();
+					weight = ExchangeOutput.accumulateWeight(weight, quantity, e.getWeight());
 				}
 				
 				if (!inv.validateWeight(weight))
@@ -173,27 +177,26 @@ public class MultiSellChoose extends ClientPacket
 					return;
 				}
 				
-				if (!inv.validateCapacity(slots))
+				// Validate the full credit to each destination before taking any ingredients.
+				for (Map.Entry<Integer, Long> credit : stackCredits.entrySet())
 				{
-					player.sendPacket(SystemMessageId.YOUR_INVENTORY_IS_FULL);
-					return;
-				}
-				
-				// A product stack at its maximum (MAX_ADENA for adena) was clamped by changeCount and the rest was lost.
-				for (Ingredient e : entry.getProducts())
-				{
-					if ((e.getItemId() < 0) || !e.isStackable())
+					final Item existing = inv.getItemByItemId(credit.getKey());
+					if (existing == null)
 					{
-						continue;
+						slots++;
 					}
-					
-					final Item existing = inv.getItemByItemId(e.getItemId());
-					final long current = existing == null ? 0 : existing.getCount();
-					if (ItemContainer.isStackOverflow(e.getItemId(), current, (long) e.getItemCount() * _amount))
+					final int current = existing == null ? 0 : existing.getCount();
+					if (!ExchangeOutput.canCreditStack(credit.getKey(), current, credit.getValue()))
 					{
 						player.sendPacket(SystemMessageId.YOU_HAVE_EXCEEDED_THE_QUANTITY_THAT_CAN_BE_INPUTTED);
 						return;
 					}
+				}
+
+				if (!inv.validateCapacity(slots))
+				{
+					player.sendPacket(SystemMessageId.YOUR_INVENTORY_IS_FULL);
+					return;
 				}
 				
 				final List<Ingredient> ingredientsList = new ArrayList<>(entry.getIngredients().size());
@@ -479,7 +482,7 @@ public class MultiSellChoose extends ClientPacket
 				// finally, give the tax to the castle...
 				if ((npc != null) && (entry.getTaxAmount() > 0))
 				{
-					npc.getCastle().addToTreasury(entry.getTaxAmount() * _amount);
+					npc.getCastle().addToTreasury((long) entry.getTaxAmount() * _amount);
 				}
 				break;
 			}

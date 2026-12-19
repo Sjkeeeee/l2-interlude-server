@@ -1,8 +1,10 @@
 import java.nio.file.Files;
 import java.nio.file.Path;
 
+import org.l2jmobius.gameserver.config.PlayerConfig;
 import org.l2jmobius.gameserver.entity.itemcontainer.Inventory;
 import org.l2jmobius.gameserver.entity.itemcontainer.ItemContainer;
+import org.l2jmobius.gameserver.mechanics.multisell.ExchangeOutput;
 import org.l2jmobius.gameserver.network.clientpackets.MultiSellChoose;
 
 /**
@@ -19,6 +21,9 @@ public final class ItemOperationGuardSmoke
 	
 	public static void main(String[] args) throws Exception
 	{
+		// No GameServer config startup in this JVM; set the shipped limit before Inventory initializes.
+		PlayerConfig.MAX_ADENA = 2_000_000_000;
+
 		// Multisell: count * amount must stay positive and fit in an int.
 		check("multisell amount 0", MultiSellChoose.isCountOverflow(1, 0));
 		check("multisell amount -1", MultiSellChoose.isCountOverflow(1, -1));
@@ -43,8 +48,21 @@ public final class ItemOperationGuardSmoke
 		check("stack exactly max", !ItemContainer.isStackOverflow(1864, Integer.MAX_VALUE - 1, 1));
 		check("stack normal", !ItemContainer.isStackOverflow(1864, 5, 2));
 		
+		// Prepared exchange outputs aggregate all credits to one stack.
+		check("exchange adena credit at limit", ExchangeOutput.canCreditStack(adena, Inventory.MAX_ADENA - 5, 2L + 3));
+		check("exchange total adena credit beyond limit", !ExchangeOutput.canCreditStack(adena, Inventory.MAX_ADENA - 5, 2L + 4));
+		check("exchange existing ordinary stack credit", ExchangeOutput.canCreditStack(1864, 8, 3L + 9));
+		check("exchange exact ordinary stack credit", ExchangeOutput.canCreditStack(1864, 2, (long) Integer.MAX_VALUE - 2));
+		check("exchange total stack credit stays wide", !ExchangeOutput.canCreditStack(1864, 0, 2L * Integer.MAX_VALUE));
+		check("exchange credit handles Long.MAX_VALUE", !ExchangeOutput.canCreditStack(1864, 1, Long.MAX_VALUE));
+		check("exchange invalid credit rejected", !ExchangeOutput.canCreditStack(1864, 1, -1));
+		check("exchange weight preserves normal sums", ExchangeOutput.accumulateWeight(50, 25, 4) == 150);
+		final long overweight = (long) Integer.MAX_VALUE + 1;
+		check("exchange huge output weight is bounded", ExchangeOutput.accumulateWeight(0, Integer.MAX_VALUE, Integer.MAX_VALUE) == overweight);
+		check("exchange heavy sums stay bounded", ExchangeOutput.accumulateWeight(overweight, Integer.MAX_VALUE, Integer.MAX_VALUE) == overweight);
+
 		// Source guards per handler.
-		guard("MultiSellChoose.java", "(_amount < 1) || (_amount > GeneralConfig.MULTISELL_AMOUNT_LIMIT)", "list.getListId() != _listId", "isCountOverflow(e.getItemCount(), _amount)", "ItemContainer.isStackOverflow(e.getItemId(), current", "npc.canInteract(player)", "ServerStage.isShopLocked");
+		guard("MultiSellChoose.java", "(_amount < 1) || (_amount > GeneralConfig.MULTISELL_AMOUNT_LIMIT)", "list.getListId() != _listId", "isCountOverflow(e.getItemCount(), _amount)", "stackCredits.merge", "ExchangeOutput.canCreditStack(", "ExchangeOutput.accumulateWeight(", "addToTreasury((long)", "npc.canInteract(player)", "ServerStage.isShopLocked");
 		guard("SetPrivateStoreListSell.java", "(cnt < 1) || (price < 0)", "player.getActiveTradeList() != null", "(MAX_ADENA / _count) < _price");
 		guard("SetPrivateStoreListBuy.java", "(cnt < 1) || (price < 0)", "totalCost > player.getAdena()");
 		guard("RequestPrivateStoreBuy.java", "(cnt < 1) || (price < 0)", "getClientDialog(ClientDialog.Type.PRIVATE_BUY)", "dialog.source() != storePlayer");
