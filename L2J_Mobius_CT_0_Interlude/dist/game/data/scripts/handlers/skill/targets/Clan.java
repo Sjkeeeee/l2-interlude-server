@@ -26,6 +26,7 @@ import org.l2jmobius.gameserver.entity.actor.Npc;
 import org.l2jmobius.gameserver.entity.actor.Player;
 import org.l2jmobius.gameserver.entity.clan.ClanMember;
 import org.l2jmobius.gameserver.handler.ITargetTypeHandler;
+import org.l2jmobius.gameserver.mechanics.effects.EffectType;
 import org.l2jmobius.gameserver.mechanics.skill.Skill;
 import org.l2jmobius.gameserver.mechanics.skill.targets.TargetType;
 
@@ -131,7 +132,10 @@ public class Clan implements ITargetTypeHandler
 				return targetList;
 			}
 			
-			for (Npc newTarget : World.getVisibleObjectsInRange(creature, Npc.class, skill.getCastRange()))
+			// Clan healing can define an affect radius without a separate cast range.
+			final int castRange = skill.getCastRange();
+			final int radius = ((castRange < 0) && (skill.getAffectRange() > 0) && skill.hasEffectType(EffectType.HEAL)) ? skill.getAffectRange() : castRange;
+			for (Npc newTarget : World.getVisibleObjectsInRange(creature, Npc.class, radius))
 			{
 				if (newTarget.isNpc() && npc.isInMyClan(newTarget))
 				{
