@@ -250,7 +250,7 @@ public class Q00419_GetAPet extends Quest
 		final int[] drop = DROPLIST.get(npc.getId());
 		if (hasQuestItems(player, drop[0] - 5))
 		{
-			if (getQuestItemsCount(player, drop[0]) < 50)
+			if ((getQuestItemsCount(player, drop[0]) < 50) && (getRandom(1000000) < drop[1]))
 			{
 				giveItems(player, drop[0], 1);
 				if (getQuestItemsCount(player, drop[0]) < 50)
