@@ -74,7 +74,7 @@ public class GameTimeTaskManager extends Thread
 	@Override
 	public void run()
 	{
-		while (true)
+		while (!isInterrupted())
 		{
 			_gameTicks = (int) ((System.currentTimeMillis() - _referenceTime) / MILLIS_IN_TICK);
 			_gameTime = (_gameTicks % TICKS_PER_IG_DAY) / MILLIS_IN_TICK;
@@ -122,7 +122,8 @@ public class GameTimeTaskManager extends Thread
 			}
 			catch (InterruptedException e)
 			{
-				// Ignore.
+				interrupt();
+				return;
 			}
 		}
 	}

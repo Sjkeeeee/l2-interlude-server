@@ -68,6 +68,11 @@ public class PacketExecutor<T extends Client<Connection<T>>>
 	 */
 	public void execute(ReadablePacket<T> packet)
 	{
+		if (_executor.isShutdown())
+		{
+			return;
+		}
+
 		final T client = packet.getClient();
 		if (client == null)
 		{
@@ -86,13 +91,34 @@ public class PacketExecutor<T extends Client<Connection<T>>>
 			}
 			return;
 		}
+
+		if (_executor.isShutdown())
+		{
+			queue.clear();
+			return;
+		}
 		
 		if (queue.tryClaim())
 		{
 			if (!submit(new DrainTask(queue)))
 			{
+				queue.clear();
 				queue.release();
 			}
+		}
+	}
+
+	public boolean stopAndAwait(long timeoutMillis)
+	{
+		_executor.shutdown();
+		try
+		{
+			return _executor.awaitTermination(timeoutMillis, TimeUnit.MILLISECONDS);
+		}
+		catch (InterruptedException e)
+		{
+			Thread.currentThread().interrupt();
+			return false;
 		}
 	}
 	
@@ -105,7 +131,10 @@ public class PacketExecutor<T extends Client<Connection<T>>>
 		}
 		catch (RejectedExecutionException e)
 		{
-			LOGGER.log(Level.WARNING, "Failed to submit packet task.", e);
+			if (!_executor.isShutdown())
+			{
+				LOGGER.log(Level.WARNING, "Failed to submit packet task.", e);
+			}
 			return false;
 		}
 	}
@@ -149,6 +178,13 @@ public class PacketExecutor<T extends Client<Connection<T>>>
 			int processed = 0;
 			while (true)
 			{
+				if (_executor.isShutdown())
+				{
+					_queue.clear();
+					_queue.release();
+					return;
+				}
+
 				final ReadablePacket<?> packet = _queue.poll();
 				if (packet == null)
 				{
@@ -171,6 +207,7 @@ public class PacketExecutor<T extends Client<Connection<T>>>
 					{
 						if (!submit(this))
 						{
+						_queue.clear();
 							_queue.release();
 						}
 						return;
@@ -181,7 +218,7 @@ public class PacketExecutor<T extends Client<Connection<T>>>
 		}
 	}
 	
-	private static class SinglePacketTask implements Runnable
+	private class SinglePacketTask implements Runnable
 	{
 		private final ReadablePacket<?> _packet;
 		
@@ -193,7 +230,10 @@ public class PacketExecutor<T extends Client<Connection<T>>>
 		@Override
 		public void run()
 		{
-			runPacket(_packet);
+			if (!_executor.isShutdown())
+			{
+				runPacket(_packet);
+			}
 		}
 	}
 }

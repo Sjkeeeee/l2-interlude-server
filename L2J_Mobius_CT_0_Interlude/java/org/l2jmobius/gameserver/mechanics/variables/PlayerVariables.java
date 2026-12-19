@@ -175,59 +175,14 @@ public class PlayerVariables extends AbstractVariables
 		
 		try
 		{
-			try (Connection con = DatabaseFactory.getConnection())
+			try
 			{
-				// Single transaction, a failed batch is rolled back when the connection closes.
-				con.setAutoCommit(false);
-				
-				if (!_deleted.isEmpty())
-				{
-					try (PreparedStatement st = con.prepareStatement(DELETE_QUERY))
-					{
-						final List<String> sortedDeleted = new ArrayList<>(_deleted);
-						sortedDeleted.sort(null);
-						for (String name : sortedDeleted)
-						{
-							st.setInt(1, _objectId);
-							st.setString(2, name);
-							st.addBatch();
-						}
-						
-						st.executeBatch();
-					}
-				}
-				
-				if (!_added.isEmpty() || !_modified.isEmpty())
-				{
-					final TreeSet<String> allChanges = new TreeSet<>();
-					allChanges.addAll(_added);
-					allChanges.addAll(_modified);
-					try (PreparedStatement st = con.prepareStatement(UPSERT_QUERY))
-					{
-						for (String name : allChanges)
-						{
-							final Object value = getSet().get(name);
-							if (value != null)
-							{
-								st.setInt(1, _objectId);
-								st.setString(2, name);
-								st.setString(3, String.valueOf(value));
-								st.addBatch();
-							}
-						}
-						
-						st.executeBatch();
-					}
-				}
-				
-				con.commit();
-				
-				// Clear tracking after successful save.
+				DatabaseFactory.writeTransaction(this::writeChanges);
 				clearChangeTracking();
 				compareAndSetChanges(true, false);
 				return true;
 			}
-			catch (SQLException e)
+			catch (SQLException | RuntimeException e)
 			{
 				LOGGER.log(Level.WARNING, getClass().getSimpleName() + ": Could not update variables for: " + _objectId, e);
 				return false;
@@ -238,7 +193,50 @@ public class PlayerVariables extends AbstractVariables
 			_saveLock.unlock();
 		}
 	}
-	
+
+	private void writeChanges(Connection con) throws SQLException
+	{
+		if (!_deleted.isEmpty())
+		{
+			try (PreparedStatement st = con.prepareStatement(DELETE_QUERY))
+			{
+				final List<String> sortedDeleted = new ArrayList<>(_deleted);
+				sortedDeleted.sort(null);
+				for (String name : sortedDeleted)
+				{
+					st.setInt(1, _objectId);
+					st.setString(2, name);
+					st.addBatch();
+				}
+
+				st.executeBatch();
+			}
+		}
+
+		if (!_added.isEmpty() || !_modified.isEmpty())
+		{
+			final TreeSet<String> allChanges = new TreeSet<>();
+			allChanges.addAll(_added);
+			allChanges.addAll(_modified);
+			try (PreparedStatement st = con.prepareStatement(UPSERT_QUERY))
+			{
+				for (String name : allChanges)
+				{
+					final Object value = getSet().get(name);
+					if (value != null)
+					{
+						st.setInt(1, _objectId);
+						st.setString(2, name);
+						st.setString(3, String.valueOf(value));
+						st.addBatch();
+					}
+				}
+
+				st.executeBatch();
+			}
+		}
+	}
+
 	public boolean deleteMe()
 	{
 		_saveLock.lock();

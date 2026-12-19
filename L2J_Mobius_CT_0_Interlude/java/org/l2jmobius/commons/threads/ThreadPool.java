@@ -22,6 +22,7 @@ package org.l2jmobius.commons.threads;
 
 import java.lang.Thread.UncaughtExceptionHandler;
 import java.util.concurrent.LinkedBlockingQueue;
+import java.util.concurrent.Future;
 import java.util.concurrent.RejectedExecutionHandler;
 import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.ScheduledThreadPoolExecutor;
@@ -72,7 +73,7 @@ public class ThreadPool
 		// Configure High Priority ScheduledThreadPoolExecutor.
 		if (ThreadConfig.HIGH_PRIORITY_SCHEDULED_THREAD_POOL_SIZE > 0)
 		{
-			HIGH_PRIORITY_SCHEDULED_POOL = new ScheduledThreadPoolExecutor(ThreadConfig.HIGH_PRIORITY_SCHEDULED_THREAD_POOL_SIZE, new ThreadProvider("L2jMobius High Priority ScheduledThread", ThreadPriority.PRIORITY_8), new ThreadPoolExecutor.CallerRunsPolicy());
+			HIGH_PRIORITY_SCHEDULED_POOL = new ScheduledThreadPoolExecutor(ThreadConfig.HIGH_PRIORITY_SCHEDULED_THREAD_POOL_SIZE, new ThreadProvider("L2jMobius High Priority ScheduledThread", ThreadPriority.PRIORITY_8), new RejectedExecutionHandlerImpl());
 			HIGH_PRIORITY_SCHEDULED_POOL.setRemoveOnCancelPolicy(true);
 			LOGGER.info(StringUtil.concat("...scheduled pool executor with ", String.valueOf(ThreadConfig.HIGH_PRIORITY_SCHEDULED_THREAD_POOL_SIZE), " high priority threads."));
 		}
@@ -234,6 +235,42 @@ public class ThreadPool
 			LOGGER.warning(StringUtil.concat("ThreadPool: Exception occurred during shutdown: ", t.getMessage()));
 		}
 	}
+
+	/** Stops background work and allows writes already in progress to finish. */
+	public static boolean shutdownForPersistence(long timeoutMillis)
+	{
+		for (ScheduledThreadPoolExecutor pool : new ScheduledThreadPoolExecutor[] { SCHEDULED_POOL, HIGH_PRIORITY_SCHEDULED_POOL })
+		{
+			if (pool != null)
+			{
+				pool.setExecuteExistingDelayedTasksAfterShutdownPolicy(false);
+				pool.setContinueExistingPeriodicTasksAfterShutdownPolicy(false);
+				pool.shutdown();
+			}
+		}
+		if (INSTANT_POOL != null)
+		{
+			INSTANT_POOL.shutdown();
+		}
+
+		final long deadline = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(timeoutMillis);
+		try
+		{
+			for (ThreadPoolExecutor pool : new ThreadPoolExecutor[] { SCHEDULED_POOL, HIGH_PRIORITY_SCHEDULED_POOL, INSTANT_POOL })
+			{
+				if ((pool != null) && !pool.awaitTermination(Math.max(0, deadline - System.nanoTime()), TimeUnit.NANOSECONDS))
+				{
+					return false;
+				}
+			}
+			return true;
+		}
+		catch (InterruptedException e)
+		{
+			Thread.currentThread().interrupt();
+			return false;
+		}
+	}
 	
 	/**
 	 * Handles tasks rejected by ThreadPoolExecutor by running them in new thread or current thread.<br>
@@ -248,6 +285,10 @@ public class ThreadPool
 		{
 			if (executor.isShutdown())
 			{
+				if (runnable instanceof Future<?> future)
+				{
+					future.cancel(false);
+				}
 				return;
 			}
 			

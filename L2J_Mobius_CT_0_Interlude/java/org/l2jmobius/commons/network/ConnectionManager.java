@@ -54,6 +54,7 @@ public class ConnectionManager<T extends Client<Connection<T>>>
 	private final ConnectionConfig _config;
 	private final WriteHandler<T> _writeHandler;
 	private final ReadHandler<T> _readHandler;
+	private final PacketExecutor<T> _packetExecutor;
 	private final Function<Connection<T>, T> _clientFactory;
 	
 	/**
@@ -67,7 +68,8 @@ public class ConnectionManager<T extends Client<Connection<T>>>
 	{
 		_config = new ConnectionConfig(address);
 		_clientFactory = clientFactory;
-		_readHandler = new ReadHandler<>(packetHandler, new PacketExecutor<>(_config));
+		_packetExecutor = new PacketExecutor<>(_config);
+		_readHandler = new ReadHandler<>(packetHandler, _packetExecutor);
 		_writeHandler = new WriteHandler<>();
 		
 		// Bounded thread pool: core == max == threadPoolSize; idle threads kept alive for 1 minute.
@@ -84,26 +86,42 @@ public class ConnectionManager<T extends Client<Connection<T>>>
 		_socketChannel.accept(null, new AcceptConnectionHandler());
 	}
 	
-	/**
-	 * Stops accepting new connections and shuts down the channel group.<br>
-	 * Waits up to {@link ConnectionConfig#shutdownWaitTime} ms for in-flight I/O to complete.
-	 */
-	public void shutdown()
+	public boolean quiescePackets()
+	{
+		try
+		{
+			_socketChannel.close();
+			return _packetExecutor.stopAndAwait(_config.shutdownWaitTime);
+		}
+		catch (IOException e)
+		{
+			_packetExecutor.stopAndAwait(_config.shutdownWaitTime);
+			return false;
+		}
+	}
+
+	/** Shuts down I/O after the final packets have been sent. */
+	public boolean shutdown()
 	{
 		try
 		{
 			_socketChannel.close();
 			_group.shutdown();
-			_group.awaitTermination(_config.shutdownWaitTime, TimeUnit.MILLISECONDS);
-			_group.shutdownNow();
+			if (!_group.awaitTermination(_config.shutdownWaitTime, TimeUnit.MILLISECONDS))
+			{
+				_group.shutdownNow();
+				return _group.awaitTermination(_config.shutdownWaitTime, TimeUnit.MILLISECONDS);
+			}
+			return true;
 		}
 		catch (InterruptedException e)
 		{
 			Thread.currentThread().interrupt();
+			return false;
 		}
-		catch (Exception e)
+		catch (IOException e)
 		{
-			// Best-effort shutdown; errors here are not actionable.
+			return false;
 		}
 	}
 	
@@ -140,6 +158,12 @@ public class ConnectionManager<T extends Client<Connection<T>>>
 			
 			try
 			{
+				if (!_socketChannel.isOpen())
+				{
+					channel.close();
+					return;
+				}
+
 				channel.setOption(StandardSocketOptions.TCP_NODELAY, !_config.useNagle);
 				
 				final Connection<T> connection = new Connection<>(channel, _readHandler, _writeHandler, _config);

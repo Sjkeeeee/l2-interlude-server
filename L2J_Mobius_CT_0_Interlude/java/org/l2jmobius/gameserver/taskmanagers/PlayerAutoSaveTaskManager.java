@@ -22,6 +22,7 @@ package org.l2jmobius.gameserver.taskmanagers;
 
 import java.util.Iterator;
 import java.util.Map;
+import java.util.Set;
 import java.util.Map.Entry;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -83,6 +84,12 @@ public class PlayerAutoSaveTaskManager implements Runnable
 		_working = false;
 	}
 	
+	/** Includes restored actors still entering the world. Read only once writers drain. */
+	public Set<Player> snapshotPlayers()
+	{
+		return Set.copyOf(PLAYER_TIMES.keySet());
+	}
+
 	public void add(Player player)
 	{
 		PLAYER_TIMES.put(player, System.currentTimeMillis() + GeneralConfig.CHAR_DATA_STORE_INTERVAL);

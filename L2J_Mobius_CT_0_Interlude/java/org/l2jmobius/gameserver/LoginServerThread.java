@@ -25,6 +25,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.math.BigInteger;
+import java.net.InetSocketAddress;
 import java.net.Socket;
 import java.net.SocketException;
 import java.net.UnknownHostException;
@@ -107,7 +108,7 @@ public class LoginServerThread extends Thread
 	private final List<String> _hosts;
 	
 	// Connection state.
-	private Socket _socket;
+	private volatile Socket _socket;
 	private OutputStream _out;
 	private NewCrypt _blowfish;
 	private byte[] _hexID;
@@ -161,7 +162,14 @@ public class LoginServerThread extends Thread
 			{
 				// Establish connection to login server.
 				LOGGER.info(getClass().getSimpleName() + ": Connecting to login on " + _hostname + ":" + _port);
-				_socket = new Socket(_hostname, _port);
+				final Socket socket = new Socket();
+				_socket = socket;
+				if (isInterrupted())
+				{
+					socket.close();
+					return;
+				}
+				socket.connect(new InetSocketAddress(_hostname, _port));
 				final InputStream in = _socket.getInputStream();
 				_out = new BufferedOutputStream(_socket.getOutputStream());
 				
@@ -374,15 +382,24 @@ public class LoginServerThread extends Thread
 			}
 			catch (UnknownHostException e)
 			{
-				LOGGER.log(Level.WARNING, getClass().getSimpleName() + ": Unknown host: ", e);
+				if (!isInterrupted())
+				{
+					LOGGER.log(Level.WARNING, getClass().getSimpleName() + ": Unknown host: ", e);
+				}
 			}
 			catch (SocketException e)
 			{
-				LOGGER.warning(getClass().getSimpleName() + ": LoginServer not available, trying to reconnect...");
+				if (!isInterrupted())
+				{
+					LOGGER.warning(getClass().getSimpleName() + ": LoginServer not available, trying to reconnect...");
+				}
 			}
 			catch (IOException e)
 			{
-				LOGGER.log(Level.WARNING, getClass().getSimpleName() + ": Disconnected from Login, trying to reconnect: ", e);
+				if (!isInterrupted())
+				{
+					LOGGER.log(Level.WARNING, getClass().getSimpleName() + ": Disconnected from Login, trying to reconnect: ", e);
+				}
 			}
 			finally
 			{
@@ -410,6 +427,24 @@ public class LoginServerThread extends Thread
 			{
 				Thread.currentThread().interrupt();
 				break;
+			}
+		}
+	}
+
+	@Override
+	public void interrupt()
+	{
+		super.interrupt();
+		final Socket socket = _socket;
+		if (socket != null)
+		{
+			try
+			{
+				socket.close();
+			}
+			catch (IOException e)
+			{
+				LOGGER.log(Level.FINE, "Could not close the LoginServer socket.", e);
 			}
 		}
 	}
@@ -610,7 +645,7 @@ public class LoginServerThread extends Thread
 	 */
 	private void sendPacket(SimpleWritablePacket packet)
 	{
-		if ((_blowfish == null) || (_socket == null) || _socket.isClosed())
+		if (isInterrupted() || (_blowfish == null) || (_socket == null) || _socket.isClosed())
 		{
 			return;
 		}

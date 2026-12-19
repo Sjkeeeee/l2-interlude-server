@@ -92,6 +92,14 @@ public class ClientPacketQueue
 	{
 		return _queue.isEmpty();
 	}
+
+	void clear()
+	{
+		while (poll() != null)
+		{
+			// Keep the queue size consistent with concurrent offers.
+		}
+	}
 	
 	public int size()
 	{
