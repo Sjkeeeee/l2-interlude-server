@@ -134,7 +134,7 @@ public class RequestPackageSend extends ClientPacket
 		final ItemContainer warehouse = new PlayerFreight(_objectId);
 
 		long currentAdena = player.getAdena();
-		int slots = 0;
+		long slots = 0;
 		
 		for (ItemHolder itemHolder : _items)
 		{
@@ -152,7 +152,9 @@ public class RequestPackageSend extends ClientPacket
 			{
 				currentAdena -= itemHolder.getCount();
 			}
-			else if (!item.isStackable())
+
+			// Adena still needs a slot if no stack already exists in the destination.
+			if (!item.isStackable())
 			{
 				slots += itemHolder.getCount();
 			}
