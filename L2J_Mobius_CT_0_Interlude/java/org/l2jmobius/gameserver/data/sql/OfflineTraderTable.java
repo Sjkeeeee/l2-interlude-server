@@ -23,6 +23,7 @@ package org.l2jmobius.gameserver.data.sql;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.Calendar;
 import java.util.logging.Level;
@@ -66,16 +67,95 @@ public class OfflineTraderTable
 	{
 	}
 	
-	public void storeOffliners()
+	/**
+	 * Replace one stopped-server store snapshot as a single database operation.
+	 * An incomplete write must not erase the last durable snapshot.
+	 */
+	public boolean storeOffliners()
 	{
-		try (Connection con = DatabaseFactory.getConnection();
-			PreparedStatement stm1 = con.prepareStatement(CLEAR_OFFLINE_TABLE);
+		Connection connection = null;
+		boolean begun = false;
+		boolean commitAttempted = false;
+		boolean discarded = false;
+		try
+		{
+			connection = DatabaseFactory.getConnection();
+			if ((connection == null) || !connection.getAutoCommit())
+			{
+				throw new SQLException("Offline shops require a fresh database connection.");
+			}
+			try (Statement tableCheck = connection.createStatement();
+				ResultSet tables = tableCheck.executeQuery("SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME IN ('character_offline_trade','character_offline_trade_items') AND ENGINE='InnoDB'"))
+			{
+				if (!tables.next() || (tables.getInt(1) != 2))
+				{
+					throw new SQLException("Offline shop snapshot requires two InnoDB tables.");
+				}
+			}
+			connection.setAutoCommit(false);
+			begun = true;
+			writeOfflineSnapshot(connection);
+			commitAttempted = true;
+			connection.commit();
+			LOGGER.info(getClass().getSimpleName() + ": Offline traders stored.");
+			return true;
+		}
+		catch (Exception problem)
+		{
+			boolean uncertain = (connection != null) && (!begun || commitAttempted);
+			if (begun)
+			{
+				try
+				{
+					connection.rollback();
+				}
+				catch (Exception rollbackError)
+				{
+					uncertain = true;
+					problem.addSuppressed(rollbackError);
+				}
+			}
+			if (uncertain)
+			{
+				try
+				{
+					DatabaseFactory.discardConnection(connection);
+					discarded = true;
+				}
+				catch (RuntimeException discardError)
+				{
+					problem.addSuppressed(discardError);
+				}
+			}
+			LOGGER.log(Level.WARNING, uncertain ? "Offline shop snapshot outcome could not be confirmed." : "Offline shop snapshot was not replaced.", problem);
+			return false;
+		}
+		finally
+		{
+			if ((connection != null) && !discarded)
+			{
+				try
+				{
+					connection.close();
+				}
+				catch (SQLException closeError)
+				{
+					LOGGER.log(Level.WARNING, "Could not return offline shop snapshot connection.", closeError);
+				}
+			}
+		}
+	}
+
+	private void writeOfflineSnapshot(Connection con) throws java.sql.SQLException
+	{
+		try (PreparedStatement stm1 = con.prepareStatement(CLEAR_OFFLINE_TABLE);
 			PreparedStatement stm2 = con.prepareStatement(CLEAR_OFFLINE_TABLE_ITEMS);
 			PreparedStatement stm3 = con.prepareStatement(SAVE_OFFLINE_STATUS);
 			PreparedStatement stmItems = con.prepareStatement(SAVE_ITEMS))
 		{
-			stm1.execute();
+			// Per-player updates already acquire item-table locks before status-table locks.
 			stm2.execute();
+			stm1.execute();
 			for (Player pc : World.getPlayers())
 			{
 				try
@@ -167,23 +247,16 @@ public class OfflineTraderTable
 						stm3.setString(4, title);
 						stm3.executeUpdate();
 						stm3.clearParameters();
-						// No need to call con.commit() as HikariCP autocommit is true.
 					}
 				}
 				catch (Exception e)
 				{
-					LOGGER.log(Level.WARNING, getClass().getSimpleName() + ": Error while saving offline trader: " + pc.getObjectId() + " " + e, e);
+					throw new SQLException("Could not save offline shop for character " + pc.getObjectId() + ".", e);
 				}
 			}
-			
-			LOGGER.info(getClass().getSimpleName() + ": Offline traders stored.");
-		}
-		catch (Exception e)
-		{
-			LOGGER.log(Level.WARNING, getClass().getSimpleName() + ": Error while saving offline traders: " + e, e);
 		}
 	}
-	
+
 	public void restoreOfflineTraders()
 	{
 		LOGGER.info(getClass().getSimpleName() + ": Loading offline traders...");

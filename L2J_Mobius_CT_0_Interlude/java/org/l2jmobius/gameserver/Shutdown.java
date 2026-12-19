@@ -351,8 +351,10 @@ public class Shutdown extends Thread
 		{
 			if ((OfflineTradeConfig.OFFLINE_TRADE_ENABLE || OfflineTradeConfig.OFFLINE_CRAFT_ENABLE) && OfflineTradeConfig.RESTORE_OFFLINERS && !OfflineTradeConfig.STORE_OFFLINE_TRADE_IN_REALTIME)
 			{
-				OfflineTraderTable.getInstance().storeOffliners();
-				LOGGER.info("Offline Traders Table: Offline shops stored(" + tc.getEstimatedTimeAndRestartCounter() + "ms).");
+				if (OfflineTraderTable.getInstance().storeOffliners())
+				{
+					LOGGER.info("Offline Traders Table: Offline shops stored(" + tc.getEstimatedTimeAndRestartCounter() + "ms).");
+				}
 			}
 		}
 		catch (Throwable t)
