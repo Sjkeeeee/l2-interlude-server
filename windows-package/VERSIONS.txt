@@ -1,8 +1,8 @@
 L2Mobius-Interlude-Server package - pinned versions
 ===================================================
-Server        : fork Sjkeeeee/l2-interlude-server, stage 6
+Server        : fork Sjkeeeee/l2-interlude-server, stage 7 baseline (v-stage7-codex5)
                 https://github.com/Sjkeeeee/l2-interlude-server
-Source commit : f21d97d6dd378ee3d25f68345f6d38a1e2feadd6 (code; exact package revision is recorded with its SHA-256)
+Source commit : fe9788f288845014f231ebc0d526ed3adb245423 (server code; exact package revision is listed in the Release)
                 L2J_Mobius CT_0_Interlude with phantom players, server stages, rate presets,
                 quest and siege fixes, headless startup, auto-restart and DB backups
                 built with Eclipse Temurin 27.0.1.1+4 + Ant 1.10.15
