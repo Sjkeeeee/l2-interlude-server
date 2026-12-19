@@ -769,14 +769,7 @@ public class GeoEngine
 		final int targetGeoY = getGeoY(toY);
 		final int nearestToZ = getNearestZ(targetGeoX, targetGeoY, toZ);
 		
-		// Door checks.
-		if (DoorData.getInstance().checkIfDoorsBetween(fromX, fromY, nearestFromZ, toX, toY, nearestToZ, instanceId, false))
-		{
-			return false;
-		}
-		
-		// Fence checks.
-		if (FenceData.getInstance().checkIfFenceBetween(fromX, fromY, nearestFromZ, toX, toY, nearestToZ, instanceId))
+		if (isMovementObstacleBetween(fromX, fromY, nearestFromZ, toX, toY, nearestToZ, instanceId))
 		{
 			return false;
 		}
@@ -832,6 +825,12 @@ public class GeoEngine
 		return !hasGeoPos(previousX, previousY) || (previousZ == nearestToZ);
 	}
 	
+	/** Checks dynamic obstacles on a movement segment whose endpoint heights have been resolved. */
+	public boolean isMovementObstacleBetween(int x, int y, int z, int tx, int ty, int tz, int instanceId)
+	{
+		return DoorData.getInstance().checkIfDoorsBetween(x, y, z, tx, ty, tz, instanceId, false) || FenceData.getInstance().checkIfFenceBetween(x, y, z, tx, ty, tz, instanceId);
+	}
+
 	/**
 	 * Checks if it is possible to move from one location to another.
 	 * @param from The {@code ILocational} to start checking from

@@ -199,12 +199,29 @@ public class PathFinding
 			return null;
 		}
 		
-		if ((path.size() < 3) || (GeoEngineConfig.MAX_POSTFILTER_PASSES <= 0))
+		if ((path.size() >= 3) && (GeoEngineConfig.MAX_POSTFILTER_PASSES > 0))
 		{
-			return path;
+			path = applyPostFiltering(path, x, y, gz, instanceId, playable);
 		}
-		
-		return applyPostFiltering(path, x, y, z, instanceId, playable);
+
+		// A* runs on terrain only. Check the actual route with doors and fences,
+		// including one- and two-waypoint paths that bypass the shortcut filter.
+		int fromX = x;
+		int fromY = y;
+		int fromZ = gz;
+		for (int index = 0; index < (path.size() - 1); index++)
+		{
+			final GeoLocation next = path.get(index);
+			if (geoEngine.isMovementObstacleBetween(fromX, fromY, fromZ, next.getX(), next.getY(), next.getZ(), instanceId))
+			{
+				return null;
+			}
+
+			fromX = next.getX();
+			fromY = next.getY();
+			fromZ = next.getZ();
+		}
+		return geoEngine.isMovementObstacleBetween(fromX, fromY, fromZ, tx, ty, gtz, instanceId) ? null : path;
 	}
 	
 	/**
