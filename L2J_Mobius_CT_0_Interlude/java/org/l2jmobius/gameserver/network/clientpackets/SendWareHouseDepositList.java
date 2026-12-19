@@ -23,8 +23,10 @@ package org.l2jmobius.gameserver.network.clientpackets;
 import static org.l2jmobius.gameserver.entity.itemcontainer.Inventory.ADENA_ID;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import org.l2jmobius.gameserver.config.PlayerConfig;
@@ -173,10 +175,11 @@ public class SendWareHouseDepositList extends ClientPacket
 			return;
 		}
 		
-		// Freight price from config or normal price per item slot (30).
+		// NPC warehouse deposit charges per accepted selection.
 		final int feePerItem = 30;
-		int currentAdena = player.getAdena();
-		int slots = 0;
+		long currentAdena = player.getAdena();
+		long slots = 0;
+		final Map<Integer, Long> stackCredits = new HashMap<>();
 		final List<ItemHolder> accepted = new ArrayList<>(_items.size());
 		for (ItemHolder itemHolder : _items)
 		{
@@ -202,7 +205,22 @@ public class SendWareHouseDepositList extends ClientPacket
 			{
 				slots += itemHolder.getCount();
 			}
-			else if (warehouse.getItemByItemId(item.getId()) == null)
+			else
+			{
+				stackCredits.merge(item.getId(), (long) itemHolder.getCount(), Long::sum);
+			}
+		}
+
+		// Check the complete credit to each stack before charging the deposit fee.
+		for (Map.Entry<Integer, Long> credit : stackCredits.entrySet())
+		{
+			final Item destination = warehouse.getItemByItemId(credit.getKey());
+			if (ItemContainer.isStackOverflow(credit.getKey(), destination == null ? 0 : destination.getCount(), credit.getValue()))
+			{
+				player.sendPacket(SystemMessageId.YOU_HAVE_EXCEEDED_THE_QUANTITY_THAT_CAN_BE_INPUTTED);
+				return;
+			}
+			if (destination == null)
 			{
 				slots++;
 			}
@@ -227,9 +245,9 @@ public class SendWareHouseDepositList extends ClientPacket
 			return;
 		}
 
-		final int fee = accepted.size() * feePerItem;
-		// Check if enough adena and charge the fee.
-		if ((currentAdena < fee) || !player.reduceAdena(ItemProcessType.FEE, fee, manager, false))
+		final long fee = (long) accepted.size() * feePerItem;
+		// A fee that fits the player's balance also fits the inventory's int count.
+		if ((currentAdena < fee) || !player.reduceAdena(ItemProcessType.FEE, (int) fee, manager, false))
 		{
 			player.sendPacket(SystemMessageId.YOU_DO_NOT_HAVE_ENOUGH_ADENA);
 			return;

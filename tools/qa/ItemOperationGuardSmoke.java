@@ -47,6 +47,11 @@ public final class ItemOperationGuardSmoke
 		check("stack near max", ItemContainer.isStackOverflow(1864, Integer.MAX_VALUE - 1, 2));
 		check("stack exactly max", !ItemContainer.isStackOverflow(1864, Integer.MAX_VALUE - 1, 1));
 		check("stack normal", !ItemContainer.isStackOverflow(1864, 5, 2));
+		check("stack combined credit at cap", !ItemContainer.isStackOverflow(1864, 5, (long) Integer.MAX_VALUE - 5));
+		check("stack combined credit uses long", ItemContainer.isStackOverflow(1864, 5, 2L * Integer.MAX_VALUE));
+		check("stack near long limit rejected", ItemContainer.isStackOverflow(1864, 100, Long.MAX_VALUE));
+		check("stack already beyond limit rejected", ItemContainer.isStackOverflow(1864, Long.MAX_VALUE, 1));
+		check("invalid current stack refused", ItemContainer.isStackOverflow(1864, Long.MIN_VALUE, 1));
 		
 		// Prepared exchange outputs aggregate all credits to one stack.
 		check("exchange adena credit at limit", ExchangeOutput.canCreditStack(adena, Inventory.MAX_ADENA - 5, 2L + 3));
@@ -75,7 +80,7 @@ public final class ItemOperationGuardSmoke
 		guard("RequestDropItem.java", "if (_count < 0)", "(_count == 0)", "_count > item.getCount()", "player.validateItemManipulation(_objectId, ItemProcessType.DROP)");
 		guard("AddTradeItem.java", "if (_count < 1)", "player.validateItemManipulation(_objectId, ItemProcessType.TRANSFER)");
 		guard("TradeDone.java", "player.calculateDistance3D(trade.getPartner()) > 150", "trade.isLocked()");
-		guard("SendWareHouseDepositList.java", "(count < 1)", "player.checkItemManipulation(itemHolder.getId(), itemHolder.getCount(), \"deposit\")", "getClientDialog(ClientDialog.Type.WAREHOUSE_DEPOSIT)");
+		guard("SendWareHouseDepositList.java", "(count < 1)", "player.checkItemManipulation(itemHolder.getId(), itemHolder.getCount(), \"deposit\")", "getClientDialog(ClientDialog.Type.WAREHOUSE_DEPOSIT)", "stackCredits.merge", "ItemContainer.isStackOverflow(credit.getKey()", "final long fee");
 		guard("SendWareHouseWithDrawList.java", "(cnt < 1)", "item.getCount() < i.getCount()", "getClientDialog(ClientDialog.Type.WAREHOUSE_WITHDRAW)");
 		guard("RequestBuyItem.java", "getClientDialog(ClientDialog.Type.MERCHANT_BUY)", "ServerStage.isShopLocked");
 		guard("RequestSellItem.java", "getClientDialog(ClientDialog.Type.MERCHANT_SELL)");
