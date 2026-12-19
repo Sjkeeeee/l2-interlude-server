@@ -344,11 +344,23 @@ jobs:
                                       mion=steps["mion_finish_deliveries"]
                                   else:
                                       mion=steps["mion_next_order_late" if c.cond(q)==3 else "mion_next_order"]
-                                  accepted,reply=await native_step(c,q,mion,aborting)
+                                  loc=q.npc(30519)
+                                  ok,note=await quester._travel_for_quest(c,loc.x,loc.y,loc.z,aborting,stop_at=80)
+                                  if not ok: return False,note
+                                  actor=await quester._wait_visible(c.client,30519,loc.x,loc.y,timeout=12.0)
+                                  if actor is None: return False,"Mion not visible"
+                                  ok,dist=await ensure_interact_range(c.client,actor,aborting=aborting)
+                                  if not ok: return False,f"Mion out of range at {dist}"
+                                  html=await open_npc_html(c.client,actor.object_id) or ""
                                   if deliveries==5:
                                       await wait_for(lambda: world.item_count(1646))
-                                  elif not accepted and not any(world.item_count(i) for i in carrier):
-                                      return False,reply or "Mion did not confirm the next order"
+                                  else:
+                                      pattern=r'(?i)bypass(?:\s+-h)?\s+((?:npc_\d+_Quest|Script)\s+'+re.escape(native_scripts[0])+r'\s+30519_2)(?=["\'])'
+                                      action=re.search(pattern,html)
+                                      if not action: return False,"Mion's native next order link was not offered"
+                                      await asyncio.sleep(server_bypass_interval())
+                                      await c.client.bypass(action[1])
+                                      await wait_for(lambda: any(world.item_count(i) for i in carrier))
                                   await c._refresh_quests()
                               print("Q417 Mion's letter confirmed after five native deliveries",flush=True)
                           pending = [i for i in step.give_items if not i.optional and c.client.world.item_count(i.id)<i.count]
@@ -452,6 +464,9 @@ jobs:
                           print(result, flush=True)
                           low_mp = "мало mp" in result.casefold()
                           temporary = any(word in result.casefold() for word in ("я в бою", "бой продолжается"))
+                          if args.quest == 417 and attempt == 0 and controller.cond(quest)==4 and client.world.item_count(1646):
+                              print("Q417 resuming from the confirmed Mion letter",flush=True)
+                              continue
                           if me.is_dead or not (temporary or low_mp) or attempt == 13:
                               break
                           if low_mp:
