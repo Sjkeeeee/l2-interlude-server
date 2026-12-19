@@ -1,0 +1,676 @@
+name: L2Dex targeted Human Knight hunt QA
+
+on:
+  push:
+    branches: [dot/stage10-final-etalon]
+    paths: ['.github/workflows/l2dex-stage10-knight.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: l2dex-stage10-knight
+  cancel-in-progress: true
+
+jobs:
+  quest:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 26
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        quest: [402]
+    env:
+      PROFILE_QUEST: ${{ matrix.quest }}
+      RC_COMMIT: 663c352bdda04a10259c7b99ff8aca711dff5ed6
+      RC_SHA256: 8dc73e0ed1181ab4c02e509ce41fb1a441e9af6bdc9c3311eb71fe92c14ec3c8
+      PROF_PILOT_ONLY: '1'
+      PROF_EXPECTED: '1'
+      PROF_AUTO_LEARN: '1'
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: 663c352bdda04a10259c7b99ff8aca711dff5ed6
+          persist-credentials: false
+      - name: Install pinned Temurin 27
+        shell: bash
+        env:
+          JDK_URL: https://github.com/adoptium/temurin27-binaries/releases/download/jdk-27.0.1.1%2B4/OpenJDK27U-jdk_x64_linux_hotspot_27.0.1.1_4.tar.gz
+          JDK_SHA256: 005e57ee860978acfeeff1be2b30f770664fe2b941e9b803c61c76992086d107
+        run: |
+          archive="$RUNNER_TEMP/temurin-27.tar.gz"
+          jdk="$RUNNER_TEMP/temurin-27"
+          curl --fail --location --retry 3 --silent --show-error --output "$archive" "$JDK_URL"
+          printf '%s  %s\n' "$JDK_SHA256" "$archive" | sha256sum --check
+          mkdir -p "$jdk"
+          tar --extract --gzip --file "$archive" --directory "$jdk" --strip-components=1
+          printf 'JAVA_HOME=%s\n' "$jdk" >> "$GITHUB_ENV"
+          printf '%s\n' "$jdk/bin" >> "$GITHUB_PATH"
+      - name: Published RC and client dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$RC_COMMIT"
+          curl -fsSL --retry 3 'https://github.com/Sjkeeeee/l2-interlude-server/releases/download/v-stage9.5-rc1/L2Mobius-Interlude-Server.zip' -o "$RUNNER_TEMP/rc.zip"
+          printf '%s  %s\n' "$RC_SHA256" "$RUNNER_TEMP/rc.zip" | sha256sum -c
+          python3 -m venv "$RUNNER_TEMP/qa-python"
+          "$RUNNER_TEMP/qa-python/bin/python" -m pip install -r tools/l2bot/requirements.txt
+          echo "$RUNNER_TEMP/qa-python/bin" >> "$GITHUB_PATH"
+      - name: Native gameplay steps and Grand Master
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          mkdir -p "$RUNNER_TEMP/quest-driver" "$RUNNER_TEMP/quest-result"
+          cd "$RUNNER_TEMP/quest-driver"
+          cat > profession-create.py <<'FIXTURE_0_END'
+          """Create fresh character accounts only on the private loopback sandbox."""
+          import asyncio, json, os, secrets, sys
+          from pathlib import Path
+          from l2bot.config.loader import load_config
+          from l2bot.ai.enter import connect_and_enter
+
+          d=Path(sys.argv[1])
+          port=int(sys.argv[2])
+          assert port==38731
+          index=int(os.environ["PROFILE_QUEST"])-401
+          assert 0<=index<=17 and index!=8
+          base_classes=[0,0,0,10,10,18,18,25,25,31,31,38,38,44,44,49,53,53]
+          out=d/'qa-accounts'
+          out.mkdir(mode=0o700)
+          async def main():
+              for idx, cls in enumerate(base_classes+[0]):
+                  if os.getenv("PROF_PILOT_ONLY")=="1" and idx not in (index,18):continue
+                  name='QATest'+chr(65+idx) if idx < len(base_classes) else 'QAOperator'
+                  faction=sum(cls >= i for i in [18,31,44,53])
+                  profile=out/f'{name}.yaml'
+                  profile.write_text(json.dumps({'server':'mobius','login':{'host':'127.0.0.1','port':port},'game':{'protocol':746},'account':{'login':secrets.token_hex(5),'password':secrets.token_hex(7)},'character':{'name':name,'race':faction,'class_id':cls},'start_mode':'fresh','panel':{'enabled':False}}))
+                  os.chmod(profile,0o600)
+                  if os.getenv("PROF_PILOT_ONLY")=="1" and idx==index:continue
+                  client=await asyncio.wait_for(connect_and_enter(load_config(profile)),45)
+                  try:
+                      assert client.world.me.class_id==cls and client.world.me.level==1
+                      print(f'{name}: ordinary creation and enter OK',flush=True)
+                  finally:
+                      await client.close()
+                  await asyncio.sleep(.8)
+          asyncio.run(main())
+          FIXTURE_0_END
+          cat > profession-target-online.py <<'FIXTURE_1_END'
+          """Hold a regular test client online while the authorized GM prepares it."""
+          import asyncio, json, os, sys
+          from pathlib import Path
+          from l2bot.config.loader import load_config
+          from l2bot.ai.enter import connect_and_enter
+
+          async def main():
+              config, signal = map(Path, sys.argv[1:])
+              cfg=load_config(config)
+              assert cfg.login_host == '127.0.0.1' and cfg.login_port==38731
+              g=await connect_and_enter(cfg)
+              try:
+                  signal.touch(mode=0o600)
+                  done=signal.with_suffix('.done')
+                  for _ in range(90):
+                      if done.exists():break
+                      await asyncio.sleep(.5)
+                  else:
+                      raise TimeoutError('GM preparation was not signaled')
+                  assert await g.wait_inventory(4.0)
+                  await asyncio.sleep(2)
+                  print(f"Native client after GM prep: level={g.world.me.level}, weapon={g.world.item_count(int(os.environ["PROFILE_WEAPON"]))}, adena={g.world.item_count(57)}",flush=True)
+              finally:
+                  await g.close()
+
+          asyncio.run(main())
+          FIXTURE_1_END
+          cat > profession-leg.py <<'FIXTURE_2_END'
+          """Stage 10 quest leg via ordinary client; requires a prepared isolated fixture."""
+          import argparse
+          import asyncio
+          import logging
+          import json
+          import os
+          import re
+          import csv
+          from pathlib import Path
+          from xml.etree import ElementTree
+
+          import l2bot.ai.quester as quester
+          from dataclasses import replace
+          from ipaddress import ip_address
+
+          from l2bot.ai.enter import connect_and_enter
+          from l2bot.ai.approach import ensure_interact_range, open_npc_html
+          from l2bot.data.mobius import server_bypass_interval
+          from l2bot.ai.quester import QuestController, run_profession_quest
+          from l2bot.config.loader import load_config
+
+
+          async def run(args):
+              config = load_config(args.config)
+              if not ip_address(config.login_host).is_loopback or config.server != "mobius":
+                  raise SystemExit("Use only a loopback Mobius fixture")
+              async with asyncio.timeout(args.timeout):
+                  client = await connect_and_enter(config)
+                  try:
+                      me = client.world.me
+                      from l2bot.protocol.profiles import Profile
+                      root = Path(os.environ["L2_MOBIUS_DATAPACK"]) / "scripts" / "quests"
+                      native_scripts = [entry.name for entry in root.glob(f"Q{args.quest:05d}_*") if entry.is_dir() and (entry / (entry.name + ".java")).is_file()]
+                      if len(native_scripts) != 1:
+                          raise RuntimeError(f"Expected one native quest script for Q{args.quest}, got {native_scripts}")
+                      old_quest_script = Profile.quest_script
+                      def fixture_quest_script(profile, quest_id, default):
+                          if profile.name == "mobius" and quest_id == args.quest:
+                              return native_scripts[0]
+                          return old_quest_script(profile, quest_id, default)
+                      Profile.quest_script = fixture_quest_script
+                      print(f"Q{args.quest} native Mobius script: {native_scripts[0]}", flush=True)
+                      controller = QuestController(client, replace(config.party, quest_prefer=str(args.quest)))
+                      quest = controller.chosen()
+                      if quest is None or quest.quest_id != args.quest or quest.profession_level != 1:
+                          raise RuntimeError("Quest selection did not match the requested first profession")
+                      if me.level != 19 or me.class_id not in quest.source_class_ids:
+                          raise RuntimeError("Fresh quest leg requires a matching level-19 base class")
+                      if not await client.wait_inventory(4.0) or not await controller._refresh_quests():
+                          raise RuntimeError("Missing server inventory/quest list")
+                      if controller.has_mark(quest) or controller.flags_for(quest.quest_id):
+                          raise RuntimeError("Fixture already has a mark or quest progress")
+                      for item_id in map(int, os.environ["PROFILE_GEAR"].split(",")):
+                          item = next((x for x in client.world.inventory.values() if x.item_id == item_id), None)
+                          if item is not None:
+                              await client.use_item(item.object_id)
+                              await asyncio.sleep(.2)
+                      shot = int(os.environ["PROFILE_SHOT"])
+                      if client.world.item_count(shot):
+                          await client.auto_shot(shot)
+                      native_skill = client.use_skill
+                      native_landed = client.wait_skill_landed
+                      async def trace_skill(skill_id, *pos, **kw):
+                          print(f"Q{args.quest} cast sent: skill={skill_id}, hp={client.world.hp_percent():.0f}%",flush=True)
+                          return await native_skill(skill_id,*pos,**kw)
+                      async def trace_landed(skill_id, *pos, **kw):
+                          event = await native_landed(skill_id,*pos,**kw)
+                          print(f"Q{args.quest} server cast result: skill={skill_id}, confirmed={event is not None}",flush=True)
+                          return event
+                      client.use_skill = trace_skill
+                      client.wait_skill_landed = trace_landed
+                      await client.request_skill_list()
+                      await asyncio.sleep(.8)
+                      print(f"Q{args.quest} native skills: Power Strike={client.world.has_skill(3)}, Wind Strike={client.world.has_skill(1177)}, Super Haste={client.world.has_skill(7029)}",flush=True)
+                      GUIDE_IDS={30598,30599,30600,30601,30602,31076,31077}
+                      need={4322,4323,*((4328,4329,4330,4331) if me.class_id in (10,25,38,49) else (4324,4325,4326,4327))}
+                      def effects():
+                          return client.world.active_effects(me.object_id)
+                      async def obtain_newbie():
+                          root=Path(os.environ["L2_MOBIUS_DATAPACK"])
+                          candidates=[]
+                          for file in (root/"spawns").rglob("*NPCs.xml"):
+                              for npc in ElementTree.parse(file).getroot().iterfind(".//npc"):
+                                  n=int(npc.get("id","0"))
+                                  if n in GUIDE_IDS and all(k in npc.attrib for k in ("x","y","z")):
+                                      candidates.append((n,*(int(npc.attrib[k]) for k in ("x","y","z"))))
+                          n,x,y,z=min(candidates,key=lambda t:me.distance_to(t[1:]))
+                          ok,note=await quester._travel_for_quest(controller,x,y,z,lambda:False,stop_at=80)
+                          if not ok: raise RuntimeError(f"Newbie Guide approach failed: {note}")
+                          guide=await quester._wait_visible(client,n,x,y,timeout=12.0)
+                          if not guide: raise RuntimeError("Newbie Guide not visible")
+                          ok,dist=await ensure_interact_range(client,guide,aborting=lambda:False)
+                          if not ok: raise RuntimeError(f"Newbie Guide unreachable at {dist:.0f}")
+                          html=await open_npc_html(client,guide.object_id) or ""
+                          prefix=f"npc_{guide.object_id}_"
+                          def offered(body,cmd):
+                              return re.search(r'bypass(?:\s+-h)?\s+('+re.escape(prefix+cmd)+r')(?=["\'])',body,re.I)
+                          link=offered(html,"Link default/SupportMagic.htm")
+                          if not link: raise RuntimeError("Newbie Guide did not offer the support menu")
+                          client.clear_html()
+                          await client.bypass(link[1])
+                          html=await client.wait_html(timeout=6) or ""
+                          link=offered(html,"SupportMagic")
+                          if not link: raise RuntimeError("Newbie Guide did not offer the buff")
+                          await asyncio.sleep(server_bypass_interval())
+                          await client.bypass(link[1])
+                          try:
+                              async with asyncio.timeout(18):
+                                  while not need <= effects().keys(): await asyncio.sleep(.2)
+                          except TimeoutError:
+                              raise RuntimeError(f"Newbie buffs incomplete: active={sorted(effects())}; expected={sorted(need)}")
+                          print(f"Q{args.quest} NEWBIE_GUIDE_CONFIRMED npc={n} skill_ids={sorted(need)}",flush=True)
+                      async def activate_haste():
+                          if effects().get(7029)==4:
+                              print(f"Q{args.quest} SUPER_HASTE_L4_CONFIRMED already active",flush=True)
+                              return
+                          if not client.world.has_skill(7029): raise RuntimeError("QA actor does not know Super Haste")
+                          await client.use_skill(7029,ctrl=False)
+                          try:
+                              async with asyncio.timeout(8):
+                                  while effects().get(7029)!=4: await asyncio.sleep(.2)
+                          except TimeoutError:
+                              raise RuntimeError(f"Super Haste level 4 absent in native effect list: {effects().get(7029)}")
+                          print(f"Q{args.quest} SUPER_HASTE_L4_CONFIRMED run_speed={me.run_speed}",flush=True)
+                      native_step = quester._run_step
+                      async def traced_step(c, q, step, aborting):
+                          if step.type in {"kill","collect"} or step.id in {"spawn_lizards","perrin_spawn_tamil"}:
+                              if not need <= effects().keys():
+                                  raise RuntimeError(f"Combat stopped before {step.id}: Newbie buffs are missing")
+                              await activate_haste()
+                          before = c.cond(q)
+                          async def observe_hunt():
+                              w=c.client.world
+                              previous=None
+                              needed={m%1000000 for m in step.mob_ids}
+                              while True:
+                                  counts={i.id:w.item_count(i.id) for i in step.drop_items}
+                                  near=sorted({n.npc_id%1000000 for n in w.npcs.values() if n.npc_id and n.npc_id%1000000 in needed and not n.is_dead})
+                                  state=(counts,near,w.kills,w.last_own_cast)
+                                  if state!=previous:
+                                      print(json.dumps({"quest":q.quest_id,"step":step.id,"type":"hunt_observed","drops":counts,
+                                                        "visible_npc_templates":near,"kills_total":w.kills,
+                                                        "last_server_cast":w.last_own_cast},ensure_ascii=False),flush=True)
+                                      previous=state
+                                  await asyncio.sleep(4)
+                          monitor=asyncio.create_task(observe_hunt()) if step.type in {"kill","collect"} else None
+                          try:
+                              ok,note = await native_step(c,q,step,aborting)
+                          finally:
+                              if monitor:
+                                  monitor.cancel()
+                                  await asyncio.gather(monitor,return_exceptions=True)
+                          await c._refresh_quests()
+                          pending = [i for i in step.give_items if not i.optional and c.client.world.item_count(i.id)<i.count]
+                          if ok and pending:
+                              deadline = asyncio.get_running_loop().time() + 4.0
+                              while pending and asyncio.get_running_loop().time() < deadline:
+                                  await asyncio.sleep(.15)
+                                  pending = [i for i in pending if c.client.world.item_count(i.id)<i.count]
+                              print(json.dumps({"quest":q.quest_id,"step":step.id,"inventory_wait_missing":[i.id for i in pending]},ensure_ascii=False),flush=True)
+                          print(json.dumps({"quest":q.quest_id,"step":step.id,"type":step.type,
+                                            "cond_before":before,"cond_after":c.cond(q),
+                                            "mark_count":c.client.world.item_count(q.mark_item_id),
+                                            "handler_ok":ok,"note":note},ensure_ascii=False),flush=True)
+                          return ok,note
+                      quester._run_step=traced_step
+                      native_spawn_index={}
+                      root=Path(os.environ["L2_MOBIUS_DATAPACK"])/"spawns"
+                      for file in sorted(root.rglob("*.xml")):
+                          for spawn in ElementTree.parse(file).getroot().iter("spawn"):
+                              if spawn.get("event"):
+                                  continue
+                              territory=spawn.find("territory")
+                              area=None
+                              if territory is not None:
+                                  nodes=territory.findall("node")
+                                  if nodes and all(axis in territory.attrib for axis in ("minZ","maxZ")):
+                                      area=(round(sum(int(n.attrib["x"]) for n in nodes)/len(nodes)),
+                                            round(sum(int(n.attrib["y"]) for n in nodes)/len(nodes)),
+                                            (int(territory.attrib["minZ"])+int(territory.attrib["maxZ"]))//2)
+                              for npc in spawn.findall("npc"):
+                                  if npc.get("event"):
+                                      continue
+                                  point=tuple(int(npc.attrib[k]) for k in ("x","y","z")) if all(k in npc.attrib for k in ("x","y","z")) else area
+                                  if point is not None:
+                                      native_spawn_index.setdefault(int(npc.attrib["id"]),set()).add(point)
+                      def native_search(npc_ids, origin):
+                          points={pt for n in npc_ids for pt in native_spawn_index.get(n,())}
+                          return sorted(points,key=lambda pt:(sum((v-w)**2 for v,w in zip(pt,origin)),pt))
+                      quester.spawn_search_points=native_search
+                      print(f"Q{args.quest} native Mobius spawn index: {len(native_spawn_index)} templates",flush=True)
+                      old_travel = quester._travel_for_quest
+                      if args.gm_classpath and args.gm_credentials:
+                          if not re.fullmatch(r"QATest[A-R]", me.name):
+                              raise RuntimeError("Not a QA fixture character")
+                          async def fast_travel(c, x, y, z, aborting, stop_at):
+                              if c.client.world.me.distance_to((x,y,z)) > (900 if stop_at>=400 else 3500) and not aborting():
+                                  c.client.clear_teleport()
+                                  process = await asyncio.create_subprocess_exec(
+                                      "java", "-cp", args.gm_classpath, "ProfessionGmPrep",
+                                      args.gm_credentials, me.name, "teleport", str(x-150), str(y), str(z))
+                                  if await asyncio.wait_for(process.wait(),25) != 0:
+                                      raise RuntimeError("GM transfer failed")
+                                  await c.client.wait_teleport(timeout=4.0)
+                                  print(f"Q{args.quest} fast transfer to route area ({x},{y},{z})", flush=True)
+                              return await old_travel(c,x,y,z,aborting,stop_at)
+                          quester._travel_for_quest = fast_travel
+                      print(f"Q{quest.quest_id} fresh, Lv{me.level}, base class {me.class_id}", flush=True)
+                      await obtain_newbie()
+                      await activate_haste()
+                      initial_coupons = client.world.item_count(8869)
+                      original_change = quester._do_class_change
+                      async def guarded_change(c, q, aborting, *extra, **options):
+                          assert c.has_mark(q)
+                          print(f"Q{q.quest_id} mark observed before class change: {q.mark_item_id}",flush=True)
+                          if c.client.world.me.level < 20 and args.gm_classpath and args.gm_credentials:
+                              process = await asyncio.create_subprocess_exec(
+                                  "java", "-cp", args.gm_classpath, "ProfessionGmPrep",
+                                  args.gm_credentials, me.name, "level20-only")
+                              if await asyncio.wait_for(process.wait(),25) != 0:
+                                  raise RuntimeError("GM level preparation failed")
+                              async with asyncio.timeout(6):
+                                  while me.level < 20:
+                                      await asyncio.sleep(.2)
+                              print(f"Q{q.quest_id} eligible Lv20; starting ordinary Grand Master dialog",flush=True)
+                          if q.quest_id != 409:
+                              with Path(__file__).with_name("first-profession-native-master-links.csv").open() as fh:
+                                  row=next(row for row in csv.DictReader(fh) if row["quest"]==f"Q{q.quest_id}")
+                              pages={}
+                              for part in row["mobius_native_pages"].split(";"):
+                                  script,page=part.split(":")
+                                  assert re.fullmatch(r"[A-Za-z]+Change1",script)
+                                  pages[int(page.split("-")[0])]=(script,page)
+                              root=Path(os.environ["L2_MOBIUS_DATAPACK"])
+                              spawns=[]
+                              for file in (root/"spawns").rglob("*NPCs.xml"):
+                                  for npc in ElementTree.parse(file).getroot().iterfind(".//npc"):
+                                      n=int(npc.get("id","0"))
+                                      if n in pages and all(k in npc.attrib for k in ("x","y","z")):
+                                          spawns.append((n,*(int(npc.attrib[k]) for k in ("x","y","z"))))
+                              if not spawns: raise RuntimeError("No matching native Grand Master")
+                              n,x,y,z=min(spawns,key=lambda t: me.distance_to(t[1:]))
+                              script,page=pages[n]
+                              ok,note=await quester._travel_for_quest(c,x,y,z,aborting,stop_at=80)
+                              if not ok: raise RuntimeError(note or "Could not reach native Grand Master")
+                              await quester.talk_npc_quest(c.client,n,x,y,z,script=script,want=[row["selection_event"]],via=[page],aborting=aborting,clicks=12,combat=c.combat,advanced=lambda: asyncio.sleep(0,result=me.class_id==q.target_class_id))
+                              return f"Q{q.quest_id} native Grand Master {n} dialog completed"
+                          return await original_change(c,q,aborting,*extra,**options)
+                      quester._do_class_change = guarded_change
+                      result = await run_profession_quest(controller, lambda: False)
+                      print(result, flush=True)
+                      if me.class_id != quest.target_class_id:
+                          raise RuntimeError(f"No valid class-change completion; cond={controller.cond(quest)}")
+                      async with asyncio.timeout(8):
+                          while client.world.item_count(quest.mark_item_id) or client.world.item_count(8869)-initial_coupons != 15:
+                              await asyncio.sleep(.2)
+                      print(f"Q{quest.quest_id} class={me.class_id}, mark consumed, 15 D coupons; skills and persistence separate",flush=True)
+                  finally:
+                      await client.close()
+
+
+          class QuestTrail(logging.Formatter):
+              def format(self, record):
+                  tracked = ("quest", "step", "type", "npc", "dist", "server_walk", "tid", "index", "desc", "cond", "item", "count", "reason")
+                  data = {"level": record.levelname, "event": record.getMessage()}
+                  data.update({k: getattr(record, k) for k in tracked if hasattr(record, k)})
+                  return json.dumps(data, ensure_ascii=False, default=str)
+
+
+          if __name__ == "__main__":
+              parser = argparse.ArgumentParser(description=__doc__)
+              parser.add_argument("config")
+              parser.add_argument("quest", type=int, choices=range(401, 419), metavar="Q401–Q418")
+              parser.add_argument("--gm-classpath")
+              parser.add_argument("--gm-credentials")
+              parser.add_argument("--timeout", type=int, default=1200)
+              handler = logging.StreamHandler()
+              handler.setFormatter(QuestTrail())
+              logger = logging.getLogger("l2bot.ai")
+              logger.addHandler(handler)
+              logger.setLevel(logging.INFO)
+              logger.propagate = False
+              asyncio.run(run(parser.parse_args()))
+          FIXTURE_2_END
+          cat > first-profession-native-master-links.csv <<'FIXTURE_3_END'
+          quest,classId,selection_event,mobius_native_pages
+          Q401,1,1,ElfHumanFighterChange1:30066-02.htm;ElfHumanFighterChange1:30288-02.htm;ElfHumanFighterChange1:30373-02.htm;ElfHumanFighterChange1:32094-02.htm
+          Q402,4,4,ElfHumanFighterChange1:30066-05.htm;ElfHumanFighterChange1:30288-05.htm;ElfHumanFighterChange1:30373-05.htm;ElfHumanFighterChange1:32094-05.htm
+          Q403,7,7,ElfHumanFighterChange1:30066-08.htm;ElfHumanFighterChange1:30288-08.htm;ElfHumanFighterChange1:30373-08.htm;ElfHumanFighterChange1:32094-08.htm
+          Q404,11,11,ElfHumanWizardChange1:30037-02.htm;ElfHumanWizardChange1:30070-02.htm;ElfHumanWizardChange1:30289-02.htm;ElfHumanWizardChange1:32095-02.htm;ElfHumanWizardChange1:32098-02.htm
+          Q405,15,15,ElfHumanWizardChange1:30037-05.htm;ElfHumanWizardChange1:30070-05.htm;ElfHumanWizardChange1:30289-05.htm;ElfHumanWizardChange1:32095-05.htm;ElfHumanWizardChange1:32098-05.htm
+          Q406,19,19,ElfHumanFighterChange1:30066-12.htm;ElfHumanFighterChange1:30288-12.htm;ElfHumanFighterChange1:30373-12.htm;ElfHumanFighterChange1:32094-12.htm
+          Q407,22,22,ElfHumanFighterChange1:30066-15.htm;ElfHumanFighterChange1:30288-15.htm;ElfHumanFighterChange1:30373-15.htm;ElfHumanFighterChange1:32094-15.htm
+          Q408,26,26,ElfHumanWizardChange1:30037-09.htm;ElfHumanWizardChange1:30070-09.htm;ElfHumanWizardChange1:30289-09.htm;ElfHumanWizardChange1:32095-09.htm;ElfHumanWizardChange1:32098-09.htm
+          Q409,29,29,ElfHumanWizardChange1:30037-12.htm;ElfHumanWizardChange1:30070-12.htm;ElfHumanWizardChange1:30289-12.htm;ElfHumanWizardChange1:32095-12.htm;ElfHumanWizardChange1:32098-12.htm
+          Q410,32,0,DarkElfChange1:30290-02.html;DarkElfChange1:30297-02.html;DarkElfChange1:30462-02.html
+          Q411,35,1,DarkElfChange1:30290-05.html;DarkElfChange1:30297-05.html;DarkElfChange1:30462-05.html
+          Q412,39,2,DarkElfChange1:30290-09.html;DarkElfChange1:30297-09.html;DarkElfChange1:30462-09.html
+          Q413,42,3,DarkElfChange1:30290-12.html;DarkElfChange1:30297-12.html;DarkElfChange1:30462-12.html
+          Q414,45,45,OrcChange1:30500-02.htm;OrcChange1:30505-02.htm;OrcChange1:30508-02.htm;OrcChange1:32097-02.htm
+          Q415,47,47,OrcChange1:30500-04.htm;OrcChange1:30505-04.htm;OrcChange1:30508-04.htm;OrcChange1:32097-04.htm
+          Q416,50,50,OrcChange1:30500-07.htm;OrcChange1:30505-07.htm;OrcChange1:30508-07.htm;OrcChange1:32097-07.htm
+          Q417,54,54,DwarfWarehouseChange1:30498-02.htm;DwarfWarehouseChange1:30503-02.htm;DwarfWarehouseChange1:30594-02.htm;DwarfWarehouseChange1:32092-02.htm
+          Q418,56,56,DwarfBlacksmithChange1:30499-02.htm;DwarfBlacksmithChange1:30504-02.htm;DwarfBlacksmithChange1:30595-02.htm;DwarfBlacksmithChange1:32093-02.htm
+          FIXTURE_3_END
+          cat > ProfessionGmPrep.java <<'FIXTURE_4_END'
+          import java.nio.file.*;
+          import java.util.*;
+          import java.nio.ByteBuffer;
+          public class ProfessionGmPrep {
+              public static void main(String[] args) throws Exception {
+                  var cred = Files.readAllLines(Path.of(args[0]));
+                  String target = args[1];
+                  if (!target.matches("QATest[A-R]")) throw new IllegalArgumentException("Only local QA characters");
+                  Swarm.host = "127.0.0.1";
+                  var gm = Swarm.Conn.open(cred.get(0), cred.get(1));
+                  try {
+                      gm.enter();
+                      gm.admin("teleportto " + target); Swarm.sleep(900);
+                      gm.admin("target " + target); Swarm.sleep(500);
+                      if (args[2].equals("level20-only")) {
+                          gm.admin("set_level 20"); Swarm.sleep(700); gm.logout(); return;
+                      }
+                      if (args[2].equals("buff-only")) {
+                          gm.admin("buff 7029 4"); Swarm.sleep(700); gm.logout(); return;
+                      }
+                      if (args[2].equals("teleport")) {
+                          if (args.length != 6) throw new IllegalArgumentException("xyz");
+                          int x=Integer.parseInt(args[3]), y=Integer.parseInt(args[4]), z=Integer.parseInt(args[5]);
+                          gm.admin("buff 7029 4"); Swarm.sleep(250);
+                          gm.admin("teleport_character "+x+" "+y+" "+z);
+                          Swarm.sleep(700); gm.logout(); return;
+                      }
+                      gm.admin("set_level 19"); Swarm.sleep(400);
+                      for (String item : Arrays.copyOfRange(args, 2, args.length)) {
+                          if (!item.matches("[0-9]+:[0-9]+")) throw new IllegalArgumentException("invalid item");
+                          gm.admin("give_item_target " + item.replace(':', ' '));
+                          gm.s.setSoTimeout(7000);
+                          ByteBuffer dlg=gm.waitFor(0xed);
+                          int message=dlg.getInt();
+                          if (dlg.getInt()!=1 || dlg.getInt()!=0) throw new IllegalStateException("Unexpected admin confirmation format");
+                          String prompt=Swarm.readString(dlg);
+                          if (!prompt.contains("give_item_target")) throw new IllegalStateException("Unrelated dialog");
+                          dlg.getInt();
+                          int requester=dlg.getInt();
+                          gm.send(Swarm.buf(13).put((byte)0xc5).putInt(message).putInt(1).putInt(requester));
+                          Swarm.sleep(350);
+                      }
+                      gm.admin("add_skill 7029 4"); Swarm.sleep(500);
+                      gm.logout();
+                  } finally { gm.close(); }
+              }
+          }
+          FIXTURE_4_END
+          cat > profession-gm-phase.sh <<'FIXTURE_5_END'
+          # Sourced only by the exact-RC isolated professions fixture.
+          qa=$(dirname "$(realpath "$0")")
+          mkdir "$d/classes"
+          sed 's/new Socket(host, 2106)/new Socket(host, 38731)/' "$d/source/tools/swarm/Swarm.java" > "$d/Swarm.java"
+          javac -cp "$server/libs/*" -d "$d/classes" "$d/Swarm.java" "$qa/ProfessionGmPrep.java"
+          test "$("${q[@]}" "$schema" -e "SELECT COUNT(*) FROM characters WHERE char_name='QAOperator' AND accesslevel=0")" = 1
+          "${q[@]}" "$schema" -e "UPDATE characters SET accesslevel=100 WHERE char_name='QAOperator' AND accesslevel=0"
+          python3 - "$d/qa-accounts/QAOperator.yaml" "$d/operator.creds" <<'PY'
+          import json,sys,pathlib
+          v=json.loads(pathlib.Path(sys.argv[1]).read_text())['account']
+          pathlib.Path(sys.argv[2]).write_text(v['login']+'\n'+v['password']+'\n')
+          PY
+          export PROFILE_WEAPON
+          readarray -t plan < <(python3 - "$PROFILE_QUEST" <<'PYPLAN'
+          import sys
+          n=int(sys.argv[1])-401
+          assert 0<=n<=17 and n!=8
+          print("QATest"+chr(65+n))
+          print([0,0,0,10,10,18,18,25,25,31,31,38,38,44,44,49,53,53][n])
+          PYPLAN
+          )
+          char="${plan[0]}"; base_class="${plan[1]}"
+          case "$base_class" in
+            10|25|38|49) PROFILE_WEAPON=321; PROFILE_GEAR=321,1101,1104,44,37,50; PROFILE_SHOT=3947;;
+            *) PROFILE_WEAPON=120; PROFILE_GEAR=120,27,33,45,40,50; PROFILE_SHOT=1835;;
+          esac
+          export PROFILE_GEAR PROFILE_SHOT
+          IFS=',' read -r -a equip <<< "$PROFILE_GEAR"
+          items=(57:200000 "$PROFILE_SHOT:1500")
+          for item in "${equip[@]}"; do items+=("$item:1"); done
+          python3 "$qa/profession-target-online.py" "$d/qa-accounts/$char.yaml" "$d/target-ready" &
+          prep_target=$!
+          for _ in $(seq 1 50); do
+            [[ ! -f "$d/target-ready" ]] || break
+            kill -0 "$prep_target"
+            sleep .5
+          done
+          test -e "$d/target-ready"
+          sleep 4
+          java -cp "$d/classes:$server/libs/*" ProfessionGmPrep "$d/operator.creds" "$char" "${items[@]}"
+          touch "$d/target-ready.done"
+          wait "$prep_target"
+          sleep 13
+          test "$("${q[@]}" "$schema" -e "SELECT CONCAT_WS(':',classid,level,accesslevel) FROM characters WHERE char_name='$char'")" = "$base_class:19:0"
+          test "$("${q[@]}" "$schema" -e "SELECT count FROM items JOIN characters ON items.owner_id=characters.charId WHERE char_name='$char' AND item_id=57")" = 200000
+          echo "Q${PROFILE_QUEST}_PREP_L19_ACCESS0_AND_NG=PASS"
+          python3 -u "$qa/profession-leg.py" "$d/qa-accounts/$char.yaml" "$PROFILE_QUEST" --timeout 1000 --gm-classpath "$d/classes:$server/libs/*" --gm-credentials "$d/operator.creds"
+          stop_run() { halt "$gpid"; gpid=; halt "$lpid"; lpid=; }
+          stop_run
+          "${q[@]}" "$schema" -e "SELECT classid,base_class,level,accesslevel,online FROM characters WHERE char_name='$char'; SELECT item_id,count FROM items JOIN characters ON items.owner_id=characters.charId WHERE char_name='$char' AND item_id=8869"
+          FIXTURE_5_END
+          cat > profession-rc.sh <<'FIXTURE_6_END'
+          #!/bin/bash
+          set -euo pipefail
+          umask 077
+          head="${1:?exact published commit is required}"
+          w="${2:?exact published ZIP is required}"
+          expected="${3:?published SHA-256 is required}"
+          [[ "$head" =~ ^[0-9a-f]{40}$ && "$expected" =~ ^[0-9a-f]{64}$ ]]
+          work="${4:?private output dir is required}"
+          repo="${5:?checkout containing release commit is required}"
+          mkdir -p "$work"
+          exec 9>"$work/professions.lock"
+          flock -n 9 || { echo "QA already running"; exit 75; }
+          printf '%s  %s\n' "$expected" "$w" | sha256sum -c
+          python3 - "$w" "$head" <<'PYZIP'
+          import sys, zipfile
+          with zipfile.ZipFile(sys.argv[1]) as z:
+           f=next(n for n in z.namelist() if n.rsplit('/',1)[-1]=='VERSIONS.txt')
+           s=z.read(f).decode('utf-8-sig')
+           assert sys.argv[2] in s and 'v-stage9.5-rc1' in s, s
+          PYZIP
+          echo "PROF_RELEASE_COMMIT=$head SOAK_ASSET_SHA256=$expected"
+          d=$(mktemp -d /tmp/l2dex-stage10-prof.XXXXXX)
+          container= lpid= gpid= load=
+          halt() { if [ -n "$1" ]; then kill "$1" 2>/dev/null || true; wait "$1" 2>/dev/null || true; fi; }
+          cleanup() {
+           status=$?
+           trap - EXIT
+           halt "$load"; halt "$gpid"; halt "$lpid"
+           if [[ "$status" != 0 ]]; then
+            for source in game login; do
+             [[ ! -s "$d/$source.log" ]] || awk '{if (/ (WARNING|SEVERE|ERROR) /) {split($4,a,":"); print $3,a[1]}}' "$d/$source.log" | sort | uniq -c >> "$work/server-error-types.log"
+            done
+           fi
+           if [[ -n "$container" ]]; then docker rm -fv "$container" >/dev/null 2>&1 || true; fi
+           rm -rf -- "$d"
+           echo "PROF_EXIT $status"
+           exit "$status"
+          }
+          trap cleanup EXIT
+          trap 'exit 130' INT
+          trap 'exit 143' TERM
+          mkdir "$d/server" "$d/source"
+          git -C "$repo" archive "$head" tools/l2bot tools/swarm | tar -xf - -C "$d/source"
+          export PYTHONPATH="$d/source/tools/l2bot/src"
+          export L2BOT_HOME="$d/source/tools/l2bot"
+          unset L2_DATAPACK
+          export L2_MOBIUS_DATAPACK="$d/server/game/data"
+          unzip -q "$w" -d "$d/server"
+          echo "fixture=isolated"
+          server="$d/server"
+          dbport=38730; lp=38731; gp=38732; glp=38733
+          python3 - "$server" "$dbport" "$lp" "$gp" "$glp" <<'PY'
+          import re,socket,sys
+          from pathlib import Path
+          p, d, lp, gp, glp = Path(sys.argv[1]), *sys.argv[2:]
+          for n in (d,lp,gp,glp):
+           with socket.socket() as s:s.bind(('127.0.0.1',int(n)))
+          def patch(relpath, values):
+           f=p/relpath
+           s=f.read_text()
+           for k,v in values.items():
+            s,n=re.subn(rf'^{k}\s*=.*$', f'{k} = {v}', s, flags=re.M)
+            assert n==1, (k,n)
+           f.write_text(s)
+          for srv in ('game','login'):
+           f=p/f'{srv}/config/Database.ini'
+           s,n=re.subn(r'(?m)^URL[ \t]*=[ \t]*jdbc:mysql://(?:localhost|127[.]0[.]0[.]1)(?::3306)?/l2jmobiusinterlude',f'URL = jdbc:mysql://127.0.0.1:{d}/l2dex_test_stage10_professions',f.read_text())
+           assert n==1
+           f.write_text(s)
+           patch(f'{srv}/config/Database.ini',{'Login':'root','Password':''})
+          patch('login/config/Server.ini',{'LoginserverHostname':'127.0.0.1','LoginserverPort':lp,'LoginHostname':'127.0.0.1','LoginPort':glp})
+          patch('game/config/Server.ini',{'GameserverHostname':'127.0.0.1','GameserverPort':gp,'LoginPort':glp})
+          PY
+          if [[ "${PROF_AUTO_LEARN:-1}" == 1 ]]; then
+            python3 - "$server/game/config/Player.ini" <<'PYCFG'
+          from pathlib import Path
+          import re,sys
+          p=Path(sys.argv[1])
+          s=p.read_bytes()
+          s,n=re.subn(rb'(?m)^AutoLearnSkills[ \t]*=[ \t]*False(?=\r?$)',b'AutoLearnSkills = True',s)
+          assert n == 1, n
+          assert re.search(rb'(?m)^AutoLearnSkillsWithoutItems[ \t]*=[ \t]*False(?=\r?$)',s)
+          p.write_bytes(s)
+          PYCFG
+            echo 'QA override: AutoLearnSkills=True; AutoLearnSkillsWithoutItems=False (books still required)'
+          fi
+          container="l2dex-quest-$RANDOM-$$"
+          docker run -d --rm --name "$container" --publish "127.0.0.1:$dbport:3306" -e MARIADB_ALLOW_EMPTY_ROOT_PASSWORD=1 -e MARIADB_ROOT_HOST=% mariadb:11.8.9@sha256:e1d5495f445654134f226f55a41ce0da227116f6f27f283101f405c794d841fc >/dev/null
+          q=(docker exec -i "$container" mariadb --protocol=tcp -h127.0.0.1 -uroot --skip-ssl -NB)
+          ready=no
+          for i in $(seq 90); do
+            if "${q[@]}" -e 'SELECT 1' > /dev/null 2>&1; then ready=yes; break; fi
+            sleep 1
+          done
+          [[ "$ready" == yes ]]
+          schema=l2dex_test_stage10_professions
+          "${q[@]}" -e "CREATE DATABASE $schema"
+          for f in "$server"/db_installer/sql/{login,game}/*.sql; do "${q[@]}" "$schema" < "$f"; done
+          dump=(docker exec -i "$container" mariadb-dump --protocol=tcp -h127.0.0.1 -uroot --skip-ssl --skip-comments --skip-dump-date --order-by-primary "$schema")
+          "${dump[@]}" > "$d/pre.sql"
+          test -s "$d/pre.sql"
+          counts() { "${q[@]}" "$schema" -e 'SELECT (SELECT COUNT(*) FROM accounts),(SELECT COUNT(*) FROM characters)'; }
+          [[ "$(counts)" == $'0\t0' ]]
+          (cd "$server/login" && exec java -Xms128m -Xmx256m -jar ../libs/LoginServer.jar) > "$d/login.log" 2>&1 &
+          lpid=$!
+          for i in $(seq 80); do if grep -q 'Listening for GameServers' "$d/login.log" || grep -qi 'Game server listener is listening' "$d/login.log"; then break; fi; if ! kill -0 "$lpid"; then exit 1; fi; sleep .5; done
+          (cd "$server/game" && exec java "-Xlog:gc=info:file=$d/gc.log:time,uptime,level" -XX:ActiveProcessorCount=2 -Xms256m -Xmx1400m -jar ../libs/GameServer.jar) > "$d/game.log" 2>&1 &
+          gpid=$!
+          for i in $(seq 220); do
+           if grep -Eiq 'registered.+login|registered on login|connected to loginserver|registered gameserver' "$d/game.log" "$d/login.log"; then
+            grep -Ei 'registered.+login|registered on login|connected to loginserver|registered gameserver' "$d/game.log" "$d/login.log" | cut -d: -f2- | head -8
+            break
+           fi
+           kill -0 "$gpid"; sleep .5
+          done
+          grep -Eiq 'registered.+login|registered on login|registered gameserver' "$d/game.log" "$d/login.log"
+
+          echo "PROF_STAND_REGISTERED"
+          python3 "$(dirname "$(realpath "$0")")/profession-create.py" "$d" "$lp"
+          "${q[@]}" "$schema" -e 'SELECT classid,level,accesslevel,count(*) FROM characters GROUP BY classid,level,accesslevel ORDER BY classid'
+          test "$("${q[@]}" "$schema" -e 'SELECT COUNT(*) FROM characters WHERE accesslevel=0 AND level=1')" = "${PROF_EXPECTED:-19}"
+          echo "PROF_FRESH_CHARACTERS=${PROF_EXPECTED:-19}"
+
+          source "$(dirname "$(realpath "$0")")/profession-gm-phase.sh"
+
+          grep -Fq 'Shutdown persistence outcome: no reported error' "$d/game.log"
+          ! grep -Eq 'SEVERE |Shutdown persistence outcome: NOT_CONFIRMED' "$d/game.log" "$d/login.log"
+          "${q[@]}" -e "DROP DATABASE $schema; CREATE DATABASE $schema"
+          "${q[@]}" "$schema" < "$d/pre.sql"
+          "${dump[@]}" > "$d/restored.sql"
+          cmp "$d/pre.sql" "$d/restored.sql"
+          echo "Q${PROFILE_QUEST}_DB_RESTORE=PASS"
+          FIXTURE_6_END
+          bash profession-rc.sh "$RC_COMMIT" "$RUNNER_TEMP/rc.zip" "$RC_SHA256" "$RUNNER_TEMP/quest-result" "$GITHUB_WORKSPACE" | tee "$RUNNER_TEMP/quest-result/controller.log"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: first-profession-Q${{ matrix.quest }}
+          path: ${{ runner.temp }}/quest-result/*.log
+          if-no-files-found: warn
+          retention-days: 7
