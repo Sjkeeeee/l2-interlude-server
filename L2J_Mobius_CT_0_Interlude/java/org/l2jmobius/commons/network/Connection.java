@@ -48,6 +48,7 @@ public class Connection<T extends Client<Connection<T>>>
 	private final ReadHandler<T> _readHandler;
 	private final WriteHandler<T> _writeHandler;
 	private final ConnectionConfig _config;
+	private final PacketReadLimit _packetReadLimit = new PacketReadLimit();
 	
 	/** Volatile because NIO completion-handler threads read this field. */
 	private volatile T _client;
@@ -85,6 +86,12 @@ public class Connection<T extends Client<Connection<T>>>
 	// ------------------------------------------------------------------
 	// Read operations.
 	// ------------------------------------------------------------------
+
+	/** Called by the serial read completion path before reading a payload. */
+	public boolean tryReadPacket(int size)
+	{
+		return _packetReadLimit.tryAcquire(size, System.nanoTime());
+	}
 	
 	/**
 	 * Submits an async read into the current reading buffer.<br>

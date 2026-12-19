@@ -20,8 +20,6 @@
  */
 package org.l2jmobius.commons.network.packet;
 
-import java.nio.charset.StandardCharsets;
-
 import org.l2jmobius.commons.network.Client;
 import org.l2jmobius.commons.network.Connection;
 import org.l2jmobius.commons.network.buffer.ReadBuffer;
@@ -42,6 +40,8 @@ import org.l2jmobius.commons.network.buffer.ReadBuffer;
  */
 public abstract class ReadablePacket<T extends Client<Connection<T>>> implements Runnable
 {
+	private static final int MAX_STRING_LENGTH = 4096;
+
 	private ReadBuffer _buffer;
 	private T _client;
 	
@@ -182,20 +182,7 @@ public abstract class ReadablePacket<T extends Client<Connection<T>>> implements
 	 */
 	protected String readString()
 	{
-		final StringBuilder result = new StringBuilder();
-		try
-		{
-			int charId;
-			while ((charId = readShort()) != 0)
-			{
-				result.append((char) charId);
-			}
-		}
-		catch (Exception ignored)
-		{
-		}
-		
-		return result.toString();
+		return _buffer.readString(MAX_STRING_LENGTH);
 	}
 	
 	/**
@@ -205,19 +192,7 @@ public abstract class ReadablePacket<T extends Client<Connection<T>>> implements
 	 */
 	protected String readSizedString()
 	{
-		try
-		{
-			final int charCount = readShort();
-			if (charCount > 0)
-			{
-				return new String(readBytes(charCount * 2), StandardCharsets.UTF_16LE);
-			}
-		}
-		catch (Exception ignored)
-		{
-		}
-		
-		return "";
+		return _buffer.readSizedString(MAX_STRING_LENGTH);
 	}
 	
 	/**

@@ -20,7 +20,8 @@
  */
 package org.l2jmobius.gameserver.util;
 
-import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.TimeUnit;
+import java.util.function.LongSupplier;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -63,12 +64,12 @@ public class FloodProtectorAction
 	// Client Connection.
 	private final GameClient _client;
 	private final FloodProtectorSettings _settings;
+	private final LongSupplier _clock;
 	
 	// Protection State.
-	private final AtomicInteger _requestCount = new AtomicInteger(0);
-	private volatile int _nextGameTick = GameTimeTaskManager.getInstance().getGameTicks();
-	private volatile boolean _punishmentInProgress;
-	private volatile boolean _logged;
+	private long _requestCount;
+	private long _nextAllowedNanos;
+	private boolean _punishmentInProgress;
 	
 	/**
 	 * Creates a new flood protector action for the specified client and settings.
@@ -77,8 +78,15 @@ public class FloodProtectorAction
 	 */
 	public FloodProtectorAction(GameClient client, FloodProtectorSettings settings)
 	{
+		this(client, settings, System::nanoTime);
+	}
+
+	FloodProtectorAction(GameClient client, FloodProtectorSettings settings, LongSupplier clock)
+	{
 		_client = client;
 		_settings = settings;
+		_clock = clock;
+		_nextAllowedNanos = _clock.getAsLong();
 	}
 	
 	/**
@@ -94,90 +102,92 @@ public class FloodProtectorAction
 			return true;
 		}
 		
-		final int currentTick = GameTimeTaskManager.getInstance().getGameTicks();
-		if ((currentTick < _nextGameTick) || _punishmentInProgress)
+		if (_punishmentInProgress)
+		{
+			return false;
+		}
+
+		final long now = _clock.getAsLong();
+		final long intervalMillis = Math.max(0, _settings.getProtectionInterval()) * (long) GameTimeTaskManager.MILLIS_IN_TICK;
+		final long remaining = _nextAllowedNanos - now;
+		if (remaining > 0)
 		{
 			// Log flooding if enabled and not already logged.
-			if (LOG_WARNING_ENABLED && _settings.isLogFlooding() && !_logged)
+			final long currentCount = ++_requestCount;
+			if ((currentCount == 1) && LOG_WARNING_ENABLED && _settings.isLogFlooding())
 			{
-				final int timeUntilNext = (_settings.getProtectionInterval() - (_nextGameTick - currentTick)) * GameTimeTaskManager.MILLIS_IN_TICK;
-				logFlooding(timeUntilNext);
-				_logged = true;
+				logFlooding(intervalMillis - TimeUnit.NANOSECONDS.toMillis(remaining));
 			}
 			
-			// Check if punishment should be applied.
-			final int currentCount = _requestCount.incrementAndGet();
-			if (!_punishmentInProgress)
+			// Punish at most once per interval, even if more rejected packets arrive.
+			final int punishmentLimit = _settings.getPunishmentLimit();
+			if ((punishmentLimit > 0) && (currentCount == punishmentLimit))
 			{
-				final int punishmentLimit = _settings.getPunishmentLimit();
-				if ((punishmentLimit > 0) && (currentCount >= punishmentLimit))
+				final String punishmentType = _settings.getPunishmentType();
+				if ((punishmentType != null) && !"none".equals(punishmentType))
 				{
-					final String punishmentType = _settings.getPunishmentType();
-					if (punishmentType != null)
+					_punishmentInProgress = true;
+
+					try
 					{
-						_punishmentInProgress = true;
-						
-						try
+						switch (punishmentType)
 						{
-							switch (punishmentType)
+							case PUNISHMENT_KICK:
 							{
-								case PUNISHMENT_KICK:
+								Disconnection.of(_client).storeAndDeleteWith(LeaveWorld.STATIC_PACKET);
+
+								if (LOG_WARNING_ENABLED)
 								{
-									Disconnection.of(_client).storeAndDeleteWith(LeaveWorld.STATIC_PACKET);
-									
-									if (LOG_WARNING_ENABLED)
-									{
-										logPunishment("kicked for flooding");
-									}
-									break;
+									logPunishment("kicked for flooding");
 								}
-								case PUNISHMENT_BAN:
+								break;
+							}
+							case PUNISHMENT_BAN:
+							{
+								final long punishmentTime = _settings.getPunishmentTime();
+
+								PunishmentManager.getInstance().startPunishment(new PunishmentTask(_client.getAccountName(), PunishmentAffect.ACCOUNT, PunishmentType.BAN, System.currentTimeMillis() + punishmentTime, "", getClass().getSimpleName()));
+
+								if (LOG_WARNING_ENABLED)
 								{
-									final long punishmentTime = _settings.getPunishmentTime();
-									
-									PunishmentManager.getInstance().startPunishment(new PunishmentTask(_client.getAccountName(), PunishmentAffect.ACCOUNT, PunishmentType.BAN, System.currentTimeMillis() + punishmentTime, "", getClass().getSimpleName()));
-									
-									if (LOG_WARNING_ENABLED)
-									{
-										final String duration = (punishmentTime <= 0) ? DURATION_FOREVER : StringUtil.concat("for ", String.valueOf(punishmentTime / MINUTES_TO_MILLISECONDS), " mins.");
-										logPunishment(StringUtil.concat("banned for flooding ", duration));
-									}
-									break;
+									final String duration = (punishmentTime <= 0) ? DURATION_FOREVER : StringUtil.concat("for ", String.valueOf(punishmentTime / MINUTES_TO_MILLISECONDS), " mins.");
+									logPunishment(StringUtil.concat("banned for flooding ", duration));
 								}
-								case PUNISHMENT_JAIL:
+								break;
+							}
+							case PUNISHMENT_JAIL:
+							{
+								final long punishmentTime = _settings.getPunishmentTime();
+
+								if (player != null)
 								{
-									final long punishmentTime = _settings.getPunishmentTime();
-									
-									if (player != null)
+									final int characterId = player.getObjectId();
+									if (characterId > 0)
 									{
-										final int characterId = player.getObjectId();
-										if (characterId > 0)
-										{
-											PunishmentManager.getInstance().startPunishment(new PunishmentTask(characterId, PunishmentAffect.CHARACTER, PunishmentType.JAIL, System.currentTimeMillis() + punishmentTime, "", getClass().getSimpleName()));
-										}
+										PunishmentManager.getInstance().startPunishment(new PunishmentTask(characterId, PunishmentAffect.CHARACTER, PunishmentType.JAIL, System.currentTimeMillis() + punishmentTime, "", getClass().getSimpleName()));
 									}
-									
-									if (LOG_WARNING_ENABLED)
-									{
-										final String duration = (punishmentTime <= 0) ? DURATION_FOREVER : StringUtil.concat("for ", String.valueOf(punishmentTime / MINUTES_TO_MILLISECONDS), " mins.");
-										logPunishment(StringUtil.concat("jailed for flooding ", duration));
-									}
-									break;
 								}
-								default:
+
+								if (LOG_WARNING_ENABLED)
 								{
-									if (LOG_WARNING_ENABLED)
-									{
-										LOGGER.warning(StringUtil.concat("FloodProtector: Unknown punishment type configured: ", punishmentType));
-									}
-									break;
+									final String duration = (punishmentTime <= 0) ? DURATION_FOREVER : StringUtil.concat("for ", String.valueOf(punishmentTime / MINUTES_TO_MILLISECONDS), " mins.");
+									logPunishment(StringUtil.concat("jailed for flooding ", duration));
 								}
+								break;
+							}
+							default:
+							{
+								if (LOG_WARNING_ENABLED)
+								{
+									LOGGER.warning(StringUtil.concat("FloodProtector: Unknown punishment type configured: ", punishmentType));
+								}
+								break;
 							}
 						}
-						finally
-						{
-							_punishmentInProgress = false;
-						}
+					}
+					finally
+					{
+						_punishmentInProgress = false;
 					}
 				}
 			}
@@ -186,16 +196,15 @@ public class FloodProtectorAction
 		}
 		
 		// Reset state for next interval.
-		if (LOG_WARNING_ENABLED && _settings.isLogFlooding() && (_requestCount.get() > 0))
+		if (LOG_WARNING_ENABLED && _settings.isLogFlooding() && (_requestCount > 0))
 		{
 			final StringBuilder sb = buildLogPrefix();
-			StringUtil.append(sb, " issued ", String.valueOf(_requestCount.get()), " extra requests within ~", String.valueOf(_settings.getProtectionInterval() * GameTimeTaskManager.MILLIS_IN_TICK), " ms.");
+			StringUtil.append(sb, " issued ", String.valueOf(_requestCount), " extra requests within ~", String.valueOf(intervalMillis), " ms.");
 			LOGGER.warning(sb.toString());
 		}
 		
-		_nextGameTick = currentTick + _settings.getProtectionInterval();
-		_logged = false;
-		_requestCount.set(0);
+		_nextAllowedNanos = now + TimeUnit.MILLISECONDS.toNanos(intervalMillis);
+		_requestCount = 0;
 		return true;
 	}
 	
@@ -203,7 +212,7 @@ public class FloodProtectorAction
 	 * Logs flood protection violation with timing information.
 	 * @param timeUntilNext
 	 */
-	private void logFlooding(int timeUntilNext)
+	private void logFlooding(long timeUntilNext)
 	{
 		final StringBuilder sb = buildLogPrefix();
 		StringUtil.append(sb, " called command ", _settings.getFloodProtectorType(), " ~", String.valueOf(timeUntilNext), " ms after previous command.");

@@ -58,7 +58,7 @@ public class GameClient extends Client<org.l2jmobius.commons.network.Connection<
 	
 	private final FloodProtectors _floodProtectors = new FloodProtectors(this);
 	private final ReentrantLock _playerLock = new ReentrantLock();
-	private ConnectionState _connectionState = ConnectionState.CONNECTED;
+	private volatile ConnectionState _connectionState = ConnectionState.CONNECTED;
 	private Encryption _encryption = null;
 	private String _ip = "N/A";
 	private String _accountName;

@@ -52,7 +52,7 @@ public class RequestPackageSend extends ClientPacket
 		_objectId = readInt();
 		
 		final int count = readInt();
-		if ((count <= 0) || (count > PlayerConfig.MAX_ITEM_IN_PACKET) || ((count * BATCH_LENGTH) != remaining()))
+		if ((count <= 0) || (count > PlayerConfig.MAX_ITEM_IN_PACKET) || ((count * (long) BATCH_LENGTH) != remaining()))
 		{
 			_items = null;
 			return;

@@ -50,7 +50,7 @@ public class RequestRecipeShopListSet extends ClientPacket
 	protected void readImpl()
 	{
 		final int count = readInt();
-		if ((count <= 0) || (count > PlayerConfig.MAX_ITEM_IN_PACKET) || ((count * BATCH_LENGTH) != remaining()))
+		if ((count <= 0) || (count > PlayerConfig.MAX_ITEM_IN_PACKET) || ((count * (long) BATCH_LENGTH) != remaining()))
 		{
 			return;
 		}
@@ -74,7 +74,7 @@ public class RequestRecipeShopListSet extends ClientPacket
 	protected void runImpl()
 	{
 		final Player player = getPlayer();
-		if (player == null)
+		if ((player == null) || !getClient().getFloodProtectors().canManufacture())
 		{
 			return;
 		}

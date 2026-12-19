@@ -37,7 +37,7 @@ import org.l2jmobius.commons.network.packet.ReadablePacket;
  * <br>
  * <b>Packet size validation:</b> the 2-byte header encodes the total packet length (header + payload).<br>
  * Packets whose declared payload size is 0 are silently skipped (keep-alive / heartbeat).<br>
- * Packets whose declared size exceeds {@link #MAX_PACKET_SIZE} cause immediate disconnection to protect against memory exhaustion from malformed or malicious data.
+ * Invalid lengths and exceeded connection budgets cause disconnection before payload allocation.
  * @param <T> the client type associated with this handler
  * @author JoeAlisson, Mobius
  */
@@ -104,18 +104,18 @@ public class ReadHandler<T extends Client<Connection<T>>> implements CompletionH
 		buffer.flip();
 		
 		// The 2-byte header is the total packet length (header + payload).
-		final int dataSize = Short.toUnsignedInt(buffer.getShort()) - ConnectionConfig.HEADER_SIZE;
-		if (dataSize <= 0)
+		final int frameSize = Short.toUnsignedInt(buffer.getShort());
+		final int dataSize = frameSize - ConnectionConfig.HEADER_SIZE;
+		if ((dataSize < 0) || (dataSize > MAX_PACKET_SIZE) || !client.getConnection().tryReadPacket(frameSize))
+		{
+			client.disconnect();
+			return;
+		}
+
+		if (dataSize == 0)
 		{
 			// Zero-payload packet (keep-alive / heartbeat) - skip silently.
 			client.read();
-			return;
-		}
-		
-		// Guard against packets large enough to cause OOM or exceed protocol limits.
-		if (dataSize > MAX_PACKET_SIZE)
-		{
-			client.disconnect();
 			return;
 		}
 		

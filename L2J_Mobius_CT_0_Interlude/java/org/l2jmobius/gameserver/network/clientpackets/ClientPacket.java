@@ -20,6 +20,8 @@
  */
 package org.l2jmobius.gameserver.network.clientpackets;
 
+import java.nio.BufferUnderflowException;
+
 import org.l2jmobius.commons.network.packet.ReadablePacket;
 import org.l2jmobius.commons.util.TraceUtil;
 import org.l2jmobius.gameserver.entity.actor.Player;
@@ -38,6 +40,10 @@ public abstract class ClientPacket extends ReadablePacket<GameClient>
 		{
 			readImpl();
 			return true;
+		}
+		catch (BufferUnderflowException e)
+		{
+			return false;
 		}
 		catch (Exception e)
 		{

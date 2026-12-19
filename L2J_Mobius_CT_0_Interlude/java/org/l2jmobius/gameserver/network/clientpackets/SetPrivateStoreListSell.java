@@ -48,7 +48,7 @@ public class SetPrivateStoreListSell extends ClientPacket
 	{
 		_packageSale = (readInt() == 1);
 		final int count = readInt();
-		if ((count < 1) || (count > PlayerConfig.MAX_ITEM_IN_PACKET) || ((count * BATCH_LENGTH) != remaining()))
+		if ((count < 1) || (count > PlayerConfig.MAX_ITEM_IN_PACKET) || ((count * (long) BATCH_LENGTH) != remaining()))
 		{
 			return;
 		}

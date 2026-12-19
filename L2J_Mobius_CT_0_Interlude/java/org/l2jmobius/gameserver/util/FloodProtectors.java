@@ -33,6 +33,7 @@ public class FloodProtectors
 	private final FloodProtectorAction _rollDice;
 	private final FloodProtectorAction _itemPetSummon;
 	private final FloodProtectorAction _heroVoice;
+	private final FloodProtectorAction _chat;
 	private final FloodProtectorAction _globalChat;
 	private final FloodProtectorAction _subclass;
 	private final FloodProtectorAction _dropItem;
@@ -40,6 +41,7 @@ public class FloodProtectors
 	private final FloodProtectorAction _serverBypass;
 	private final FloodProtectorAction _multiSell;
 	private final FloodProtectorAction _transaction;
+	private final FloodProtectorAction _tradeRequest;
 	private final FloodProtectorAction _manufacture;
 	private final FloodProtectorAction _sendMail;
 	private final FloodProtectorAction _characterSelect;
@@ -56,6 +58,7 @@ public class FloodProtectors
 		_rollDice = new FloodProtectorAction(client, FloodProtectorConfig.FLOOD_PROTECTOR_ROLL_DICE);
 		_itemPetSummon = new FloodProtectorAction(client, FloodProtectorConfig.FLOOD_PROTECTOR_ITEM_PET_SUMMON);
 		_heroVoice = new FloodProtectorAction(client, FloodProtectorConfig.FLOOD_PROTECTOR_HERO_VOICE);
+		_chat = new FloodProtectorAction(client, FloodProtectorConfig.FLOOD_PROTECTOR_CHAT);
 		_globalChat = new FloodProtectorAction(client, FloodProtectorConfig.FLOOD_PROTECTOR_GLOBAL_CHAT);
 		_subclass = new FloodProtectorAction(client, FloodProtectorConfig.FLOOD_PROTECTOR_SUBCLASS);
 		_dropItem = new FloodProtectorAction(client, FloodProtectorConfig.FLOOD_PROTECTOR_DROP_ITEM);
@@ -63,6 +66,7 @@ public class FloodProtectors
 		_serverBypass = new FloodProtectorAction(client, FloodProtectorConfig.FLOOD_PROTECTOR_SERVER_BYPASS);
 		_multiSell = new FloodProtectorAction(client, FloodProtectorConfig.FLOOD_PROTECTOR_MULTISELL);
 		_transaction = new FloodProtectorAction(client, FloodProtectorConfig.FLOOD_PROTECTOR_TRANSACTION);
+		_tradeRequest = new FloodProtectorAction(client, FloodProtectorConfig.FLOOD_PROTECTOR_TRADE_REQUEST);
 		_manufacture = new FloodProtectorAction(client, FloodProtectorConfig.FLOOD_PROTECTOR_MANUFACTURE);
 		_sendMail = new FloodProtectorAction(client, FloodProtectorConfig.FLOOD_PROTECTOR_SENDMAIL);
 		_characterSelect = new FloodProtectorAction(client, FloodProtectorConfig.FLOOD_PROTECTOR_CHARACTER_SELECT);
@@ -94,6 +98,11 @@ public class FloodProtectors
 	{
 		return _globalChat.canPerformAction();
 	}
+
+	public boolean canSendChat()
+	{
+		return _chat.canPerformAction();
+	}
 	
 	public boolean canChangeSubclass()
 	{
@@ -123,6 +132,11 @@ public class FloodProtectors
 	public boolean canPerformTransaction()
 	{
 		return _transaction.canPerformAction();
+	}
+
+	public boolean canRequestTrade()
+	{
+		return _tradeRequest.canPerformAction();
 	}
 	
 	public boolean canManufacture()
