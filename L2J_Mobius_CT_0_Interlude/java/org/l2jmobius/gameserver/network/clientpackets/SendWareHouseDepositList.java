@@ -104,6 +104,29 @@ public class SendWareHouseDepositList extends ClientPacket
 		{
 			return;
 		}
+
+		if (warehouse instanceof ClanWarehouse clanWarehouse)
+		{
+			clanWarehouse.runMutation(() ->
+			{
+				if (player.getActiveWarehouse() == warehouse)
+				{
+					deposit(player, warehouse);
+				}
+			});
+		}
+		else
+		{
+			deposit(player, warehouse);
+		}
+	}
+
+	private void deposit(Player player, ItemContainer warehouse)
+	{
+		if (player.getActiveTradeList() != null)
+		{
+			return;
+		}
 		
 		// No warehouse while a private store is open or dead (items of the store list could be moved away).
 		if (player.isInStoreMode() || player.isAlikeDead())
