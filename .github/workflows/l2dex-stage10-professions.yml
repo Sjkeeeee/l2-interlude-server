@@ -10,7 +10,7 @@ permissions:
 
 concurrency:
   group: l2dex-stage10-professions
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   quest:
@@ -20,7 +20,7 @@ jobs:
       fail-fast: false
       max-parallel: 6
       matrix:
-        quest: [402, 403, 404, 405, 406, 407, 408, 410, 411, 412, 413, 414, 415, 416, 417, 418]
+        quest: [401, 402, 403, 404, 405, 406, 407, 408, 410, 411, 412, 413, 414, 415, 416, 417, 418]
     env:
       PROFILE_QUEST: ${{ matrix.quest }}
       RC_COMMIT: 663c352bdda04a10259c7b99ff8aca711dff5ed6
@@ -142,6 +142,8 @@ jobs:
           from ipaddress import ip_address
 
           from l2bot.ai.enter import connect_and_enter
+          from l2bot.ai.approach import ensure_interact_range, open_npc_html
+          from l2bot.data.mobius import server_bypass_interval
           from l2bot.ai.quester import QuestController, run_profession_quest
           from l2bot.config.loader import load_config
 
@@ -185,37 +187,71 @@ jobs:
                       client.wait_skill_landed = trace_landed
                       await client.request_skill_list()
                       await asyncio.sleep(.8)
-                      print(f"Q{args.quest} native skills: Power Strike={client.world.has_skill(3)}, Mortal Blow={client.world.has_skill(16)}, Super Haste={client.world.has_skill(7029)}",flush=True)
-                      if client.world.has_skill(7029):
-                          before_speed=me.run_speed
-                          prior=client.world.own_cast_revision
-                          await client.use_skill(7029, ctrl=False)
-                          await client.wait_skill_landed(7029, prior, 3.0)
-                          print(f"Q{args.quest} Super Haste self-toggle: run speed {before_speed}->{me.run_speed}",flush=True)
-                      native_step = quester._run_step
-                      async def refresh_super_haste():
-                          if not args.gm_classpath or not args.gm_credentials:
+                      print(f"Q{args.quest} native skills: Power Strike={client.world.has_skill(3)}, Wind Strike={client.world.has_skill(1177)}, Super Haste={client.world.has_skill(7029)}",flush=True)
+                      GUIDE_IDS={30598,30599,30600,30601,30602,31076,31077}
+                      need={4322,4323,*((4328,4329,4330,4331) if me.class_id in (10,25,38,49) else (4324,4325,4326,4327))}
+                      def effects():
+                          return client.world.active_effects(me.object_id)
+                      async def obtain_newbie():
+                          root=Path(os.environ["L2_MOBIUS_DATAPACK"])
+                          candidates=[]
+                          for file in (root/"spawns").rglob("*NPCs.xml"):
+                              for npc in ElementTree.parse(file).getroot().iterfind(".//npc"):
+                                  n=int(npc.get("id","0"))
+                                  if n in GUIDE_IDS and all(k in npc.attrib for k in ("x","y","z")):
+                                      candidates.append((n,*(int(npc.attrib[k]) for k in ("x","y","z"))))
+                          n,x,y,z=min(candidates,key=lambda t:me.distance_to(t[1:]))
+                          ok,note=await quester._travel_for_quest(controller,x,y,z,lambda:False,stop_at=80)
+                          if not ok: raise RuntimeError(f"Newbie Guide approach failed: {note}")
+                          guide=await quester._wait_visible(client,n,x,y,timeout=12.0)
+                          if not guide: raise RuntimeError("Newbie Guide not visible")
+                          ok,dist=await ensure_interact_range(client,guide,aborting=lambda:False)
+                          if not ok: raise RuntimeError(f"Newbie Guide unreachable at {dist:.0f}")
+                          html=await open_npc_html(client,guide.object_id) or ""
+                          prefix=f"npc_{guide.object_id}_"
+                          def offered(body,cmd):
+                              return re.search(r'bypass(?:\s+-h)?\s+('+re.escape(prefix+cmd)+r')(?=["\'])',body,re.I)
+                          link=offered(html,"Link default/SupportMagic.htm")
+                          if not link: raise RuntimeError("Newbie Guide did not offer the support menu")
+                          client.clear_html()
+                          await client.bypass(link[1])
+                          html=await client.wait_html(timeout=6) or ""
+                          link=offered(html,"SupportMagic")
+                          if not link: raise RuntimeError("Newbie Guide did not offer the buff")
+                          await asyncio.sleep(server_bypass_interval())
+                          await client.bypass(link[1])
+                          try:
+                              async with asyncio.timeout(18):
+                                  while not need <= effects().keys(): await asyncio.sleep(.2)
+                          except TimeoutError:
+                              raise RuntimeError(f"Newbie buffs incomplete: active={sorted(effects())}; expected={sorted(need)}")
+                          print(f"Q{args.quest} NEWBIE_GUIDE_CONFIRMED npc={n} skill_ids={sorted(need)}",flush=True)
+                      async def activate_haste():
+                          if effects().get(7029)==4:
                               return
-                          before_speed = me.run_speed
-                          process = await asyncio.create_subprocess_exec(
-                              "java", "-cp", args.gm_classpath, "ProfessionGmPrep",
-                              args.gm_credentials, me.name, "buff-only")
-                          if await asyncio.wait_for(process.wait(),25) != 0:
-                              raise RuntimeError("GM buff command failed")
-                          await asyncio.sleep(.8)
-                          print(f"Q{args.quest} GM Super Haste requested; run speed {before_speed}->{me.run_speed}",flush=True)
+                          if not client.world.has_skill(7029): raise RuntimeError("QA actor does not know Super Haste")
+                          await client.use_skill(7029,ctrl=False)
+                          try:
+                              async with asyncio.timeout(8):
+                                  while effects().get(7029)!=4: await asyncio.sleep(.2)
+                          except TimeoutError:
+                              raise RuntimeError(f"Super Haste level 4 absent in native effect list: {effects().get(7029)}")
+                          print(f"Q{args.quest} SUPER_HASTE_L4_CONFIRMED run_speed={me.run_speed}",flush=True)
+                      native_step = quester._run_step
                       async def traced_step(c, q, step, aborting):
-                          if q.quest_id == 409 and step.id in {"spawn_lizards", "perrin_spawn_tamil"}:
-                              await refresh_super_haste()
+                          if step.type in {"kill","collect"} or step.id in {"spawn_lizards","perrin_spawn_tamil"}:
+                              if not need <= effects().keys():
+                                  raise RuntimeError(f"Combat stopped before {step.id}: Newbie buffs are missing")
+                              await activate_haste()
                           before = c.cond(q)
-                          ok, note = await native_step(c, q, step, aborting)
+                          ok,note = await native_step(c,q,step,aborting)
                           await c._refresh_quests()
-                          print(json.dumps({"quest": q.quest_id, "step": step.id, "type": step.type,
-                                            "cond_before": before, "cond_after": c.cond(q),
-                                            "mark_count": c.client.world.item_count(q.mark_item_id),
-                                            "handler_ok": ok, "note": note}, ensure_ascii=False), flush=True)
-                          return ok, note
-                      quester._run_step = traced_step
+                          print(json.dumps({"quest":q.quest_id,"step":step.id,"type":step.type,
+                                            "cond_before":before,"cond_after":c.cond(q),
+                                            "mark_count":c.client.world.item_count(q.mark_item_id),
+                                            "handler_ok":ok,"note":note},ensure_ascii=False),flush=True)
+                          return ok,note
+                      quester._run_step=traced_step
                       old_travel = quester._travel_for_quest
                       if args.gm_classpath and args.gm_credentials:
                           if not re.fullmatch(r"QATest[A-R]", me.name):
@@ -233,6 +269,8 @@ jobs:
                               return await old_travel(c,x,y,z,aborting,stop_at)
                           quester._travel_for_quest = fast_travel
                       print(f"Q{quest.quest_id} fresh, Lv{me.level}, base class {me.class_id}", flush=True)
+                      await obtain_newbie()
+                      await activate_haste()
                       initial_coupons = client.world.item_count(8869)
                       original_change = quester._do_class_change
                       async def guarded_change(c, q, aborting, *extra, **options):
