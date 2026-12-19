@@ -1503,7 +1503,7 @@ public class SevenSigns
 			}
 			else
 			{
-				if (!player.isGM() && player.isIn7sDungeon() && ((currPlayer == null) || !currPlayer.getString("cabal").isEmpty()))
+				if (!player.isGM() && player.isIn7sDungeon() && (getPlayerCabal(player.getObjectId()) == CABAL_NULL))
 				{
 					player.teleToLocation(TeleportWhereType.TOWN);
 					player.setIn7sDungeon(false);

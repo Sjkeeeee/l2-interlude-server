@@ -87,13 +87,11 @@ public class FestivalMonster extends Monster
 	@Override
 	public void doItemDrop(Creature lastAttacker)
 	{
-		Player killingChar = null;
-		if (!lastAttacker.isPlayer())
+		final Player killingChar = lastAttacker.asPlayer();
+		if (killingChar == null)
 		{
 			return;
 		}
-		
-		killingChar = lastAttacker.asPlayer();
 		final Party associatedParty = killingChar.getParty();
 		if (associatedParty == null)
 		{
