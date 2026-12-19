@@ -9,6 +9,10 @@ on:
       - 'windows-package/**'
       - 'L2J_Mobius_CT_0_Interlude/dist/db_installer/sql/**'
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "windows-package/release-request.json"
 
 permissions:
   contents: read
@@ -20,7 +24,9 @@ concurrency:
 jobs:
   package:
     runs-on: ubuntu-24.04
-    timeout-minutes: 12
+    timeout-minutes: 18
+    outputs:
+      sha256: ${{ steps.package.outputs.sha256 }}
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
@@ -39,12 +45,21 @@ jobs:
           tar --extract --gzip --file "$archive" --directory "$jdk" --strip-components=1
           printf 'JAVA_HOME=%s\n' "$jdk" >> "$GITHUB_ENV"
           printf '%s\n' "$jdk/bin" >> "$GITHUB_PATH"
-      - name: Build and pack
+      - name: Build, stamp and audit
+        id: package
         shell: bash
         run: |
+          set -euo pipefail
+          tag=$(python3 -c 'import json; print(json.load(open("windows-package/release-request.json"))["tag"])')
           ant -f L2J_Mobius_CT_0_Interlude/build.xml jar
-          python3 windows-package/build-packages.py --out "$RUNNER_TEMP/l2dex-package"
-          python3 -m zipfile -t "$RUNNER_TEMP/l2dex-package/L2Mobius-Interlude-Server.zip"
+          python3 windows-package/build-packages.py --out "$RUNNER_TEMP/l2dex-package" --source-commit "$(git rev-parse HEAD)" --release-tag "$tag"
+          archive="$RUNNER_TEMP/l2dex-package/L2Mobius-Interlude-Server.zip"
+          python3 tools/ci/check_windows_release.py "$archive"
+          echo "sha256=$(sha256sum "$archive" | cut -d ' ' -f1)" >> "$GITHUB_OUTPUT"
+      - name: Clean SQL import and Linux boot of the exact release archive
+        if: github.event_name == 'push'
+        shell: bash
+        run: bash tools/qa/verify_linux_package.sh "$RUNNER_TEMP/l2dex-package/L2Mobius-Interlude-Server.zip"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: l2dex-package-ci
@@ -69,3 +84,53 @@ jobs:
         run: |
           $zip = Join-Path $env:RUNNER_TEMP 'l2dex-package/L2Mobius-Interlude-Server.zip'
           & (Join-Path $env:GITHUB_WORKSPACE 'tools/qa/verify_windows_install.ps1') -Archive $zip
+
+
+  publish:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [package, install]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: l2dex-package-ci
+          path: ${{ runner.temp }}/l2dex-release
+      - name: Publish the QA-verified ZIP
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARCHIVE_SHA256: ${{ needs.package.outputs.sha256 }}
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/l2dex-release/L2Mobius-Interlude-Server.zip"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(sha256sum "$archive" | cut -d ' ' -f1)" = "$ARCHIVE_SHA256"
+          python3 tools/ci/check_windows_release.py "$archive"
+          tag=$(python3 -c 'import json; print(json.load(open("windows-package/release-request.json"))["tag"])')
+          flags=()
+          case "$tag" in
+            v-stage9.5-rc1) flags+=(--prerelease) ;;
+            v-final-etalon)
+              test -s docs/qa/stage10-final-etalon.md
+              test -s docs/qa/first-class-quests-live-audit.md
+              grep -Fxq 'FINAL_ACCEPTANCE=PASS' docs/qa/stage10-final-etalon.md
+              flags+=(--latest)
+              ;;
+            *) echo "Unsupported release tag" >&2; exit 1 ;;
+          esac
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release already exists; asset will not be overwritten." >&2
+            exit 1
+          fi
+          notes="$RUNNER_TEMP/release-notes.md"
+          python3 -c 'import json; print(json.load(open("windows-package/release-request.json"))["description"])' > "$notes"
+          printf '\n- Коммит: `%s`\n- Размер ZIP: %s байт\n- SHA-256: `%s`\n' \
+            "$GITHUB_SHA" "$(stat -c %s "$archive")" "$ARCHIVE_SHA256" >> "$notes"
+          printf '\nПеред установкой на действующий сервер сохраните резервную копию. Распакуйте в отдельный каталог.\n' >> "$notes"
+          gh release create "$tag" "$archive" --target "$GITHUB_SHA" --repo "$GITHUB_REPOSITORY" --title "$tag" --notes-file "$notes" "${flags[@]}"
