@@ -103,6 +103,24 @@ public class SendWareHouseWithDrawList extends ClientPacket
 			return;
 		}
 		
+		if (warehouse instanceof ClanWarehouse clanWarehouse)
+		{
+			clanWarehouse.runMutation(() ->
+			{
+				if (player.getActiveWarehouse() == warehouse)
+				{
+					withdraw(player, warehouse);
+				}
+			});
+		}
+		else
+		{
+			withdraw(player, warehouse);
+		}
+	}
+
+	private void withdraw(Player player, ItemContainer warehouse)
+	{
 		// No warehouse while trading, with a private store open or dead.
 		if ((player.getActiveTradeList() != null) || player.isInStoreMode() || player.isAlikeDead())
 		{

@@ -337,6 +337,15 @@ public abstract class ItemContainer
 	 */
 	public Item transferItem(ItemProcessType process, int objectId, int countValue, ItemContainer target, Player actor, Object reference)
 	{
+		if ((this instanceof ClanWarehouse) || (target instanceof ClanWarehouse))
+		{
+			return ClanWarehouse.withMutation(this, target, () -> transferInMutation(process, objectId, countValue, target, actor, reference));
+		}
+		return transferInMutation(process, objectId, countValue, target, actor, reference);
+	}
+
+	private Item transferInMutation(ItemProcessType process, int objectId, int countValue, ItemContainer target, Player actor, Object reference)
+	{
 		if (target == null)
 		{
 			return null;
