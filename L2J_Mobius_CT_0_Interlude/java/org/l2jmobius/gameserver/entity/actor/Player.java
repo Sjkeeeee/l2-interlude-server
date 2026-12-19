@@ -5110,6 +5110,7 @@ public class Player extends Playable
 		}
 		// }
 		
+		int deathKarmaLoss = 0;
 		if (killer != null)
 		{
 			final Player pk = killer.asPlayer();
@@ -5226,7 +5227,7 @@ public class Player extends Playable
 					// Should not penalize player when lucky, in a non siege PvP zone or is in an event.
 					if (PlayerConfig.PLAYER_DELEVEL && !isLucky() && (insideSiegeZone || !insidePvpZone) && !isOnEvent())
 					{
-						calculateDeathExpPenalty(killer, isAtWarWith(pk));
+						deathKarmaLoss = applyDeathExpPenalty(killer, isAtWarWith(pk), true);
 					}
 				}
 			}
@@ -5278,10 +5279,10 @@ public class Player extends Playable
 		
 		AntiFeedManager.getInstance().setLastDeathTime(getObjectId());
 		
-		// FIXME: Karma reduction tempfix.
-		if (getKarma() > 0) // && (killer instanceof GuardInstance))
+		// Drop and the death penalty debuff use the original karma; reduce it afterwards.
+		if ((deathKarmaLoss > 0) && (getKarma() > 0))
 		{
-			setKarma(getKarma() < 200 ? 0 : (int) (getKarma() - (getKarma() / 4)));
+			setKarma(Math.max(0, getKarma() - deathKarmaLoss));
 		}
 		
 		if (PlayerConfig.DISCONNECT_AFTER_DEATH)
@@ -5662,6 +5663,11 @@ public class Player extends Playable
 	 */
 	public void calculateDeathExpPenalty(Creature killer, boolean atWar)
 	{
+		applyDeathExpPenalty(killer, atWar, false);
+	}
+
+	private int applyDeathExpPenalty(Creature killer, boolean atWar, boolean actualDeath)
+	{
 		final int level = getLevel();
 		double percentLost = ExperienceLossData.getInstance().getPercentLost(getLevel());
 		
@@ -5720,7 +5726,10 @@ public class Player extends Playable
 		}
 		
 		setExpBeforeDeath(getExp());
+		// Calculate at the level held when the player died, before a possible delevel.
+		final int karmaLoss = (actualDeath && (lostExp > 0) && (getKarma() > 0) && !isCursedWeaponEquipped()) ? Formulas.calculateKarmaLost(this, -lostExp) : 0;
 		getStat().removeExp(lostExp);
+		return karmaLoss;
 	}
 	
 	public boolean isPartyWaiting()
