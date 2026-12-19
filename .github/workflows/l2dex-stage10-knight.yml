@@ -375,8 +375,18 @@ jobs:
                               return f"Q{q.quest_id} native Grand Master {n} dialog completed"
                           return await original_change(c,q,aborting,*extra,**options)
                       quester._do_class_change = guarded_change
-                      result = await run_profession_quest(controller, lambda: False)
-                      print(result, flush=True)
+                      for attempt in range(5):
+                          result = await run_profession_quest(controller, lambda: False)
+                          print(result, flush=True)
+                          temporary = any(word in result.casefold() for word in ("я в бою", "бой продолжается"))
+                          if me.is_dead or not temporary or attempt == 4:
+                              break
+                          print(f"Q{args.quest} native progress retained at cond={controller.cond(quest)}; waiting for combat to end",flush=True)
+                          await asyncio.sleep(5)
+                          for _ in range(30):
+                              if not client.world.in_combat(me.object_id,3.0):
+                                  break
+                              await asyncio.sleep(.5)
                       if me.class_id != quest.target_class_id:
                           raise RuntimeError(f"No valid class-change completion; cond={controller.cond(quest)}")
                       async with asyncio.timeout(8):
