@@ -679,12 +679,36 @@ public class Item extends WorldObject
 	
 	public void setCustomType1(int newtype)
 	{
-		_type1 = newtype;
+		_dbLock.lock();
+		try
+		{
+			if (_type1 != newtype)
+			{
+				_type1 = newtype;
+				_storedInDb = false;
+			}
+		}
+		finally
+		{
+			_dbLock.unlock();
+		}
 	}
 	
 	public void setCustomType2(int newtype)
 	{
-		_type2 = newtype;
+		_dbLock.lock();
+		try
+		{
+			if (_type2 != newtype)
+			{
+				_type2 = newtype;
+				_storedInDb = false;
+			}
+		}
+		finally
+		{
+			_dbLock.unlock();
+		}
 	}
 	
 	public void setDropTime(long time)
@@ -1041,14 +1065,34 @@ public class Item extends WorldObject
 	public void setEnchantLevel(int level)
 	{
 		final int newLevel = Math.max(0, level);
-		if (_enchantLevel == newLevel)
+		_dbLock.lock();
+		try
 		{
-			return;
+			if (_enchantLevel == newLevel)
+			{
+				return;
+			}
 		}
-		
+		finally
+		{
+			_dbLock.unlock();
+		}
+
+		// Options may call the player's stat machinery; do not hold the SQL lock across callbacks.
 		clearEnchantStats();
-		_enchantLevel = newLevel;
-		_storedInDb = false;
+		_dbLock.lock();
+		try
+		{
+			if (_enchantLevel != newLevel)
+			{
+				_enchantLevel = newLevel;
+				_storedInDb = false;
+			}
+		}
+		finally
+		{
+			_dbLock.unlock();
+		}
 	}
 	
 	/**
