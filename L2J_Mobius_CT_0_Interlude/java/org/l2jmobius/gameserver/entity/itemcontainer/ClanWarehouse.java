@@ -101,7 +101,7 @@ public class ClanWarehouse extends Warehouse
 		final Item item = super.addItem(process, itemId, count, actor, reference);
 		
 		// Notify to scripts
-		if (EventDispatcher.getInstance().hasListener(EventType.ON_PLAYER_CLAN_WH_ITEM_ADD, item.getTemplate()))
+		if ((item != null) && EventDispatcher.getInstance().hasListener(EventType.ON_PLAYER_CLAN_WH_ITEM_ADD, item.getTemplate()))
 		{
 			EventDispatcher.getInstance().notifyEventAsync(new OnPlayerClanWHItemAdd(actor, item, this), item.getTemplate());
 		}
@@ -112,25 +112,27 @@ public class ClanWarehouse extends Warehouse
 	@Override
 	public Item addItem(ItemProcessType process, Item item, Player actor, Object reference)
 	{
-		// Notify to scripts
-		if (EventDispatcher.getInstance().hasListener(EventType.ON_PLAYER_CLAN_WH_ITEM_ADD, item.getTemplate()))
+		final Item added = super.addItem(process, item, actor, reference);
+		// Notify with the destination stack only after the operation is accepted.
+		if ((added != null) && EventDispatcher.getInstance().hasListener(EventType.ON_PLAYER_CLAN_WH_ITEM_ADD, added.getTemplate()))
 		{
-			EventDispatcher.getInstance().notifyEventAsync(new OnPlayerClanWHItemAdd(actor, item, this), item.getTemplate());
+			EventDispatcher.getInstance().notifyEventAsync(new OnPlayerClanWHItemAdd(actor, added, this), added.getTemplate());
 		}
 		
-		return super.addItem(process, item, actor, reference);
+		return added;
 	}
 	
 	@Override
 	public Item destroyItem(ItemProcessType process, Item item, int count, Player actor, Object reference)
 	{
-		// Notify to scripts
-		if (EventDispatcher.getInstance().hasListener(EventType.ON_PLAYER_CLAN_WH_ITEM_DESTROY, item.getTemplate()))
+		final Item destroyed = super.destroyItem(process, item, count, actor, reference);
+		// Rejected operations must not notify scripts.
+		if ((destroyed != null) && EventDispatcher.getInstance().hasListener(EventType.ON_PLAYER_CLAN_WH_ITEM_DESTROY, item.getTemplate()))
 		{
 			EventDispatcher.getInstance().notifyEventAsync(new OnPlayerClanWHItemDestroy(actor, item, count, this), item.getTemplate());
 		}
 		
-		return super.destroyItem(process, item, count, actor, reference);
+		return destroyed;
 	}
 	
 	@Override
@@ -138,12 +140,13 @@ public class ClanWarehouse extends Warehouse
 	{
 		final Item item = getItemByObjectId(objectId);
 		
-		// Notify to scripts
-		if ((item != null) && EventDispatcher.getInstance().hasListener(EventType.ON_PLAYER_CLAN_WH_ITEM_TRANSFER, item.getTemplate()))
+		final Item transferred = super.transferItem(process, objectId, count, target, actor, reference);
+		// Retain the source item in the event; emit only on accepted movement.
+		if ((transferred != null) && (item != null) && EventDispatcher.getInstance().hasListener(EventType.ON_PLAYER_CLAN_WH_ITEM_TRANSFER, item.getTemplate()))
 		{
 			EventDispatcher.getInstance().notifyEventAsync(new OnPlayerClanWHItemTransfer(actor, item, count, target), item.getTemplate());
 		}
 		
-		return super.transferItem(process, objectId, count, target, actor, reference);
+		return transferred;
 	}
 }
