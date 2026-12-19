@@ -26,8 +26,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          set -euo pipefail
-          data=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/50545509417/jobs?per_page=100")
+          ids='[412,413]'
           ids=$(jq -ce '[.jobs[] | select(.conclusion != "success") | (.name | capture("quest \\((?<q>[0-9]+)\\)").q | tonumber) | select(. != 407)] | unique' <<< "$data")
           echo "ids=$ids" >> "$GITHUB_OUTPUT"
   quest:
@@ -397,12 +396,22 @@ jobs:
                               return f"Q{q.quest_id} native Grand Master {n} dialog completed"
                           return await original_change(c,q,aborting,*extra,**options)
                       quester._do_class_change = guarded_change
-                      for attempt in range(5):
+                      for attempt in range(9):
                           result = await run_profession_quest(controller, lambda: False)
                           print(result, flush=True)
+                          low_mp = "мало mp" in result.casefold()
                           temporary = any(word in result.casefold() for word in ("я в бою", "бой продолжается"))
-                          if me.is_dead or not temporary or attempt == 4:
+                          if me.is_dead or not (temporary or low_mp) or attempt == 8:
                               break
+                          if low_mp:
+                              print(f"Q{args.quest} naturally recovering MP before resuming the same quest state",flush=True)
+                              recovery = await quester._recover_q409_between_steps(controller, lambda: False)
+                              if not recovery:
+                                  continue
+                              if "мало" in recovery:
+                                  # The native rest helper can stop at its time limit; retry in place.
+                                  await asyncio.sleep(4)
+                                  continue
                           print(f"Q{args.quest} native progress retained at cond={controller.cond(quest)}; waiting for combat to end",flush=True)
                           await asyncio.sleep(5)
                           for _ in range(30):
@@ -691,13 +700,21 @@ jobs:
 
           source "$(dirname "$(realpath "$0")")/profession-gm-phase.sh"
 
-          grep -Fq 'Shutdown persistence outcome: no reported error' "$d/game.log"
-          ! grep -Eq 'SEVERE |Shutdown persistence outcome: NOT_CONFIRMED' "$d/game.log" "$d/login.log"
+          shutdown_gate=0
+          if ! grep -Fq 'Shutdown persistence outcome: no reported error' "$d/game.log"; then
+            echo "Q${PROFILE_QUEST}_SHUTDOWN_MARKER=NOT_CONFIRMED"
+            shutdown_gate=1
+          fi
+          if grep -Eq 'SEVERE |Shutdown persistence outcome: NOT_CONFIRMED' "$d/game.log" "$d/login.log"; then
+            echo "Q${PROFILE_QUEST}_SHUTDOWN_SERVER_ERRORS=YES"
+            shutdown_gate=1
+          fi
           "${q[@]}" -e "DROP DATABASE $schema; CREATE DATABASE $schema"
           "${q[@]}" "$schema" < "$d/pre.sql"
           "${dump[@]}" > "$d/restored.sql"
           cmp "$d/pre.sql" "$d/restored.sql"
           echo "Q${PROFILE_QUEST}_DB_RESTORE=PASS"
+          exit "$shutdown_gate"
           FIXTURE_6_END
           bash profession-rc.sh "$RC_COMMIT" "$RUNNER_TEMP/rc.zip" "$RC_SHA256" "$RUNNER_TEMP/quest-result" "$GITHUB_WORKSPACE" | tee "$RUNNER_TEMP/quest-result/controller.log"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
