@@ -910,9 +910,8 @@ public class CastleChamberlain extends Script
 					{
 						htmltext = "chamberlain-01.html";
 					}
-					else if (amount <= castle.getTreasury())
+					else if ((amount <= castle.getTreasury()) && castle.addToTreasuryNoTax(-((long) amount)))
 					{
-						castle.addToTreasuryNoTax((-1) * amount);
 						giveAdena(player, amount, false);
 						htmltext = "chamberlain-01.html";
 					}
