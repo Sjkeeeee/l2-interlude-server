@@ -134,7 +134,7 @@ public class Clan
 	private int _bloodAllianceCount;
 	private int _bloodOathCount;
 	
-	private final ItemContainer _warehouse = new ClanWarehouse(this);
+	private final ClanWarehouse _warehouse = new ClanWarehouse(this);
 	private final Set<Integer> _atWarWith = ConcurrentHashMap.newKeySet();
 	private final Set<Integer> _atWarAttackers = ConcurrentHashMap.newKeySet();
 	
@@ -218,8 +218,11 @@ public class Clan
 	 */
 	public void setLeader(ClanMember leader)
 	{
-		_leader = leader;
-		_members.put(leader.getObjectId(), leader);
+		_warehouse.changeAuthority(() ->
+		{
+			_leader = leader;
+			return _members.put(leader.getObjectId(), leader);
+		});
 	}
 	
 	public void setNewLeader(ClanMember member)
@@ -348,7 +351,7 @@ public class Clan
 	 */
 	private void addClanMember(ClanMember member)
 	{
-		_members.put(member.getObjectId(), member);
+		_warehouse.changeAuthority(() -> _members.put(member.getObjectId(), member));
 	}
 	
 	/**
@@ -422,7 +425,7 @@ public class Clan
 	 */
 	public void removeClanMember(int objectId, long clanJoinExpiryTime)
 	{
-		final ClanMember exMember = _members.remove(objectId);
+		final ClanMember exMember = _warehouse.changeAuthority(() -> _members.remove(objectId));
 		if (exMember == null)
 		{
 			LOGGER.warning("Member Object ID: " + objectId + " not found in clan while trying to remove");
@@ -1601,6 +1604,12 @@ public class Clan
 	public ItemContainer getWarehouse()
 	{
 		return _warehouse;
+	}
+
+	public void retireWarehouse()
+	{
+		final ClanMember leader = getLeader();
+		_warehouse.retireAndDestroy(leader == null ? null : leader.getPlayer());
 	}
 	
 	public boolean isAtWarWith(int id)
