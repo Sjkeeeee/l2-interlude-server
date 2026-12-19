@@ -18,6 +18,7 @@ package handlers.skill.effects;
 
 import org.l2jmobius.gameserver.entity.actor.Creature;
 import org.l2jmobius.gameserver.entity.actor.Player;
+import org.l2jmobius.gameserver.entity.actor.instance.Pet;
 import org.l2jmobius.gameserver.mechanics.conditions.Condition;
 import org.l2jmobius.gameserver.mechanics.effects.AbstractEffect;
 import org.l2jmobius.gameserver.mechanics.effects.EffectType;
@@ -61,7 +62,18 @@ public class Resurrection extends AbstractEffect
 			final Player player = effected.asPlayer();
 			if (player != null)
 			{
-				player.reviveRequest(effector.asPlayer(), effected.isPet(), _power);
+				final Pet pet = effected.asPet();
+				if ((pet != null) && (pet.getOwner() == effector))
+				{
+					if ((player.getSummon() == pet) && pet.isDead() && !player.isResurrectionBlocked() && !pet.isResurrectionBlocked())
+					{
+						pet.doRevive(Formulas.calculateSkillResurrectRestorePercent(_power, effector));
+					}
+				}
+				else
+				{
+					player.reviveRequest(effector.asPlayer(), pet != null, _power);
+				}
 			}
 		}
 		else
