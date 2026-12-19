@@ -11,8 +11,13 @@ import org.l2jmobius.gameserver.entity.actor.Npc;
 import org.l2jmobius.gameserver.entity.actor.Player;
 
 /** An interaction window issued by the server for a particular source and list. */
-public record ClientDialog(Type type, WorldObject source, int listId)
+public record ClientDialog(Type type, WorldObject source, int listId, boolean applyMerchantTax)
 {
+	public ClientDialog(Type type, WorldObject source, int listId)
+	{
+		this(type, source, listId, true);
+	}
+
 	public enum Type
 	{
 		MERCHANT_BUY,

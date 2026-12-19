@@ -147,8 +147,12 @@ public class RequestBuyItem extends ClientPacket
 				return;
 			}
 			
-			castleTaxRate = merchant.getMpc().getCastleTaxRate();
-			baseTaxRate = merchant.getMpc().getBaseTaxRate();
+			// The server applies the same tax policy that issued this price list.
+			if (dialog.applyMerchantTax())
+			{
+				castleTaxRate = merchant.getMpc().getCastleTaxRate();
+				baseTaxRate = merchant.getMpc().getBaseTaxRate();
+			}
 		}
 		
 		// Check the combined price before charging the inventory.
@@ -283,10 +287,10 @@ public class RequestBuyItem extends ClientPacket
 			}
 		}
 		
-		// add to castle treasury
-		if (merchant instanceof Merchant)
+		// Credit the castle whose rate was used, not a separately resolved nearby castle.
+		if ((merchant != null) && (castleTaxRate > 0) && merchant.getMpc().hasCastle())
 		{
-			((Merchant) merchant).getCastle().addToTreasury((long) (subTotal * castleTaxRate));
+			merchant.getMpc().getCastle().addToTreasury((long) (subTotal * castleTaxRate));
 		}
 		
 		final StatusUpdate su = new StatusUpdate(player);
