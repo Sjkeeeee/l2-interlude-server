@@ -23,6 +23,7 @@ package org.l2jmobius.gameserver.mechanics.siege;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.HashSet;
@@ -73,7 +74,8 @@ public class Castle extends AbstractResidence
 	private Calendar _siegeTimeRegistrationEndDate; // Last siege end date + 1 day.
 	private int _taxPercent = 0;
 	private double _taxRate = 0;
-	private int _treasury = 0;
+	private volatile int _treasury = 0;
+	private final Object _treasuryLock = new Object();
 	private boolean _showNpcCrest = false;
 	private SiegeZone _zone = null;
 	private ResidenceTeleportZone _teleZone;
@@ -325,46 +327,58 @@ public class Castle extends AbstractResidence
 	 */
 	public boolean addToTreasuryNoTax(long amountValue)
 	{
-		if (_ownerId <= 0)
+		try
 		{
+			return addToTreasuryNoTaxChecked(amountValue);
+		}
+		catch (SQLException | RuntimeException e)
+		{
+			LOGGER.log(Level.WARNING, "Could not persist castle treasury " + getResidenceId() + ".", e);
 			return false;
 		}
-		
-		long amount = amountValue;
-		if (amount < 0)
+	}
+
+	/**
+	 * Change the treasury and acknowledge only a persisted balance. A failed or uncertain SQL
+	 * write must not be interpreted by a period settlement as an unfunded plan.
+	 * @param amount the signed adena delta
+	 * @return false if unowned or there are insufficient funds
+	 * @throws SQLException if the durable balance cannot be updated as expected
+	 */
+	public boolean addToTreasuryNoTaxChecked(long amount) throws SQLException
+	{
+		synchronized (_treasuryLock)
 		{
-			amount *= -1;
-			if (_treasury < amount)
+			final int before = _treasury;
+			if ((_ownerId <= 0) || (amount < -((long) before)))
 			{
 				return false;
 			}
-			
-			_treasury -= amount;
+
+			final int after = amount > ((long) Inventory.MAX_ADENA - before) ? Inventory.MAX_ADENA : (int) (before + amount);
+			if (after == before)
+			{
+				return true;
+			}
+
+			// Compare against the last acknowledged balance: don't overwrite an unacknowledged change.
+			try (Connection con = DatabaseFactory.getConnection();
+				PreparedStatement ps = con.prepareStatement("UPDATE castle SET treasury = ? WHERE id = ? AND treasury = ?"))
+			{
+				ps.setInt(1, after);
+				ps.setInt(2, getResidenceId());
+				ps.setInt(3, before);
+				if (ps.executeUpdate() != 1)
+				{
+					throw new SQLException("Castle treasury no longer matches the last acknowledged balance: " + getResidenceId());
+				}
+
+				_treasury = after;
+			}
+			return true;
 		}
-		else if ((_treasury + amount) > Inventory.MAX_ADENA)
-		{
-			_treasury = Inventory.MAX_ADENA;
-		}
-		else
-		{
-			_treasury += amount;
-		}
-		
-		try (Connection con = DatabaseFactory.getConnection();
-			PreparedStatement ps = con.prepareStatement("UPDATE castle SET treasury = ? WHERE id = ?"))
-		{
-			ps.setInt(1, _treasury);
-			ps.setInt(2, getResidenceId());
-			ps.execute();
-		}
-		catch (Exception e)
-		{
-			LOGGER.log(Level.WARNING, e.getMessage(), e);
-		}
-		
-		return true;
 	}
-	
+
 	/**
 	 * Move non clan members off castle area and to nearest town.
 	 */

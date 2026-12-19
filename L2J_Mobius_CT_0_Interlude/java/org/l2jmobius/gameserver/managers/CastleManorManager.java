@@ -453,6 +453,19 @@ public class CastleManorManager implements IXmlReader
 		_clockTask = ThreadPool.schedule(this::changeMode, Math.max(1000L, _nextModeChange - _clock.millis()));
 	}
 
+	private static boolean updateSettlementTreasury(Castle castle, long amount)
+	{
+		try
+		{
+			return castle.addToTreasuryNoTaxChecked(amount);
+		}
+		catch (SQLException e)
+		{
+			// Leave the durable boundary intent pending; do not promote or retry a partial settlement.
+			throw new IllegalStateException("Could not persist manor settlement treasury for castle " + castle.getResidenceId() + ".", e);
+		}
+	}
+
 	private void applyModeChange(boolean promoteNext)
 	{
 		switch (_mode)
@@ -502,7 +515,10 @@ public class CastleManorManager implements IXmlReader
 							// Add unspent amount to castle treasury.
 							if (crop.getAmount() > 0)
 							{
-								castle.addToTreasuryNoTax((long) crop.getAmount() * crop.getPrice());
+								if (!updateSettlementTreasury(castle, (long) crop.getAmount() * crop.getPrice()))
+								{
+									throw new IllegalStateException("Could not credit manor settlement to castle " + castleId + ".");
+								}
 							}
 						}
 					}
@@ -598,7 +614,7 @@ public class CastleManorManager implements IXmlReader
 					final long manorCost = getManorCost(castleId, true);
 					
 					// Check if there's enough capacity and funds.
-					if (!cwh.validateCapacity(newMatureItems.size()) || (manorCost >= UNAFFORDABLE) || !castle.addToTreasuryNoTax(-manorCost))
+					if (!cwh.validateCapacity(newMatureItems.size()) || (manorCost >= UNAFFORDABLE) || !updateSettlementTreasury(castle, -manorCost))
 					{
 						// Clear next period data if insufficient resources.
 						_productionNext.put(castleId, Collections.emptyList());
