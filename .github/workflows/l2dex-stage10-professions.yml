@@ -26,7 +26,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          ids='[412,413,414,415,416,418]'
+          ids='[408,415]'
           echo "ids=$ids" >> "$GITHUB_OUTPUT"
   quest:
     needs: select
@@ -191,23 +191,32 @@ jobs:
                           raise RuntimeError("Quest selection did not match the requested first profession")
                       # Native drop routing avoids repeatedly hunting a source already completed.
                       source_ids = {416: {1617:20479,1618:20478,1619:20415}, 418: {1636:20389,1637:20390}}.get(args.quest,{})
+                      rosella_branches = {"rosella_ruby_request":(1220,1272),
+                                         "rosella_aquamarine_request":(1221,1273),
+                                         "rosella_amethyst_request":(1226,1274)}
                       mapped = []
                       for step in quest.steps:
                           if any(item.id in source_ids for item in step.drop_items):
                               step = replace(step, hunt_approach=None, drop_items=tuple(
                                   replace(item, from_mob_ids=(source_ids[item.id],)) if item.id in source_ids else item
                                   for item in step.drop_items))
+                          if args.quest == 408 and step.id in rosella_branches:
+                              conditions = dict(step.prerequisites)
+                              conditions.pop("must_not_have_item",None)
+                              conditions["must_not_have_items"] = [
+                                  {"id":item,"count":1} for item in rosella_branches[step.id]]
+                              step = replace(step, prerequisites=conditions)
                           if args.quest == 414 and step.id == "collect_kuruka_teeth":
                               # Mobius naturally summons Kuruka from Goblin Tomb Raider Leader kills.
                               step = replace(step, mob_ids=(27045,20320), hunt_approach=None)
                           if args.quest == 415 and "weapon_types" in step.prerequisites:
-                              item_files = (Path(os.environ["L2_MOBIUS_DATAPACK"])/"items").rglob("*.xml")
+                              item_files = [(Path(os.environ["L2_MOBIUS_DATAPACK"])/"stats"/"items"/"00200-00299.xml")]
                               weapon = next((entry for file in item_files for entry in ElementTree.parse(file).getroot().iter("item") if entry.get("id")=="256"), None)
                               if weapon is None or not any(e.get("name")=="weapon_type" and e.get("val") in {"FIST","DUALFIST"} for e in weapon):
                                   raise RuntimeError("Cestus not classed as a valid native fist weapon")
                               conditions = dict(step.prerequisites)
                               conditions.pop("weapon_types")
-                              conditions["equipped_right_hand_item_id"]=256
+                              conditions["equipped_item_id"]=256
                               step = replace(step, prerequisites=conditions)
                           mapped.append(step)
                       quest = replace(quest, steps=tuple(mapped))
