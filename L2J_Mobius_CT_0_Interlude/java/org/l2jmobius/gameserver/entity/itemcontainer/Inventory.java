@@ -740,8 +740,7 @@ public abstract class Inventory extends ItemContainer
 			}
 			
 			removeItem(item);
-			item.setOwnerId(process, 0, actor, reference);
-			item.setItemLocation(ItemLocation.VOID);
+			item.setOwnerAndLocation(process, 0, ItemLocation.VOID, actor, reference);
 			item.setLastChange(Item.REMOVED);
 			
 			item.updateDatabase();
