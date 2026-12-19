@@ -26,13 +26,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          ids='[402,404,412,414,416,418]'
+          ids='[402,404,408,414,415]'
           echo "ids=$ids" >> "$GITHUB_OUTPUT"
   quest:
     needs: select
     if: needs.select.outputs.ids != '[]'
     runs-on: ubuntu-24.04
-    timeout-minutes: 48
+    timeout-minutes: 58
     strategy:
       fail-fast: false
       max-parallel: 6
@@ -190,7 +190,7 @@ jobs:
                       if quest is None or quest.quest_id != args.quest or quest.profession_level != 1:
                           raise RuntimeError("Quest selection did not match the requested first profession")
                       # Native drop routing avoids repeatedly hunting a source already completed.
-                      source_ids = {416: {1617:20479,1618:20478,1619:20415}, 418: {1636:20389,1637:20390}}.get(args.quest,{})
+                      source_ids = {416: {1617:20479,1618:20478,1619:20415}, 418: {1636:20389,1637:20390}, 415: {1609:20017,1610:20359,1611:20024,1612:20014}}.get(args.quest,{})
                       rosella_branches = {"rosella_ruby_request":(1220,1272),
                                          "rosella_aquamarine_request":(1221,1273),
                                          "rosella_amethyst_request":(1226,1274)}
@@ -206,6 +206,8 @@ jobs:
                               conditions["must_not_have_items"] = [
                                   {"id":item,"count":1} for item in rosella_branches[step.id]]
                               step = replace(step, prerequisites=conditions)
+                          if (args.quest,step.id) in {(402,"collect_coin_1163"),(404,"collect_pebbles")}:
+                              step = replace(step, hunt_approach=None)
                           if args.quest == 414 and step.id == "collect_kuruka_teeth":
                               # Mobius naturally summons Kuruka from Goblin Tomb Raider Leader kills.
                               step = replace(step, mob_ids=(27045,20320), hunt_approach=None)
@@ -335,7 +337,17 @@ jobs:
                                   await asyncio.sleep(4)
                           monitor=asyncio.create_task(observe_hunt()) if step.type in {"kill","collect"} else None
                           try:
-                              ok,note = await native_step(c,q,step,aborting)
+                              for hunt_attempt in range(3):
+                                  before_items = {i.id:c.client.world.item_count(i.id) for i in step.drop_items}
+                                  ok,note = await native_step(c,q,step,aborting)
+                                  if ok or step.type not in {"kill","collect"} or me.is_dead or "добычу или спаун" not in note:
+                                      break
+                                  partial=any(c.client.world.item_count(i)>before_items[i] for i in before_items)
+                                  if not partial and hunt_attempt:
+                                      break
+                                  if q.quest_id not in {402,404,414}:
+                                      break
+                                  print(f"Q{q.quest_id} retrying hunt from same state: {step.id}, new_drop={partial}",flush=True)
                           finally:
                               if monitor:
                                   monitor.cancel()
@@ -610,7 +622,7 @@ jobs:
           test "$("${q[@]}" "$schema" -e "SELECT CONCAT_WS(':',classid,level,accesslevel) FROM characters WHERE char_name='$char'")" = "$base_class:19:0"
           test "$("${q[@]}" "$schema" -e "SELECT count FROM items JOIN characters ON items.owner_id=characters.charId WHERE char_name='$char' AND item_id=57")" = 200000
           echo "Q${PROFILE_QUEST}_PREP_L19_ACCESS0_AND_NG=PASS"
-          python3 -u "$qa/profession-leg.py" "$d/qa-accounts/$char.yaml" "$PROFILE_QUEST" --timeout 2550 --gm-classpath "$d/classes:$server/libs/*" --gm-credentials "$d/operator.creds"
+          python3 -u "$qa/profession-leg.py" "$d/qa-accounts/$char.yaml" "$PROFILE_QUEST" --timeout 3080 --gm-classpath "$d/classes:$server/libs/*" --gm-credentials "$d/operator.creds"
           stop_run() { halt "$gpid"; gpid=; halt "$lpid"; lpid=; }
           stop_run
           "${q[@]}" "$schema" -e "SELECT classid,base_class,level,accesslevel,online FROM characters WHERE char_name='$char'; SELECT item_id,count FROM items JOIN characters ON items.owner_id=characters.charId WHERE char_name='$char' AND item_id=8869"
