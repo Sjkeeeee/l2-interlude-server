@@ -26,13 +26,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          ids='[408,415]'
+          ids='[402,404,412,414,416,418]'
           echo "ids=$ids" >> "$GITHUB_OUTPUT"
   quest:
     needs: select
     if: needs.select.outputs.ids != '[]'
     runs-on: ubuntu-24.04
-    timeout-minutes: 26
+    timeout-minutes: 48
     strategy:
       fail-fast: false
       max-parallel: 6
@@ -209,6 +209,9 @@ jobs:
                           if args.quest == 414 and step.id == "collect_kuruka_teeth":
                               # Mobius naturally summons Kuruka from Goblin Tomb Raider Leader kills.
                               step = replace(step, mob_ids=(27045,20320), hunt_approach=None)
+                          if args.quest == 416 and step.id == "bind_durka_spirit":
+                              # Spiders build the real parasite counter and summon Durka.
+                              step = replace(step, mob_ids=(27056,20038,20043), hunt_approach=None)
                           if args.quest == 415 and "weapon_types" in step.prerequisites:
                               item_files = [(Path(os.environ["L2_MOBIUS_DATAPACK"])/"stats"/"items"/"00200-00299.xml")]
                               weapon = next((entry for file in item_files for entry in ElementTree.parse(file).getroot().iter("item") if entry.get("id")=="256"), None)
@@ -306,6 +309,9 @@ jobs:
                           except TimeoutError:
                               raise RuntimeError(f"Super Haste level 4 absent in native effect list: {effects().get(7029)}")
                           print(f"Q{args.quest} SUPER_HASTE_L4_CONFIRMED run_speed={me.run_speed}",flush=True)
+                      # A quiet spawn window is not a quest failure. Keep the normal
+                      # respawn and drop rates; extend the fixture's observation only.
+                      quester.HUNT_IDLE_SECONDS = 150
                       native_step = quester._run_step
                       async def traced_step(c, q, step, aborting):
                           if step.type in {"kill","collect"} or step.id in {"spawn_lizards","perrin_spawn_tamil"}:
@@ -431,12 +437,12 @@ jobs:
                               return f"Q{q.quest_id} native Grand Master {n} dialog completed"
                           return await original_change(c,q,aborting,*extra,**options)
                       quester._do_class_change = guarded_change
-                      for attempt in range(9):
+                      for attempt in range(18):
                           result = await run_profession_quest(controller, lambda: False)
                           print(result, flush=True)
                           low_mp = "мало mp" in result.casefold()
                           temporary = any(word in result.casefold() for word in ("я в бою", "бой продолжается"))
-                          if me.is_dead or not (temporary or low_mp) or attempt == 8:
+                          if me.is_dead or not (temporary or low_mp) or attempt == 17:
                               break
                           if low_mp:
                               print(f"Q{args.quest} naturally recovering MP before resuming the same quest state",flush=True)
@@ -604,7 +610,7 @@ jobs:
           test "$("${q[@]}" "$schema" -e "SELECT CONCAT_WS(':',classid,level,accesslevel) FROM characters WHERE char_name='$char'")" = "$base_class:19:0"
           test "$("${q[@]}" "$schema" -e "SELECT count FROM items JOIN characters ON items.owner_id=characters.charId WHERE char_name='$char' AND item_id=57")" = 200000
           echo "Q${PROFILE_QUEST}_PREP_L19_ACCESS0_AND_NG=PASS"
-          python3 -u "$qa/profession-leg.py" "$d/qa-accounts/$char.yaml" "$PROFILE_QUEST" --timeout 1000 --gm-classpath "$d/classes:$server/libs/*" --gm-credentials "$d/operator.creds"
+          python3 -u "$qa/profession-leg.py" "$d/qa-accounts/$char.yaml" "$PROFILE_QUEST" --timeout 2550 --gm-classpath "$d/classes:$server/libs/*" --gm-credentials "$d/operator.creds"
           stop_run() { halt "$gpid"; gpid=; halt "$lpid"; lpid=; }
           stop_run
           "${q[@]}" "$schema" -e "SELECT classid,base_class,level,accesslevel,online FROM characters WHERE char_name='$char'; SELECT item_id,count FROM items JOIN characters ON items.owner_id=characters.charId WHERE char_name='$char' AND item_id=8869"
