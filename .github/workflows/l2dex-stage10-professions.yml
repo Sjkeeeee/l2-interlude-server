@@ -220,7 +220,10 @@ jobs:
                       await asyncio.sleep(.8)
                       print(f"Q{args.quest} native skills: Power Strike={client.world.has_skill(3)}, Wind Strike={client.world.has_skill(1177)}, Super Haste={client.world.has_skill(7029)}",flush=True)
                       GUIDE_IDS={30598,30599,30600,30601,30602,31076,31077}
-                      need={4322,4323,*((4328,4329,4330,4331) if me.class_id in (10,25,38,49) else (4324,4325,4326,4327))}
+                      categories=ElementTree.parse(Path(os.environ["L2_MOBIUS_DATAPACK"])/"CategoryData.xml").getroot()
+                      beginner_mages={int(node.text.strip()) for node in categories.findall(".//category[@name='BEGINNER_MAGE']/id")}
+                      if not beginner_mages: raise RuntimeError("Missing Mobius BEGINNER_MAGE data")
+                      need={4322,4323,*((4328,4329,4330,4331) if me.class_id in beginner_mages else (4324,4325,4326,4327))}
                       def effects():
                           return client.world.active_effects(me.object_id)
                       async def obtain_newbie():
@@ -536,6 +539,7 @@ jobs:
             10|25|38|49) PROFILE_WEAPON=321; PROFILE_GEAR=321,1101,1104,44,37,50; PROFILE_SHOT=3947;;
             *) PROFILE_WEAPON=120; PROFILE_GEAR=120,27,33,45,40,50; PROFILE_SHOT=1835;;
           esac
+          if [[ "$PROFILE_QUEST" == 415 ]]; then PROFILE_WEAPON=256; PROFILE_GEAR=256,27,33,45,40,50; fi
           export PROFILE_GEAR PROFILE_SHOT
           IFS=',' read -r -a equip <<< "$PROFILE_GEAR"
           items=(57:200000 "$PROFILE_SHOT:1500")
