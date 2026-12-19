@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 import os
+import re
 import shutil
 import stat
 import sys
@@ -95,7 +96,13 @@ def write_zip(stage: Path, dest: Path) -> None:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", type=Path, default=DEFAULT_OUT, help="Directory for the zip")
+    ap.add_argument("--source-commit", help="Full checkout SHA recorded in the packaged VERSIONS.txt")
+    ap.add_argument("--release-tag", choices=("v-stage9.5-rc1", "v-final-etalon"), help="Release tag to record")
     args = ap.parse_args()
+    if args.source_commit and not re.fullmatch(r"[a-f0-9]{40}", args.source_commit):
+        ap.error("--source-commit must be a full lowercase Git SHA")
+    if args.release_tag and not args.source_commit:
+        ap.error("--release-tag requires --source-commit")
     out_dir = args.out.expanduser().resolve()
     out_dir.mkdir(parents=True, exist_ok=True)
 
@@ -141,6 +148,15 @@ def main() -> int:
                 print(f"Missing script {src}", file=sys.stderr)
                 return 1
             shutil.copy2(src, stage / name)
+        if args.source_commit:
+            versions = stage / "VERSIONS.txt"
+            lines = versions.read_bytes().decode("utf-8").splitlines()
+            for index, line in enumerate(lines):
+                if line.startswith("Source commit :"):
+                    lines[index] = f"Source commit : {args.source_commit}"
+                elif line.startswith("Server        :") and args.release_tag:
+                    lines[index] = f"Server        : fork Sjkeeeee/l2-interlude-server, {args.release_tag}"
+            versions.write_bytes(("\r\n".join(lines) + "\r\n").encode("utf-8"))
         docs = REPO / "docs" / "L2jMobius-README.md"
         if docs.is_file():
             (stage / "docs").mkdir(exist_ok=True)

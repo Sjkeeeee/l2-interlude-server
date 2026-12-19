@@ -1806,34 +1806,9 @@ public class CreatureAI extends AbstractAI
 	
 	public boolean canParty(Skill sk)
 	{
-		if (isParty(sk))
-		{
-			int count = 0;
-			int ccount = 0;
-			for (Attackable target : World.getVisibleObjectsInRange(_actor, Attackable.class, sk.getAffectRange()))
-			{
-				if (!GeoEngine.getInstance().canSeeTarget(_actor, target))
-				{
-					continue;
-				}
-				
-				if (target.isInMyClan(_actor.asNpc()))
-				{
-					count++;
-					if (target.isAffectedBySkill(sk.getId()))
-					{
-						ccount++;
-					}
-				}
-			}
-			
-			if (ccount < count)
-			{
-				return true;
-			}
-		}
-		
-		return false;
+		// The old count comparison only asked whether one visible clan member
+		// did not already have the effect. Do not materialize all nearby actors.
+		return isParty(sk) && (World.getFirstVisibleObjectInRange(_actor, Attackable.class, sk.getAffectRange(), target -> GeoEngine.getInstance().canSeeTarget(_actor, target) && target.isInMyClan(_actor.asNpc()) && !target.isAffectedBySkill(sk.getId())) != null);
 	}
 	
 	public boolean isParty(Skill sk)
