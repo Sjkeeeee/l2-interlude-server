@@ -156,6 +156,18 @@ jobs:
                   client = await connect_and_enter(config)
                   try:
                       me = client.world.me
+                      from l2bot.protocol.profiles import Profile
+                      root = Path(os.environ["L2_MOBIUS_DATAPACK"]) / "scripts" / "quests"
+                      native_scripts = [entry.name for entry in root.glob(f"Q{args.quest:05d}_*") if entry.is_dir() and (entry / (entry.name + ".java")).is_file()]
+                      if len(native_scripts) != 1:
+                          raise RuntimeError(f"Expected one native quest script for Q{args.quest}, got {native_scripts}")
+                      old_quest_script = Profile.quest_script
+                      def fixture_quest_script(profile, quest_id, default):
+                          if profile.name == "mobius" and quest_id == args.quest:
+                              return native_scripts[0]
+                          return old_quest_script(profile, quest_id, default)
+                      Profile.quest_script = fixture_quest_script
+                      print(f"Q{args.quest} native Mobius script: {native_scripts[0]}", flush=True)
                       controller = QuestController(client, replace(config.party, quest_prefer=str(args.quest)))
                       quest = controller.chosen()
                       if quest is None or quest.quest_id != args.quest or quest.profession_level != 1:
@@ -228,6 +240,7 @@ jobs:
                           print(f"Q{args.quest} NEWBIE_GUIDE_CONFIRMED npc={n} skill_ids={sorted(need)}",flush=True)
                       async def activate_haste():
                           if effects().get(7029)==4:
+                              print(f"Q{args.quest} SUPER_HASTE_L4_CONFIRMED already active",flush=True)
                               return
                           if not client.world.has_skill(7029): raise RuntimeError("QA actor does not know Super Haste")
                           await client.use_skill(7029,ctrl=False)
