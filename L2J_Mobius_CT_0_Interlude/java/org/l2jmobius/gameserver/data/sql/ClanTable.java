@@ -41,7 +41,6 @@ import org.l2jmobius.gameserver.entity.actor.Player;
 import org.l2jmobius.gameserver.entity.clan.Clan;
 import org.l2jmobius.gameserver.entity.clan.ClanMember;
 import org.l2jmobius.gameserver.entity.clan.ClanPrivileges;
-import org.l2jmobius.gameserver.entity.item.enums.ItemProcessType;
 import org.l2jmobius.gameserver.entity.residences.ClanHallAuction;
 import org.l2jmobius.gameserver.managers.CHSiegeManager;
 import org.l2jmobius.gameserver.managers.ClanHallAuctionManager;
@@ -267,7 +266,7 @@ public class ClanTable
 		}
 		
 		final ClanMember leaderMember = clan.getLeader();
-		clan.getWarehouse().destroyAllItems(ItemProcessType.DESTROY, leaderMember == null ? null : clan.getLeader().getPlayer(), null);
+		clan.retireWarehouse();
 		
 		for (ClanMember member : clan.getMembers())
 		{

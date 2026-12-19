@@ -44,6 +44,7 @@ public class ClanWarehouse extends Warehouse
 	private final long _mutationOrder = NEXT_MUTATION_ORDER.getAndIncrement();
 	private final Object _mutationGate = new Object();
 	private final Clan _clan;
+	private volatile boolean _retired;
 	
 	public ClanWarehouse(Clan clan)
 	{
@@ -55,7 +56,32 @@ public class ClanWarehouse extends Warehouse
 	{
 		synchronized (_mutationGate)
 		{
-			operation.run();
+			if (!_retired)
+			{
+				operation.run();
+			}
+		}
+	}
+
+	/** Serializes only authority-state changes; member cleanup must still work after retirement. */
+	public <T> T changeAuthority(Supplier<T> action)
+	{
+		synchronized (_mutationGate)
+		{
+			return action.get();
+		}
+	}
+
+	/** The clan is disbanding. Destroy the registered contents before refusing further warehouse mutations. */
+	public void retireAndDestroy(Player actor)
+	{
+		synchronized (_mutationGate)
+		{
+			if (!_retired)
+			{
+				super.destroyAllItems(ItemProcessType.DESTROY, actor, null);
+				_retired = true;
+			}
 		}
 	}
 
@@ -75,14 +101,14 @@ public class ClanWarehouse extends Warehouse
 			}
 			synchronized (b._mutationGate)
 			{
-				return action.get();
+				return b._retired ? null : action.get();
 			}
 		}
 		if ((b == null) || (a == b))
 		{
 			synchronized (a._mutationGate)
 			{
-				return action.get();
+				return a._retired ? null : action.get();
 			}
 		}
 		final ClanWarehouse first = a._mutationOrder < b._mutationOrder ? a : b;
@@ -91,7 +117,7 @@ public class ClanWarehouse extends Warehouse
 		{
 			synchronized (second._mutationGate)
 			{
-				return action.get();
+				return (a._retired || b._retired) ? null : action.get();
 			}
 		}
 	}
@@ -111,7 +137,14 @@ public class ClanWarehouse extends Warehouse
 	@Override
 	public void deleteMe()
 	{
-		runMutation(super::deleteMe);
+		synchronized (_mutationGate)
+		{
+			if (!_retired)
+			{
+				super.deleteMe();
+				_retired = true;
+			}
+		}
 	}
 
 	@Override
@@ -146,11 +179,11 @@ public class ClanWarehouse extends Warehouse
 	
 	/**
 	 * Rechecks an already open NPC dialog against the currently registered clan/member.
-	 * This admission check does not serialize authority changes or item operations.
+	 * Use inside the warehouse mutation boundary for final NPC authorization.
 	 */
 	public boolean isCurrentMemberWarehouse(Player actor)
 	{
-		return (actor.getActiveWarehouse() == this) && (actor.getClan() == _clan) && (_clan.getWarehouse() == this) && (ClanTable.getInstance().getClan(_clan.getId()) == _clan) && (_clan.getLevel() >= 1) && _clan.isMember(actor.getObjectId());
+		return !_retired && (actor.getActiveWarehouse() == this) && (actor.getClan() == _clan) && (_clan.getWarehouse() == this) && (ClanTable.getInstance().getClan(_clan.getId()) == _clan) && (_clan.getLevel() >= 1) && _clan.isMember(actor.getObjectId());
 	}
 
 	@Override
