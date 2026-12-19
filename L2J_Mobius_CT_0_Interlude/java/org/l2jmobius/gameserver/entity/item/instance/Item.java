@@ -105,7 +105,7 @@ public class Item extends WorldObject
 	private int _dropperObjectId = 0;
 	
 	/** Quantity of the item */
-	private int _count;
+	private volatile int _count;
 	/** Initial Quantity of the item */
 	private int _initCount;
 	/** Remaining time (in miliseconds) */
@@ -422,15 +422,29 @@ public class Item extends WorldObject
 	 */
 	public void setCount(int count)
 	{
+		_dbLock.lock();
+		try
+		{
+			setCountLocked(count);
+		}
+		finally
+		{
+			_dbLock.unlock();
+		}
+	}
+
+	// All count mutations share the lock held by item persistence and prepared item batches.
+	private void setCountLocked(int count)
+	{
 		if (_count == count)
 		{
 			return;
 		}
-		
+
 		_count = count >= -1 ? count : 0;
 		_storedInDb = false;
 	}
-	
+
 	/**
 	 * @return Returns the count.
 	 */
@@ -454,36 +468,34 @@ public class Item extends WorldObject
 			return;
 		}
 		
-		final int old = _count;
-		final int max = _itemId == ADENA_ID ? MAX_ADENA : Integer.MAX_VALUE;
-		
-		if ((count > 0) && (_count > (max - count)))
+		final int old;
+		final int updated;
+		_dbLock.lock();
+		try
 		{
-			setCount(max);
+			old = _count;
+			final int max = _itemId == ADENA_ID ? MAX_ADENA : Integer.MAX_VALUE;
+			final long next = (long) old + count;
+			updated = (int) Math.max(0L, count > 0 ? Math.min(max, next) : next);
+			setCountLocked(updated);
+			_storedInDb = false;
 		}
-		else
+		finally
 		{
-			setCount(_count + count);
+			_dbLock.unlock();
 		}
-		
-		if (_count < 0)
-		{
-			setCount(0);
-		}
-		
-		_storedInDb = false;
-		
+
 		if ((process != null) && (process != ItemProcessType.NONE))
 		{
 			if ((GeneralConfig.LOG_ITEMS && ((!GeneralConfig.LOG_ITEMS_SMALL_LOG) && (!GeneralConfig.LOG_ITEMS_IDS_ONLY))) || (GeneralConfig.LOG_ITEMS_SMALL_LOG && (_itemTemplate.isEquipable() || (_itemTemplate.getId() == ADENA_ID))) || (GeneralConfig.LOG_ITEMS_IDS_ONLY && GeneralConfig.LOG_ITEMS_IDS_LIST.contains(_itemTemplate.getId())))
 			{
 				if (_enchantLevel > 0)
 				{
-					LOG_ITEMS.info(StringUtil.concat("CHANGE:", String.valueOf(process), ", item ", String.valueOf(getObjectId()), ":+", String.valueOf(_enchantLevel), " ", _itemTemplate.getName(), "(", String.valueOf(_count), "), PrevCount(", String.valueOf(old), "), ", String.valueOf(creator), ", ", String.valueOf(reference)));
+					LOG_ITEMS.info(StringUtil.concat("CHANGE:", String.valueOf(process), ", item ", String.valueOf(getObjectId()), ":+", String.valueOf(_enchantLevel), " ", _itemTemplate.getName(), "(", String.valueOf(updated), "), PrevCount(", String.valueOf(old), "), ", String.valueOf(creator), ", ", String.valueOf(reference)));
 				}
 				else
 				{
-					LOG_ITEMS.info(StringUtil.concat("CHANGE:", String.valueOf(process), ", item ", String.valueOf(getObjectId()), ":", _itemTemplate.getName(), "(", String.valueOf(_count), "), PrevCount(", String.valueOf(old), "), ", String.valueOf(creator), ", ", String.valueOf(reference)));
+					LOG_ITEMS.info(StringUtil.concat("CHANGE:", String.valueOf(process), ", item ", String.valueOf(getObjectId()), ":", _itemTemplate.getName(), "(", String.valueOf(updated), "), PrevCount(", String.valueOf(old), "), ", String.valueOf(creator), ", ", String.valueOf(reference)));
 				}
 			}
 			
