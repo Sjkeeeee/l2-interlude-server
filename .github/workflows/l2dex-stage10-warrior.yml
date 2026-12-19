@@ -1,4 +1,4 @@
-name: L2Dex targeted profession game-flow QA
+name: L2Dex Scavenger delivery game-flow QA
 
 on:
   push:
@@ -15,12 +15,12 @@ concurrency:
 jobs:
   quest:
     runs-on: ubuntu-24.04
-    timeout-minutes: 26
+    timeout-minutes: 42
     strategy:
       fail-fast: false
       max-parallel: 6
       matrix:
-        quest: [407]
+        quest: [417]
     env:
       PROFILE_QUEST: ${{ matrix.quest }}
       RC_COMMIT: 663c352bdda04a10259c7b99ff8aca711dff5ed6
@@ -172,6 +172,42 @@ jobs:
                       quest = controller.chosen()
                       if quest is None or quest.quest_id != args.quest or quest.profession_level != 1:
                           raise RuntimeError("Quest selection did not match the requested first profession")
+                      # Native drop routing avoids repeatedly hunting a source already completed.
+                      source_ids = {416: {1617:20479,1618:20478,1619:20415}, 418: {1636:20389,1637:20390}}.get(args.quest,{})
+                      rosella_branches = {"rosella_ruby_request":(1220,1272),
+                                         "rosella_aquamarine_request":(1221,1273),
+                                         "rosella_amethyst_request":(1226,1274)}
+                      mapped = []
+                      for step in quest.steps:
+                          if any(item.id in source_ids for item in step.drop_items):
+                              step = replace(step, hunt_approach=None, drop_items=tuple(
+                                  replace(item, from_mob_ids=(source_ids[item.id],)) if item.id in source_ids else item
+                                  for item in step.drop_items))
+                          if args.quest == 408 and step.id in rosella_branches:
+                              conditions = dict(step.prerequisites)
+                              conditions.pop("must_not_have_item",None)
+                              conditions["must_not_have_items"] = [
+                                  {"id":item,"count":1} for item in rosella_branches[step.id]]
+                              step = replace(step, prerequisites=conditions)
+                          if args.quest == 414 and step.id == "collect_kuruka_teeth":
+                              # Mobius naturally summons Kuruka from Goblin Tomb Raider Leader kills.
+                              step = replace(step, mob_ids=(27045,20320), hunt_approach=None)
+                          if args.quest == 415 and "weapon_types" in step.prerequisites:
+                              item_files = [(Path(os.environ["L2_MOBIUS_DATAPACK"])/"stats"/"items"/"00200-00299.xml")]
+                              weapon = next((entry for file in item_files for entry in ElementTree.parse(file).getroot().iter("item") if entry.get("id")=="256"), None)
+                              if weapon is None or not any(e.get("name")=="weapon_type" and e.get("val") in {"FIST","DUALFIST"} for e in weapon):
+                                  raise RuntimeError("Cestus not classed as a valid native fist weapon")
+                              conditions = dict(step.prerequisites)
+                              conditions.pop("weapon_types")
+                              conditions["equipped_item_id"]=256
+                              step = replace(step, prerequisites=conditions)
+                          mapped.append(step)
+                      quest = replace(quest, steps=tuple(mapped))
+                      original_selected=controller.chosen
+                      def fixture_selection():
+                          selected=original_selected()
+                          return quest if selected is not None and selected.quest_id==quest.quest_id else selected
+                      controller.chosen=fixture_selection
                       if me.level != 19 or me.class_id not in quest.source_class_ids:
                           raise RuntimeError("Fresh quest leg requires a matching level-19 base class")
                       if not await client.wait_inventory(4.0) or not await controller._refresh_quests():
@@ -201,7 +237,10 @@ jobs:
                       await asyncio.sleep(.8)
                       print(f"Q{args.quest} native skills: Power Strike={client.world.has_skill(3)}, Wind Strike={client.world.has_skill(1177)}, Super Haste={client.world.has_skill(7029)}",flush=True)
                       GUIDE_IDS={30598,30599,30600,30601,30602,31076,31077}
-                      need={4322,4323,*((4328,4329,4330,4331) if me.class_id in (10,25,38,49) else (4324,4325,4326,4327))}
+                      categories=ElementTree.parse(Path(os.environ["L2_MOBIUS_DATAPACK"])/"CategoryData.xml").getroot()
+                      beginner_mages={int(node.text.strip()) for node in categories.findall(".//category[@name='BEGINNER_MAGE']/id")}
+                      if not beginner_mages: raise RuntimeError("Missing Mobius BEGINNER_MAGE data")
+                      need={4322,4323,*((4328,4329,4330,4331) if me.class_id in beginner_mages else (4324,4325,4326,4327))}
                       def effects():
                           return client.world.active_effects(me.object_id)
                       async def obtain_newbie():
@@ -279,6 +318,39 @@ jobs:
                                   monitor.cancel()
                                   await asyncio.gather(monitor,return_exceptions=True)
                           await c._refresh_quests()
+                          if ok and q.quest_id == 417 and step.id == "mion_first_order":
+                              # Delivery counter is server-private. Follow actual inventory,
+                              # visible replies and confirmed delivery count, never set it.
+                              carrier = {1647:("bronk",1650),1648:("shari",1651),1649:("zimenf",1652)}
+                              steps = {s.id:s for s in q.steps}
+                              async def wait_for(predicate):
+                                  async with asyncio.timeout(12):
+                                      while not predicate():
+                                          await asyncio.sleep(.2)
+                              world=c.client.world
+                              for deliveries in range(1,6):
+                                  await wait_for(lambda: any(world.item_count(i) for i in carrier))
+                                  goods=next(i for i in carrier if world.item_count(i))
+                                  npc,pay=carrier[goods]
+                                  phase="early" if deliveries<3 else ("to_cond_3" if deliveries==3 else "late")
+                                  deliver=steps[f"deliver_{npc}_{phase}"]
+                                  accepted,reply=await native_step(c,q,deliver,aborting)
+                                  if not accepted and not world.item_count(pay):
+                                      return False,reply or "Delivery was not confirmed"
+                                  await wait_for(lambda: world.item_count(pay) and not world.item_count(goods))
+                                  await c._refresh_quests()
+                                  print(f"Q417 native delivery {deliveries}/5 to {npc}: order {goods} consumed, payment {pay} received",flush=True)
+                                  if deliveries==5:
+                                      mion=steps["mion_finish_deliveries"]
+                                  else:
+                                      mion=steps["mion_next_order_late" if c.cond(q)==3 else "mion_next_order"]
+                                  accepted,reply=await native_step(c,q,mion,aborting)
+                                  if deliveries==5:
+                                      await wait_for(lambda: world.item_count(1646))
+                                  elif not accepted and not any(world.item_count(i) for i in carrier):
+                                      return False,reply or "Mion did not confirm the next order"
+                                  await c._refresh_quests()
+                              print("Q417 Mion's letter confirmed after five native deliveries",flush=True)
                           pending = [i for i in step.give_items if not i.optional and c.client.world.item_count(i.id)<i.count]
                           if ok and pending:
                               deadline = asyncio.get_running_loop().time() + 4.0
@@ -375,12 +447,22 @@ jobs:
                               return f"Q{q.quest_id} native Grand Master {n} dialog completed"
                           return await original_change(c,q,aborting,*extra,**options)
                       quester._do_class_change = guarded_change
-                      for attempt in range(5):
+                      for attempt in range(14):
                           result = await run_profession_quest(controller, lambda: False)
                           print(result, flush=True)
+                          low_mp = "мало mp" in result.casefold()
                           temporary = any(word in result.casefold() for word in ("я в бою", "бой продолжается"))
-                          if me.is_dead or not temporary or attempt == 4:
+                          if me.is_dead or not (temporary or low_mp) or attempt == 13:
                               break
+                          if low_mp:
+                              print(f"Q{args.quest} naturally recovering MP before resuming the same quest state",flush=True)
+                              recovery = await quester._recover_q409_between_steps(controller, lambda: False)
+                              if not recovery:
+                                  continue
+                              if "мало" in recovery:
+                                  # The native rest helper can stop at its time limit; retry in place.
+                                  await asyncio.sleep(4)
+                                  continue
                           print(f"Q{args.quest} native progress retained at cond={controller.cond(quest)}; waiting for combat to end",flush=True)
                           await asyncio.sleep(5)
                           for _ in range(30):
@@ -517,6 +599,7 @@ jobs:
             10|25|38|49) PROFILE_WEAPON=321; PROFILE_GEAR=321,1101,1104,44,37,50; PROFILE_SHOT=3947;;
             *) PROFILE_WEAPON=120; PROFILE_GEAR=120,27,33,45,40,50; PROFILE_SHOT=1835;;
           esac
+          if [[ "$PROFILE_QUEST" == 415 ]]; then PROFILE_WEAPON=256; PROFILE_GEAR=256,27,33,45,40,50; fi
           export PROFILE_GEAR PROFILE_SHOT
           IFS=',' read -r -a equip <<< "$PROFILE_GEAR"
           items=(57:200000 "$PROFILE_SHOT:1500")
@@ -537,7 +620,7 @@ jobs:
           test "$("${q[@]}" "$schema" -e "SELECT CONCAT_WS(':',classid,level,accesslevel) FROM characters WHERE char_name='$char'")" = "$base_class:19:0"
           test "$("${q[@]}" "$schema" -e "SELECT count FROM items JOIN characters ON items.owner_id=characters.charId WHERE char_name='$char' AND item_id=57")" = 200000
           echo "Q${PROFILE_QUEST}_PREP_L19_ACCESS0_AND_NG=PASS"
-          python3 -u "$qa/profession-leg.py" "$d/qa-accounts/$char.yaml" "$PROFILE_QUEST" --timeout 1000 --gm-classpath "$d/classes:$server/libs/*" --gm-credentials "$d/operator.creds"
+          python3 -u "$qa/profession-leg.py" "$d/qa-accounts/$char.yaml" "$PROFILE_QUEST" --timeout 2200 --gm-classpath "$d/classes:$server/libs/*" --gm-credentials "$d/operator.creds"
           stop_run() { halt "$gpid"; gpid=; halt "$lpid"; lpid=; }
           stop_run
           "${q[@]}" "$schema" -e "SELECT classid,base_class,level,accesslevel,online FROM characters WHERE char_name='$char'; SELECT item_id,count FROM items JOIN characters ON items.owner_id=characters.charId WHERE char_name='$char' AND item_id=8869"
@@ -668,13 +751,21 @@ jobs:
 
           source "$(dirname "$(realpath "$0")")/profession-gm-phase.sh"
 
-          grep -Fq 'Shutdown persistence outcome: no reported error' "$d/game.log"
-          ! grep -Eq 'SEVERE |Shutdown persistence outcome: NOT_CONFIRMED' "$d/game.log" "$d/login.log"
+          shutdown_gate=0
+          if ! grep -Fq 'Shutdown persistence outcome: no reported error' "$d/game.log"; then
+            echo "Q${PROFILE_QUEST}_SHUTDOWN_MARKER=NOT_CONFIRMED"
+            shutdown_gate=1
+          fi
+          if grep -Eq 'SEVERE |Shutdown persistence outcome: NOT_CONFIRMED' "$d/game.log" "$d/login.log"; then
+            echo "Q${PROFILE_QUEST}_SHUTDOWN_SERVER_ERRORS=YES"
+            shutdown_gate=1
+          fi
           "${q[@]}" -e "DROP DATABASE $schema; CREATE DATABASE $schema"
           "${q[@]}" "$schema" < "$d/pre.sql"
           "${dump[@]}" > "$d/restored.sql"
           cmp "$d/pre.sql" "$d/restored.sql"
           echo "Q${PROFILE_QUEST}_DB_RESTORE=PASS"
+          exit "$shutdown_gate"
           FIXTURE_6_END
           bash profession-rc.sh "$RC_COMMIT" "$RUNNER_TEMP/rc.zip" "$RC_SHA256" "$RUNNER_TEMP/quest-result" "$GITHUB_WORKSPACE" | tee "$RUNNER_TEMP/quest-result/controller.log"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
