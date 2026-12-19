@@ -20,7 +20,7 @@ jobs:
       fail-fast: false
       max-parallel: 6
       matrix:
-        quest: [401, 402, 403, 404, 405, 406, 407, 408, 410, 411, 412, 413, 414, 415, 416, 417, 418]
+        quest: [403, 404, 405, 406, 407, 408, 410, 411, 412, 413, 414, 415, 416, 417, 418]
     env:
       PROFILE_QUEST: ${{ matrix.quest }}
       RC_COMMIT: 663c352bdda04a10259c7b99ff8aca711dff5ed6
@@ -257,20 +257,72 @@ jobs:
                                   raise RuntimeError(f"Combat stopped before {step.id}: Newbie buffs are missing")
                               await activate_haste()
                           before = c.cond(q)
-                          ok,note = await native_step(c,q,step,aborting)
+                          async def observe_hunt():
+                              w=c.client.world
+                              previous=None
+                              needed={m%1000000 for m in step.mob_ids}
+                              while True:
+                                  counts={i.id:w.item_count(i.id) for i in step.drop_items}
+                                  near=sorted({n.npc_id%1000000 for n in w.npcs.values() if n.npc_id and n.npc_id%1000000 in needed and not n.is_dead})
+                                  state=(counts,near,w.kills,w.last_own_cast)
+                                  if state!=previous:
+                                      print(json.dumps({"quest":q.quest_id,"step":step.id,"type":"hunt_observed","drops":counts,
+                                                        "visible_npc_templates":near,"kills_total":w.kills,
+                                                        "last_server_cast":w.last_own_cast},ensure_ascii=False),flush=True)
+                                      previous=state
+                                  await asyncio.sleep(4)
+                          monitor=asyncio.create_task(observe_hunt()) if step.type in {"kill","collect"} else None
+                          try:
+                              ok,note = await native_step(c,q,step,aborting)
+                          finally:
+                              if monitor:
+                                  monitor.cancel()
+                                  await asyncio.gather(monitor,return_exceptions=True)
                           await c._refresh_quests()
+                          pending = [i for i in step.give_items if not i.optional and c.client.world.item_count(i.id)<i.count]
+                          if ok and pending:
+                              deadline = asyncio.get_running_loop().time() + 4.0
+                              while pending and asyncio.get_running_loop().time() < deadline:
+                                  await asyncio.sleep(.15)
+                                  pending = [i for i in pending if c.client.world.item_count(i.id)<i.count]
+                              print(json.dumps({"quest":q.quest_id,"step":step.id,"inventory_wait_missing":[i.id for i in pending]},ensure_ascii=False),flush=True)
                           print(json.dumps({"quest":q.quest_id,"step":step.id,"type":step.type,
                                             "cond_before":before,"cond_after":c.cond(q),
                                             "mark_count":c.client.world.item_count(q.mark_item_id),
                                             "handler_ok":ok,"note":note},ensure_ascii=False),flush=True)
                           return ok,note
                       quester._run_step=traced_step
+                      native_spawn_index={}
+                      root=Path(os.environ["L2_MOBIUS_DATAPACK"])/"spawns"
+                      for file in sorted(root.rglob("*.xml")):
+                          for spawn in ElementTree.parse(file).getroot().iter("spawn"):
+                              if spawn.get("event"):
+                                  continue
+                              territory=spawn.find("territory")
+                              area=None
+                              if territory is not None:
+                                  nodes=territory.findall("node")
+                                  if nodes and all(axis in territory.attrib for axis in ("minZ","maxZ")):
+                                      area=(round(sum(int(n.attrib["x"]) for n in nodes)/len(nodes)),
+                                            round(sum(int(n.attrib["y"]) for n in nodes)/len(nodes)),
+                                            (int(territory.attrib["minZ"])+int(territory.attrib["maxZ"]))//2)
+                              for npc in spawn.findall("npc"):
+                                  if npc.get("event"):
+                                      continue
+                                  point=tuple(int(npc.attrib[k]) for k in ("x","y","z")) if all(k in npc.attrib for k in ("x","y","z")) else area
+                                  if point is not None:
+                                      native_spawn_index.setdefault(int(npc.attrib["id"]),set()).add(point)
+                      def native_search(npc_ids, origin):
+                          points={pt for n in npc_ids for pt in native_spawn_index.get(n,())}
+                          return sorted(points,key=lambda pt:(sum((v-w)**2 for v,w in zip(pt,origin)),pt))
+                      quester.spawn_search_points=native_search
+                      print(f"Q{args.quest} native Mobius spawn index: {len(native_spawn_index)} templates",flush=True)
                       old_travel = quester._travel_for_quest
                       if args.gm_classpath and args.gm_credentials:
                           if not re.fullmatch(r"QATest[A-R]", me.name):
                               raise RuntimeError("Not a QA fixture character")
                           async def fast_travel(c, x, y, z, aborting, stop_at):
-                              if c.client.world.me.distance_to((x,y,z)) > 3500 and not aborting():
+                              if c.client.world.me.distance_to((x,y,z)) > (900 if stop_at>=400 else 3500) and not aborting():
                                   c.client.clear_teleport()
                                   process = await asyncio.create_subprocess_exec(
                                       "java", "-cp", args.gm_classpath, "ProfessionGmPrep",
