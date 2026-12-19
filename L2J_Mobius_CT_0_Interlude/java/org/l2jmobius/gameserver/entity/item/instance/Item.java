@@ -298,7 +298,11 @@ public class Item extends WorldObject
 	public void setOwnerId(ItemProcessType process, int ownerId, Player creator, Object reference)
 	{
 		setOwnerId(ownerId);
-		
+		auditOwnerChange(process, creator, reference);
+	}
+
+	private void auditOwnerChange(ItemProcessType process, Player creator, Object reference)
+	{
 		if ((GeneralConfig.LOG_ITEMS && ((!GeneralConfig.LOG_ITEMS_SMALL_LOG) && (!GeneralConfig.LOG_ITEMS_IDS_ONLY))) || (GeneralConfig.LOG_ITEMS_SMALL_LOG && (_itemTemplate.isEquipable() || (_itemTemplate.getId() == ADENA_ID))) || (GeneralConfig.LOG_ITEMS_IDS_ONLY && GeneralConfig.LOG_ITEMS_IDS_LIST.contains(_itemTemplate.getId())))
 		{
 			if (_enchantLevel > 0)
@@ -329,11 +333,93 @@ public class Item extends WorldObject
 	}
 	
 	/**
+	 * Updates both persistent fields together for a template without skills.
+	 * Skill-bearing items retain the native callback order outside the persistence lock.
+	 * @param ownerId the destination owner
+	 * @param location the destination location
+	 */
+	public void setOwnerAndLocation(int ownerId, ItemLocation location)
+	{
+		if (_itemTemplate.hasSkills())
+		{
+			setOwnerId(ownerId);
+			setItemLocation(location);
+			return;
+		}
+
+		_dbLock.lock();
+		try
+		{
+			updateOwnerFields(ownerId);
+			updateLocationFields(location, 0);
+		}
+		finally
+		{
+			_dbLock.unlock();
+		}
+	}
+
+	/**
+	 * Moves owner and location, preserving the existing ownership audit.
+	 * @param process the item process
+	 * @param ownerId the destination owner
+	 * @param location the destination location
+	 * @param creator the acting player
+	 * @param reference the action reference
+	 */
+	public void setOwnerAndLocation(ItemProcessType process, int ownerId, ItemLocation location, Player creator, Object reference)
+	{
+		if (_itemTemplate.hasSkills())
+		{
+			setOwnerId(process, ownerId, creator, reference);
+			setItemLocation(location);
+			return;
+		}
+
+		setOwnerAndLocation(ownerId, location);
+		auditOwnerChange(process, creator, reference);
+	}
+
+	private void updateOwnerFields(int ownerId)
+	{
+		if (_ownerId != ownerId)
+		{
+			_owner = null;
+			_ownerId = ownerId;
+			_storedInDb = false;
+		}
+	}
+
+	private void updateLocationFields(ItemLocation location, int slot)
+	{
+		if ((_loc != location) || (_locData != slot))
+		{
+			_loc = location;
+			_locData = slot;
+			_storedInDb = false;
+		}
+	}
+
+	/**
 	 * Sets the ownerID of the item
 	 * @param ownerId : int designating the ID of the owner
 	 */
 	public void setOwnerId(int ownerId)
 	{
+		if (!_itemTemplate.hasSkills())
+		{
+			_dbLock.lock();
+			try
+			{
+				updateOwnerFields(ownerId);
+			}
+			finally
+			{
+				_dbLock.unlock();
+			}
+			return;
+		}
+
 		if (ownerId == _ownerId)
 		{
 			return;
@@ -388,6 +474,20 @@ public class Item extends WorldObject
 	 */
 	public void setItemLocation(ItemLocation loc, int locData, boolean checkSkills)
 	{
+		if (!_itemTemplate.hasSkills())
+		{
+			_dbLock.lock();
+			try
+			{
+				updateLocationFields(loc, locData);
+			}
+			finally
+			{
+				_dbLock.unlock();
+			}
+			return;
+		}
+
 		if ((loc == _loc) && (locData == _locData))
 		{
 			return;

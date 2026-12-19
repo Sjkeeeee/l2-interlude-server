@@ -238,8 +238,7 @@ public abstract class ItemContainer
 		}
 		else // If item hasn't be found in inventory, create new one.
 		{
-			newItem.setOwnerId(process, getOwnerId(), actor, reference);
-			newItem.setItemLocation(getBaseLocation());
+			newItem.setOwnerAndLocation(process, getOwnerId(), getBaseLocation(), actor, reference);
 			newItem.setLastChange((Item.ADDED));
 			
 			// Add item in inventory.
@@ -282,8 +281,7 @@ public abstract class ItemContainer
 				}
 				
 				item = ItemManager.createItem(process, itemId, template.isStackable() ? count : 1, actor, reference);
-				item.setOwnerId(getOwnerId());
-				item.setItemLocation(getBaseLocation());
+				item.setOwnerAndLocation(getOwnerId(), getBaseLocation());
 				item.setLastChange(Item.ADDED);
 				item.setEnchantLevel(template.getDefaultEnchantLevel());
 				
