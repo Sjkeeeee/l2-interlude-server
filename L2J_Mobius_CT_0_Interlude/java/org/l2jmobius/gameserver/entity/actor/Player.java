@@ -4765,8 +4765,13 @@ public class Player extends Playable
 	
 	public void openClientDialog(ClientDialog.Type type, WorldObject source, int listId)
 	{
+		openClientDialog(new ClientDialog(type, source, listId));
+	}
+
+	public void openClientDialog(ClientDialog dialog)
+	{
 		_currentMultiSell = null;
-		_clientDialog = new ClientDialog(type, source, listId);
+		_clientDialog = dialog;
 	}
 
 	public ClientDialog getClientDialog(ClientDialog.Type type)

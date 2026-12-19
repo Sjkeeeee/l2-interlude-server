@@ -40,17 +40,19 @@ public class BuyList extends ServerPacket
 	private final Collection<Product> _list;
 	private final int _money;
 	private final Merchant _merchant;
-	private double _taxRate = 0;
+	private final boolean _applyMerchantTax;
+	private final double _taxRate;
 	
 	public BuyList(BuyListHolder list, int currentMoney, double taxRate)
 	{
-		this(list, currentMoney, taxRate, null);
+		this(list, currentMoney, taxRate, null, false);
 	}
 
-	public BuyList(BuyListHolder list, int currentMoney, double taxRate, Merchant merchant)
+	public BuyList(BuyListHolder list, int currentMoney, double taxRate, Merchant merchant, boolean applyMerchantTax)
 	{
 		_listId = list.getListId();
 		_merchant = merchant;
+		_applyMerchantTax = applyMerchantTax;
 		// Server stage: items above the open grade are hidden.
 		_list = list.getProducts().stream().filter(p -> !ServerStage.isShopLocked(p.getItemId(), false)).toList();
 		_money = currentMoney;
@@ -60,7 +62,7 @@ public class BuyList extends ServerPacket
 	@Override
 	public void runImpl(Player player)
 	{
-		player.openClientDialog(ClientDialog.Type.MERCHANT_BUY, _merchant, _listId);
+		player.openClientDialog(new ClientDialog(ClientDialog.Type.MERCHANT_BUY, _merchant, _listId, _applyMerchantTax));
 	}
 
 	@Override
