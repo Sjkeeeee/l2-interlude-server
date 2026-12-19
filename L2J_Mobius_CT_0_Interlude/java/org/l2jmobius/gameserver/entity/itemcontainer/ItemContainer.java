@@ -23,6 +23,7 @@ import java.util.ArrayDeque;
 import java.util.Collection;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Supplier;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -337,11 +338,17 @@ public abstract class ItemContainer
 	 */
 	public Item transferItem(ItemProcessType process, int objectId, int countValue, ItemContainer target, Player actor, Object reference)
 	{
-		if ((this instanceof ClanWarehouse) || (target instanceof ClanWarehouse))
+		if ((this instanceof PlayerWarehouse) || (target instanceof PlayerWarehouse) || (this instanceof ClanWarehouse) || (target instanceof ClanWarehouse))
 		{
-			return ClanWarehouse.withMutation(this, target, () -> transferInMutation(process, objectId, countValue, target, actor, reference));
+			return withStorageMutation(this, target, () -> transferInMutation(process, objectId, countValue, target, actor, reference));
 		}
 		return transferInMutation(process, objectId, countValue, target, actor, reference);
+	}
+
+	// Personal owner monitors first, then clan warehouse gates, then item monitors.
+	static <T> T withStorageMutation(ItemContainer source, ItemContainer target, Supplier<T> action)
+	{
+		return PlayerWarehouse.withMutation(source, target, () -> ClanWarehouse.withMutation(source, target, action));
 	}
 
 	private Item transferInMutation(ItemProcessType process, int objectId, int countValue, ItemContainer target, Player actor, Object reference)

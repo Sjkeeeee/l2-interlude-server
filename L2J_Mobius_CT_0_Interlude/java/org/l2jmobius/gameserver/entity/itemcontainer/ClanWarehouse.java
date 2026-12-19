@@ -237,7 +237,7 @@ public class ClanWarehouse extends Warehouse
 	@Override
 	public Item transferItem(ItemProcessType process, int objectId, int count, ItemContainer target, Player actor, Object reference)
 	{
-		return withMutation(this, target, () -> transferAndNotify(process, objectId, count, target, actor, reference));
+		return withStorageMutation(this, target, () -> transferAndNotify(process, objectId, count, target, actor, reference));
 	}
 
 	private Item transferAndNotify(ItemProcessType process, int objectId, int count, ItemContainer target, Player actor, Object reference)

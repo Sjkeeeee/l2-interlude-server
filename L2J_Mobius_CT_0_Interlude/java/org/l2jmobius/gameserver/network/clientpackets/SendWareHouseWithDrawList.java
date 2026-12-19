@@ -113,6 +113,16 @@ public class SendWareHouseWithDrawList extends ClientPacket
 				}
 			});
 		}
+		else if (warehouse instanceof PlayerWarehouse personal)
+		{
+			personal.runMutation(() ->
+			{
+				if ((personal.getOwner() == player) && (player.getActiveWarehouse() == personal))
+				{
+					withdraw(player, personal);
+				}
+			});
+		}
 		else
 		{
 			withdraw(player, warehouse);
