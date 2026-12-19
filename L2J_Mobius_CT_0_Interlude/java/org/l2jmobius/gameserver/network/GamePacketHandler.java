@@ -20,44 +20,39 @@
  */
 package org.l2jmobius.gameserver.network;
 
-import java.util.logging.Logger;
-
 import org.l2jmobius.commons.network.buffer.ReadBuffer;
 import org.l2jmobius.commons.network.packet.PacketHandler;
 import org.l2jmobius.commons.network.packet.ReadablePacket;
-import org.l2jmobius.commons.util.TraceUtil;
 
 /**
  * @author Mobius
  */
 public class GamePacketHandler implements PacketHandler<GameClient>
 {
-	private static final Logger LOGGER = Logger.getLogger(GamePacketHandler.class.getName());
-	
 	@Override
 	public ReadablePacket<GameClient> handle(ReadBuffer buffer, GameClient client)
 	{
 		// Read packet id.
-		final int packetId;
-		try
+		if (buffer.remaining() < Byte.BYTES)
 		{
-			packetId = Byte.toUnsignedInt(buffer.readByte());
-		}
-		catch (Exception e)
-		{
-			LOGGER.warning("PacketHandler: Problem receiving packet id from " + client);
-			LOGGER.warning(TraceUtil.getStackTrace(e));
 			client.closeNow();
 			return null;
 		}
 		
+		final int packetId = Byte.toUnsignedInt(buffer.readByte());
 		switch (packetId)
 		{
 			case 0xD0: // Ex client packet.
 			{
+				if (buffer.remaining() < Short.BYTES)
+				{
+					client.closeNow();
+					return null;
+				}
+
 				// Check if packet id is within valid range.
 				final int exPacketId = Short.toUnsignedInt(buffer.readShort());
-				if ((exPacketId < 0) || (exPacketId >= ExClientPackets.PACKET_ARRAY.length))
+				if (exPacketId >= ExClientPackets.PACKET_ARRAY.length)
 				{
 					return null;
 				}
@@ -81,7 +76,7 @@ public class GamePacketHandler implements PacketHandler<GameClient>
 			default: // Normal client packet.
 			{
 				// Check if packet id is within valid range.
-				if ((packetId < 0) || (packetId >= ClientPackets.PACKET_ARRAY.length))
+				if (packetId >= ClientPackets.PACKET_ARRAY.length)
 				{
 					return null;
 				}

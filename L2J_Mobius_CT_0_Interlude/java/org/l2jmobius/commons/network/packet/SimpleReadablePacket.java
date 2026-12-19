@@ -20,7 +20,11 @@
  */
 package org.l2jmobius.commons.network.packet;
 
-import java.nio.charset.StandardCharsets;
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
+import java.util.Arrays;
+
+import org.l2jmobius.commons.network.buffer.ReadBuffer;
 
 /**
  * Represents a simple class for packets that can be read from client data.<br>
@@ -54,20 +58,10 @@ public class SimpleReadablePacket
 	 */
 	public String readString()
 	{
-		final StringBuilder result = new StringBuilder();
-		try
-		{
-			int charId;
-			while ((charId = readShort()) != 0)
-			{
-				result.append((char) charId);
-			}
-		}
-		catch (Exception ignored)
-		{
-		}
-		
-		return result.toString();
+		final ByteBuffer input = stringBuffer();
+		final String value = ReadBuffer.of(input).readString(getRemainingLength() / Character.BYTES);
+		_position = input.position();
+		return value;
 	}
 	
 	/**
@@ -76,16 +70,15 @@ public class SimpleReadablePacket
 	 */
 	public String readSizedString()
 	{
-		String result = "";
-		try
-		{
-			result = new String(readBytes(readShort() * 2), StandardCharsets.UTF_16LE);
-		}
-		catch (Exception ignored)
-		{
-		}
-		
-		return result;
+		final ByteBuffer input = stringBuffer();
+		final String value = ReadBuffer.of(input).readSizedString(getRemainingLength() / Character.BYTES);
+		_position = input.position();
+		return value;
+	}
+
+	private ByteBuffer stringBuffer()
+	{
+		return ByteBuffer.wrap(_bytes).order(ByteOrder.LITTLE_ENDIAN).position(_position);
 	}
 	
 	/**
@@ -102,11 +95,8 @@ public class SimpleReadablePacket
 			throw new ArrayIndexOutOfBoundsException();
 		}
 		
-		final byte[] result = new byte[length];
-		for (int i = 0; i < length; i++)
-		{
-			result[i] = _bytes[_position++];
-		}
+		final byte[] result = Arrays.copyOfRange(_bytes, _position, _position + length);
+		_position += length;
 		
 		return result;
 	}
@@ -119,10 +109,8 @@ public class SimpleReadablePacket
 	 */
 	public byte[] readBytes(byte[] array)
 	{
-		for (int i = 0; i < array.length; i++)
-		{
-			array[i] = _bytes[_position++];
-		}
+		System.arraycopy(_bytes, _position, array, 0, array.length);
+		_position += array.length;
 		
 		return array;
 	}

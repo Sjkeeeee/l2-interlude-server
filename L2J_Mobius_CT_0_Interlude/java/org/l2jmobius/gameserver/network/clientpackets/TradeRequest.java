@@ -48,7 +48,7 @@ public class TradeRequest extends ClientPacket
 	protected void runImpl()
 	{
 		final Player player = getPlayer();
-		if (player == null)
+		if ((player == null) || !getClient().getFloodProtectors().canRequestTrade())
 		{
 			return;
 		}

@@ -79,7 +79,7 @@ public class RequestPreviewItem extends ClientPacket
 		_unk = readInt();
 		_listId = readInt();
 		_count = readInt();
-		if (_count < 0)
+		if ((_count < 0) || (_count > (remaining() / Integer.BYTES)))
 		{
 			_count = 0;
 		}

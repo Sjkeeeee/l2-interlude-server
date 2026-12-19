@@ -55,7 +55,7 @@ public class RequestSellItem extends ClientPacket
 	{
 		_listId = readInt();
 		final int size = readInt();
-		if ((size <= 0) || (size > PlayerConfig.MAX_ITEM_IN_PACKET) || ((size * BATCH_LENGTH) != remaining()))
+		if ((size <= 0) || (size > PlayerConfig.MAX_ITEM_IN_PACKET) || ((size * (long) BATCH_LENGTH) != remaining()))
 		{
 			return;
 		}

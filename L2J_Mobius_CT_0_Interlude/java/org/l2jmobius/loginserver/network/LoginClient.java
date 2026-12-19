@@ -69,7 +69,7 @@ public class LoginClient extends Client<Connection<LoginClient>>
 	private int _lastServer;
 	private SessionKey _sessionKey;
 	private boolean _joinedGS;
-	private ConnectionState _connectionState = ConnectionState.CONNECTED;
+	private volatile ConnectionState _connectionState = ConnectionState.CONNECTED;
 	
 	private Map<Integer, Integer> _charsOnServers;
 	private Map<Integer, long[]> _charsToDelete;

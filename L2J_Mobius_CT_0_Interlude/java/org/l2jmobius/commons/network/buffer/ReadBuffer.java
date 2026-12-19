@@ -160,6 +160,67 @@ public class ReadBuffer
 	{
 		_buf.get(dst, offset, length);
 	}
+
+	/**
+	 * Reads a terminated UTF-16 field, checking its boundary before allocating.
+	 * The limit is measured in code units, as it is in the wire format.
+	 */
+	public String readString(int maxLength)
+	{
+		final int start = _buf.position();
+		final int last = Math.min(maxLength, (_buf.remaining() / Character.BYTES) - 1);
+		for (int length = 0; length <= last; length++)
+		{
+			if (_buf.getChar(start + (length * Character.BYTES)) == 0)
+			{
+				final String value = readUtf16(length);
+				_buf.getChar(); // Terminator.
+				return value;
+			}
+		}
+
+		throw new BufferUnderflowException();
+	}
+
+	/** Reads a UTF-16 field prefixed by its code-unit count. */
+	public String readSizedString(int maxLength)
+	{
+		final int length = Short.toUnsignedInt(_buf.getShort());
+		if ((length > maxLength) || (length > (_buf.remaining() / Character.BYTES)))
+		{
+			throw new BufferUnderflowException();
+		}
+
+		return readUtf16(length);
+	}
+
+	private String readUtf16(int length)
+	{
+		if (length == 0)
+		{
+			return "";
+		}
+
+		final char[] chars = new char[length];
+		for (int index = 0; index < length; index++)
+		{
+			final char current = _buf.getChar();
+			chars[index] = current;
+			if (Character.isHighSurrogate(current))
+			{
+				if ((++index == length) || !Character.isLowSurrogate(chars[index] = _buf.getChar()))
+				{
+					throw new BufferUnderflowException();
+				}
+			}
+			else if (Character.isLowSurrogate(current))
+			{
+				throw new BufferUnderflowException();
+			}
+		}
+
+		return new String(chars);
+	}
 	
 	/**
 	 * Returns the number of bytes between the current position and the limit.

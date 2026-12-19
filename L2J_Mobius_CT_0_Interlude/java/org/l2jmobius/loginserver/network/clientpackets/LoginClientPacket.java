@@ -21,6 +21,7 @@
  */
 package org.l2jmobius.loginserver.network.clientpackets;
 
+import java.nio.BufferUnderflowException;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -53,6 +54,10 @@ public abstract class LoginClientPacket extends ReadablePacket<LoginClient>
 		try
 		{
 			return readImpl();
+		}
+		catch (BufferUnderflowException e)
+		{
+			return false;
 		}
 		catch (Exception e)
 		{

@@ -20,12 +20,9 @@
  */
 package org.l2jmobius.loginserver.network;
 
-import java.util.logging.Logger;
-
 import org.l2jmobius.commons.network.buffer.ReadBuffer;
 import org.l2jmobius.commons.network.packet.PacketHandler;
 import org.l2jmobius.commons.network.packet.ReadablePacket;
-import org.l2jmobius.commons.util.TraceUtil;
 import org.l2jmobius.loginserver.enums.LoginFailReason;
 
 /**
@@ -33,27 +30,19 @@ import org.l2jmobius.loginserver.enums.LoginFailReason;
  */
 public class LoginPacketHandler implements PacketHandler<LoginClient>
 {
-	private static final Logger LOGGER = Logger.getLogger(LoginPacketHandler.class.getName());
-	
 	@Override
 	public ReadablePacket<LoginClient> handle(ReadBuffer buffer, LoginClient client)
 	{
 		// Read packet id.
-		final int packetId;
-		try
+		if (buffer.remaining() < Byte.BYTES)
 		{
-			packetId = Byte.toUnsignedInt(buffer.readByte());
-		}
-		catch (Exception e)
-		{
-			LOGGER.warning("LoginPacketHandler: Problem receiving packet id from " + client);
-			LOGGER.warning(TraceUtil.getStackTrace(e));
 			client.close(LoginFailReason.REASON_ACCESS_FAILED);
 			return null;
 		}
 		
+		final int packetId = Byte.toUnsignedInt(buffer.readByte());
 		// Check if packet id is within valid range.
-		if ((packetId < 0) || (packetId >= LoginClientPackets.PACKET_ARRAY.length))
+		if (packetId >= LoginClientPackets.PACKET_ARRAY.length)
 		{
 			return null;
 		}

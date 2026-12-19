@@ -20,6 +20,8 @@
  */
 package org.l2jmobius.gameserver.network.clientpackets;
 
+import java.nio.BufferUnderflowException;
+
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -36,6 +38,7 @@ public class RequestMakeMacro extends ClientPacket
 	private int _commandsLength = 0;
 	
 	private static final int MAX_MACRO_LENGTH = 12;
+	private static final int MIN_COMMAND_BYTES = (3 * Byte.BYTES) + Integer.BYTES + Character.BYTES;
 	
 	@Override
 	protected void readImpl()
@@ -45,10 +48,10 @@ public class RequestMakeMacro extends ClientPacket
 		final String desc = readString();
 		final String acronym = readString();
 		final int icon = readByte();
-		int count = readByte();
-		if (count > MAX_MACRO_LENGTH)
+		final int count = readUnsignedByte();
+		if ((count > MAX_MACRO_LENGTH) || (count > (remaining() / MIN_COMMAND_BYTES)))
 		{
-			count = MAX_MACRO_LENGTH;
+			throw new BufferUnderflowException();
 		}
 		
 		final List<MacroCmd> commands = new ArrayList<>(count);
