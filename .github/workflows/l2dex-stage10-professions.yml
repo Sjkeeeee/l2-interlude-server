@@ -7,20 +7,39 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: l2dex-stage10-professions
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
+  select:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      ids: ${{ steps.quests.outputs.ids }}
+    steps:
+      - name: Choose only unfinished quests from the preceding batch
+        id: quests
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          data=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/50545509417/jobs?per_page=100")
+          ids=$(jq -ce '[.jobs[] | select(.conclusion != "success") | (.name | capture("quest \\((?<q>[0-9]+)\\)").q | tonumber) | select(. != 407)] | unique' <<< "$data")
+          echo "ids=$ids" >> "$GITHUB_OUTPUT"
   quest:
+    needs: select
+    if: needs.select.outputs.ids != '[]'
     runs-on: ubuntu-24.04
     timeout-minutes: 26
     strategy:
       fail-fast: false
       max-parallel: 6
       matrix:
-        quest: [403, 404, 405, 406, 407, 408, 410, 411, 412, 413, 414, 415, 416, 417, 418]
+        quest: ${{ fromJSON(needs.select.outputs.ids) }}
     env:
       PROFILE_QUEST: ${{ matrix.quest }}
       RC_COMMIT: 663c352bdda04a10259c7b99ff8aca711dff5ed6
@@ -375,8 +394,18 @@ jobs:
                               return f"Q{q.quest_id} native Grand Master {n} dialog completed"
                           return await original_change(c,q,aborting,*extra,**options)
                       quester._do_class_change = guarded_change
-                      result = await run_profession_quest(controller, lambda: False)
-                      print(result, flush=True)
+                      for attempt in range(5):
+                          result = await run_profession_quest(controller, lambda: False)
+                          print(result, flush=True)
+                          temporary = any(word in result.casefold() for word in ("я в бою", "бой продолжается"))
+                          if me.is_dead or not temporary or attempt == 4:
+                              break
+                          print(f"Q{args.quest} native progress retained at cond={controller.cond(quest)}; waiting for combat to end",flush=True)
+                          await asyncio.sleep(5)
+                          for _ in range(30):
+                              if not client.world.in_combat(me.object_id,3.0):
+                                  break
+                              await asyncio.sleep(.5)
                       if me.class_id != quest.target_class_id:
                           raise RuntimeError(f"No valid class-change completion; cond={controller.cond(quest)}")
                       async with asyncio.timeout(8):
