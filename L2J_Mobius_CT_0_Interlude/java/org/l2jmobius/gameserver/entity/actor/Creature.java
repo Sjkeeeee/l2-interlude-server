@@ -5198,13 +5198,8 @@ public abstract class Creature extends WorldObject
 				double absorbPercent = _stat.calcStat(Stat.ABSORB_DAMAGE_PERCENT, 0, null, null);
 				if (absorbPercent > 0)
 				{
-					final int maxCanAbsorb = (int) (_stat.getMaxRecoverableHp() - _status.getCurrentHp());
-					int absorbDamage = (int) ((absorbPercent / 100.) * damage);
-					if (absorbDamage > maxCanAbsorb)
-					{
-						absorbDamage = maxCanAbsorb; // Can't absord more than max hp
-					}
-					
+					final double absorbDamage = Math.min(_stat.getMaxRecoverableHp() - _status.getCurrentHp(), (absorbPercent / 100.) * damage);
+
 					if (absorbDamage > 0)
 					{
 						setCurrentHp(_status.getCurrentHp() + absorbDamage);
