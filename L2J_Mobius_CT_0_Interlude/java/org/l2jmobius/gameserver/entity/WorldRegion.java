@@ -21,15 +21,19 @@
 package org.l2jmobius.gameserver.entity;
 
 import java.util.Collection;
+import java.util.HashSet;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import org.l2jmobius.commons.threads.ThreadPool;
+import org.l2jmobius.gameserver.ai.CreatureAI;
+import org.l2jmobius.gameserver.ai.Intention;
 import org.l2jmobius.gameserver.config.GeneralConfig;
 import org.l2jmobius.gameserver.config.NpcConfig;
 import org.l2jmobius.gameserver.entity.actor.Attackable;
+import org.l2jmobius.gameserver.entity.actor.Creature;
 import org.l2jmobius.gameserver.entity.actor.instance.Door;
 import org.l2jmobius.gameserver.entity.actor.instance.Fence;
 import org.l2jmobius.gameserver.entity.spawns.Spawn;
@@ -45,11 +49,16 @@ public class WorldRegion
 	private final Set<Fence> _fences = ConcurrentHashMap.newKeySet();
 	/** Array containing nearby regions forming this world region's effective area. */
 	private WorldRegion[] _surroundingRegions;
-	private final ConcurrentHashMap<WorldRegion, Boolean> _surroundingRegionCache = new ConcurrentHashMap<>();
 	private final int _regionX;
 	private final int _regionY;
 	private final int _regionZ;
-	private boolean _active = GeneralConfig.GRIDS_ALWAYS_ON;
+	private volatile boolean _requestedActive = GeneralConfig.GRIDS_ALWAYS_ON;
+	private volatile boolean _aiActive = _requestedActive;
+	private Set<Creature> _pendingMonsterActivations;
+	private volatile int _visiblePlayables;
+	private volatile long _activationRevision;
+	private boolean _aiReconcile;
+	private boolean _aiUpdateScheduled;
 	private ScheduledFuture<?> _neighborsTask = null;
 	private final AtomicInteger _activeNeighbors = new AtomicInteger();
 	
@@ -60,7 +69,7 @@ public class WorldRegion
 		_regionZ = regionZ;
 	}
 	
-	private void switchAI(boolean isOn)
+	private void switchAI(boolean isOn, long revision)
 	{
 		if (_visibleObjects.isEmpty())
 		{
@@ -71,8 +80,22 @@ public class WorldRegion
 		{
 			for (WorldObject wo : _visibleObjects)
 			{
+				if (_activationRevision != revision)
+				{
+					return;
+				}
+
+				if (!stillInRegion(wo))
+				{
+					continue;
+				}
+
 				if (wo.isAttackable())
 				{
+					if (_activationRevision != revision)
+					{
+						return;
+					}
 					final Attackable mob = wo.asAttackable();
 					
 					// Set target to null and cancel attack or cast.
@@ -80,6 +103,10 @@ public class WorldRegion
 					
 					// Stop movement.
 					mob.stopMove(null);
+					if ((_activationRevision != revision) || !stillInRegion(mob))
+					{
+						continue;
+					}
 					
 					// Stop all active skills effects in progress on the Creature.
 					mob.stopAllEffects();
@@ -87,6 +114,11 @@ public class WorldRegion
 					mob.clearAggroList();
 					mob.getAttackByList().clear();
 					
+					if ((_activationRevision != revision) || !stillInRegion(mob))
+					{
+						continue;
+					}
+
 					// Teleport to spawn when too far away.
 					final Spawn spawn = mob.getSpawn();
 					if ((spawn != null) && (mob.calculateDistance2D(spawn) > NpcConfig.MAX_DRIFT_RANGE))
@@ -94,6 +126,13 @@ public class WorldRegion
 						mob.teleToLocation(spawn);
 					}
 					
+					// Teleport may move the NPC to another region; still finish
+					// the original teardown unless new activity superseded it.
+					if (_activationRevision != revision)
+					{
+						continue;
+					}
+
 					// Stop the AI tasks.
 					if (mob.hasAI())
 					{
@@ -116,6 +155,16 @@ public class WorldRegion
 		{
 			for (WorldObject wo : _visibleObjects)
 			{
+				if (_activationRevision != revision)
+				{
+					return;
+				}
+
+				if (!stillInRegion(wo))
+				{
+					continue;
+				}
+
 				if (wo.isAttackable())
 				{
 					// Start HP/MP/CP regeneration task.
@@ -130,9 +179,39 @@ public class WorldRegion
 		}
 	}
 	
+	private boolean stillInRegion(WorldObject object)
+	{
+		return _visibleObjects.contains(object);
+	}
+
+	/** Visibility is enabled immediately for a player entering the grid. */
 	public boolean isActive()
 	{
-		return _active;
+		return _requestedActive;
+	}
+
+	/** NPC AI is enabled only after prior teardown work has returned. */
+	public boolean isAIActive()
+	{
+		return _aiActive;
+	}
+
+	/**
+	 * Defer the idle-to-active AI transition requested by a visibility update
+	 * only when this exact region is still finishing an older transition.
+	 */
+	public synchronized boolean deferMonsterActivation(Creature monster)
+	{
+		if (!_requestedActive || _aiActive)
+		{
+			return false;
+		}
+		if (_pendingMonsterActivations == null)
+		{
+			_pendingMonsterActivations = new HashSet<>();
+		}
+		_pendingMonsterActivations.add(monster);
+		return true;
 	}
 	
 	public void incrementActiveNeighbors()
@@ -152,43 +231,37 @@ public class WorldRegion
 	
 	public boolean areNeighborsEmpty()
 	{
-		for (int i = 0; i < _surroundingRegions.length; i++)
+		for (WorldRegion region : _surroundingRegions)
 		{
-			final WorldRegion worldRegion = _surroundingRegions[i];
-			if (worldRegion.isActive())
+			// Include regions with an activation request that has not yet been applied.
+			if (region._visiblePlayables > 0)
 			{
-				final Collection<WorldObject> regionObjects = worldRegion.getVisibleObjects();
-				if (regionObjects.isEmpty())
-				{
-					continue;
-				}
-				
-				for (WorldObject wo : regionObjects)
-				{
-					if ((wo != null) && wo.isPlayable())
-					{
-						return false;
-					}
-				}
+				return false;
 			}
 		}
-		
 		return true;
 	}
-	
+
 	/**
 	 * This function turns this region's AI ON or OFF.
 	 * @param value
 	 */
 	public synchronized void setActive(boolean value)
 	{
-		if (_active == value)
+		if (_requestedActive == value)
 		{
 			return;
 		}
-		
-		_active = value;
-		
+
+		_requestedActive = value;
+		if (!value)
+		{
+			_pendingMonsterActivations = null;
+		}
+		_activationRevision++;
+
+		// Visibility/GeoEngine must see an entrant's activation immediately,
+		// even when AI is waiting for a previous teardown to return.
 		if (value)
 		{
 			for (int i = 0; i < _surroundingRegions.length; i++)
@@ -203,9 +276,77 @@ public class WorldRegion
 				_surroundingRegions[i].decrementActiveNeighbors();
 			}
 		}
-		
-		// Turn the AI on or off to match the region's activation.
-		switchAI(value);
+
+		scheduleAIUpdate();
+	}
+
+	private void scheduleAIUpdate()
+	{
+		if (!_aiUpdateScheduled)
+		{
+			// Switching an NPC off can teleport it into another region. Never hold
+			// the region monitor while calling into creature or movement code.
+			final ScheduledFuture<?> task = ThreadPool.schedule(this::applyAIUpdate, 0);
+			_aiUpdateScheduled = (task != null) && !task.isCancelled();
+		}
+	}
+
+	private void applyAIUpdate()
+	{
+		final boolean active;
+		final long revision;
+		final Set<Creature> waiting;
+		synchronized (this)
+		{
+			active = _requestedActive;
+			revision = _activationRevision;
+			if ((_aiActive == active) && !_aiReconcile && (_pendingMonsterActivations == null))
+			{
+				_aiUpdateScheduled = false;
+				return;
+			}
+
+			// Publish activation only after the preceding teardown has left this
+			// worker; an entrant can request activation without waiting for it.
+			_aiActive = active;
+			waiting = _pendingMonsterActivations;
+			_pendingMonsterActivations = null;
+		}
+
+		try
+		{
+			switchAI(active, revision);
+			if (active && (waiting != null))
+			{
+				for (Creature monster : waiting)
+				{
+					if (_activationRevision != revision)
+					{
+						break;
+					}
+					if (stillInRegion(monster) && monster.isSpawned() && !monster.isDead() && monster.hasAI())
+					{
+						final CreatureAI ai = monster.getAI();
+						if (ai.getIntention() == Intention.IDLE)
+						{
+							ai.setIntentionActive();
+						}
+					}
+				}
+			}
+		}
+		finally
+		{
+			synchronized (this)
+			{
+				_aiUpdateScheduled = false;
+				_aiReconcile = _activationRevision != revision;
+				if (_aiReconcile)
+				{
+					scheduleAIUpdate();
+				}
+			}
+		}
 	}
 	
 	/**
@@ -257,15 +398,20 @@ public class WorldRegion
 				for (int i = 0; i < _surroundingRegions.length; i++)
 				{
 					final WorldRegion worldRegion = _surroundingRegions[i];
-					if (worldRegion.areNeighborsEmpty())
-					{
-						worldRegion.setActive(false);
-					}
+					worldRegion.deactivateIfEmpty();
 				}
 			}, 1000 * GeneralConfig.GRID_NEIGHBOR_TURNOFF_TIME);
 		}
 	}
 	
+	private synchronized void deactivateIfEmpty()
+	{
+		if (areNeighborsEmpty())
+		{
+			setActive(false);
+		}
+	}
+
 	/**
 	 * Add the WorldObject in the WorldObjectHashSet(WorldObject) _visibleObjects containing WorldObject visible in this WorldRegion<br>
 	 * If WorldObject is a Player, Add the Player in the HashSet(Player) _allPlayable containing Player of all player in game in this WorldRegion
@@ -278,7 +424,14 @@ public class WorldRegion
 			return;
 		}
 		
-		_visibleObjects.add(object);
+		if (!_visibleObjects.add(object))
+		{
+			return;
+		}
+		if (object.isPlayable())
+		{
+			_visiblePlayables++;
+		}
 		
 		if (object.isDoor())
 		{
@@ -296,7 +449,7 @@ public class WorldRegion
 		}
 		
 		// If this is the first player to enter the region, activate self and neighbors.
-		if (object.isPlayable() && !_active && !GeneralConfig.GRIDS_ALWAYS_ON)
+		if (object.isPlayable() && !_requestedActive && !GeneralConfig.GRIDS_ALWAYS_ON)
 		{
 			startActivation();
 		}
@@ -313,12 +466,18 @@ public class WorldRegion
 			return;
 		}
 		
-		if (_visibleObjects.isEmpty())
+		if (!_visibleObjects.remove(object))
 		{
 			return;
 		}
-		
-		_visibleObjects.remove(object);
+		if (object.isPlayable())
+		{
+			_visiblePlayables--;
+		}
+		else if ((_pendingMonsterActivations != null) && object.isMonster())
+		{
+			_pendingMonsterActivations.remove(object.asCreature());
+		}
 		
 		if (object.isDoor())
 		{
@@ -409,7 +568,9 @@ public class WorldRegion
 			return false;
 		}
 		
-		return _surroundingRegionCache.computeIfAbsent(region, r -> (_regionX >= (r.getRegionX() - 1)) && (_regionX <= (r.getRegionX() + 1)) && (_regionY >= (r.getRegionY() - 1)) && (_regionY <= (r.getRegionY() + 1)) && (_regionZ >= (r.getRegionZ() - 1)) && (_regionZ <= (r.getRegionZ() + 1)));
+		return (Math.abs(_regionX - region._regionX) <= 1)
+			&& (Math.abs(_regionY - region._regionY) <= 1)
+			&& (Math.abs(_regionZ - region._regionZ) <= 1);
 	}
 	
 	public int getRegionX()

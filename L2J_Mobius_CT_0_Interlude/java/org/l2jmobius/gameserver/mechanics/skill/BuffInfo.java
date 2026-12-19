@@ -36,6 +36,8 @@ import org.l2jmobius.gameserver.mechanics.effects.EffectTickTask;
 import org.l2jmobius.gameserver.mechanics.effects.EffectType;
 import org.l2jmobius.gameserver.mechanics.skill.enums.SkillFinishType;
 import org.l2jmobius.gameserver.mechanics.stats.Formulas;
+import org.l2jmobius.gameserver.mechanics.stats.Stat;
+import org.l2jmobius.gameserver.mechanics.stats.functions.AbstractFunction;
 import org.l2jmobius.gameserver.network.SystemMessageId;
 import org.l2jmobius.gameserver.network.serverpackets.SystemMessage;
 import org.l2jmobius.gameserver.taskmanagers.GameTimeTaskManager;
@@ -69,7 +71,9 @@ public class BuffInfo
 	/** If {@code true} then this effect has been cancelled. */
 	private volatile SkillFinishType _finishType = SkillFinishType.NORMAL;
 	/** If {@code true} then this effect is in use (or has been stop because an Herb took place). */
-	private boolean _isInUse = true;
+	private volatile boolean _isInUse = true;
+	private volatile boolean _finished;
+	private boolean _visualsPublished;
 	
 	/**
 	 * Buff Info constructor.
@@ -107,13 +111,31 @@ public class BuffInfo
 	/**
 	 * Adds an effect task to this buff info.
 	 * @param effect the effect that owns the task
-	 * @param effectTaskInfo the task info
 	 */
-	private void addTask(AbstractEffect effect, EffectTaskInfo effectTaskInfo)
+	private void scheduleTick(AbstractEffect effect)
 	{
-		_tasks.put(effect, effectTaskInfo);
+		final long period = effect.getTicks() * PlayerConfig.EFFECT_TICK_RATIO;
+		final EffectTickTask effectTask = new EffectTickTask(this, effect);
+		_tasks.put(effect, new EffectTaskInfo(effectTask, ThreadPool.scheduleAtFixedRate(effectTask, period, period)));
 	}
-	
+
+	private boolean startDuration()
+	{
+		synchronized (_effected)
+		{
+			if (_finished)
+			{
+				return false;
+			}
+
+			if (_abnormalTime > 0)
+			{
+				_effected.addBuffInfoTime(this);
+			}
+			return true;
+		}
+	}
+
 	/**
 	 * Gets the task for the given effect.
 	 * @param effect the effect
@@ -202,7 +224,10 @@ public class BuffInfo
 	 */
 	public void setInUse(boolean value)
 	{
-		_isInUse = value;
+		synchronized (_effected)
+		{
+			_isInUse = value;
+		}
 	}
 	
 	/**
@@ -233,16 +258,30 @@ public class BuffInfo
 	 */
 	public void stopAllEffects(SkillFinishType type, boolean broadcast)
 	{
-		setFinishType(type);
-		
-		// Remove this buff info from BuffFinishTask.
-		_effected.removeBuffInfoTime(this);
+		synchronized (_effected)
+		{
+			if (_finished)
+			{
+				return;
+			}
+
+			_finished = true;
+			setFinishType(type);
+			_effected.removeBuffInfoTime(this);
+			cancelTicks();
+			removeStats();
+			if (_visualsPublished)
+			{
+				removeAbnormalVisualEffects();
+				_visualsPublished = false;
+			}
+		}
 		finishEffects(broadcast);
 	}
 	
 	public void initializeEffects()
 	{
-		if ((_effected == null) || (_skill == null))
+		if ((_effected == null) || (_skill == null) || !startDuration())
 		{
 			return;
 		}
@@ -255,12 +294,6 @@ public class BuffInfo
 			_effected.sendPacket(sm);
 		}
 		
-		// Creates a task that will stop all the effects.
-		if (_abnormalTime > 0)
-		{
-			_effected.addBuffInfoTime(this);
-		}
-		
 		boolean update = false;
 		for (AbstractEffect effect : _effects)
 		{
@@ -271,6 +304,10 @@ public class BuffInfo
 			
 			// Call on start.
 			effect.onStart(_effector, _effected, _skill);
+			if (_finished)
+			{
+				return;
+			}
 			
 			// Do not add continuous effect if target just died from the initial effect, otherwise they'll be ticked forever.
 			if (_effected.isDead() && !_skill.isPassive())
@@ -278,18 +315,24 @@ public class BuffInfo
 				continue;
 			}
 			
-			// If it's a continuous effect, if has ticks schedule a task with period, otherwise schedule a simple task to end it.
-			if (effect.getTicks() > 0)
+			// Compute functions outside the creature monitor. Removal and
+			// publication of functions/timers share the same critical section.
+			final List<AbstractFunction> funcs = effect.getStatFuncs(_effector, _effected, _skill);
+			final List<Stat> modifiedStats;
+			synchronized (_effected)
 			{
-				// The task for the effect ticks.
-				final EffectTickTask effectTask = new EffectTickTask(this, effect);
-				addTask(effect, new EffectTaskInfo(effectTask, ThreadPool.scheduleAtFixedRate(effectTask, effect.getTicks() * PlayerConfig.EFFECT_TICK_RATIO, effect.getTicks() * PlayerConfig.EFFECT_TICK_RATIO)));
+				if (_finished)
+				{
+					return;
+				}
+				if (effect.getTicks() > 0)
+				{
+					scheduleTick(effect);
+				}
+				modifiedStats = _isInUse ? publishStatFuncs(funcs) : List.of();
+				update = true;
 			}
-			
-			// Add stats.
-			_effected.addStatFuncs(effect.getStatFuncs(_effector, _effected, _skill));
-			
-			update = true;
+			_effected.broadcastModifiedStats(modifiedStats);
 		}
 		
 		if (update)
@@ -299,8 +342,17 @@ public class BuffInfo
 				_effected.asSummon().updateAndBroadcastStatus(1);
 			}
 			
-			// Add abnormal visual effects.
-			addAbnormalVisualEffects();
+			// Verify ownership again after the status callback.
+			synchronized (_effected)
+			{
+				if (_finished)
+				{
+					return;
+				}
+				addAbnormalVisualEffects();
+				_visualsPublished = true;
+			}
+			_effected.updateAbnormalEffect();
 		}
 	}
 	
@@ -311,6 +363,11 @@ public class BuffInfo
 	 */
 	public void onTick(AbstractEffect effect)
 	{
+		if (_finished)
+		{
+			return;
+		}
+
 		// Damage over time on a creature removed from the world (deleteMe stopped its BuffFinishTask) would tick forever.
 		if (!_effected.isSpawned() && !_effected.isTeleporting() && isDamageOverTime(effect))
 		{
@@ -320,7 +377,7 @@ public class BuffInfo
 				task.getScheduledFuture().cancel(false);
 			}
 			
-			_effected.getEffectList().stopSkillEffects(SkillFinishType.REMOVED, _skill);
+			_effected.getEffectList().remove(SkillFinishType.REMOVED, this);
 			return;
 		}
 		
@@ -341,10 +398,10 @@ public class BuffInfo
 				final ScheduledFuture<?> schedule = task.getScheduledFuture();
 				if ((schedule != null) && !schedule.isCancelled() && !schedule.isDone())
 				{
-					schedule.cancel(true); // Don't allow to finish current run.
+					schedule.cancel(false);
 				}
 				
-				_effected.getEffectList().stopSkillEffects(SkillFinishType.REMOVED, _skill); // Remove the buff from the effect list.
+				_effected.getEffectList().remove(SkillFinishType.REMOVED, this); // Remove the buff from the effect list.
 			}
 		}
 	}
@@ -355,7 +412,7 @@ public class BuffInfo
 		return (type == EffectType.DMG_OVER_TIME) || (type == EffectType.DMG_OVER_TIME_PERCENT);
 	}
 	
-	public void finishEffects(boolean broadcast)
+	private void cancelTicks()
 	{
 		// Cancels the ticking task.
 		for (EffectTaskInfo effectTask : _tasks.values())
@@ -363,13 +420,15 @@ public class BuffInfo
 			final ScheduledFuture<?> schedule = effectTask.getScheduledFuture();
 			if ((schedule != null) && !schedule.isCancelled() && !schedule.isDone())
 			{
-				schedule.cancel(true); // Don't allow to finish current run.
+				schedule.cancel(false);
 			}
 		}
 		
-		// Remove stats
-		removeStats();
-		
+		_tasks.clear();
+	}
+
+	private void finishEffects(boolean broadcast)
+	{
 		// Notify on exit.
 		for (AbstractEffect effect : _effects)
 		{
@@ -380,8 +439,10 @@ public class BuffInfo
 			}
 		}
 		
-		// Remove abnormal visual effects.
-		removeAbnormalVisualEffects(broadcast);
+		if (broadcast)
+		{
+			_effected.updateAbnormalEffect();
+		}
 		
 		// Set the proper system message.
 		if (!(_effected.isSummon() && !_effected.asSummon().getOwner().hasSummon()))
@@ -444,17 +505,14 @@ public class BuffInfo
 		{
 			_effected.startAbnormalVisualEffect(false, _skill.getAbnormalVisualEffectsSpecial());
 		}
-		
-		// Update abnormal visual effects.
-		_effected.updateAbnormalEffect();
+
 	}
 	
 	/**
 	 * Removes all the abnormal visual effects from the effected.<br>
 	 * Prevents multiple updates.
-	 * @param broadcast if {@code true} broadcast abnormal visual effects
 	 */
-	private void removeAbnormalVisualEffects(boolean broadcast)
+	private void removeAbnormalVisualEffects()
 	{
 		if ((_effected == null) || (_skill == null))
 		{
@@ -475,11 +533,7 @@ public class BuffInfo
 		{
 			_effected.stopAbnormalVisualEffect(false, _skill.getAbnormalVisualEffectsSpecial());
 		}
-		
-		if (broadcast)
-		{
-			_effected.updateAbnormalEffect();
-		}
+
 	}
 	
 	/**
@@ -487,9 +541,39 @@ public class BuffInfo
 	 */
 	public void addStats()
 	{
-		_effects.forEach(effect -> _effected.addStatFuncs(effect.getStatFuncs(_effector, _effected, _skill)));
+		for (AbstractEffect effect : _effects)
+		{
+			final List<AbstractFunction> funcs = effect.getStatFuncs(_effector, _effected, _skill);
+			final List<Stat> modifiedStats;
+			synchronized (_effected)
+			{
+				if (_finished || !_isInUse)
+				{
+					return;
+				}
+				modifiedStats = publishStatFuncs(funcs);
+			}
+			_effected.broadcastModifiedStats(modifiedStats);
+		}
 	}
 	
+	// Uses the same creature monitor as Calculator updates; packet/status
+	// notifications happen after publication, not under that monitor.
+	private List<Stat> publishStatFuncs(List<AbstractFunction> functions)
+	{
+		if (functions.isEmpty())
+		{
+			return List.of();
+		}
+		final List<Stat> modified = new ArrayList<>(functions.size());
+		for (AbstractFunction function : functions)
+		{
+			_effected.addStatFunc(function);
+			modified.add(function.getStat());
+		}
+		return modified;
+	}
+
 	/**
 	 * Removes the buff stats.
 	 */

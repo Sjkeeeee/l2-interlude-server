@@ -54,6 +54,7 @@ import org.l2jmobius.commons.util.Rnd;
 import org.l2jmobius.gameserver.LoginServerThread;
 import org.l2jmobius.gameserver.ai.CreatureAI;
 import org.l2jmobius.gameserver.ai.Intention;
+import org.l2jmobius.gameserver.Shutdown;
 import org.l2jmobius.gameserver.ai.PlayerAI;
 import org.l2jmobius.gameserver.ai.SummonAI;
 import org.l2jmobius.gameserver.cache.RelationCache;
@@ -413,6 +414,7 @@ public class Player extends Playable
 	private String _htmlPrefix = "";
 	
 	private volatile boolean _isOnline = false;
+	private final Object _disconnectionLock = new Object();
 	private boolean _offlinePlay = false;
 	private boolean _enteredWorld = false;
 	private long _onlineTime;
@@ -7417,7 +7419,17 @@ public class Player extends Playable
 		final PlayerVariables vars = getScript(PlayerVariables.class);
 		if (vars != null)
 		{
-			vars.storeMe();
+			if (Shutdown.isShuttingDown())
+			{
+				if (vars.hasChanges() && !vars.saveNow())
+				{
+					Shutdown.reportPersistenceFailure();
+				}
+			}
+			else
+			{
+				vars.storeMe();
+			}
 		}
 		
 		final AccountVariables aVars = getScript(AccountVariables.class);
@@ -7522,6 +7534,7 @@ public class Player extends Playable
 		}
 		catch (Exception e)
 		{
+			Shutdown.reportPersistenceFailure();
 			LOGGER.log(Level.WARNING, "Could not store char base data: " + this + " - " + e.getMessage(), e);
 		}
 	}
@@ -7552,6 +7565,7 @@ public class Player extends Playable
 		}
 		catch (Exception e)
 		{
+			Shutdown.reportPersistenceFailure();
 			LOGGER.log(Level.WARNING, "Could not store sub class data for " + getName() + ": " + e.getMessage(), e);
 		}
 	}
@@ -7564,115 +7578,134 @@ public class Player extends Playable
 			return;
 		}
 		
-		try (Connection con = DatabaseFactory.getConnection())
+		final int classIndex = _classIndex;
+		try
 		{
-			// Delete all current stored effects for char to avoid dupe.
-			try (PreparedStatement delete = con.prepareStatement(DELETE_SKILL_SAVE))
+			DatabaseFactory.writeTransaction(con -> storeEffects(con, storeEffects, classIndex));
+		}
+		catch (Exception e)
+		{
+			Shutdown.reportPersistenceFailure();
+			LOGGER.log(Level.WARNING, "Could not store char effect data: ", e);
+		}
+	}
+
+	private void storeEffects(Connection con, boolean storeEffects, int classIndex) throws SQLException
+	{
+		// Delete all current stored effects for char to avoid dupe.
+		try (PreparedStatement delete = con.prepareStatement(DELETE_SKILL_SAVE))
+		{
+			delete.setInt(1, getObjectId());
+			delete.setInt(2, classIndex);
+			delete.execute();
+		}
+
+		int buffIndex = 0;
+		final List<Integer> storedSkills = new ArrayList<>();
+		final long currentTime = System.currentTimeMillis();
+
+		// Store all effect data along with calulated remaining.
+		// reuse delays for matching skills. 'restore_type'= 0.
+		try (PreparedStatement statement = con.prepareStatement(ADD_SKILL_SAVE))
+		{
+			if (storeEffects)
 			{
-				delete.setInt(1, getObjectId());
-				delete.setInt(2, _classIndex);
-				delete.execute();
-			}
-			
-			int buffIndex = 0;
-			final List<Integer> storedSkills = new ArrayList<>();
-			final long currentTime = System.currentTimeMillis();
-			
-			// Store all effect data along with calulated remaining.
-			// reuse delays for matching skills. 'restore_type'= 0.
-			try (PreparedStatement statement = con.prepareStatement(ADD_SKILL_SAVE))
-			{
-				if (storeEffects)
+				for (BuffInfo info : getEffectList().getEffects())
 				{
-					for (BuffInfo info : getEffectList().getEffects())
+					if (info == null)
 					{
-						if (info == null)
-						{
-							continue;
-						}
-						
-						final Skill skill = info.getSkill();
-						
-						// Do not persist temporary herbs or heals.
-						if (skill.isAbnormalInstant() || (skill.getAbnormalType() == AbnormalType.LIFE_FORCE_OTHERS))
-						{
-							continue;
-						}
-						
-						// Toggles are skipped, unless they are necessary to be always on.
-						if (skill.isToggle() && !PlayerConfig.ALT_STORE_TOGGLES)
-						{
-							continue;
-						}
-						
-						// Dances and songs are not kept in retail.
-						if (skill.isDance() && !PlayerConfig.ALT_STORE_DANCES)
-						{
-							continue;
-						}
-						
-						if (storedSkills.contains(skill.getReuseHashCode()))
-						{
-							continue;
-						}
-						
-						storedSkills.add(skill.getReuseHashCode());
-						
-						statement.setInt(1, getObjectId());
-						statement.setInt(2, skill.getId());
-						statement.setInt(3, skill.getLevel());
-						statement.setInt(4, info.getTime());
-						
-						final TimeStamp t = getSkillReuseTimeStamp(skill.getReuseHashCode());
-						statement.setLong(5, (t != null) && (currentTime < t.getStamp()) ? t.getReuse() : 0);
-						statement.setLong(6, (t != null) && (currentTime < t.getStamp()) ? t.getStamp() : 0);
-						statement.setInt(7, 0); // Store type 0, active buffs/debuffs.
-						statement.setInt(8, _classIndex);
-						statement.setInt(9, ++buffIndex);
-						statement.addBatch();
+						continue;
 					}
-				}
-				
-				// Skills under reuse.
-				for (Entry<Integer, TimeStamp> ts : getSkillReuseTimeStamps().entrySet())
-				{
-					final int hash = ts.getKey();
-					if (storedSkills.contains(hash))
+
+					final Skill skill = info.getSkill();
+
+					// Do not persist temporary herbs or heals.
+					if (skill.isAbnormalInstant() || (skill.getAbnormalType() == AbnormalType.LIFE_FORCE_OTHERS))
 					{
 						continue;
 					}
 					
-					final TimeStamp t = ts.getValue();
-					if ((t != null) && (currentTime < t.getStamp()))
+					// Toggles are skipped, unless they are necessary to be always on.
+					if (skill.isToggle() && !PlayerConfig.ALT_STORE_TOGGLES)
 					{
-						storedSkills.add(hash);
-						
-						statement.setInt(1, getObjectId());
-						statement.setInt(2, t.getSkillId());
-						statement.setInt(3, t.getSkillLevel());
-						statement.setInt(4, -1);
-						statement.setLong(5, t.getReuse());
-						statement.setLong(6, t.getStamp());
-						statement.setInt(7, 1); // Restore type 1, skill reuse.
-						statement.setInt(8, _classIndex);
-						statement.setInt(9, ++buffIndex);
-						statement.addBatch();
+						continue;
 					}
+
+					// Dances and songs are not kept in retail.
+					if (skill.isDance() && !PlayerConfig.ALT_STORE_DANCES)
+					{
+						continue;
+					}
+
+					if (storedSkills.contains(skill.getReuseHashCode()))
+					{
+						continue;
+					}
+
+					storedSkills.add(skill.getReuseHashCode());
+
+					statement.setInt(1, getObjectId());
+					statement.setInt(2, skill.getId());
+					statement.setInt(3, skill.getLevel());
+					statement.setInt(4, info.getTime());
+
+					final TimeStamp t = getSkillReuseTimeStamp(skill.getReuseHashCode());
+					statement.setLong(5, (t != null) && (currentTime < t.getStamp()) ? t.getReuse() : 0);
+					statement.setLong(6, (t != null) && (currentTime < t.getStamp()) ? t.getStamp() : 0);
+					statement.setInt(7, 0); // Store type 0, active buffs/debuffs.
+					statement.setInt(8, classIndex);
+					statement.setInt(9, ++buffIndex);
+					statement.addBatch();
+				}
+			}
+
+			// Skills under reuse.
+			for (Entry<Integer, TimeStamp> ts : getSkillReuseTimeStamps().entrySet())
+			{
+				final int hash = ts.getKey();
+				if (storedSkills.contains(hash))
+				{
+					continue;
 				}
 				
-				statement.executeBatch();
+				final TimeStamp t = ts.getValue();
+				if ((t != null) && (currentTime < t.getStamp()))
+				{
+					storedSkills.add(hash);
+
+					statement.setInt(1, getObjectId());
+					statement.setInt(2, t.getSkillId());
+					statement.setInt(3, t.getSkillLevel());
+					statement.setInt(4, -1);
+					statement.setLong(5, t.getReuse());
+					statement.setLong(6, t.getStamp());
+					statement.setInt(7, 1); // Restore type 1, skill reuse.
+					statement.setInt(8, classIndex);
+					statement.setInt(9, ++buffIndex);
+					statement.addBatch();
+				}
 			}
+
+			statement.executeBatch();
+		}
+	}
+
+	private void storeItemReuseDelay()
+	{
+		try
+		{
+			DatabaseFactory.writeTransaction(this::storeItemReuseDelay);
 		}
 		catch (Exception e)
 		{
-			LOGGER.log(Level.WARNING, "Could not store char effect data: ", e);
+			Shutdown.reportPersistenceFailure();
+			LOGGER.log(Level.WARNING, "Could not store char item reuse data: ", e);
 		}
 	}
-	
-	private void storeItemReuseDelay()
+
+	private void storeItemReuseDelay(Connection con) throws SQLException
 	{
-		try (Connection con = DatabaseFactory.getConnection();
-			PreparedStatement ps1 = con.prepareStatement(DELETE_ITEM_REUSE_SAVE);
+		try (PreparedStatement ps1 = con.prepareStatement(DELETE_ITEM_REUSE_SAVE);
 			PreparedStatement ps2 = con.prepareStatement(ADD_ITEM_REUSE_SAVE))
 		{
 			ps1.setInt(1, getObjectId());
@@ -7694,18 +7727,19 @@ public class Player extends Playable
 			
 			ps2.executeBatch();
 		}
-		catch (Exception e)
-		{
-			LOGGER.log(Level.WARNING, "Could not store char item reuse data: ", e);
-		}
 	}
-	
+
 	/**
 	 * @return True if the Player is online.
 	 */
 	public boolean isOnline()
 	{
 		return _isOnline;
+	}
+
+	public Object getDisconnectionLock()
+	{
+		return _disconnectionLock;
 	}
 	
 	public int isOnlineInt()
@@ -11556,7 +11590,15 @@ public class Player extends Playable
 	{
 		if (EventDispatcher.getInstance().hasListener(EventType.ON_PLAYER_LOGOUT, this))
 		{
-			EventDispatcher.getInstance().notifyEventAsync(new OnPlayerLogout(this), this);
+			final OnPlayerLogout event = new OnPlayerLogout(this);
+			if (Shutdown.isShuttingDown())
+			{
+				EventDispatcher.getInstance().notifyEvent(event, this);
+			}
+			else
+			{
+				EventDispatcher.getInstance().notifyEventAsync(event, this);
+			}
 		}
 		
 		try

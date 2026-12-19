@@ -378,7 +378,7 @@ public class World
 						ai.describeStateToPlayer(object.asPlayer());
 						if (wo.isMonster() && (ai.getIntention() == Intention.IDLE))
 						{
-							ai.setIntentionActive();
+							startVisibleMonsterAI(wo.asCreature(), ai);
 						}
 					}
 				}
@@ -395,7 +395,7 @@ public class World
 						ai.describeStateToPlayer(wo.asPlayer());
 						if (object.isMonster() && (ai.getIntention() == Intention.IDLE))
 						{
-							ai.setIntentionActive();
+							startVisibleMonsterAI(object.asCreature(), ai);
 						}
 					}
 				}
@@ -403,6 +403,15 @@ public class World
 		});
 	}
 	
+	private static void startVisibleMonsterAI(Creature monster, CreatureAI ai)
+	{
+		final WorldRegion region = monster.getWorldRegion();
+		if ((region == null) || !region.deferMonsterActivation(monster))
+		{
+			ai.setIntentionActive();
+		}
+	}
+
 	public static void addFactionPlayerToWorld(Player player)
 	{
 		if (player.isGood())
