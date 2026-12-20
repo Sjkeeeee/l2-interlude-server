@@ -204,10 +204,8 @@ jobs:
                           mapped.append(step)
                       if args.quest == 417:
                           mapped = [
-                              replace(s,mob_ids=(27058,20777),hunt_approach=None,opening_control_skill_id=254)
-                              if s.id=="collect_honey" else
-                              replace(s,opening_control_skill_id=254)
-                              if s.type=="kill" and any(i.id==1657 for i in s.drop_items) else s
+                              replace(s,mob_ids=(27058,20777),hunt_approach=None)
+                              if s.id=="collect_honey" else s
                               for s in mapped
                           ]
                       quest = replace(quest, steps=tuple(mapped))
@@ -337,7 +335,24 @@ jobs:
                                       break
                                   else:
                                       return False,"Toma not visible at any of the three native locations"
-                              ok,note = await native_step(c,selected,step,aborting)
+                              use_spoil=q.quest_id==417 and step.id in {"collect_honey","collect_tarantula_beads"}
+                              saved_engage=c.combat.engage
+                              saved_role=c.combat.role
+                              async def quest_spoil(mob,*args,**kwargs):
+                                  if (mob.npc_id or 0)%1000000 in {27058,20403,20508}:
+                                      kwargs["spoil"]=True
+                                  return await saved_engage(mob,*args,**kwargs)
+                              if use_spoil:
+                                  if not (c.client.world.has_skill(254) and c.client.world.has_skill(302)):
+                                      return False,"Native Spoil/Sweep are not learned by the level-19 dwarf"
+                                  c.combat.role="spoiler"
+                                  c.combat.engage=quest_spoil
+                              try:
+                                  ok,note = await native_step(c,selected,step,aborting)
+                              finally:
+                                  if use_spoil:
+                                      c.combat.engage=saved_engage
+                                      c.combat.role=saved_role
                           finally:
                               if monitor:
                                   monitor.cancel()
