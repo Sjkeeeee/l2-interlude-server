@@ -50,3 +50,11 @@
 ### No-Super-Haste: Q407 gameplay pass (2026-12-20)
 
 [Q407 job 156144234468](https://github.com/Sjkeeeee/l2-interlude-server/actions/runs/50603716509/job/156144234468): Newbie Guide, 7029 absent as skill and effect; Grand Master 30288 consumed the mark, switched class to Elven Scout 22, and issued 15 D coupons. SQL 22/22/Lv20/access0 and 8869 ×15 before exact isolated restore. Old RC shutdown gate failed separately. No-Haste gameplay total: **4/18**.
+
+### No-Super-Haste: Q411 gameplay pass (2026-12-20)
+
+[Q411](https://github.com/Sjkeeeee/l2-interlude-server/actions/runs/50609451530/job/156162258980): 7029 absent as skill and effect; Arkenia → Leikan → molars and Shilen's Tears → Arkenia → Triskel mark; native master consumed the mark, switched class to Assassin and granted 15 D coupons. SQL class/base 35/35, Lv20, access 0; isolated restore passed. Old RC shutdown gate failed separately. No-Haste gameplay total: **5/18**.
+
+### Q418 native potion purchase, not a class pass (2026-12-20)
+
+[Q418](https://github.com/Sjkeeeee/l2-interlude-server/actions/runs/50609412313/job/156162146588): merchant Sara 30180; 100 Healing Potions (item 1061) bought via normal shop, adena debited 37,900. No confirmed consumption marker for those potions. Ratman Leader Teeth 2/2; Ratman Teeth 0/10; no class change.
