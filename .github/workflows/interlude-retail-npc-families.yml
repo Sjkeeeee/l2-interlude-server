@@ -21,6 +21,8 @@ jobs:
           - {case: blade-splendor, focus: blade_ranged, cohort: '21524', tile: '22_15', bytes: '9249696', digest: 'c8465795f21647d480a38513c59887435d61768d18ae142090c24f5b15ee5fe9', patch: ranged-stack}
           - {case: idle-hardin, focus: idle, cohort: '20552,20553,20554', tile: '22_21', bytes: '8195692', digest: '0cb853cd598383d674d089baf02debe7c6f5f7102438a704b08097183a5ae54b', patch: idle-observer}
           - {case: minion-timers, focus: minions}
+          - {case: clan-assist, focus: clan, clanMode: assist}
+          - {case: clan-support, focus: clan, clanMode: support}
     runs-on: ubuntu-24.04
     timeout-minutes: 13
     steps:
@@ -49,7 +51,7 @@ jobs:
           ant -f L2J_Mobius_CT_0_Interlude/build.xml jar
           python3 windows-package/build-packages.py --out "$RUNNER_TEMP/l2dex-package" --source-commit "$(git rev-parse HEAD)"
       - name: Observe native NPC behavior
-        if: matrix.focus != 'minions'
+        if: matrix.focus != 'minions' && matrix.focus != 'clan'
         shell: bash
         env:
           NAT_COHORT: ${{ matrix.cohort }}
@@ -79,6 +81,19 @@ jobs:
           report="$RUNNER_TEMP/retail-family-observation.txt"
           status=0
           bash tools/qa/runtime/retail-npc-families/minions/retail-minion-family.sh "$RUNNER_TEMP/l2dex-package/L2Mobius-Interlude-Server.zip" "$(git rev-parse HEAD)" "$GITHUB_WORKSPACE" "$report" || status=$?
+          if [ -f "$report" ]; then cat "$report"; fi
+          exit "$status"
+      - name: Verify native clan controls
+        if: matrix.focus == 'clan'
+        shell: bash
+        env:
+          RETAIL113_MODE: ${{ matrix.clanMode }}
+          RETAIL113_PROFILE: candidate
+        run: |
+          set -euo pipefail
+          report="$RUNNER_TEMP/retail-family-observation.txt"
+          status=0
+          bash tools/qa/runtime/retail-npc-families/clan/retail-clan-assist.sh "$RUNNER_TEMP/l2dex-package/L2Mobius-Interlude-Server.zip" "$(git rev-parse HEAD)" "$GITHUB_WORKSPACE" "$report" || status=$?
           if [ -f "$report" ]; then cat "$report"; fi
           exit "$status"
       - name: Preserve audit evidence
