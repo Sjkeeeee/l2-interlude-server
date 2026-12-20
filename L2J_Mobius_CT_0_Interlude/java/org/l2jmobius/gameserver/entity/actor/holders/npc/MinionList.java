@@ -21,6 +21,8 @@
 package org.l2jmobius.gameserver.entity.actor.holders.npc;
 
 import java.util.Collection;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ScheduledFuture;
@@ -62,6 +64,8 @@ public class MinionList
 	// Minion Tracking.
 	private final Set<Monster> _spawnedMinions = ConcurrentHashMap.newKeySet();
 	private final Set<ScheduledFuture<?>> _respawnTasks = ConcurrentHashMap.newKeySet();
+	// Native XML tasks belong to a living leader generation; legacy/configured timers retain their policy.
+	private final Map<Monster, ScheduledFuture<?>> _nativeRespawns = new HashMap<>();
 	
 	/**
 	 * Creates a new minion list for the specified master monster.
@@ -132,6 +136,15 @@ public class MinionList
 	 */
 	public void onMasterDie(boolean force)
 	{
+		synchronized (_nativeRespawns)
+		{
+			for (ScheduledFuture<?> task : _nativeRespawns.values())
+			{
+				task.cancel(false);
+			}
+			_nativeRespawns.clear();
+		}
+
 		if (_master.isRaid() || force || NpcConfig.FORCE_DELETE_MINIONS)
 		{
 			if (!_spawnedMinions.isEmpty())
@@ -160,6 +173,85 @@ public class MinionList
 				
 				_respawnTasks.clear();
 			}
+		}
+	}
+
+	/**
+	 * Resolve a combat-death timer from the actual owner. Explicit global overrides are authoritative,
+	 * including zero, and raid/default/shutdown removal behavior stays on the existing path.
+	 * @param minion the dead member owned by this list
+	 */
+	public void onOwnedMinionCombatDeath(Monster minion)
+	{
+		final Integer customSeconds = NpcConfig.MINIONS_RESPAWN_TIME.get(minion.getId());
+		if (customSeconds != null)
+		{
+			onMinionDie(minion, customSeconds * 1000);
+			return;
+		}
+
+		final MinionHolder row = findOrdinaryNativeRespawn(minion);
+		if (row == null)
+		{
+			onMinionDie(minion, INVALID_RESPAWN_TIME);
+			return;
+		}
+
+		synchronized (_nativeRespawns)
+		{
+			if (_spawnedMinions.remove(minion) && !_master.isAlikeDead() && _master.isSpawned())
+			{
+				final ScheduledFuture<?> task = ThreadPool.schedule(() -> respawnNativeMember(minion, row), row.getRespawnTime() * 1000L);
+				if (task != null)
+				{
+					_nativeRespawns.put(minion, task);
+				}
+			}
+		}
+	}
+
+	private MinionHolder findOrdinaryNativeRespawn(Monster minion)
+	{
+		if (_master.isRaid() || (minion.getLeader() != _master))
+		{
+			return null;
+		}
+
+		MinionHolder match = null;
+		for (MinionHolder row : _master.getTemplate().getParameters().getMinionList("Privates"))
+		{
+			if (row.getId() == minion.getId())
+			{
+				if (match != null)
+				{
+					return null; // No per-instance declaration identifies which duplicate holder owns this member.
+				}
+				match = row;
+			}
+		}
+		// Keep corpses available for their full native sweep/seed window. Shorter timers need a separate policy.
+		final long corpseSeconds = minion.getTemplate().getCorpseTime() +
+			((minion.isSpoiled() || minion.isSeeded()) ? NpcConfig.SPOILED_CORPSE_EXTEND_TIME : 0);
+		return ((match != null) && (match.getCount() > 0) && (match.getRespawnTime() > corpseSeconds)) ? match : null;
+	}
+
+	private void respawnNativeMember(Monster dead, MinionHolder row)
+	{
+		synchronized (_nativeRespawns)
+		{
+			if ((_nativeRespawns.remove(dead) == null) || _master.isAlikeDead() || !_master.isSpawned())
+			{
+				return; // Old timers cannot cross the leader's death, even if its Java object is reused.
+			}
+
+			final long live = _spawnedMinions.stream().filter(m -> (m.getId() == row.getId()) && (m.getLeader() == _master) && m.isSpawned() && !m.isAlikeDead()).count();
+			if (live >= row.getCount())
+			{
+				return;
+			}
+
+			// Reuse the naturally decayed object, as in the configured timer path.
+			new MinionRespawnTask(dead).run();
 		}
 	}
 	

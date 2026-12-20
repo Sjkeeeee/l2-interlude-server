@@ -2140,7 +2140,7 @@
 			<skill id="4423" level="3" /> <!-- Sacred Attacks -->
 			<skill id="4438" level="4" /> <!-- Greater Resist Sleep -->
 			<skill id="4439" level="4" /> <!-- Greater Resist Hold -->
-			<skill id="4614" level="1" /> <!-- NPC Death Bomb -->
+			<skill id="4614" level="8" /> <!-- NPC Death Bomb -->
 			<skill id="4671" level="1" /> <!-- AV - Teleport -->
 		</skillList>
 		<exCrtEffect>false</exCrtEffect>
@@ -2519,7 +2519,7 @@
 			<skill id="4423" level="3" /> <!-- Sacred Attacks -->
 			<skill id="4438" level="4" /> <!-- Greater Resist Sleep -->
 			<skill id="4439" level="4" /> <!-- Greater Resist Hold -->
-			<skill id="4614" level="1" /> <!-- NPC Death Bomb -->
+			<skill id="4614" level="8" /> <!-- NPC Death Bomb -->
 			<skill id="4671" level="1" /> <!-- AV - Teleport -->
 		</skillList>
 		<exCrtEffect>false</exCrtEffect>

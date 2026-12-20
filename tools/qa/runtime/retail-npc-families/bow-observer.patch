@@ -1,0 +1,237 @@
+--- a/tools/qa/runtime/retail-grow-natural/RetailGrowNatural.java
++++ b/tools/qa/runtime/retail-grow-natural/RetailGrowNatural.java
+@@ -1,5 +1,6 @@
+ import org.l2jmobius.gameserver.GameServer;
+ import org.l2jmobius.gameserver.ai.RetailGrowTrace;
++import org.l2jmobius.gameserver.ai.RetailBowTrace;
+ import org.l2jmobius.gameserver.data.xml.PlayerTemplateData;
+ import org.l2jmobius.gameserver.data.xml.SkillData;
+ import org.l2jmobius.gameserver.entity.spawns.Spawn;
+@@ -248,6 +249,7 @@
+                     (FOCUS_RANGED ? !player.isAttackingNow() && !player.isRangeAttackingNow()
+                                   : !player.getAI().getIntention().name().equals("ATTACK"))) {
+                     player.setTarget(mob);
++                    RetailBowTrace.arm(player,mob);
+                     player.getAI().setIntentionAttack(mob);
+                     lastCommand=now;
+                     System.out.printf(java.util.Locale.ROOT,
+--- a/tools/qa/runtime/retail-grow-natural/retail-grow-natural.sh
++++ b/tools/qa/runtime/retail-grow-natural/retail-grow-natural.sh
+@@ -81,6 +81,7 @@
+ readonly app=L2J_Mobius_CT_0_Interlude
+ git -C "$source_repo" archive "$expected_commit" "$app/java" | tar -xf - -C "$work"
+ python3 "$script_dir/prepare_overlay.py" "$work/$app/java" "$work/overlay"
++python3 "$script_dir/patch_bow_overlay.py" "$work/overlay" "$server/game/data/scripts/ai/others/PolymorphingOnAttack.java"
+ find "$work/overlay" -type f -name '*.java' -print > "$work/overlay.files"
+ geo_tile="$server/game/data/geodata/$tile_name"
+ geo_digest=none
+@@ -170,7 +171,7 @@
+   return 1
+ }
+ javac --release 27 -cp "$server/libs/*" -d "$work/classes" @"$work/overlay.files" \
+-  "$script_dir/RetailGrowTrace.java" "$script_dir/RetailGrowNatural.java"
++  "$script_dir/RetailGrowTrace.java" "$script_dir/RetailGrowNatural.java" "$script_dir/RetailBowTrace.java"
+ (cd "$server/login" && exec java -XX:ActiveProcessorCount=2 -Xms128m -Xmx384m -jar ../libs/LoginServer.jar) > "$work/login.log" 2>&1 &
+ ls_pid=$!
+ wait_log "$ls_pid" "$work/login.log" 'Login client listener started'
+@@ -182,7 +183,7 @@
+ ((runtime_limit <= 6000)) || { echo 'Split cohort into smaller sequential shards.' >&2; exit 2; }
+ (cd "$server/game" && exec timeout --signal=TERM --kill-after=45 "${runtime_limit}s" \
+   java -XX:ActiveProcessorCount=2 -Xms256m -Xmx1000m \
+-  -Dretail.grow.focus="$focus" -Dretail.grow.isolated=true -Dretail.grow.geo="$geo_mode" -Dretail.grow.cohort="$cohort" \
++  -Dretail.grow.focus="$focus" -Dretail.grow.bowTrace=true -Dretail.grow.isolated=true -Dretail.grow.geo="$geo_mode" -Dretail.grow.cohort="$cohort" \
+   -cp "$work/classes:../libs/*" RetailGrowNatural "${coords[@]}" "$seconds" 1) > "$work/game.log" 2>&1 &
+ gs_pid=$!
+ outcome=0
+--- /dev/null
++++ b/tools/qa/runtime/retail-grow-natural/RetailBowTrace.java
+@@ -0,0 +1,131 @@
++package org.l2jmobius.gameserver.ai;
++
++import java.util.Locale;
++import java.util.concurrent.ConcurrentLinkedQueue;
++import java.util.concurrent.atomic.AtomicLong;
++import org.l2jmobius.gameserver.entity.actor.Attackable;
++import org.l2jmobius.gameserver.entity.actor.Creature;
++
++/** Test-only observer. Does not call RNG, scheduling, attack, damage or effect APIs. */
++public final class RetailBowTrace {
++    private static final boolean ENABLED = Boolean.getBoolean("retail.grow.bowTrace");
++    private record Scope(RetailGrowTrace.Window window, Creature actor, Attackable target) {}
++    private static volatile Scope armed;
++    private static final AtomicLong SEQ=new AtomicLong();
++    private static final ConcurrentLinkedQueue<Shot> pending=new ConcurrentLinkedQueue<>();
++    private static final ConcurrentLinkedQueue<Shot> notices=new ConcurrentLinkedQueue<>();
++    public static final class Shot {
++        private final long id;
++        private final Scope scope;
++        private final long ammoBefore;
++        private int damage;
++        private boolean miss;
++        private Shot(Scope scope) {
++            id=SEQ.incrementAndGet();
++            this.scope=scope;
++            ammoBefore=ammo(scope.actor());
++        }
++    }
++
++    private RetailBowTrace() {}
++    public static void arm(Creature actor, Attackable target) {
++        if (!ENABLED) return;
++        var w=RetailGrowTrace.window;
++        if (w==null || actor!=w.actor() || !actor.isPlayer()) return;
++        int id=target.getId();
++        if (!(id>=21261 && id<=21264 || id==21524 || id==21525)) return;
++        armed=new Scope(w,actor,target);
++        log(armed,0,"armed","geo_window_exact_pair");
++    }
++    private static Scope active(Creature actor, Creature target) {
++        if (!ENABLED) return null;
++        Scope s=armed;
++        return s!=null && s.actor()==actor && s.target()==target && s.window()==RetailGrowTrace.window ? s : null;
++    }
++    private static long ammo(Creature actor) {
++        try {
++            return actor.asPlayer().getInventory().getInventoryItemCount(1341,-1);
++        } catch (RuntimeException e) {return -1;}
++    }
++    private static void log(Scope s,long id,String event,String detail) {
++        if (s==null) return;
++        try {
++            System.out.printf(Locale.ROOT,
++                "NAT bow=%s seq=%d ms=%d window=%s actor=%d npc=%d obj=%d %s%n",
++                event,id,(System.nanoTime()-s.window().start())/1_000_000,s.window().name(),
++                s.actor().getObjectId(),s.target().getId(),s.target().getObjectId(),detail);
++        } catch (RuntimeException ignored) {
++            // Diagnostics must not change any original combat return or mutation.
++        }
++    }
++    public static void doAttackEnter(Creature actor, Creature target) {
++        Scope s=active(actor,target);
++        if (s!=null) log(s,0,"do_attack_enter","before_attack_lock");
++    }
++    public static void gate(Creature actor, Creature target, boolean accepted, int readyTick, int tick) {
++        Scope s=active(actor,target);
++        if (s!=null) log(s,0,"reuse_ammo_mp_gate",
++            String.format(Locale.ROOT,"passed=%b bow_ready_tick=%d tick=%d ammo=%d mp=%.3f",
++                accepted,readyTick,tick,ammo(actor),actor.getCurrentMp()));
++    }
++    public static Shot begin(Creature actor, Creature target) {
++        Scope s=active(actor,target);
++        return s==null ? null : new Shot(s);
++    }
++    public static void roll(Shot shot, int damage, boolean crit, boolean miss, int shield, int hitMs, int reuseMs) {
++        if (shot==null) return;
++        shot.damage=damage;
++        shot.miss=miss;
++        pending.offer(shot);
++        log(shot.scope,shot.id,"BOW_ROLL",String.format(Locale.ROOT,
++            "miss=%b damage=%d crit=%b shld=%d hit_ms=%d reuse_ms=%d ammo_before=%d ammo_after=%d",
++            miss,damage,crit,shield,hitMs,reuseMs,shot.ammoBefore,ammo(shot.scope.actor())));
++    }
++    public static void scheduled(Shot shot) {
++        if (shot!=null) log(shot.scope,shot.id,"scheduled","hit_task_accepted");
++    }
++    public static Shot timerEnter(Creature actor,Creature target,int damage,boolean miss) {
++        if (!ENABLED) return null;
++        for (Shot shot : pending) {
++            if (shot.scope.actor()==actor && shot.scope.target()==target && shot.damage==damage && shot.miss==miss &&
++                pending.remove(shot)) {
++                log(shot.scope,shot.id,"timer_enter",String.format(Locale.ROOT,"damage=%d miss=%b",damage,miss));
++                return shot;
++            }
++        }
++        Scope s=active(actor,target);
++        if (s!=null) log(s,0,"timer_unmatched","no_queued_bow_roll");
++        return null;
++    }
++    public static void result(Shot shot,String reason,int effectiveDamage) {
++        if (shot!=null) log(shot.scope,shot.id,"terminal",String.format(Locale.ROOT,
++            "reason=%s effective=%d",reason,effectiveDamage));
++    }
++    public static double beforeHp(Shot shot) {
++        if (shot==null) return Double.NaN;
++        notices.offer(shot);
++        return shot.scope.target().getCurrentHp();
++    }
++    public static void afterHp(Shot shot,double before) {
++        if (shot!=null) log(shot.scope,shot.id,"hp_delta",String.format(Locale.ROOT,
++            "before=%.3f after=%.3f target_spawned=%b target_dead=%b",
++            before,shot.scope.target().getCurrentHp(),shot.scope.target().isSpawned(),shot.scope.target().isDead()));
++    }
++    public static void notifyReturned(Shot shot) {
++        if (shot!=null) log(shot.scope,shot.id,"damage_notify_returned","native_notifyDamageReceived_returned");
++    }
++    public static void scriptAck(Creature actor, Creature target, int damage, boolean summon) {
++        if (!ENABLED || summon) return;
++        Shot candidate=null;
++        int matching=0;
++        for (Shot s: notices) {
++            if (s.scope.actor()!=actor || s.scope.target()!=target || s.damage!=damage) continue;
++            if (candidate==null) candidate=s;
++            matching++;
++        }
++        if (candidate!=null && notices.remove(candidate)) {
++            log(candidate.scope,matching==1 ? candidate.id : 0,"polymorph_callback_enter",String.format(Locale.ROOT,
++                "damage=%d candidate_count=%d",damage,matching));
++        }
++    }
++}
+--- /dev/null
++++ b/tools/qa/runtime/retail-grow-natural/patch_bow_overlay.py
+@@ -0,0 +1,55 @@
++#!/usr/bin/env python3
++"""Add observer points only to extracted temporary Java and extracted datapack copies."""
++from pathlib import Path
++import sys
++
++overlay, script = map(Path,sys.argv[1:])
++p=overlay/"org/l2jmobius/gameserver/entity/actor/Creature.java"
++text=p.read_text()
++obs="org.l2jmobius.gameserver.ai.RetailBowTrace"
++
++def one(s,a,b):
++    if s.count(a)!=1:
++        raise SystemExit(("unexpected exact anchor",a,s.count(a)))
++    return s.replace(a,b)
++
++def region(s,start,end,edits):
++    i=s.index(start)
++    j=s.index(end,i+len(start))
++    t=s[i:j]
++    for a,b in edits:
++        t=one(t,a,b)
++    return s[:i]+t+s[j:]
++
++entry="public void doAttack(Creature target)\n\t{"
++gate="if (!canUseRangeWeapon())"
++text=one(text,entry,entry+f"\n\t\t{obs}.doAttackEnter(this,target);")
++text=one(text,gate,
++    f"final boolean qaRangeAccepted = canUseRangeWeapon();\n\t\t\t\t\t{obs}.gate(this,target,qaRangeAccepted,_disableBowAttackEndTime,GameTimeTaskManager.getInstance().getGameTicks());\n\t\t\t\t\tif (!qaRangeAccepted)")
++bow="private boolean doAttackHitByBow(Attack attack, Creature target, int sAtk, int reuse)\n\t{"
++sched="ThreadPool.schedule(new HitTask(this, target, damage1, crit1, miss1, shld1, attack.hasSoulshot(), true), sAtk);"
++text=region(text,bow,"/**",[
++    (bow,bow+f"\n\t\tfinal var qaBowShot = {obs}.begin(this,target);"),
++    (sched,f"{obs}.roll(qaBowShot,damage1,crit1,miss1,shld1,sAtk,reuse);\n\t\t{sched}\n\t\t{obs}.scheduled(qaBowShot);"),
++])
++timer="public void onHitTimer(Creature target, int damageValue, boolean crit, boolean miss, byte shld, boolean soulshot, boolean rechargeShots)\n\t{"
++text=region(text,timer,"/**",[
++    (timer,timer+f"\n\t\tfinal var qaBowShot = {obs}.timerEnter(this,target,damageValue,miss);"),
++    ("if ((target == null) || isAlikeDead())\n\t\t{",f"if ((target == null) || isAlikeDead())\n\t\t{{\n\t\t\t{obs}.result(qaBowShot,\"attacker_dead_or_missing_target\",0);"),
++    ("if (isFakePlayer() && !FakePlayersConfig.FAKE_PLAYER_AGGRO_FPC && target.isFakePlayer())\n\t\t{",
++     f"if (isFakePlayer() && !FakePlayersConfig.FAKE_PLAYER_AGGRO_FPC && target.isFakePlayer())\n\t\t{{\n\t\t\t{obs}.result(qaBowShot,\"fake_aggro_gate\",0);"),
++    ("if ((isNpc() && target.isAlikeDead()) || target.isDead() || (!isInSurroundingRegion(target) && !isDoor()))\n\t\t{",
++     f"if ((isNpc() && target.isAlikeDead()) || target.isDead() || (!isInSurroundingRegion(target) && !isDoor()))\n\t\t{{\n\t\t\t{obs}.result(qaBowShot,target.isDead() ? \"target_dead\" : \"target_out_of_region_or_alike_dead\",0);"),
++    ("if (!miss && (damage > 0))\n\t\t{",
++     f"if (miss || damage <= 0) {obs}.result(qaBowShot,miss ? \"miss\" : \"zero_damage\",damage);\n\t\tif (!miss && (damage > 0))\n\t\t{{"),
++    ("target.reduceCurrentHp(damage, this, null);",
++     f"final double qaBeforeHP = {obs}.beforeHp(qaBowShot);\n\t\t\ttarget.reduceCurrentHp(damage, this, null);\n\t\t\t{obs}.afterHp(qaBowShot,qaBeforeHP);"),
++    ("target.notifyDamageReceived(damage, this, null, crit, false);",
++     f"target.notifyDamageReceived(damage, this, null, crit, false);\n\t\t\t{obs}.notifyReturned(qaBowShot);\n\t\t\t{obs}.result(qaBowShot,\"damage_path_returned\",damage);"),
++])
++p.write_text(text)
++
++s=script.read_text()
++cb="public void onAttack(Npc npc, Player attacker, int damage, boolean isSummon)\n\t{"
++s=one(s,cb,cb+f"\n\t\t{obs}.scriptAck(attacker,npc,damage,isSummon);")
++script.write_text(s)
