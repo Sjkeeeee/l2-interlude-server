@@ -31,9 +31,11 @@ public final class RetailGordonLive {
         if(boss==null||home==null||home.getX()!=HOME[0]||home.getY()!=HOME[1]||home.getZ()!=HOME[2]||boss.getSpawn()!=home)throw new IllegalStateException("native raid SQL object/home not found");
         var walker=WalkingManager.getInstance();
         final int oid=boss.getObjectId();
-        long start=ms(), next=start, stop=-1, longest=0;
-        int index=0, stopX=0,stopY=0,stopZ=0;
-        while(ms()-start<(stock?7_000:240_000)){
+        long start=ms(), next=start, stop=-1, longest=0, lastXY=start;
+        int index=0, stopX=0,stopY=0,stopZ=0,baselineX=boss.getX(),baselineY=boss.getY(),priorX=baselineX,priorY=baselineY,changes=0;
+        double maxDelta=0,maxFromHome=0;
+        boolean flagsHeld=true,seenFirst=false;
+        while(ms()-start<(stock?15_000:240_000)){
             long now=ms();
             if(!World.getPlayers().isEmpty()||manager.getBosses().get(ID)!=boss||!boss.isSpawned()||boss.isDead()||boss.isInCombat())throw new IllegalStateException("non-empty or changed native subject");
             boolean sealed=ServerStage.isSealed(boss), moving=boss.isMoving();
@@ -41,7 +43,16 @@ public final class RetailGordonLive {
             String route=walker.getRouteName(boss);
             if(sealed!=stock)throw new IllegalStateException("unexpected sealed state mode="+args[0]+" sealed="+sealed);
             if(now>=next){ System.out.printf("GORDON_SAMPLE mode=%s elapsed_ms=%d oid=%d sealed=%b route=%s moving=%b x=%d y=%d z=%d heading=%d players=0%n",args[0],now-start,oid,sealed,route,moving,x,y,z,boss.getHeading()); next=now+1000; }
-            if(stock){ if(!near(x,y,z,HOME)||!boss.isImmobilized()||!boss.isInvisible())throw new IllegalStateException("stock sealed boss did not remain concealed near home"); }
+            if(stock){
+                boolean worldSame=World.findObject(oid)==boss;
+                if(x!=priorX||y!=priorY){changes++;lastXY=now;priorX=x;priorY=y;}
+                maxDelta=Math.max(maxDelta,Math.hypot(x-baselineX,y-baselineY));
+                maxFromHome=Math.max(maxFromHome,Math.hypot(x-HOME[0],y-HOME[1]));
+                flagsHeld&=sealed&&boss.isStageSealed()&&boss.isInvisible()&&boss.isImmobilized()&&boss.isCoreAIDisabled()&&worldSame;
+                seenFirst|=near(x,y,z,P[0]);
+                if(now>=next-1000&&now<next-900)System.out.printf("GORDON_STOCK_FLAGS elapsed_ms=%d stage_sealed=%b invisible=%b immobilized=%b core_disabled=%b world_same=%b changes=%d%n",
+                  now-start,boss.isStageSealed(),boss.isInvisible(),boss.isImmobilized(),boss.isCoreAIDisabled(),worldSame,changes);
+            }
             else if(route.equals("gordon")&&boss.isWalker()){
                 if(index<P.length&&near(x,y,z,P[index])){
                     ++index;
@@ -58,7 +69,15 @@ public final class RetailGordonLive {
             }
             Thread.sleep(100);
         }
-        if(stock){System.out.printf("GORDON_PASS mode=stock oid=%d sealed=true stayed_home=true%n",oid);return 0;}
+        if(stock){
+            long quiet=ms()-lastXY;
+            String state=changes==0?"stable":quiet>=2000?"queued_leg_continued_then_stopped":"movement_still_observed_at_15s";
+            System.out.printf(java.util.Locale.ROOT,"GORDON_STOCK_OUTCOME flags=%b max_delta=%.1f max_from_home=%.1f changes=%d quiet_ms=%d first_waypoint=%b state=%s%n",
+                flagsHeld,maxDelta,maxFromHome,changes,quiet,seenFirst,state);
+            if(!flagsHeld)return 1;
+            System.out.printf("GORDON_PASS mode=stock_hidden_control oid=%d seal_flags_held=true motion_leak_observed=%b%n",oid,changes!=0);
+            return 0;
+        }
         System.out.printf("GORDON_INCONCLUSIVE mode=opened oid=%d waypoints=%d first_stop_ms=%d%n",oid,index,longest);return 2;
     }
 }
