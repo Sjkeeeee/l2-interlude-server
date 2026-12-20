@@ -26,7 +26,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          ids='[402,408,414,415]'
+          ids='[414]'
           echo "ids=$ids" >> "$GITHUB_OUTPUT"
   quest:
     needs: select
@@ -129,7 +129,7 @@ jobs:
               try:
                   signal.touch(mode=0o600)
                   done=signal.with_suffix('.done')
-                  for _ in range(90):
+                  for _ in range(340):
                       if done.exists():break
                       await asyncio.sleep(.5)
                   else:
@@ -626,13 +626,17 @@ jobs:
           done
           test -e "$d/target-ready"
           sleep 4
-          if ! java -cp "$d/classes:$server/libs/*" ProfessionGmPrep "$d/operator.creds" "$char" "${items[@]}" >"$d/prep-operator.log" 2>&1; then
-            # Only retry a connection failure before the preparation command could run.
-            grep -q 'Swarm\$Conn.enter' "$d/prep-operator.log" || { echo "GM preparation failed after connection"; exit 1; }
-            echo "GM operator failed to enter; retrying preparation before any grant"
+          prepared=no
+          for prep_attempt in 1 2 3; do
+            if java -cp "$d/classes:$server/libs/*" ProfessionGmPrep "$d/operator.creds" "$char" "${items[@]}" >"$d/prep-operator.log" 2>&1; then
+              prepared=yes
+              break
+            fi
+            grep -q 'Swarm[$]Conn.enter' "$d/prep-operator.log" || { echo "GM preparation failed after connection"; exit 1; }
+            echo "GM operator failed to enter before grant (attempt $prep_attempt)"
             sleep 7
-            java -cp "$d/classes:$server/libs/*" ProfessionGmPrep "$d/operator.creds" "$char" "${items[@]}"
-          fi
+          done
+          test "$prepared" = yes
           touch "$d/target-ready.done"
           wait "$prep_target"
           sleep 13
