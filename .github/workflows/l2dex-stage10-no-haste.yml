@@ -3,14 +3,14 @@ name: L2Dex no-Super-Haste first professions
 on:
   push:
     branches: [dot/stage10-final-etalon]
-    paths: ['docs/qa/first-class-no-haste-start.md', 'docs/qa/first-class-no-haste-hunt.md', 'docs/qa/first-class-no-haste-casters.md', 'docs/qa/first-class-no-haste-field.md']
+    paths: ['docs/qa/first-class-no-haste-start.md', 'docs/qa/first-class-no-haste-hunt.md', 'docs/qa/first-class-no-haste-casters.md', 'docs/qa/first-class-no-haste-field.md', 'docs/qa/first-class-no-haste-warrior.md']
 
 permissions:
   contents: read
   actions: read
 
 concurrency:
-  group: "l2dex-stage10-no-haste-${{ startsWith(github.event.head_commit.message, 'Start verified no-Haste wave: survival pilot') && 'pilot' || startsWith(github.event.head_commit.message, 'Start verified no-Haste wave: caster batch') && 'casters' || startsWith(github.event.head_commit.message, 'Start verified no-Haste wave: field retry') && 'field' || 'full' }}"
+  group: "l2dex-stage10-no-haste-${{ startsWith(github.event.head_commit.message, 'Start verified no-Haste wave: survival pilot') && 'pilot' || startsWith(github.event.head_commit.message, 'Start verified no-Haste wave: caster batch') && 'casters' || startsWith(github.event.head_commit.message, 'Start verified no-Haste wave: field retry') && 'field' || startsWith(github.event.head_commit.message, 'Start verified no-Haste wave: warrior retry') && 'warrior' || 'full' }}"
   cancel-in-progress: false
 
 jobs:
@@ -32,6 +32,7 @@ jobs:
             'Start verified no-Haste wave: hunt retry'*) ids='[401,404,405,406]' ;;
             'Start verified no-Haste wave: caster batch'*) ids='[408,412,413,416]' ;;
             'Start verified no-Haste wave: field retry'*) ids='[402,403,406,407,410,413,416]' ;;
+            'Start verified no-Haste wave: warrior retry'*) ids='[401]' ;;
             *) ids='[401,402,403,404,405,406,407,408,409,410,411,412,413,414,415,416,418]' ;;
           esac
           echo "ids=$ids" >> "$GITHUB_OUTPUT"
@@ -339,6 +340,12 @@ jobs:
                           before = c.cond(q)
                           quiet_windows = 0
                           previous_hunt_areas = set()
+                          if q.quest_id==401 and step.id=="collect_bronze_swords":
+                              origin=step.hunt_approach or (me.x,me.y,me.z)
+                              points=native_search((20035,),origin)
+                              if points:
+                                  step=replace(step,mob_ids=(20035,),hunt_approach=points[0],drop_items=tuple(replace(item,from_mob_ids=(20035,)) for item in step.drop_items))
+                                  print(f"Q401 targeting native sword source 20035 at {points[0]}",flush=True)
                           async def observe_hunt():
                               w=c.client.world
                               previous=None
@@ -355,7 +362,7 @@ jobs:
                                   await asyncio.sleep(4)
                           monitor=asyncio.create_task(observe_hunt()) if step.type in {"kill","collect"} else None
                           try:
-                              for hunt_attempt in range(10):
+                              for hunt_attempt in range(16 if q.quest_id==401 and step.id=="collect_bronze_swords" else 10):
                                   if hunt_attempt and q.quest_id==406 and step.id=="collect_topaz":
                                       origin=step.hunt_approach or (me.x,me.y,me.z)
                                       previous_hunt_areas.add(origin)
