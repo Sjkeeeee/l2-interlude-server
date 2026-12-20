@@ -1,0 +1,29 @@
+name	shape	x_range	y_range	sorted_z_range	x_span	y_span
+Giran northern coridor west	Cuboid	81446..81635	143530..147720	-3550..-3400	189	4190
+Giran northern coridor east	Cuboid	83790..84000	143495..147230	-3450..-3350	210	3735
+Giran western coridor (up to the Dusk Priestess)	Cuboid	77080..81780	148525..148720	-3650..-3400	4700	195
+Giran southern coridor	Cuboid	81435..81640	149530..152920	-3550..-3400	205	3390
+Giran northern path	Cuboid	80930..82940	147680..147875	-3500..-3400	2010	195
+Giran western path	Cuboid	80930..81115	147680..149540	-3500..-3400	185	1860
+Giran southern path	Cuboid	80925..82940	149340..149535	-3500..-3400	2015	195
+Giran large temple area (gatekeeper and Priest of Dawn area)	Cuboid	82735..84320	147000..149780	-3500..-3350	1585	2780
+Giran olympiad manager	Cuboid	81985..82205	147450..147710	-3500..-3400	220	260
+Giran manor manager	Cuboid	81865..82030	149530..149680	-3500..-3400	165	150
+Giran auctioneer and gabrielle	Cuboid	81205..81510	149520..149830	-3500..-3400	305	310
+Giran path to taurin	Cuboid	81055..81455	146820..147000	-3550..-3450	400	180
+Giran path to warehouse	Cuboid	81620..82035	146465..146680	-3550..-3450	415	215
+Giran Taurin	Cuboid	80655..80855	146350..146460	-3550..-3450	200	110
+Giran Collob	Cuboid	79200..79300	149455..149645	-3550..-3450	100	190
+Aden olympiad manager square	Cuboid	146841..148071	26541..27425	-2250..-2150	1230	884
+Aden central stairs	Cuboid	147273..147645	25941..26538	-2250..-1950	372	597
+Aden temple square	Cuboid	146233..148729	25553..25938	-2050..-1950	2496	385
+Giran - Luxury noshop	Cuboid	79195..81220	144785..146333	-3700..-2700	2025	1548
+Giran - Luxury noshop entrance	Cuboid	81204..81477	145428..145667	-3700..-2700	273	239
+Giran - Church noshop	Cuboid	83743..85810	147964..149247	-3450..-3350	2067	1283
+Aden - Square mid noshop	Cuboid	147222..147703	27368..27805	-2300..-2150	481	437
+Aden - Church stairs noshop	Cuboid	146832..148199	22534..25661	-2150..-1900	1367	3127
+Giran Harbor - Main Entrance	NPoly	47250..47627	185474..185778	-3750..-3330	377	304
+Giran Harbor - Stairs 1	NPoly	49189..50206	184978..186074	-3750..-3330	1017	1096
+Giran Harbor - Stairs 2	NPoly	46586..47799	187094..187870	-3750..-3330	1213	776
+Giran Harbor - Docks 1	NPoly	49559..52108	185382..187699	-3750..-3330	2549	2317
+Giran Harbor - Docks 2	NPoly	47032..48913	187361..190508	-3750..-3330	1881	3147

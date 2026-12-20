@@ -57,3 +57,5 @@ jobs:
           mkdir -p "$classes"
           javac --release 27 -cp 'build/dist/libs/*' -d "$classes" tools/qa/stage12/RetailBoatDockProbe121.java
           java -cp "$classes:build/dist/libs/*" RetailBoatDockProbe121 candidate
+      - name: Verify rotation of the LoginServer and GameServer log profiles
+        run: python3 tools/qa/stage12/ops/check_log_rotation.py L2J_Mobius_CT_0_Interlude/dist

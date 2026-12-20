@@ -31,6 +31,7 @@ import java.util.logging.Logger;
 
 import org.l2jmobius.commons.database.DatabaseFactory;
 import org.l2jmobius.commons.util.Rnd;
+import org.l2jmobius.gameserver.config.GeneralConfig;
 import org.l2jmobius.gameserver.config.custom.DualboxCheckConfig;
 import org.l2jmobius.gameserver.config.custom.OfflineTradeConfig;
 import org.l2jmobius.gameserver.custom.phantom.PhantomManager;
@@ -41,7 +42,12 @@ import org.l2jmobius.gameserver.entity.actor.Summon;
 import org.l2jmobius.gameserver.entity.actor.enums.player.PrivateStoreType;
 import org.l2jmobius.gameserver.entity.item.recipe.ManufactureItem;
 import org.l2jmobius.gameserver.entity.zone.ZoneId;
+import org.l2jmobius.gameserver.entity.zone.type.JailZone;
+import org.l2jmobius.gameserver.entity.zone.type.NoStoreZone;
+import org.l2jmobius.gameserver.entity.zone.type.PeaceZone;
+import org.l2jmobius.gameserver.geoengine.GeoEngine;
 import org.l2jmobius.gameserver.managers.AntiFeedManager;
+import org.l2jmobius.gameserver.managers.ZoneManager;
 import org.l2jmobius.gameserver.mechanics.olympiad.Olympiad;
 import org.l2jmobius.gameserver.network.Disconnection;
 import org.l2jmobius.gameserver.network.GameClient;
@@ -60,7 +66,7 @@ public class OfflineTraderTable
 	private static final String CLEAR_OFFLINE_TABLE_PLAYER = "DELETE FROM character_offline_trade WHERE `charId`=?";
 	private static final String CLEAR_OFFLINE_TABLE_ITEMS = "DELETE FROM character_offline_trade_items";
 	private static final String CLEAR_OFFLINE_TABLE_ITEMS_PLAYER = "DELETE FROM character_offline_trade_items WHERE `charId`=?";
-	private static final String LOAD_OFFLINE_STATUS = "SELECT * FROM character_offline_trade";
+	private static final String LOAD_OFFLINE_STATUS = "SELECT t.*, c.x AS restore_x, c.y AS restore_y, c.z AS restore_z FROM character_offline_trade t JOIN characters c ON c.charId=t.charId";
 	private static final String LOAD_OFFLINE_ITEMS = "SELECT * FROM character_offline_trade_items WHERE `charId`=?";
 	
 	protected OfflineTraderTable()
@@ -298,11 +304,18 @@ public class OfflineTraderTable
 					continue;
 				}
 				
+				final int objectId = rs.getInt("charId");
+				if (!isRestoreStoreLocationAllowed(rs))
+				{
+					LOGGER.info(getClass().getSimpleName() + ": Offline trader " + objectId + " skipped: current zone does not allow a private store.");
+					continue;
+				}
+
 				Player player = null;
 				
 				try
 				{
-					player = Player.load(rs.getInt("charId"));
+					player = Player.load(objectId);
 					player.setOnlineStatus(true, false);
 					player.setOfflineStartTime(time);
 					
@@ -418,6 +431,32 @@ public class OfflineTraderTable
 		}
 	}
 	
+	// Check before Player.load, which starts autosave and marks the loaded character online.
+	private static boolean isRestoreStoreLocationAllowed(ResultSet row) throws SQLException
+	{
+		final int x = row.getInt("restore_x");
+		if (row.wasNull())
+		{
+			return false;
+		}
+
+		final int y = row.getInt("restore_y");
+		if (row.wasNull())
+		{
+			return false;
+		}
+
+		final int persistedZ = row.getInt("restore_z");
+		if (row.wasNull())
+		{
+			return false;
+		}
+
+		// Match Player.restore: evaluate current zones at the geodata-adjusted spawn height.
+		final int z = GeoEngine.getInstance().getHeight(x, y, persistedZ);
+		return ZoneManager.getInstance().getZones(x, y, z).stream().noneMatch(zone -> (zone instanceof NoStoreZone) || ((zone instanceof PeaceZone) && !zone.getAllowStore()) || ((zone instanceof JailZone) && GeneralConfig.JAIL_DISABLE_TRANSACTION));
+	}
+
 	public synchronized void onTransaction(Player trader, boolean finished, boolean firstCall)
 	{
 		// Phantom players run their stores themselves: never saved as offline traders.
