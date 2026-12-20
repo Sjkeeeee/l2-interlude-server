@@ -343,8 +343,8 @@ jobs:
                                       kwargs["spoil"]=True
                                   return await saved_engage(mob,*args,**kwargs)
                               if use_spoil:
-                                  if not (c.client.world.has_skill(254) and c.client.world.has_skill(302)):
-                                      return False,"Native Spoil/Sweep are not learned by the level-19 dwarf"
+                                  if not (c.client.world.has_skill(254) and c.client.world.has_skill(42)):
+                                      return False, f"Native skills missing: Spoil(254)={c.client.world.has_skill(254)} Sweeper(42)={c.client.world.has_skill(42)}"
                                   c.combat.role="spoiler"
                                   c.combat.engage=quest_spoil
                               try:
