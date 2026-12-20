@@ -38,3 +38,7 @@
 ### No-Super-Haste: Q409 gameplay pass (2026-12-20)
 
 [Q409 run, job 156118909693](https://github.com/Sjkeeeee/l2-interlude-server/actions/runs/50595621342/job/156118909693): fresh Elven Mystic, Newbie Guide, 7029 absent as skill and effect; two native Greater Healing Potions consumed. Raymond via ordinary dialogue consumed the quest mark, changed the class to Elven Oracle, and granted 15 D coupons. SQL before isolated restore: class/base 29/29, level 20, access 0, item 8869 ×15. Fixture used GM travel/level preparation only; this does not prove a fully retail travel route, nor persistence after restart. Overall job red because the old RC shutdown confirmation failed; isolated DB restore passed. No-Haste gameplay total: **1/18**.
+
+### No-Super-Haste: Q405 gameplay pass (2026-12-20)
+
+[Q405 job 156126970633](https://github.com/Sjkeeeee/l2-interlude-server/actions/runs/50598199554/job/156126970633): fresh character, skill and effect 7029 absent. Zigaunt issued mark 1201; Grand Master 30037 accepted it, changed class to Cleric, and granted 15 D coupons. SQL class/base 15/15, Lv20, access 0, 8869 ×15 before exact isolated restore. Old RC shutdown gate failed separately. No-Haste gameplay total: **2/18**.
