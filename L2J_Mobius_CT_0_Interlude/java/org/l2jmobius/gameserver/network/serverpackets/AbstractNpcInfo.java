@@ -106,8 +106,6 @@ public abstract class AbstractNpcInfo extends ServerPacket
 			_rhand = cha.getRightHandItem(); // On every subclass
 			_lhand = cha.getLeftHandItem(); // On every subclass
 			_enchantEffect = cha.getEnchantEffect();
-			_collisionHeight = cha.getTemplate().getFCollisionHeight(); // On every subclass
-			_collisionRadius = cha.getTemplate().getFCollisionRadius(); // On every subclass
 			_isAttackable = cha.isAutoAttackable(attacker);
 			
 			// npc crest of owning clan/ally of castle
@@ -157,6 +155,7 @@ public abstract class AbstractNpcInfo extends ServerPacket
 				}
 			}
 			
+			final Npc.ClientCollisionState collision = _npc.getClientCollisionState();
 			ServerPackets.NPC_INFO.writeId(this, buffer);
 			buffer.writeInt(_npc.getObjectId());
 			buffer.writeInt(_displayId + 1000000); // npctype id
@@ -178,8 +177,8 @@ public abstract class AbstractNpcInfo extends ServerPacket
 			buffer.writeInt(_flyWalkSpd);
 			buffer.writeDouble(_moveMultiplier);
 			buffer.writeDouble(_npc.getAttackSpeedMultiplier());
-			buffer.writeDouble(_collisionRadius);
-			buffer.writeDouble(_collisionHeight);
+			buffer.writeDouble(collision.radius());
+			buffer.writeDouble(collision.height());
 			buffer.writeInt(_rhand); // right hand weapon
 			buffer.writeInt(_chest);
 			buffer.writeInt(_lhand); // left hand weapon
@@ -256,15 +255,15 @@ public abstract class AbstractNpcInfo extends ServerPacket
 			buffer.writeInt(0); // Title color 0=client default
 			buffer.writeInt(0); // pvp flag
 			buffer.writeInt(0); // karma
-			buffer.writeInt(_npc.isInvisible() ? _npc.getAbnormalVisualEffects() | AbnormalVisualEffect.STEALTH.getMask() : _npc.getAbnormalVisualEffects());
+			buffer.writeInt(collision.abnormalMask());
 			buffer.writeInt(_clanId); // clan id
 			buffer.writeInt(_clanCrest); // crest id
 			buffer.writeInt(_allyId); // ally id
 			buffer.writeInt(_allyCrest); // all crest
 			buffer.writeByte(_npc.isInsideZone(ZoneId.WATER) ? 1 : _npc.isFlying() ? 2 : 0); // C2
 			buffer.writeByte(_npc.getTeam().getId());
-			buffer.writeDouble(_collisionRadius);
-			buffer.writeDouble(_collisionHeight);
+			buffer.writeDouble(collision.radius());
+			buffer.writeDouble(collision.height());
 			buffer.writeInt(_enchantEffect); // C4
 			buffer.writeInt(_npc.isFlying()); // C6
 		}

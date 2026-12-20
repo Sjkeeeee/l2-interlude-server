@@ -20,12 +20,9 @@
  */
 package handlers.skill.effects;
 
-import org.l2jmobius.gameserver.entity.actor.Creature;
-import org.l2jmobius.gameserver.entity.actor.Npc;
 import org.l2jmobius.gameserver.mechanics.conditions.Condition;
 import org.l2jmobius.gameserver.mechanics.effects.AbstractEffect;
 import org.l2jmobius.gameserver.mechanics.effects.EffectType;
-import org.l2jmobius.gameserver.mechanics.skill.Skill;
 import org.l2jmobius.gameserver.util.StatSet;
 
 /**
@@ -45,22 +42,8 @@ public class Grow extends AbstractEffect
 	}
 	
 	@Override
-	public void onExit(Creature effector, Creature effected, Skill skill)
+	public boolean usesGrownNpcCollision()
 	{
-		if (effected.isNpc())
-		{
-			final Npc npc = effected.asNpc();
-			npc.setCollisionRadius(npc.getTemplate().getFCollisionRadius());
-		}
-	}
-	
-	@Override
-	public void onStart(Creature effector, Creature effected, Skill skill)
-	{
-		if (effected.isNpc())
-		{
-			final Npc npc = effected.asNpc();
-			npc.setCollisionRadius(npc.getTemplate().getCollisionRadiusGrown());
-		}
+		return true;
 	}
 }
