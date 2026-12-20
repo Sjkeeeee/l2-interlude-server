@@ -148,7 +148,7 @@ jobs:
           from pathlib import Path
           token = re.compile(r"(SEVERE|ERROR|WARNING|WARN)[ :]",re.I)
           date_logger=re.compile(r'^\[[^]]+\] (SEVERE|ERROR|WARNING|WARN) (org\.l2jmobius\.[\w.]+)',re.I)
-          tags = ("deleteMe","offline","shutdown","database","connection","thread","bind","socket","deprecated","restricted","native access","module","failed to load","Could not","Exception","Permission")
+          tags = ("ErrorHandler","ipconfig.xml","cvc-elt.1.a","deleteMe","offline","shutdown","database","connection","thread","bind","socket","deprecated","restricted","native access","module","failed to load","Could not","Exception","Permission")
           for item in ("game","login"):
               p=Path(sys.argv[1])/f"{item}.log"
               if not p.exists(): continue
@@ -199,7 +199,7 @@ jobs:
           patch('login/config/Server.ini',{'LoginserverHostname':'127.0.0.1','LoginserverPort':lp,'LoginHostname':'127.0.0.1','LoginPort':glp})
           patch('game/config/Server.ini',{'GameserverHostname':'127.0.0.1','GameserverPort':gp,'LoginPort':glp})
           PY
-          printf '%s\n' '<gameserver address="127.0.0.1"><define subnet="127.0.0.0/8" address="127.0.0.1"/></gameserver>' > "$server/game/config/ipconfig.xml"
+          printf '%s\n' '<gameserver address="127.0.0.1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../data/xsd/ipconfig.xsd"><define subnet="127.0.0.0/8" address="127.0.0.1"/></gameserver>' > "$server/game/config/ipconfig.xml"
           container="l2dex-rc-soak-$RANDOM-$$"
           docker run -d --rm --name "$container" --publish "127.0.0.1:$dbport:3306" -e MARIADB_ALLOW_EMPTY_ROOT_PASSWORD=1 -e MARIADB_ROOT_HOST=% mariadb:11.8.9@sha256:e1d5495f445654134f226f55a41ce0da227116f6f27f283101f405c794d841fc >/dev/null
           q=(docker exec -i "$container" mariadb --protocol=tcp -h127.0.0.1 -uroot --skip-ssl -NB)
