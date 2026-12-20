@@ -8,8 +8,8 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: retail-npc-families-${{ github.ref }}
-  cancel-in-progress: false
+  group: retail-npc-families-contract-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   observation:
     name: ${{ matrix.case }}
@@ -68,6 +68,10 @@ jobs:
           printf '%s  %s\n' "$NAT_GEO_SHA256" "$tile" | sha256sum --check
           git apply --check "tools/qa/runtime/retail-npc-families/$TEST_PATCH.patch"
           git apply "tools/qa/runtime/retail-npc-families/$TEST_PATCH.patch"
+          if [ "$TEST_PATCH" = ranged-stack ]; then
+            git apply --check tools/qa/runtime/retail-npc-families/bow-observer.patch
+            git apply tools/qa/runtime/retail-npc-families/bow-observer.patch
+          fi
           report="$RUNNER_TEMP/retail-family-observation.txt"
           status=0
           NAT_GEO_TILE="$tile" bash tools/qa/runtime/retail-grow-natural/retail-grow-natural.sh "$RUNNER_TEMP/l2dex-package/L2Mobius-Interlude-Server.zip" "$(git rev-parse HEAD)" "$GITHUB_WORKSPACE" "$report" || status=$?
@@ -76,6 +80,8 @@ jobs:
       - name: Observe native member and leader timers
         if: matrix.focus == 'minions'
         shell: bash
+        env:
+          RETAIL_MINION_MODE: contract
         run: |
           set -euo pipefail
           report="$RUNNER_TEMP/retail-family-observation.txt"

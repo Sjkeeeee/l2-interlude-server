@@ -335,8 +335,7 @@ public class Attackable extends Npc
 			final Monster leader = mob.getLeader();
 			if ((leader != null) && leader.hasMinions())
 			{
-				final int respawnTime = NpcConfig.MINIONS_RESPAWN_TIME.containsKey(getId()) ? NpcConfig.MINIONS_RESPAWN_TIME.get(getId()) * 1000 : -1;
-				leader.getMinionList().onMinionDie(mob, respawnTime);
+				leader.getMinionList().onOwnedMinionCombatDeath(mob);
 			}
 			
 			if (mob.hasMinions())
