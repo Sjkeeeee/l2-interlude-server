@@ -1,6 +1,6 @@
 # Живой аудит первых профессий Interlude
 
-Срез: 20 декабря 2026, 06:47 (UTC+04:00). RC: `663c352bdda04a10259c7b99ff8aca711dff5ed6`. Это промежуточный журнал, не акт приёмки.
+Срез: 20 декабря 2026, 08:17 (UTC+04:00). RC: `663c352bdda04a10259c7b99ff8aca711dff5ed6`. Это промежуточный журнал, не акт приёмки.
 
 Изолированная MariaDB и отдельный персонаж на каждый тест; обычные диалоги, бои, трофеи, сдача и смена класса. Для ускоренного круга на тестовых персонажах предусмотрены 200 000 аден, NG-экипировка, штатные бафы новичка и Super Haste 4. GM-выдача квестовых предметов, принудительная смена состояния и GM-убийства не применяются. Перемещения местами ускорены административным переносом; это не подтверждает обычные маршруты через Gatekeeper.
 
@@ -24,9 +24,9 @@
 | Q414 Орк-рейдер | Класс 45, 15 D-купонов | 10 зубов Куруки → 2 головы предателей → марка списана у мастера 30500; SQL 45/45, исходный дамп восстановлен |
 | Q415 Орк-монах | Класс 47, 15 D-купонов | Рошик, все четыре вида трофеев для Тороку → свиток и письмо Касману → тотем; SQL класс 47/47 |
 | Q416 Орк-шаман | Класс 50, 15 D-купонов | Татара и три трофея → Умос и кровь → Дурка → марка; SQL класс 50/50 |
-| Q417 Собиратель | Не завершён | Пять доставок Мион → живой Тома → 5 банок мёда с нативным Spoil → сданы Томе → 9/20 бусин у тарантулов |
+| Q417 Собиратель | Не завершён | Пять доставок Мион → живой Тома → 5 банок мёда с нативным Spoil → сданы Томе → 19/20 бусин у тарантулов; следующий заход остановлен из-за истёкших бафов новичка |
 | Q418 Ремесленник | Класс 56, 15 D-купонов | 10+2 зуба → Сильвера → Пинтер и коробка → Клуто и сертификат; SQL класс 56/56 |
 
-Журналы: [Q401](https://github.com/Sjkeeeee/l2-interlude-server/actions/runs/50545588339), [Q407](https://github.com/Sjkeeeee/l2-interlude-server/actions/runs/50546039923), [Q403/Q405/Q406/Q410/Q411](https://github.com/Sjkeeeee/l2-interlude-server/actions/runs/50546673218), [Q413](https://github.com/Sjkeeeee/l2-interlude-server/actions/runs/50549911750), [Q412/Q416/Q418](https://github.com/Sjkeeeee/l2-interlude-server/actions/runs/50552708444), [Q404](https://github.com/Sjkeeeee/l2-interlude-server/actions/runs/50555568535), [Q408/Q415](https://github.com/Sjkeeeee/l2-interlude-server/actions/runs/50558388886), [Q414](https://github.com/Sjkeeeee/l2-interlude-server/actions/runs/50564115672), [Q402](https://github.com/Sjkeeeee/l2-interlude-server/actions/runs/50566737656), [Q417](https://github.com/Sjkeeeee/l2-interlude-server/actions/runs/50566835152).
+Журналы: [Q401](https://github.com/Sjkeeeee/l2-interlude-server/actions/runs/50545588339), [Q407](https://github.com/Sjkeeeee/l2-interlude-server/actions/runs/50546039923), [Q403/Q405/Q406/Q410/Q411](https://github.com/Sjkeeeee/l2-interlude-server/actions/runs/50546673218), [Q413](https://github.com/Sjkeeeee/l2-interlude-server/actions/runs/50549911750), [Q412/Q416/Q418](https://github.com/Sjkeeeee/l2-interlude-server/actions/runs/50552708444), [Q404](https://github.com/Sjkeeeee/l2-interlude-server/actions/runs/50555568535), [Q408/Q415](https://github.com/Sjkeeeee/l2-interlude-server/actions/runs/50558388886), [Q414](https://github.com/Sjkeeeee/l2-interlude-server/actions/runs/50564115672), [Q402](https://github.com/Sjkeeeee/l2-interlude-server/actions/runs/50566737656), [Q417](https://github.com/Sjkeeeee/l2-interlude-server/actions/runs/50572533158).
 
 Функциональная смена класса и запись SQL не равны успешному завершению CI. Для Q402, Q404, Q408, Q412, Q413, Q414, Q415, Q416 и Q418 исходный SQL-дамп восстановился побайтно, но обязательный контроль остановки сервера не закрыт. Повторный вход после рестарта, навыки после перехода, полный обычный маршрут с Gatekeeper и графический Windows-клиент не отмечены как пройденные. Второй круг начнётся на новых персонажах только после всех 18 смен первого.
