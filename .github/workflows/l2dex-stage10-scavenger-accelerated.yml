@@ -344,7 +344,7 @@ jobs:
                               saved_engage=c.combat.engage
                               saved_role=c.combat.role
                               saved_hunt=c.combat.hunt
-                              async def quest_spoil(mob,skills=None,*args,**kwargs):
+                              async def quest_spoil(mob,skills=None,*combat_args,**kwargs):
                                   if (mob.npc_id or 0)%1000000 in {27058,20403,20508}:
                                       if c.client.world.mp_percent() < 30 and not me.is_dead:
                                           if me.name != "QATestQ" or not args.gm_classpath or not args.gm_credentials:
@@ -361,7 +361,7 @@ jobs:
                                           print(f"Q417 ACCELERATED_FIXTURE_ONLY GM restored MP {before_mp:.0f}% -> {c.client.world.mp_percent():.0f}%; no quest state or drops granted",flush=True)
                                       kwargs["spoil"]=True
                                       skills=()  # Native Spoil and regular finishing attacks.
-                                  return await saved_engage(mob,skills,*args,**kwargs)
+                                  return await saved_engage(mob,skills,*combat_args,**kwargs)
                               if use_spoil:
                                   if not (c.client.world.has_skill(254) and c.client.world.has_skill(42)):
                                       return False, f"Native skills missing: Spoil(254)={c.client.world.has_skill(254)} Sweeper(42)={c.client.world.has_skill(42)}"
