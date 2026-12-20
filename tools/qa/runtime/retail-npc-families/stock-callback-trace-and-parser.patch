@@ -1,0 +1,129 @@
+--- a/tools/qa/runtime/retail-grow-natural/RetailGrowTrace.java
++++ b/tools/qa/runtime/retail-grow-natural/RetailGrowTrace.java
+@@ -46,8 +46,14 @@
+             || a.calculateDistance3D(w.x(), w.y(), w.z()) > 1800) return;
+         try {
+             var region = a.getWorldRegion();
+-            if (FOCUS_OL && event.equals("HIT") && (MAGIC_CONTROL ? skill==1177 && a==magicControlSubject : skill==0) && target==w.actor().getObjectId())
++            if (CALLBACK_CONTROL && event.equals("HIT")) {
++                if (skill==0 && displaySkill==0 && a==magicControlSubject && target==w.actor().getObjectId()) {
++                    event="SERVER_DAMAGE";
++                    FOCUS_HITS.merge(a.getObjectId(),1,Integer::sum);
++                }
++            } else if (FOCUS_OL && event.equals("HIT") && (MAGIC_CONTROL ? skill==1177 && a==magicControlSubject : skill==0) && target==w.actor().getObjectId()) {
+                 FOCUS_HITS.merge(a.getObjectId(),1,Integer::sum);
++            }
+             var players = World.getVisibleObjectsInRange(a, Player.class, 1000);
+             Player p = w.actor();
+             double dist = a.calculateDistance3D(p);
+--- a/tools/qa/runtime/retail-grow-natural/summarize.py
++++ b/tools/qa/runtime/retail-grow-natural/summarize.py
+@@ -1,6 +1,7 @@
+ #!/usr/bin/env python3
+ """Summarize live evidence without treating missing casts as confirmed behavior."""
+ from collections import defaultdict, Counter
++from decimal import Decimal, InvalidOperation
+ import json
+ import re
+ import sys
+@@ -14,20 +15,26 @@
+ terminals = {}
+ stage_seq = defaultdict(list)
+ stage_objects = defaultdict(list)
+-for line in sys.stdin:
++stage_lines = defaultdict(list)
++stock_labels = defaultdict(list)
++for line_index, line in enumerate(sys.stdin):
+     if line.startswith("NAT_BUILD "):
+         build = dict(TOKENS.findall(line))
+     if not line.startswith("NAT "):
+         continue
+     fields = dict(TOKENS.findall(line))
++    fields["_line"] = line_index
+     if "begin" in fields:
+         current = fields["begin"]
+         cases[current]
+     if fields.get("terminal") and fields.get("window"):
+         terminals[fields["window"]] = fields
++    if "stock_control" in fields and current:
++        stock_labels[current].append(fields)
+     if "stage" in fields and current:
+         stage_seq[current].append(int(fields["stage"]))
+         stage_objects[current].append(int(fields["obj"]))
++        stage_lines[current].append(line_index)
+     if fields.get("window") and fields.get("event"):
+         cases[fields["window"]].append(fields)
+     if "invalid" in fields:
+@@ -76,19 +83,50 @@
+                          (int(r["damage"]) == 10 if is_callback_control else int(r["damage"]) > 0) for r in all_rows)
+     stock_magic_hit = any(r["obj"] == first_oid and r["skill"] == "1177" for r in matching_hits)
+     chain_proven = expected is not None and poly_valid and len(set(stage_objects[key])) == len(expected) and bool(matching_hits)
+-    dose_rows = [r for r in all_rows if r["event"] == "SERVER_DAMAGE_APPLY" and
+-                 r["obj"] == first_oid and r["actor"] == terminal.get("actor") and r["requested"] == "10"
+-                 and float(r["before"]) == float(r["max_hp"])]
+-    direct_damage = any(r["event"] == "SERVER_DAMAGE" and r["obj"] == first_oid and
+-                        r["target"] == terminal.get("actor") for r in all_rows)
+-    direct_returns = [r for r in all_rows if r["event"] == "SERVER_DAMAGE_RETURN" and r["obj"] == first_oid and
+-                      r["actor"] == terminal.get("actor")]
+-    direct_return = len(direct_returns) == 1
+-    old_hp_delta = (float(direct_returns[0]["before"]) - float(direct_returns[0]["after"])) if direct_return else None
++    dose_rows = [r for r in all_rows if r["event"] == "SERVER_DAMAGE_APPLY"]
++    return_rows = [r for r in all_rows if r["event"] == "SERVER_DAMAGE_RETURN"]
++    callback_rows = [r for r in all_rows if r["event"] == "TRANSFORM_CALLBACK"]
++    damage_rows = [r for r in all_rows if r["event"] in {"SERVER_DAMAGE", "HIT"}]
++    old_hp_delta = None
++    direct_source = "unproven"
+     if is_callback_control:
+-        chain_proven = (poly_valid and len(set(stage_objects[key])) == 2 and callback_match and
+-                        len(dose_rows)==1 and direct_damage and direct_return and
+-                        terminal.get("terminal") == "native_transform_21259")
++        matching_hits = []  # Explicitly never count a callback-control trace as combat.
++        first_hit = None
++        # Legacy fallback is evidence correlation, not an edit to the archived artifact.
++        # Only this specific labeled control can reinterpret an old skill-0 HIT.
++        chain_proven = False
++        callback_match = False
++        if poly_valid and len(stage_objects[key]) == 2 and len(set(stage_objects[key])) == 2 and            len(dose_rows)==len(return_rows)==len(callback_rows)==len(damage_rows)==len(stock_labels[key])==1:
++            dose, ret, callback, trace, label = (dose_rows[0], return_rows[0], callback_rows[0],
++                                                  damage_rows[0], stock_labels[key][0])
++            first_line,last_line = stage_lines[key]
++            second_oid = str(stage_objects[key][1])
++            actor = terminal.get("actor")
++            scoped = bool(actor) and all(r.get("npc")=="21258" and r.get("obj")==first_oid
++                       and r.get("actor")==actor for r in (dose,ret,callback,label))
++            callback_match = scoped and callback.get("damage")=="10"
++            labeled = label.get("stock_control")=="loaded_template_only" and                       label.get("stimulus")=="server_damage_10_not_combat" and label.get("no_native_spawn_claim")=="yes"
++            try:
++                before, after = Decimal(ret["before"]), Decimal(ret["after"])
++                full = Decimal(dose["before"]) == Decimal(dose["max_hp"]) == Decimal(label["hp"]) == Decimal(label["max_hp"]) == before
++                delta = before-after
++                if before.is_finite() and after.is_finite():
++                    old_hp_delta = float(delta)
++                hp_ok = full and before.is_finite() and after.is_finite() and after>0 and delta==Decimal(10)
++                trace_ok = (trace.get("npc")=="21258" and trace.get("obj")==first_oid and trace.get("target")==actor
++                            and trace.get("skill")=="0" and trace.get("display")=="0" and Decimal(trace["hp"])==after)
++                active_replacement = any(r.get("event")=="SAMPLE" and r.get("npc")=="21259"
++                    and r.get("obj")==second_oid and last_line<r["_line"]<terminal["_line"]
++                    and Decimal(r["hp"])>0 for r in all_rows)
++            except (InvalidOperation,KeyError):
++                hp_ok=trace_ok=active_replacement=False
++            ordered = first_line < dose["_line"] < trace["_line"] < ret["_line"] < last_line and                       dose["_line"] < callback["_line"] < last_line
++            no_combat = terminal.get("real_hits")=="0" and terminal.get("server_damage_events")=="1" and                         terminal.get("callback_count")=="1"
++            chain_proven = (callback_match and labeled and dose.get("requested")=="10" and hp_ok and
++                            trace_ok and active_replacement and ordered and no_combat and ret.get("spawned")=="false" and
++                            terminal.get("terminal")=="native_transform_21259")
++            if chain_proven:
++                direct_source = "native_server_damage_marker" if trace["event"]=="SERVER_DAMAGE" else "legacy_skill0_hit_reclassified"
+     elif positive_control:
+         chain_proven &= callback_match and stock_magic_hit and terminal.get("terminal") == "native_transform_21259"
+     if positive_control and chain_proven:
+@@ -112,7 +150,8 @@
+                 "stock_magic_matching_callback": positive_control and not is_callback_control and callback_match,
+                 "stock_server_damage_control_only": is_callback_control,
+                 "stock_server_damage_matching_callback": is_callback_control and callback_match,
+-                "stock_server_damage_observed": is_callback_control and len(dose_rows)==1 and direct_damage and direct_return,
++                "stock_server_damage_observed": is_callback_control and direct_source != "unproven",
++                "stock_server_damage_evidence": direct_source if is_callback_control else None,
+                 "stock_server_original_object_hp_delta": old_hp_delta if is_callback_control else None,
+                 "broadcasts": {"/".join(pair): n for pair, n in casts.items()},
+                 "last_sample_ms": max((int(r["ms"]) for r in rows), default=0)}

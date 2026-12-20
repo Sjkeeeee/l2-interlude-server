@@ -33,8 +33,8 @@ public final class RetailDayNightLive {
         if(seconds<15)throw new IllegalArgumentException("need at least 15 wall seconds");
         new GameServer();
         var clock=GameTimeTaskManager.getInstance();
-        Spawn day=find(18119,54614,-48491,-3280);
-        Spawn night=find(18119,48801,-47523,-3785);
+        Spawn day=find(21547,48027,-56062,-2532);
+        Spawn night=find(21547,47005,-58115,-2294);
         Spawn heathen=find(21438,98868,-61027,-2773);
         Spawn control=find(31509,97264,-90784,-2786);
         long deadline=System.nanoTime()+seconds*1_000_000_000L;

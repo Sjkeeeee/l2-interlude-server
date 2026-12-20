@@ -82,6 +82,8 @@ jobs:
             git apply tools/qa/runtime/retail-npc-families/stock-magic-transform-control.patch
             git apply --check tools/qa/runtime/retail-npc-families/stock-server-damage-callback-control.patch
             git apply tools/qa/runtime/retail-npc-families/stock-server-damage-callback-control.patch
+            git apply --check tools/qa/runtime/retail-npc-families/stock-callback-trace-and-parser.patch
+            git apply tools/qa/runtime/retail-npc-families/stock-callback-trace-and-parser.patch
           fi
           report="$RUNNER_TEMP/retail-family-observation.txt"
           status=0
