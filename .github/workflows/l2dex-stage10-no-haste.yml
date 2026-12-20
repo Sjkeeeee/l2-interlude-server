@@ -3,14 +3,14 @@ name: L2Dex no-Super-Haste first professions
 on:
   push:
     branches: [dot/stage10-final-etalon]
-    paths: ['docs/qa/first-class-no-haste-start.md', 'docs/qa/first-class-no-haste-hunt.md', 'docs/qa/first-class-no-haste-casters.md']
+    paths: ['docs/qa/first-class-no-haste-start.md', 'docs/qa/first-class-no-haste-hunt.md', 'docs/qa/first-class-no-haste-casters.md', 'docs/qa/first-class-no-haste-field.md']
 
 permissions:
   contents: read
   actions: read
 
 concurrency:
-  group: "l2dex-stage10-no-haste-${{ startsWith(github.event.head_commit.message, 'Start verified no-Haste wave: survival pilot') && 'pilot' || startsWith(github.event.head_commit.message, 'Start verified no-Haste wave: caster batch') && 'casters' || 'full' }}"
+  group: "l2dex-stage10-no-haste-${{ startsWith(github.event.head_commit.message, 'Start verified no-Haste wave: survival pilot') && 'pilot' || startsWith(github.event.head_commit.message, 'Start verified no-Haste wave: caster batch') && 'casters' || startsWith(github.event.head_commit.message, 'Start verified no-Haste wave: field retry') && 'field' || 'full' }}"
   cancel-in-progress: false
 
 jobs:
@@ -31,6 +31,7 @@ jobs:
             'Start verified no-Haste wave: survival pilot'*) ids='[401,409]' ;;
             'Start verified no-Haste wave: hunt retry'*) ids='[401,404,405,406]' ;;
             'Start verified no-Haste wave: caster batch'*) ids='[408,412,413,416]' ;;
+            'Start verified no-Haste wave: field retry'*) ids='[402,403,406,407,410,413,416]' ;;
             *) ids='[401,402,403,404,405,406,407,408,409,410,411,412,413,414,415,416,418]' ;;
           esac
           echo "ids=$ids" >> "$GITHUB_OUTPUT"
@@ -311,8 +312,6 @@ jobs:
                       # A quiet spawn window is not a quest failure. Keep the normal
                       # respawn and drop rates; extend the fixture's observation only.
                       quester.HUNT_IDLE_SECONDS = 260
-                      def hunt_step(step):
-                          return step.type in {"kill","collect"} or step.id in {"spawn_lizards","perrin_spawn_tamil"}
                       async def native_healing():
                           # The server controls consumption, cooldown and healing.
                           while not me.is_dead:
@@ -339,6 +338,7 @@ jobs:
                               assert_no_haste()
                           before = c.cond(q)
                           quiet_windows = 0
+                          previous_hunt_areas = set()
                           async def observe_hunt():
                               w=c.client.world
                               previous=None
@@ -354,9 +354,15 @@ jobs:
                                       previous=state
                                   await asyncio.sleep(4)
                           monitor=asyncio.create_task(observe_hunt()) if step.type in {"kill","collect"} else None
-                          healing=asyncio.create_task(native_healing()) if hunt_step(step) else None
                           try:
                               for hunt_attempt in range(10):
+                                  if hunt_attempt and q.quest_id==406 and step.id=="collect_topaz":
+                                      origin=step.hunt_approach or (me.x,me.y,me.z)
+                                      previous_hunt_areas.add(origin)
+                                      points=[pt for pt in native_search(step.mob_ids,origin) if pt not in previous_hunt_areas and 450 <= sum((a-b)**2 for a,b in zip(pt,origin))**.5 <= 4500]
+                                      if points:
+                                          step=replace(step,hunt_approach=points[0])
+                                          print(f"Q406 moving to another native Topaz spawn area {points[0]}",flush=True)
                                   before_items = {i.id:c.client.world.item_count(i.id) for i in step.drop_items}
                                   before_kills = c.client.world.kills
                                   if hunt_attempt and not need <= effects().keys():
@@ -389,12 +395,6 @@ jobs:
                                       break
                                   print(f"Q{q.quest_id} retrying hunt from same state: {step.id}, new_drop={partial}, new_kills={new_kills}, window={hunt_attempt+1}",flush=True)
                           finally:
-                              if healing is not None:
-                                  try:
-                                      healing.cancel()
-                                      await healing
-                                  except asyncio.CancelledError:
-                                      pass
                               if monitor:
                                   monitor.cancel()
                                   await asyncio.gather(monitor,return_exceptions=True)
@@ -497,6 +497,7 @@ jobs:
                               return f"Q{q.quest_id} native Grand Master {n} dialog completed"
                           return await original_change(c,q,aborting,*extra,**options)
                       quester._do_class_change = guarded_change
+                      healing=asyncio.create_task(native_healing())
                       for attempt in range(18):
                           result = await run_profession_quest(controller, lambda: False)
                           print(result, flush=True)
@@ -526,7 +527,15 @@ jobs:
                               await asyncio.sleep(.2)
                       print(f"Q{quest.quest_id} class={me.class_id}, mark consumed, 15 D coupons; skills and persistence separate",flush=True)
                   finally:
-                      await client.close()
+                      try:
+                          if "healing" in locals():
+                              healing.cancel()
+                              try:
+                                  await healing
+                              except asyncio.CancelledError:
+                                  pass
+                      finally:
+                          await client.close()
 
 
           class QuestTrail(logging.Formatter):
