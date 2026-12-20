@@ -46,3 +46,7 @@
 ### No-Super-Haste: Q404 gameplay pass (2026-12-20)
 
 [Q404 job 156126970643](https://github.com/Sjkeeeee/l2-interlude-server/actions/runs/50598199554/job/156126970643): fresh actor; no 7029 skill/effect; ordinary quest progress, natural MP recovery during retries. Grand Master 30037 accepted Parina's mark, changed the class to Human Wizard, and granted 15 D coupons. SQL class/base 11/11, Lv20, access 0, 8869 ×15 before exact isolated restore. Old RC shutdown gate failed separately. No-Haste gameplay total: **3/18**.
+
+### No-Super-Haste: Q407 gameplay pass (2026-12-20)
+
+[Q407 job 156144234468](https://github.com/Sjkeeeee/l2-interlude-server/actions/runs/50603716509/job/156144234468): Newbie Guide, 7029 absent as skill and effect; Grand Master 30288 consumed the mark, switched class to Elven Scout 22, and issued 15 D coupons. SQL 22/22/Lv20/access0 and 8869 ×15 before exact isolated restore. Old RC shutdown gate failed separately. No-Haste gameplay total: **4/18**.
