@@ -53,6 +53,7 @@ public final class RetailGrowNatural {
         final long end = start + windowMillis * 1_000_000;
         boolean arrived = false, inActiveRegion = false;
         int nextNearRetry = 0;
+        long nextChase = 0;
         var geo = GeoEngine.getInstance();
         long nextAttack = 0;
         int previous = 0;
@@ -93,6 +94,12 @@ public final class RetailGrowNatural {
                 player.setTarget(mob);
                 boolean sight = GeoEngine.getInstance().canSeeTarget(player, mob);
                 boolean range = player.calculateDistance3D(mob) <= (mode.equals("magic") ? 500 : 75);
+                if ((!range || !sight) && !player.isMoving() && ms >= nextChase &&
+                    geo.canMoveToTarget(player.getX(), player.getY(), player.getZ(),
+                        mob.getX(), mob.getY(), mob.getZ(), player.getInstanceId())) {
+                    player.moveToLocation(mob.getX(), mob.getY(), mob.getZ(), mode.equals("physical") ? 30 : 280);
+                    nextChase = ms + 2_500;
+                }
                 if (sight && range && !player.isCastingNow()) {
                     if (mode.equals("physical")) player.doAttack(mob);
                     else player.useMagic(player.getKnownSkill(1177), false, true);
@@ -150,7 +157,7 @@ public final class RetailGrowNatural {
                         long duration = (System.nanoTime() - RetailGrowTrace.window.start()) / 1_000_000;
                         RetailGrowTrace.window = null;
                         System.out.printf(java.util.Locale.ROOT,
-                            "NAT terminal=%s window=%s duration_ms=%d planned_ms=%d actor_hp=%.2f actor_max_hp=%.2f actor=%d%n",
+                            "NAT terminal=%s window=%s duration_ms=%d planned_ms=%d actor_hp=%.2f actor_max_hp=%d actor=%d%n",
                             reason, name, duration, windowMillis, player.getCurrentHp(), player.getMaxHp(), player.getObjectId());
                         player.abortAttack();
                         player.abortCast();
