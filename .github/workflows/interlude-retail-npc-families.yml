@@ -8,7 +8,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: retail-npc-families-covered-${{ github.ref }}
+  group: retail-npc-families-positive-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   observation:
@@ -18,6 +18,7 @@ jobs:
       matrix:
         include:
           - {case: ol-mahum, focus: ol_mahum_ranged, cohort: '21261', tile: '22_17', bytes: '6619788', digest: 'b5bf773f441480ddb74d9cfdaeb73327e791f816ed2d51f00623fcd1f4892d7c', patch: ranged-stack}
+          - {case: stock-polymorph, focus: stock_magic_control, cohort: '21258', tile: '22_17', bytes: '6619788', digest: 'b5bf773f441480ddb74d9cfdaeb73327e791f816ed2d51f00623fcd1f4892d7c', patch: ranged-stack}
           - {case: blade-splendor, focus: blade_ranged, cohort: '21524', tile: '22_15', bytes: '9249696', digest: 'c8465795f21647d480a38513c59887435d61768d18ae142090c24f5b15ee5fe9', patch: ranged-stack}
           - {case: idle-hardin, focus: idle, cohort: '20552,20553,20554', tile: '22_21', bytes: '8195692', digest: '0cb853cd598383d674d089baf02debe7c6f5f7102438a704b08097183a5ae54b', patch: idle-observer}
           - {case: minion-timers, focus: minions}
@@ -72,6 +73,10 @@ jobs:
           if [ "$TEST_PATCH" = ranged-stack ]; then
             git apply --check tools/qa/runtime/retail-npc-families/bow-observer.patch
             git apply tools/qa/runtime/retail-npc-families/bow-observer.patch
+          fi
+          if [ "$NAT_FOCUS" = stock_magic_control ]; then
+            git apply --check tools/qa/runtime/retail-npc-families/stock-magic-transform-control.patch
+            git apply tools/qa/runtime/retail-npc-families/stock-magic-transform-control.patch
           fi
           report="$RUNNER_TEMP/retail-family-observation.txt"
           status=0
