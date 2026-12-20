@@ -8,6 +8,7 @@ on:
       - "tools/qa/runtime/RetailGrowLive.java"
       - "tools/qa/runtime/retail-grow-live.sh"
       - "tools/qa/runtime/retail-grow-natural/**"
+      - "tools/qa/runtime/retail-grow-bridge/**"
   workflow_dispatch:
     inputs:
       mode:
@@ -19,12 +20,13 @@ on:
           - baseline
           - contract
           - natural
+          - bridge
 
 permissions:
   contents: read
 
 concurrency:
-  group: retail-grow-live-${{ github.ref }}-${{ inputs.mode || 'natural' }}
+  group: retail-grow-live-${{ github.ref }}-${{ inputs.mode || 'bridge' }}
   cancel-in-progress: false
 
 jobs:
@@ -35,9 +37,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        cohort: ${{ fromJSON((inputs.mode || 'natural') == 'natural' && '["22009","20554","21261"]' || '["none"]') }}
+        cohort: ${{ fromJSON((inputs.mode || 'bridge') == 'natural' && '["22009","20554","21261"]' || (inputs.mode || 'bridge') == 'bridge' && '["21009"]' || '["none"]') }}
     env:
-      MODE: ${{ inputs.mode || 'natural' }}
+      MODE: ${{ inputs.mode || 'bridge' }}
       RELEASE_SOURCE: 0a3811346b346b5e920f1ef48491367f2172a823
       BASELINE_MAIN: 7f778a107794bf1bb0e524e7d6e032495147880c
       RELEASE_SHA: 1b363a75d59c101cfc9f15e19bcf718e34bd683dd92f5750ee05269ee2139d36
@@ -76,7 +78,7 @@ jobs:
               printf '%s  %s\n' "$RELEASE_SHA" "$package" | sha256sum --check
               commit="$RELEASE_SOURCE"
               ;;
-            contract)
+            contract|bridge)
               commit=$(git rev-parse HEAD)
               ant -f L2J_Mobius_CT_0_Interlude/build.xml jar
               python3 windows-package/build-packages.py --out "$(dirname "$package")" --source-commit "$commit"
@@ -85,11 +87,11 @@ jobs:
           esac
           printf 'GROW_ARCHIVE=%s\nGROW_ARCHIVE_COMMIT=%s\n' "$package" "$commit" >> "$GITHUB_ENV"
       - name: Run the disposable loaded-data and packet fixture
-        if: env.MODE != 'natural'
+        if: env.MODE == 'baseline' || env.MODE == 'contract'
         shell: bash
         run: bash tools/qa/runtime/retail-grow-live.sh "$GROW_ARCHIVE" "$GROW_ARCHIVE_COMMIT" "$MODE" "$RUNNER_TEMP/retail-grow-observations.txt"
       - name: Observe native SelfBuff on approved test geodata
-        if: env.MODE == 'natural'
+        if: env.MODE == 'natural' || env.MODE == 'bridge'
         shell: bash
         env:
           NAT_COHORT: ${{ matrix.cohort }}
@@ -101,14 +103,20 @@ jobs:
           test "$(stat -c%s "$tile")" = 8195692
           printf '%s  %s\n' "$NAT_GEO_SHA256" "$tile" | sha256sum --check
           status=0
-          NAT_GEO_TILE="$tile" bash tools/qa/runtime/retail-grow-natural/retail-grow-natural.sh "$GROW_ARCHIVE" "$GROW_ARCHIVE_COMMIT" "$GITHUB_WORKSPACE" "$RUNNER_TEMP/retail-grow-natural.txt" || status=$?
+          natural="tools/qa/runtime/retail-grow-natural"
+          if [ "$MODE" = bridge ]; then
+            python3 tools/qa/runtime/retail-grow-bridge/assemble_bridge.py "$natural" "$RUNNER_TEMP/retail-grow-bridge"
+            natural="$RUNNER_TEMP/retail-grow-bridge"
+          fi
+          NAT_GEO_TILE="$tile" bash "$natural/retail-grow-natural.sh" "$GROW_ARCHIVE" "$GROW_ARCHIVE_COMMIT" "$GITHUB_WORKSPACE" "$RUNNER_TEMP/retail-grow-natural.txt" || status=$?
           if [ -f "$RUNNER_TEMP/retail-grow-natural.txt.json" ]; then cat "$RUNNER_TEMP/retail-grow-natural.txt.json"; fi
+          if [ "$MODE" = bridge ] && [ -f "$RUNNER_TEMP/retail-grow-natural.txt" ]; then grep "^NAT_BRIDGE\b" "$RUNNER_TEMP/retail-grow-natural.txt" || true; fi
           exit "$status"
       - name: Keep observations
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: retail-grow-${{ inputs.mode || 'natural' }}-${{ matrix.cohort }}
+          name: retail-grow-${{ inputs.mode || 'bridge' }}-${{ matrix.cohort }}
           path: |
             ${{ runner.temp }}/retail-grow-observations.txt
             ${{ runner.temp }}/retail-grow-natural.txt
