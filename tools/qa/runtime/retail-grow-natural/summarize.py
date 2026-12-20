@@ -13,6 +13,7 @@ current = None
 build = {}
 terminals = {}
 stage_seq = defaultdict(list)
+stage_objects = defaultdict(list)
 for line in sys.stdin:
     if line.startswith("NAT_BUILD "):
         build = dict(TOKENS.findall(line))
@@ -26,6 +27,7 @@ for line in sys.stdin:
         terminals[fields["window"]] = fields
     if "stage" in fields and current:
         stage_seq[current].append(int(fields["stage"]))
+        stage_objects[current].append(int(fields["obj"]))
     if fields.get("window") and fields.get("event"):
         cases[fields["window"]].append(fields)
     if "invalid" in fields:
@@ -39,6 +41,8 @@ for key, rows in sorted(cases.items()):
     subject = 21264 if origin == "21261" else int(origin)
     all_rows = rows
     terminal = terminals.get(key, {})
+    stage_think = Counter(r["npc"] for r in all_rows if r["event"] == "THINK"
+                          and r["region"] == r["neighbors"] == "true" and r["skillsDisabled"] == "false")
     rows = [r for r in rows if int(r["npc"]) == subject]
     thoughts = [r for r in rows if r["event"] == "THINK"]
     qualified = [r for r in thoughts if r["region"] == r["neighbors"] == "true" and r["skillsDisabled"] == "false"]
@@ -74,7 +78,8 @@ for key, rows in sorted(cases.items()):
                 "planned_ms": int(terminal.get("planned_ms", 0)), "duration_ms": int(terminal.get("duration_ms", 0)),
                 "qualified_thinks": len(qualified), "phases": dict(Counter(r["phase"] for r in qualified)),
                 "confirmed_input_hits": len(matching_hits), "first_confirmed_hit_ms": first_hit,
-                "native_hits_on_subject": dict(hits), "native_stage_sequence": stage_seq[key],
+                "native_hits_on_subject": dict(hits), "qualified_thinks_by_stage": dict(stage_think), "native_stage_sequence": stage_seq[key], "native_stage_objects": stage_objects[key],
+                "native_transform_proven": origin == "21261" and poly_valid and len(set(stage_objects[key])) == 4 and len(matching_hits) > 0,
                 "broadcasts": {"/".join(pair): n for pair, n in casts.items()},
                 "last_sample_ms": max((int(r["ms"]) for r in rows), default=0)}
 scope = "geodata_observation" if build.get("geodata") == "required" and re.fullmatch(r"[a-f0-9]{64}", build.get("geodata_sha256", "")) else "no_release_claim"

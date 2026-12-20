@@ -9,6 +9,10 @@ import org.l2jmobius.gameserver.geoengine.GeoEngine;
 public final class RetailGrowTrace {
     public record Window(String name, long start, int x, int y, int z, Player actor) {}
     public static volatile Window window;
+    private static final java.util.concurrent.ConcurrentHashMap<Integer,Integer> FOCUS_HITS = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final boolean FOCUS_OL = "ol_mahum".equals(System.getProperty("retail.grow.focus"));
+    public static int focusHits(int oid) { return FOCUS_HITS.getOrDefault(oid,0); }
+    public static int focusTotalHits() { return FOCUS_HITS.values().stream().mapToInt(Integer::intValue).sum(); }
 
     public static final java.util.List<Integer> COHORT = java.util.Arrays.stream(
         System.getProperty("retail.grow.cohort", "20554,22009,21261").split(","))
@@ -23,6 +27,8 @@ public final class RetailGrowTrace {
             || a.calculateDistance3D(w.x(), w.y(), w.z()) > 1800) return;
         try {
             var region = a.getWorldRegion();
+            if (FOCUS_OL && event.equals("HIT") && skill==0 && target==w.actor().getObjectId())
+                FOCUS_HITS.merge(a.getObjectId(),1,Integer::sum);
             var players = World.getVisibleObjectsInRange(a, Player.class, 1000);
             Player p = w.actor();
             double dist = a.calculateDistance3D(p);

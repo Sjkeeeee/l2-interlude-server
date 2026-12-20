@@ -9,6 +9,17 @@ source_repo=$(realpath "${3:?pass source checkout}")
 seconds=${NAT_WINDOW_SECONDS:-120}
 cohort=${NAT_COHORT:-20554,22009,21261}
 geo_mode=${NAT_GEO_MODE:-required}
+focus=${NAT_FOCUS:-standard}
+coords=(70400 100300 -3514 71640 99100)
+tile_name=22_21.l2j
+if [[ "$focus" == ol_mahum ]]; then
+  [[ "$cohort" == 21261 && "$geo_mode" == required ]] || { echo 'Ol Mahum requires NAT_COHORT=21261 and geodata' >&2; exit 2; }
+  coords=("${NAT_FOCUS_X:-90750}" "${NAT_FOCUS_Y:--19250}" "${NAT_FOCUS_Z:--1974}" 0 0)
+  for n in "${coords[@]}"; do [[ $n =~ ^-?[0-9]{1,6}$ ]] || exit 2; done
+  tile_name=22_17.l2j
+elif [[ "$focus" != standard ]]; then
+  exit 2
+fi
 [[ "$seconds" =~ ^[0-9]{3}$ && "$cohort" =~ ^[0-9]{5}(,[0-9]{5}){0,7}$ ]]
 ((10#$seconds >= 120 && 10#$seconds <= 300))
 [[ "$geo_mode" == required || "$geo_mode" == no-geo-smoke ]]
@@ -66,7 +77,7 @@ readonly app=L2J_Mobius_CT_0_Interlude
 git -C "$source_repo" archive "$expected_commit" "$app/java" | tar -xf - -C "$work"
 python3 "$script_dir/prepare_overlay.py" "$work/$app/java" "$work/overlay"
 find "$work/overlay" -type f -name '*.java' -print > "$work/overlay.files"
-geo_tile="$server/game/data/geodata/22_21.l2j"
+geo_tile="$server/game/data/geodata/$tile_name"
 geo_digest=none
 if [[ -n ${NAT_GEO_TILE:-} ]]; then
   [[ "$geo_mode" == required && ${NAT_GEO_SHA256:-} =~ ^[0-9a-f]{64}$ ]]
@@ -76,8 +87,12 @@ fi
 if [[ -s "$geo_tile" ]]; then
   geo_digest=$(sha256sum "$geo_tile" | cut -d ' ' -f1)
 elif [[ "$geo_mode" == required ]]; then
-  echo 'Missing 22_21.l2j; supply approved NAT_GEO_TILE and SHA-256, or explicitly select no-geo-smoke.' >&2
+  echo "Missing $tile_name; supply approved NAT_GEO_TILE and SHA-256." >&2
   exit 1
+fi
+if [[ "$focus" == ol_mahum ]]; then
+  [[ "$geo_digest" == b5bf773f441480ddb74d9cfdaeb73327e791f816ed2d51f00623fcd1f4892d7c ]]
+  [[ $(stat -c%s "$geo_tile") == 6619788 ]]
 fi
 
 docker run -d --rm --name "$container" --publish 127.0.0.1::3306 \
@@ -154,12 +169,13 @@ wait_log "$ls_pid" "$work/login.log" 'Login client listener started'
 IFS=, read -ra ids <<< "$cohort"
 windows=0
 for id in "${ids[@]}"; do if [[ "$id" == 21261 ]]; then ((windows+=2)); else ((windows+=4)); fi; done
+[[ "$focus" != ol_mahum ]] || windows=1
 runtime_limit=$(( windows * 10#$seconds + 240 ))
 ((runtime_limit <= 6000)) || { echo 'Split cohort into smaller sequential shards.' >&2; exit 2; }
 (cd "$server/game" && exec timeout --signal=TERM --kill-after=45 "${runtime_limit}s" \
   java -XX:ActiveProcessorCount=2 -Xms256m -Xmx1000m \
-  -Dretail.grow.isolated=true -Dretail.grow.geo="$geo_mode" -Dretail.grow.cohort="$cohort" \
-  -cp "$work/classes:../libs/*" RetailGrowNatural 70400 100300 -3514 71640 99100 "$seconds" 1) > "$work/game.log" 2>&1 &
+  -Dretail.grow.focus="$focus" -Dretail.grow.isolated=true -Dretail.grow.geo="$geo_mode" -Dretail.grow.cohort="$cohort" \
+  -cp "$work/classes:../libs/*" RetailGrowNatural "${coords[@]}" "$seconds" 1) > "$work/game.log" 2>&1 &
 gs_pid=$!
 outcome=0
 wait "$gs_pid" || outcome=1

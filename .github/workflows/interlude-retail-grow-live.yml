@@ -12,7 +12,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "baseline = original signed-by-digest archive; contract = this source"
+        description: "baseline = original signed-by-digest archive; contract, bridge, focus = this source"
         required: true
         default: baseline
         type: choice
@@ -21,12 +21,13 @@ on:
           - contract
           - natural
           - bridge
+          - focus
 
 permissions:
   contents: read
 
 concurrency:
-  group: retail-grow-live-${{ github.ref }}-${{ inputs.mode || 'bridge' }}
+  group: retail-grow-live-${{ github.ref }}-${{ inputs.mode || 'focus' }}
   cancel-in-progress: false
 
 jobs:
@@ -37,9 +38,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        cohort: ${{ fromJSON((inputs.mode || 'bridge') == 'natural' && '["22009","20554","21261"]' || (inputs.mode || 'bridge') == 'bridge' && '["21009"]' || '["none"]') }}
+        cohort: ${{ fromJSON((inputs.mode || 'focus') == 'natural' && '["22009","20554","21261"]' || (inputs.mode || 'focus') == 'bridge' && '["21009"]' || (inputs.mode || 'focus') == 'focus' && '["21261"]' || '["none"]') }}
     env:
-      MODE: ${{ inputs.mode || 'bridge' }}
+      MODE: ${{ inputs.mode || 'focus' }}
       RELEASE_SOURCE: 0a3811346b346b5e920f1ef48491367f2172a823
       BASELINE_MAIN: 7f778a107794bf1bb0e524e7d6e032495147880c
       RELEASE_SHA: 1b363a75d59c101cfc9f15e19bcf718e34bd683dd92f5750ee05269ee2139d36
@@ -78,7 +79,7 @@ jobs:
               printf '%s  %s\n' "$RELEASE_SHA" "$package" | sha256sum --check
               commit="$RELEASE_SOURCE"
               ;;
-            contract|bridge)
+            contract|bridge|focus)
               commit=$(git rev-parse HEAD)
               ant -f L2J_Mobius_CT_0_Interlude/build.xml jar
               python3 windows-package/build-packages.py --out "$(dirname "$package")" --source-commit "$commit"
@@ -91,16 +92,24 @@ jobs:
         shell: bash
         run: bash tools/qa/runtime/retail-grow-live.sh "$GROW_ARCHIVE" "$GROW_ARCHIVE_COMMIT" "$MODE" "$RUNNER_TEMP/retail-grow-observations.txt"
       - name: Observe native SelfBuff on approved test geodata
-        if: env.MODE == 'natural' || env.MODE == 'bridge'
+        if: env.MODE == 'natural' || env.MODE == 'bridge' || env.MODE == 'focus'
         shell: bash
         env:
           NAT_COHORT: ${{ matrix.cohort }}
           NAT_GEO_SHA256: 0cb853cd598383d674d089baf02debe7c6f5f7102438a704b08097183a5ae54b
         run: |
           set -euo pipefail
-          tile="$RUNNER_TEMP/22_21.l2j"
-          curl --fail --location --retry 3 --max-time 120 'https://raw.githubusercontent.com/Zyno/L2J_Geodata_Hi5/2e1fd8d8c0e2db4d4a7d81786aa97d1c717198ea/geodata/22_21.l2j' -o "$tile"
-          test "$(stat -c%s "$tile")" = 8195692
+          tile_name=22_21
+          expected_bytes=8195692
+          if [ "$MODE" = focus ]; then
+            tile_name=22_17
+            expected_bytes=6619788
+            export NAT_FOCUS=ol_mahum
+            export NAT_GEO_SHA256=b5bf773f441480ddb74d9cfdaeb73327e791f816ed2d51f00623fcd1f4892d7c
+          fi
+          tile="$RUNNER_TEMP/$tile_name.l2j"
+          curl --fail --location --retry 3 --max-time 120 "https://raw.githubusercontent.com/Zyno/L2J_Geodata_Hi5/2e1fd8d8c0e2db4d4a7d81786aa97d1c717198ea/geodata/$tile_name.l2j" -o "$tile"
+          test "$(stat -c%s "$tile")" = "$expected_bytes"
           printf '%s  %s\n' "$NAT_GEO_SHA256" "$tile" | sha256sum --check
           status=0
           natural="tools/qa/runtime/retail-grow-natural"
@@ -116,7 +125,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: retail-grow-${{ inputs.mode || 'bridge' }}-${{ matrix.cohort }}
+          name: retail-grow-${{ inputs.mode || 'focus' }}-${{ matrix.cohort }}
           path: |
             ${{ runner.temp }}/retail-grow-observations.txt
             ${{ runner.temp }}/retail-grow-natural.txt
