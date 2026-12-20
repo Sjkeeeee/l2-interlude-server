@@ -9,7 +9,7 @@ public final class RetailDayNightLive {
     static Spawn find(int id, int x, int y, int z) {
         var rows=SpawnTable.getInstance().getSpawns(id).stream().filter(s->{
             var p=s.getSpawnLocation();
-            return p.getX()==x&&p.getY()==y&&p.getZ()==z;
+            return p!=null ? p.getX()==x&&p.getY()==y&&p.getZ()==z : s.getX()==x&&s.getY()==y&&s.getZ()==z;
         }).toList();
         if(rows.size()!=1)throw new IllegalStateException("expected one XML slot id="+id+" xyz="+x+","+y+","+z+" found="+rows.size());
         return rows.getFirst();
