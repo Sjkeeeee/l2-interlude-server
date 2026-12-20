@@ -3,6 +3,11 @@ name: Interlude Stage 12 isolated profession routes
 on:
   push:
     branches: [codex/stage12-3-quest-qa]
+  pull_request:
+    branches: [main]
+    paths:
+      - ".github/workflows/interlude-stage12-profession-qa.yml"
+      - "tools/qa/stage12/profession-runtime/**"
   workflow_dispatch:
 
 permissions:
@@ -14,6 +19,7 @@ concurrency:
 
 jobs:
   quest-runtime:
+    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'codex/stage12-3-quest-qa')
     runs-on: ubuntu-24.04
     timeout-minutes: 180
     strategy:
@@ -29,6 +35,7 @@ jobs:
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
           fetch-depth: 2
       - name: Install pinned Java and isolated database tools
