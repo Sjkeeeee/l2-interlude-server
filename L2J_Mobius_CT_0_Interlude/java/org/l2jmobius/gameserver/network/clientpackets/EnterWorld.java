@@ -550,10 +550,8 @@ public class EnterWorld extends ClientPacket
 			OfflineTraderTable.getInstance().onTransaction(player, true, false);
 		}
 		
-		// Check if expoff is enabled.
-		if (player.getVariables().getBoolean("EXPOFF", false))
+		if (player.isExpGainDisabled())
 		{
-			player.disableExpGain();
 			player.sendMessage("Experience gain is disabled.");
 		}
 		

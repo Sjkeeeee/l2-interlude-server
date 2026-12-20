@@ -39,19 +39,17 @@ public class ExperienceGain implements IVoicedCommandHandler
 	{
 		if (command.equals("expoff"))
 		{
-			if (!player.getVariables().getBoolean("EXPOFF", false))
+			if (!player.isExpGainDisabled())
 			{
 				player.disableExpGain();
-				player.getVariables().set("EXPOFF", true);
 				player.sendMessage("Experience gain is disabled.");
 			}
 		}
 		else if (command.equals("expon"))
 		{
-			if (player.getVariables().getBoolean("EXPOFF", false))
+			if (player.isExpGainDisabled())
 			{
 				player.enableExpGain();
-				player.getVariables().set("EXPOFF", false);
 				player.sendMessage("Experience gain is enabled.");
 			}
 		}

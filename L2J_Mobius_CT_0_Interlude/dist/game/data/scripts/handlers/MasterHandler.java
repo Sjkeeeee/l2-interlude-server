@@ -215,6 +215,7 @@ import handlers.chat.commands.voiced.Lang;
 import handlers.chat.commands.voiced.Offline;
 import handlers.chat.commands.voiced.OfflinePlay;
 import handlers.chat.commands.voiced.Online;
+import handlers.chat.commands.voiced.PlayerMenu;
 import handlers.chat.commands.voiced.Premium;
 import handlers.chat.commands.voiced.Wedding;
 import handlers.items.BeastSoulShot;
@@ -524,6 +525,7 @@ public class MasterHandler
 			// CastleHandler.class,
 			// ClanHandler.class,
 			ExperienceGain.class,
+			PlayerMenu.class,
 			WeddingConfig.ALLOW_WEDDING ? Wedding.class : null,
 			AutoPlayConfig.ENABLE_AUTO_PLAY ? AutoPlay.class : null,
 			BankingConfig.BANKING_SYSTEM_ENABLED ? Banking.class : null,

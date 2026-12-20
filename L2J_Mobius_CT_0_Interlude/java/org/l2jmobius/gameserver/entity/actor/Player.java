@@ -223,7 +223,6 @@ import org.l2jmobius.gameserver.mechanics.effects.EffectFlag;
 import org.l2jmobius.gameserver.mechanics.effects.EffectType;
 import org.l2jmobius.gameserver.mechanics.events.EventDispatcher;
 import org.l2jmobius.gameserver.mechanics.events.EventType;
-import org.l2jmobius.gameserver.mechanics.events.holders.actor.playable.OnPlayableExpChanged;
 import org.l2jmobius.gameserver.mechanics.events.holders.actor.player.OnPlayerFameChanged;
 import org.l2jmobius.gameserver.mechanics.events.holders.actor.player.OnPlayerHennaRemove;
 import org.l2jmobius.gameserver.mechanics.events.holders.actor.player.OnPlayerItemEquip;
@@ -235,8 +234,6 @@ import org.l2jmobius.gameserver.mechanics.events.holders.actor.player.OnPlayerPr
 import org.l2jmobius.gameserver.mechanics.events.holders.actor.player.OnPlayerProfessionChange;
 import org.l2jmobius.gameserver.mechanics.events.holders.actor.player.OnPlayerPvPChanged;
 import org.l2jmobius.gameserver.mechanics.events.holders.actor.player.OnPlayerPvPKill;
-import org.l2jmobius.gameserver.mechanics.events.listeners.FunctionEventListener;
-import org.l2jmobius.gameserver.mechanics.events.returns.TerminateReturn;
 import org.l2jmobius.gameserver.mechanics.fishing.Fish;
 import org.l2jmobius.gameserver.mechanics.fishing.Fishing;
 import org.l2jmobius.gameserver.mechanics.multisell.PreparedListContainer;
@@ -5645,7 +5642,7 @@ public class Player extends Playable
 		if (_expBeforeDeath > 0)
 		{
 			// Restore the specified % of lost experience.
-			getStat().addExp(Math.round(((_expBeforeDeath - getExp()) * restorePercent) / 100));
+			getStat().restoreExperienceLostOnDeath(restorePercent);
 			setExpBeforeDeath(0);
 			
 			updateUserInfo();
@@ -14191,24 +14188,19 @@ public class Player extends Playable
 		vars.storeMe();
 	}
 	
-	private TerminateReturn onExperienceReceived()
+	public boolean isExpGainDisabled()
 	{
-		if (isDead())
-		{
-			return new TerminateReturn(false, false, false);
-		}
-		
-		return new TerminateReturn(true, true, true);
+		return getVariables().getBoolean(PlayerVariables.EXP_OFF, false);
 	}
-	
+
 	public void disableExpGain()
 	{
-		addListener(new FunctionEventListener(this, EventType.ON_PLAYABLE_EXP_CHANGED, (OnPlayableExpChanged _) -> onExperienceReceived(), this));
+		getVariables().set(PlayerVariables.EXP_OFF, true);
 	}
-	
+
 	public void enableExpGain()
 	{
-		removeListenerIf(EventType.ON_PLAYABLE_EXP_CHANGED, listener -> listener.getOwner() == this);
+		getVariables().set(PlayerVariables.EXP_OFF, false);
 	}
 	
 	public void sendInventoryUpdate(InventoryUpdate iu)
