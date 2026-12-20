@@ -10,7 +10,7 @@ permissions:
   actions: read
 
 concurrency:
-  group: l2dex-stage10-no-haste
+  group: "l2dex-stage10-no-haste-${{ startsWith(github.event.head_commit.message, 'Start verified no-Haste wave: survival pilot') && 'pilot' || 'full' }}"
   cancel-in-progress: false
 
 jobs:
@@ -25,9 +25,12 @@ jobs:
         id: quests
         shell: bash
         env:
-          GH_TOKEN: ${{ github.token }}
+          HEAD_MESSAGE: ${{ github.event.head_commit.message }}
         run: |
-          ids='[401,402,403,404,405,406,407,408,409,410,411,412,413,414,415,416,418]'
+          case "$HEAD_MESSAGE" in
+            'Start verified no-Haste wave: survival pilot'*) ids='[401,409]' ;;
+            *) ids='[401,402,403,404,405,406,407,408,409,410,411,412,413,414,415,416,418]' ;;
+          esac
           echo "ids=$ids" >> "$GITHUB_OUTPUT"
   quest:
     needs: select
@@ -93,7 +96,7 @@ jobs:
           port=int(sys.argv[2])
           assert port==38731
           index=int(os.environ["PROFILE_QUEST"])-401
-          assert 0<=index<=17 and index!=8
+          assert 0<=index<=17
           base_classes=[0,0,0,10,10,18,18,25,25,31,31,38,38,44,44,49,53,53]
           out=d/'qa-accounts'
           out.mkdir(mode=0o700)
@@ -306,6 +309,25 @@ jobs:
                       # A quiet spawn window is not a quest failure. Keep the normal
                       # respawn and drop rates; extend the fixture's observation only.
                       quester.HUNT_IDLE_SECONDS = 260
+                      def hunt_step(step):
+                          return step.type in {"kill","collect"} or step.id in {"spawn_lizards","perrin_spawn_tamil"}
+                      async def native_healing():
+                          # The server controls consumption, cooldown and healing.
+                          while not me.is_dead:
+                              if client.world.hp_percent() <= 78 and 2037 not in effects():
+                                  potion = next((i for i in client.world.inventory.values() if i.item_id == 1539), None)
+                                  if potion is None:
+                                      print(f"Q{args.quest} healing supply exhausted",flush=True)
+                                      return
+                                  before = client.world.item_count(1539)
+                                  await client.use_item(potion.object_id)
+                                  await asyncio.sleep(2)
+                                  after = client.world.item_count(1539)
+                                  if after < before:
+                                      print(f"Q{args.quest} NATIVE_HP_POTION consumed={before-after} remaining={after}",flush=True)
+                                  await asyncio.sleep(10)
+                              else:
+                                  await asyncio.sleep(.5)
                       native_step = quester._run_step
                       async def traced_step(c, q, step, aborting):
                           assert_no_haste()
@@ -329,6 +351,7 @@ jobs:
                                       previous=state
                                   await asyncio.sleep(4)
                           monitor=asyncio.create_task(observe_hunt()) if step.type in {"kill","collect"} else None
+                          healing=asyncio.create_task(native_healing()) if hunt_step(step) else None
                           try:
                               for hunt_attempt in range(10):
                                   before_items = {i.id:c.client.world.item_count(i.id) for i in step.drop_items}
@@ -359,6 +382,12 @@ jobs:
                                       break
                                   print(f"Q{q.quest_id} retrying hunt from same state: {step.id}, new_drop={partial}",flush=True)
                           finally:
+                              if healing is not None:
+                                  try:
+                                      healing.cancel()
+                                      await healing
+                                  except asyncio.CancelledError:
+                                      pass
                               if monitor:
                                   monitor.cancel()
                                   await asyncio.gather(monitor,return_exceptions=True)
@@ -612,7 +641,7 @@ jobs:
           if [[ "$PROFILE_QUEST" == 415 ]]; then PROFILE_WEAPON=256; PROFILE_GEAR=256,27,33,45,40,50; fi
           export PROFILE_GEAR PROFILE_SHOT
           IFS=',' read -r -a equip <<< "$PROFILE_GEAR"
-          items=(57:200000 "$PROFILE_SHOT:1500")
+          items=(57:200000 "$PROFILE_SHOT:1500" 1539:150)
           for item in "${equip[@]}"; do items+=("$item:1"); done
           python3 "$qa/profession-target-online.py" "$d/qa-accounts/$char.yaml" "$d/target-ready" &
           prep_target=$!
