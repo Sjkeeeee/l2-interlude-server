@@ -3,7 +3,7 @@ name: L2Dex no-Super-Haste Scavenger
 on:
   push:
     branches: [dot/stage10-final-etalon]
-    paths: ['docs/qa/first-class-no-haste-start.md']
+    paths: ['docs/qa/first-class-no-haste-start.md', 'docs/qa/first-class-no-haste-scavenger-retry.md']
 
 permissions:
   contents: read
@@ -16,7 +16,7 @@ jobs:
   quest:
     if: startsWith(github.event.head_commit.message, 'Start verified no-Haste wave:')
     runs-on: ubuntu-24.04
-    timeout-minutes: 175
+    timeout-minutes: 230
     strategy:
       fail-fast: false
       max-parallel: 3
@@ -354,6 +354,11 @@ jobs:
                                   else:
                                       return False,"Toma not visible at any of the three native locations"
                               use_spoil=q.quest_id==417 and step.id in {"collect_honey","collect_tarantula_beads"}
+                              saved_pick=c.combat.pick
+                              def prefer_honey(actors):
+                                  actors=list(actors)
+                                  honey=[mob for mob in actors if (mob.npc_id or 0)%1000000==27058 and not mob.is_dead]
+                                  return saved_pick(honey or actors)
                               saved_engage=c.combat.engage
                               saved_role=c.combat.role
                               saved_hunt=c.combat.hunt
@@ -368,9 +373,32 @@ jobs:
                                   c.combat.role="spoiler"
                                   c.combat.hunt=replace(saved_hunt,sit_mp_percent=35,stand_mp_percent=65)
                                   c.combat.engage=quest_spoil
+                              if step.id=="collect_honey":
+                                  c.combat.pick=prefer_honey
                               try:
-                                  ok,note = await native_step(c,selected,step,aborting)
+                                  quiet_windows=0
+                                  retryable=step.id in {"spawn_honey_bear","collect_honey","collect_tarantula_beads"}
+                                  for attempt in range(10 if retryable else 1):
+                                      if attempt and not need <= effects().keys():
+                                          origin=(me.x,me.y,me.z)
+                                          await obtain_newbie()
+                                          returned,why=await quester._travel_for_quest(c,*origin,aborting,stop_at=80)
+                                          if not returned:
+                                              raise RuntimeError(f"Native guide return failed: {why}")
+                                          assert_no_haste()
+                                      kills_before=c.client.world.kills
+                                      items_before={i.id:c.client.world.item_count(i.id) for i in step.drop_items}
+                                      ok,note=await native_step(c,selected,step,aborting)
+                                      if ok or not retryable or me.is_dead or aborting() or "добычу или спаун" not in note:
+                                          break
+                                      kills=c.client.world.kills-kills_before
+                                      drops=any(c.client.world.item_count(i)>count for i,count in items_before.items())
+                                      quiet_windows=0 if kills>0 or drops else quiet_windows+1
+                                      if quiet_windows>=2:
+                                          break
+                                      print(f"Q417 continuing same {step.id}: window={attempt+1}, kills={kills}, new_drop={drops}",flush=True)
                               finally:
+                                  c.combat.pick=saved_pick
                                   if use_spoil:
                                       c.combat.engage=saved_engage
                                       c.combat.role=saved_role
@@ -701,7 +729,7 @@ jobs:
           test "$("${q[@]}" "$schema" -e "SELECT CONCAT_WS(':',classid,level,accesslevel) FROM characters WHERE char_name='$char'")" = "$base_class:19:0"
           test "$("${q[@]}" "$schema" -e "SELECT count FROM items JOIN characters ON items.owner_id=characters.charId WHERE char_name='$char' AND item_id=57")" = 200000
           echo "Q${PROFILE_QUEST}_PREP_L19_ACCESS0_AND_NG=PASS"
-          python3 -u "$qa/profession-leg.py" "$d/qa-accounts/$char.yaml" "$PROFILE_QUEST" --timeout 9900 --gm-classpath "$d/classes:$server/libs/*" --gm-credentials "$d/operator.creds"
+          python3 -u "$qa/profession-leg.py" "$d/qa-accounts/$char.yaml" "$PROFILE_QUEST" --timeout 13200 --gm-classpath "$d/classes:$server/libs/*" --gm-credentials "$d/operator.creds"
           stop_run() { halt "$gpid"; gpid=; halt "$lpid"; lpid=; }
           stop_run
           "${q[@]}" "$schema" -e "SELECT classid,base_class,level,accesslevel,online FROM characters WHERE char_name='$char'; SELECT item_id,count FROM items JOIN characters ON items.owner_id=characters.charId WHERE char_name='$char' AND item_id=8869"
