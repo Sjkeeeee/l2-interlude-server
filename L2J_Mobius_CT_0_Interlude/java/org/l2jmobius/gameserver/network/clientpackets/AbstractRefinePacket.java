@@ -26,9 +26,7 @@ import java.util.Map;
 
 import org.l2jmobius.gameserver.config.PlayerConfig;
 import org.l2jmobius.gameserver.entity.actor.Player;
-import org.l2jmobius.gameserver.entity.item.Armor;
 import org.l2jmobius.gameserver.entity.item.Weapon;
-import org.l2jmobius.gameserver.entity.item.enums.BodyPart;
 import org.l2jmobius.gameserver.entity.item.enums.ItemLocation;
 import org.l2jmobius.gameserver.entity.item.instance.Item;
 import org.l2jmobius.gameserver.entity.item.type.CrystalType;
@@ -314,26 +312,9 @@ public abstract class AbstractRefinePacket extends ClientPacket
 				}
 			}
 		}
-		else if (item.getTemplate() instanceof Armor)
-		{
-			// Only accessories can be augmented.
-			switch (item.getTemplate().getBodyPart())
-			{
-				case BodyPart.LR_FINGER:
-				case BodyPart.LR_EAR:
-				case BodyPart.NECK:
-				{
-					break;
-				}
-				default:
-				{
-					return false;
-				}
-			}
-		}
 		else
 		{
-			return false; // neither weapon nor armor ?
+			return false; // Interlude applies new Life Stone augmentation to weapons only.
 		}
 		
 		// blacklist check
