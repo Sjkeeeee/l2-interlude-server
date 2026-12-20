@@ -221,14 +221,35 @@ jobs:
                           raise RuntimeError("Missing server inventory/quest list")
                       if controller.has_mark(quest) or controller.flags_for(quest.quest_id):
                           raise RuntimeError("Fixture already has a mark or quest progress")
-                      for item_id in map(int, os.environ["PROFILE_GEAR"].split(",")):
-                          item = next((x for x in client.world.inventory.values() if x.item_id == item_id), None)
-                          if item is not None:
+                      def equipped_ids():
+                          oids=client.world.equipped_oids or ()
+                          return {i.item_id for i in client.world.inventory.values() if i.object_id in oids}
+                      gear=set(map(int,os.environ["PROFILE_GEAR"].split(",")))
+                      for item_id in sorted(gear):
+                          item=next((x for x in client.world.inventory.values() if x.item_id==item_id),None)
+                          if item is None:
+                              raise RuntimeError(f"Missing fixture gear {item_id}")
+                          if item_id not in equipped_ids():
                               await client.use_item(item.object_id)
-                              await asyncio.sleep(.2)
-                      shot = int(os.environ["PROFILE_SHOT"])
-                      if client.world.item_count(shot):
-                          await client.auto_shot(shot)
+                              await asyncio.sleep(.25)
+                      if not await client.refresh_inventory() or not gear <= equipped_ids():
+                          raise RuntimeError(f"Native equip not confirmed: expected={sorted(gear)} actual={sorted(equipped_ids())}")
+                      print(f"Q{args.quest} NATIVE_GEARED ids={sorted(equipped_ids())}",flush=True)
+                      shot=int(os.environ["PROFILE_SHOT"])
+                      if not client.world.item_count(shot):
+                          raise RuntimeError(f"Missing grade-matched ammunition {shot}")
+                      await client.auto_shot(shot)
+                      await asyncio.sleep(.7)
+                      initial_shot_count=client.world.item_count(shot)
+                      last_logged_shot=initial_shot_count
+                      print(f"Q{args.quest} AUTO_SHOT_REQUEST item={shot} held={initial_shot_count}",flush=True)
+                      def observe_shots(world):
+                          nonlocal last_logged_shot
+                          count=world.item_count(shot)
+                          if count<last_logged_shot and world.kills>0:
+                              if last_logged_shot==initial_shot_count or count==0:
+                                  print(f"Q{args.quest} NATIVE_SHOT_INVENTORY_DELTA item={shot} used={initial_shot_count-count} remaining={count} kills={world.kills} equipped={sorted(equipped_ids())}",flush=True)
+                              last_logged_shot=count
                       native_skill = client.use_skill
                       native_landed = client.wait_skill_landed
                       async def trace_skill(skill_id, *pos, **kw):
@@ -325,6 +346,7 @@ jobs:
                               previous=None
                               needed={m%1000000 for m in step.mob_ids}
                               while True:
+                                  observe_shots(w)
                                   counts={i.id:w.item_count(i.id) for i in step.drop_items}
                                   near=sorted({n.npc_id%1000000 for n in w.npcs.values() if n.npc_id and n.npc_id%1000000 in needed and not n.is_dead})
                                   state=(counts,near,w.kills,w.last_own_cast)
@@ -335,7 +357,7 @@ jobs:
                                       previous=state
                                   await asyncio.sleep(4)
                           monitor=asyncio.create_task(observe_hunt()) if step.type in {"kill","collect"} else None
-                          healing=asyncio.create_task(native_healing()) if hunt_step(step) else None
+                          healing=asyncio.create_task(native_healing())
                           try:
                               selected=q
                               if q.quest_id==417 and step.npc_id==30556:
@@ -362,7 +384,30 @@ jobs:
                               saved_engage=c.combat.engage
                               saved_role=c.combat.role
                               saved_hunt=c.combat.hunt
+                              original_escape=c.combat.escape_threshold
+                              resting=False
                               async def quest_spoil(mob,skills=None,*args,**kwargs):
+                                  nonlocal resting
+                                  combat=c.combat
+                                  world=c.client.world
+                                  left=world.item_count(1539)
+                                  special=(mob.npc_id or 0)%1000000==27058
+                                  safe=not combat.is_fighting() and not combat.aggressors()
+                                  hp,mp=world.hp_percent(),world.mp_percent()
+                                  if safe and (resting or hp<(84 if left<40 else 73) or mp<36):
+                                      if hp<93 or mp<65 or world.sitting:
+                                          if not resting:
+                                              print(f"Q417 RESERVE_REST_START hp={hp:.0f} mp={mp:.0f} potions={left} honey_target={special}",flush=True)
+                                          resting=True
+                                          await combat.regenerate(combat.hunt,before_travel=True)
+                                          await combat.sleep(.6)
+                                          return
+                                  if resting:
+                                      print(f"Q417 RESERVE_REST_END ready={safe and hp>=93 and mp>=65} hp={hp:.0f} mp={mp:.0f} potions={left}",flush=True)
+                                      resting=False
+                                  if world.sitting and not safe:
+                                      await c.client.stand()
+                                      return
                                   if (mob.npc_id or 0)%1000000 in {27058,20403,20508}:
                                       kwargs["spoil"]=True
                                       skills=()  # Reserve MP for native Spoil; finish with regular attacks.
@@ -371,7 +416,8 @@ jobs:
                                   if not (c.client.world.has_skill(254) and c.client.world.has_skill(42)):
                                       return False, f"Native skills missing: Spoil(254)={c.client.world.has_skill(254)} Sweeper(42)={c.client.world.has_skill(42)}"
                                   c.combat.role="spoiler"
-                                  c.combat.hunt=replace(saved_hunt,sit_mp_percent=35,stand_mp_percent=65)
+                                  c.combat.hunt=replace(saved_hunt,sit_hp_percent=73,stand_hp_percent=93,sit_mp_percent=36,stand_mp_percent=65,escape_when_losing=True)
+                                  c.combat.escape_threshold=lambda:max(original_escape(),65 if c.client.world.item_count(1539)<40 else 55)
                                   c.combat.engage=quest_spoil
                               if step.id=="collect_honey":
                                   c.combat.pick=prefer_honey
@@ -403,6 +449,7 @@ jobs:
                                       c.combat.engage=saved_engage
                                       c.combat.role=saved_role
                                       c.combat.hunt=saved_hunt
+                                      c.combat.escape_threshold=original_escape
                           finally:
                               if healing is not None:
                                   try:
@@ -582,6 +629,9 @@ jobs:
                               if not client.world.in_combat(me.object_id,3.0):
                                   break
                               await asyncio.sleep(.5)
+                      observe_shots(client.world)
+                      if last_logged_shot==initial_shot_count:
+                          print(f"Q{args.quest} NATIVE_SHOT_USE_NOT_CONFIRMED item={shot}",flush=True)
                       if me.class_id != quest.target_class_id:
                           raise RuntimeError(f"No valid class-change completion; cond={controller.cond(quest)}")
                       async with asyncio.timeout(8):
@@ -705,13 +755,16 @@ jobs:
           )
           char="${plan[0]}"; base_class="${plan[1]}"
           case "$base_class" in
-            10|25|38|49) PROFILE_WEAPON=321; PROFILE_GEAR=321,1101,1104,44,37,50; PROFILE_SHOT=3947;;
-            *) PROFILE_WEAPON=120; PROFILE_GEAR=120,27,33,45,40,50; PROFILE_SHOT=1835;;
+            10|25|38|49) PROFILE_WEAPON=177; PROFILE_GEAR=177,1101,1104,44,39,51; PROFILE_SHOT=3947;;
+            *) PROFILE_WEAPON=68; PROFILE_GEAR=68,27,33,1148,39,51; PROFILE_SHOT=1835;;
           esac
-          if [[ "$PROFILE_QUEST" == 415 ]]; then PROFILE_WEAPON=256; PROFILE_GEAR=256,27,33,45,40,50; fi
+          if [[ "$PROFILE_QUEST" == 415 ]]; then PROFILE_WEAPON=256; PROFILE_GEAR=256,27,33,1148,39,51; fi
+          case "$PROFILE_QUEST" in
+            402|406|410) PROFILE_GEAR=68,26,34,1148,39,51;;
+          esac
           export PROFILE_GEAR PROFILE_SHOT
           IFS=',' read -r -a equip <<< "$PROFILE_GEAR"
-          items=(57:200000 "$PROFILE_SHOT:1500" 1539:150)
+          items=(57:200000 "$PROFILE_SHOT:5500" 1539:150)
           for item in "${equip[@]}"; do items+=("$item:1"); done
           python3 "$qa/profession-target-online.py" "$d/qa-accounts/$char.yaml" "$d/target-ready" &
           prep_target=$!
