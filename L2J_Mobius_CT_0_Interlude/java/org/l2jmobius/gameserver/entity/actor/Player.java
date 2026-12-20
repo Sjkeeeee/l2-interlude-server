@@ -13104,7 +13104,8 @@ public class Player extends Playable
 	{
 		if (isInBoat())
 		{
-			setXYZ(getBoat().getLocation());
+			// Boarding and Vehicle.updatePosition own the passenger’s world position.
+			// Sending visibility information can occur during World.switchRegion.
 			player.sendPacket(new CharInfo(this, isInvisible() && player.isGM()));
 			// player.sendPacket(new ExBrExtraUserInfo(this));
 			player.sendPacket(new GetOnVehicle(getObjectId(), getBoat().getObjectId(), _inVehiclePosition));

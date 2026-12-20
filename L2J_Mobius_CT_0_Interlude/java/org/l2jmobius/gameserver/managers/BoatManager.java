@@ -34,12 +34,12 @@ import org.l2jmobius.gameserver.util.StatSet;
 
 public class BoatManager
 {
-	private final Map<Integer, Boat> _boats = new ConcurrentHashMap<>();
-	private final boolean[] _docksBusy = new boolean[3];
-	
 	public static final int TALKING_ISLAND = 1;
 	public static final int GLUDIN_HARBOR = 2;
 	public static final int RUNE_HARBOR = 3;
+
+	private final Map<Integer, Boat> _boats = new ConcurrentHashMap<>();
+	private final boolean[] _docksBusy = new boolean[RUNE_HARBOR + 1];
 	
 	public static BoatManager getInstance()
 	{
