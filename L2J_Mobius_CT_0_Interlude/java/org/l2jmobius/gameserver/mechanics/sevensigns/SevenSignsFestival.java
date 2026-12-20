@@ -756,7 +756,8 @@ public class SevenSignsFestival
 	// @formatter:on
 	
 	private FestivalManager _managerInstance;
-	protected ScheduledFuture<?> _managerScheduledTask;
+	protected volatile ScheduledFuture<?> _managerScheduledTask;
+	private volatile boolean _managerStopping;
 	
 	protected int _signsCycle = SevenSigns.getInstance().getCurrentCycle();
 	protected int _festivalCycle;
@@ -924,8 +925,13 @@ public class SevenSignsFestival
 	/**
 	 * Used to start the Festival Manager, if the current period is not Seal Validation.
 	 */
-	protected void startFestivalManager()
+	protected synchronized void startFestivalManager()
 	{
+		if (_managerStopping)
+		{
+			return;
+		}
+
 		// Start the Festival Manager for the first time after the server has started
 		// at the specified time, then invoke it automatically after every cycle.
 		_managerInstance = new FestivalManager();
@@ -935,6 +941,16 @@ public class SevenSignsFestival
 		LOGGER.info("SevenSignsFestival: The first Festival of Darkness cycle begins in " + (FeatureConfig.ALT_FESTIVAL_MANAGER_START / 60000) + " minute(s).");
 	}
 	
+	/** Stops starting festival cycles and lets all existing runners reach a shutdown checkpoint. */
+	public synchronized void stopForShutdown()
+	{
+		_managerStopping = true;
+		if (_managerScheduledTask != null)
+		{
+			_managerScheduledTask.cancel(false);
+		}
+	}
+
 	/**
 	 * Restores saved festival data, basic settings from the properties file and past high score data from the database.
 	 */
@@ -1750,7 +1766,7 @@ public class SevenSignsFestival
 			try
 			{
 				// The manager shouldn't be running if Seal Validation is in effect.
-				if (SevenSigns.getInstance().isSealValidationPeriod())
+				if (_managerStopping || SevenSigns.getInstance().isSealValidationPeriod())
 				{
 					return;
 				}
@@ -1769,11 +1785,15 @@ public class SevenSignsFestival
 				// Stand by until the allowed signup period has elapsed.
 				try
 				{
-					wait(FESTIVAL_SIGNUP_TIME);
+					if (!awaitPhase(FESTIVAL_SIGNUP_TIME))
+					{
+						return;
+					}
 				}
-				catch (Exception e)
+				catch (InterruptedException e)
 				{
-					// Ignore.
+					Thread.currentThread().interrupt();
+					return;
 				}
 				
 				// Clear past participants, they can no longer register their score if not done so already.
@@ -1789,7 +1809,7 @@ public class SevenSignsFestival
 				// Start only if participants signed up
 				_noPartyRegister = true;
 				
-				while (_noPartyRegister)
+				while (_noPartyRegister && !_managerStopping)
 				{
 					if ((_duskFestivalParticipants.isEmpty() && _dawnFestivalParticipants.isEmpty()))
 					{
@@ -1797,7 +1817,10 @@ public class SevenSignsFestival
 						{
 							setNextCycleStart();
 							setNextFestivalStart(FeatureConfig.ALT_FESTIVAL_CYCLE_LENGTH - FESTIVAL_SIGNUP_TIME);
-							wait(FeatureConfig.ALT_FESTIVAL_CYCLE_LENGTH - FESTIVAL_SIGNUP_TIME);
+							if (!awaitPhase(FeatureConfig.ALT_FESTIVAL_CYCLE_LENGTH - FESTIVAL_SIGNUP_TIME))
+							{
+								return;
+							}
 							for (DarknessFestival festivalInst : _festivalInstances.values())
 							{
 								if (!festivalInst._npcInsts.isEmpty())
@@ -1806,9 +1829,10 @@ public class SevenSignsFestival
 								}
 							}
 						}
-						catch (Exception e)
+						catch (InterruptedException e)
 						{
-							// Ignore.
+							Thread.currentThread().interrupt();
+							return;
 						}
 					}
 					else
@@ -1817,6 +1841,11 @@ public class SevenSignsFestival
 					}
 				}
 				
+				if (_managerStopping)
+				{
+					return;
+				}
+
 				/* INITIATION */
 				// Set the festival timer to 0, as it is just beginning.
 				long elapsedTime = 0;
@@ -1844,11 +1873,15 @@ public class SevenSignsFestival
 				// Stand by for a short length of time before starting the festival.
 				try
 				{
-					wait(FeatureConfig.ALT_FESTIVAL_FIRST_SPAWN);
+					if (!awaitPhase(FeatureConfig.ALT_FESTIVAL_FIRST_SPAWN))
+					{
+						return;
+					}
 				}
-				catch (Exception e)
+				catch (InterruptedException e)
 				{
-					// Ignore.
+					Thread.currentThread().interrupt();
+					return;
 				}
 				
 				elapsedTime = FeatureConfig.ALT_FESTIVAL_FIRST_SPAWN;
@@ -1867,11 +1900,15 @@ public class SevenSignsFestival
 				// After a short time period, move all idle spawns to the center of the arena.
 				try
 				{
-					wait(FeatureConfig.ALT_FESTIVAL_FIRST_SWARM - FeatureConfig.ALT_FESTIVAL_FIRST_SPAWN);
+					if (!awaitPhase(FeatureConfig.ALT_FESTIVAL_FIRST_SWARM - FeatureConfig.ALT_FESTIVAL_FIRST_SPAWN))
+					{
+						return;
+					}
 				}
-				catch (Exception e)
+				catch (InterruptedException e)
 				{
-					// Ignore.
+					Thread.currentThread().interrupt();
+					return;
 				}
 				
 				elapsedTime += FeatureConfig.ALT_FESTIVAL_FIRST_SWARM - FeatureConfig.ALT_FESTIVAL_FIRST_SPAWN;
@@ -1883,11 +1920,15 @@ public class SevenSignsFestival
 				// Stand by until the time comes for the second spawn.
 				try
 				{
-					wait(FeatureConfig.ALT_FESTIVAL_SECOND_SPAWN - FeatureConfig.ALT_FESTIVAL_FIRST_SWARM);
+					if (!awaitPhase(FeatureConfig.ALT_FESTIVAL_SECOND_SPAWN - FeatureConfig.ALT_FESTIVAL_FIRST_SWARM))
+					{
+						return;
+					}
 				}
-				catch (Exception e)
+				catch (InterruptedException e)
 				{
-					// Ignore.
+					Thread.currentThread().interrupt();
+					return;
 				}
 				
 				// Spawn an extra set of monsters (archers) on the free platforms with
@@ -1912,11 +1953,15 @@ public class SevenSignsFestival
 				// After another short time period, again move all idle spawns to the center of the arena.
 				try
 				{
-					wait(FeatureConfig.ALT_FESTIVAL_SECOND_SWARM - FeatureConfig.ALT_FESTIVAL_SECOND_SPAWN);
+					if (!awaitPhase(FeatureConfig.ALT_FESTIVAL_SECOND_SWARM - FeatureConfig.ALT_FESTIVAL_SECOND_SPAWN))
+					{
+						return;
+					}
 				}
-				catch (Exception e)
+				catch (InterruptedException e)
 				{
-					// Ignore.
+					Thread.currentThread().interrupt();
+					return;
 				}
 				
 				for (DarknessFestival festivalInst : _festivalInstances.values())
@@ -1929,11 +1974,15 @@ public class SevenSignsFestival
 				// Stand by until the time comes for the chests to be spawned.
 				try
 				{
-					wait(FeatureConfig.ALT_FESTIVAL_CHEST_SPAWN - FeatureConfig.ALT_FESTIVAL_SECOND_SWARM);
+					if (!awaitPhase(FeatureConfig.ALT_FESTIVAL_CHEST_SPAWN - FeatureConfig.ALT_FESTIVAL_SECOND_SWARM))
+					{
+						return;
+					}
 				}
-				catch (Exception e)
+				catch (InterruptedException e)
 				{
-					// Ignore.
+					Thread.currentThread().interrupt();
+					return;
 				}
 				
 				// Spawn the festival chests, which enable the team to gain greater rewards
@@ -1949,11 +1998,15 @@ public class SevenSignsFestival
 				// Stand by and wait until it's time to end the festival.
 				try
 				{
-					wait(FeatureConfig.ALT_FESTIVAL_LENGTH - elapsedTime);
+					if (!awaitPhase(FeatureConfig.ALT_FESTIVAL_LENGTH - elapsedTime))
+					{
+						return;
+					}
 				}
-				catch (Exception e)
+				catch (InterruptedException e)
 				{
-					// Ignore.
+					Thread.currentThread().interrupt();
+					return;
 				}
 				
 				// Participants can no longer opt to increase the challenge, as the festival will soon close.
@@ -1980,6 +2033,28 @@ public class SevenSignsFestival
 			}
 		}
 		
+		/** Must hold the runner monitor, as for the original phase waits. */
+		private boolean awaitPhase(long periodMillis) throws InterruptedException
+		{
+			if (periodMillis < 0)
+			{
+				throw new IllegalArgumentException("Negative festival phase duration: " + periodMillis);
+			}
+			final long startNanos = System.nanoTime();
+			while (!_managerStopping)
+			{
+				final long elapsedMillis = (System.nanoTime() - startNanos) / 1_000_000;
+				final long remainingMillis = periodMillis - elapsedMillis;
+				if ((periodMillis > 0) && (remainingMillis <= 0))
+				{
+					return true;
+				}
+				// Period 0 retains the original indefinite wait, but now observes shutdown.
+				wait((periodMillis == 0) ? 500 : Math.min(500, remainingMillis));
+			}
+			return false;
+		}
+
 		/**
 		 * Returns the running instance of a festival for the given Oracle and festivalID.<br>
 		 * A <b>null</b> value is returned if there are no participants in that festival.

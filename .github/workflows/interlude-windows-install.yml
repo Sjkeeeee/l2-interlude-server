@@ -55,6 +55,16 @@ jobs:
           python3 windows-package/build-packages.py --out "$RUNNER_TEMP/l2dex-package" --source-commit "$(git rev-parse HEAD)" --release-tag "$tag"
           archive="$RUNNER_TEMP/l2dex-package/L2Mobius-Interlude-Server.zip"
           python3 tools/ci/check_windows_release.py "$archive"
+          python3 - "$archive" "$GITHUB_SHA" "$tag" <<'PY'
+          import sys
+          import zipfile
+          with zipfile.ZipFile(sys.argv[1]) as archive:
+              versions = archive.read("VERSIONS.txt").decode("utf-8-sig").splitlines()
+          if f"Source commit : {sys.argv[2]}" not in versions:
+              raise SystemExit("Packaged VERSIONS.txt has the wrong source commit")
+          if f"Server        : fork Sjkeeeee/l2-interlude-server, {sys.argv[3]}" not in versions:
+              raise SystemExit("Packaged VERSIONS.txt has the wrong release tag")
+          PY
           echo "sha256=$(sha256sum "$archive" | cut -d ' ' -f1)" >> "$GITHUB_OUTPUT"
       - name: Clean SQL import and Linux boot of the exact release archive
         if: github.event_name == 'push'
@@ -81,8 +91,13 @@ jobs:
           path: ${{ runner.temp }}/l2dex-package
       - name: Install from a new directory and verify the database
         shell: powershell
+        env:
+          ARCHIVE_SHA256: ${{ needs.package.outputs.sha256 }}
         run: |
           $zip = Join-Path $env:RUNNER_TEMP 'l2dex-package/L2Mobius-Interlude-Server.zip'
+          if ((Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash -ine $env:ARCHIVE_SHA256) {
+            throw 'Windows install archive SHA-256 mismatch'
+          }
           & (Join-Path $env:GITHUB_WORKSPACE 'tools/qa/verify_windows_install.ps1') -Archive $zip
 
 
@@ -126,6 +141,13 @@ jobs:
           esac
           if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             echo "Release already exists; asset will not be overwritten." >&2
+            exit 1
+          fi
+          # Creating a release for an existing tag may silently ignore --target.
+          tag_status=0
+          git ls-remote --exit-code --tags origin "refs/tags/$tag" >/dev/null || tag_status=$?
+          if [ "$tag_status" -ne 2 ]; then
+            echo "Tag already exists or could not be checked; refusing to publish." >&2
             exit 1
           fi
           notes="$RUNNER_TEMP/release-notes.md"

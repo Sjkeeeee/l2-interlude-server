@@ -363,6 +363,7 @@ public class Shutdown extends Thread
 		boolean quiescent = GameServer.quiesceNetwork();
 		quiescent &= stopThread(GameTimeTaskManager.getInstance());
 		quiescent &= stopThread(LoginServerThread.getInstance());
+		SevenSignsFestival.getInstance().stopForShutdown();
 		quiescent &= ThreadPool.shutdownForPersistence(STOP_WAIT_MILLIS);
 		if (quiescent)
 		{

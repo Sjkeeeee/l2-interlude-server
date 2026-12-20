@@ -1,4 +1,4 @@
 {
-  "tag": "v-stage9.5-rc1",
-  "description": "Релиз-кандидат L2Dex Interlude x1. Финальная квестовая приёмка и четырёхчасовой прогон ещё не завершены."
+  "tag": "v-final-etalon",
+  "description": "L2Dex Interlude x1. Исправлена остановка потока Seven Signs Festival. 18 первых профессий проверены со штатной сменой класса с Super Haste и без него на v-stage9.5-rc1; длительный тест остановки пройден на кандидате с исправлением. Графический клиент Lineage II для Windows не входил в эти проверки. Сводка: docs/qa/stage10-final-etalon.md."
 }
