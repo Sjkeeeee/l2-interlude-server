@@ -1,0 +1,90 @@
+name: Interlude Retail Grow isolated runtime
+
+on:
+  push:
+    branches: [codex/stage11-grow-selfbuff]
+    paths:
+      - ".github/workflows/interlude-retail-grow-live.yml"
+      - "tools/qa/runtime/RetailGrowLive.java"
+      - "tools/qa/runtime/retail-grow-live.sh"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "baseline = original signed-by-digest archive; contract = this source"
+        required: true
+        default: baseline
+        type: choice
+        options:
+          - baseline
+          - contract
+
+permissions:
+  contents: read
+
+concurrency:
+  group: retail-grow-live-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  native-observation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    env:
+      MODE: ${{ inputs.mode || 'baseline' }}
+      RELEASE_SOURCE: 0a3811346b346b5e920f1ef48491367f2172a823
+      BASELINE_MAIN: 7f778a107794bf1bb0e524e7d6e032495147880c
+      RELEASE_SHA: 1b363a75d59c101cfc9f15e19bcf718e34bd683dd92f5750ee05269ee2139d36
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - name: Install pinned Temurin 27
+        shell: bash
+        env:
+          JDK_URL: https://github.com/adoptium/temurin27-binaries/releases/download/jdk-27.0.1.1%2B4/OpenJDK27U-jdk_x64_linux_hotspot_27.0.1.1_4.tar.gz
+          JDK_SHA256: 005e57ee860978acfeeff1be2b30f770664fe2b941e9b803c61c76992086d107
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/temurin-27.tar.gz"
+          jdk="$RUNNER_TEMP/temurin-27"
+          curl --fail --location --retry 3 --silent --show-error --output "$archive" "$JDK_URL"
+          printf '%s  %s\n' "$JDK_SHA256" "$archive" | sha256sum --check
+          mkdir -p "$jdk"
+          tar --extract --gzip --file "$archive" --directory "$jdk" --strip-components=1
+          printf 'JAVA_HOME=%s\n' "$jdk" >> "$GITHUB_ENV"
+          printf '%s\n' "$jdk/bin" >> "$GITHUB_PATH"
+      - name: Provenance and exact archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          package="$RUNNER_TEMP/l2dex-package/L2Mobius-Interlude-Server.zip"
+          case "$MODE" in
+            baseline)
+              # Prove the existing archive is production-equivalent to the requested 11.1 main.
+              git fetch --no-tags --depth=1 origin "$RELEASE_SOURCE" "$BASELINE_MAIN"
+              git diff --exit-code "$RELEASE_SOURCE" "$BASELINE_MAIN" -- L2J_Mobius_CT_0_Interlude windows-package
+              mkdir -p "$(dirname "$package")"
+              curl -fLSs --retry 3 --max-time 120 \
+                https://github.com/Sjkeeeee/l2-interlude-server/releases/download/v-final-etalon/L2Mobius-Interlude-Server.zip -o "$package"
+              printf '%s  %s\n' "$RELEASE_SHA" "$package" | sha256sum --check
+              commit="$RELEASE_SOURCE"
+              ;;
+            contract)
+              commit=$(git rev-parse HEAD)
+              ant -f L2J_Mobius_CT_0_Interlude/build.xml jar
+              python3 windows-package/build-packages.py --out "$(dirname "$package")" --source-commit "$commit" --release-tag retail-grow-qa
+              ;;
+            *) exit 2 ;;
+          esac
+          printf 'GROW_ARCHIVE=%s\nGROW_ARCHIVE_COMMIT=%s\n' "$package" "$commit" >> "$GITHUB_ENV"
+      - name: Run the disposable loaded-data and packet fixture
+        shell: bash
+        run: bash tools/qa/runtime/retail-grow-live.sh "$GROW_ARCHIVE" "$GROW_ARCHIVE_COMMIT" "$MODE" "$RUNNER_TEMP/retail-grow-observations.txt"
+      - name: Keep observations
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: retail-grow-${{ inputs.mode || 'baseline' }}
+          path: ${{ runner.temp }}/retail-grow-observations.txt
+          if-no-files-found: warn
+          retention-days: 7
