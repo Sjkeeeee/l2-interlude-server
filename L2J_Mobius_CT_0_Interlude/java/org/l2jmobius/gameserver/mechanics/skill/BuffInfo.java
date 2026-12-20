@@ -74,6 +74,10 @@ public class BuffInfo
 	private volatile boolean _isInUse = true;
 	private volatile boolean _finished;
 	private boolean _visualsPublished;
+	// Only set for a successful, continuous Grow effect on an NPC, under its monitor.
+	private boolean _npcGrowth;
+	private boolean _npcGrowthBigBody;
+	private boolean _npcGrowthActive;
 	
 	/**
 	 * Buff Info constructor.
@@ -227,6 +231,7 @@ public class BuffInfo
 		synchronized (_effected)
 		{
 			_isInUse = value;
+			setNpcGrowthActive(value && !_finished);
 		}
 	}
 	
@@ -266,6 +271,7 @@ public class BuffInfo
 			}
 
 			_finished = true;
+			setNpcGrowthActive(false);
 			setFinishType(type);
 			_effected.removeBuffInfoTime(this);
 			cancelTicks();
@@ -295,6 +301,7 @@ public class BuffInfo
 		}
 		
 		boolean update = false;
+		boolean npcGrowth = false;
 		for (AbstractEffect effect : _effects)
 		{
 			if (effect.isInstant() || (_effected.isDead() && !_skill.isPassive()))
@@ -330,6 +337,7 @@ public class BuffInfo
 					scheduleTick(effect);
 				}
 				modifiedStats = _isInUse ? publishStatFuncs(funcs) : List.of();
+				npcGrowth |= _effected.isNpc() && effect.usesGrownNpcCollision();
 				update = true;
 			}
 			_effected.broadcastModifiedStats(modifiedStats);
@@ -348,6 +356,18 @@ public class BuffInfo
 				if (_finished)
 				{
 					return;
+				}
+				if (npcGrowth)
+				{
+					_npcGrowth = true;
+					if (_skill.hasAbnormalVisualEffects())
+					{
+						for (AbnormalVisualEffect effect : _skill.getAbnormalVisualEffects())
+						{
+							_npcGrowthBigBody |= effect == AbnormalVisualEffect.BIG_BODY;
+						}
+					}
+					setNpcGrowthActive(_isInUse);
 				}
 				addAbnormalVisualEffects();
 				_visualsPublished = true;
@@ -486,6 +506,19 @@ public class BuffInfo
 	}
 	
 	/**
+	 * Updates the NPC-owned grow contribution once per BuffInfo transition.
+	 * All callers hold the affected creature's monitor, including publication and removal.
+	 */
+	private void setNpcGrowthActive(boolean active)
+	{
+		if (_npcGrowth && (_npcGrowthActive != active))
+		{
+			_effected.asNpc().updateGrowCollisionContribution(active, _npcGrowthBigBody);
+			_npcGrowthActive = active;
+		}
+	}
+	
+	/**
 	 * Applies all the abnormal visual effects to the effected.<br>
 	 * Prevents multiple updates.
 	 */
@@ -493,7 +526,22 @@ public class BuffInfo
 	{
 		if (_skill.hasAbnormalVisualEffects())
 		{
-			_effected.startAbnormalVisualEffect(false, _skill.getAbnormalVisualEffects());
+			if (_npcGrowthBigBody)
+			{
+				// For Grow on NPCs, BIG_BODY lives with its contributor. A second active Grow
+				// or a script's separate mask bit must survive removal of this effect.
+				for (AbnormalVisualEffect effect : _skill.getAbnormalVisualEffects())
+				{
+					if (effect != AbnormalVisualEffect.BIG_BODY)
+					{
+						_effected.startAbnormalVisualEffect(false, effect);
+					}
+				}
+			}
+			else
+			{
+				_effected.startAbnormalVisualEffect(false, _skill.getAbnormalVisualEffects());
+			}
 		}
 		
 		if (_effected.isPlayer() && _skill.hasAbnormalVisualEffectsEvent())
@@ -521,7 +569,22 @@ public class BuffInfo
 		
 		if (_skill.hasAbnormalVisualEffects())
 		{
-			_effected.stopAbnormalVisualEffect(false, _skill.getAbnormalVisualEffects());
+			if (_npcGrowthBigBody)
+			{
+				// For Grow on NPCs, BIG_BODY lives with its contributor. A second active Grow
+				// or a script's separate mask bit must survive removal of this effect.
+				for (AbnormalVisualEffect effect : _skill.getAbnormalVisualEffects())
+				{
+					if (effect != AbnormalVisualEffect.BIG_BODY)
+					{
+						_effected.stopAbnormalVisualEffect(false, effect);
+					}
+				}
+			}
+			else
+			{
+				_effected.stopAbnormalVisualEffect(false, _skill.getAbnormalVisualEffects());
+			}
 		}
 		
 		if (_effected.isPlayer() && _skill.hasAbnormalVisualEffectsEvent())

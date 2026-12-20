@@ -100,6 +100,7 @@ import org.l2jmobius.gameserver.mechanics.sevensigns.SevenSigns;
 import org.l2jmobius.gameserver.mechanics.sevensigns.SevenSignsFestival;
 import org.l2jmobius.gameserver.mechanics.siege.Castle;
 import org.l2jmobius.gameserver.mechanics.siege.clanhalls.SiegableHall;
+import org.l2jmobius.gameserver.mechanics.skill.AbnormalVisualEffect;
 import org.l2jmobius.gameserver.mechanics.skill.Skill;
 import org.l2jmobius.gameserver.mechanics.stats.Formulas;
 import org.l2jmobius.gameserver.mechanics.variables.NpcVariables;
@@ -160,8 +161,12 @@ public class Npc extends Creature
 	private int _currentLHandId; // Normally this shouldn't change from the template, but there exist exceptions.
 	private int _currentRHandId; // Normally this shouldn't change from the template, but there exist exceptions.
 	private int _currentEnchant; // Normally this shouldn't change from the template, but there exist exceptions.
-	private double _currentCollisionHeight; // Used for npc grow effect skills.
-	private double _currentCollisionRadius; // Used for npc grow effect skills.
+	private volatile double _currentCollisionHeight;
+	private volatile double _currentCollisionRadius;
+	// Each published Grow BuffInfo contributes once. Never overwrite the underlying dimensions:
+	// when the last effect ends, current (including scripted) base dimensions are still intact.
+	private volatile int _growCollisionEffects;
+	private volatile int _growBigBodyEffects;
 	
 	private int _soulshotamount = 0;
 	private int _spiritshotamount = 0;
@@ -1531,24 +1536,73 @@ public class Npc extends Creature
 		return getTemplate().isTargetable();
 	}
 	
-	public void setCollisionHeight(double height)
+	public synchronized void setCollisionHeight(double height)
 	{
 		_currentCollisionHeight = height;
 	}
 	
-	public void setCollisionRadius(double radius)
+	public synchronized void setCollisionRadius(double radius)
 	{
 		_currentCollisionRadius = radius;
 	}
 	
+	private static double growthDimension(double base, double grown)
+	{
+		return (Double.isFinite(grown) && (grown > 0)) ? grown : base;
+	}
+	
 	public double getCollisionHeight()
 	{
-		return _currentCollisionHeight;
+		return _growCollisionEffects == 0 ? _currentCollisionHeight : growthDimension(_currentCollisionHeight, getTemplate().getCollisionHeightGrown());
 	}
 	
 	public double getCollisionRadius()
 	{
-		return _currentCollisionRadius;
+		return _growCollisionEffects == 0 ? _currentCollisionRadius : growthDimension(_currentCollisionRadius, getTemplate().getCollisionRadiusGrown());
+	}
+	
+	/**
+	 * Called by the owner BuffInfo inside its existing NPC publication lock.
+	 * Grow visual ownership is kept separate from manually set abnormal mask bits.
+	 */
+	public synchronized void updateGrowCollisionContribution(boolean add, boolean bigBody)
+	{
+		final int delta = add ? 1 : -1;
+		_growCollisionEffects += delta;
+		if (bigBody)
+		{
+			_growBigBodyEffects += delta;
+		}
+	}
+	
+	@Override
+	public int getAbnormalVisualEffects()
+	{
+		final int mask = super.getAbnormalVisualEffects();
+		return _growBigBodyEffects == 0 ? mask : mask | AbnormalVisualEffect.BIG_BODY.getMask();
+	}
+	
+	@Override
+	public boolean hasAbnormalVisualEffect(AbnormalVisualEffect effect)
+	{
+		return ((effect == AbnormalVisualEffect.BIG_BODY) && (_growBigBodyEffects > 0)) || super.hasAbnormalVisualEffect(effect);
+	}
+	
+	/**
+	 * Capture geometry and mask in one state; NpcInfo writes these dimensions twice.
+	 * The packet may be constructed before the effect changes and encoded afterwards.
+	 */
+	public synchronized ClientCollisionState getClientCollisionState()
+	{
+		final int mask = getAbnormalVisualEffects();
+		final boolean growing = _growCollisionEffects > 0;
+		final double radius = growing ? getCollisionRadius() : getTemplate().getFCollisionRadius();
+		final double height = growing ? getCollisionHeight() : getTemplate().getFCollisionHeight();
+		return new ClientCollisionState(radius, height, isInvisible() ? mask | AbnormalVisualEffect.STEALTH.getMask() : mask);
+	}
+	
+	public record ClientCollisionState(double radius, double height, int abnormalMask)
+	{
 	}
 	
 	@Override

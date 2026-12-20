@@ -23,7 +23,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: retail-grow-live-${{ github.ref }}
+  group: retail-grow-live-${{ github.ref }}-${{ inputs.mode || 'contract' }}
   cancel-in-progress: false
 
 jobs:
@@ -31,7 +31,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     env:
-      MODE: ${{ inputs.mode || 'natural' }}
+      MODE: ${{ inputs.mode || 'contract' }}
       RELEASE_SOURCE: 0a3811346b346b5e920f1ef48491367f2172a823
       BASELINE_MAIN: 7f778a107794bf1bb0e524e7d6e032495147880c
       RELEASE_SHA: 1b363a75d59c101cfc9f15e19bcf718e34bd683dd92f5750ee05269ee2139d36
@@ -99,7 +99,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: retail-grow-${{ inputs.mode || 'natural' }}
+          name: retail-grow-${{ inputs.mode || 'contract' }}
           path: |
             ${{ runner.temp }}/retail-grow-observations.txt
             ${{ runner.temp }}/retail-grow-natural.txt

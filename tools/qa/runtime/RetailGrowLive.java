@@ -69,7 +69,11 @@ public class RetailGrowLive
 		// With the released multilingual default disabled, serialization needs no recipient.
 		// A real NpcInfo object writes a native body. No header, client handshake, network send
 		// or game-client rendering is claimed by this in-process comparison.
-		final var wire = new AbstractNpcInfo.NpcInfo(npc, npc);
+		return decodeNpcInfo(npc, new AbstractNpcInfo.NpcInfo(npc, npc));
+	}
+
+	private static Packet decodeNpcInfo(Monster npc, AbstractNpcInfo.NpcInfo wire)
+	{
 		final var buffer = new WriteBuffer(POOL, wire.getClass());
 		byte[] raw;
 		try
@@ -223,6 +227,48 @@ public class RetailGrowLive
 			close(end.defence, before.defence) && end.maxHp == before.maxHp, "base stats after totem removal " + skillId);
 	}
 
+	private static void verifyOverlap(boolean ogreFirstToRemove) throws InterruptedException
+	{
+		final NpcTemplate t = NpcData.getInstance().getTemplate(20554);
+		final Skill ogre = SkillData.getInstance().getSkill(4091, 1);
+		final Skill might = SkillData.getInstance().getSkill(4028, 1);
+		final List<Packet> refreshes = new ArrayList<>();
+		final Monster npc = new Monster(t)
+		{
+			@Override
+			public void updateAbnormalEffect()
+			{
+				refreshes.add(decodeNpcInfo(this));
+				super.updateAbnormalEffect();
+			}
+		};
+		npc.setCurrentHp(npc.getMaxHp());
+		npc.setCollisionRadius(19);
+		npc.setCollisionHeight(41);
+		final AbstractNpcInfo.NpcInfo preconstructed = new AbstractNpcInfo.NpcInfo(npc, npc);
+		ogre.applyEffects(npc, npc);
+		might.applyEffects(npc, npc);
+		await(() -> npc.isAffectedBySkill(4091) && npc.isAffectedBySkill(4028), 1000, "overlapping Grow applied");
+		final Packet delayed = decodeNpcInfo(npc, preconstructed);
+		check(close(delayed.radius, 20) && close(delayed.height, 48) && (delayed.mask & BIG) != 0,
+			"preconstructed NpcInfo encoded the wrong active grow state");
+		final int first = ogreFirstToRemove ? 4091 : 4028;
+		final int last = ogreFirstToRemove ? 4028 : 4091;
+		npc.stopSkillEffects(SkillFinishType.REMOVED, first);
+		check(npc.isAffectedBySkill(last) && close(npc.getCollisionRadius(), 20) &&
+			close(npc.getCollisionHeight(), 48) && (capture(npc).mask & BIG) != 0,
+			"first removal discarded the other Grow effect");
+		npc.stopSkillEffects(SkillFinishType.REMOVED, last);
+		check(close(npc.getCollisionRadius(), 19) && close(npc.getCollisionHeight(), 41), "scripted base dimensions lost");
+		final Packet ended = decodeNpcInfo(npc);
+		check(close(ended.radius, 17) && close(ended.height, 39) && (ended.mask & BIG) == 0,
+			"outside Grow the protocol must keep its legacy template dimensions");
+		check(refreshes.stream().anyMatch(x -> close(x.radius, 20) && close(x.height, 48) && (x.mask & BIG) != 0)
+			&& refreshes.stream().anyMatch(x -> close(x.radius, 17) && close(x.height, 39) && (x.mask & BIG) == 0),
+			"observer refresh never saw coherent effect start and finish");
+		System.out.printf("RETAIL_GROW_OVERLAP removed_first=%d final_actor=19x41 deferred_packet=yes refresh=yes%n", first);
+	}
+
 	public static void main(String[] args) throws Exception
 	{
 		try
@@ -281,6 +327,11 @@ public class RetailGrowLive
 		// Baseline captures observed behavior instead of requiring a particular bug to be present.
 		// Contract mode is an opt-in post-fix regression gate.
 		check(args[0].equals("baseline") || differences.isEmpty(), "Growth contract differences: " + differences);
+		if (args[0].equals("contract"))
+		{
+			verifyOverlap(true);
+			verifyOverlap(false);
+		}
 		System.out.println("RETAIL_GROW_FIXTURE_COMPLETE");
 	}
 }

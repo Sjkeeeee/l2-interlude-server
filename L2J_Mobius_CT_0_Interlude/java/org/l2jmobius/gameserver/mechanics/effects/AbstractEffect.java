@@ -183,6 +183,15 @@ public abstract class AbstractEffect
 	}
 	
 	/**
+	 * Whether this continuous effect contributes the template's grown NPC collision.
+	 * The contribution belongs to the applied BuffInfo, not to this shared handler.
+	 */
+	public boolean usesGrownNpcCollision()
+	{
+		return false;
+	}
+	
+	/**
 	 * Verify if the buff can start.<br>
 	 * Used for continuous effects.
 	 * @param effector
