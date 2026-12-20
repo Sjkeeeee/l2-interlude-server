@@ -15,7 +15,7 @@ permissions:
 
 concurrency:
   group: stage12-3-profession-evidence-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   quest-runtime:
@@ -37,7 +37,7 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
-          fetch-depth: 2
+          fetch-depth: 0
       - name: Install pinned Java and isolated database tools
         shell: bash
         env:
