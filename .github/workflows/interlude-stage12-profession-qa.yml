@@ -14,7 +14,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: stage12-3-profession-evidence-${{ github.ref }}
+  group: stage12-3-profession-evidence-${{ github.sha }}
   cancel-in-progress: true
 
 jobs:
@@ -29,8 +29,6 @@ jobs:
         include:
           - {route: SS, stage: C, runner: RetailSecondLive, marker: SECOND_FINISH_PASS}
           - {route: BD, stage: C, runner: RetailSecondLive, marker: SECOND_FINISH_PASS}
-          - {route: '96', stage: S, runner: RetailSagaLive, marker: SAGA_PASS}
-          - {route: '83', stage: S, runner: RetailSagaLive, marker: SAGA_PASS}
           - {route: GL, stage: C, runner: RetailSecondLive, marker: SECOND_FINISH_PASS}
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd

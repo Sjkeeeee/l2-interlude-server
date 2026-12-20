@@ -31,19 +31,20 @@ final class RetailLoadout {
     static void stageS(Player p){
         equip(p,6583,6373,6374,6375,6376,6377,6378,6656,6659,6657,6658,6660);shots(p,1467);
     }
-    static void supportRecovery(Player p) throws InterruptedException {
+    static void supportRecovery(Player p) throws InterruptedException { supportRecovery(p,0.79); }
+    static void supportRecovery(Player p,double target) throws InterruptedException {
         isolated();
         if(p.isDead())throw new IllegalStateException("support recovery cannot resurrect actor");
         var heal=SkillData.getInstance().getSkill(1217,29);
         if(heal==null)throw new IllegalStateException("missing Shillien Elder Greater Heal 29");
         double before=p.getCurrentHp();
-        for(int i=0;i<8 && p.getCurrentHp()<p.getMaxHp()*0.79;i++){
+        for(int i=0;i<8 && p.getCurrentHp()<p.getMaxHp()*target;i++){
             // QA support uses the server effect, not a forged quest/combat outcome.
             heal.applyEffects(p,p);
             Thread.sleep(250);
         }
         System.out.println("RETAIL_12_SUPPORT_RECOVERY skill=1217/29 before="+before+" after="+p.getCurrentHp()+" max="+p.getMaxHp());
-        if(p.getCurrentHp()<p.getMaxHp()*0.74)throw new IllegalStateException("native healer effect did not restore HP");
+        if(p.getCurrentHp()<p.getMaxHp()*(target-0.05))throw new IllegalStateException("native healer effect did not restore HP");
     }
     static void supply(Player p,int shot){
         isolated();

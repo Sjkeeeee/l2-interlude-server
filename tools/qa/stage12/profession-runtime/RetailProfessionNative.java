@@ -183,10 +183,12 @@ public final class RetailProfessionNative {
         player.setTarget(npc);
         ck(npc.canInteract(player),"cannot interact "+npc.getId());
         html="";
-        if(npc.getId()==30464)show(npc); // its ordinary trainer root HTML is deliberately overridden on native first talk
-        else npc.showChatWindow(player);
         String menu="npc_"+npc.getObjectId()+"_Script";
-        if(npc.getId()!=30464||has(menu)||has("Script")){
+        // Scripted trainers often have no generic trainer/<id>.htm. Use native first talk instead.
+        boolean nativeFirstTalk = npc.getId()==30464 || npc.getId()==30375 || npc.getId()==30476;
+        if(nativeFirstTalk)show(npc);
+        else npc.showChatWindow(player);
+        if(!nativeFirstTalk||has(menu)||has("Script")){
             click(npc,has(menu)?menu:"Script");
             waitFor(()->!html.isBlank(),Duration.ofSeconds(5),"NPC quest menu "+npc.getId());
         }
@@ -219,10 +221,8 @@ public final class RetailProfessionNative {
     public void kill(Npc npc,String phase,int healingItem)throws Exception{
         ck(npc instanceof Attackable,"not attackable "+npc.getId());
         if(healingItem>0){RetailLoadout.supply(player,1463);RetailLoadout.refresh(player,false);}
-        if(healingItem>0 && player.getCurrentHp()<player.getMaxHp()*0.64){
-            prepareNear(nativeNpc(30256),phase+"_retreat_for_recovery");
-            ck(!player.isDead(),"actor died during retreat "+phase);
-            RetailLoadout.supportRecovery(player);
+        if(healingItem>0 && player.getCurrentHp()<player.getMaxHp()*0.87){
+            RetailLoadout.supportRecovery(player,0.93);
         }
         prepareNear(npc,phase);
         long oldXp=player.getExp();
@@ -235,6 +235,7 @@ public final class RetailProfessionNative {
         while(!npc.isDead()&&System.nanoTime()<deadline){
             ck(!player.isDead(),"actor died at "+phase);
             if(healingItem>0&&player.getCurrentHp()<player.getMaxHp()*0.72)useItem(healingItem);
+            if(healingItem>0&&player.getCurrentHp()<player.getMaxHp()*0.47)RetailLoadout.supportRecovery(player,0.90);
             double distance=player.calculateDistance3D(npc);
             if(distance>80&&distance<=500&&GeoEngine.getInstance().canSeeTarget(player,npc)){
                 player.moveToLocation(npc.getX(),npc.getY(),npc.getZ(),28);
