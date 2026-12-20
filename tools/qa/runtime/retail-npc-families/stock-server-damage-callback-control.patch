@@ -1,0 +1,239 @@
+--- a/tools/qa/runtime/retail-grow-natural/RetailGrowNatural.java
++++ b/tools/qa/runtime/retail-grow-natural/RetailGrowNatural.java
+@@ -17,10 +17,12 @@
+     static final String FOCUS = System.getProperty("retail.grow.focus","");
+     static final boolean FOCUS_BLADE = FOCUS.equals("blade_ranged");
+     static final boolean FOCUS_MAGIC_CONTROL = FOCUS.equals("stock_magic_control");
++    static final boolean FOCUS_CALLBACK_CONTROL = FOCUS.equals("stock_callback_control");
++    static final boolean FOCUS_STOCK_CONTROL = FOCUS_MAGIC_CONTROL || FOCUS_CALLBACK_CONTROL;
+     static final boolean FOCUS_RANGED = FOCUS.equals("ol_mahum_ranged") || FOCUS_BLADE;
+-    static final boolean FOCUS_OL = FOCUS_RANGED || FOCUS_MAGIC_CONTROL || FOCUS.equals("ol_mahum");
+-    static final int FOCUS_FIRST = FOCUS_MAGIC_CONTROL ? 21258 : FOCUS_BLADE ? 21524 : 21261;
+-    static final int FOCUS_LAST = FOCUS_MAGIC_CONTROL ? 21259 : FOCUS_BLADE ? 21525 : 21264;
++    static final boolean FOCUS_OL = FOCUS_RANGED || FOCUS_STOCK_CONTROL || FOCUS.equals("ol_mahum");
++    static final int FOCUS_FIRST = FOCUS_STOCK_CONTROL ? 21258 : FOCUS_BLADE ? 21524 : 21261;
++    static final int FOCUS_LAST = FOCUS_STOCK_CONTROL ? 21259 : FOCUS_BLADE ? 21525 : 21264;
+     static final int FOCUS_Z_MIN = FOCUS_BLADE ? -3844 : -2124;
+     static final int FOCUS_Z_MAX = FOCUS_BLADE ? -3444 : -1824;
+     static final int D_LONGBOW=275, D_BONE_ARROW=1341, PREPARED_ARROWS=200;
+@@ -199,6 +201,7 @@
+         long nextStateMs=0;
+         long firstControlHitMs=-1;
+         int controlAttempts=0;
++        boolean directDoseSubmitted=false;
+         while ((System.nanoTime()-start)/1_000_000 < windowMillis) {
+             long now=System.nanoTime();
+             long ms=(now-start)/1_000_000;
+@@ -208,7 +211,8 @@
+                 .map(o -> (Attackable)o).filter(a -> a.isSpawned() && !a.isDead() && olStage(a)).toList();
+             if (found.size()>1) return "ambiguous_polymorph";
+             if (found.isEmpty()) {
+-                if (!actualHit && ms>=(FOCUS_RANGED ? 30_000 : 15_000)) return "no_confirmed_hit_initial";
++                if (!actualHit && ms>=(FOCUS_RANGED ? 30_000 : 15_000))
++                return FOCUS_CALLBACK_CONTROL ? "server_damage_not_observed" : "no_confirmed_hit_initial";
+                 if (now-oidStart>15_000_000_000L) return "subject_disappeared";
+                 Thread.sleep(100);
+                 continue;
+@@ -227,7 +231,7 @@
+             RetailGrowTrace.record("SAMPLE",mob,0,0,0);
+             boolean firstHitNow=!actualHit && RetailGrowTrace.focusTotalHits()>0;
+             actualHit |= firstHitNow;
+-            if (FOCUS_MAGIC_CONTROL && firstHitNow) firstControlHitMs=ms;
++            if (FOCUS_STOCK_CONTROL && firstHitNow) firstControlHitMs=ms;
+             if (FOCUS_RANGED && (firstHitNow || ms>=nextStateMs)) {
+                 rangedState(mob,ms,firstHitNow ? "real_hit_checkpoint" : "state");
+                 nextStateMs=ms+1_000;
+@@ -236,13 +240,30 @@
+                 return "ordinary_arrow_stock_exhausted";
+             if (!actualHit && ms>=(FOCUS_RANGED ? 30_000 : 15_000)) return "no_confirmed_hit_initial";
+             long phaseMs=(now-oidStart)/1_000_000;
+-            if (FOCUS_MAGIC_CONTROL) {
++            if (FOCUS_STOCK_CONTROL) {
+                 if (lastStage==FOCUS_LAST && actualHit && RetailGrowTrace.magicControlAcks()>0)
+                     return "native_transform_"+FOCUS_LAST;
+-                if (actualHit && firstControlHitMs>=0 && ms-firstControlHitMs>=5_000)
++                if (actualHit && firstControlHitMs>=0 && ms-firstControlHitMs>=5_000) {
++                    if (FOCUS_CALLBACK_CONTROL) return RetailGrowTrace.magicControlAcks()>0 ?
++                        "server_damage_callback_without_transform" : "server_damage_without_callback";
+                     return RetailGrowTrace.magicControlAcks()>0 ?
+                         "magic_hit_callback_without_transform" : "magic_hit_without_callback";
+-                if (lastStage==FOCUS_FIRST && !actualHit && controlAttempts<3 &&
++                }
++                if (FOCUS_CALLBACK_CONTROL && lastStage==FOCUS_FIRST && !directDoseSubmitted) {
++                    // Intentional isolated test stimulus: ordinary damage entrypoint, no weapon/cast/action packet.
++                    directDoseSubmitted=true;
++                    final double before=mob.getCurrentHp();
++                    if (Math.abs(before-mob.getMaxHp())>0.001)
++                        return "callback_control_initial_hp_not_full";
++                    System.out.printf(java.util.Locale.ROOT,
++                        "NAT event=SERVER_DAMAGE_APPLY window=%s actor=%d npc=%d obj=%d requested=10 before=%.3f max_hp=%d%n",
++                        RetailGrowTrace.window.name(),player.getObjectId(),mob.getId(),oid,before,mob.getMaxHp());
++                    mob.reduceCurrentHp(10, player, null);
++                    System.out.printf(java.util.Locale.ROOT,
++                        "NAT event=SERVER_DAMAGE_RETURN window=%s actor=%d npc=%d obj=%d before=%.3f after=%.3f spawned=%b%n",
++                        RetailGrowTrace.window.name(),player.getObjectId(),mob.getId(),oid,before,mob.getCurrentHp(),mob.isSpawned());
++                }
++                if (FOCUS_MAGIC_CONTROL && lastStage==FOCUS_FIRST && !actualHit && controlAttempts<3 &&
+                     (lastCommand==0 || now-lastCommand>=2_500_000_000L) && !player.isCastingNow()) {
+                     var wind=player.getKnownSkill(1177);
+                     double dist=player.calculateDistance3D(mob);
+@@ -296,7 +317,7 @@
+         if (!RetailGrowTrace.COHORT.equals(java.util.List.of(FOCUS_FIRST)) ||
+             !"required".equals(System.getProperty("retail.grow.geo","required")))
+             throw new IllegalArgumentException("focused transform requires exactly cohort "+FOCUS_FIRST+" and real geodata");
+-        String name=FOCUS_FIRST+(FOCUS_MAGIC_CONTROL ? "_magic_0" : FOCUS_RANGED ? "_ranged_0" : "_physical_0");
++        String name=FOCUS_FIRST+(FOCUS_CALLBACK_CONTROL ? "_callback_0" : FOCUS_MAGIC_CONTROL ? "_magic_0" : FOCUS_RANGED ? "_ranged_0" : "_physical_0");
+         if (!chooseOlGround(geo)) {
+             System.out.println("NAT begin="+name);
+             System.out.printf("NAT terminal=%s_ground_or_path_invalid window=%s duration_ms=0 planned_ms=%d actor=0%n",FOCUS_BLADE ? "valley" : "outlaw",name,windowMillis);
+@@ -308,23 +329,24 @@
+         player.setRunning();
+         var initial=spawn(FOCUS_FIRST);
+         selectWindow(name);
+-        if (FOCUS_MAGIC_CONTROL) {
++        if (FOCUS_STOCK_CONTROL) {
+             RetailGrowTrace.armMagicControl(initial);
+             System.out.printf(java.util.Locale.ROOT,
+-                "NAT magic_control=loaded_template_only actor=%d npc=%d obj=%d hp=%.3f max_hp=%d skill=1177 level=1 no_shots=yes no_native_spawn_claim=yes%n",
+-                player.getObjectId(),initial.getId(),initial.getObjectId(),initial.getCurrentHp(),initial.getMaxHp());
++                "NAT stock_control=loaded_template_only stimulus=%s actor=%d npc=%d obj=%d hp=%.3f max_hp=%d no_native_spawn_claim=yes%n",
++                FOCUS_CALLBACK_CONTROL ? "server_damage_10_not_combat" : "wind_strike_1177_lv1",player.getObjectId(),initial.getId(),initial.getObjectId(),initial.getCurrentHp(),initial.getMaxHp());
+         }
+         if (FOCUS_RANGED) System.out.printf("NAT ranged_kit=long_bow_%d arrow=%d placement=ordinary_prepositioned_player_ai no_shots=yes%n",D_LONGBOW,D_BONE_ARROW);
+         String reason="fixture_error";
+         try {
+-            reason=FOCUS_MAGIC_CONTROL && Math.abs(initial.getCurrentHp()-initial.getMaxHp())>0.001 ?
+-                "magic_control_initial_hp_not_full" : observeOl(initial);
++            reason=FOCUS_STOCK_CONTROL && Math.abs(initial.getCurrentHp()-initial.getMaxHp())>0.001 ?
++                "stock_control_initial_hp_not_full" : observeOl(initial);
+         } finally {
+             long duration=(System.nanoTime()-RetailGrowTrace.window.start())/1_000_000;
+             RetailGrowTrace.window=null;
+             System.out.printf(java.util.Locale.ROOT,
+-                "NAT terminal=%s window=%s duration_ms=%d planned_ms=%d actor_hp=%.2f actor_max_hp=%d actor=%d real_hits=%d callback_count=%d%n",
+-                reason,name,duration,windowMillis,player.getCurrentHp(),player.getMaxHp(),player.getObjectId(),RetailGrowTrace.focusTotalHits(),RetailGrowTrace.magicControlAcks());
++                "NAT terminal=%s window=%s duration_ms=%d planned_ms=%d actor_hp=%.2f actor_max_hp=%d actor=%d real_hits=%d server_damage_events=%d callback_count=%d%n",
++                reason,name,duration,windowMillis,player.getCurrentHp(),player.getMaxHp(),player.getObjectId(),FOCUS_CALLBACK_CONTROL ? 0 : RetailGrowTrace.focusTotalHits(),
++                FOCUS_CALLBACK_CONTROL ? RetailGrowTrace.focusTotalHits() : 0,RetailGrowTrace.magicControlAcks());
+             player.getAI().setIntentionIdle();
+             player.abortAttack();
+             player.setTarget(null);
+--- a/tools/qa/runtime/retail-grow-natural/RetailGrowTrace.java
++++ b/tools/qa/runtime/retail-grow-natural/RetailGrowTrace.java
+@@ -10,19 +10,21 @@
+     public record Window(String name, long start, int x, int y, int z, Player actor) {}
+     public static volatile Window window;
+     private static final java.util.concurrent.ConcurrentHashMap<Integer,Integer> FOCUS_HITS = new java.util.concurrent.ConcurrentHashMap<>();
+-    private static final boolean FOCUS_OL = java.util.Set.of("ol_mahum","ol_mahum_ranged","blade_ranged","stock_magic_control")
++    private static final boolean FOCUS_OL = java.util.Set.of("ol_mahum","ol_mahum_ranged","blade_ranged","stock_magic_control","stock_callback_control")
+         .contains(System.getProperty("retail.grow.focus",""));
+     private static final boolean MAGIC_CONTROL = "stock_magic_control".equals(System.getProperty("retail.grow.focus"));
++    private static final boolean CALLBACK_CONTROL = "stock_callback_control".equals(System.getProperty("retail.grow.focus"));
++    private static final boolean STOCK_CONTROL = MAGIC_CONTROL || CALLBACK_CONTROL;
+     private static final java.util.concurrent.atomic.AtomicInteger CONTROL_ACKS = new java.util.concurrent.atomic.AtomicInteger();
+     private static volatile Attackable magicControlSubject;
+ 
+     public static void armMagicControl(Attackable a) {
+-        if (MAGIC_CONTROL && a.getId()==21258) magicControlSubject=a;
++        if (STOCK_CONTROL && a.getId()==21258) magicControlSubject=a;
+     }
+     public static int magicControlAcks() { return CONTROL_ACKS.get(); }
+     public static void magicControlCallback(Creature npc, Player p, int damage, boolean summon) {
+         Window w=window;
+-        if (!MAGIC_CONTROL || w==null || npc!=magicControlSubject || p!=w.actor() || summon || damage<=0) return;
++        if (!STOCK_CONTROL || w==null || npc!=magicControlSubject || p!=w.actor() || summon || damage<=0) return;
+         CONTROL_ACKS.incrementAndGet();
+         System.out.printf("NAT event=TRANSFORM_CALLBACK window=%s actor=%d npc=21258 obj=%d damage=%d%n",
+             w.name(),p.getObjectId(),npc.getObjectId(),damage);
+@@ -36,7 +38,7 @@
+ 
+     private static boolean tracked(int id) {
+         return COHORT.contains(id) || COHORT.contains(21261) && id >= 21262 && id <= 21264 ||
+-            COHORT.contains(21524) && id==21525 || MAGIC_CONTROL && id==21259;
++            COHORT.contains(21524) && id==21525 || STOCK_CONTROL && id==21259;
+     }
+     public static void record(String event, Creature c, int skill, int displaySkill, int target) {
+         Window w = window;
+--- a/tools/qa/runtime/retail-grow-natural/retail-grow-natural.sh
++++ b/tools/qa/runtime/retail-grow-natural/retail-grow-natural.sh
+@@ -17,8 +17,8 @@
+   coords=("${NAT_FOCUS_X:-90750}" "${NAT_FOCUS_Y:--19250}" "${NAT_FOCUS_Z:--1974}" 0 0)
+   for n in "${coords[@]}"; do [[ $n =~ ^-?[0-9]{1,6}$ ]] || exit 2; done
+   tile_name=22_17.l2j
+-elif [[ "$focus" == stock_magic_control ]]; then
+-  [[ "$cohort" == 21258 && "$geo_mode" == required ]] || { echo 'Stock magic control requires NAT_COHORT=21258 and geodata' >&2; exit 2; }
++elif [[ "$focus" == stock_magic_control || "$focus" == stock_callback_control ]]; then
++  [[ "$cohort" == 21258 && "$geo_mode" == required ]] || { echo 'Stock control requires NAT_COHORT=21258 and geodata' >&2; exit 2; }
+   coords=("${NAT_FOCUS_X:-90750}" "${NAT_FOCUS_Y:--19250}" "${NAT_FOCUS_Z:--1974}" 0 0)
+   for n in "${coords[@]}"; do [[ $n =~ ^-?[0-9]{1,6}$ ]] || exit 2; done
+   tile_name=22_17.l2j
+@@ -101,7 +101,7 @@
+   echo "Missing $tile_name; supply approved NAT_GEO_TILE and SHA-256." >&2
+   exit 1
+ fi
+-if [[ "$focus" == ol_mahum || "$focus" == ol_mahum_ranged || "$focus" == stock_magic_control ]]; then
++if [[ "$focus" == ol_mahum || "$focus" == ol_mahum_ranged || "$focus" == stock_magic_control || "$focus" == stock_callback_control ]]; then
+   [[ "$geo_digest" == b5bf773f441480ddb74d9cfdaeb73327e791f816ed2d51f00623fcd1f4892d7c ]]
+   [[ $(stat -c%s "$geo_tile") == 6619788 ]]
+ elif [[ "$focus" == blade_ranged ]]; then
+@@ -183,7 +183,7 @@
+ IFS=, read -ra ids <<< "$cohort"
+ windows=0
+ for id in "${ids[@]}"; do if [[ "$id" == 21261 ]]; then ((windows+=2)); else ((windows+=4)); fi; done
+-[[ "$focus" != ol_mahum && "$focus" != ol_mahum_ranged && "$focus" != blade_ranged && "$focus" != stock_magic_control ]] || windows=1
++[[ "$focus" != ol_mahum && "$focus" != ol_mahum_ranged && "$focus" != blade_ranged && "$focus" != stock_magic_control && "$focus" != stock_callback_control ]] || windows=1
+ runtime_limit=$(( windows * 10#$seconds + 240 ))
+ ((runtime_limit <= 6000)) || { echo 'Split cohort into smaller sequential shards.' >&2; exit 2; }
+ (cd "$server/game" && exec timeout --signal=TERM --kill-after=45 "${runtime_limit}s" \
+--- a/tools/qa/runtime/retail-grow-natural/summarize.py
++++ b/tools/qa/runtime/retail-grow-natural/summarize.py
+@@ -68,16 +68,32 @@
+                     and (not need_hit or first_hit is not None and int(r["ms"]) >= first_hit)
+                     and ((mode == "far" and r["near"] == "0" and float(r["dist"]) > 1000)
+                          or (mode != "far" and r["near"] != "0" and r["los"] == "true")))
+-    positive_control = origin == "21258" and mode == "magic"
++    positive_control = origin == "21258" and mode in {"magic", "callback"}
++    is_callback_control = origin == "21258" and mode == "callback"
+     first_oid = str(stage_objects[key][0]) if stage_objects[key] else ""
+     callback_match = any(r["event"] == "TRANSFORM_CALLBACK" and r["obj"] == first_oid and
+-                         r["actor"] == terminal.get("actor") and int(r["damage"]) > 0 for r in all_rows)
++                         r["actor"] == terminal.get("actor") and
++                         (int(r["damage"]) == 10 if is_callback_control else int(r["damage"]) > 0) for r in all_rows)
+     stock_magic_hit = any(r["obj"] == first_oid and r["skill"] == "1177" for r in matching_hits)
+     chain_proven = expected is not None and poly_valid and len(set(stage_objects[key])) == len(expected) and bool(matching_hits)
+-    if positive_control:
++    dose_rows = [r for r in all_rows if r["event"] == "SERVER_DAMAGE_APPLY" and
++                 r["obj"] == first_oid and r["actor"] == terminal.get("actor") and r["requested"] == "10"
++                 and float(r["before"]) == float(r["max_hp"])]
++    direct_damage = any(r["event"] == "SERVER_DAMAGE" and r["obj"] == first_oid and
++                        r["target"] == terminal.get("actor") for r in all_rows)
++    direct_returns = [r for r in all_rows if r["event"] == "SERVER_DAMAGE_RETURN" and r["obj"] == first_oid and
++                      r["actor"] == terminal.get("actor")]
++    direct_return = len(direct_returns) == 1
++    old_hp_delta = (float(direct_returns[0]["before"]) - float(direct_returns[0]["after"])) if direct_return else None
++    if is_callback_control:
++        chain_proven = (poly_valid and len(set(stage_objects[key])) == 2 and callback_match and
++                        len(dose_rows)==1 and direct_damage and direct_return and
++                        terminal.get("terminal") == "native_transform_21259")
++    elif positive_control:
+         chain_proven &= callback_match and stock_magic_hit and terminal.get("terminal") == "native_transform_21259"
+     if positive_control and chain_proven:
+-        state = "OBSERVED_STOCK_MAGIC_TRANSFORM_CONTROL"
++        state = ("OBSERVED_STOCK_SERVER_DAMAGE_CALLBACK_CONTROL" if is_callback_control else
++                 "OBSERVED_STOCK_MAGIC_TRANSFORM_CONTROL")
+     elif not terminal or not eligible or not poly_valid or (need_hit and not matching_hits) or (mode in {"far", "near"} and hits):
+         state = "INCONCLUSIVE_CONTROL"
+     elif casts:
+@@ -93,7 +109,11 @@
+                 "native_hits_on_subject": dict(hits), "qualified_thinks_by_stage": dict(stage_think), "native_stage_sequence": stage_seq[key], "native_stage_objects": stage_objects[key],
+                 "native_transform_proven": chain_proven,
+                 "stock_template_control_only": positive_control,
+-                "stock_magic_matching_callback": positive_control and callback_match,
++                "stock_magic_matching_callback": positive_control and not is_callback_control and callback_match,
++                "stock_server_damage_control_only": is_callback_control,
++                "stock_server_damage_matching_callback": is_callback_control and callback_match,
++                "stock_server_damage_observed": is_callback_control and len(dose_rows)==1 and direct_damage and direct_return,
++                "stock_server_original_object_hp_delta": old_hp_delta if is_callback_control else None,
+                 "broadcasts": {"/".join(pair): n for pair, n in casts.items()},
+                 "last_sample_ms": max((int(r["ms"]) for r in rows), default=0)}
+ scope = "geodata_observation" if build.get("geodata") == "required" and re.fullmatch(r"[a-f0-9]{64}", build.get("geodata_sha256", "")) else "no_release_claim"
