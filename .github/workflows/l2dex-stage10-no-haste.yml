@@ -3,14 +3,14 @@ name: L2Dex no-Super-Haste first professions
 on:
   push:
     branches: [dot/stage10-final-etalon]
-    paths: ['docs/qa/first-class-no-haste-start.md', 'docs/qa/first-class-no-haste-hunt.md', 'docs/qa/first-class-no-haste-casters.md', 'docs/qa/first-class-no-haste-field.md', 'docs/qa/first-class-no-haste-warrior.md', 'docs/qa/first-class-no-haste-recovery.md']
+    paths: ['docs/qa/first-class-no-haste-start.md', 'docs/qa/first-class-no-haste-hunt.md', 'docs/qa/first-class-no-haste-casters.md', 'docs/qa/first-class-no-haste-field.md', 'docs/qa/first-class-no-haste-warrior.md', 'docs/qa/first-class-no-haste-shop.md', 'docs/qa/first-class-no-haste-recovery.md']
 
 permissions:
   contents: read
   actions: read
 
 concurrency:
-  group: "l2dex-stage10-no-haste-${{ startsWith(github.event.head_commit.message, 'Start verified no-Haste wave: survival pilot') && 'pilot' || startsWith(github.event.head_commit.message, 'Start verified no-Haste wave: caster batch') && 'casters' || startsWith(github.event.head_commit.message, 'Start verified no-Haste wave: field retry') && 'field' || startsWith(github.event.head_commit.message, 'Start verified no-Haste wave: warrior retry') && 'warrior' || startsWith(github.event.head_commit.message, 'Start verified no-Haste wave: caster recovery') && 'recovery' || 'full' }}"
+  group: "l2dex-stage10-no-haste-${{ startsWith(github.event.head_commit.message, 'Start verified no-Haste wave: survival pilot') && 'pilot' || startsWith(github.event.head_commit.message, 'Start verified no-Haste wave: caster batch') && 'casters' || startsWith(github.event.head_commit.message, 'Start verified no-Haste wave: field retry') && 'field' || startsWith(github.event.head_commit.message, 'Start verified no-Haste wave: warrior retry') && 'warrior' || startsWith(github.event.head_commit.message, 'Start verified no-Haste wave: shop proof') && 'shop' || startsWith(github.event.head_commit.message, 'Start verified no-Haste wave: caster recovery') && 'recovery' || 'full' }}"
   cancel-in-progress: false
 
 jobs:
@@ -33,6 +33,7 @@ jobs:
             'Start verified no-Haste wave: caster batch'*) ids='[408,412,413,416]' ;;
             'Start verified no-Haste wave: field retry'*) ids='[402,403,406,407,410,413,416]' ;;
             'Start verified no-Haste wave: warrior retry'*) ids='[401]' ;;
+            'Start verified no-Haste wave: shop proof'*) ids='[418]' ;;
             'Start verified no-Haste wave: caster recovery'*) ids='[408,412]' ;;
             *) ids='[401,402,403,404,405,406,407,408,409,410,411,412,413,414,415,416,418]' ;;
           esac
@@ -339,18 +340,19 @@ jobs:
                       # A quiet spawn window is not a quest failure. Keep the normal
                       # respawn and drop rates; extend the fixture's observation only.
                       quester.HUNT_IDLE_SECONDS = 260
+                      hp_item,hp_effect=(1061,2032) if args.quest==418 else (1539,2037)
                       async def native_healing():
                           # The server controls consumption, cooldown and healing.
                           while not me.is_dead:
-                              if client.world.hp_percent() <= 78 and 2037 not in effects():
-                                  potion = next((i for i in client.world.inventory.values() if i.item_id == 1539), None)
+                              if client.world.hp_percent() <= 78 and hp_effect not in effects():
+                                  potion = next((i for i in client.world.inventory.values() if i.item_id == hp_item), None)
                                   if potion is None:
                                       print(f"Q{args.quest} healing supply exhausted",flush=True)
                                       return
-                                  before = client.world.item_count(1539)
+                                  before = client.world.item_count(hp_item)
                                   await client.use_item(potion.object_id)
                                   await asyncio.sleep(2)
-                                  after = client.world.item_count(1539)
+                                  after = client.world.item_count(hp_item)
                                   if after < before:
                                       print(f"Q{args.quest} NATIVE_HP_POTION consumed={before-after} remaining={after}",flush=True)
                                   await asyncio.sleep(10)
@@ -490,6 +492,42 @@ jobs:
                       await obtain_newbie()
                       assert_no_haste()
                       print(f"Q{args.quest} NO_SUPER_HASTE_VERIFIED skill=absent effect=absent",flush=True)
+                      if args.quest==418:
+                          # No HP potions granted to this actor; buy from the actual vendor.
+                          if client.world.item_count(1061) or client.world.item_count(1539):
+                              raise RuntimeError("Unexpected starter HP potions")
+                          nx,ny,nz=79451,54973,-1541
+                          moved,why=await quester._travel_for_quest(controller,nx,ny,nz,lambda:False,stop_at=80)
+                          if not moved:
+                              raise RuntimeError(f"Sara approach failed: {why}")
+                          sara=await quester._wait_visible(client,30180,nx,ny,nz,timeout=12)
+                          if sara is None:
+                              raise RuntimeError("Sara not visible")
+                          in_range,_=await ensure_interact_range(client,sara,aborting=lambda:False)
+                          if not in_range:
+                              raise RuntimeError("Sara not in interact range")
+                          html=await open_npc_html(client,sara.object_id) or ""
+                          buy=re.search(r'bypass(?:\s+-h)?\s+(npc_' + str(sara.object_id) + r'_Buy\s+3018000)\b',html,re.I)
+                          if not buy:
+                              raise RuntimeError("Sara did not offer native consumables window")
+                          client.clear_buylist()
+                          await client.bypass(buy[1])
+                          buylist=await client.wait_buylist(timeout=6)
+                          if buylist is None or buylist.list_id!=3018000:
+                              raise RuntimeError("Unexpected BuyList for Sara")
+                          offer=next((x for x in buylist.items if x.item_id==1061 and x.price>0),None)
+                          adena_before=client.world.item_count(57)
+                          if offer is None or offer.price*100>min(adena_before,buylist.money)-50000:
+                              raise RuntimeError("Missing or unaffordable native HP potion offer")
+                          await client.buy_items(buylist.list_id,[(1061,100)])
+                          async with asyncio.timeout(12):
+                              while client.world.item_count(1061)!=100 or client.world.item_count(57)>=adena_before:
+                                  await asyncio.sleep(.2)
+                          spent=adena_before-client.world.item_count(57)
+                          if spent!=100*offer.price:
+                              raise RuntimeError(f"Native shop payment mismatch: quoted={100*offer.price} spent={spent}")
+                          print(f"Q418 NATIVE_HP_SHOP_VERIFIED merchant=30180 potion=1061 qty=100 adena_spent={spent}",flush=True)
+                          assert_no_haste()
                       initial_coupons = client.world.item_count(8869)
                       original_change = quester._do_class_change
                       async def guarded_change(c, q, aborting, *extra, **options):
@@ -690,7 +728,8 @@ jobs:
           if [[ "$PROFILE_QUEST" == 415 ]]; then PROFILE_WEAPON=256; PROFILE_GEAR=256,27,33,45,40,50; fi
           export PROFILE_GEAR PROFILE_SHOT
           IFS=',' read -r -a equip <<< "$PROFILE_GEAR"
-          items=(57:200000 "$PROFILE_SHOT:1500" 1539:150)
+          items=(57:200000 "$PROFILE_SHOT:1500")
+          if [[ "$PROFILE_QUEST" != 418 ]]; then items+=(1539:150); fi
           for item in "${equip[@]}"; do items+=("$item:1"); done
           python3 "$qa/profession-target-online.py" "$d/qa-accounts/$char.yaml" "$d/target-ready" &
           prep_target=$!
