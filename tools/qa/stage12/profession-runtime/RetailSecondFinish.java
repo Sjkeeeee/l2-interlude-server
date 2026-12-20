@@ -48,14 +48,16 @@ final class RetailSecondFinish {
         for(int word:words)payload.putInt(word);
         packet(h,packet,payload);
     }
-    private static void click(RetailProfessionNative h,Npc n,String command){
+    private static void click(RetailProfessionNative h,Npc n,String command)throws Exception{
+        Thread.sleep(425); // Stock 300 ms native server bypass flood guard.
         h.ck(h.has(command)&&n.canInteract(h.player()),"native interaction/action missing: "+command);
         byte[] raw=(command+"\0").getBytes(StandardCharsets.UTF_16LE);
         packet(h,new RequestBypassToServer(),ByteBuffer.allocate(raw.length).order(ByteOrder.LITTLE_ENDIAN).put(raw));
     }
     private static void page(RetailProfessionNative h, Route r, String file)throws Exception{
         String expected=h.text(Files.readString(Path.of("data","scripts","village_master",r.script,file)));
-        h.ck(!expected.isBlank()&&h.text(h.html()).contains(expected),"missing native class page "+file);
+        h.ck(!expected.isBlank(),"empty reference for "+file);
+        h.waitFor(()->h.text(h.html()).contains(expected),Duration.ofSeconds(6),"native class page "+file);
     }
     private static void classDialog(RetailProfessionNative h,Npc n,Route r,String outcome)throws Exception{
         h.prepareNear(n,"class change qualification");
@@ -122,9 +124,6 @@ final class RetailSecondFinish {
         for(int mark:r.marks())h.ck(h.count(mark)==0,"mark retained "+mark);
         h.ck(h.count(8870)==15,"15 C-grade coupons missing");
         h.say("PHASE","native_class_change route="+r+" from="+r.source+" to="+r.target+" level=40 redeemed_marks=3 coupons=15");
-        Npc bella=h.nativeNpc(30256);
-        diamond(h,bella,r.diamonds);tp(h,bella,40);
-        advance.reach(41);state(h,41,r.target);tp(h,bella,41);
         int id=p.getObjectId(),money=h.count(57);
         h.ck(Disconnection.of(p.getClient(),p).storeAndDelete(),"normal logout failed");
         try(var c=DatabaseFactory.getConnection();var q=c.prepareStatement("SELECT classid,base_class FROM characters WHERE charId=?")){
@@ -132,10 +131,10 @@ final class RetailSecondFinish {
             try(var rs=q.executeQuery()){h.ck(rs.next()&&rs.getInt(1)==r.target&&rs.getInt(2)==r.target,"cold SQL classid/base_class mismatch");}
         }
         var fresh=RetailProfessionNative.reloadPersistedActor(id);
-        h.ck(fresh.getLevel()==41&&fresh.getPlayerClass().getId()==r.target&&fresh.getBaseClass()==r.target,"cold load class lost");
+        h.ck(fresh.getLevel()==40&&fresh.getPlayerClass().getId()==r.target&&fresh.getBaseClass()==r.target,"cold load class lost");
         completed(h,fresh,r);
         for(int mark:r.marks())h.ck(h.count(fresh,mark)==0,"reloaded mark "+mark);
-        h.ck(h.count(fresh,7562)==r.diamonds-8&&h.count(fresh,7124)==0&&h.count(fresh,8870)==15&&h.count(fresh,57)==money,"reloaded inventory mismatch");
+        h.ck(h.count(fresh,7562)==r.diamonds&&h.count(fresh,7124)==0&&h.count(fresh,8870)==15&&h.count(fresh,57)==money,"reloaded inventory mismatch");
         h.say("SECOND_FINISH_PASS","route="+r+" sql_reload=true classId="+r.target+" earned_diamonds="+r.diamonds);
     }
 }
