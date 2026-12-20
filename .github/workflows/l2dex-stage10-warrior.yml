@@ -501,9 +501,9 @@ jobs:
                           print(result, flush=True)
                           low_mp = "мало mp" in result.casefold()
                           temporary = any(word in result.casefold() for word in ("я в бою", "бой продолжается"))
-                      if args.quest == 417 and controller.cond(quest) == 7 and 0 < client.world.item_count(1656) < 20 and attempt < 4 and not me.is_dead:
-                          print(f"Q417 continuing the same native bead hunt at {client.world.item_count(1656)}/20",flush=True)
-                          continue
+                          if args.quest == 417 and controller.cond(quest) == 7 and 0 < client.world.item_count(1656) < 20 and attempt < 4 and not me.is_dead:
+                              print(f"Q417 continuing the same native bead hunt at {client.world.item_count(1656)}/20",flush=True)
+                              continue
                           if args.quest == 417 and attempt == 0 and controller.cond(quest)==4 and client.world.item_count(1646):
                               print("Q417 resuming from the confirmed Mion letter",flush=True)
                               continue
