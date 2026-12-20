@@ -73,7 +73,7 @@ jobs:
             contract)
               commit=$(git rev-parse HEAD)
               ant -f L2J_Mobius_CT_0_Interlude/build.xml jar
-              python3 windows-package/build-packages.py --out "$(dirname "$package")" --source-commit "$commit" --release-tag retail-grow-qa
+              python3 windows-package/build-packages.py --out "$(dirname "$package")" --source-commit "$commit"
               ;;
             *) exit 2 ;;
           esac
