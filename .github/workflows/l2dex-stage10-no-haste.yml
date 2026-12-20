@@ -193,24 +193,24 @@ jobs:
                       Profile.quest_script = fixture_quest_script
                       print(f"Q{args.quest} native Mobius script: {native_scripts[0]}", flush=True)
                       controller = QuestController(client, replace(config.party, quest_prefer=str(args.quest)))
-                      if args.quest in {406,408,412}:
+                      if args.quest in {401,406,408,412}:
                           combat=controller.combat
                           combat.hunt=replace(combat.hunt,sit_hp_percent=70,stand_hp_percent=88,
-                                              sit_mp_percent=0 if args.quest==406 else 30,
-                                              stand_mp_percent=0 if args.quest==406 else 58,escape_when_losing=True)
+                                              sit_mp_percent=0 if args.quest in {401,406} else 30,
+                                              stand_mp_percent=0 if args.quest in {401,406} else 58,escape_when_losing=True)
                           # Keep native speed/aggro and self-healing checks when deciding whether to retreat.
                           original_threshold=combat.escape_threshold
-                          combat.escape_threshold=lambda: max(55,original_threshold())
+                          combat.escape_threshold=lambda: max(65 if args.quest==401 and client.world.item_count(1539)<40 else 55,original_threshold())
                           native_engage=combat.engage
                           resting=False
                           async def recovery_engage(mob,*pos,**kw):
                               nonlocal resting
                               safe=not combat.aggressors() and not combat.is_fighting()
                               hp,mp=client.world.hp_percent(),client.world.mp_percent()
-                              low_hp=80 if args.quest==406 and client.world.item_count(1539)<40 else 70
-                              low_mp=0 if args.quest==406 else 30
+                              low_hp=80 if args.quest in {401,406} and client.world.item_count(1539)<40 else 70
+                              low_mp=0 if args.quest in {401,406} else 30
                               if safe and (resting or hp<low_hp or mp<low_mp):
-                                  if hp<88 or (args.quest!=406 and mp<58) or client.world.sitting:
+                                  if hp<88 or (args.quest not in {401,406} and mp<58) or client.world.sitting:
                                       if not resting:
                                           print(f"Q{args.quest} EARLY_REST starting hp={hp:.0f}% mp={mp:.0f}%",flush=True)
                                       resting=True
