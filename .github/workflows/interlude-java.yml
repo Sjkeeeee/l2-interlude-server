@@ -49,3 +49,11 @@ jobs:
           test -s build/dist/libs/LoginServer.jar
           test -s build/dist/libs/GameServer.jar
           test -s build/dist/db_installer/DatabaseInstaller.jar
+      - name: Verify native dock state for all three ports
+        shell: bash
+        run: |
+          set -euo pipefail
+          classes="$RUNNER_TEMP/boat-dock-regression"
+          mkdir -p "$classes"
+          javac --release 27 -cp 'build/dist/libs/*' -d "$classes" tools/qa/stage12/RetailBoatDockProbe121.java
+          java -cp "$classes:build/dist/libs/*" RetailBoatDockProbe121 candidate
