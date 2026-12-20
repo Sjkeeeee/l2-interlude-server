@@ -72,6 +72,7 @@ public class WalkingManager implements IXmlReader
 	private final Map<String, WalkRoute> _routes = new HashMap<>(); // all available routes
 	private final Map<Integer, WalkInfo> _activeRoutes = new HashMap<>(); // each record represents NPC, moving by predefined route from _routes, and moving progress
 	private final Map<Integer, NpcRoutesHolder> _routesToAttach = new HashMap<>(); // each record represents NPC and all available routes for it
+	private final Map<Npc, String> _stageDeferredRoutes = new ConcurrentHashMap<>();
 	private final Map<Npc, ScheduledFuture<?>> _startMoveTasks = new ConcurrentHashMap<>();
 	private final Map<Npc, ScheduledFuture<?>> _repeatMoveTasks = new ConcurrentHashMap<>();
 	private final Map<Npc, ScheduledFuture<?>> _arriveTasks = new ConcurrentHashMap<>();
@@ -252,6 +253,19 @@ public class WalkingManager implements IXmlReader
 	{
 		if (_routes.containsKey(routeName) && (npc != null) && !npc.isDead()) // Check, if these route and NPC present.
 		{
+			if (npc.isStageSealed())
+			{
+				if (!isRegistered(npc))
+				{
+					_stageDeferredRoutes.putIfAbsent(npc, routeName);
+					if (!npc.isStageSealed())
+					{
+						ThreadPool.execute(() -> onStageWake(npc));
+					}
+				}
+				return;
+			}
+
 			if (!_activeRoutes.containsKey(npc.getObjectId())) // New walk task.
 			{
 				// Only if not already moved / not engaged in battle... should not happens if called on spawn.
@@ -345,6 +359,7 @@ public class WalkingManager implements IXmlReader
 	 */
 	public synchronized void cancelMoving(Npc npc)
 	{
+		_stageDeferredRoutes.remove(npc);
 		final WalkInfo walk = _activeRoutes.remove(npc.getObjectId());
 		if (walk != null)
 		{
@@ -410,7 +425,7 @@ public class WalkingManager implements IXmlReader
 	 */
 	public void onArrived(Npc npc)
 	{
-		if (!_activeRoutes.containsKey(npc.getObjectId()))
+		if (npc.isStageSealed() || !_activeRoutes.containsKey(npc.getObjectId()))
 		{
 			return;
 		}
@@ -475,6 +490,32 @@ public class WalkingManager implements IXmlReader
 		}
 	}
 	
+	/** Resume a stage-deferred route without clearing an independently suspended route. */
+	public void onStageWake(Npc npc)
+	{
+		if (npc.isStageSealed() || !npc.isSpawned() || npc.isDead())
+		{
+			return;
+		}
+
+		final String deferred = _stageDeferredRoutes.remove(npc);
+		final WalkInfo active = _activeRoutes.get(npc.getObjectId());
+		if (active != null)
+		{
+			// The existing walk checker resumes the same node; do not launch a second task.
+			if (npc.hasAI() && !npc.isMoving() && (npc.getAI().getIntention() == Intention.MOVE_TO))
+			{
+				npc.getAI().setIntentionIdle();
+			}
+			return;
+		}
+
+		if (deferred != null)
+		{
+			startMoving(npc, deferred);
+		}
+	}
+
 	public static WalkingManager getInstance()
 	{
 		return SingletonHolder.INSTANCE;

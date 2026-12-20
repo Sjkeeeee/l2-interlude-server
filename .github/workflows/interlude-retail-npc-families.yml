@@ -26,6 +26,7 @@ jobs:
           - {case: minion-timers, focus: minions}
           - {case: gordon-stock, focus: gordon, profile: stock}
           - {case: gordon-opened, focus: gordon, profile: opened}
+          - {case: gordon-stage-wake, focus: gordon, profile: promote}
           - {case: elpy-flee, focus: flee}
           - {case: clan-assist, focus: clan, clanMode: assist}
           - {case: monastery-guardian, focus: deathbomb, npc: '22128', bombRank: '8'}

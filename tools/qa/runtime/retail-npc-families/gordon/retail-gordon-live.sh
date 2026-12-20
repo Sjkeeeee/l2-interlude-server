@@ -7,7 +7,7 @@ archive=$(realpath "${1:?pass preflight-verified server ZIP}")
 expected_commit=${2:?pass expected ZIP source commit}
 source_repo=$(realpath "${3:?pass source checkout}")
 mode=${RETAIL_GORDON_MODE:-stock}
-[[ "$mode" == stock || "$mode" == opened ]]
+[[ "$mode" == stock || "$mode" == opened || "$mode" == promote ]]
 runtime_limit=420
 report=$(realpath -m "${4:?pass output file}")
 [[ "$expected_commit" =~ ^[0-9a-f]{40}$ ]]
@@ -129,6 +129,13 @@ if sys.argv[4] == "opened":
     if count != 1:
         raise SystemExit("exactly one BossStages declaration required")
     stage_file.write_text(data)
+elif sys.argv[4] == "promote":
+    stage_file = root / "game/config/Custom/ServerStage.ini"
+    data = stage_file.read_text()
+    match = re.search(r"(?m)^BossStages[ \t]*=([^\r\n]*)$", data)
+    if not match or ";S:" not in match.group(1) or "29095" in match.group(1):
+        raise SystemExit("fixture requires stock Gordon with a final S list")
+    stage_file.write_text(data[:match.end()] + ",29095" + data[match.end():])
 
 PY
 wait_log() {

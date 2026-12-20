@@ -345,6 +345,10 @@ public class Npc extends Creature
 		_isRandomWalkingEnabled = false;
 		super.setInvisible(true);
 		_stageSeal = state;
+		if (isMoving())
+		{
+			stopMove(null);
+		}
 	}
 	
 	/**
@@ -357,12 +361,27 @@ public class Npc extends Creature
 		{
 			return;
 		}
-		_stageSeal = null;
 		super.setInvul(state[SEAL_INVUL]);
 		super.disableCoreAI(state[SEAL_AI_DISABLED]);
 		super.setImmobilized(state[SEAL_IMMOBILIZED]);
 		_isRandomWalkingEnabled = state[SEAL_RANDOM_WALK];
 		super.setInvisible(state[SEAL_INVISIBLE]);
+		_stageSeal = null;
+		ThreadPool.execute(() -> WalkingManager.getInstance().onStageWake(this));
+	}
+
+	@Override
+	public boolean updatePosition()
+	{
+		if (isStageSealed())
+		{
+			if (isMoving())
+			{
+				stopMove(null);
+			}
+			return true;
+		}
+		return super.updatePosition();
 	}
 	
 	public boolean isStageSealed()
@@ -1369,11 +1388,6 @@ public class Npc extends Creature
 			EventDispatcher.getInstance().notifyEventAsync(new OnNpcSpawn(this), this);
 		}
 		
-		if (!isTeleporting())
-		{
-			WalkingManager.getInstance().onSpawn(this);
-		}
-		
 		if (CREATURE_SEE_IDS.contains(getId()))
 		{
 			initSeenCreatures();
@@ -1381,6 +1395,11 @@ public class Npc extends Creature
 		
 		// Server stage: bosses of later stages sleep (invisible, invulnerable, no AI).
 		ServerStage.onNpcSpawn(this);
+
+		if (!isTeleporting())
+		{
+			WalkingManager.getInstance().onSpawn(this);
+		}
 	}
 	
 	public static void addCreatureSeeId(int id)
