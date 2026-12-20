@@ -72,7 +72,7 @@ def row(npc_id, position, heading, quantity, phase, path, spawn, template, zones
                 name=template[0], type=template[1], alias=template[2])
 
 
-def mobius_rows(root, zones):
+def mobius_rows(root, zones, include=guard):
     data = templates(root / "stats" / "npcs")
     fixed, areas = [], []
     files = 0
@@ -82,7 +82,7 @@ def mobius_rows(root, zones):
             for npc in spawn.iter("npc"):
                 npc_id = int(npc.attrib["id"])
                 template = data.get(npc_id, ("", "", ""))
-                if not guard(template):
+                if not include(template):
                     continue
                 xyz = [npc.get(axis) for axis in ("x", "y", "z")]
                 position = tuple(map(int, xyz)) if all(v is not None for v in xyz) else None
@@ -93,7 +93,7 @@ def mobius_rows(root, zones):
     return fixed, areas, files
 
 
-def acis_rows(root, zones):
+def acis_rows(root, zones, include=guard):
     data = templates(root / "npcs")
     fixed, areas, geometry = [], [], {}
     for file, document in xml(root / "spawnlist"):
@@ -110,7 +110,7 @@ def acis_rows(root, zones):
             for npc in spawn.findall("npc"):
                 npc_id = int(npc.attrib["id"])
                 template = data.get(npc_id, ("", "", ""))
-                if not guard(template):
+                if not include(template):
                     continue
                 pos = npc.get("pos", "").split(";")
                 xyz, heading = (tuple(map(int, pos[:3])), int(pos[3])) if len(pos) == 4 else (None, None)
@@ -192,13 +192,121 @@ def audit(mobius, acis):
                                           or "stage" in x["path"].casefold() or x["id"] >= 50000])
 
 
+def civic_audit(mobius, acis):
+    """Fixed civic service/content rows in shared L2Dex TownZone geometry."""
+    zones = [polygon(z, "XY") for z in ET.parse(mobius / "zones" / "custom_town.xml").getroot().findall("zone")
+             if z.get("type") == "TownZone"]
+    excluded = {"guard", "defender", "guardnpc", "monster", "raidboss", "grandboss", "flyterrainobject"}
+
+    def service(template):
+        return bool(template[1]) and template[1] not in excluded
+
+    mrows, _, _ = mobius_rows(mobius, zones, service)
+    arows, areas, _ = acis_rows(acis, zones, service)
+    mt = {int(n.attrib["id"]): f.relative_to(mobius / "stats" / "npcs").as_posix()
+          for f, r in xml(mobius / "stats" / "npcs") for n in r.findall("npc")}
+    at = templates(acis / "npcs")
+    mr, ar = ([q for q in rows if q["zone"]] for rows in (mrows, arows))
+    by_town_id, anywhere, by_town_name = defaultdict(list), defaultdict(list), defaultdict(list)
+    aliases = {"warehousekeeper": "warehouse", "gatekeeper": "teleporter",
+               "clanhallmanagernpc": "clanhallmanager", "olympiadmanagernpc": "olympiadmanager"}
+    generic = {"", "guard", "patrol", "manager", "monument", "adventure guildsman", "adventurer guildsman",
+               "newbie guide", "priest of dawn", "priestess of dusk", "warehouse keeper", "gatekeeper",
+               "auctioneer", "broadcasting tower", "blacksmith", "pet manager", "fisherman",
+               "event manager", "manor manager", "clan hall manager", "symbol maker", "christmas tree",
+               "treasure chest", "grand olympiad manager"}
+
+    def name_key(q):
+        return q["zone"], norm(q["name"]), aliases.get(q["type"], q["type"])
+
+    def event_hint(q):
+        return ((q["phase"].startswith("maker:") and any(w in q["phase"] for w in
+                 ("event", "christmas", "season", "festival")))
+                or bool(set(norm(q["name"]).split()) & {"christmas", "santa", "trainee"}))
+
+    def close_xyz(m, n):
+        # Geometry only. Civic pairing additionally requires same phase and shared TownZone;
+        # boundary candidates intentionally allow the comparator point just outside that polygon.
+        return abs(m["xyz"][2] - n["xyz"][2]) <= 32 and math.dist(m["xyz"][:2], n["xyz"][:2]) <= 80
+
+    def phase_close(m, n):
+        return m["phase"] == n["phase"] and close_xyz(m, n)
+
+    for j, q in enumerate(ar):
+        by_town_id[q["zone"], q["id"]].append(j)
+        if norm(q["name"]) not in generic:
+            by_town_name[name_key(q)].append(j)
+    for q in arows:
+        anywhere[q["id"]].append(q)
+
+    pairs, used = {}, set()
+
+    def assign_step(label, candidates):
+        proposed = {i: [j for j in candidates(m) if j not in used]
+                    for i, m in enumerate(mr) if i not in pairs}
+        demand = Counter(j for matches in proposed.values() for j in matches)
+        for i, matches in proposed.items():
+            if len(matches) == 1 and demand[matches[0]] == 1:
+                j = matches[0]
+                pairs[i] = label, ar[j]
+                used.add(j)
+
+    def same_id(m, check):
+        return (j for j in by_town_id[m["zone"], m["id"]]
+                if ar[j]["phase"] == m["phase"] and check(m, ar[j]))
+
+    assign_step("same_id_xyz", lambda m: same_id(m, lambda x, y: x["xyz"] == y["xyz"]))
+    assign_step("same_id_near", lambda m: same_id(m, close_xyz))
+    assign_step("same_id_moved_same_town", lambda m: same_id(m, lambda x, y: True))
+    assign_step("alternate_id_candidate", lambda m: (
+        j for j in by_town_name[name_key(m)] if ar[j]["id"] != m["id"] and phase_close(m, ar[j])))
+
+    result = []
+    territorial_ids = {q["id"] for q in areas}
+    for i, m in enumerate(mr):
+        template, pool = mt[m["id"]], anywhere[m["id"]]
+        candidates = []
+        if i in pairs:
+            label, n = pairs[i]
+        else:
+            n = None
+            if template.startswith("custom/"):
+                label = "local_custom_template"
+            elif same_town := [q for q in pool if q["zone"] == m["zone"]]:
+                label, candidates = "same_id_unpaired_same_town", same_town
+            elif pool:
+                outside = [q for q in pool if not q["zone"] and phase_close(m, q)]
+                if outside:
+                    label, candidates = "same_id_near_outside_town", outside
+                else:
+                    label, candidates = "same_id_fixed_elsewhere", pool
+            elif m["id"] in territorial_ids:
+                label = "same_id_territory_only"
+                candidates = [q for q in areas if q["id"] == m["id"]]
+            else:
+                label = "template_exists_no_comparator_spawn" if m["id"] in at else "no_comparator_template_or_spawn"
+        h, b = m["heading"], n["heading"] if n else None
+        result.append(dict(status=label, m=m, a=n, comparator_candidates=candidates,
+                           heading_delta=abs((h-b+32768) % 65536 - 32768) if h is not None and b is not None else None,
+                           event_hint=event_hint(m), template=template))
+    left = [q for j, q in enumerate(ar) if j not in used]
+    towns = [dict(zone=z, m=sum(q["zone"] == z for q in mr), a=sum(q["zone"] == z for q in ar),
+                  statuses=dict(Counter(q["status"] for q in result if q["m"]["zone"] == z)),
+                  a_unmatched=sum(q["zone"] == z for q in left)) for z, *_ in zones]
+    return dict(city_towns=towns, rows=result, a_unmatched=left,
+                a_unmatched_event_hint=sum(map(event_hint, left)))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("mobius", type=Path)
     parser.add_argument("acis", type=Path)
+    parser.add_argument("--civic", action="store_true", help="audit non-guard civic NPCs in TownZone polygons")
     args = parser.parse_args()
-    print(json.dumps(audit(args.mobius, args.acis), ensure_ascii=False, indent=2))
+    selected = civic_audit if args.civic else audit
+    print(json.dumps(selected(args.mobius, args.acis), ensure_ascii=False, indent=2))
 
 
 if __name__ == "__main__":
     main()
+
