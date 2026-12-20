@@ -59,6 +59,19 @@ jobs:
           set -euo pipefail
           ant -f L2J_Mobius_CT_0_Interlude/build.xml jar
           python3 windows-package/build-packages.py --out "$RUNNER_TEMP/l2dex-package" --source-commit "$(git rev-parse HEAD)"
+      - name: Keep the no-spawns idle observation clear of the hourly tomb announcement
+        if: matrix.focus == 'idle'
+        shell: bash
+        run: |
+          set -euo pipefail
+          read -r minute second < <(LC_ALL=C date '+%M %S')
+          seconds_within_hour=$((10#$minute * 60 + 10#$second))
+          until_announcement=$(((55 * 60 - seconds_within_hour + 3600) % 3600))
+          # The isolated idle fixture intentionally has no Tomb managers. This does
+          # not alter the game clock, timers, full-world checks, or log assertions.
+          if (( until_announcement > 0 && until_announcement < 360 )); then
+            sleep "$((until_announcement + 3))"
+          fi
       - name: Observe native NPC behavior
         if: matrix.focus != 'minions' && matrix.focus != 'clan' && matrix.focus != 'deathbomb' && matrix.focus != 'gordon' && matrix.focus != 'flee'
         shell: bash

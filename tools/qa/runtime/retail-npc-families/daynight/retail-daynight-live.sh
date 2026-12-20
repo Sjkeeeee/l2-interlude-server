@@ -142,7 +142,7 @@ gs_pid=
 {
   printf 'RETAIL_DAYNIGHT_BUILD commit=%s zip_sha256=%s geodata=stock x1_D=yes no_spawns=false shell_wait_seconds=%s shell_guard_seconds=%s\n' \
    "$expected_commit" "$(sha256sum "$archive" | cut -d ' ' -f1)" "$max_wait" "$runtime_limit"
-  grep -E '^(DAYNIGHT_|.*DayNightSpawnManager: (Spawned|Removed) [0-9]+ (day|night) creatures)' "$work/game.log" || true
+  tr -d '\007' < "$work/game.log" | grep -E '^(DAYNIGHT_|.*DayNightSpawnManager: (Spawned|Removed) [0-9]+ (day|night) creatures)' || true
 } > "$report"
 # A successfully executed observation with no natural clock edge is not a passing acceptance case.
 grep -Eq '^DAYNIGHT_PASS( |$)' "$work/game.log" || outcome=1
