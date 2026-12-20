@@ -4333,7 +4333,11 @@ public abstract class Creature extends WorldObject
 		final boolean arrived = distFraction > 1;
 		if (arrived)
 		{
-			// Set the position of the Creature to the destination.
+			// Ensure a door or fence activated after route selection cannot be crossed on the final tick.
+			if (!isFloating && stopBlockedAttackableStep(move, xPrev, yPrev, zPrev, move.xDestination, move.yDestination, move.zDestination))
+			{
+				return true;
+			}
 			super.setXYZ(move.xDestination, move.yDestination, move.zDestination);
 		}
 		else
@@ -4357,8 +4361,13 @@ public abstract class Creature extends WorldObject
 				return true;
 			}
 			
-			// Set the position of the Creature to estimated after parcial move.
-			super.setXYZ((int) move.xAccurate, (int) move.yAccurate, newZ);
+			final int newX = (int) move.xAccurate;
+			final int newY = (int) move.yAccurate;
+			if (!isFloating && stopBlockedAttackableStep(move, xPrev, yPrev, zPrev, newX, newY, newZ))
+			{
+				return true;
+			}
+			super.setXYZ(newX, newY, newZ);
 		}
 		
 		revalidateZone(false);
@@ -4762,15 +4771,10 @@ public abstract class Creature extends WorldObject
 						sin = dy / distance;
 						cos = dx / distance;
 					}
-					else // No path found.
+					else if (isPlayable())
 					{
-						// When no move path was found, use direct movement. Tested at retail on October 21st 2024.
-						// if (isPlayer() && !_isFlying && !isInWater)
-						// {
-						// sendPacket(ActionFailed.STATIC_PACKET);
-						// return;
-						// }
-						
+						// Only playable actors keep the existing direct fallback.
+						// Other actors keep the terrain-clipped destination.
 						move.disregardingGeodata = true;
 						x = originalX;
 						y = originalY;
@@ -4860,6 +4864,29 @@ public abstract class Creature extends WorldObject
 		// The Event.ARRIVED will be sent when the character will actually arrive to destination by MovementTaskManager.
 	}
 	
+	/**
+	 * Stops a grounded attackable before committing a step across a dynamic obstacle.
+	 * The checked segment is the actual elapsed tick displacement, not a heading probe.
+	 */
+	private boolean stopBlockedAttackableStep(MoveData move, int x, int y, int z, int nx, int ny, int nz)
+	{
+		if (!isAttackable() || ((x == nx) && (y == ny)))
+		{
+			return false;
+		}
+
+		final WorldRegion region = getWorldRegion();
+		if ((region == null) || (region.getDoors().isEmpty() && region.getFences().isEmpty()) ||
+			!GeoEngine.getInstance().isMovementObstacleBetween(x, y, z, nx, ny, nz, getInstanceId()))
+		{
+			return false;
+		}
+
+		move.onGeodataPathIndex = -1;
+		stopMove(null);
+		return true;
+	}
+
 	/**
 	 * Move to next route point.
 	 * @return true, if successful

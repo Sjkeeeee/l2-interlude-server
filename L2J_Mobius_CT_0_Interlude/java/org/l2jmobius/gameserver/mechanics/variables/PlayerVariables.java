@@ -53,6 +53,7 @@ public class PlayerVariables extends AbstractVariables
 	
 	// Public variables.
 	public static final String RESTORE_LOCATION = "RESTORE_LOCATION";
+	public static final String EXP_OFF = "EXPOFF";
 	public static final String NEWBIE_SHOTS_RECEIVED = "NEWBIE_SHOTS_RECEIVED";
 	public static final String AUTO_USE_SETTINGS = "AUTO_USE_SETTINGS";
 	public static final String AUTO_USE_ACTIONS = "AUTO_USE_ACTIONS";

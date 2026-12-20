@@ -76,8 +76,28 @@ public class PlayerStat extends PlayableStat
 	@Override
 	public boolean addExp(long value)
 	{
+		return applyExperience(value, false);
+	}
+
+	/**
+	 * Recovery of lost character experience is not a new experience reward.
+	 * @param percent resurrection recovery percentage
+	 * @return whether the character experience changed
+	 */
+	public boolean restoreExperienceLostOnDeath(double percent)
+	{
 		final Player player = getActiveChar();
-		
+		return applyExperience(Math.round(((player.getExpBeforeDeath() - player.getExp()) * percent) / 100), true);
+	}
+
+	private boolean applyExperience(long value, boolean restoringDeathLoss)
+	{
+		final Player player = getActiveChar();
+		if ((value > 0) && !restoringDeathLoss && player.isExpGainDisabled())
+		{
+			return false;
+		}
+
 		// Allowed to gain exp?
 		if (!player.getAccessLevel().canGainExp())
 		{
@@ -164,19 +184,19 @@ public class PlayerStat extends PlayableStat
 		final long finalSp = Math.round(addToSp);
 		final boolean expAdded = addExp(finalExp);
 		final boolean spAdded = addSp(finalSp);
-		if (!expAdded && spAdded)
+		if (!expAdded && spAdded && (finalSp > 0))
 		{
 			final SystemMessage sm = new SystemMessage(SystemMessageId.YOU_HAVE_ACQUIRED_S1_SP);
 			sm.addLong(finalSp);
 			player.sendPacket(sm);
 		}
-		else if (expAdded && !spAdded)
+		else if (expAdded && !spAdded && (finalExp > 0))
 		{
 			final SystemMessage sm = new SystemMessage(SystemMessageId.YOU_HAVE_EARNED_S1_EXPERIENCE);
 			sm.addLong(finalExp);
 			player.sendPacket(sm);
 		}
-		else if ((finalExp > 0) || (finalSp > 0))
+		else if (expAdded && spAdded && ((finalExp > 0) || (finalSp > 0)))
 		{
 			final SystemMessage sm = new SystemMessage(SystemMessageId.YOU_HAVE_EARNED_S1_EXPERIENCE_AND_S2_SP);
 			sm.addLong((long) addToExp);
