@@ -3,14 +3,14 @@ name: L2Dex no-Super-Haste first professions
 on:
   push:
     branches: [dot/stage10-final-etalon]
-    paths: ['docs/qa/first-class-no-haste-start.md', 'docs/qa/first-class-no-haste-hunt.md', 'docs/qa/first-class-no-haste-casters.md', 'docs/qa/first-class-no-haste-field.md', 'docs/qa/first-class-no-haste-warrior.md', 'docs/qa/first-class-no-haste-shop.md', 'docs/qa/first-class-no-haste-recovery.md', 'docs/qa/first-class-no-haste-melee.md', 'docs/qa/first-class-no-haste-knight-rogue.md', 'docs/qa/first-class-no-haste-spawn-sources.md']
+    paths: ['docs/qa/first-class-no-haste-start.md', 'docs/qa/first-class-no-haste-hunt.md', 'docs/qa/first-class-no-haste-casters.md', 'docs/qa/first-class-no-haste-field.md', 'docs/qa/first-class-no-haste-warrior.md', 'docs/qa/first-class-no-haste-shop.md', 'docs/qa/first-class-no-haste-recovery.md', 'docs/qa/first-class-no-haste-melee.md', 'docs/qa/first-class-no-haste-knight-rogue.md', 'docs/qa/first-class-no-haste-spawn-sources.md', 'docs/qa/first-class-no-haste-handoffs.md']
 
 permissions:
   contents: read
   actions: read
 
 concurrency:
-  group: "l2dex-stage10-no-haste-${{ startsWith(github.event.head_commit.message, 'Start verified no-Haste wave: survival pilot') && 'pilot' || startsWith(github.event.head_commit.message, 'Start verified no-Haste wave: caster batch') && 'casters' || startsWith(github.event.head_commit.message, 'Start verified no-Haste wave: field retry') && 'field' || startsWith(github.event.head_commit.message, 'Start verified no-Haste wave: warrior retry') && 'warrior' || startsWith(github.event.head_commit.message, 'Start verified no-Haste wave: shop proof') && 'shop' || startsWith(github.event.head_commit.message, 'Start verified no-Haste wave: caster recovery') && 'recovery' || startsWith(github.event.head_commit.message, 'Start verified no-Haste wave: melee batch') && 'melee' || startsWith(github.event.head_commit.message, 'Start verified no-Haste wave: knight rogue repair') && 'knight-rogue' || startsWith(github.event.head_commit.message, 'Start verified no-Haste wave: native source repair') && 'native-sources' || 'full' }}"
+  group: "l2dex-stage10-no-haste-${{ startsWith(github.event.head_commit.message, 'Start verified no-Haste wave: survival pilot') && 'pilot' || startsWith(github.event.head_commit.message, 'Start verified no-Haste wave: caster batch') && 'casters' || startsWith(github.event.head_commit.message, 'Start verified no-Haste wave: field retry') && 'field' || startsWith(github.event.head_commit.message, 'Start verified no-Haste wave: warrior retry') && 'warrior' || startsWith(github.event.head_commit.message, 'Start verified no-Haste wave: shop proof') && 'shop' || startsWith(github.event.head_commit.message, 'Start verified no-Haste wave: caster recovery') && 'recovery' || startsWith(github.event.head_commit.message, 'Start verified no-Haste wave: melee batch') && 'melee' || startsWith(github.event.head_commit.message, 'Start verified no-Haste wave: knight rogue repair') && 'knight-rogue' || startsWith(github.event.head_commit.message, 'Start verified no-Haste wave: native source repair') && 'native-sources' || startsWith(github.event.head_commit.message, 'Start verified no-Haste wave: field handoff repair') && 'safe-handoffs' || 'full' }}"
   cancel-in-progress: false
 
 jobs:
@@ -38,6 +38,7 @@ jobs:
             'Start verified no-Haste wave: melee batch'*) ids='[411,414,415]' ;;
             'Start verified no-Haste wave: knight rogue repair'*) ids='[402,403]' ;;
             'Start verified no-Haste wave: native source repair'*) ids='[412,418]' ;;
+            'Start verified no-Haste wave: field handoff repair'*) ids='[403,406,408,410,415,416]' ;;
             *) ids='[401,402,403,404,405,406,407,408,409,410,411,412,413,414,415,416,418]' ;;
           esac
           echo "ids=$ids" >> "$GITHUB_OUTPUT"
@@ -201,9 +202,11 @@ jobs:
                       Profile.quest_script = fixture_quest_script
                       print(f"Q{args.quest} native Mobius script: {native_scripts[0]}", flush=True)
                       controller = QuestController(client, replace(config.party, quest_prefer=str(args.quest)))
-                      if args.quest in {408,412}:
+                      if args.quest in {406,408,412}:
                           combat=controller.combat
-                          combat.hunt=replace(combat.hunt,sit_hp_percent=70,stand_hp_percent=88,sit_mp_percent=30,stand_mp_percent=58,escape_when_losing=True)
+                          combat.hunt=replace(combat.hunt,sit_hp_percent=70,stand_hp_percent=88,
+                                              sit_mp_percent=0 if args.quest==406 else 30,
+                                              stand_mp_percent=0 if args.quest==406 else 58,escape_when_losing=True)
                           # Keep native speed/aggro and self-healing checks when deciding whether to retreat.
                           original_threshold=combat.escape_threshold
                           combat.escape_threshold=lambda: max(55,original_threshold())
@@ -213,8 +216,10 @@ jobs:
                               nonlocal resting
                               safe=not combat.aggressors() and not combat.is_fighting()
                               hp,mp=client.world.hp_percent(),client.world.mp_percent()
-                              if safe and (resting or hp<70 or mp<30):
-                                  if hp<88 or mp<58 or client.world.sitting:
+                              low_hp=80 if args.quest==406 and client.world.item_count(1539)<40 else 70
+                              low_mp=0 if args.quest==406 else 30
+                              if safe and (resting or hp<low_hp or mp<low_mp):
+                                  if hp<88 or (args.quest!=406 and mp<58) or client.world.sitting:
                                       if not resting:
                                           print(f"Q{args.quest} EARLY_REST starting hp={hp:.0f}% mp={mp:.0f}%",flush=True)
                                       resting=True
@@ -230,7 +235,7 @@ jobs:
                       if quest is None or quest.quest_id != args.quest or quest.profession_level != 1:
                           raise RuntimeError("Quest selection did not match the requested first profession")
                       # Native drop routing avoids repeatedly hunting a source already completed.
-                      source_ids = {416: {1617:20479,1618:20478,1619:20415}, 418: {1636:20389,1637:20390}, 412: {1260:20045}, 415: {1609:20017,1610:20359,1611:20024,1612:20014}}.get(args.quest,{})
+                      source_ids = {416: {1617:20479,1618:20478,1619:20415}, 418: {1636:20389,1637:20390}, 412: {1260:20045}, 408: {1223:20019}, 415: {1609:20017,1610:20359,1611:20024,1612:20014}}.get(args.quest,{})
                       rosella_branches = {"rosella_ruby_request":(1220,1272),
                                          "rosella_aquamarine_request":(1221,1273),
                                          "rosella_amethyst_request":(1226,1274)}
@@ -276,14 +281,35 @@ jobs:
                           raise RuntimeError("Missing server inventory/quest list")
                       if controller.has_mark(quest) or controller.flags_for(quest.quest_id):
                           raise RuntimeError("Fixture already has a mark or quest progress")
-                      for item_id in map(int, os.environ["PROFILE_GEAR"].split(",")):
-                          item = next((x for x in client.world.inventory.values() if x.item_id == item_id), None)
-                          if item is not None:
+                      def equipped_ids():
+                          oids=client.world.equipped_oids or ()
+                          return {i.item_id for i in client.world.inventory.values() if i.object_id in oids}
+                      gear=set(map(int,os.environ["PROFILE_GEAR"].split(",")))
+                      for item_id in sorted(gear):
+                          item=next((x for x in client.world.inventory.values() if x.item_id==item_id),None)
+                          if item is None:
+                              raise RuntimeError(f"Missing fixture gear {item_id}")
+                          if item_id not in equipped_ids():
                               await client.use_item(item.object_id)
-                              await asyncio.sleep(.2)
-                      shot = int(os.environ["PROFILE_SHOT"])
-                      if client.world.item_count(shot):
-                          await client.auto_shot(shot)
+                              await asyncio.sleep(.25)
+                      if not await client.refresh_inventory() or not gear <= equipped_ids():
+                          raise RuntimeError(f"Native equip not confirmed: expected={sorted(gear)} actual={sorted(equipped_ids())}")
+                      print(f"Q{args.quest} NATIVE_GEARED ids={sorted(equipped_ids())}",flush=True)
+                      shot=int(os.environ["PROFILE_SHOT"])
+                      if not client.world.item_count(shot):
+                          raise RuntimeError(f"Missing grade-matched ammunition {shot}")
+                      await client.auto_shot(shot)
+                      await asyncio.sleep(.7)
+                      initial_shot_count=client.world.item_count(shot)
+                      last_logged_shot=initial_shot_count
+                      print(f"Q{args.quest} AUTO_SHOT_REQUEST item={shot} held={initial_shot_count}",flush=True)
+                      def observe_shots(world):
+                          nonlocal last_logged_shot
+                          count=world.item_count(shot)
+                          if count<last_logged_shot and world.kills>0:
+                              if last_logged_shot==initial_shot_count or count==0:
+                                  print(f"Q{args.quest} NATIVE_SHOT_INVENTORY_DELTA item={shot} used={initial_shot_count-count} remaining={count} kills={world.kills} equipped={sorted(equipped_ids())}",flush=True)
+                              last_logged_shot=count
                       native_skill = client.use_skill
                       native_landed = client.wait_skill_landed
                       async def trace_skill(skill_id, *pos, **kw):
@@ -374,7 +400,7 @@ jobs:
                               scored.append((min(gap,900),-math.hypot(point[0]-goal[0],point[1]-goal[1]),point))
                           return max(scored)[2]
 
-                      async def leave_q402_bugbears(c, goal):
+                      async def leave_finished_hunt(c, goal):
                           # This is native movement: never clear a combat flag or teleport to escape.
                           combat=c.combat
                           world=c.client.world
@@ -382,23 +408,36 @@ jobs:
                           if me.is_dead or not active():
                               return
                           origin=(me.x,me.y,me.z)
-                          print(f"Q402 HANDOFF_RETREAT_START hp={world.hp_percent():.0f} pos={origin}",flush=True)
+                          print(f"Q{args.quest} HANDOFF_RETREAT_START hp={world.hp_percent():.0f} pos={origin}",flush=True)
                           for _ in range(7):
                               if me.is_dead or not active():
                                   break
                               threats=combat.aggressors(window=6.0)
                               if threats and not all(combat.can_outrun(a) for a in threats):
-                                  print("Q402 HANDOFF_RETREAT_UNSAFE faster aggressor; allowing native defence",flush=True)
+                                  print(f"Q{args.quest} HANDOFF_RETREAT_UNSAFE faster aggressor; allowing native defence",flush=True)
                                   break
                               pos=(me.x,me.y,me.z)
                               point=handoff_move(pos,goal,threats)
                               await c.client.move_to(*point)
                               await asyncio.sleep(2.0)
                               if me.distance_to(pos) < 70:
-                                  print(f"Q402 HANDOFF_RETREAT_BLOCKED pos={pos} target={point}",flush=True)
+                                  print(f"Q{args.quest} HANDOFF_RETREAT_BLOCKED pos={pos} target={point}",flush=True)
                                   break
                           recent=sorted((oid,round(time.time()-ts,1)) for oid,ts in world.last_aggressors.items() if time.time()-ts<12)
-                          print(f"Q402 HANDOFF_RETREAT_RESULT clear={not active() and not me.is_dead} distance={me.distance_to(origin):.0f} hp={world.hp_percent():.0f} recent={recent}",flush=True)
+                          print(f"Q{args.quest} HANDOFF_RETREAT_RESULT clear={not active() and not me.is_dead} distance={me.distance_to(origin):.0f} hp={world.hp_percent():.0f} recent={recent}",flush=True)
+
+                      handoff_legs={410:("collect_lycanthrope_skulls",2),
+                                    415:("collect_salamander_scales",7),
+                                    416:("collect_hestui_trophies",2)}
+                      async def native_dialog_handoff(c,q):
+                          next_step,_,_=quester._eligible_step(c,q)
+                          if next_step is None or next_step.type not in {"talk","event","deliver"} or not next_step.npc_id:
+                              return
+                          guide=q.npc(next_step.npc_id)
+                          if guide is None:
+                              return
+                          print(f"Q{q.quest_id} HANDOFF_NEXT_NPC step={next_step.id} npc={guide.id}",flush=True)
+                          await leave_finished_hunt(c,(guide.x,guide.y,guide.z))
 
                       native_step = quester._run_step
                       async def traced_step(c, q, step, aborting):
@@ -417,7 +456,7 @@ jobs:
                                   step=replace(step,mob_ids=(20035,),hunt_approach=points[0],drop_items=tuple(replace(item,from_mob_ids=(20035,)) for item in step.drop_items))
                                   print(f"Q401 targeting native sword source 20035 at {points[0]}",flush=True)
                           source_rotations={}
-                          if (q.quest_id,step.id) in {(412,"collect_lunacy_hearts"),(418,"collect_ratman_teeth")}:
+                          if (q.quest_id,step.id) in {(408,"collect_gold_leaves"),(412,"collect_lunacy_hearts"),(418,"collect_ratman_teeth")}:
                               spawn_origin=(me.x,me.y,me.z)
                               for item in step.drop_items:
                                   points=native_search(item.from_mob_ids,spawn_origin)
@@ -430,22 +469,23 @@ jobs:
                                           source_rotations[item.id].append(pt)
                           rogue_points=[]
                           if q.quest_id==403 and step.id=="collect_spartoi_bones":
-                              # Exact RC only spawns the 30% source among the better eligible IDs.
-                              # Rank distinct native spots by local pack size, then by distance.
-                              origin=(me.x,me.y,me.z)
-                              points=native_search((20042,),origin)
+                              # Do not discard other native sources: the 20042-only retry saw zero kills.
+                              # Start at the native area with a previously observed drop, then rotate.
+                              origin=(-59843,121388,-3132)
+                              points=native_search((20035,20042,20045,20051),origin)
                               if not points:
                                   raise RuntimeError("Missing native Q403 source 20042 in spawn XML")
-                              nearby=sorted(points,key=lambda pt:(-sum(math.dist(pt,p)<=850 for p in points),math.dist(pt,origin),pt))
+                              nearby=[origin]+points
                               for pt in nearby:
                                   if all(math.dist(pt,prior)>900 for prior in rogue_points):
                                       rogue_points.append(pt)
-                              step=replace(step,mob_ids=(20042,),drop_items=tuple(replace(item,from_mob_ids=(20042,)) for item in step.drop_items))
+                              step=replace(step,mob_ids=(20035,20042,20045,20051),drop_items=tuple(replace(item,from_mob_ids=(20035,20042,20045,20051)) for item in step.drop_items))
                           async def observe_hunt():
                               w=c.client.world
                               previous=None
                               needed={m%1000000 for m in step.mob_ids}
                               while True:
+                                  observe_shots(w)
                                   counts={i.id:w.item_count(i.id) for i in step.drop_items}
                                   near=sorted({n.npc_id%1000000 for n in w.npcs.values() if n.npc_id and n.npc_id%1000000 in needed and not n.is_dead})
                                   state=(counts,near,w.kills,w.last_own_cast)
@@ -477,7 +517,7 @@ jobs:
                                   if rogue_points:
                                       point=rogue_points[hunt_attempt%len(rogue_points)]
                                       step=replace(step,hunt_approach=point)
-                                      print(f"Q403 NATIVE_SPAWN_ROTATION source=20042 spot={point} bones={c.client.world.item_count(1183)}/10",flush=True)
+                                      print(f"Q403 NATIVE_SPAWN_ROTATION sources={step.mob_ids} spot={point} bones={c.client.world.item_count(1183)}/10",flush=True)
                                   before_items = {i.id:c.client.world.item_count(i.id) for i in step.drop_items}
                                   before_kills = c.client.world.kills
                                   if hunt_attempt and not need <= effects().keys():
@@ -514,11 +554,13 @@ jobs:
                                   monitor.cancel()
                                   await asyncio.gather(monitor,return_exceptions=True)
                           await c._refresh_quests()
+                          if ok and handoff_legs.get(q.quest_id)==(step.id,c.cond(q)):
+                              await native_dialog_handoff(c,q)
                           if q.quest_id==402 and step.id=="collect_coin_1162" and ok and c.client.world.item_count(1169)>=10:
                               guard=q.npc(30332)
                               if guard is None:
                                   raise RuntimeError("Q402 handoff guard 30332 not configured")
-                              await leave_q402_bugbears(c,(guard.x,guard.y,guard.z))
+                              await leave_finished_hunt(c,(guard.x,guard.y,guard.z))
                           pending = [i for i in step.give_items if not i.optional and c.client.world.item_count(i.id)<i.count]
                           if ok and pending:
                               deadline = asyncio.get_running_loop().time() + 4.0
@@ -670,12 +712,18 @@ jobs:
                                   # The native rest helper can stop at its time limit; retry in place.
                                   await asyncio.sleep(4)
                                   continue
+                          if args.quest in handoff_legs and temporary and controller.cond(quest)==handoff_legs[args.quest][1]:
+                              if attempt>=4:
+                                  print(f"Q{args.quest} HANDOFF_RETRY_LIMIT dialogue still blocked",flush=True)
+                                  break
+                              await native_dialog_handoff(controller,quest)
+                              continue
                           if args.quest==402 and temporary and client.world.item_count(1169)>=10 and not client.world.item_count(1162):
                               if attempt>=2:
-                                  print("Q402 HANDOFF_RETRY_LIMIT guard exchange still blocked",flush=True)
+                                  print("Q{args.quest} HANDOFF_RETRY_LIMIT guard exchange still blocked",flush=True)
                                   break
                               guard=quest.npc(30332)
-                              await leave_q402_bugbears(controller,(guard.x,guard.y,guard.z))
+                              await leave_finished_hunt(controller,(guard.x,guard.y,guard.z))
                               continue
                           print(f"Q{args.quest} native progress retained at cond={controller.cond(quest)}; waiting for combat to end",flush=True)
                           await asyncio.sleep(5)
@@ -683,6 +731,9 @@ jobs:
                               if not client.world.in_combat(me.object_id,3.0):
                                   break
                               await asyncio.sleep(.5)
+                      observe_shots(client.world)
+                      if last_logged_shot==initial_shot_count:
+                          print(f"Q{args.quest} NATIVE_SHOT_USE_NOT_CONFIRMED item={shot}",flush=True)
                       if me.class_id != quest.target_class_id:
                           raise RuntimeError(f"No valid class-change completion; cond={controller.cond(quest)}")
                       async with asyncio.timeout(8):
@@ -814,13 +865,16 @@ jobs:
           )
           char="${plan[0]}"; base_class="${plan[1]}"
           case "$base_class" in
-            10|25|38|49) PROFILE_WEAPON=321; PROFILE_GEAR=321,1101,1104,44,37,50; PROFILE_SHOT=3947;;
-            *) PROFILE_WEAPON=120; PROFILE_GEAR=120,27,33,45,40,50; PROFILE_SHOT=1835;;
+            10|25|38|49) PROFILE_WEAPON=177; PROFILE_GEAR=177,1101,1104,44,39,51; PROFILE_SHOT=3947;;
+            *) PROFILE_WEAPON=68; PROFILE_GEAR=68,27,33,1148,39,51; PROFILE_SHOT=1835;;
           esac
-          if [[ "$PROFILE_QUEST" == 415 ]]; then PROFILE_WEAPON=256; PROFILE_GEAR=256,27,33,45,40,50; fi
+          if [[ "$PROFILE_QUEST" == 415 ]]; then PROFILE_WEAPON=256; PROFILE_GEAR=256,27,33,1148,39,51; fi
+          case "$PROFILE_QUEST" in
+            402|406|410) PROFILE_GEAR=68,26,34,1148,39,51;;
+          esac
           export PROFILE_GEAR PROFILE_SHOT
           IFS=',' read -r -a equip <<< "$PROFILE_GEAR"
-          items=(57:200000 "$PROFILE_SHOT:1500")
+          items=(57:200000 "$PROFILE_SHOT:2600")
           if [[ "$PROFILE_QUEST" != 418 ]]; then items+=(1539:150); fi
           for item in "${equip[@]}"; do items+=("$item:1"); done
           python3 "$qa/profession-target-online.py" "$d/qa-accounts/$char.yaml" "$d/target-ready" &
