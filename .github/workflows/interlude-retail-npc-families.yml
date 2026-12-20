@@ -8,7 +8,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: retail-npc-families-positive-${{ github.ref }}
+  group: retail-npc-families-isolated-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   observation:
@@ -20,10 +20,13 @@ jobs:
           - {case: ol-mahum, focus: ol_mahum_ranged, cohort: '21261', tile: '22_17', bytes: '6619788', digest: 'b5bf773f441480ddb74d9cfdaeb73327e791f816ed2d51f00623fcd1f4892d7c', patch: ranged-stack}
           - {case: stock-polymorph, focus: stock_magic_control, cohort: '21258', tile: '22_17', bytes: '6619788', digest: 'b5bf773f441480ddb74d9cfdaeb73327e791f816ed2d51f00623fcd1f4892d7c', patch: ranged-stack}
           - {case: blade-splendor, focus: blade_ranged, cohort: '21524', tile: '22_15', bytes: '9249696', digest: 'c8465795f21647d480a38513c59887435d61768d18ae142090c24f5b15ee5fe9', patch: ranged-stack}
-          - {case: idle-hardin, focus: idle, cohort: '20552,20553,20554', tile: '22_21', bytes: '8195692', digest: '0cb853cd598383d674d089baf02debe7c6f5f7102438a704b08097183a5ae54b', patch: idle-observer}
+          - {case: idle-${n}, focus: idle, cohort: '${id}', tile: '22_21', bytes: '8195692', digest: '0cb853cd598383d674d089baf02debe7c6f5f7102438a704b08097183a5ae54b', patch: idle-observer}
+          - {case: idle-${n}, focus: idle, cohort: '${id}', tile: '22_21', bytes: '8195692', digest: '0cb853cd598383d674d089baf02debe7c6f5f7102438a704b08097183a5ae54b', patch: idle-observer}
+          - {case: idle-${n}, focus: idle, cohort: '${id}', tile: '22_21', bytes: '8195692', digest: '0cb853cd598383d674d089baf02debe7c6f5f7102438a704b08097183a5ae54b', patch: idle-observer}
           - {case: minion-timers, focus: minions}
           - {case: clan-assist, focus: clan, clanMode: assist}
-          - {case: monastery-guardian, focus: deathbomb}
+          - {case: monastery-guardian, focus: deathbomb, npc: '22128', bombRank: '1'}
+          - {case: guardian-of-the-grail, focus: deathbomb, npc: '22133', bombRank: '1'}
           - {case: clan-support, focus: clan, clanMode: support}
     runs-on: ubuntu-24.04
     timeout-minutes: 13
@@ -111,6 +114,9 @@ jobs:
       - name: Observe native DeathBomb with negative and decay controls
         if: matrix.focus == 'deathbomb'
         shell: bash
+        env:
+          RETAIL_DEATHBOMB_NPC: ${{ matrix.npc }}
+          RETAIL_DEATHBOMB_EXPECT_LEVEL: ${{ matrix.bombRank }}
         run: |
           set -euo pipefail
           report="$RUNNER_TEMP/retail-family-observation.txt"

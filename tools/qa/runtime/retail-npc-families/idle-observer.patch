@@ -29,7 +29,7 @@
          }
 --- a/tools/qa/runtime/retail-grow-natural/RetailGrowNatural.java
 +++ b/tools/qa/runtime/retail-grow-natural/RetailGrowNatural.java
-@@ -251,6 +251,92 @@
+@@ -251,6 +251,67 @@
          }
      }
  
@@ -59,39 +59,14 @@
 +            name, (System.nanoTime()-w.start())/1_000_000, duration, player == null ? 0 : player.getObjectId());
 +    }
 +    static void runIdle() throws Exception {
-+        if (!RetailGrowTrace.COHORT.equals(java.util.List.of(20552,20553,20554))) {
-+            throw new IllegalArgumentException("idle requires the fixed Hardin cohort");
++        if (RetailGrowTrace.COHORT.size()!=1 || !java.util.Set.of(20552,20553,20554).contains(RetailGrowTrace.COHORT.getFirst())) {
++            throw new IllegalArgumentException("run one approved Hardin template per isolated process");
 +        }
 +        var mobs = new java.util.ArrayList<Attackable>();
 +        try {
-+            int originX=x, originY=y, originZ=z;
-+            var geo=GeoEngine.getInstance();
-+            var chosen=new java.util.ArrayList<int[]>();
-+            try {
-+                for (int id : RetailGrowTrace.COHORT) {
-+                    int[] ok=null;
-+                    // Search only a small box around the validated local native-territory seed.
-+                    // Refuse to use upper/lower disconnected floors; do not guess a Z.
-+                    outer: for (int d : new int[]{0,64,96,128,160}) {
-+                        for(int[] dir:new int[][]{{0,1},{1,0},{0,-1},{-1,0},{1,1},{1,-1},{-1,1},{-1,-1}}) {
-+                            int tx=originX+dir[0]*d,ty=originY+dir[1]*d;
-+                            if (!geo.hasGeo(tx,ty) || chosen.stream().anyMatch(a->Math.hypot(tx-a[0],ty-a[1])<55))
-+                                continue;
-+                            int tz=geo.getNearestZ(GeoEngine.getGeoX(tx),GeoEngine.getGeoY(ty),originZ);
-+                            if (Math.abs(tz-originZ)>64) continue;
-+                            if (d!=0 && (!geo.canMoveToTarget(originX,originY,originZ,tx,ty,tz,0)
-+                                      || !geo.canMoveToTarget(tx,ty,tz,originX,originY,originZ,0))) continue;
-+                            ok=new int[]{tx,ty,tz};
-+                            break outer;
-+                        }
-+                    }
-+                    if (ok==null) throw new IllegalStateException("no additional validated floor point for "+id);
-+                    chosen.add(ok);
-+                    x=ok[0];y=ok[1];z=ok[2];
-+                    System.out.printf("NAT idle_setup=%d position=%d,%d,%d%n",id,x,y,z);
-+                    mobs.add(spawn(id));
-+                }
-+            } finally { x=originX;y=originY;z=originZ; }
++            int id=RetailGrowTrace.COHORT.getFirst();
++            System.out.printf("NAT idle_setup=%d position=%d,%d,%d%n",id,x,y,z);
++            mobs.add(spawn(id));
 +            if (!mobs.stream().allMatch(RetailGrowNatural::cold)) throw new IllegalStateException("initial region not cold");
 +            idleWindow(mobs,"cold",12_000);
 +            player=prepareActor(1,"far");
@@ -122,7 +97,7 @@
      public static void main(String[] args) throws Exception {
          if (args.length != 7 || !Boolean.getBoolean("retail.grow.isolated")) {
              throw new IllegalArgumentException("isolated only: x y z farX farY seconds repeats");
-@@ -284,6 +370,18 @@
+@@ -284,6 +345,18 @@
              RetailGrowTrace.COHORT.stream().anyMatch(id -> id >= 21262 && id <= 21264))
              throw new IllegalArgumentException("pick 1..8 NPCs; 21264 via cohort 21261 only");
          System.out.printf("NAT coordinates=%d,%d,%d far=%d,%d,%d%n",x,y,z,farX,farY,farZ);
@@ -148,7 +123,7 @@
    for n in "${coords[@]}"; do [[ $n =~ ^-?[0-9]{1,6}$ ]] || exit 2; done
    tile_name=22_17.l2j
 +elif [[ "$focus" == idle ]]; then
-+  [[ "$cohort" == 20552,20553,20554 && "$geo_mode" == required ]] || exit 2
++  [[ "$cohort" =~ ^2055[234]$ && "$geo_mode" == required ]] || exit 2
  elif [[ "$focus" != standard ]]; then
    exit 2
  fi

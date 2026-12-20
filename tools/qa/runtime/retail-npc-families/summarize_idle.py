@@ -74,8 +74,10 @@ for (phase, npc, obj), trace in sorted(rows.items()):
         "observed_cast_packets": cast, "first_xyz": vec(sample[0]) if sample else None,
         "last_xyz": vec(sample[-1]) if sample else None})
 required_phases = {"cold", "far_idle", "cold_restored"}
-controls_pass = evidence["finished"] and not evidence["observer_errors"] and len(report) == 9 and (
-    terminals == required_phases and set(ids) == {20552,20553,20554} and all(len(o)==1 for o in ids.values())
+cohort = int(evidence["build"].get("cohort", "0")) if evidence["build"].get("cohort", "").isdigit() else 0
+controls_pass = evidence["finished"] and not evidence["observer_errors"] and len(report) == 3 and (
+    terminals == required_phases and cohort in {20552,20553,20554} and set(ids) == {cohort}
+    and all(len(o)==1 for o in ids.values())
     and all(row["controls_pass"] for row in report) and evidence["cooldown_ms"] is not None
 )
 evidence["controls_pass"] = bool(controls_pass)

@@ -6,6 +6,16 @@ umask 077
 archive=$(realpath "${1:?pass preflight-verified server ZIP}")
 expected_commit=${2:?pass expected ZIP source commit}
 source_repo=$(realpath "${3:?pass source checkout}")
+readonly npc=${RETAIL_DEATHBOMB_NPC:-22128}
+readonly expected_level=${RETAIL_DEATHBOMB_EXPECT_LEVEL:-1}
+[[ "$expected_level" == 1 || "$expected_level" == 8 ]] || { echo 'Expected DeathBomb level must be 1 or 8.' >&2; exit 2; }
+# Whitelisted native MoS rows. The observer point is +60 X on the same height.
+case "$npc" in
+  22128) observer=(118730 -76774 -3402) ;;
+  22133) observer=(113264 -81223 -1629) ;;
+  *) echo 'DeathBomb fixture accepts 22128 or 22133.' >&2; exit 2 ;;
+esac
+
 report=$(realpath -m "${4:?pass output file}")
 [[ "$expected_commit" =~ ^[0-9a-f]{40}$ ]]
 git -C "$source_repo" cat-file -e "$expected_commit^{commit}"
@@ -127,20 +137,20 @@ javac --release 27 -cp "$server/libs/*" -d "$work/classes" \
 (cd "$server/login" && exec java -XX:ActiveProcessorCount=2 -Xms128m -Xmx384m -jar ../libs/LoginServer.jar) > "$work/login.log" 2>&1 &
 ls_pid=$!
 wait_log "$ls_pid" "$work/login.log" 'Login client listener started'
-"${sql[@]}" "$schema" <<'SQL'
+"${sql[@]}" "$schema" <<SQL
 INSERT INTO characters(charId, account_name, char_name, level, classid, base_class, online, maxHp,curHp,maxCp,curCp,maxMp,curMp,x,y,z) VALUES
-(268502002,'retail_deathbomb_qa','QDeathBomb',80,5,5,0,3000,3000,1500,1500,600,600,118730,-76774,-3402);
+(268502002,'retail_deathbomb_qa','QDeathBomb',80,5,5,0,3000,3000,1500,1500,600,600,${observer[0]},${observer[1]},${observer[2]});
 SQL
 (cd "$server/game" && exec timeout --signal=TERM --kill-after=45 290s \
   java -XX:ActiveProcessorCount=2 -Xms256m -Xmx1000m \
-  -Dretail.deathbomb.isolated=true -cp "$work/classes:../libs/*" RetailDeathBombLive) > "$work/game.log" 2>&1 &
+  -Dretail.deathbomb.isolated=true -cp "$work/classes:../libs/*" RetailDeathBombLive "$npc" "$expected_level") > "$work/game.log" 2>&1 &
 gs_pid=$!
 outcome=0
 wait "$gs_pid" || outcome=1
 gs_pid=
 {
-  printf 'RETAIL_DEATHBOMB_BUILD commit=%s zip_sha256=%s geodata=not-used x1_D=yes\n' \
-   "$expected_commit" "$(sha256sum "$archive" | cut -d ' ' -f1)"
+  printf 'RETAIL_DEATHBOMB_BUILD commit=%s zip_sha256=%s geodata=not-used x1_D=yes npc=%s expected_level=%s\n' \
+   "$expected_commit" "$(sha256sum "$archive" | cut -d ' ' -f1)" "$npc" "$expected_level"
   grep '^RETAIL_DEATHBOMB_' "$work/game.log" || true
 } > "$report"
 grep -Fxq 'RETAIL_DEATHBOMB_FIXTURE_COMPLETE' "$work/game.log" || outcome=1
