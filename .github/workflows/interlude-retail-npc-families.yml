@@ -8,7 +8,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: retail-npc-families-rank-${{ github.ref }}
+  group: retail-npc-families-movement-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   observation:
@@ -24,6 +24,9 @@ jobs:
           - {case: idle-windsus, focus: idle, cohort: '20553', tile: '22_21', bytes: '8195692', digest: '0cb853cd598383d674d089baf02debe7c6f5f7102438a704b08097183a5ae54b', patch: idle-observer}
           - {case: idle-grandis, focus: idle, cohort: '20554', tile: '22_21', bytes: '8195692', digest: '0cb853cd598383d674d089baf02debe7c6f5f7102438a704b08097183a5ae54b', patch: idle-observer}
           - {case: minion-timers, focus: minions}
+          - {case: gordon-stock, focus: gordon, profile: stock}
+          - {case: gordon-opened, focus: gordon, profile: opened}
+          - {case: elpy-flee, focus: flee}
           - {case: clan-assist, focus: clan, clanMode: assist}
           - {case: monastery-guardian, focus: deathbomb, npc: '22128', bombRank: '8'}
           - {case: guardian-of-the-grail, focus: deathbomb, npc: '22133', bombRank: '8'}
@@ -56,7 +59,7 @@ jobs:
           ant -f L2J_Mobius_CT_0_Interlude/build.xml jar
           python3 windows-package/build-packages.py --out "$RUNNER_TEMP/l2dex-package" --source-commit "$(git rev-parse HEAD)"
       - name: Observe native NPC behavior
-        if: matrix.focus != 'minions' && matrix.focus != 'clan' && matrix.focus != 'deathbomb'
+        if: matrix.focus != 'minions' && matrix.focus != 'clan' && matrix.focus != 'deathbomb' && matrix.focus != 'gordon' && matrix.focus != 'flee'
         shell: bash
         env:
           NAT_COHORT: ${{ matrix.cohort }}
@@ -126,6 +129,32 @@ jobs:
           report="$RUNNER_TEMP/retail-family-observation.txt"
           status=0
           bash tools/qa/runtime/retail-npc-families/deathbomb/retail-deathbomb-live.sh "$RUNNER_TEMP/l2dex-package/L2Mobius-Interlude-Server.zip" "$(git rev-parse HEAD)" "$GITHUB_WORKSPACE" "$report" || status=$?
+          if [ -f "$report" ]; then cat "$report"; fi
+          exit "$status"
+      - name: Observe stock or narrowly opened Gordon patrol
+        if: matrix.focus == 'gordon'
+        shell: bash
+        env:
+          RETAIL_GORDON_MODE: ${{ matrix.profile }}
+        run: |
+          set -euo pipefail
+          report="$RUNNER_TEMP/retail-family-observation.txt"
+          status=0
+          bash tools/qa/runtime/retail-npc-families/gordon/retail-gordon-live.sh "$RUNNER_TEMP/l2dex-package/L2Mobius-Interlude-Server.zip" "$(git rev-parse HEAD)" "$GITHUB_WORKSPACE" "$report" || status=$?
+          if [ -f "$report" ]; then cat "$report"; fi
+          exit "$status"
+      - name: Observe native flee movement with matched control
+        if: matrix.focus == 'flee'
+        shell: bash
+        env:
+          RETAIL_FLEE_MODE: controlled
+        run: |
+          set -euo pipefail
+          export RETAIL_FLEE_GEO_TILE="$RUNNER_TEMP/17_25.l2j"
+          curl -fLSs --retry 3 --max-time 120 'https://raw.githubusercontent.com/Zyno/L2J_Geodata_Hi5/2e1fd8d8c0e2db4d4a7d81786aa97d1c717198ea/geodata/17_25.l2j' -o "$RETAIL_FLEE_GEO_TILE"
+          report="$RUNNER_TEMP/retail-family-observation.txt"
+          status=0
+          bash tools/qa/runtime/retail-npc-families/flee/retail-flee-live.sh "$RUNNER_TEMP/l2dex-package/L2Mobius-Interlude-Server.zip" "$(git rev-parse HEAD)" "$GITHUB_WORKSPACE" "$report" || status=$?
           if [ -f "$report" ]; then cat "$report"; fi
           exit "$status"
       - name: Preserve audit evidence
