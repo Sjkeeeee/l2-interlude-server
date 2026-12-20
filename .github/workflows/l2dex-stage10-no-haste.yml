@@ -500,7 +500,7 @@ jobs:
                           moved,why=await quester._travel_for_quest(controller,nx,ny,nz,lambda:False,stop_at=80)
                           if not moved:
                               raise RuntimeError(f"Sara approach failed: {why}")
-                          sara=await quester._wait_visible(client,30180,nx,ny,nz,timeout=12)
+                          sara=await quester._wait_visible(client,30180,nx,ny,timeout=12.0)
                           if sara is None:
                               raise RuntimeError("Sara not visible")
                           in_range,_=await ensure_interact_range(client,sara,aborting=lambda:False)
