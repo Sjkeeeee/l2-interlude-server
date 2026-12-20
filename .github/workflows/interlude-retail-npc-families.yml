@@ -8,7 +8,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: retail-npc-families-contract-${{ github.ref }}
+  group: retail-npc-families-covered-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   observation:
@@ -22,6 +22,7 @@ jobs:
           - {case: idle-hardin, focus: idle, cohort: '20552,20553,20554', tile: '22_21', bytes: '8195692', digest: '0cb853cd598383d674d089baf02debe7c6f5f7102438a704b08097183a5ae54b', patch: idle-observer}
           - {case: minion-timers, focus: minions}
           - {case: clan-assist, focus: clan, clanMode: assist}
+          - {case: monastery-guardian, focus: deathbomb}
           - {case: clan-support, focus: clan, clanMode: support}
     runs-on: ubuntu-24.04
     timeout-minutes: 13
@@ -51,7 +52,7 @@ jobs:
           ant -f L2J_Mobius_CT_0_Interlude/build.xml jar
           python3 windows-package/build-packages.py --out "$RUNNER_TEMP/l2dex-package" --source-commit "$(git rev-parse HEAD)"
       - name: Observe native NPC behavior
-        if: matrix.focus != 'minions' && matrix.focus != 'clan'
+        if: matrix.focus != 'minions' && matrix.focus != 'clan' && matrix.focus != 'deathbomb'
         shell: bash
         env:
           NAT_COHORT: ${{ matrix.cohort }}
@@ -100,6 +101,16 @@ jobs:
           report="$RUNNER_TEMP/retail-family-observation.txt"
           status=0
           bash tools/qa/runtime/retail-npc-families/clan/retail-clan-assist.sh "$RUNNER_TEMP/l2dex-package/L2Mobius-Interlude-Server.zip" "$(git rev-parse HEAD)" "$GITHUB_WORKSPACE" "$report" || status=$?
+          if [ -f "$report" ]; then cat "$report"; fi
+          exit "$status"
+      - name: Observe native DeathBomb with negative and decay controls
+        if: matrix.focus == 'deathbomb'
+        shell: bash
+        run: |
+          set -euo pipefail
+          report="$RUNNER_TEMP/retail-family-observation.txt"
+          status=0
+          bash tools/qa/runtime/retail-npc-families/deathbomb/retail-deathbomb-live.sh "$RUNNER_TEMP/l2dex-package/L2Mobius-Interlude-Server.zip" "$(git rev-parse HEAD)" "$GITHUB_WORKSPACE" "$report" || status=$?
           if [ -f "$report" ]; then cat "$report"; fi
           exit "$status"
       - name: Preserve audit evidence

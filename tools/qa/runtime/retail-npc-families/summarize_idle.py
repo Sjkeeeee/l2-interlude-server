@@ -83,3 +83,5 @@ evidence["observations"] = report
 print(json.dumps(evidence, indent=2))
 if not evidence["finished"] or evidence["observer_errors"]:
     sys.exit(1)
+if not controls_pass:
+    sys.exit(2)

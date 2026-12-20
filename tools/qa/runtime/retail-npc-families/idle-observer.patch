@@ -29,7 +29,7 @@
          }
 --- a/tools/qa/runtime/retail-grow-natural/RetailGrowNatural.java
 +++ b/tools/qa/runtime/retail-grow-natural/RetailGrowNatural.java
-@@ -251,6 +251,78 @@
+@@ -251,6 +251,92 @@
          }
      }
  
@@ -64,20 +64,34 @@
 +        }
 +        var mobs = new java.util.ArrayList<Attackable>();
 +        try {
-+            int originX=x;
++            int originX=x, originY=y, originZ=z;
 +            var geo=GeoEngine.getInstance();
++            var chosen=new java.util.ArrayList<int[]>();
 +            try {
 +                for (int id : RetailGrowTrace.COHORT) {
-+                    x=originX + (mobs.size()-1)*80;
-+                    if (!geo.hasGeo(x,y)) throw new IllegalStateException("idle spawn terrain absent");
-+                    int rawZ=z;
-+                    z=geo.getNearestZ(GeoEngine.getGeoX(x),GeoEngine.getGeoY(y),z);
-+                    try {
-+                        if (Math.abs(z-rawZ)>100) throw new IllegalStateException("idle spawn height invalid");
-+                        mobs.add(spawn(id));
-+                    } finally { z=rawZ; }
++                    int[] ok=null;
++                    // Search only a small box around the validated local native-territory seed.
++                    // Refuse to use upper/lower disconnected floors; do not guess a Z.
++                    outer: for (int d : new int[]{0,64,96,128,160}) {
++                        for(int[] dir:new int[][]{{0,1},{1,0},{0,-1},{-1,0},{1,1},{1,-1},{-1,1},{-1,-1}}) {
++                            int tx=originX+dir[0]*d,ty=originY+dir[1]*d;
++                            if (!geo.hasGeo(tx,ty) || chosen.stream().anyMatch(a->Math.hypot(tx-a[0],ty-a[1])<55))
++                                continue;
++                            int tz=geo.getNearestZ(GeoEngine.getGeoX(tx),GeoEngine.getGeoY(ty),originZ);
++                            if (Math.abs(tz-originZ)>64) continue;
++                            if (d!=0 && (!geo.canMoveToTarget(originX,originY,originZ,tx,ty,tz,0)
++                                      || !geo.canMoveToTarget(tx,ty,tz,originX,originY,originZ,0))) continue;
++                            ok=new int[]{tx,ty,tz};
++                            break outer;
++                        }
++                    }
++                    if (ok==null) throw new IllegalStateException("no additional validated floor point for "+id);
++                    chosen.add(ok);
++                    x=ok[0];y=ok[1];z=ok[2];
++                    System.out.printf("NAT idle_setup=%d position=%d,%d,%d%n",id,x,y,z);
++                    mobs.add(spawn(id));
 +                }
-+            } finally { x=originX; }
++            } finally { x=originX;y=originY;z=originZ; }
 +            if (!mobs.stream().allMatch(RetailGrowNatural::cold)) throw new IllegalStateException("initial region not cold");
 +            idleWindow(mobs,"cold",12_000);
 +            player=prepareActor(1,"far");
@@ -108,14 +122,20 @@
      public static void main(String[] args) throws Exception {
          if (args.length != 7 || !Boolean.getBoolean("retail.grow.isolated")) {
              throw new IllegalArgumentException("isolated only: x y z farX farY seconds repeats");
-@@ -284,6 +356,12 @@
+@@ -284,6 +370,18 @@
              RetailGrowTrace.COHORT.stream().anyMatch(id -> id >= 21262 && id <= 21264))
              throw new IllegalArgumentException("pick 1..8 NPCs; 21264 via cohort 21261 only");
          System.out.printf("NAT coordinates=%d,%d,%d far=%d,%d,%d%n",x,y,z,farX,farY,farZ);
 +        if ("idle".equals(System.getProperty("retail.grow.focus"))) {
-+            runIdle();
-+            System.out.println("NAT DONE");
-+            System.exit(0);
++            try {
++                runIdle();
++                System.out.println("NAT DONE");
++                System.exit(0);
++            } catch (Exception | AssertionError failure) {
++                System.out.println("NAT invalid=idle_fixture_error type="+failure.getClass().getSimpleName());
++                failure.printStackTrace();
++                System.exit(1);
++            }
 +            return;
 +        }
          int serial = 0;
