@@ -269,7 +269,26 @@ jobs:
           if [[ "$severe" != 0 ]]; then
            echo "Unexpected server error; see sanitized error summary."; exit 1
           fi
+          (
+            set +e
+            for sample in 1 2; do
+              sleep 1
+              timeout 3 "$JAVA_HOME/bin/jcmd" "$gpid" Thread.print -l > "$d/thread.$sample" 2>/dev/null || true
+              python3 - "$d/thread.$sample" "$sample" <<'SOAK_THREADS'
+          import re,sys
+          p,sample=sys.argv[1:]
+          for block in open(p, errors="replace").read().split("\n\n"):
+              frames=re.findall(r"^\s+at ((?:org\.l2jmobius|java\.|jdk\.)[\w.$/]+)\(",block,re.M)
+              if not any(f.startswith("org.l2jmobius.") for f in frames): continue
+              state=re.search(r"java\.lang\.Thread\.State: ([A-Z_]+)",block)
+              print(f"sample={sample} state={state.group(1) if state else 'unknown'} {' '.join(frames[:16])}")
+          SOAK_THREADS
+            done
+          ) > "$work/shutdown-threads.log" &
+          stop_probe=$!
           halt "$gpid"; gpid=
+          wait "$stop_probe" || true
+          grep -E 'org.l2jmobius.gameserver.Shutdown:|^Shutdown persistence outcome:' "$d/game.log" | sed -E 's/^.* org.l2jmobius.gameserver.Shutdown: /Shutdown: /' | grep -E '(Shutting down|did not stop|outcome:|stopped before persistence|without a reported error)' > "$work/shutdown-status.log" || true
           halt "$lpid"; lpid=
           "${q[@]}" "$schema" -e 'SELECT COUNT(*), COUNT(DISTINCT char_name), SUM(online) FROM characters'
           test "$("${q[@]}" "$schema" -e 'SELECT COUNT(*), COUNT(DISTINCT char_name), SUM(online) FROM characters')" = $'8\t8\t0'
