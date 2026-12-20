@@ -8,7 +8,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: retail-npc-families-callback-${{ github.ref }}
+  group: retail-npc-families-rank-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   observation:
@@ -25,8 +25,8 @@ jobs:
           - {case: idle-grandis, focus: idle, cohort: '20554', tile: '22_21', bytes: '8195692', digest: '0cb853cd598383d674d089baf02debe7c6f5f7102438a704b08097183a5ae54b', patch: idle-observer}
           - {case: minion-timers, focus: minions}
           - {case: clan-assist, focus: clan, clanMode: assist}
-          - {case: monastery-guardian, focus: deathbomb, npc: '22128', bombRank: '1'}
-          - {case: guardian-of-the-grail, focus: deathbomb, npc: '22133', bombRank: '1'}
+          - {case: monastery-guardian, focus: deathbomb, npc: '22128', bombRank: '8'}
+          - {case: guardian-of-the-grail, focus: deathbomb, npc: '22133', bombRank: '8'}
           - {case: clan-support, focus: clan, clanMode: support}
     runs-on: ubuntu-24.04
     timeout-minutes: 13
