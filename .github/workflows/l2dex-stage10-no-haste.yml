@@ -446,6 +446,23 @@ jobs:
                               if points:
                                   step=replace(step,mob_ids=(20035,),hunt_approach=points[0],drop_items=tuple(replace(item,from_mob_ids=(20035,)) for item in step.drop_items))
                                   print(f"Q401 targeting native sword source 20035 at {points[0]}",flush=True)
+                          knight_totems=q.quest_id==402 and step.id=="collect_coin_1165"
+                          knight_spots=[]
+                          if knight_totems:
+                              # The first route produced totems but then no further kills at that anchor.
+                              # Prefer dense native points in the same region before changing regions.
+                              origin=step.hunt_approach or (-75912,157019,-2718)
+                              available=native_search((20024,20027,20030),origin)
+                              if not available:
+                                  raise RuntimeError("No exact-RC Q402 lizardman spawns")
+                              ordered=sorted(available,key=lambda pt:(math.dist(pt,origin)>12000,
+                                  -sum(math.dist(pt,a)<900 for a in available),math.dist(pt,origin),pt))
+                              knight_spots=[origin]
+                              for pt in ordered:
+                                  if all(math.dist(pt,prior)>1150 for prior in knight_spots):
+                                      knight_spots.append(pt)
+                              if len(knight_spots)<2:
+                                  raise RuntimeError("No distinct Q402 lizardman camp to rotate to")
                           source_rotations={}
                           if (q.quest_id,step.id) in {(408,"collect_gold_leaves"),(412,"collect_lunacy_hearts"),(418,"collect_ratman_teeth")}:
                               spawn_origin=(me.x,me.y,me.z)
@@ -496,6 +513,12 @@ jobs:
                                       if points:
                                           step=replace(step,hunt_approach=points[0])
                                           print(f"Q406 moving to another native Topaz spawn area {points[0]}",flush=True)
+                                  if knight_spots:
+                                      point=knight_spots[hunt_attempt%len(knight_spots)]
+                                      step=replace(step,hunt_approach=point)
+                                      print(f"Q402 TOTEM_CAMP point={point} attempt={hunt_attempt+1} progress={c.client.world.item_count(1175)}/20",flush=True)
+                                      if hunt_attempt:
+                                          await leave_finished_hunt(c,point)
                                   if source_rotations:
                                       # Pick the native cluster of the first material still missing, not the
                                       # leader's old coordinates after both leader teeth have been collected.
@@ -527,17 +550,36 @@ jobs:
                                       return saved_pick(kuruka or actors)
                                   if q.quest_id==414 and step.id=="collect_kuruka_teeth":
                                       c.combat.pick=prefer_kuruka
+                                  old_idle=quester.HUNT_IDLE_SECONDS
+                                  if knight_totems:
+                                      # If an unrelated live attacker keeps the bot busy, defend locally,
+                                      # rather than silently drink potions and wait with no quest target.
+                                      reported_defence=set()
+                                      def defend_nearby(actors):
+                                          candidates=list(actors)
+                                          threats=c.combat.aggressors(radius=380,window=5.0)
+                                          if not candidates and threats:
+                                              target=saved_pick(threats)
+                                              if target is not None and target.object_id not in reported_defence:
+                                                  reported_defence.add(target.object_id)
+                                                  print(f"Q402 TOTEM_SELF_DEFENCE npc={(target.npc_id or 0)%1000000} hp={c.client.world.hp_percent():.0f}",flush=True)
+                                              return target
+                                          return saved_pick(candidates)
+                                      c.combat.pick=defend_nearby
+                                      quester.HUNT_IDLE_SECONDS=105
                                   try:
                                       ok,note = await native_step(c,q,step,aborting)
                                   finally:
-                                      if q.quest_id==414 and step.id=="collect_kuruka_teeth":
+                                      if knight_totems or (q.quest_id==414 and step.id=="collect_kuruka_teeth"):
                                           c.combat.pick=saved_pick
-                                  if ok or step.type not in {"kill","collect"} or me.is_dead or "добычу или спаун" not in note:
+                                      quester.HUNT_IDLE_SECONDS=old_idle
+                                  retryable_hunt="добычу или спаун" in note or (knight_totems and "бой продолжается" in note)
+                                  if ok or step.type not in {"kill","collect"} or me.is_dead or not retryable_hunt:
                                       break
                                   partial=any(c.client.world.item_count(i)>before_items[i] for i in before_items)
                                   new_kills = c.client.world.kills - before_kills
                                   quiet_windows = 0 if partial or new_kills > 0 else quiet_windows + 1
-                                  if quiet_windows >= (min(4,len(rogue_points)) if rogue_points else 3 if source_rotations else 2):
+                                  if quiet_windows >= (min(5,len(knight_spots)) if knight_spots else min(4,len(rogue_points)) if rogue_points else 3 if source_rotations else 2):
                                       break
                                   print(f"Q{q.quest_id} retrying hunt from same state: {step.id}, new_drop={partial}, new_kills={new_kills}, window={hunt_attempt+1}",flush=True)
                           finally:
@@ -595,7 +637,8 @@ jobs:
                           if not re.fullmatch(r"QATest[A-R]", me.name):
                               raise RuntimeError("Not a QA fixture character")
                           async def fast_travel(c, x, y, z, aborting, stop_at):
-                              if c.client.world.me.distance_to((x,y,z)) > (900 if stop_at>=400 else 3500) and not aborting():
+                              can_transfer=not (args.quest==402 and c.combat.is_fighting())
+                              if can_transfer and c.client.world.me.distance_to((x,y,z)) > (900 if stop_at>=400 else 3500) and not aborting():
                                   c.client.clear_teleport()
                                   process = await asyncio.create_subprocess_exec(
                                       "java", "-cp", args.gm_classpath, "ProfessionGmPrep",
