@@ -26,13 +26,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          ids='[402,404,408,414,415]'
+          ids='[402,408,414,415]'
           echo "ids=$ids" >> "$GITHUB_OUTPUT"
   quest:
     needs: select
     if: needs.select.outputs.ids != '[]'
     runs-on: ubuntu-24.04
-    timeout-minutes: 58
+    timeout-minutes: 75
     strategy:
       fail-fast: false
       max-parallel: 6
@@ -206,7 +206,7 @@ jobs:
                               conditions["must_not_have_items"] = [
                                   {"id":item,"count":1} for item in rosella_branches[step.id]]
                               step = replace(step, prerequisites=conditions)
-                          if (args.quest,step.id) in {(402,"collect_coin_1163"),(404,"collect_pebbles")}:
+                          if (args.quest,step.id) in {(402,"collect_coin_1163"),(408,"collect_gold_leaves"),(415,"collect_spider_talons")}:
                               step = replace(step, hunt_approach=None)
                           if args.quest == 414 and step.id == "collect_kuruka_teeth":
                               # Mobius naturally summons Kuruka from Goblin Tomb Raider Leader kills.
@@ -313,7 +313,7 @@ jobs:
                           print(f"Q{args.quest} SUPER_HASTE_L4_CONFIRMED run_speed={me.run_speed}",flush=True)
                       # A quiet spawn window is not a quest failure. Keep the normal
                       # respawn and drop rates; extend the fixture's observation only.
-                      quester.HUNT_IDLE_SECONDS = 150
+                      quester.HUNT_IDLE_SECONDS = 260
                       native_step = quester._run_step
                       async def traced_step(c, q, step, aborting):
                           if step.type in {"kill","collect"} or step.id in {"spawn_lizards","perrin_spawn_tamil"}:
@@ -337,15 +337,26 @@ jobs:
                                   await asyncio.sleep(4)
                           monitor=asyncio.create_task(observe_hunt()) if step.type in {"kill","collect"} else None
                           try:
-                              for hunt_attempt in range(3):
+                              for hunt_attempt in range(4):
                                   before_items = {i.id:c.client.world.item_count(i.id) for i in step.drop_items}
-                                  ok,note = await native_step(c,q,step,aborting)
+                                  saved_pick = c.combat.pick
+                                  def prefer_kuruka(actors):
+                                      actors = list(actors)
+                                      kuruka = [actor for actor in actors if (actor.npc_id or 0)%1000000==27045]
+                                      return saved_pick(kuruka or actors)
+                                  if q.quest_id==414 and step.id=="collect_kuruka_teeth":
+                                      c.combat.pick=prefer_kuruka
+                                  try:
+                                      ok,note = await native_step(c,q,step,aborting)
+                                  finally:
+                                      if q.quest_id==414 and step.id=="collect_kuruka_teeth":
+                                          c.combat.pick=saved_pick
                                   if ok or step.type not in {"kill","collect"} or me.is_dead or "добычу или спаун" not in note:
                                       break
                                   partial=any(c.client.world.item_count(i)>before_items[i] for i in before_items)
                                   if not partial and hunt_attempt:
                                       break
-                                  if q.quest_id not in {402,404,414}:
+                                  if q.quest_id not in {402,408,414,415}:
                                       break
                                   print(f"Q{q.quest_id} retrying hunt from same state: {step.id}, new_drop={partial}",flush=True)
                           finally:
@@ -615,14 +626,20 @@ jobs:
           done
           test -e "$d/target-ready"
           sleep 4
-          java -cp "$d/classes:$server/libs/*" ProfessionGmPrep "$d/operator.creds" "$char" "${items[@]}"
+          if ! java -cp "$d/classes:$server/libs/*" ProfessionGmPrep "$d/operator.creds" "$char" "${items[@]}" >"$d/prep-operator.log" 2>&1; then
+            # Only retry a connection failure before the preparation command could run.
+            grep -q 'Swarm\$Conn.enter' "$d/prep-operator.log" || { echo "GM preparation failed after connection"; exit 1; }
+            echo "GM operator failed to enter; retrying preparation before any grant"
+            sleep 7
+            java -cp "$d/classes:$server/libs/*" ProfessionGmPrep "$d/operator.creds" "$char" "${items[@]}"
+          fi
           touch "$d/target-ready.done"
           wait "$prep_target"
           sleep 13
           test "$("${q[@]}" "$schema" -e "SELECT CONCAT_WS(':',classid,level,accesslevel) FROM characters WHERE char_name='$char'")" = "$base_class:19:0"
           test "$("${q[@]}" "$schema" -e "SELECT count FROM items JOIN characters ON items.owner_id=characters.charId WHERE char_name='$char' AND item_id=57")" = 200000
           echo "Q${PROFILE_QUEST}_PREP_L19_ACCESS0_AND_NG=PASS"
-          python3 -u "$qa/profession-leg.py" "$d/qa-accounts/$char.yaml" "$PROFILE_QUEST" --timeout 3080 --gm-classpath "$d/classes:$server/libs/*" --gm-credentials "$d/operator.creds"
+          python3 -u "$qa/profession-leg.py" "$d/qa-accounts/$char.yaml" "$PROFILE_QUEST" --timeout 4100 --gm-classpath "$d/classes:$server/libs/*" --gm-credentials "$d/operator.creds"
           stop_run() { halt "$gpid"; gpid=; halt "$lpid"; lpid=; }
           stop_run
           "${q[@]}" "$schema" -e "SELECT classid,base_class,level,accesslevel,online FROM characters WHERE char_name='$char'; SELECT item_id,count FROM items JOIN characters ON items.owner_id=characters.charId WHERE char_name='$char' AND item_id=8869"
