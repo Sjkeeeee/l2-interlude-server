@@ -34,3 +34,7 @@
 ## Второй круг
 
 Новые персонажи, проверка отсутствия умения и эффекта Super Haste, без ГМ-пополнения маны. Журналы: [Q401–Q418, кроме Q417](https://github.com/Sjkeeeee/l2-interlude-server/actions/runs/50592885095), [Q417](https://github.com/Sjkeeeee/l2-interlude-server/actions/runs/50592885093).
+
+### No-Super-Haste: Q409 gameplay pass (2026-12-20)
+
+[Q409 run, job 156118909693](https://github.com/Sjkeeeee/l2-interlude-server/actions/runs/50595621342/job/156118909693): fresh Elven Mystic, Newbie Guide, 7029 absent as skill and effect; two native Greater Healing Potions consumed. Raymond via ordinary dialogue consumed the quest mark, changed the class to Elven Oracle, and granted 15 D coupons. SQL before isolated restore: class/base 29/29, level 20, access 0, item 8869 ×15. Fixture used GM travel/level preparation only; this does not prove a fully retail travel route, nor persistence after restart. Overall job red because the old RC shutdown confirmation failed; isolated DB restore passed. No-Haste gameplay total: **1/18**.
