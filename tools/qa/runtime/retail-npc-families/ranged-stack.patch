@@ -1,0 +1,285 @@
+--- a/tools/qa/runtime/retail-grow-natural/RetailGrowTrace.java
++++ b/tools/qa/runtime/retail-grow-natural/RetailGrowTrace.java
+@@ -10,7 +10,8 @@
+     public record Window(String name, long start, int x, int y, int z, Player actor) {}
+     public static volatile Window window;
+     private static final java.util.concurrent.ConcurrentHashMap<Integer,Integer> FOCUS_HITS = new java.util.concurrent.ConcurrentHashMap<>();
+-    private static final boolean FOCUS_OL = "ol_mahum".equals(System.getProperty("retail.grow.focus"));
++    private static final boolean FOCUS_OL = java.util.Set.of("ol_mahum","ol_mahum_ranged","blade_ranged")
++        .contains(System.getProperty("retail.grow.focus",""));
+     public static int focusHits(int oid) { return FOCUS_HITS.getOrDefault(oid,0); }
+     public static int focusTotalHits() { return FOCUS_HITS.values().stream().mapToInt(Integer::intValue).sum(); }
+ 
+@@ -19,7 +20,8 @@
+         .map(Integer::parseInt).distinct().toList();
+ 
+     private static boolean tracked(int id) {
+-        return COHORT.contains(id) || COHORT.contains(21261) && id >= 21262 && id <= 21264;
++        return COHORT.contains(id) || COHORT.contains(21261) && id >= 21262 && id <= 21264 ||
++            COHORT.contains(21524) && id==21525;
+     }
+     public static void record(String event, Creature c, int skill, int displaySkill, int target) {
+         Window w = window;
+--- a/tools/qa/runtime/retail-grow-natural/RetailGrowNatural.java
++++ b/tools/qa/runtime/retail-grow-natural/RetailGrowNatural.java
+@@ -13,7 +13,15 @@
+ public final class RetailGrowNatural {
+     static int x, y, z, farX, farY, farZ;
+     static long windowMillis;
+-    static final boolean FOCUS_OL = "ol_mahum".equals(System.getProperty("retail.grow.focus"));
++    static final String FOCUS = System.getProperty("retail.grow.focus","");
++    static final boolean FOCUS_BLADE = FOCUS.equals("blade_ranged");
++    static final boolean FOCUS_RANGED = FOCUS.equals("ol_mahum_ranged") || FOCUS_BLADE;
++    static final boolean FOCUS_OL = FOCUS_RANGED || FOCUS.equals("ol_mahum");
++    static final int FOCUS_FIRST = FOCUS_BLADE ? 21524 : 21261;
++    static final int FOCUS_LAST = FOCUS_BLADE ? 21525 : 21264;
++    static final int FOCUS_Z_MIN = FOCUS_BLADE ? -3844 : -2124;
++    static final int FOCUS_Z_MAX = FOCUS_BLADE ? -3444 : -1824;
++    static final int D_LONGBOW=275, D_BONE_ARROW=1341, PREPARED_ARROWS=200;
+     static int actorX, actorY, actorZ;
+     static Player player;
+     static Attackable spawn(int id) throws Exception {
+@@ -32,11 +40,23 @@
+         actor.addSkill(SkillData.getInstance().getSkill(1177, 1), false);
+         // Current unenchanted Stage D defensive kit; keep weapon empty for controlled low-damage input.
+         for (int id : new int[]{352,2378,2411,2425,2449,2493,913,850,850,881,881}) {
++            if (FOCUS_RANGED && id==2493) continue; // Two-handed bow, leave the arrow slot available.
+             var item = actor.addItem(ItemProcessType.REWARD, id, 1, null, false);
+             if (item == null) throw new IllegalStateException("Stage D kit item missing: " + id);
+             actor.useEquippableItem(item, false);
+             if (!item.isEquipped()) throw new IllegalStateException("Stage D kit equip failed: " + id);
+         }
++        if (FOCUS_RANGED) {
++            var bow=actor.addItem(ItemProcessType.REWARD,D_LONGBOW,1,null,false);
++            var arrows=actor.addItem(ItemProcessType.REWARD,D_BONE_ARROW,PREPARED_ARROWS,null,false);
++            if (bow==null || arrows==null)
++                throw new IllegalStateException("normal Stage D ranged kit could not be stocked");
++            actor.useEquippableItem(bow,false);
++            if (!bow.isEquipped() || actor.getActiveWeaponInstance()==null ||
++                actor.getActiveWeaponInstance().getId()!=D_LONGBOW || actor.getPhysicalAttackRange()!=500 ||
++                actor.getInventory().getInventoryItemCount(D_BONE_ARROW,-1)!=PREPARED_ARROWS)
++                throw new IllegalStateException("normal Stage D ranged kit/range mismatch");
++        }
+         int px = mode.equals("physical") ? x+36 : mode.equals("magic") ? x+320 : farX;
+         int py = mode.equals("physical") || mode.equals("magic") ? y : farY;
+         var geo = GeoEngine.getInstance();
+@@ -118,7 +138,10 @@
+     }
+     // Exact OutlawForest.xml oren31_2217_01 polygon containing native 21261.
+     static boolean insideOl(int px, int py) {
+-        int[][] vertices = {{89692,-19820},{90856,-20476},{91644,-18468},{90920,-18228}};
++        // Blade uses the native ValleyOfSaints rune08_2215_01 polygon instead.
++        int[][] vertices = FOCUS_BLADE
++            ? new int[][]{{65960,-72856},{66924,-73488},{67800,-73276},{67940,-71072},{65968,-70900}}
++            : new int[][]{{89692,-19820},{90856,-20476},{91644,-18468},{90920,-18228}};
+         long sign = 0;
+         for (int i=0; i<vertices.length; i++) {
+             int[] a=vertices[i], b=vertices[(i+1)%vertices.length];
+@@ -131,14 +154,14 @@
+     }
+ 
+     static boolean chooseOlGround(GeoEngine geo) {
+-        if (!insideOl(x,y) || z < -2124 || z > -1824 || !geo.hasGeo(x,y)) return false;
++        if (!insideOl(x,y) || z < FOCUS_Z_MIN || z > FOCUS_Z_MAX || !geo.hasGeo(x,y)) return false;
+         int ground=geo.getNearestZ(GeoEngine.getGeoX(x),GeoEngine.getGeoY(y),z);
+-        if (ground < -2124 || ground > -1824) return false;
++        if (ground < FOCUS_Z_MIN || ground > FOCUS_Z_MAX) return false;
+         for (int[] offset : new int[][]{{140,0},{-140,0},{0,140},{0,-140},{120,120},{-120,-120}}) {
+             int px=x+offset[0], py=y+offset[1];
+             if (!insideOl(px,py) || !geo.hasGeo(px,py)) continue;
+             int pz=geo.getNearestZ(GeoEngine.getGeoX(px),GeoEngine.getGeoY(py),ground);
+-            if (pz < -2124 || pz > -1824 || Math.abs(pz-ground)>48) continue;
++            if (pz < FOCUS_Z_MIN || pz > FOCUS_Z_MAX || Math.abs(pz-ground)>48) continue;
+             if (!geo.canSeeTarget(px,py,pz,x,y,ground,0) ||
+                 !geo.canMoveToTarget(px,py,pz,x,y,ground,0)) continue;
+             z=ground; actorX=px; actorY=py; actorZ=pz;
+@@ -148,10 +171,22 @@
+     }
+ 
+     static boolean olStage(Attackable a) {
+-        return a.getId()>=21261 && a.getId()<=21264 &&
++        return a.getId()>=FOCUS_FIRST && a.getId()<=FOCUS_LAST &&
+             a.calculateDistance3D(x,y,z)<1500;
+     }
+ 
++    static void rangedState(Attackable mob, long ms, String event) {
++        double d2=Math.hypot(player.getX()-mob.getX(),player.getY()-mob.getY());
++        System.out.printf(java.util.Locale.ROOT,
++            "NAT ranged=%s ms=%d actor=%d npc=%d obj=%d player_xyz=%d,%d,%d npc_xyz=%d,%d,%d player_ai=%s moving=%b following=%b attacking=%b range=%d d2=%.1f d3=%.1f los=%b actor_mp=%.3f npc_hp=%.3f ammo=%d confirmed_hits=%d%n",
++            event,ms,player.getObjectId(),mob.getId(),mob.getObjectId(),
++            player.getX(),player.getY(),player.getZ(),mob.getX(),mob.getY(),mob.getZ(),
++            player.getAI().getIntention(),player.isMoving(),player.getAI().isFollowing(),player.isAttackingNow(),
++            player.getPhysicalAttackRange(),d2,player.calculateDistance3D(mob),
++            GeoEngine.getInstance().canSeeTarget(player,mob),player.getCurrentMp(),mob.getCurrentHp(),
++            player.getInventory().getInventoryItemCount(D_BONE_ARROW,-1),RetailGrowTrace.focusTotalHits());
++    }
++
+     static String observeOl(Attackable initial) throws Exception {
+         long start=System.nanoTime();
+         long oidStart=start;
+@@ -159,6 +194,7 @@
+         int lastStage=0;
+         boolean actualHit=false;
+         long lastCommand=0;
++        long nextStateMs=0;
+         while ((System.nanoTime()-start)/1_000_000 < windowMillis) {
+             long now=System.nanoTime();
+             long ms=(now-start)/1_000_000;
+@@ -168,7 +204,7 @@
+                 .map(o -> (Attackable)o).filter(a -> a.isSpawned() && !a.isDead() && olStage(a)).toList();
+             if (found.size()>1) return "ambiguous_polymorph";
+             if (found.isEmpty()) {
+-                if (!actualHit && ms>=15_000) return "no_confirmed_hit_initial";
++                if (!actualHit && ms>=(FOCUS_RANGED ? 30_000 : 15_000)) return "no_confirmed_hit_initial";
+                 if (now-oidStart>15_000_000_000L) return "subject_disappeared";
+                 Thread.sleep(100);
+                 continue;
+@@ -185,10 +221,17 @@
+                 System.out.printf("NAT stage=%d obj=%d stage_ms=%d%n",lastStage,oid,ms);
+             }
+             RetailGrowTrace.record("SAMPLE",mob,0,0,0);
+-            actualHit |= RetailGrowTrace.focusTotalHits()>0;
+-            if (!actualHit && ms>=15_000) return "no_confirmed_hit_initial";
++            boolean firstHitNow=!actualHit && RetailGrowTrace.focusTotalHits()>0;
++            actualHit |= firstHitNow;
++            if (FOCUS_RANGED && (firstHitNow || ms>=nextStateMs)) {
++                rangedState(mob,ms,firstHitNow ? "real_hit_checkpoint" : "state");
++                nextStateMs=ms+1_000;
++            }
++            if (FOCUS_RANGED && player.getInventory().getInventoryItemCount(D_BONE_ARROW,-1)==0)
++                return "ordinary_arrow_stock_exhausted";
++            if (!actualHit && ms>=(FOCUS_RANGED ? 30_000 : 15_000)) return "no_confirmed_hit_initial";
+             long phaseMs=(now-oidStart)/1_000_000;
+-            if (lastStage==21264) {
++            if (lastStage==FOCUS_LAST) {
+                 if (lastCommand==0) {
+                     player.getAI().setIntentionIdle();
+                     player.abortAttack();
+@@ -196,13 +239,14 @@
+                     lastCommand=now;
+                 }
+                 // Do not attack final form or claim retreat; record 3 seconds of final-form state.
+-                if (phaseMs>=3_000) return actualHit ? "native_transform_21264" : "transformed_without_attributed_hit";
++                if (phaseMs>=3_000) return actualHit ? "native_transform_"+FOCUS_LAST : "transformed_without_attributed_hit";
+             } else {
+-                if (lastStage>21261 && RetailGrowTrace.focusHits(oid)==0 && phaseMs>=15_000)
++                if (lastStage>FOCUS_FIRST && RetailGrowTrace.focusHits(oid)==0 && phaseMs>=(FOCUS_RANGED ? 30_000 : 15_000))
+                     return "no_confirmed_hit_stage_"+lastStage;
+                 if (mob.getCurrentHp()<=mob.getMaxHp()*0.08) return "subject_low_hp_before_transform";
+                 if (lastCommand==0 || now-lastCommand>=2_500_000_000L &&
+-                    !player.getAI().getIntention().name().equals("ATTACK")) {
++                    (FOCUS_RANGED ? !player.isAttackingNow() && !player.isRangeAttackingNow()
++                                  : !player.getAI().getIntention().name().equals("ATTACK"))) {
+                     player.setTarget(mob);
+                     player.getAI().setIntentionAttack(mob);
+                     lastCommand=now;
+@@ -218,21 +262,22 @@
+     }
+ 
+     static void runOlFocus(GeoEngine geo) throws Exception {
+-        if (!RetailGrowTrace.COHORT.equals(java.util.List.of(21261)) ||
++        if (!RetailGrowTrace.COHORT.equals(java.util.List.of(FOCUS_FIRST)) ||
+             !"required".equals(System.getProperty("retail.grow.geo","required")))
+-            throw new IllegalArgumentException("Ol focus requires exactly cohort 21261 and real geodata");
+-        String name="21261_physical_0";
++            throw new IllegalArgumentException("focused transform requires exactly cohort "+FOCUS_FIRST+" and real geodata");
++        String name=FOCUS_FIRST+(FOCUS_RANGED ? "_ranged_0" : "_physical_0");
+         if (!chooseOlGround(geo)) {
+             System.out.println("NAT begin="+name);
+-            System.out.printf("NAT terminal=outlaw_ground_or_path_invalid window=%s duration_ms=0 planned_ms=%d actor=0%n",name,windowMillis);
++            System.out.printf("NAT terminal=%s_ground_or_path_invalid window=%s duration_ms=0 planned_ms=%d actor=0%n",FOCUS_BLADE ? "valley" : "outlaw",name,windowMillis);
+             return;
+         }
+-        System.out.printf("NAT focus=ol_mahum zone=oren31_2217_01 spawn=%d,%d,%d initial_actor=%d,%d,%d prep=ground_validated_prepositioned_chase%n",
+-            x,y,z,actorX,actorY,actorZ);
++        System.out.printf("NAT focus=%s zone=%s spawn=%d,%d,%d initial_actor=%d,%d,%d prep=ground_validated_prepositioned_chase%n",
++            FOCUS,FOCUS_BLADE ? "rune08_2215_01" : "oren31_2217_01",x,y,z,actorX,actorY,actorZ);
+         player=prepareActor(1,"physical");
+         player.setRunning();
+-        var initial=spawn(21261);
++        var initial=spawn(FOCUS_FIRST);
+         selectWindow(name);
++        if (FOCUS_RANGED) System.out.printf("NAT ranged_kit=long_bow_%d arrow=%d placement=ordinary_prepositioned_player_ai no_shots=yes%n",D_LONGBOW,D_BONE_ARROW);
+         String reason="fixture_error";
+         try {
+             reason=observeOl(initial);
+--- a/tools/qa/runtime/retail-grow-natural/retail-grow-natural.sh
++++ b/tools/qa/runtime/retail-grow-natural/retail-grow-natural.sh
+@@ -12,11 +12,16 @@
+ focus=${NAT_FOCUS:-standard}
+ coords=(70400 100300 -3514 71640 99100)
+ tile_name=22_21.l2j
+-if [[ "$focus" == ol_mahum ]]; then
++if [[ "$focus" == ol_mahum || "$focus" == ol_mahum_ranged ]]; then
+   [[ "$cohort" == 21261 && "$geo_mode" == required ]] || { echo 'Ol Mahum requires NAT_COHORT=21261 and geodata' >&2; exit 2; }
+   coords=("${NAT_FOCUS_X:-90750}" "${NAT_FOCUS_Y:--19250}" "${NAT_FOCUS_Z:--1974}" 0 0)
+   for n in "${coords[@]}"; do [[ $n =~ ^-?[0-9]{1,6}$ ]] || exit 2; done
+   tile_name=22_17.l2j
++elif [[ "$focus" == blade_ranged ]]; then
++  [[ "$cohort" == 21524 && "$geo_mode" == required ]] || { echo 'Blade needs NAT_COHORT=21524 and geodata' >&2; exit 2; }
++  coords=("${NAT_FOCUS_X:-66900}" "${NAT_FOCUS_Y:--72000}" "${NAT_FOCUS_Z:--3644}" 0 0)
++  for n in "${coords[@]}"; do [[ $n =~ ^-?[0-9]{1,6}$ ]] || exit 2; done
++  tile_name=22_15.l2j
+ elif [[ "$focus" != standard ]]; then
+   exit 2
+ fi
+@@ -90,9 +95,12 @@
+   echo "Missing $tile_name; supply approved NAT_GEO_TILE and SHA-256." >&2
+   exit 1
+ fi
+-if [[ "$focus" == ol_mahum ]]; then
++if [[ "$focus" == ol_mahum || "$focus" == ol_mahum_ranged ]]; then
+   [[ "$geo_digest" == b5bf773f441480ddb74d9cfdaeb73327e791f816ed2d51f00623fcd1f4892d7c ]]
+   [[ $(stat -c%s "$geo_tile") == 6619788 ]]
++elif [[ "$focus" == blade_ranged ]]; then
++  [[ "$geo_digest" == c8465795f21647d480a38513c59887435d61768d18ae142090c24f5b15ee5fe9 ]]
++  [[ $(stat -c%s "$geo_tile") == 9249696 ]]
+ fi
+ 
+ docker run -d --rm --name "$container" --publish 127.0.0.1::3306 \
+@@ -169,7 +177,7 @@
+ IFS=, read -ra ids <<< "$cohort"
+ windows=0
+ for id in "${ids[@]}"; do if [[ "$id" == 21261 ]]; then ((windows+=2)); else ((windows+=4)); fi; done
+-[[ "$focus" != ol_mahum ]] || windows=1
++[[ "$focus" != ol_mahum && "$focus" != ol_mahum_ranged && "$focus" != blade_ranged ]] || windows=1
+ runtime_limit=$(( windows * 10#$seconds + 240 ))
+ ((runtime_limit <= 6000)) || { echo 'Split cohort into smaller sequential shards.' >&2; exit 2; }
+ (cd "$server/game" && exec timeout --signal=TERM --kill-after=45 "${runtime_limit}s" \
+--- a/tools/qa/runtime/retail-grow-natural/summarize.py
++++ b/tools/qa/runtime/retail-grow-natural/summarize.py
+@@ -38,7 +38,8 @@
+ out = {}
+ for key, rows in sorted(cases.items()):
+     origin, mode, _ = key.split("_")
+-    subject = 21264 if origin == "21261" else int(origin)
++    expected = {"21261":[21261,21262,21263,21264], "21524":[21524,21525]}.get(origin)
++    subject = expected[-1] if expected else int(origin)
+     all_rows = rows
+     terminal = terminals.get(key, {})
+     stage_think = Counter(r["npc"] for r in all_rows if r["event"] == "THINK"
+@@ -54,11 +55,12 @@
+     eligible_rows = [r for r in rows if r["obj"] in eligible]
+     hit_rows = [r for r in eligible_rows if r["event"] == "HIT" and r["target"] == terminal.get("actor")]
+     hits = Counter("physical" if r["skill"] == "0" else "magic" for r in hit_rows)
++    hit_kind = "physical" if mode == "ranged" else mode
+     matching_hits = [r for r in all_rows if r["event"] == "HIT" and r["target"] == terminal.get("actor")
+-                     and ("physical" if r["skill"] == "0" else "magic") == mode]
++                     and ("physical" if r["skill"] == "0" else "magic") == hit_kind]
+     # Pre-transform damage demonstrates normal input, never a hit on the final form.
+-    need_hit = mode in {"physical", "magic"}
+-    poly_valid = origin != "21261" or stage_seq[key] == [21261, 21262, 21263, 21264]
++    need_hit = mode in {"physical", "magic", "ranged"}
++    poly_valid = expected is None or stage_seq[key] == expected
+     first_hit = min((int(r["ms"]) for r in matching_hits), default=None)
+     casts = Counter((r["skill"], r["display"]) for r in eligible_rows
+                     if r["event"] == "CAST_BROADCAST" and r["skill"] in {"4089", "4090", "4091", "4092"}
+@@ -79,7 +81,7 @@
+                 "qualified_thinks": len(qualified), "phases": dict(Counter(r["phase"] for r in qualified)),
+                 "confirmed_input_hits": len(matching_hits), "first_confirmed_hit_ms": first_hit,
+                 "native_hits_on_subject": dict(hits), "qualified_thinks_by_stage": dict(stage_think), "native_stage_sequence": stage_seq[key], "native_stage_objects": stage_objects[key],
+-                "native_transform_proven": origin == "21261" and poly_valid and len(set(stage_objects[key])) == 4 and len(matching_hits) > 0,
++                "native_transform_proven": expected is not None and poly_valid and len(set(stage_objects[key])) == len(expected) and len(matching_hits) > 0,
+                 "broadcasts": {"/".join(pair): n for pair, n in casts.items()},
+                 "last_sample_ms": max((int(r["ms"]) for r in rows), default=0)}
+ scope = "geodata_observation" if build.get("geodata") == "required" and re.fullmatch(r"[a-f0-9]{64}", build.get("geodata_sha256", "")) else "no_release_claim"

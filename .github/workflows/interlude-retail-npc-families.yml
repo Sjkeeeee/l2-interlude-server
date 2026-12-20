@@ -11,9 +11,18 @@ concurrency:
   group: retail-npc-families-${{ github.ref }}
   cancel-in-progress: false
 jobs:
-  ol-mahum-physical:
+  observation:
+    name: ${{ matrix.case }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {case: ol-mahum, focus: ol_mahum_ranged, cohort: '21261', tile: '22_17', bytes: '6619788', digest: 'b5bf773f441480ddb74d9cfdaeb73327e791f816ed2d51f00623fcd1f4892d7c', patch: ranged-stack}
+          - {case: blade-splendor, focus: blade_ranged, cohort: '21524', tile: '22_15', bytes: '9249696', digest: 'c8465795f21647d480a38513c59887435d61768d18ae142090c24f5b15ee5fe9', patch: ranged-stack}
+          - {case: idle-hardin, focus: idle, cohort: '20552,20553,20554', tile: '22_21', bytes: '8195692', digest: '0cb853cd598383d674d089baf02debe7c6f5f7102438a704b08097183a5ae54b', patch: idle-observer}
+          - {case: minion-timers, focus: minions}
     runs-on: ubuntu-24.04
-    timeout-minutes: 12
+    timeout-minutes: 13
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
@@ -39,30 +48,44 @@ jobs:
           set -euo pipefail
           ant -f L2J_Mobius_CT_0_Interlude/build.xml jar
           python3 windows-package/build-packages.py --out "$RUNNER_TEMP/l2dex-package" --source-commit "$(git rev-parse HEAD)"
-      - name: Observe ranged physical input and native transformations
+      - name: Observe native NPC behavior
+        if: matrix.focus != 'minions'
         shell: bash
         env:
-          NAT_COHORT: 21261
-          NAT_FOCUS: ol_mahum_ranged
-          NAT_GEO_SHA256: b5bf773f441480ddb74d9cfdaeb73327e791f816ed2d51f00623fcd1f4892d7c
+          NAT_COHORT: ${{ matrix.cohort }}
+          NAT_FOCUS: ${{ matrix.focus }}
+          NAT_GEO_SHA256: ${{ matrix.digest }}
+          TILE_NAME: ${{ matrix.tile }}
+          TILE_BYTES: ${{ matrix.bytes }}
+          TEST_PATCH: ${{ matrix.patch }}
         run: |
           set -euo pipefail
-          tile="$RUNNER_TEMP/22_17.l2j"
-          curl -fLSs --retry 3 --max-time 120 'https://raw.githubusercontent.com/Zyno/L2J_Geodata_Hi5/2e1fd8d8c0e2db4d4a7d81786aa97d1c717198ea/geodata/22_17.l2j' -o "$tile"
-          test "$(stat -c%s "$tile")" = 6619788
+          tile="$RUNNER_TEMP/$TILE_NAME.l2j"
+          curl -fLSs --retry 3 --max-time 120 "https://raw.githubusercontent.com/Zyno/L2J_Geodata_Hi5/2e1fd8d8c0e2db4d4a7d81786aa97d1c717198ea/geodata/$TILE_NAME.l2j" -o "$tile"
+          test "$(stat -c%s "$tile")" = "$TILE_BYTES"
           printf '%s  %s\n' "$NAT_GEO_SHA256" "$tile" | sha256sum --check
-          git apply --check tools/qa/runtime/retail-npc-families/ol-mahum-ranged.patch
-          git apply tools/qa/runtime/retail-npc-families/ol-mahum-ranged.patch
-          report="$RUNNER_TEMP/retail-family-ol-mahum.txt"
+          git apply --check "tools/qa/runtime/retail-npc-families/$TEST_PATCH.patch"
+          git apply "tools/qa/runtime/retail-npc-families/$TEST_PATCH.patch"
+          report="$RUNNER_TEMP/retail-family-observation.txt"
           status=0
           NAT_GEO_TILE="$tile" bash tools/qa/runtime/retail-grow-natural/retail-grow-natural.sh "$RUNNER_TEMP/l2dex-package/L2Mobius-Interlude-Server.zip" "$(git rev-parse HEAD)" "$GITHUB_WORKSPACE" "$report" || status=$?
           if [ -f "$report.json" ]; then cat "$report.json"; fi
+          exit "$status"
+      - name: Observe native member and leader timers
+        if: matrix.focus == 'minions'
+        shell: bash
+        run: |
+          set -euo pipefail
+          report="$RUNNER_TEMP/retail-family-observation.txt"
+          status=0
+          bash tools/qa/runtime/retail-npc-families/minions/retail-minion-family.sh "$RUNNER_TEMP/l2dex-package/L2Mobius-Interlude-Server.zip" "$(git rev-parse HEAD)" "$GITHUB_WORKSPACE" "$report" || status=$?
+          if [ -f "$report" ]; then cat "$report"; fi
           exit "$status"
       - name: Preserve audit evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: retail-family-ol-mahum
+          name: retail-family-${{ matrix.case }}
           path: ${{ runner.temp }}/retail-family-ol-mahum.txt*
           if-no-files-found: warn
           retention-days: 7
