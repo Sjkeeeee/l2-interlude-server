@@ -97,6 +97,14 @@ public class WorldRegion
 						return;
 					}
 					final Attackable mob = wo.asAttackable();
+					if (mob.isExemptFromRegionSleep())
+					{
+						if (!mob.isDead() && ((mob.getCurrentHp() < mob.getMaxRecoverableHp()) || (mob.getCurrentMp() < mob.getMaxRecoverableMp())))
+						{
+							mob.getStatus().startHpMpRegeneration();
+						}
+						continue;
+					}
 					
 					// Set target to null and cancel attack or cast.
 					mob.setTarget(null);
@@ -143,6 +151,9 @@ public class WorldRegion
 					// Stop attack task.
 					mob.abortAttack();
 					
+					// Pause HP/MP regeneration while sleeping; switchAI(true) resumes it on wake.
+					mob.getStatus().stopHpMpRegeneration();
+					
 					RandomAnimationTaskManager.getInstance().remove(mob);
 				}
 				else if (wo.isNpc())
@@ -170,10 +181,12 @@ public class WorldRegion
 					// Start HP/MP/CP regeneration task.
 					wo.asAttackable().getStatus().startHpMpRegeneration();
 					RandomAnimationTaskManager.getInstance().add(wo.asNpc());
+					wo.asNpc().onWorldRegionActivated();
 				}
 				else if (wo.isNpc())
 				{
 					RandomAnimationTaskManager.getInstance().add(wo.asNpc());
+					wo.asNpc().onWorldRegionActivated();
 				}
 			}
 		}
@@ -448,8 +461,9 @@ public class WorldRegion
 			}
 		}
 		
-		// If this is the first player to enter the region, activate self and neighbors.
-		if (object.isPlayable() && !_requestedActive && !GeneralConfig.GRIDS_ALWAYS_ON)
+		// If this is the first player to enter the region (even if already neighbor-active or pending deactivation),
+		// cancel any pending deactivation and activate self and neighbors.
+		if (object.isPlayable() && ((_visiblePlayables == 1) || !_requestedActive) && !GeneralConfig.GRIDS_ALWAYS_ON)
 		{
 			startActivation();
 		}
@@ -494,7 +508,7 @@ public class WorldRegion
 			}
 		}
 		
-		if (object.isPlayable() && areNeighborsEmpty() && !GeneralConfig.GRIDS_ALWAYS_ON)
+		if (object.isPlayable() && (_visiblePlayables == 0) && !GeneralConfig.GRIDS_ALWAYS_ON)
 		{
 			startDeactivation();
 		}
