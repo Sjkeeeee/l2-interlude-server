@@ -137,6 +137,13 @@ jobs:
               grep -Fxq 'FINAL_ACCEPTANCE=PASS' docs/qa/stage10-final-etalon.md
               flags+=(--latest)
               ;;
+            v-final-etalon-r2)
+              test -s docs/qa/retail-fidelity-dashboard.md
+              test -s docs/qa/retail-fidelity-npc-families.md
+              test -s docs/qa/city-spawns-guards-acis409.md
+              grep -Fxq 'RETAIL_FIDELITY_ACCEPTANCE=PASS' docs/qa/retail-fidelity-dashboard.md
+              flags+=(--latest)
+              ;;
             *) echo "Unsupported release tag" >&2; exit 1 ;;
           esac
           if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
