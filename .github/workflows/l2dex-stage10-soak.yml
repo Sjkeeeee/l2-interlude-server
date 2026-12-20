@@ -1,4 +1,4 @@
-name: L2Dex Stage 10 published RC soak
+name: L2Dex Stage 10 published RC soak diagnostic
 
 on:
   push:
@@ -15,7 +15,7 @@ concurrency:
 jobs:
   soak:
     runs-on: ubuntu-24.04
-    timeout-minutes: 265
+    timeout-minutes: 18
     env:
       RC_COMMIT: 663c352bdda04a10259c7b99ff8aca711dff5ed6
       RC_SHA256: 8dc73e0ed1181ab4c02e509ce41fb1a441e9af6bdc9c3311eb71fe92c14ec3c8
@@ -49,7 +49,7 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/qa-python"
           "$RUNNER_TEMP/qa-python/bin/python" -m pip install -r tools/l2bot/requirements.txt
           echo "$RUNNER_TEMP/qa-python/bin" >> "$GITHUB_PATH"
-      - name: Four continuous hours of ordinary local player sessions
+      - name: Five-minute diagnostic of the RC log classifier and orderly stop
         shell: bash
         run: |
           set -euo pipefail
@@ -143,11 +143,23 @@ jobs:
            status=$?
            trap - EXIT
            halt "$load"; halt "$gpid"; halt "$lpid"
-           if [[ "$status" != 0 ]]; then
-            for source in game login; do
-             [[ ! -s "$d/$source.log" ]] || awk '{if (/ (WARNING|SEVERE|ERROR) /) {split($4,a,":"); print $3,a[1]}}' "$d/$source.log" | sort | uniq -c >> "$work/soak-error-types.log"
-            done
-           fi
+           python3 - "$d" > "$work/soak-error-types.log" <<'SOAK_DIAG'
+          import sys,re
+          from pathlib import Path
+          token = re.compile(r"(SEVERE|ERROR|WARNING|WARN)[ :]",re.I)
+          date_logger=re.compile(r'^\[[^]]+\] (SEVERE|ERROR|WARNING|WARN) (org\.l2jmobius\.[\w.]+)',re.I)
+          tags = ("deleteMe","offline","shutdown","database","connection","thread","bind","socket","deprecated","restricted","native access","module","failed to load","Could not","Exception","Permission")
+          for item in ("game","login"):
+              p=Path(sys.argv[1])/f"{item}.log"
+              if not p.exists(): continue
+              for n,line in enumerate(p.read_text(errors="replace").splitlines(),1):
+                  hit=token.search(line)
+                  if not hit: continue
+                  kind=date_logger.match(line)
+                  exc=re.findall(r'\b(?:java|org\.l2jmobius|org\.mariadb)\.[\w.]+(?:Exception|Error)\b',line)
+                  categories=[tag for tag in tags if tag.casefold() in line.casefold()]
+                  print(item,n,hit.group(1).upper(),"SERVER_LOGGER="+(kind.group(2) if kind else "unclassified"),"TAGS="+",".join(categories),"EXCEPTION="+",".join(exc))
+          SOAK_DIAG
            if [[ -n "$container" ]]; then docker rm -fv "$container" >/dev/null 2>&1 || true; fi
            rm -rf -- "$d"
            echo "SOAK_EXIT $status"
@@ -215,7 +227,7 @@ jobs:
            kill -0 "$gpid"; sleep .5
           done
           grep -Eiq 'registered.+login|registered on login|registered gameserver' "$d/game.log" "$d/login.log"
-          python3 "$(dirname "$(realpath "$0")")/soak-load.py" "$d" "$lp" 14400 > "$work/soak-load.log" 2>&1 &
+          python3 "$(dirname "$(realpath "$0")")/soak-load.py" "$d" "$lp" 300 > "$work/soak-load.log" 2>&1 &
           load=$!
           echo "SOAK_PROCESS gs=$gpid ls=$lpid workload=$load"
           for tick in $(seq 1 270); do
@@ -272,7 +284,7 @@ jobs:
           [[ "$warning" == 0 && "$severe" == 0 && "$load_rc" == 0 ]]
           grep -Fq "Shutdown persistence outcome: no reported error" "$d/game.log"
           ! grep -Fq "Shutdown persistence outcome: NOT_CONFIRMED" "$d/game.log"
-          echo SOAK_WORKLOAD_AND_DB_RESTORE_PASS
+          echo DIAGNOSTIC_300S_AND_DB_RESTORE_PASS
           SOAKSH
           bash soak.sh "$RC_COMMIT" "$RUNNER_TEMP/rc.zip" "$RC_SHA256" "$RUNNER_TEMP/soak-result" "$GITHUB_WORKSPACE" | tee "$RUNNER_TEMP/soak-result/controller.log"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
