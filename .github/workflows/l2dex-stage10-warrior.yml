@@ -347,20 +347,17 @@ jobs:
                                   loc=q.npc(30519)
                                   ok,note=await quester._travel_for_quest(c,loc.x,loc.y,loc.z,aborting,stop_at=80)
                                   if not ok: return False,note
-                                  actor=await quester._wait_visible(c.client,30519,loc.x,loc.y,timeout=12.0)
-                                  if actor is None: return False,"Mion not visible"
-                                  ok,dist=await ensure_interact_range(c.client,actor,aborting=aborting)
-                                  if not ok: return False,f"Mion out of range at {dist}"
-                                  html=await open_npc_html(c.client,actor.object_id) or ""
-                                  if deliveries==5:
-                                      await wait_for(lambda: world.item_count(1646))
-                                  else:
-                                      pattern=r'(?i)bypass(?:\s+-h)?\s+((?:npc_\d+_Quest|Script)\s+'+re.escape(native_scripts[0])+r'\s+30519_2)(?=["\'])'
-                                      action=re.search(pattern,html)
-                                      if not action: return False,"Mion's native next order link was not offered"
-                                      await asyncio.sleep(server_bypass_interval())
-                                      await c.client.bypass(action[1])
-                                      await wait_for(lambda: any(world.item_count(i) for i in carrier))
+                                  def update_observed():
+                                      return bool(world.item_count(1646) if deliveries==5 else any(world.item_count(i) for i in carrier))
+                                  html,clicked=await quester.talk_npc_quest(
+                                      c.client,30519,loc.x,loc.y,loc.z,script=native_scripts[0],
+                                      want=[] if deliveries==5 else ["30519_2"],
+                                      via=["30519-12.htm"],aborting=aborting,combat=c.combat,clicks=10,
+                                      advanced=lambda:asyncio.sleep(0,result=update_observed()))
+                                  if not update_observed() and not clicked and deliveries<5:
+                                      offered=[link[:100] for link in quester.BYPASS_RE.findall(html or "")]
+                                      print(f"Q417 no terminal order link; offered={offered}",flush=True)
+                                  await wait_for(update_observed)
                                   await c._refresh_quests()
                               print("Q417 Mion's letter confirmed after five native deliveries",flush=True)
                           pending = [i for i in step.give_items if not i.optional and c.client.world.item_count(i.id)<i.count]
