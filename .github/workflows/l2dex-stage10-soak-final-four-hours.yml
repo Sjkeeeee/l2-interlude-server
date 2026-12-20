@@ -1,0 +1,323 @@
+name: L2Dex pinned candidate four-hour acceptance
+
+on:
+  push:
+    branches: [dot/stage10-final-etalon]
+    paths: ['.github/workflows/l2dex-stage10-soak-final-four-hours.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: l2dex-stage10-soak-final-four-hours
+  cancel-in-progress: false
+
+jobs:
+  soak:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 265
+    env:
+      RC_COMMIT: 7eb26fa4e75af67978d02162103b288efffe5853
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: 7eb26fa4e75af67978d02162103b288efffe5853
+          persist-credentials: false
+      - name: Install pinned Temurin 27
+        shell: bash
+        env:
+          JDK_URL: https://github.com/adoptium/temurin27-binaries/releases/download/jdk-27.0.1.1%2B4/OpenJDK27U-jdk_x64_linux_hotspot_27.0.1.1_4.tar.gz
+          JDK_SHA256: 005e57ee860978acfeeff1be2b30f770664fe2b941e9b803c61c76992086d107
+        run: |
+          archive="$RUNNER_TEMP/temurin-27.tar.gz"
+          jdk="$RUNNER_TEMP/temurin-27"
+          curl --fail --location --retry 3 --silent --show-error --output "$archive" "$JDK_URL"
+          printf '%s  %s\n' "$JDK_SHA256" "$archive" | sha256sum --check
+          mkdir -p "$jdk"
+          tar --extract --gzip --file "$archive" --directory "$jdk" --strip-components=1
+          printf 'JAVA_HOME=%s\n' "$jdk" >> "$GITHUB_ENV"
+          printf '%s\n' "$jdk/bin" >> "$GITHUB_PATH"
+      - name: Build the exact private Windows candidate and test dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$RC_COMMIT"
+          command -v ant
+          (cd L2J_Mobius_CT_0_Interlude && ant jar)
+          python3 windows-package/build-packages.py --out "$RUNNER_TEMP/exact-candidate" --source-commit "$RC_COMMIT"
+          w="$RUNNER_TEMP/exact-candidate/L2Mobius-Interlude-Server.zip"
+          unzip -tq "$w"
+          stat -c "CANDIDATE_BYTES=%s" "$w"
+          hash=$(sha256sum "$w" | cut -d' ' -f1)
+          printf 'RC_SHA256=%s\n' "$hash" >> "$GITHUB_ENV"
+          printf '%s  %s\n' "$hash" "$w" | sha256sum -c
+          python3 -m venv "$RUNNER_TEMP/qa-python"
+          "$RUNNER_TEMP/qa-python/bin/python" -m pip install -r tools/l2bot/requirements.txt
+          echo "$RUNNER_TEMP/qa-python/bin" >> "$GITHUB_PATH"
+      - name: Four-hour repeated login, strict log gate, orderly stop and DB restore
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          mkdir -p "$RUNNER_TEMP/soak-driver" "$RUNNER_TEMP/soak-result"
+          cd "$RUNNER_TEMP/soak-driver"
+          cat > soak-load.py <<'PYLOAD'
+          """Loopback-only QA: reuse ordinary player sessions, no packet modification."""
+          import asyncio, json, secrets, sys, time
+          from pathlib import Path
+          from l2bot.config.loader import load_config
+          from l2bot.ai.enter import connect_and_enter
+
+          root=Path(sys.argv[1])
+          port=int(sys.argv[2])
+          duration=int(sys.argv[3])
+          assert 1024 < port < 65536 and duration==14400
+          configs=[]
+          for i in range(8):
+              f=root/f'load-{i}.yaml'
+              f.write_text(json.dumps({'server':'mobius','login':{'host':'127.0.0.1','port':port},'game':{'protocol':746},'account':{'login':secrets.token_hex(5),'password':secrets.token_hex(7)},'character':{'name':f'QASoak{chr(65+i)}','race':1,'class_id':25},'start_mode':'fresh','panel':{'enabled':False}}))
+              f.chmod(0o600)
+              cfg=load_config(f)
+              assert cfg.login_host=='127.0.0.1'
+              configs.append(cfg)
+
+          async def attempt(cfg):
+              game=await connect_and_enter(cfg)
+              try:
+                  assert game.world.me is not None
+                  await asyncio.sleep(.8)
+              finally:
+                  await game.close()
+
+          async def main():
+              for cfg in configs:
+                  await asyncio.wait_for(attempt(cfg),45)
+                  await asyncio.sleep(1.0)
+              print('accounts_ready=8',flush=True)
+              (root/'load-ready').touch()
+              deadline=time.monotonic()+duration
+              start=time.monotonic()
+              ok=bad=0
+              i=0
+              errors={}
+              while time.monotonic()<deadline:
+                  begin=time.monotonic()
+                  block=[configs[i%8],configs[(i+1)%8]]
+                  i+=2
+                  results=await asyncio.gather(*(asyncio.wait_for(attempt(c),35) for c in block),return_exceptions=True)
+                  for result in results:
+                      if isinstance(result,BaseException):
+                          k=type(result).__name__
+                          errors[k]=errors.get(k,0)+1
+                          bad+=1
+                      else:
+                          ok+=1
+                  print(json.dumps({'elapsed_seconds':round(time.monotonic()-start),'ok':ok,'failed':bad,'errors':errors}),flush=True)
+                  await asyncio.sleep(max(0,20-(time.monotonic()-begin)))
+              print(json.dumps({'result':'completed','elapsed_seconds':int(time.monotonic()-start),'ok':ok,'failed':bad,'errors':errors}),flush=True)
+              if bad or ok<1000:  # Full four-hour acceptance gate
+                  raise SystemExit(2)
+          asyncio.run(main())
+          PYLOAD
+          cat > soak.sh <<'SOAKSH'
+          #!/bin/bash
+          set -euo pipefail
+          umask 077
+          head="${1:?exact published commit is required}"
+          w="${2:?exact published ZIP is required}"
+          expected="${3:?published SHA-256 is required}"
+          [[ "$head" =~ ^[0-9a-f]{40}$ && "$expected" =~ ^[0-9a-f]{64}$ ]]
+          work="${4:?private output dir is required}"
+          repo="${5:?checkout containing release commit is required}"
+          mkdir -p "$work"
+          exec 9>"$work/soak.lock"
+          flock -n 9 || { echo "QA already running"; exit 75; }
+          printf '%s  %s\n' "$expected" "$w" | sha256sum -c
+          python3 - "$w" "$head" <<'PYZIP'
+          import sys, zipfile
+          with zipfile.ZipFile(sys.argv[1]) as z:
+           f=next(n for n in z.namelist() if n.rsplit('/',1)[-1]=='VERSIONS.txt')
+           s=z.read(f).decode('utf-8-sig')
+           assert f'Source commit : {sys.argv[2]}' in s, s
+          PYZIP
+          echo "SOAK_RELEASE_COMMIT=$head SOAK_ASSET_SHA256=$expected"
+          d=$(mktemp -d /tmp/l2dex-stage10-soak.XXXXXX)
+          container= lpid= gpid= load=
+          halt() { if [ -n "$1" ]; then kill "$1" 2>/dev/null || true; wait "$1" 2>/dev/null || true; fi; }
+          cleanup() {
+           status=$?
+           trap - EXIT
+           halt "$load"; halt "$gpid"; halt "$lpid"
+           python3 - "$d" > "$work/soak-error-types.log" <<'SOAK_DIAG'
+          import sys,re
+          from pathlib import Path
+          token = re.compile(r"(SEVERE|ERROR|WARNING|WARN)[ :]",re.I)
+          date_logger=re.compile(r'^\[[^]]+\] (SEVERE|ERROR|WARNING|WARN) (org\.l2jmobius\.[\w.]+)',re.I)
+          tags = ("ErrorHandler","ipconfig.xml","cvc-elt.1.a","deleteMe","offline","shutdown","database","connection","thread","bind","socket","deprecated","restricted","native access","module","failed to load","Could not","Exception","Permission")
+          for item in ("game","login"):
+              p=Path(sys.argv[1])/f"{item}.log"
+              if not p.exists(): continue
+              for n,line in enumerate(p.read_text(errors="replace").splitlines(),1):
+                  hit=token.search(line)
+                  if not hit: continue
+                  kind=date_logger.match(line)
+                  exc=re.findall(r'\b(?:java|org\.l2jmobius|org\.mariadb)\.[\w.]+(?:Exception|Error)\b',line)
+                  categories=[tag for tag in tags if tag.casefold() in line.casefold()]
+                  print(item,n,hit.group(1).upper(),"SERVER_LOGGER="+(kind.group(2) if kind else "unclassified"),"TAGS="+",".join(categories),"EXCEPTION="+",".join(exc))
+          SOAK_DIAG
+           if [[ -n "$container" ]]; then docker rm -fv "$container" >/dev/null 2>&1 || true; fi
+           rm -rf -- "$d"
+           echo "SOAK_EXIT $status"
+           exit "$status"
+          }
+          trap cleanup EXIT
+          trap 'exit 130' INT
+          trap 'exit 143' TERM
+          mkdir "$d/server" "$d/source"
+          git -C "$repo" archive "$head" tools/l2bot | tar -xf - -C "$d/source"
+          export PYTHONPATH="$d/source/tools/l2bot/src"
+          export L2BOT_HOME="$d/source/tools/l2bot"
+          unset L2_DATAPACK L2_MOBIUS_DATAPACK
+          unzip -q "$w" -d "$d/server"
+          echo "fixture=isolated"
+          server="$d/server"
+          dbport=38430; lp=38431; gp=38432; glp=38433
+          python3 - "$server" "$dbport" "$lp" "$gp" "$glp" <<'PY'
+          import re,socket,sys
+          from pathlib import Path
+          p, d, lp, gp, glp = Path(sys.argv[1]), *sys.argv[2:]
+          for n in (d,lp,gp,glp):
+           with socket.socket() as s:s.bind(('127.0.0.1',int(n)))
+          def patch(relpath, values):
+           f=p/relpath
+           s=f.read_text()
+           for k,v in values.items():
+            s,n=re.subn(rf'^{k}\s*=.*$', f'{k} = {v}', s, flags=re.M)
+            assert n==1, (k,n)
+           f.write_text(s)
+          for srv in ('game','login'):
+           f=p/f'{srv}/config/Database.ini'
+           s,n=re.subn(r'(?m)^URL[ \t]*=[ \t]*jdbc:mysql://(?:localhost|127[.]0[.]0[.]1)(?::3306)?/l2jmobiusinterlude',f'URL = jdbc:mysql://127.0.0.1:{d}/l2dex_test_stage10_soak',f.read_text())
+           assert n==1
+           f.write_text(s)
+           patch(f'{srv}/config/Database.ini',{'Login':'root','Password':''})
+          patch('login/config/Server.ini',{'LoginserverHostname':'127.0.0.1','LoginserverPort':lp,'LoginHostname':'127.0.0.1','LoginPort':glp})
+          patch('game/config/Server.ini',{'GameserverHostname':'127.0.0.1','GameserverPort':gp,'LoginPort':glp})
+          PY
+          printf '%s\n' '<gameserver address="127.0.0.1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../data/xsd/ipconfig.xsd"><define subnet="127.0.0.0/8" address="127.0.0.1"/></gameserver>' > "$server/game/config/ipconfig.xml"
+          container="l2dex-rc-soak-$RANDOM-$$"
+          docker run -d --rm --name "$container" --publish "127.0.0.1:$dbport:3306" -e MARIADB_ALLOW_EMPTY_ROOT_PASSWORD=1 -e MARIADB_ROOT_HOST=% mariadb:11.8.9@sha256:e1d5495f445654134f226f55a41ce0da227116f6f27f283101f405c794d841fc >/dev/null
+          q=(docker exec -i "$container" mariadb --protocol=tcp -h127.0.0.1 -uroot --skip-ssl -NB)
+          ready=no
+          for i in $(seq 90); do if "${q[@]}" -e 'SELECT 1' > /dev/null 2>&1; then ready=yes; break; fi; sleep 1; done
+          [[ $ready == yes ]]
+          schema=l2dex_test_stage10_soak
+          "${q[@]}" -e "CREATE DATABASE $schema"
+          for f in "$server"/db_installer/sql/{login,game}/*.sql; do "${q[@]}" "$schema" < "$f"; done
+          dump=(docker exec -i "$container" mariadb-dump --protocol=tcp -h127.0.0.1 -uroot --skip-ssl --skip-comments --skip-dump-date --order-by-primary "$schema")
+          "${dump[@]}" > "$d/pre.sql"
+          test -s "$d/pre.sql"
+          counts() { "${q[@]}" "$schema" -e 'SELECT (SELECT COUNT(*) FROM accounts),(SELECT COUNT(*) FROM characters)'; }
+          [[ "$(counts)" == $'0\t0' ]]
+          (cd "$server/login" && exec java -Xms128m -Xmx256m -jar ../libs/LoginServer.jar) > "$d/login.log" 2>&1 &
+          lpid=$!
+          for i in $(seq 80); do if grep -q 'Listening for GameServers' "$d/login.log" || grep -qi 'Game server listener is listening' "$d/login.log"; then break; fi; if ! kill -0 "$lpid"; then exit 1; fi; sleep .5; done
+          (cd "$server/game" && exec java "-Xlog:gc=info:file=$d/gc.log:time,uptime,level" -XX:ActiveProcessorCount=2 -Xms256m -Xmx1400m -jar ../libs/GameServer.jar) > "$d/game.log" 2>&1 &
+          gpid=$!
+          for i in $(seq 220); do
+           if grep -Eiq 'registered.+login|registered on login|connected to loginserver|registered gameserver' "$d/game.log" "$d/login.log"; then
+            grep -Ei 'registered.+login|registered on login|connected to loginserver|registered gameserver' "$d/game.log" "$d/login.log" | cut -d: -f2- | head -8
+            break
+           fi
+           kill -0 "$gpid"; sleep .5
+          done
+          grep -Eiq 'registered.+login|registered on login|registered gameserver' "$d/game.log" "$d/login.log"
+          python3 "$(dirname "$(realpath "$0")")/soak-load.py" "$d" "$lp" 14400 > "$work/soak-load.log" 2>&1 &
+          load=$!
+          echo "SOAK_PROCESS gs=$gpid ls=$lpid workload=$load"
+          for tick in $(seq 1 270); do
+            [[ ! -e "$d/load-ready" ]] || break
+            kill -0 "$load" || { tail -12 "$work/soak-load.log"; exit 1; }
+            sleep 1
+          done
+          test -e "$d/load-ready"
+          date -u +SOAK_STARTED=%FT%TZ
+          while kill -0 "$load" 2>/dev/null; do
+            [[ ! -e "$work/STOP_SOAK" ]] || exit 130
+            kill -0 "$gpid" "$lpid"
+            docker inspect --format "{{.State.Running}}" "$container" | grep -Fxq true
+            if grep -Eq '(SEVERE|ERROR) ' "$d/game.log" "$d/login.log"; then echo "Unexpected server error; see sanitized error summary."; exit 1; fi
+            {
+              date -u +%FT%TZ
+              ps -o pid=,rss=,nlwp= -p "$gpid,$lpid"
+              "$JAVA_HOME/bin/jstat" -gcutil "$gpid" 1 1
+              "${q[@]}" -e "SHOW GLOBAL STATUS WHERE Variable_name IN ('Threads_connected','Threads_running','Max_used_connections','Aborted_connects','Connections')"
+              tail -1 "$d/gc.log"
+            } >> "$work/soak-metrics.log"
+            if ! kill -0 "$load" 2>/dev/null; then break; fi
+            sleep 60
+          done
+          set +e
+          wait "$load"
+          load_rc=$?
+          set -e
+          load=
+          tail -2 "$work/soak-load.log"
+          "${q[@]}" "$schema" -e 'SELECT COUNT(*) AS qa_accounts FROM accounts; SELECT COUNT(*) AS qa_characters FROM characters; SELECT online,COUNT(*) FROM characters GROUP BY online;'
+          test "$("${q[@]}" "$schema" -e 'SELECT COUNT(*) FROM accounts')" = 8
+          test "$("${q[@]}" "$schema" -e 'SELECT COUNT(*) FROM characters WHERE online=0')" = 8
+          cp "$d/gc.log" "$work/soak-gc.log"
+          severe="$({ grep -Eic '(SEVERE|ERROR)[ :]'  "$d/game.log" "$d/login.log" || true; } | awk -F: '{s+=$NF} END{print s+0}')"
+          warning="$({ grep -Eic '(WARNING|WARN)[ :]'  "$d/game.log" "$d/login.log" || true; } | awk -F: '{s+=$NF} END{print s+0}')"
+          echo "Before shutdown: SEVERE=$severe WARNING=$warning LOAD_RC=$load_rc"
+          true
+          if [[ "$severe" != 0 ]]; then
+           echo "Unexpected server error; see sanitized error summary."; exit 1
+          fi
+          timeout 4 "$JAVA_HOME/bin/jcmd" "$gpid" Thread.print > "$d/pre-stop-thread" 2>/dev/null
+          grep -q 'SevenSignsFestival\$FestivalManager.run' "$d/pre-stop-thread"
+          echo "FESTIVAL_RUNNER_OBSERVED_BEFORE_STOP"
+          (
+            set +e
+            for sample in 1 2; do
+              sleep 1
+              timeout 3 "$JAVA_HOME/bin/jcmd" "$gpid" Thread.print -l > "$d/thread.$sample" 2>/dev/null || true
+              python3 - "$d/thread.$sample" "$sample" <<'SOAK_THREADS'
+          import re,sys
+          p,sample=sys.argv[1:]
+          for block in open(p, errors="replace").read().split("\n\n"):
+              frames=re.findall(r"^\s+at ((?:org\.l2jmobius|java\.|jdk\.)[\w.$/]+)\(",block,re.M)
+              if not any(f.startswith("org.l2jmobius.") for f in frames): continue
+              state=re.search(r"java\.lang\.Thread\.State: ([A-Z_]+)",block)
+              print(f"sample={sample} state={state.group(1) if state else 'unknown'} {' '.join(frames[:16])}")
+          SOAK_THREADS
+            done
+          ) > "$work/shutdown-threads.log" &
+          stop_probe=$!
+          halt "$gpid"; gpid=
+          wait "$stop_probe" || true
+          grep -E 'org.l2jmobius.gameserver.Shutdown:|^Shutdown persistence outcome:' "$d/game.log" | sed -E 's/^.* org.l2jmobius.gameserver.Shutdown: /Shutdown: /' | grep -E '(Shutting down|did not stop|outcome:|stopped before persistence|without a reported error)' > "$work/shutdown-status.log" || true
+          halt "$lpid"; lpid=
+          "${q[@]}" "$schema" -e 'SELECT COUNT(*), COUNT(DISTINCT char_name), SUM(online) FROM characters'
+          test "$("${q[@]}" "$schema" -e 'SELECT COUNT(*), COUNT(DISTINCT char_name), SUM(online) FROM characters')" = $'8\t8\t0'
+          grep -F "Shutdown persistence outcome:" "$d/game.log"
+          if grep -Eiq '(SEVERE|ERROR|WARNING|WARN)[ :]' "$d/game.log" "$d/login.log"; then echo "Unexpected server error; see sanitized error summary."; exit 1; fi
+          "${q[@]}" -e "DROP DATABASE $schema; CREATE DATABASE $schema"
+          "${q[@]}" "$schema" < "$d/pre.sql"
+          "${dump[@]}" > "$d/restored.sql"
+          cmp "$d/pre.sql" "$d/restored.sql"
+          [[ "$(counts)" == $'0\t0' ]]
+          echo 'LoginServer and GameServer registered; MariaDB restore identical; accounts=0 characters=0'
+          [[ "$warning" == 0 && "$severe" == 0 && "$load_rc" == 0 ]]
+          grep -Fq "Shutdown persistence outcome: no reported error" "$d/game.log"
+          ! grep -Fq "Shutdown persistence outcome: NOT_CONFIRMED" "$d/game.log"
+          echo EXACT_CANDIDATE_14400S_SOAK_STOP_AND_DB_RESTORE_PASS
+          SOAKSH
+          bash soak.sh "$RC_COMMIT" "$RUNNER_TEMP/exact-candidate/L2Mobius-Interlude-Server.zip" "$RC_SHA256" "$RUNNER_TEMP/soak-result" "$GITHUB_WORKSPACE" | tee "$RUNNER_TEMP/soak-result/controller.log"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: exact-candidate-four-hour-soak-metrics
+          path: ${{ runner.temp }}/soak-result/*.log
+          if-no-files-found: warn
+          retention-days: 7
