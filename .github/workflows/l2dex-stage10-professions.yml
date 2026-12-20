@@ -26,13 +26,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          ids='[414]'
+          ids='[402]'
           echo "ids=$ids" >> "$GITHUB_OUTPUT"
   quest:
     needs: select
     if: needs.select.outputs.ids != '[]'
     runs-on: ubuntu-24.04
-    timeout-minutes: 75
+    timeout-minutes: 110
     strategy:
       fail-fast: false
       max-parallel: 6
@@ -337,8 +337,14 @@ jobs:
                                   await asyncio.sleep(4)
                           monitor=asyncio.create_task(observe_hunt()) if step.type in {"kill","collect"} else None
                           try:
-                              for hunt_attempt in range(4):
+                              for hunt_attempt in range(10):
                                   before_items = {i.id:c.client.world.item_count(i.id) for i in step.drop_items}
+                                  if q.quest_id==402 and step.id=="collect_coin_1166":
+                                      # Exact RC Talking Island territories contain 10 target spiders each.
+                                      # Alternate two real clusters when the prior spot stops dropping.
+                                      x,y,z=((-117815,240271,-3014),(-114942,249410,-3075))[hunt_attempt%2]
+                                      step=replace(step,hunt_approach=(x,y,z))
+                                      print(f"Q402 testing native Talking Island spider territory ({x},{y},{z})",flush=True)
                                   saved_pick = c.combat.pick
                                   def prefer_kuruka(actors):
                                       actors = list(actors)
@@ -643,7 +649,7 @@ jobs:
           test "$("${q[@]}" "$schema" -e "SELECT CONCAT_WS(':',classid,level,accesslevel) FROM characters WHERE char_name='$char'")" = "$base_class:19:0"
           test "$("${q[@]}" "$schema" -e "SELECT count FROM items JOIN characters ON items.owner_id=characters.charId WHERE char_name='$char' AND item_id=57")" = 200000
           echo "Q${PROFILE_QUEST}_PREP_L19_ACCESS0_AND_NG=PASS"
-          python3 -u "$qa/profession-leg.py" "$d/qa-accounts/$char.yaml" "$PROFILE_QUEST" --timeout 4100 --gm-classpath "$d/classes:$server/libs/*" --gm-credentials "$d/operator.creds"
+          python3 -u "$qa/profession-leg.py" "$d/qa-accounts/$char.yaml" "$PROFILE_QUEST" --timeout 6050 --gm-classpath "$d/classes:$server/libs/*" --gm-credentials "$d/operator.creds"
           stop_run() { halt "$gpid"; gpid=; halt "$lpid"; lpid=; }
           stop_run
           "${q[@]}" "$schema" -e "SELECT classid,base_class,level,accesslevel,online FROM characters WHERE char_name='$char'; SELECT item_id,count FROM items JOIN characters ON items.owner_id=characters.charId WHERE char_name='$char' AND item_id=8869"
