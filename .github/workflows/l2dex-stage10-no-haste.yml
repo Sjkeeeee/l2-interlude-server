@@ -380,7 +380,18 @@ jobs:
                                   await asyncio.sleep(10)
                               else:
                                   await asyncio.sleep(.5)
-                      def handoff_move(origin, goal, enemies):
+                      def handoff_move(origin, goal, enemies, rejected=()):
+                          if rejected:
+                              # Keep moving away from points already tried during this escape.
+                              x,y,z=origin
+                              heading=math.atan2(goal[1]-y,goal[0]-x)
+                              points=[(round(x+700*math.cos(heading+k*math.pi/4)),
+                                       round(y+700*math.sin(heading+k*math.pi/4)),z) for k in range(8)]
+                              return max(points,key=lambda p:(
+                                  min(min((math.hypot(p[0]-a.x,p[1]-a.y) for a in enemies),default=1000),1400),
+                                  min(math.dist(p,prev) for prev in rejected),
+                                  -math.dist(p,goal)))
+                      
                           # Prefer distance from every observed aggressor, then progress toward the guard.
                           x,y,z=origin
                           heading=math.atan2(goal[1]-y,goal[0]-x)
@@ -391,31 +402,36 @@ jobs:
                               scored.append((min(gap,900),-math.hypot(point[0]-goal[0],point[1]-goal[1]),point))
                           return max(scored)[2]
 
-                      async def leave_finished_hunt(c, goal):
+                      async def leave_finished_hunt(c, goal, *, knight_exchange=False):
                           # This is native movement: never clear a combat flag or teleport to escape.
                           combat=c.combat
                           world=c.client.world
-                          active=lambda: world.in_combat(me.object_id,3.0) or bool(combat.aggressors(window=6.0))
+                          active = combat.is_fighting if knight_exchange else lambda: world.in_combat(me.object_id,3.0) or bool(combat.aggressors(window=6.0))
                           if me.is_dead or not active():
-                              return
+                              return not me.is_dead
                           origin=(me.x,me.y,me.z)
                           print(f"Q{args.quest} HANDOFF_RETREAT_START hp={world.hp_percent():.0f} pos={origin}",flush=True)
-                          for _ in range(7):
+                          visited=[origin] if knight_exchange else []
+                          for _ in range(15 if knight_exchange else 7):
                               if me.is_dead or not active():
                                   break
-                              threats=combat.aggressors(window=6.0)
+                              threats=combat.aggressors(window=12.0 if knight_exchange else 6.0)
                               if threats and not all(combat.can_outrun(a) for a in threats):
                                   print(f"Q{args.quest} HANDOFF_RETREAT_UNSAFE faster aggressor; allowing native defence",flush=True)
                                   break
                               pos=(me.x,me.y,me.z)
-                              point=handoff_move(pos,goal,threats)
+                              point=handoff_move(pos,goal,threats,visited)
                               await c.client.move_to(*point)
                               await asyncio.sleep(2.0)
                               if me.distance_to(pos) < 70:
                                   print(f"Q{args.quest} HANDOFF_RETREAT_BLOCKED pos={pos} target={point}",flush=True)
-                                  break
+                                  if not knight_exchange:
+                                      break
+                              if knight_exchange:
+                                  visited.extend((point,(me.x,me.y,me.z)))
                           recent=sorted((oid,round(time.time()-ts,1)) for oid,ts in world.last_aggressors.items() if time.time()-ts<12)
                           print(f"Q{args.quest} HANDOFF_RETREAT_RESULT clear={not active() and not me.is_dead} distance={me.distance_to(origin):.0f} hp={world.hp_percent():.0f} recent={recent}",flush=True)
+                          return not active() and not me.is_dead
 
                       handoff_legs={410:("collect_lycanthrope_skulls",2),
                                     415:("collect_salamander_scales",7),
@@ -430,6 +446,30 @@ jobs:
                           print(f"Q{q.quest_id} HANDOFF_NEXT_NPC step={next_step.id} npc={guide.id}",flush=True)
                           await leave_finished_hunt(c,(guide.x,guide.y,guide.z))
 
+                      async def knight_pending_exchange(c,q,expected=None):
+                          ready,_,_=quester._eligible_step(c,q)
+                          if not ready or ready.id not in {"exchange_coin_1165","exchange_coin_1166"} or (expected and ready.id!=expected):
+                              return False
+                          npc=q.npc(ready.npc_id)
+                          if not npc or not ready.take_items or any(
+                              c.client.world.item_count(i.id)<i.count for i in ready.take_items if not i.optional
+                          ):
+                              return False
+                          print(f"Q402 HANDOFF_NEXT_NPC step={ready.id} npc={npc.id}",flush=True)
+                          for _ in range(3):
+                              if await leave_finished_hunt(c,(npc.x,npc.y,npc.z),knight_exchange=True):
+                                  return True
+                              if me.is_dead:
+                                  return False
+                              threats=c.combat.aggressors()
+                              if threats:
+                                  # Only fight mobs recorded attacking this actor, not newly selected quest targets.
+                                  with c.combat.allow_quest_targets(tuple((a.npc_id or 0)%1000000 for a in threats)):
+                                      cleared=await quester._fight_nearby(c.combat,timeout=18,combat_window=quester.TRAVEL_COMBAT_WINDOW)
+                                  print(f"Q402 HANDOFF_NATIVE_DEFENCE clear={cleared} attackers={len(threats)}",flush=True)
+                              await asyncio.sleep(1)
+                          return not c.combat.is_fighting() and not me.is_dead
+                      
                       native_step = quester._run_step
                       async def traced_step(c, q, step, aborting):
                           assert_no_haste()
@@ -589,6 +629,8 @@ jobs:
                           await c._refresh_quests()
                           if ok and handoff_legs.get(q.quest_id)==(step.id,c.cond(q)):
                               await native_dialog_handoff(c,q)
+                          if q.quest_id==402 and ok and step.id in {"collect_coin_1165","collect_coin_1166"}:
+                              await knight_pending_exchange(c,q,step.id.replace("collect_","exchange_",1))
                           if q.quest_id==402 and step.id=="collect_coin_1162" and ok and c.client.world.item_count(1169)>=10:
                               guard=q.npc(30332)
                               if guard is None:
@@ -752,6 +794,14 @@ jobs:
                                   break
                               await native_dialog_handoff(controller,quest)
                               continue
+                          if args.quest==402 and temporary:
+                              ready,_,_=quester._eligible_step(controller,quest)
+                              if ready and ready.id in {"exchange_coin_1165","exchange_coin_1166"}:
+                                  if await knight_pending_exchange(controller,quest):
+                                      continue
+                                  if attempt>=4:
+                                      print(f"Q402 HANDOFF_RETRY_LIMIT step={ready.id} still in combat",flush=True)
+                                      break
                           if args.quest==402 and temporary and client.world.item_count(1169)>=10 and not client.world.item_count(1162):
                               if attempt>=2:
                                   print("Q{args.quest} HANDOFF_RETRY_LIMIT guard exchange still blocked",flush=True)
