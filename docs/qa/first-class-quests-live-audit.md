@@ -58,3 +58,11 @@
 ### Q418 native potion purchase, not a class pass (2026-12-20)
 
 [Q418](https://github.com/Sjkeeeee/l2-interlude-server/actions/runs/50609412313/job/156162146588): merchant Sara 30180; 100 Healing Potions (item 1061) bought via normal shop, adena debited 37,900. No confirmed consumption marker for those potions. Ratman Leader Teeth 2/2; Ratman Teeth 0/10; no class change.
+
+### No-Super-Haste: Q413 gameplay pass (2026-12-20)
+
+[Q413](https://github.com/Sjkeeeee/l2-interlude-server/actions/runs/50603716509/job/156144234610): 7029 absent as skill and effect; Talbot and runes → Adonius and ten bones → Sidra issued the mark. Native master consumed the mark, switched class to Shillien Oracle and granted 15 D coupons. SQL class/base 42/42, Lv20, access0, 8869 ×15 before exact isolated restore. Old RC shutdown gate failed separately. No-Haste gameplay total: **6/18**.
+
+### Correction: gear and shot acceptance are separate from class-change acceptance
+
+The earlier fixture gave Mystic characters a D-grade Demon Fangs with No Grade Blessed Spiritshot and included D-grade head and feet armor for fighters under level 20. Prior verified quest and class results remain valid as gameplay evidence, but do not validate the requested NG loadout or consumable efficacy. Starting with [field recovery](https://github.com/Sjkeeeee/l2-interlude-server/actions/runs/50614439934) and [Scavenger recovery](https://github.com/Sjkeeeee/l2-interlude-server/actions/runs/50614441644), use compatible NG, confirm worn items from server inventory and report in-combat `NATIVE_SHOT_INVENTORY_DELTA`. Do not infer use from successful prepare or auto-shot request alone; verify required quest-weapon swaps and Newbie Guide separately.
