@@ -169,6 +169,7 @@ jobs:
           from l2bot.ai.approach import ensure_interact_range, open_npc_html
           from l2bot.data.mobius import server_bypass_interval
           from l2bot.ai.quester import QuestController, run_profession_quest
+          from l2bot.ai.quest_conditions import holds_items
           from l2bot.config.loader import load_config
 
 
@@ -442,8 +443,7 @@ jobs:
                           print(f"Q{args.quest} HANDOFF_RETREAT_RESULT clear={not active() and not me.is_dead} distance={me.distance_to(origin):.0f} hp={world.hp_percent():.0f} recent={recent}",flush=True)
                           return not active() and not me.is_dead
 
-                      handoff_legs={410:("collect_lycanthrope_skulls",2),
-                                    415:("collect_salamander_scales",7),
+                      handoff_legs={415:("collect_salamander_scales",7),
                                     416:("collect_hestui_trophies",2)}
                       async def native_dialog_handoff(c,q):
                           next_step,_,_=quester._eligible_step(c,q)
@@ -456,15 +456,16 @@ jobs:
                           await leave_finished_hunt(c,(guide.x,guide.y,guide.z))
 
                       combat_exchanges = {402: {"exchange_coin_1165", "exchange_coin_1166"},
-                                          403: set(rogue_handoffs.values())}.get(args.quest, set())
+                                          403: set(rogue_handoffs.values()),
+                                          410: {"virgil_letter"}}.get(args.quest, set())
                       async def pending_exchange(c,q,expected=None):
                           ready,_,_=quester._eligible_step(c,q)
                           if not ready or ready.id not in combat_exchanges or (expected and ready.id!=expected):
                               return False
                           npc=q.npc(ready.npc_id)
-                          if not npc or not ready.take_items or any(
-                              c.client.world.item_count(i.id)<i.count for i in ready.take_items if not i.optional
-                          ):
+                          if not npc or not holds_items(c.client.world, ready.take_items):
+                              return False
+                          if q.quest_id == 410 and c.client.world.item_count(1238) < 13:
                               return False
                           print(f"Q{q.quest_id} HANDOFF_NEXT_NPC step={ready.id} npc={npc.id}",flush=True)
                           for _ in range(3):
@@ -655,6 +656,8 @@ jobs:
                               await pending_exchange(c,q,step.id.replace("collect_","exchange_",1))
                           if q.quest_id == 403 and ok and step.id in rogue_handoffs:
                               await pending_exchange(c, q, rogue_handoffs[step.id])
+                          if q.quest_id == 410 and ok and step.id == "collect_lycanthrope_skulls":
+                              await pending_exchange(c, q, "virgil_letter")
                           if q.quest_id==402 and step.id=="collect_coin_1162" and ok and c.client.world.item_count(1169)>=10:
                               guard=q.npc(30332)
                               if guard is None:
@@ -703,7 +706,7 @@ jobs:
                           if not re.fullmatch(r"QATest[A-R]", me.name):
                               raise RuntimeError("Not a QA fixture character")
                           async def fast_travel(c, x, y, z, aborting, stop_at):
-                              can_transfer=not (args.quest in {402,403} and c.combat.is_fighting())
+                              can_transfer=not (args.quest in {402,403,410} and c.combat.is_fighting())
                               if can_transfer and c.client.world.me.distance_to((x,y,z)) > (900 if stop_at>=400 else 3500) and not aborting():
                                   c.client.clear_teleport()
                                   process = await asyncio.create_subprocess_exec(
@@ -818,7 +821,7 @@ jobs:
                                   break
                               await native_dialog_handoff(controller,quest)
                               continue
-                          if args.quest in {402,403} and temporary:
+                          if combat_exchanges and temporary:
                               ready,_,_=quester._eligible_step(controller,quest)
                               if ready and ready.id in combat_exchanges:
                                   if await pending_exchange(controller,quest):
