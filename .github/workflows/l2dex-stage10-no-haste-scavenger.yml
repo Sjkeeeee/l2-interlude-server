@@ -3,25 +3,68 @@ name: L2Dex no-Super-Haste Scavenger
 on:
   push:
     branches: [dot/stage10-final-etalon]
-    paths: ['docs/qa/first-class-sequential-scavenger.md']
+    paths:
+      - 'docs/qa/first-class-sequential-scavenger.md'
+      - 'docs/qa/first-class-parallel-batch.md'
 
 permissions:
   contents: read
 
 concurrency:
-  group: l2dex-stage10-one-profession
+  group: >-
+    ${{ github.event.head_commit.message == 'Start no-Haste parallel batch: Q414 Q415 Q416 Q417 Q418' && 'l2dex-stage10-no-haste-batch-scavenger' || 'l2dex-stage10-one-profession' }}
   cancel-in-progress: false
 
 jobs:
+  select:
+    if: >-
+      github.event.head_commit.message == 'Start no-Haste parallel batch: Q414 Q415 Q416 Q417 Q418' ||
+      github.event.head_commit.message == 'Start one no-Haste quest: Q417'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      ids: ${{ steps.quests.outputs.ids }}
+      parallel: ${{ steps.quests.outputs.parallel }}
+    steps:
+      - name: Select the authorized QA marker
+        id: quests
+        shell: bash
+        env:
+          HEAD_MESSAGE: ${{ github.event.head_commit.message }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_REF" == refs/heads/dot/stage10-final-etalon ]]
+          if [[ "$HEAD_MESSAGE" == 'Start no-Haste parallel batch: Q414 Q415 Q416 Q417 Q418' ]]; then
+            marker='docs/qa/first-class-parallel-batch.md'
+            ids='[417]'
+            parallel=4
+          else
+            marker='docs/qa/first-class-sequential-scavenger.md'
+            parallel=1
+            if [[ "$HEAD_MESSAGE" != 'Start one no-Haste quest: Q417' ]]; then
+              echo "Expected the single Q417 marker message" >&2
+              exit 1
+            fi
+            ids='[417]'
+          fi
+          changed=$(gh api --paginate "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA" \
+            --jq '.files[] | select(.status == "added" or .status == "modified") | .filename')
+          if ! grep -Fx -- "$marker" <<< "$changed" >/dev/null; then
+            echo "Expected $marker in the triggering commit" >&2
+            exit 1
+          fi
+          printf 'ids=%s\nparallel=%s\n' "$ids" "$parallel" >> "$GITHUB_OUTPUT"
   quest:
-    if: "github.event.head_commit.message == 'Start one no-Haste quest: Q417'"
+    needs: select
+    if: needs.select.outputs.ids != '[]'
     runs-on: ubuntu-24.04
     timeout-minutes: 230
     strategy:
       fail-fast: false
-      max-parallel: 1
+      max-parallel: ${{ fromJSON(needs.select.outputs.parallel) }}
       matrix:
-        quest: [417]
+        quest: ${{ fromJSON(needs.select.outputs.ids) }}
     env:
       PROFILE_QUEST: ${{ matrix.quest }}
       RC_COMMIT: 663c352bdda04a10259c7b99ff8aca711dff5ed6
