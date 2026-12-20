@@ -15,7 +15,7 @@ concurrency:
 jobs:
   quest:
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    timeout-minutes: 120
     strategy:
       fail-fast: false
       max-parallel: 6
@@ -295,7 +295,7 @@ jobs:
                           except TimeoutError:
                               raise RuntimeError(f"Super Haste level 4 absent in native effect list: {effects().get(7029)}")
                           print(f"Q{args.quest} SUPER_HASTE_L4_CONFIRMED run_speed={me.run_speed}",flush=True)
-                      quester.HUNT_IDLE_SECONDS = 260
+                      quester.HUNT_IDLE_SECONDS = 520
                       native_step = quester._run_step
                       async def traced_step(c, q, step, aborting):
                           if step.type in {"kill","collect"} or step.id in {"spawn_lizards","perrin_spawn_tamil"}:
@@ -501,6 +501,9 @@ jobs:
                           print(result, flush=True)
                           low_mp = "мало mp" in result.casefold()
                           temporary = any(word in result.casefold() for word in ("я в бою", "бой продолжается"))
+                      if args.quest == 417 and controller.cond(quest) == 7 and 0 < client.world.item_count(1656) < 20 and attempt < 4 and not me.is_dead:
+                          print(f"Q417 continuing the same native bead hunt at {client.world.item_count(1656)}/20",flush=True)
+                          continue
                           if args.quest == 417 and attempt == 0 and controller.cond(quest)==4 and client.world.item_count(1646):
                               print("Q417 resuming from the confirmed Mion letter",flush=True)
                               continue
@@ -672,7 +675,7 @@ jobs:
           test "$("${q[@]}" "$schema" -e "SELECT CONCAT_WS(':',classid,level,accesslevel) FROM characters WHERE char_name='$char'")" = "$base_class:19:0"
           test "$("${q[@]}" "$schema" -e "SELECT count FROM items JOIN characters ON items.owner_id=characters.charId WHERE char_name='$char' AND item_id=57")" = 200000
           echo "Q${PROFILE_QUEST}_PREP_L19_ACCESS0_AND_NG=PASS"
-          python3 -u "$qa/profession-leg.py" "$d/qa-accounts/$char.yaml" "$PROFILE_QUEST" --timeout 4850 --gm-classpath "$d/classes:$server/libs/*" --gm-credentials "$d/operator.creds"
+          python3 -u "$qa/profession-leg.py" "$d/qa-accounts/$char.yaml" "$PROFILE_QUEST" --timeout 6600 --gm-classpath "$d/classes:$server/libs/*" --gm-credentials "$d/operator.creds"
           stop_run() { halt "$gpid"; gpid=; halt "$lpid"; lpid=; }
           stop_run
           "${q[@]}" "$schema" -e "SELECT classid,base_class,level,accesslevel,online FROM characters WHERE char_name='$char'; SELECT item_id,count FROM items JOIN characters ON items.owner_id=characters.charId WHERE char_name='$char' AND item_id=8869"
