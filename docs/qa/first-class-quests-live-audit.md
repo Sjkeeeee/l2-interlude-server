@@ -42,3 +42,7 @@
 ### No-Super-Haste: Q405 gameplay pass (2026-12-20)
 
 [Q405 job 156126970633](https://github.com/Sjkeeeee/l2-interlude-server/actions/runs/50598199554/job/156126970633): fresh character, skill and effect 7029 absent. Zigaunt issued mark 1201; Grand Master 30037 accepted it, changed class to Cleric, and granted 15 D coupons. SQL class/base 15/15, Lv20, access 0, 8869 ×15 before exact isolated restore. Old RC shutdown gate failed separately. No-Haste gameplay total: **2/18**.
+
+### No-Super-Haste: Q404 gameplay pass (2026-12-20)
+
+[Q404 job 156126970643](https://github.com/Sjkeeeee/l2-interlude-server/actions/runs/50598199554/job/156126970643): fresh actor; no 7029 skill/effect; ordinary quest progress, natural MP recovery during retries. Grand Master 30037 accepted Parina's mark, changed the class to Human Wizard, and granted 15 D coupons. SQL class/base 11/11, Lv20, access 0, 8869 ×15 before exact isolated restore. Old RC shutdown gate failed separately. No-Haste gameplay total: **3/18**.
