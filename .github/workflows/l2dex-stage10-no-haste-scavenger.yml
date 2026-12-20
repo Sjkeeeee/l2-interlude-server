@@ -450,9 +450,11 @@ jobs:
                       print(f"Q{quest.quest_id} fresh, Lv{me.level}, base class {me.class_id}", flush=True)
                       await obtain_newbie()
                       assert_no_haste()
+                      print(f"Q{args.quest} NO_SUPER_HASTE_VERIFIED skill=absent effect=absent",flush=True)
                       initial_coupons = client.world.item_count(8869)
                       original_change = quester._do_class_change
                       async def guarded_change(c, q, aborting, *extra, **options):
+                          assert_no_haste()
                           assert c.has_mark(q)
                           print(f"Q{q.quest_id} mark observed before class change: {q.mark_item_id}",flush=True)
                           if c.client.world.me.level < 20 and args.gm_classpath and args.gm_credentials:
@@ -815,7 +817,7 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: first-profession-Q${{ matrix.quest }}
+          name: no-haste-first-profession-Q${{ matrix.quest }}
           path: ${{ runner.temp }}/quest-result/*.log
           if-no-files-found: warn
           retention-days: 7
