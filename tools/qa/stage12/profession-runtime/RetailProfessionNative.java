@@ -221,9 +221,6 @@ public final class RetailProfessionNative {
     public void kill(Npc npc,String phase,int healingItem)throws Exception{
         ck(npc instanceof Attackable,"not attackable "+npc.getId());
         if(healingItem>0){RetailLoadout.supply(player,1463);RetailLoadout.refresh(player,false);}
-        if(healingItem>0 && player.getCurrentHp()<player.getMaxHp()*0.87){
-            RetailLoadout.supportRecovery(player,0.93);
-        }
         prepareNear(npc,phase);
         long oldXp=player.getExp();
         double hp=npc.getCurrentHp();
@@ -234,8 +231,6 @@ public final class RetailProfessionNative {
         int attacks=0;
         while(!npc.isDead()&&System.nanoTime()<deadline){
             ck(!player.isDead(),"actor died at "+phase);
-            if(healingItem>0&&player.getCurrentHp()<player.getMaxHp()*0.72)useItem(healingItem);
-            if(healingItem>0&&player.getCurrentHp()<player.getMaxHp()*0.47)RetailLoadout.supportRecovery(player,0.90);
             double distance=player.calculateDistance3D(npc);
             if(distance>80&&distance<=500&&GeoEngine.getInstance().canSeeTarget(player,npc)){
                 player.moveToLocation(npc.getX(),npc.getY(),npc.getZ(),28);

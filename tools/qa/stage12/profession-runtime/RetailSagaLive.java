@@ -159,11 +159,6 @@ public final class RetailSagaLive {
     }
     static void kill(Npc npc,String phase)throws Exception{
         ck(npc instanceof Attackable,"not attackable "+npc.getId());
-        if(player.getCurrentHp()<player.getMaxHp()*0.68){
-            prepareNear(nativeNpc(30256),phase+"_safe_recovery");
-            RetailLoadout.supportRecovery(player);
-            say("PHASE","between-pull support recovery before "+phase);
-        }
         RetailLoadout.supply(player,1467);
         prepareNear(npc,phase);
         long oldXp=player.getExp();
@@ -175,7 +170,6 @@ public final class RetailSagaLive {
         int attacks=0;
         while(!npc.isDead()&&System.nanoTime()<deadline){
             ck(!player.isDead(),"actor died at "+phase);
-            if(player.getCurrentHp()<player.getMaxHp()*0.76)potion();
             double distance=player.calculateDistance3D(npc);
             if(distance>80&&distance<=500&&GeoEngine.getInstance().canSeeTarget(player,npc)){
                 player.moveToLocation(npc.getX(),npc.getY(),npc.getZ(),28);
