@@ -111,7 +111,12 @@ public class HotSprings extends Script
 	private void tryToInfect(Npc npc, Creature creature, int diseaseId)
 	{
 		final BuffInfo info = creature.getEffectList().getBuffInfoBySkillId(diseaseId);
-		final int skillLevel = (info == null) ? 1 : (info.getSkill().getLevel() < 10) ? info.getSkill().getLevel() + 1 : 10;
+		if ((info != null) && (info.getSkill().getLevel() >= 10))
+		{
+			return;
+		}
+
+		final int skillLevel = (info == null) ? 1 : info.getSkill().getLevel() + 1;
 		final Skill skill = SkillData.getInstance().getSkill(diseaseId, skillLevel);
 		if ((skill != null) && !npc.isCastingNow() && npc.checkDoCastConditions(skill))
 		{
