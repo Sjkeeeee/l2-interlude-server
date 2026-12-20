@@ -634,11 +634,12 @@ jobs:
           sleep 4
           prepared=no
           for prep_attempt in 1 2 3; do
+            kill -0 "$prep_target"
             if java -cp "$d/classes:$server/libs/*" ProfessionGmPrep "$d/operator.creds" "$char" "${items[@]}" >"$d/prep-operator.log" 2>&1; then
               prepared=yes
               break
             fi
-            grep -q 'Swarm[$]Conn.enter' "$d/prep-operator.log" || { echo "GM preparation failed after connection"; exit 1; }
+            grep -Eq 'Swarm[$]Conn[.](enter|open)' "$d/prep-operator.log" || { echo "GM preparation failed after connection; no potentially duplicated grants"; exit 1; }
             echo "GM operator failed to enter before grant (attempt $prep_attempt)"
             sleep 7
           done
