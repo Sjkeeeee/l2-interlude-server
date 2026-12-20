@@ -1,6 +1,6 @@
-L2Mobius-Interlude-Server package - pinned versions
+﻿L2Mobius-Interlude-Server package - pinned versions
 ===================================================
-Server        : fork Sjkeeeee/l2-interlude-server, release candidate v-stage9.5-rc1
+Server        : fork Sjkeeeee/l2-interlude-server, v-final-etalon
                 https://github.com/Sjkeeeee/l2-interlude-server
 Source commit : written into the packaged VERSIONS.txt by the release build
                 L2J_Mobius CT_0_Interlude with phantom players, server stages, rate presets,
