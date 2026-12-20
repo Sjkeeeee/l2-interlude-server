@@ -1,0 +1,82 @@
+name: Interlude Stage 12 isolated profession routes
+
+on:
+  push:
+    branches: [codex/stage12-3-quest-qa]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: stage12-3-profession-evidence-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  quest-runtime:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        include:
+          - {route: SS, stage: C, runner: RetailSecondLive, marker: SECOND_FINISH_PASS}
+          - {route: BD, stage: C, runner: RetailSecondLive, marker: SECOND_FINISH_PASS}
+          - {route: '96', stage: S, runner: RetailSagaLive, marker: SAGA_PASS}
+          - {route: '83', stage: S, runner: RetailSagaLive, marker: SAGA_PASS}
+          - {route: GL, stage: C, runner: RetailSecondLive, marker: SECOND_FINISH_PASS}
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Install pinned Java and isolated database tools
+        shell: bash
+        env:
+          JDK_URL: https://github.com/adoptium/temurin27-binaries/releases/download/jdk-27.0.1.1%2B4/OpenJDK27U-jdk_x64_linux_hotspot_27.0.1.1_4.tar.gz
+          JDK_SHA256: 005e57ee860978acfeeff1be2b30f770664fe2b941e9b803c61c76992086d107
+        run: |
+          set -euo pipefail
+          sudo apt-get -qq update
+          sudo apt-get -qq install mariadb-server mariadb-client ant
+          curl --fail --location --retry 3 --silent --show-error --output "$RUNNER_TEMP/temurin.tar.gz" "$JDK_URL"
+          printf '%s  %s\n' "$JDK_SHA256" "$RUNNER_TEMP/temurin.tar.gz" | sha256sum --check
+          mkdir -p "$RUNNER_TEMP/jdk"
+          tar --extract --gzip --file "$RUNNER_TEMP/temurin.tar.gz" --directory "$RUNNER_TEMP/jdk" --strip-components=1
+          printf 'JAVA_HOME=%s\n' "$RUNNER_TEMP/jdk" >> "$GITHUB_ENV"
+          printf '%s\n' "$RUNNER_TEMP/jdk/bin" >> "$GITHUB_PATH"
+      - name: Verify unchanged server tree and compile harness
+        shell: bash
+        run: |
+          set -euo pipefail
+          git diff --exit-code 271e53fc9ca15c4ab9e9e4027ccfc44face27a54 HEAD -- L2J_Mobius_CT_0_Interlude
+          python3 tools/ci/check_server_defaults.py
+          java -version
+          ant -f L2J_Mobius_CT_0_Interlude/build.xml jar
+          mkdir -p "$RUNNER_TEMP/retail-quest/classes"
+          javac --release 27 -cp 'build/dist/libs/*:L2J_Mobius_CT_0_Interlude/dist/libs/*' \
+            -d "$RUNNER_TEMP/retail-quest/classes" tools/qa/stage12/profession-runtime/*.java
+      - name: Run ordinary quest route with disposable account and isolated database
+        shell: bash
+        env:
+          ROUTE: ${{ matrix.route }}
+          STAGE: ${{ matrix.stage }}
+          RUNNER: ${{ matrix.runner }}
+          MARKER: ${{ matrix.marker }}
+        run: |
+          set -euo pipefail
+          export RETAIL_12_WORK_ROOT="$RUNNER_TEMP/retail-quest"
+          export RETAIL_12_EVIDENCE_DIR="$RUNNER_TEMP/retail-evidence"
+          export RETAIL_12_JAVA_BIN="$JAVA_HOME/bin"
+          export RETAIL_12_MARIADB_ROOT=/usr
+          export RETAIL_12_REPO="$GITHUB_WORKSPACE"
+          bash tools/qa/stage12/profession-runtime/183-run-isolated.sh "$STAGE" "$RUNNER" "$MARKER" "$ROUTE"
+      - name: Preserve compact quest evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: stage12-3-${{ matrix.route }}
+          path: ${{ runner.temp }}/retail-evidence/*.summary*
+          if-no-files-found: warn
+          retention-days: 7
