@@ -14,6 +14,14 @@ public final class RetailQ222Route {
             int monster=row[0],item=row[1],required=row[2];
             h.ck(h.count(item)==0,"unexpected pre-existing item "+item);
             for(int i=1;i<=required;i++){
+                if(monster==20090 && i==6){
+                    // Nine native slots exist, so ten creditable kills need a natural respawn.
+                    // Schedule the wait before exhausting all slots; do not idle in the nest.
+                    h.prepareNear(h.nativeNpc(30256),"Noble_Ant_Leader_scheduled_respawn_wait");
+                    h.say("PHASE","Noble Ant Leader first wave=5, waiting for natural respawn outside the nest; no HP checks or healing");
+                    h.waitFor(()->h.liveNpcs(List.of(monster),java.util.Set.of()).size()>=5,
+                        Duration.ofSeconds(110),"natural Noble Ant Leader respawn");
+                }
                 var targets=h.liveNpcs(List.of(monster),java.util.Set.of());
                 var next=targets.stream().min(Comparator.comparingDouble(n->h.player().calculateDistance3D(n)))
                     .orElse(null);
