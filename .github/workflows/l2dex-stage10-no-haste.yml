@@ -230,8 +230,17 @@ jobs:
                       rosella_branches = {"rosella_ruby_request":(1220,1272),
                                          "rosella_aquamarine_request":(1221,1273),
                                          "rosella_amethyst_request":(1226,1274)}
+                      rogue_handoffs = {"collect_spartoi_bones": "neti_horseshoe",
+                                        "collect_stolen_items": "bezique_finish"}
                       mapped = []
                       for step in quest.steps:
+                          if args.quest == 403 and step.id in rogue_handoffs:
+                              # Neti grants the bow before the dagger; this fixture carries no arrows.
+                              # Require the dagger in the right hand, as checked by the native kill handler.
+                              conditions = dict(step.prerequisites)
+                              conditions.pop("equipped_any_of")
+                              conditions["equipped_right_hand_item_id"] = 1182
+                              step = replace(step, prerequisites=conditions)
                           if any(item.id in source_ids for item in step.drop_items):
                               step = replace(step, hunt_approach=None, drop_items=tuple(
                                   replace(item, from_mob_ids=(source_ids[item.id],)) if item.id in source_ids else item
@@ -402,20 +411,20 @@ jobs:
                               scored.append((min(gap,900),-math.hypot(point[0]-goal[0],point[1]-goal[1]),point))
                           return max(scored)[2]
 
-                      async def leave_finished_hunt(c, goal, *, knight_exchange=False):
+                      async def leave_finished_hunt(c, goal, *, try_detours=False):
                           # This is native movement: never clear a combat flag or teleport to escape.
                           combat=c.combat
                           world=c.client.world
-                          active = combat.is_fighting if knight_exchange else lambda: world.in_combat(me.object_id,3.0) or bool(combat.aggressors(window=6.0))
+                          active = combat.is_fighting if try_detours else lambda: world.in_combat(me.object_id,3.0) or bool(combat.aggressors(window=6.0))
                           if me.is_dead or not active():
                               return not me.is_dead
                           origin=(me.x,me.y,me.z)
                           print(f"Q{args.quest} HANDOFF_RETREAT_START hp={world.hp_percent():.0f} pos={origin}",flush=True)
-                          visited=[origin] if knight_exchange else []
-                          for _ in range(15 if knight_exchange else 7):
+                          visited=[origin] if try_detours else []
+                          for _ in range(15 if try_detours else 7):
                               if me.is_dead or not active():
                                   break
-                              threats=combat.aggressors(window=12.0 if knight_exchange else 6.0)
+                              threats=combat.aggressors(window=12.0 if try_detours else 6.0)
                               if threats and not all(combat.can_outrun(a) for a in threats):
                                   print(f"Q{args.quest} HANDOFF_RETREAT_UNSAFE faster aggressor; allowing native defence",flush=True)
                                   break
@@ -425,9 +434,9 @@ jobs:
                               await asyncio.sleep(2.0)
                               if me.distance_to(pos) < 70:
                                   print(f"Q{args.quest} HANDOFF_RETREAT_BLOCKED pos={pos} target={point}",flush=True)
-                                  if not knight_exchange:
+                                  if not try_detours:
                                       break
-                              if knight_exchange:
+                              if try_detours:
                                   visited.extend((point,(me.x,me.y,me.z)))
                           recent=sorted((oid,round(time.time()-ts,1)) for oid,ts in world.last_aggressors.items() if time.time()-ts<12)
                           print(f"Q{args.quest} HANDOFF_RETREAT_RESULT clear={not active() and not me.is_dead} distance={me.distance_to(origin):.0f} hp={world.hp_percent():.0f} recent={recent}",flush=True)
@@ -446,18 +455,20 @@ jobs:
                           print(f"Q{q.quest_id} HANDOFF_NEXT_NPC step={next_step.id} npc={guide.id}",flush=True)
                           await leave_finished_hunt(c,(guide.x,guide.y,guide.z))
 
-                      async def knight_pending_exchange(c,q,expected=None):
+                      combat_exchanges = {402: {"exchange_coin_1165", "exchange_coin_1166"},
+                                          403: set(rogue_handoffs.values())}.get(args.quest, set())
+                      async def pending_exchange(c,q,expected=None):
                           ready,_,_=quester._eligible_step(c,q)
-                          if not ready or ready.id not in {"exchange_coin_1165","exchange_coin_1166"} or (expected and ready.id!=expected):
+                          if not ready or ready.id not in combat_exchanges or (expected and ready.id!=expected):
                               return False
                           npc=q.npc(ready.npc_id)
                           if not npc or not ready.take_items or any(
                               c.client.world.item_count(i.id)<i.count for i in ready.take_items if not i.optional
                           ):
                               return False
-                          print(f"Q402 HANDOFF_NEXT_NPC step={ready.id} npc={npc.id}",flush=True)
+                          print(f"Q{q.quest_id} HANDOFF_NEXT_NPC step={ready.id} npc={npc.id}",flush=True)
                           for _ in range(3):
-                              if await leave_finished_hunt(c,(npc.x,npc.y,npc.z),knight_exchange=True):
+                              if await leave_finished_hunt(c,(npc.x,npc.y,npc.z),try_detours=True):
                                   return True
                               if me.is_dead:
                                   return False
@@ -466,7 +477,7 @@ jobs:
                                   # Only fight mobs recorded attacking this actor, not newly selected quest targets.
                                   with c.combat.allow_quest_targets(tuple((a.npc_id or 0)%1000000 for a in threats)):
                                       cleared=await quester._fight_nearby(c.combat,timeout=18,combat_window=quester.TRAVEL_COMBAT_WINDOW)
-                                  print(f"Q402 HANDOFF_NATIVE_DEFENCE clear={cleared} attackers={len(threats)}",flush=True)
+                                  print(f"Q{q.quest_id} HANDOFF_NATIVE_DEFENCE clear={cleared} attackers={len(threats)}",flush=True)
                               await asyncio.sleep(1)
                           return not c.combat.is_fighting() and not me.is_dead
                       
@@ -515,19 +526,24 @@ jobs:
                                   for pt in by_density:
                                       if all(math.dist(pt,prior)>700 for prior in source_rotations[item.id]):
                                           source_rotations[item.id].append(pt)
-                          rogue_points=[]
-                          if q.quest_id==403 and step.id=="collect_spartoi_bones":
-                              # Do not discard other native sources: the 20042-only retry saw zero kills.
-                              # Start at the native area with a previously observed drop, then rotate.
-                              origin=(-59843,121388,-3132)
-                              points=native_search((20035,20042,20045,20051),origin)
-                              if not points:
-                                  raise RuntimeError("Missing native Q403 source 20042 in spawn XML")
-                              nearby=[origin]+points
-                              for pt in nearby:
-                                  if all(math.dist(pt,prior)>900 for prior in rogue_points):
-                                      rogue_points.append(pt)
-                              step=replace(step,mob_ids=(20035,20042,20045,20051),drop_items=tuple(replace(item,from_mob_ids=(20035,20042,20045,20051)) for item in step.drop_items))
+                          rogue_points = []
+                          if q.quest_id == 403 and step.id in rogue_handoffs:
+                              # Keep every native route target. Prefer fixed Ruin/Raging Spartoi
+                              # spawns for bones, then retain other native anchors as fallbacks.
+                              origin = (me.x, me.y, me.z)
+                              sources = (20054, 20060) if step.id == "collect_spartoi_bones" else step.mob_ids
+                              preferred = native_search(sources, origin)
+                              ordered = sorted(preferred, key=lambda pt: (
+                                  -sum(math.dist(pt, other) <= 700 for other in preferred),
+                                  math.dist(pt, origin), pt))
+                              for point in ordered + native_search(step.mob_ids, origin):
+                                  if all(math.dist(point, prior) > 900 for prior in rogue_points):
+                                      rogue_points.append(point)
+                              if len(rogue_points) < 2:
+                                  raise RuntimeError(f"Missing distinct native Q403 hunt anchors for {step.id}")
+                              if c.client.world.right_hand_item_id != 1182 and not await quester._equip_for_step(c, step):
+                                  return False, "Не получилось подтвердить кинжал Нетти в правой руке."
+                              print(f"Q403 NETI_WEAPON_CONFIRMED step={step.id} right_hand={c.client.world.right_hand_item_id}", flush=True)
                           async def observe_hunt():
                               w=c.client.world
                               previous=None
@@ -569,9 +585,12 @@ jobs:
                                           step=replace(step,hunt_approach=point)
                                           print(f"Q{q.quest_id} NATIVE_REQUIRED_DROP_ROUTE item={item.id} have={c.client.world.item_count(item.id)}/{item.count} targets={item.from_mob_ids} point={point}",flush=True)
                                   if rogue_points:
-                                      point=rogue_points[hunt_attempt%len(rogue_points)]
-                                      step=replace(step,hunt_approach=point)
-                                      print(f"Q403 NATIVE_SPAWN_ROTATION sources={step.mob_ids} spot={point} bones={c.client.world.item_count(1183)}/10",flush=True)
+                                      point = rogue_points[hunt_attempt % len(rogue_points)]
+                                      if hunt_attempt:
+                                          await leave_finished_hunt(c, point, try_detours=True)
+                                      step = replace(step, hunt_approach=point)
+                                      progress = {item.id: c.client.world.item_count(item.id) for item in step.drop_items}
+                                      print(f"Q403 NATIVE_SPAWN_ROTATION step={step.id} sources={step.mob_ids} spot={point} drops={progress}", flush=True)
                                   before_items = {i.id:c.client.world.item_count(i.id) for i in step.drop_items}
                                   before_kills = c.client.world.kills
                                   if hunt_attempt and not need <= effects().keys():
@@ -591,6 +610,9 @@ jobs:
                                   if q.quest_id==414 and step.id=="collect_kuruka_teeth":
                                       c.combat.pick=prefer_kuruka
                                   old_idle=quester.HUNT_IDLE_SECONDS
+                                  if rogue_points:
+                                      # Native kills and inventory progress already extend this window.
+                                      quester.HUNT_IDLE_SECONDS = 90 if step.id == "collect_spartoi_bones" else 105
                                   if knight_totems:
                                       # If an unrelated live attacker keeps the bot busy, defend locally,
                                       # rather than silently drink potions and wait with no quest target.
@@ -630,7 +652,9 @@ jobs:
                           if ok and handoff_legs.get(q.quest_id)==(step.id,c.cond(q)):
                               await native_dialog_handoff(c,q)
                           if q.quest_id==402 and ok and step.id in {"collect_coin_1165","collect_coin_1166"}:
-                              await knight_pending_exchange(c,q,step.id.replace("collect_","exchange_",1))
+                              await pending_exchange(c,q,step.id.replace("collect_","exchange_",1))
+                          if q.quest_id == 403 and ok and step.id in rogue_handoffs:
+                              await pending_exchange(c, q, rogue_handoffs[step.id])
                           if q.quest_id==402 and step.id=="collect_coin_1162" and ok and c.client.world.item_count(1169)>=10:
                               guard=q.npc(30332)
                               if guard is None:
@@ -679,7 +703,7 @@ jobs:
                           if not re.fullmatch(r"QATest[A-R]", me.name):
                               raise RuntimeError("Not a QA fixture character")
                           async def fast_travel(c, x, y, z, aborting, stop_at):
-                              can_transfer=not (args.quest==402 and c.combat.is_fighting())
+                              can_transfer=not (args.quest in {402,403} and c.combat.is_fighting())
                               if can_transfer and c.client.world.me.distance_to((x,y,z)) > (900 if stop_at>=400 else 3500) and not aborting():
                                   c.client.clear_teleport()
                                   process = await asyncio.create_subprocess_exec(
@@ -794,13 +818,13 @@ jobs:
                                   break
                               await native_dialog_handoff(controller,quest)
                               continue
-                          if args.quest==402 and temporary:
+                          if args.quest in {402,403} and temporary:
                               ready,_,_=quester._eligible_step(controller,quest)
-                              if ready and ready.id in {"exchange_coin_1165","exchange_coin_1166"}:
-                                  if await knight_pending_exchange(controller,quest):
+                              if ready and ready.id in combat_exchanges:
+                                  if await pending_exchange(controller,quest):
                                       continue
                                   if attempt>=4:
-                                      print(f"Q402 HANDOFF_RETRY_LIMIT step={ready.id} still in combat",flush=True)
+                                      print(f"Q{args.quest} HANDOFF_RETRY_LIMIT step={ready.id} still in combat",flush=True)
                                       break
                           if args.quest==402 and temporary and client.world.item_count(1169)>=10 and not client.world.item_count(1162):
                               if attempt>=2:
