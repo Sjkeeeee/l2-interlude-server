@@ -20,9 +20,9 @@ jobs:
           - {case: ol-mahum, focus: ol_mahum_ranged, cohort: '21261', tile: '22_17', bytes: '6619788', digest: 'b5bf773f441480ddb74d9cfdaeb73327e791f816ed2d51f00623fcd1f4892d7c', patch: ranged-stack}
           - {case: stock-polymorph, focus: stock_magic_control, cohort: '21258', tile: '22_17', bytes: '6619788', digest: 'b5bf773f441480ddb74d9cfdaeb73327e791f816ed2d51f00623fcd1f4892d7c', patch: ranged-stack}
           - {case: blade-splendor, focus: blade_ranged, cohort: '21524', tile: '22_15', bytes: '9249696', digest: 'c8465795f21647d480a38513c59887435d61768d18ae142090c24f5b15ee5fe9', patch: ranged-stack}
-          - {case: idle-${n}, focus: idle, cohort: '${id}', tile: '22_21', bytes: '8195692', digest: '0cb853cd598383d674d089baf02debe7c6f5f7102438a704b08097183a5ae54b', patch: idle-observer}
-          - {case: idle-${n}, focus: idle, cohort: '${id}', tile: '22_21', bytes: '8195692', digest: '0cb853cd598383d674d089baf02debe7c6f5f7102438a704b08097183a5ae54b', patch: idle-observer}
-          - {case: idle-${n}, focus: idle, cohort: '${id}', tile: '22_21', bytes: '8195692', digest: '0cb853cd598383d674d089baf02debe7c6f5f7102438a704b08097183a5ae54b', patch: idle-observer}
+          - {case: idle-fettered-soul, focus: idle, cohort: '20552', tile: '22_21', bytes: '8195692', digest: '0cb853cd598383d674d089baf02debe7c6f5f7102438a704b08097183a5ae54b', patch: idle-observer}
+          - {case: idle-windsus, focus: idle, cohort: '20553', tile: '22_21', bytes: '8195692', digest: '0cb853cd598383d674d089baf02debe7c6f5f7102438a704b08097183a5ae54b', patch: idle-observer}
+          - {case: idle-grandis, focus: idle, cohort: '20554', tile: '22_21', bytes: '8195692', digest: '0cb853cd598383d674d089baf02debe7c6f5f7102438a704b08097183a5ae54b', patch: idle-observer}
           - {case: minion-timers, focus: minions}
           - {case: clan-assist, focus: clan, clanMode: assist}
           - {case: monastery-guardian, focus: deathbomb, npc: '22128', bombRank: '1'}
