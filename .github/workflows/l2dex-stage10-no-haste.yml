@@ -3,36 +3,59 @@ name: L2Dex no-Super-Haste first professions
 on:
   push:
     branches: [dot/stage10-final-etalon]
-    paths: ['docs/qa/first-class-sequential.md']
+    paths:
+      - 'docs/qa/first-class-sequential.md'
+      - 'docs/qa/first-class-parallel-batch.md'
 
 permissions:
   contents: read
   actions: read
 
 concurrency:
-  group: l2dex-stage10-one-profession
+  group: >-
+    ${{ github.event.head_commit.message == 'Start no-Haste parallel batch: Q414 Q415 Q416 Q417 Q418' && 'l2dex-stage10-no-haste-batch-professions' || 'l2dex-stage10-one-profession' }}
   cancel-in-progress: false
 
 jobs:
   select:
-    if: startsWith(github.event.head_commit.message, 'Start one no-Haste quest:')
+    if: >-
+      github.event.head_commit.message == 'Start no-Haste parallel batch: Q414 Q415 Q416 Q417 Q418' ||
+      startsWith(github.event.head_commit.message, 'Start one no-Haste quest:')
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     outputs:
       ids: ${{ steps.quests.outputs.ids }}
+      parallel: ${{ steps.quests.outputs.parallel }}
     steps:
-      - name: Choose one first profession
+      - name: Select the authorized QA marker
         id: quests
         shell: bash
         env:
           HEAD_MESSAGE: ${{ github.event.head_commit.message }}
+          GH_TOKEN: ${{ github.token }}
         run: |
-          if [[ ! "$HEAD_MESSAGE" =~ ^Start\ one\ no-Haste\ quest:\ Q(40[1-9]|41[0-68])$ ]]; then
-            echo "Expected exactly one quest Q401–Q418, excluding the separate Q417 fixture" >&2
+          set -euo pipefail
+          [[ "$GITHUB_REF" == refs/heads/dot/stage10-final-etalon ]]
+          if [[ "$HEAD_MESSAGE" == 'Start no-Haste parallel batch: Q414 Q415 Q416 Q417 Q418' ]]; then
+            marker='docs/qa/first-class-parallel-batch.md'
+            ids='[414,415,416,418]'
+            parallel=4
+          else
+            marker='docs/qa/first-class-sequential.md'
+            parallel=1
+            if [[ ! "$HEAD_MESSAGE" =~ ^Start\ one\ no-Haste\ quest:\ Q(40[1-9]|41[0-68])$ ]]; then
+              echo "Expected exactly one quest Q401–Q418, excluding the separate Q417 fixture" >&2
+              exit 1
+            fi
+            ids="[${BASH_REMATCH[1]}]"
+          fi
+          changed=$(gh api --paginate "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA" \
+            --jq '.files[] | select(.status == "added" or .status == "modified") | .filename')
+          if ! grep -Fx -- "$marker" <<< "$changed" >/dev/null; then
+            echo "Expected $marker in the triggering commit" >&2
             exit 1
           fi
-          ids="[${BASH_REMATCH[1]}]"
-          echo "ids=$ids" >> "$GITHUB_OUTPUT"
+          printf 'ids=%s\nparallel=%s\n' "$ids" "$parallel" >> "$GITHUB_OUTPUT"
   quest:
     needs: select
     if: needs.select.outputs.ids != '[]'
@@ -40,7 +63,7 @@ jobs:
     timeout-minutes: 175
     strategy:
       fail-fast: false
-      max-parallel: 1
+      max-parallel: ${{ fromJSON(needs.select.outputs.parallel) }}
       matrix:
         quest: ${{ fromJSON(needs.select.outputs.ids) }}
     env:
@@ -443,21 +466,14 @@ jobs:
                           print(f"Q{args.quest} HANDOFF_RETREAT_RESULT clear={not active() and not me.is_dead} distance={me.distance_to(origin):.0f} hp={world.hp_percent():.0f} recent={recent}",flush=True)
                           return not active() and not me.is_dead
 
-                      handoff_legs={415:("collect_salamander_scales",7),
-                                    416:("collect_hestui_trophies",2)}
-                      async def native_dialog_handoff(c,q):
-                          next_step,_,_=quester._eligible_step(c,q)
-                          if next_step is None or next_step.type not in {"talk","event","deliver"} or not next_step.npc_id:
-                              return
-                          guide=q.npc(next_step.npc_id)
-                          if guide is None:
-                              return
-                          print(f"Q{q.quest_id} HANDOFF_NEXT_NPC step={next_step.id} npc={guide.id}",flush=True)
-                          await leave_finished_hunt(c,(guide.x,guide.y,guide.z))
+                      orc_handoffs = {415: ("collect_salamander_scales", "rosheek_scroll_and_letter"),
+                                      416: ("collect_hestui_trophies", "tataru_mask_and_egg")}
 
                       combat_exchanges = {402: {"exchange_coin_1165", "exchange_coin_1166"},
                                           403: set(rogue_handoffs.values()),
-                                          410: {"virgil_letter"}}.get(args.quest, set())
+                                          410: {"virgil_letter"},
+                                          415: {orc_handoffs[415][1]},
+                                          416: {orc_handoffs[416][1]}}.get(args.quest, set())
                       async def pending_exchange(c,q,expected=None):
                           ready,_,_=quester._eligible_step(c,q)
                           if not ready or ready.id not in combat_exchanges or (expected and ready.id!=expected):
@@ -516,6 +532,7 @@ jobs:
                               if len(knight_spots)<2:
                                   raise RuntimeError("No distinct Q402 lizardman camp to rotate to")
                           source_rotations={}
+                          ratman_teeth = q.quest_id == 418 and step.id == "collect_ratman_teeth"
                           if (q.quest_id,step.id) in {(408,"collect_gold_leaves"),(412,"collect_lunacy_hearts"),(418,"collect_ratman_teeth")}:
                               spawn_origin=(me.x,me.y,me.z)
                               for item in step.drop_items:
@@ -583,6 +600,8 @@ jobs:
                                       if item is not None:
                                           points=source_rotations[item.id]
                                           point=points[hunt_attempt%len(points)]
+                                          if ratman_teeth and hunt_attempt:
+                                              await leave_finished_hunt(c, point, try_detours=True)
                                           step=replace(step,hunt_approach=point)
                                           print(f"Q{q.quest_id} NATIVE_REQUIRED_DROP_ROUTE item={item.id} have={c.client.world.item_count(item.id)}/{item.count} targets={item.from_mob_ids} point={point}",flush=True)
                                   if rogue_points:
@@ -636,7 +655,7 @@ jobs:
                                       if knight_totems or (q.quest_id==414 and step.id=="collect_kuruka_teeth"):
                                           c.combat.pick=saved_pick
                                       quester.HUNT_IDLE_SECONDS=old_idle
-                                  retryable_hunt="добычу или спаун" in note or (knight_totems and "бой продолжается" in note)
+                                  retryable_hunt="добычу или спаун" in note or ((knight_totems or ratman_teeth) and "бой продолжается" in note)
                                   if ok or step.type not in {"kill","collect"} or me.is_dead or not retryable_hunt:
                                       break
                                   partial=any(c.client.world.item_count(i)>before_items[i] for i in before_items)
@@ -650,8 +669,8 @@ jobs:
                                   monitor.cancel()
                                   await asyncio.gather(monitor,return_exceptions=True)
                           await c._refresh_quests()
-                          if ok and handoff_legs.get(q.quest_id)==(step.id,c.cond(q)):
-                              await native_dialog_handoff(c,q)
+                          if ok and q.quest_id in orc_handoffs and step.id == orc_handoffs[q.quest_id][0]:
+                              await pending_exchange(c, q, orc_handoffs[q.quest_id][1])
                           if q.quest_id==402 and ok and step.id in {"collect_coin_1165","collect_coin_1166"}:
                               await pending_exchange(c,q,step.id.replace("collect_","exchange_",1))
                           if q.quest_id == 403 and ok and step.id in rogue_handoffs:
@@ -706,7 +725,7 @@ jobs:
                           if not re.fullmatch(r"QATest[A-R]", me.name):
                               raise RuntimeError("Not a QA fixture character")
                           async def fast_travel(c, x, y, z, aborting, stop_at):
-                              can_transfer=not (args.quest in {402,403,410} and c.combat.is_fighting())
+                              can_transfer=not (args.quest in {402,403,410,415,416,418} and c.combat.is_fighting())
                               if can_transfer and c.client.world.me.distance_to((x,y,z)) > (900 if stop_at>=400 else 3500) and not aborting():
                                   c.client.clear_teleport()
                                   process = await asyncio.create_subprocess_exec(
@@ -815,12 +834,6 @@ jobs:
                                   # The native rest helper can stop at its time limit; retry in place.
                                   await asyncio.sleep(4)
                                   continue
-                          if args.quest in handoff_legs and temporary and controller.cond(quest)==handoff_legs[args.quest][1]:
-                              if attempt>=4:
-                                  print(f"Q{args.quest} HANDOFF_RETRY_LIMIT dialogue still blocked",flush=True)
-                                  break
-                              await native_dialog_handoff(controller,quest)
-                              continue
                           if combat_exchanges and temporary:
                               ready,_,_=quester._eligible_step(controller,quest)
                               if ready and ready.id in combat_exchanges:
