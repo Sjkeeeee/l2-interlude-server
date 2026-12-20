@@ -7,6 +7,7 @@ on:
       - ".github/workflows/interlude-retail-grow-live.yml"
       - "tools/qa/runtime/RetailGrowLive.java"
       - "tools/qa/runtime/retail-grow-live.sh"
+      - "tools/qa/runtime/retail-grow-natural/**"
   workflow_dispatch:
     inputs:
       mode:
@@ -23,15 +24,20 @@ permissions:
   contents: read
 
 concurrency:
-  group: retail-grow-live-${{ github.ref }}-${{ inputs.mode || 'contract' }}
+  group: retail-grow-live-${{ github.ref }}-${{ inputs.mode || 'natural' }}
   cancel-in-progress: false
 
 jobs:
   native-observation:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
+    name: native-observation (${{ matrix.cohort }})
+    strategy:
+      fail-fast: false
+      matrix:
+        cohort: ${{ fromJSON((inputs.mode || 'natural') == 'natural' && '["22009","20554","21261"]' || '["none"]') }}
     env:
-      MODE: ${{ inputs.mode || 'contract' }}
+      MODE: ${{ inputs.mode || 'natural' }}
       RELEASE_SOURCE: 0a3811346b346b5e920f1ef48491367f2172a823
       BASELINE_MAIN: 7f778a107794bf1bb0e524e7d6e032495147880c
       RELEASE_SHA: 1b363a75d59c101cfc9f15e19bcf718e34bd683dd92f5750ee05269ee2139d36
@@ -86,7 +92,7 @@ jobs:
         if: env.MODE == 'natural'
         shell: bash
         env:
-          NAT_COHORT: "22009"
+          NAT_COHORT: ${{ matrix.cohort }}
           NAT_GEO_SHA256: 0cb853cd598383d674d089baf02debe7c6f5f7102438a704b08097183a5ae54b
         run: |
           set -euo pipefail
@@ -94,12 +100,15 @@ jobs:
           curl --fail --location --retry 3 --max-time 120 'https://raw.githubusercontent.com/Zyno/L2J_Geodata_Hi5/2e1fd8d8c0e2db4d4a7d81786aa97d1c717198ea/geodata/22_21.l2j' -o "$tile"
           test "$(stat -c%s "$tile")" = 8195692
           printf '%s  %s\n' "$NAT_GEO_SHA256" "$tile" | sha256sum --check
-          NAT_GEO_TILE="$tile" bash tools/qa/runtime/retail-grow-natural/retail-grow-natural.sh "$GROW_ARCHIVE" "$GROW_ARCHIVE_COMMIT" "$GITHUB_WORKSPACE" "$RUNNER_TEMP/retail-grow-natural.txt"
+          status=0
+          NAT_GEO_TILE="$tile" bash tools/qa/runtime/retail-grow-natural/retail-grow-natural.sh "$GROW_ARCHIVE" "$GROW_ARCHIVE_COMMIT" "$GITHUB_WORKSPACE" "$RUNNER_TEMP/retail-grow-natural.txt" || status=$?
+          if [ -f "$RUNNER_TEMP/retail-grow-natural.txt.json" ]; then cat "$RUNNER_TEMP/retail-grow-natural.txt.json"; fi
+          exit "$status"
       - name: Keep observations
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: retail-grow-${{ inputs.mode || 'contract' }}
+          name: retail-grow-${{ inputs.mode || 'natural' }}-${{ matrix.cohort }}
           path: |
             ${{ runner.temp }}/retail-grow-observations.txt
             ${{ runner.temp }}/retail-grow-natural.txt

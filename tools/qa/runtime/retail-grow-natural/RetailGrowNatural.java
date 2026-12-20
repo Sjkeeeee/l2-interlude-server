@@ -8,6 +8,7 @@ import org.l2jmobius.gameserver.entity.actor.Attackable;
 import org.l2jmobius.gameserver.entity.actor.Player;
 import org.l2jmobius.gameserver.entity.actor.appearance.PlayerAppearance;
 import org.l2jmobius.gameserver.geoengine.GeoEngine;
+import org.l2jmobius.gameserver.entity.item.enums.ItemProcessType;
 
 public final class RetailGrowNatural {
     static int x, y, z, farX, farY, farZ;
@@ -20,31 +21,68 @@ public final class RetailGrowNatural {
         s.stopRespawn();
         return mob;
     }
-    static void preparation(boolean close) {
-        player.teleToLocation(close ? x + 36 : farX, close ? y : farY, close ? z : farZ);
-        player.onTeleported();
-        player.setCurrentHpMp(player.getMaxHp(), player.getMaxMp());
+    static Player prepareActor(int serial, String mode) {
+        String name = "GrowNatQA" + serial;
+        Player actor = Player.create(PlayerTemplateData.getInstance().getTemplate(10), "grow_qa", name,
+            new PlayerAppearance((byte) 0, (byte) 0, (byte) 0, false));
+        actor.getStat().setLevel((byte) 58);
+        actor.setOnlineStatus(true, false);
+        actor.addSkill(SkillData.getInstance().getSkill(1177, 1), false);
+        // Current unenchanted Stage D defensive kit; keep weapon empty for controlled low-damage input.
+        for (int id : new int[]{352,2378,2411,2425,2449,2493,913,850,850,881,881}) {
+            var item = actor.addItem(ItemProcessType.REWARD, id, 1, null, false);
+            if (item == null) throw new IllegalStateException("Stage D kit item missing: " + id);
+            actor.useEquippableItem(item, false);
+            if (!item.isEquipped()) throw new IllegalStateException("Stage D kit equip failed: " + id);
+        }
+        int px = mode.equals("physical") ? x+36 : mode.equals("magic") ? x+320 : farX;
+        int py = mode.equals("physical") || mode.equals("magic") ? y : farY;
+        var geo = GeoEngine.getInstance();
+        int pz = geo.hasGeo(px,py) ? geo.getNearestZ(GeoEngine.getGeoX(px),GeoEngine.getGeoY(py),z) :
+            (mode.equals("physical") || mode.equals("magic") ? z : farZ);
+        actor.setCurrentHpMp(actor.getMaxHp(), actor.getMaxMp());
+        actor.spawnMe(px, py, pz);
+        return actor;
     }
     static void selectWindow(String name) {
         RetailGrowTrace.window = new RetailGrowTrace.Window(name, System.nanoTime(), x, y, z, player);
         System.out.println("NAT begin=" + name);
     }
-    static void observe(Attackable mob, String mode, boolean poly) throws Exception {
-        final long end = System.nanoTime() + windowMillis * 1_000_000;
+    static String observe(Attackable mob, String mode, boolean poly) throws Exception {
+        final long start = System.nanoTime();
+        final long end = start + windowMillis * 1_000_000;
+        boolean arrived = false, inActiveRegion = false;
+        int nextNearRetry = 0;
+        var geo = GeoEngine.getInstance();
         long nextAttack = 0;
         int previous = 0;
         int swings = 0;
         while (System.nanoTime() < end) {
-            if (player.isDead()) throw new IllegalStateException("normal test actor died");
+            long ms = (System.nanoTime() - start) / 1_000_000;
+            if (player.isDead()) return "actor_died";
+            if (player.getCurrentHp() <= player.getMaxHp() * 0.40) return "safety_cutoff";
+            var region = mob.getWorldRegion();
+            inActiveRegion |= region != null && region.isAIActive();
+            if (mode.equals("far") && ms >= 10_000 && !inActiveRegion) return "region_not_active";
+            if (mode.equals("near")) {
+                arrived |= mob.calculateDistance3D(player) <= 800 && geo.canSeeTarget(mob, player);
+                if (!arrived && ms >= 25_000) return "approach_not_arrived";
+                if (!arrived && ms >= nextNearRetry && !player.isMoving()) {
+                    if (!geo.canMoveToTarget(player.getX(), player.getY(), player.getZ(), x+36, y, z, player.getInstanceId()))
+                        return "approach_geodata_blocked";
+                    player.moveToLocation(x+36, y, z, 0);
+                    nextNearRetry = (int)ms + 3_000;
+                }
+            }
             if (poly) {
                 var current = World.getVisibleObjectsInRange(player, Attackable.class, 1200, a ->
                     a.isSpawned() && !a.isDead() && a.getId() >= 21261 && a.getId() <= 21264 &&
                     a.calculateDistance3D(x, y, z) < 1000);
-                if (current.size() > 1) throw new IllegalStateException("more than one candidate in polymorph area");
+                if (current.size() > 1) return "ambiguous_polymorph";
                 if (current.isEmpty()) {Thread.sleep(150); continue;}
                 mob = current.getFirst();
             }
-            if (!mob.isSpawned() || mob.isDead()) throw new IllegalStateException("unexpected target death/despawn");
+            if (!mob.isSpawned() || mob.isDead()) return "subject_dead_or_despawned";
             if (mob.getId() != previous) {
                 System.out.printf("NAT stage=%d obj=%d%n", mob.getId(), mob.getObjectId());
                 previous = mob.getId();
@@ -54,7 +92,7 @@ public final class RetailGrowNatural {
                 System.nanoTime() >= nextAttack && mob.getCurrentHp() > mob.getMaxHp() * 0.15) {
                 player.setTarget(mob);
                 boolean sight = GeoEngine.getInstance().canSeeTarget(player, mob);
-                boolean range = player.calculateDistance3D(mob) <= 75;
+                boolean range = player.calculateDistance3D(mob) <= (mode.equals("magic") ? 500 : 75);
                 if (sight && range && !player.isCastingNow()) {
                     if (mode.equals("physical")) player.doAttack(mob);
                     else player.useMagic(player.getKnownSkill(1177), false, true);
@@ -65,8 +103,9 @@ public final class RetailGrowNatural {
             }
             Thread.sleep(250);
         }
-        if (poly && previous != 21264) System.out.println("NAT inconclusive=polymorph_not_reached last=" + previous);
-        if ((mode.equals("physical") || mode.equals("magic")) && swings == 0) throw new IllegalStateException("no qualifying attack input");
+        if (poly && previous != 21264) return "polymorph_not_reached";
+        if ((mode.equals("physical") || mode.equals("magic")) && swings == 0) return "no_attack_input";
+        return "elapsed";
     }
     public static void main(String[] args) throws Exception {
         if (args.length != 7 || !Boolean.getBoolean("retail.grow.isolated")) {
@@ -95,36 +134,36 @@ public final class RetailGrowNatural {
             RetailGrowTrace.COHORT.stream().anyMatch(id -> id >= 21262 && id <= 21264))
             throw new IllegalArgumentException("pick 1..8 NPCs; 21264 via cohort 21261 only");
         System.out.printf("NAT coordinates=%d,%d,%d far=%d,%d,%d%n",x,y,z,farX,farY,farZ);
-        player = Player.create(PlayerTemplateData.getInstance().getTemplate(10), "grow_qa", "GrowNatQA",
-            new PlayerAppearance((byte) 0, (byte) 0, (byte) 0, false));
-        player.getStat().setLevel((byte) 58);
-        player.setOnlineStatus(true, false);
-        player.addSkill(SkillData.getInstance().getSkill(1177, 1), false);
-        player.spawnMe(farX, farY, farZ);
-        try {
-            for (int i = 0; i < repeats; i++)
-                for (int id : RetailGrowTrace.COHORT)
-                    for (String mode : id == 21261 ? new String[]{"physical", "magic"} :
-                            new String[]{"far", "near", "physical", "magic"}) {
-                        preparation(!mode.equals("far") && !mode.equals("near"));
-                        var mob = spawn(id);
-                        selectWindow(id + "_" + mode + "_" + i);
-                        if (mode.equals("near")) player.moveToLocation(x + 36, y, z, 0);
-                        try {observe(mob, mode, id == 21261);}
-                        finally {
-                            RetailGrowTrace.window = null;
-                            if (mob.isSpawned()) mob.deleteMe();
-                            if (id == 21261)
-                                for (var stage : World.getVisibleObjectsInRange(player, Attackable.class, 1200, a ->
-                                        a.getId() >= 21261 && a.getId() <= 21264 && a.calculateDistance3D(x, y, z) < 1000))
-                                    stage.deleteMe();
-                            player.abortAttack();
-                            player.abortCast();
-                            player.setTarget(null);
-                        }
+        int serial = 0;
+        for (int i = 0; i < repeats; i++)
+            for (int id : RetailGrowTrace.COHORT)
+                for (String mode : id == 21261 ? new String[]{"physical", "magic"} :
+                        new String[]{"far", "near", "physical", "magic"}) {
+                    String name = id + "_" + mode + "_" + i;
+                    player = prepareActor(++serial, mode);
+                    var mob = spawn(id);
+                    selectWindow(name);
+                    String reason = "fixture_error";
+                    try {
+                        reason = observe(mob, mode, id == 21261);
+                    } finally {
+                        long duration = (System.nanoTime() - RetailGrowTrace.window.start()) / 1_000_000;
+                        RetailGrowTrace.window = null;
+                        System.out.printf(java.util.Locale.ROOT,
+                            "NAT terminal=%s window=%s duration_ms=%d planned_ms=%d actor_hp=%.2f actor_max_hp=%.2f actor=%d%n",
+                            reason, name, duration, windowMillis, player.getCurrentHp(), player.getMaxHp(), player.getObjectId());
+                        player.abortAttack();
+                        player.abortCast();
+                        player.setTarget(null);
+                        if (mob.isSpawned()) mob.deleteMe();
+                        if (id == 21261)
+                            for (var stage : World.getVisibleObjectsInRange(player, Attackable.class, 1400, a ->
+                                    a.getId() >= 21261 && a.getId() <= 21264 && a.calculateDistance3D(x, y, z) < 1200))
+                                stage.deleteMe();
+                        player.deleteMe();
                     }
-            System.out.println("NAT DONE");
-        } finally {player.deleteMe();}
+                }
+        System.out.println("NAT DONE");
         System.exit(0);
     }
 }

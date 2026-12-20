@@ -159,7 +159,7 @@ runtime_limit=$(( windows * 10#$seconds + 240 ))
 (cd "$server/game" && exec timeout --signal=TERM --kill-after=45 "${runtime_limit}s" \
   java -XX:ActiveProcessorCount=2 -Xms256m -Xmx1000m \
   -Dretail.grow.isolated=true -Dretail.grow.geo="$geo_mode" -Dretail.grow.cohort="$cohort" \
-  -cp "$work/classes:../libs/*" RetailGrowNatural 70400 100300 -3514 72100 100300 "$seconds" 1) > "$work/game.log" 2>&1 &
+  -cp "$work/classes:../libs/*" RetailGrowNatural 70400 100300 -3514 71640 99100 "$seconds" 1) > "$work/game.log" 2>&1 &
 gs_pid=$!
 outcome=0
 wait "$gs_pid" || outcome=1
