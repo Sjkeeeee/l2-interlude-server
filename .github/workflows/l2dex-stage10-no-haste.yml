@@ -3,14 +3,14 @@ name: L2Dex no-Super-Haste first professions
 on:
   push:
     branches: [dot/stage10-final-etalon]
-    paths: ['docs/qa/first-class-no-haste-start.md', 'docs/qa/first-class-no-haste-hunt.md', 'docs/qa/first-class-no-haste-casters.md', 'docs/qa/first-class-no-haste-field.md', 'docs/qa/first-class-no-haste-warrior.md', 'docs/qa/first-class-no-haste-shop.md', 'docs/qa/first-class-no-haste-recovery.md', 'docs/qa/first-class-no-haste-melee.md']
+    paths: ['docs/qa/first-class-no-haste-start.md', 'docs/qa/first-class-no-haste-hunt.md', 'docs/qa/first-class-no-haste-casters.md', 'docs/qa/first-class-no-haste-field.md', 'docs/qa/first-class-no-haste-warrior.md', 'docs/qa/first-class-no-haste-shop.md', 'docs/qa/first-class-no-haste-recovery.md', 'docs/qa/first-class-no-haste-melee.md', 'docs/qa/first-class-no-haste-knight-rogue.md']
 
 permissions:
   contents: read
   actions: read
 
 concurrency:
-  group: "l2dex-stage10-no-haste-${{ startsWith(github.event.head_commit.message, 'Start verified no-Haste wave: survival pilot') && 'pilot' || startsWith(github.event.head_commit.message, 'Start verified no-Haste wave: caster batch') && 'casters' || startsWith(github.event.head_commit.message, 'Start verified no-Haste wave: field retry') && 'field' || startsWith(github.event.head_commit.message, 'Start verified no-Haste wave: warrior retry') && 'warrior' || startsWith(github.event.head_commit.message, 'Start verified no-Haste wave: shop proof') && 'shop' || startsWith(github.event.head_commit.message, 'Start verified no-Haste wave: caster recovery') && 'recovery' || startsWith(github.event.head_commit.message, 'Start verified no-Haste wave: melee batch') && 'melee' || 'full' }}"
+  group: "l2dex-stage10-no-haste-${{ startsWith(github.event.head_commit.message, 'Start verified no-Haste wave: survival pilot') && 'pilot' || startsWith(github.event.head_commit.message, 'Start verified no-Haste wave: caster batch') && 'casters' || startsWith(github.event.head_commit.message, 'Start verified no-Haste wave: field retry') && 'field' || startsWith(github.event.head_commit.message, 'Start verified no-Haste wave: warrior retry') && 'warrior' || startsWith(github.event.head_commit.message, 'Start verified no-Haste wave: shop proof') && 'shop' || startsWith(github.event.head_commit.message, 'Start verified no-Haste wave: caster recovery') && 'recovery' || startsWith(github.event.head_commit.message, 'Start verified no-Haste wave: melee batch') && 'melee' || startsWith(github.event.head_commit.message, 'Start verified no-Haste wave: knight rogue repair') && 'knight-rogue' || 'full' }}"
   cancel-in-progress: false
 
 jobs:
@@ -36,6 +36,7 @@ jobs:
             'Start verified no-Haste wave: shop proof'*) ids='[418]' ;;
             'Start verified no-Haste wave: caster recovery'*) ids='[408,412]' ;;
             'Start verified no-Haste wave: melee batch'*) ids='[411,414,415]' ;;
+            'Start verified no-Haste wave: knight rogue repair'*) ids='[402,403]' ;;
             *) ids='[401,402,403,404,405,406,407,408,409,410,411,412,413,414,415,416,418]' ;;
           esac
           echo "ids=$ids" >> "$GITHUB_OUTPUT"
@@ -158,6 +159,8 @@ jobs:
           import argparse
           import asyncio
           import logging
+          import math
+          import time
           import json
           import os
           import re
@@ -359,6 +362,43 @@ jobs:
                                   await asyncio.sleep(10)
                               else:
                                   await asyncio.sleep(.5)
+                      def handoff_move(origin, goal, enemies):
+                          # Prefer distance from every observed aggressor, then progress toward the guard.
+                          x,y,z=origin
+                          heading=math.atan2(goal[1]-y,goal[0]-x)
+                          scored=[]
+                          for offset in (0, math.pi/4, -math.pi/4, math.pi/2, -math.pi/2, math.pi):
+                              point=(round(x+700*math.cos(heading+offset)),round(y+700*math.sin(heading+offset)),z)
+                              gap=min((math.hypot(point[0]-a.x,point[1]-a.y) for a in enemies),default=1000)
+                              scored.append((min(gap,900),-math.hypot(point[0]-goal[0],point[1]-goal[1]),point))
+                          return max(scored)[2]
+
+                      async def leave_q402_bugbears(c, goal):
+                          # This is native movement: never clear a combat flag or teleport to escape.
+                          combat=c.combat
+                          world=c.client.world
+                          active=lambda: world.in_combat(me.object_id,3.0) or bool(combat.aggressors(window=6.0))
+                          if me.is_dead or not active():
+                              return
+                          origin=(me.x,me.y,me.z)
+                          print(f"Q402 HANDOFF_RETREAT_START hp={world.hp_percent():.0f} pos={origin}",flush=True)
+                          for _ in range(7):
+                              if me.is_dead or not active():
+                                  break
+                              threats=combat.aggressors(window=6.0)
+                              if threats and not all(combat.can_outrun(a) for a in threats):
+                                  print("Q402 HANDOFF_RETREAT_UNSAFE faster aggressor; allowing native defence",flush=True)
+                                  break
+                              pos=(me.x,me.y,me.z)
+                              point=handoff_move(pos,goal,threats)
+                              await c.client.move_to(*point)
+                              await asyncio.sleep(2.0)
+                              if me.distance_to(pos) < 70:
+                                  print(f"Q402 HANDOFF_RETREAT_BLOCKED pos={pos} target={point}",flush=True)
+                                  break
+                          recent=sorted((oid,round(time.time()-ts,1)) for oid,ts in world.last_aggressors.items() if time.time()-ts<12)
+                          print(f"Q402 HANDOFF_RETREAT_RESULT clear={not active() and not me.is_dead} distance={me.distance_to(origin):.0f} hp={world.hp_percent():.0f} recent={recent}",flush=True)
+
                       native_step = quester._run_step
                       async def traced_step(c, q, step, aborting):
                           assert_no_haste()
@@ -375,6 +415,19 @@ jobs:
                               if points:
                                   step=replace(step,mob_ids=(20035,),hunt_approach=points[0],drop_items=tuple(replace(item,from_mob_ids=(20035,)) for item in step.drop_items))
                                   print(f"Q401 targeting native sword source 20035 at {points[0]}",flush=True)
+                          rogue_points=[]
+                          if q.quest_id==403 and step.id=="collect_spartoi_bones":
+                              # Exact RC only spawns the 30% source among the better eligible IDs.
+                              # Rank distinct native spots by local pack size, then by distance.
+                              origin=(me.x,me.y,me.z)
+                              points=native_search((20042,),origin)
+                              if not points:
+                                  raise RuntimeError("Missing native Q403 source 20042 in spawn XML")
+                              nearby=sorted(points,key=lambda pt:(-sum(math.dist(pt,p)<=850 for p in points),math.dist(pt,origin),pt))
+                              for pt in nearby:
+                                  if all(math.dist(pt,prior)>900 for prior in rogue_points):
+                                      rogue_points.append(pt)
+                              step=replace(step,mob_ids=(20042,),drop_items=tuple(replace(item,from_mob_ids=(20042,)) for item in step.drop_items))
                           async def observe_hunt():
                               w=c.client.world
                               previous=None
@@ -399,6 +452,10 @@ jobs:
                                       if points:
                                           step=replace(step,hunt_approach=points[0])
                                           print(f"Q406 moving to another native Topaz spawn area {points[0]}",flush=True)
+                                  if rogue_points:
+                                      point=rogue_points[hunt_attempt%len(rogue_points)]
+                                      step=replace(step,hunt_approach=point)
+                                      print(f"Q403 NATIVE_SPAWN_ROTATION source=20042 spot={point} bones={c.client.world.item_count(1183)}/10",flush=True)
                                   before_items = {i.id:c.client.world.item_count(i.id) for i in step.drop_items}
                                   before_kills = c.client.world.kills
                                   if hunt_attempt and not need <= effects().keys():
@@ -427,7 +484,7 @@ jobs:
                                   partial=any(c.client.world.item_count(i)>before_items[i] for i in before_items)
                                   new_kills = c.client.world.kills - before_kills
                                   quiet_windows = 0 if partial or new_kills > 0 else quiet_windows + 1
-                                  if quiet_windows >= 2:
+                                  if quiet_windows >= (min(4,len(rogue_points)) if rogue_points else 2):
                                       break
                                   print(f"Q{q.quest_id} retrying hunt from same state: {step.id}, new_drop={partial}, new_kills={new_kills}, window={hunt_attempt+1}",flush=True)
                           finally:
@@ -435,6 +492,11 @@ jobs:
                                   monitor.cancel()
                                   await asyncio.gather(monitor,return_exceptions=True)
                           await c._refresh_quests()
+                          if q.quest_id==402 and step.id=="collect_coin_1162" and ok and c.client.world.item_count(1169)>=10:
+                              guard=q.npc(30332)
+                              if guard is None:
+                                  raise RuntimeError("Q402 handoff guard 30332 not configured")
+                              await leave_q402_bugbears(c,(guard.x,guard.y,guard.z))
                           pending = [i for i in step.give_items if not i.optional and c.client.world.item_count(i.id)<i.count]
                           if ok and pending:
                               deadline = asyncio.get_running_loop().time() + 4.0
@@ -586,6 +648,13 @@ jobs:
                                   # The native rest helper can stop at its time limit; retry in place.
                                   await asyncio.sleep(4)
                                   continue
+                          if args.quest==402 and temporary and client.world.item_count(1169)>=10 and not client.world.item_count(1162):
+                              if attempt>=2:
+                                  print("Q402 HANDOFF_RETRY_LIMIT guard exchange still blocked",flush=True)
+                                  break
+                              guard=quest.npc(30332)
+                              await leave_q402_bugbears(controller,(guard.x,guard.y,guard.z))
+                              continue
                           print(f"Q{args.quest} native progress retained at cond={controller.cond(quest)}; waiting for combat to end",flush=True)
                           await asyncio.sleep(5)
                           for _ in range(30):
