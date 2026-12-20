@@ -232,7 +232,7 @@ jobs:
                       native_skill = client.use_skill
                       native_landed = client.wait_skill_landed
                       async def trace_skill(skill_id, *pos, **kw):
-                          print(f"Q{args.quest} cast sent: skill={skill_id}, hp={client.world.hp_percent():.0f}%",flush=True)
+                          print(f"Q{args.quest} cast sent: skill={skill_id}, hp={client.world.hp_percent():.0f}% mp={client.world.mp_percent():.0f}%",flush=True)
                           return await native_skill(skill_id,*pos,**kw)
                       async def trace_landed(skill_id, *pos, **kw):
                           event = await native_landed(skill_id,*pos,**kw)
@@ -293,7 +293,12 @@ jobs:
                           assert_no_haste()
                           if step.type in {"kill","collect"} or step.id in {"spawn_lizards","perrin_spawn_tamil"}:
                               if not need <= effects().keys():
-                                  raise RuntimeError(f"Combat stopped before {step.id}: Newbie buffs are missing")
+                                  origin=(me.x,me.y,me.z)
+                                  print(f"Q417 refreshing native Newbie buffs before {step.id}",flush=True)
+                                  await obtain_newbie()
+                                  ok,note=await quester._travel_for_quest(c,*origin,aborting,stop_at=80)
+                                  if not ok or not need <= effects().keys():
+                                      raise RuntimeError(f"Native Newbie buff refresh did not permit resuming {step.id}: {note}")
                               assert_no_haste()
                           before = c.cond(q)
                           async def observe_hunt():
@@ -331,14 +336,17 @@ jobs:
                               use_spoil=q.quest_id==417 and step.id in {"collect_honey","collect_tarantula_beads"}
                               saved_engage=c.combat.engage
                               saved_role=c.combat.role
-                              async def quest_spoil(mob,*args,**kwargs):
+                              saved_hunt=c.combat.hunt
+                              async def quest_spoil(mob,skills=None,*args,**kwargs):
                                   if (mob.npc_id or 0)%1000000 in {27058,20403,20508}:
                                       kwargs["spoil"]=True
-                                  return await saved_engage(mob,*args,**kwargs)
+                                      skills=()  # Reserve MP for native Spoil; finish with regular attacks.
+                                  return await saved_engage(mob,skills,*args,**kwargs)
                               if use_spoil:
                                   if not (c.client.world.has_skill(254) and c.client.world.has_skill(42)):
                                       return False, f"Native skills missing: Spoil(254)={c.client.world.has_skill(254)} Sweeper(42)={c.client.world.has_skill(42)}"
                                   c.combat.role="spoiler"
+                                  c.combat.hunt=replace(saved_hunt,sit_mp_percent=35,stand_mp_percent=65)
                                   c.combat.engage=quest_spoil
                               try:
                                   ok,note = await native_step(c,selected,step,aborting)
@@ -346,6 +354,7 @@ jobs:
                                   if use_spoil:
                                       c.combat.engage=saved_engage
                                       c.combat.role=saved_role
+                                      c.combat.hunt=saved_hunt
                           finally:
                               if monitor:
                                   monitor.cancel()
