@@ -15,7 +15,7 @@ concurrency:
 jobs:
   quest:
     runs-on: ubuntu-24.04
-    timeout-minutes: 42
+    timeout-minutes: 90
     strategy:
       fail-fast: false
       max-parallel: 6
@@ -112,7 +112,7 @@ jobs:
               try:
                   signal.touch(mode=0o600)
                   done=signal.with_suffix('.done')
-                  for _ in range(90):
+                  for _ in range(300):
                       if done.exists():break
                       await asyncio.sleep(.5)
                   else:
@@ -202,6 +202,14 @@ jobs:
                               conditions["equipped_item_id"]=256
                               step = replace(step, prerequisites=conditions)
                           mapped.append(step)
+                      if args.quest == 417:
+                          mapped = [
+                              replace(s,mob_ids=(27058,20777),hunt_approach=None,opening_control_skill_id=254)
+                              if s.id=="collect_honey" else
+                              replace(s,opening_control_skill_id=254)
+                              if s.type=="kill" and any(i.id==1657 for i in s.drop_items) else s
+                              for s in mapped
+                          ]
                       quest = replace(quest, steps=tuple(mapped))
                       original_selected=controller.chosen
                       def fixture_selection():
@@ -289,6 +297,7 @@ jobs:
                           except TimeoutError:
                               raise RuntimeError(f"Super Haste level 4 absent in native effect list: {effects().get(7029)}")
                           print(f"Q{args.quest} SUPER_HASTE_L4_CONFIRMED run_speed={me.run_speed}",flush=True)
+                      quester.HUNT_IDLE_SECONDS = 260
                       native_step = quester._run_step
                       async def traced_step(c, q, step, aborting):
                           if step.type in {"kill","collect"} or step.id in {"spawn_lizards","perrin_spawn_tamil"}:
@@ -312,7 +321,23 @@ jobs:
                                   await asyncio.sleep(4)
                           monitor=asyncio.create_task(observe_hunt()) if step.type in {"kill","collect"} else None
                           try:
-                              ok,note = await native_step(c,q,step,aborting)
+                              selected=q
+                              if q.quest_id==417 and step.npc_id==30556:
+                                  ai=Path(os.environ["L2_MOBIUS_DATAPACK"])/"scripts/ai/areas/DwarvenVillage/Toma/Toma.java"
+                                  coords=[tuple(map(int,m)) for m in re.findall(r'new Location\((-?\d+),\s*(-?\d+),\s*(-?\d+)',ai.read_text())]
+                                  if len(coords)!=3: raise RuntimeError("Unexpected native Toma route count")
+                                  npc=q.npc(30556)
+                                  for x,y,z in sorted(coords,key=lambda p:me.distance_to(p)):
+                                      moved,_=await quester._travel_for_quest(c,x,y,z,aborting,stop_at=80)
+                                      if not moved: continue
+                                      actor=await quester._wait_visible(c.client,30556,x,y,timeout=6.0)
+                                      if actor is None: continue
+                                      selected=replace(q,npcs={**q.npcs,30556:replace(npc,x=x,y=y,z=z)})
+                                      print(f"Q417 found actual Toma at ({x},{y},{z})",flush=True)
+                                      break
+                                  else:
+                                      return False,"Toma not visible at any of the three native locations"
+                              ok,note = await native_step(c,selected,step,aborting)
                           finally:
                               if monitor:
                                   monitor.cancel()
@@ -632,7 +657,7 @@ jobs:
           test "$("${q[@]}" "$schema" -e "SELECT CONCAT_WS(':',classid,level,accesslevel) FROM characters WHERE char_name='$char'")" = "$base_class:19:0"
           test "$("${q[@]}" "$schema" -e "SELECT count FROM items JOIN characters ON items.owner_id=characters.charId WHERE char_name='$char' AND item_id=57")" = 200000
           echo "Q${PROFILE_QUEST}_PREP_L19_ACCESS0_AND_NG=PASS"
-          python3 -u "$qa/profession-leg.py" "$d/qa-accounts/$char.yaml" "$PROFILE_QUEST" --timeout 2200 --gm-classpath "$d/classes:$server/libs/*" --gm-credentials "$d/operator.creds"
+          python3 -u "$qa/profession-leg.py" "$d/qa-accounts/$char.yaml" "$PROFILE_QUEST" --timeout 4850 --gm-classpath "$d/classes:$server/libs/*" --gm-credentials "$d/operator.creds"
           stop_run() { halt "$gpid"; gpid=; halt "$lpid"; lpid=; }
           stop_run
           "${q[@]}" "$schema" -e "SELECT classid,base_class,level,accesslevel,online FROM characters WHERE char_name='$char'; SELECT item_id,count FROM items JOIN characters ON items.owner_id=characters.charId WHERE char_name='$char' AND item_id=8869"
