@@ -8,12 +8,19 @@ L2J_Mobius CT_0_Interlude, протокол 746. L2Dex, версия указа�
 Репозиторий и версии Java, MariaDB и геодаты перечислены в VERSIONS.txt.
 
 Пакет собран на Linux и проверен на изолированном стенде без клиента.
-Приёмка этапов 11 и 12: docs/qa/retail-fidelity-dashboard.md,
+Приёмка этапов 11, 12 и 14: docs/qa/retail-fidelity-dashboard.md,
 docs/qa/stage12.1-world-mechanics.md, docs/qa/stage12.2-town-and-augmentation.md,
-docs/qa/stage12.3-professions-and-gatekeeper.md в репозитории L2Dex.
-В r3 вошли проверки и правки Hot Springs, сундуков, паромов и лута,
-Interlude-аугментации и безопасности офлайн-торговли, а также живая
-приёмка Gatekeeper и 2-й/3-й профессий (включая релогин).
+docs/qa/stage12.3-professions-and-gatekeeper.md,
+docs/qa/stage12.4-remaining-second-class-quests.md,
+docs/qa/stage14.1-mob-ai-and-aggro.md, docs/qa/stage14-2-npc-lifecycle.md,
+docs/qa/stage14.3-geodata-and-pathfinding.md в репозитории L2Dex.
+В r4 вошли живая приёмка всех 23 марок 2-й профессии (Q00211-Q00233,
+23/23 PASS, 0 багов) и полный Пакет 1 Master Toma (Этап 14, MT1-001..MT1-065):
+решения мобов и агрессия (14.1, PR #183), жизненный цикл сна NPC и фикс
+таймера Master Toma (14.2, PR #182), а также геодата, поиск пути, LOS и
+P0-фикс зазоров 1-2 ед. на стыках 7 пар двустворчатых ворот/дверей в
+Doors.xml, включая внешние (19210001/19210002) и внутренние
+(19210005/19210006) ворота Gludio Castle (14.3, PR #184).
 Исправлены отдельные семейства поведения NPC и движение мобов у дверей
 и оград. Команда .menu показывает онлайн и позволяет блокировать EXP.
 Исправление остановки менеджера Seven Signs Festival сохранено.
