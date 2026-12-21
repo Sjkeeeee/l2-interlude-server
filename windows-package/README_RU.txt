@@ -8,7 +8,12 @@ L2J_Mobius CT_0_Interlude, протокол 746. L2Dex, версия указа�
 Репозиторий и версии Java, MariaDB и геодаты перечислены в VERSIONS.txt.
 
 Пакет собран на Linux и проверен на изолированном стенде без клиента.
-Приёмка этапа 11: docs/qa/retail-fidelity-dashboard.md в репозитории L2Dex.
+Приёмка этапов 11 и 12: docs/qa/retail-fidelity-dashboard.md,
+docs/qa/stage12.1-world-mechanics.md, docs/qa/stage12.2-town-and-augmentation.md,
+docs/qa/stage12.3-professions-and-gatekeeper.md в репозитории L2Dex.
+В r3 вошли проверки и правки Hot Springs, сундуков, паромов и лута,
+Interlude-аугментации и безопасности офлайн-торговли, а также живая
+приёмка Gatekeeper и 2-й/3-й профессий (включая релогин).
 Исправлены отдельные семейства поведения NPC и движение мобов у дверей
 и оград. Команда .menu показывает онлайн и позволяет блокировать EXP.
 Исправление остановки менеджера Seven Signs Festival сохранено.
