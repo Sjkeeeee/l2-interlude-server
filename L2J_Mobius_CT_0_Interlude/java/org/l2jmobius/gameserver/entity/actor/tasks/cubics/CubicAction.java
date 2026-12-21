@@ -64,8 +64,10 @@ public class CubicAction implements Runnable
 		
 		if (_cubic.getOwner().isDead() || !_cubic.getOwner().isOnline())
 		{
-			_cubic.getOwner().removeCubic(_cubic.getId());
-			_cubic.getOwner().broadcastUserInfo();
+			if (_cubic.getOwner().removeCubic(_cubic))
+			{
+				_cubic.getOwner().broadcastUserInfo();
+			}
 			return;
 		}
 		
@@ -93,8 +95,10 @@ public class CubicAction implements Runnable
 				_cubic.stopAction();
 				if ((_cubic.getTemplate() != null) && (_cubic.getTemplate().getUseUp() > 0))
 				{
-					_cubic.getOwner().removeCubic(_cubic.getId());
-					_cubic.getOwner().broadcastUserInfo();
+					if (_cubic.getOwner().removeCubic(_cubic))
+					{
+						_cubic.getOwner().broadcastUserInfo();
+					}
 				}
 				return;
 			}

@@ -34,9 +34,8 @@ public class CubicDisappear implements Runnable
 	@Override
 	public void run()
 	{
-		if (_cubic != null)
+		if ((_cubic != null) && _cubic.getOwner().removeCubic(_cubic))
 		{
-			_cubic.getOwner().removeCubic(_cubic.getId());
 			_cubic.getOwner().broadcastUserInfo();
 		}
 	}
