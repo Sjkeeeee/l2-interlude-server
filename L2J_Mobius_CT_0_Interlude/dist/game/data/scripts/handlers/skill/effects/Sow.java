@@ -127,7 +127,7 @@ public class Sow extends AbstractEffect
 		}
 		
 		// chance can't be less than 1%
-		Math.max(basicSuccess, 1);
+		basicSuccess = Math.max(basicSuccess, 1);
 		return Rnd.get(99) < basicSuccess;
 	}
 }
