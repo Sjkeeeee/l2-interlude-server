@@ -16,6 +16,8 @@ import org.l2jmobius.commons.threads.ThreadPool;
 import org.l2jmobius.commons.util.ConfigReader;
 import org.l2jmobius.commons.util.Rnd;
 import org.l2jmobius.gameserver.custom.phantom.chat.PhantomChat;
+import org.l2jmobius.gameserver.custom.phantom.endgame.PhantomOlympiadTactics;
+import org.l2jmobius.gameserver.custom.phantom.endgame.PhantomSiegeTactics;
 import org.l2jmobius.gameserver.custom.stage.ServerStage;
 import org.l2jmobius.gameserver.data.xml.SkillData;
 import org.l2jmobius.gameserver.entity.Location;
@@ -1278,6 +1280,10 @@ public final class PhantomEndgame
 				return true;
 			}
 			b.survive();
+			if (PhantomSiegeTactics.getInstance().executeTacticalStep(b, _siege, _attacker, art))
+			{
+				return true;
+			}
 			// Healers heal clan mates.
 			if (isHealer(p) && !p.isCastingNow())
 			{
@@ -1515,6 +1521,7 @@ public final class PhantomEndgame
 				_played = true;
 				if (!p.isOlympiadStart())
 				{
+					PhantomOlympiadTactics.getInstance().preparePreMatch(b);
 					return true;
 				}
 				b.survive();
@@ -1522,7 +1529,7 @@ public final class PhantomEndgame
 				{
 					if ((o != p) && o.isInOlympiadMode() && (o.getOlympiadGameId() == p.getOlympiadGameId()) && !o.isDead())
 					{
-						b.fight(o);
+						PhantomOlympiadTactics.getInstance().executeArenaTick(b, o, now);
 						return true;
 					}
 				}
@@ -1539,6 +1546,7 @@ public final class PhantomEndgame
 		public void end(PhantomBrain b)
 		{
 			final Player p = b.getPlayer();
+			PhantomOlympiadTactics.getInstance().onMatchEnd(p);
 			if (Olympiad.getInstance().isRegistered(p) && !p.isInOlympiadMode())
 			{
 				Olympiad.getInstance().unRegisterNoble(p);

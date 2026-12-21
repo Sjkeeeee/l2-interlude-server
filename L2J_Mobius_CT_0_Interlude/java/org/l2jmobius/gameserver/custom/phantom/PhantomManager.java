@@ -28,6 +28,11 @@ import org.l2jmobius.gameserver.custom.phantom.chat.ChatEvent;
 import org.l2jmobius.gameserver.custom.phantom.chat.PhantomChat;
 import org.l2jmobius.gameserver.custom.phantom.chat.PhantomChatRouter;
 import org.l2jmobius.gameserver.custom.phantom.combat.PhantomCombatEngine;
+import org.l2jmobius.gameserver.custom.phantom.economy.PhantomCraftShopManager;
+import org.l2jmobius.gameserver.custom.phantom.economy.PhantomMarketPricing;
+import org.l2jmobius.gameserver.custom.phantom.endgame.PhantomOlympiadTactics;
+import org.l2jmobius.gameserver.custom.phantom.endgame.PhantomPoliticsEngine;
+import org.l2jmobius.gameserver.custom.phantom.endgame.PhantomSevenSignsManor;
 import org.l2jmobius.gameserver.custom.phantom.social.PhantomConstantPartyManager;
 import org.l2jmobius.gameserver.custom.phantom.social.PhantomInteractionHandler;
 import org.l2jmobius.gameserver.custom.phantom.social.PhantomRelationshipMemory;
@@ -165,6 +170,9 @@ public final class PhantomManager
 		ThreadPool.scheduleAtFixedRate(this::chatTick, 20_000L, PhantomConfig.CHAT_TICK_SEC * 1000L);
 		ThreadPool.scheduleAtFixedRate(PhantomClans::tick, 35_000L, 60_000L);
 		ThreadPool.scheduleAtFixedRate(PhantomConstantPartyManager.getInstance()::tick, 25_000L, 45_000L);
+		ThreadPool.scheduleAtFixedRate(PhantomMarketPricing.getInstance()::tick, 30_000L, 60_000L);
+		ThreadPool.scheduleAtFixedRate(PhantomPoliticsEngine.getInstance()::tick, 45_000L, 90_000L);
+		ThreadPool.scheduleAtFixedRate(PhantomSevenSignsManor.getInstance()::tick, 40_000L, 120_000L);
 		if (PhantomConfig.DIURNAL_ENABLED)
 		{
 			final long diurnalMs = Math.max(1, PhantomConfig.DIURNAL_CHECK_MINUTES) * 60_000L;
@@ -434,6 +442,7 @@ public final class PhantomManager
 		lines.add("Phantoms: " + PhantomLodManager.getInstance().stats());
 		lines.add("Phantoms: " + PhantomCombatEngine.getInstance().stats());
 		lines.add("Phantoms: " + PhantomTuringGuard.getInstance().stats() + " " + PhantomConstantPartyManager.getInstance().stats() + " " + PhantomRelationshipMemory.getInstance().stats() + " " + PhantomCrestFactory.stats() + " " + PhantomInteractionHandler.stats() + " " + PhantomPathHumanizer.stats());
+		lines.add("Phantoms: " + PhantomMarketPricing.getInstance().stats() + " " + PhantomPoliticsEngine.getInstance().stats() + " " + PhantomSevenSignsManor.getInstance().stats());
 		for (String raid : PhantomEndgame.raidSummary())
 		{
 			lines.add("Phantoms: raid " + raid);
@@ -844,6 +853,11 @@ public final class PhantomManager
 		PhantomConstantPartyManager.getInstance().clear();
 		PhantomRelationshipMemory.getInstance().clear();
 		PhantomTuringGuard.getInstance().clear();
+		PhantomMarketPricing.getInstance().clear();
+		PhantomCraftShopManager.getInstance().clear();
+		PhantomPoliticsEngine.getInstance().clear();
+		PhantomOlympiadTactics.getInstance().clear();
+		PhantomSevenSignsManor.getInstance().clear();
 		loadStored();
 		final int clans = PhantomClans.destroyAll();
 		if (clans > 0)
