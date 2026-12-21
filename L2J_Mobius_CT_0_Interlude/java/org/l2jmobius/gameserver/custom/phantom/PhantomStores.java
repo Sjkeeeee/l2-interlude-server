@@ -12,6 +12,8 @@ import java.util.concurrent.atomic.AtomicLong;
 
 import org.l2jmobius.commons.util.Rnd;
 import org.l2jmobius.gameserver.custom.phantom.chat.PhantomChat;
+import org.l2jmobius.gameserver.custom.phantom.economy.PhantomCraftShopManager;
+import org.l2jmobius.gameserver.custom.phantom.economy.PhantomMarketPricing;
 import org.l2jmobius.gameserver.data.xml.ItemData;
 import org.l2jmobius.gameserver.entity.World;
 import org.l2jmobius.gameserver.entity.actor.Player;
@@ -88,7 +90,24 @@ public final class PhantomStores
 			}
 		}
 		p.getAI().setIntentionIdle();
-		final boolean buy = (Rnd.get(100) < PhantomConfig.SHOP_BUY_STORE_PERCENT) && (p.getAdena() > 20_000);
+		final boolean canCraft = PhantomCraftShopManager.isCrafterClass(p.getPlayerClass()) && (p.getLevel() >= 20);
+		final boolean canBuy = p.getAdena() > 20_000;
+		if (PhantomConfig.DYNAMIC_ECONOMY_ENABLED)
+		{
+			final PrivateStoreType rec = PhantomMarketPricing.getInstance().recommendStoreType(brain.getHomeTown(), canCraft, canBuy, brain.getPersona());
+			if ((rec == PrivateStoreType.MANUFACTURE) && PhantomCraftShopManager.getInstance().openCraftShop(brain))
+			{
+				OPEN.put(p.getObjectId(), brain.getHomeTown());
+				return true;
+			}
+			final boolean ok = (rec == PrivateStoreType.BUY) ? openBuy(p) : openSell(p);
+			if (ok)
+			{
+				OPEN.put(p.getObjectId(), brain.getHomeTown());
+			}
+			return ok;
+		}
+		final boolean buy = (Rnd.get(100) < PhantomConfig.SHOP_BUY_STORE_PERCENT) && canBuy;
 		final boolean ok = buy ? openBuy(p) : openSell(p);
 		if (ok)
 		{
@@ -123,7 +142,7 @@ public final class PhantomStores
 			{
 				break;
 			}
-			if (list.addItem(item.getObjectId(), item.getCount(), PhantomEconomy.sellPrice(item.getId())) != null)
+			if (list.addItem(item.getObjectId(), item.getCount(), (PhantomConfig.DYNAMIC_ECONOMY_ENABLED ? PhantomMarketPricing.getInstance().computeSellPrice(item.getId(), PhantomEconomy.basePrice(item.getId()), PhantomPersona.of(p)) : PhantomEconomy.sellPrice(item.getId()))) != null)
 			{
 				slots--;
 			}
@@ -239,6 +258,7 @@ public final class PhantomStores
 	public static void close(Player p)
 	{
 		OPEN.remove(p.getObjectId());
+		PhantomCraftShopManager.getInstance().onStoreClosed(p);
 		if (p.getPrivateStoreType() == PrivateStoreType.NONE)
 		{
 			return;

@@ -190,6 +190,18 @@ public final class PhantomConfig
 	public static boolean TURING_GUARD_ENABLED = true;
 	public static int TURING_SYNC_BUCKET_MAX = 6;
 	public static int TURING_CHAT_DEDUP_WINDOW_SEC = 45;
+	// Phase 4: Dynamic economy, dwarf craft shops, clan politics, seven signs & manor.
+	public static boolean DYNAMIC_ECONOMY_ENABLED = true;
+	public static boolean CRAFT_SHOP_ENABLED = true;
+	public static boolean POLITICS_ENABLED = true;
+	public static boolean POLITICS_ALLOW_WAR_ON_LIVE_CLANS = false;
+	public static int POLITICS_WAR_THRESHOLD = 60;
+	public static int POLITICS_MAX_WARS = 4;
+	public static int POLITICS_WAR_DURATION_MIN = 45;
+	public static int POLITICS_WAR_COOLDOWN_MIN = 30;
+	public static boolean SEVEN_SIGNS_ENABLED = true;
+	public static int SEVEN_SIGNS_CATA_PERCENT = 18;
+	public static boolean MANOR_ENABLED = true;
 	
 	// Server stages (Erica style).
 	public static boolean STAGE_ENABLED;
@@ -457,6 +469,18 @@ public final class PhantomConfig
 		TURING_GUARD_ENABLED = c.getBoolean("TuringGuardEnabled", true);
 		TURING_SYNC_BUCKET_MAX = Math.max(2, c.getInt("TuringSyncBucketMax", 6));
 		TURING_CHAT_DEDUP_WINDOW_SEC = Math.max(5, c.getInt("TuringChatDedupWindowSec", 45));
+		// Phase 4: Dynamic economy, dwarf craft shops, clan politics, seven signs & manor.
+		DYNAMIC_ECONOMY_ENABLED = c.getBoolean("DynamicEconomyEnabled", true);
+		CRAFT_SHOP_ENABLED = c.getBoolean("CraftShopEnabled", true);
+		POLITICS_ENABLED = c.getBoolean("PoliticsEnabled", true);
+		POLITICS_ALLOW_WAR_ON_LIVE_CLANS = c.getBoolean("PoliticsAllowWarOnLiveClans", false);
+		POLITICS_WAR_THRESHOLD = Math.max(15, c.getInt("PoliticsWarThreshold", 60));
+		POLITICS_MAX_WARS = Math.max(1, c.getInt("PoliticsMaxWars", 4));
+		POLITICS_WAR_DURATION_MIN = Math.max(5, c.getInt("PoliticsWarDurationMin", 45));
+		POLITICS_WAR_COOLDOWN_MIN = Math.max(5, c.getInt("PoliticsWarCooldownMin", 30));
+		SEVEN_SIGNS_ENABLED = c.getBoolean("SevenSignsEnabled", true);
+		SEVEN_SIGNS_CATA_PERCENT = Math.max(0, Math.min(80, c.getInt("SevenSignsCataPercent", 18)));
+		MANOR_ENABLED = c.getBoolean("ManorEnabled", true);
 		
 				PhantomEndgame.load(c);
 	}

@@ -15,6 +15,8 @@ import org.l2jmobius.gameserver.custom.phantom.chat.ChatEvent;
 import org.l2jmobius.gameserver.custom.phantom.chat.PhantomChatRouter;
 import org.l2jmobius.gameserver.custom.phantom.combat.PhantomCombatEngine;
 import org.l2jmobius.gameserver.custom.phantom.social.PhantomConstantPartyManager;
+import org.l2jmobius.gameserver.custom.phantom.endgame.PhantomPoliticsEngine;
+import org.l2jmobius.gameserver.custom.phantom.endgame.PhantomSevenSignsManor;
 import org.l2jmobius.gameserver.custom.phantom.social.PhantomRelationshipMemory;
 import org.l2jmobius.gameserver.entity.Location;
 import org.l2jmobius.gameserver.entity.World;
@@ -1772,13 +1774,13 @@ public class PhantomBrain
 		}
 	}
 	
-	PhantomWalker walker()
+	public PhantomWalker walker()
 	{
 		return _walker;
 	}
 	
 	/** Fight one creature (monster, door, guard or enemy player): skills for mystics, auto attack. */
-	void fight(org.l2jmobius.gameserver.entity.actor.Creature target)
+	public void fight(org.l2jmobius.gameserver.entity.actor.Creature target)
 	{
 		attack(target, _player.getPlayerClass().isMage());
 	}
@@ -1799,7 +1801,7 @@ public class PhantomBrain
 	}
 	
 	/** Walk (planned route) to a place; a straight move when no route is found. */
-	void goTo(Location loc)
+	public void goTo(Location loc)
 	{
 		final Location dest = _walker.getDestination();
 		if ((dest == null) || (Math.hypot(dest.getX() - loc.getX(), dest.getY() - loc.getY()) > 250))
@@ -1954,6 +1956,10 @@ public class PhantomBrain
 		if (PhantomConfig.RELATIONSHIP_ENABLED)
 		{
 			PhantomRelationshipMemory.getInstance().recordPvpAttack(_player.getObjectId(), attacker.getObjectId());
+			if ((_player.getClanId() > 0) && (attacker.getClanId() > 0) && (_player.getClanId() != attacker.getClanId()))
+			{
+				PhantomPoliticsEngine.getInstance().recordEvent(_player.getClanId(), attacker.getClanId(), PhantomPoliticsEngine.RivalryReason.PVP_KILL);
+			}
 		}
 		if (PhantomConfig.SOCIAL_REACTION_ENABLED && PhantomConfig.CHAT_ENABLED && (now >= _nextSocialReactionAt) && (Rnd.get(100) < 55))
 		{
