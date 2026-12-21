@@ -6,8 +6,8 @@ import org.l2jmobius.gameserver.mechanics.skill.enums.SkillFinishType;
 /** Installed only in disposable quest acceptance harness; no player skills or production config change. */
 final class RetailLoadout {
     private static final int[][] PHYSICAL={
-        {1068,3},{1040,3},{1086,2},{1204,2},{1045,6},{1036,2},{1077,3},{1240,3},{1242,3},{1389,3},
-        {1268,4},{271,1},{272,1},{274,1},{275,1},{310,1},{4699,3},{4700,3}
+        {1068,3},{1040,3},{1086,2},{1204,2},{1045,6},{1036,2},{1077,3},{1242,3},{1389,3},
+        {1268,4},{1259,4},{1363,1},{264,1},{267,1},{304,1},{271,1},{274,1},{275,1},{310,1}
     };
     private static final int[][] MAGIC={
         {1040,3},{1204,2},{1045,6},{1036,2},{1085,3},{1078,6},{1059,3},{1389,3},
@@ -35,6 +35,8 @@ final class RetailLoadout {
         isolated();
         if(p.getInventory().getInventoryItemCount(shot,-1)<80)shots(p,shot);
         if(p.getInventory().getInventoryItemCount(1539,-1)<5)p.addItem(ItemProcessType.REWARD,1539,30,null,false);
+        if(p.getInventory().getInventoryItemCount(1540,-1)<15)p.addItem(ItemProcessType.REWARD,1540,25,null,false);
+        if(p.getInventory().getInventoryItemCount(5592,-1)<15)p.addItem(ItemProcessType.REWARD,5592,25,null,false);
     }
     static void assertQuestInventory(Player p){
         if(p.getWeightPenalty()>=3||!p.isInventoryUnder90(true))throw new IllegalStateException("normal quest gate: loadout overweight or full");
@@ -55,7 +57,7 @@ final class RetailLoadout {
             ids.append(id).append(',');
         }
         int buffs=refresh(p,false);
-        System.out.println("RETAIL_12_LOADOUT gear="+ids+" observed_buffs="+buffs+"/"+PHYSICAL.length+" profile=PP_SE_BD_QUEEN native_effects_fixture=true");
+        System.out.println("RETAIL_12_LOADOUT gear="+ids+" observed_buffs="+buffs+"/"+PHYSICAL.length+" profile=PP_SE_WC_SWS_BD native_effects_fixture=true");
     }
     private static void isolated(){
         if(!Boolean.getBoolean("retail.second.isolated")&&!Boolean.getBoolean("retail.saga.isolated"))throw new IllegalStateException("test fixture only");

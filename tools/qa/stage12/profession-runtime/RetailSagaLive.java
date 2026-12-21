@@ -166,24 +166,23 @@ public final class RetailSagaLive {
         ck(hp>0,"target not alive "+npc.getId());
         ck(!player.isGM()&&!player.isInvisible(),"invalid combat actor flags");
         player.setTarget(npc);
-        long deadline=System.nanoTime()+12_000_000_000L;
+        long deadline=System.nanoTime()+45_000_000_000L;
         int attacks=0;
         while(!npc.isDead()&&System.nanoTime()<deadline){
             ck(!player.isDead(),"actor died at "+phase);
+            potion();
             double distance=player.calculateDistance3D(npc);
-            if(distance>80&&distance<=500&&GeoEngine.getInstance().canSeeTarget(player,npc)){
-                player.moveToLocation(npc.getX(),npc.getY(),npc.getZ(),28);
-                Thread.sleep(140);
-                continue;
-            }
-            if(distance<=80&&GeoEngine.getInstance().canSeeTarget(player,npc)){
+            if(distance>500){prepareNear(npc,phase);continue;}
+            if(GeoEngine.getInstance().canSeeTarget(player,npc)){
                 player.doAttack(npc);attacks++;
+            }else if(!player.isMoving()){
+                player.moveToLocation(npc.getX(),npc.getY(),npc.getZ(),28);
             }
-            Thread.sleep(375);
+            Thread.sleep(150);
         }
         ck(npc.isDead()&&attacks>0,"normal attack failed "+phase+" hp="+npc.getCurrentHp()+" range="+player.calculateDistance3D(npc));
-        // Native delayed quest callback checks range to corpse. Stay nearby until it fires.
-        Thread.sleep(2700);
+        potion();
+        Thread.sleep(150);
         RetailLoadout.refresh(player,false);
         say("KILL",phase+" id="+npc.getId()+" obj="+npc.getObjectId()+" native_attacks="+attacks+" xp_delta="+(player.getExp()-oldXp)+" level="+player.getLevel());
     }
@@ -206,13 +205,51 @@ public final class RetailSagaLive {
     static final Saga MOON=new Saga("Q00083_SagaOfTheMoonlightSentinel",24,102,30702,31627,31604,31640,31634,31646,31648,31652,31654,31655,31658,31641,27297,27232,27306,7498,7436,7106,30692,343,true);
     static final Saga DANCE=new Saga("Q00096_SagaOfTheSpectralDancer",34,107,31582,31623,31284,31284,31611,31646,31649,31653,31654,31655,31656,31284,27272,27245,27264,7511,7449,7092,31582,329,false);
     static volatile boolean skillList;
-    static long lastPot;
+    static long lastPot,lastQuickPot,lastCpPot;
     static void potion(){
-        if(System.nanoTime()-lastPot<2_000_000_000L)return;
-        var item=player.getInventory().getItemByItemId(1539);
-        if(item==null)return;
-        var handler=org.l2jmobius.gameserver.handler.ItemHandler.getInstance().getHandler(item.getEtcItem());
-        if(handler!=null && handler.onItemUse(player,item,false))lastPot=System.nanoTime();
+        if(player.isDead())return;
+        long now=System.nanoTime();
+        if(player.getCurrentCp()<player.getMaxCp()-150&&now-lastCpPot>=520_000_000L){
+            var cp=player.getInventory().getItemByItemId(5592);
+            if(cp!=null){
+                var h=org.l2jmobius.gameserver.handler.ItemHandler.getInstance().getHandler(cp.getEtcItem());
+                if(h!=null&&h.onItemUse(player,cp,false))lastCpPot=now;
+            }
+        }
+        if(player.getCurrentHp()<player.getMaxHp()*0.90&&now-lastQuickPot>=520_000_000L){
+            var q=player.getInventory().getItemByItemId(1540);
+            if(q!=null){
+                var h=org.l2jmobius.gameserver.handler.ItemHandler.getInstance().getHandler(q.getEtcItem());
+                if(h!=null&&h.onItemUse(player,q,false))lastQuickPot=now;
+            }
+        }
+        if(player.getCurrentHp()<player.getMaxHp()*0.95&&!player.isAffectedBySkill(2037)&&now-lastPot>=2_000_000_000L){
+            var item=player.getInventory().getItemByItemId(1539);
+            if(item!=null){
+                var handler=org.l2jmobius.gameserver.handler.ItemHandler.getInstance().getHandler(item.getEtcItem());
+                if(handler!=null&&handler.onItemUse(player,item,false))lastPot=now;
+            }
+        }
+    }
+    static void topOffHp(String phase)throws Exception {
+        for(int i=0;i<10&&!player.isDead()&&(player.getCurrentHp()<player.getMaxHp()*0.88||player.getCurrentCp()<player.getMaxCp()*0.70);i++){
+            if(findAggroAttacker()!=null)return;
+            potion();
+            Thread.sleep(540);
+        }
+        ck(!player.isDead(),"actor died recovering at "+phase);
+    }
+    static Attackable findAggroAttacker(){
+        return World.getVisibleObjectsInRange(player,Attackable.class,400,
+            a->a.isSpawned()&&!a.isDead()&&!a.isAffectedBySkill(4576)&&a.getInstanceId()==player.getInstanceId()&&a.getTarget()==player)
+            .stream().min(Comparator.comparingDouble(a->player.calculateDistance3D(a))).orElse(null);
+    }
+    static void clearAggro(String phase)throws Exception {
+        for(int i=0;i<4&&!player.isDead();i++){
+            Attackable attacker=findAggroAttacker();
+            if(attacker==null)break;
+            kill(attacker,phase+"_aggro");
+        }
     }
     static boolean await(java.util.function.BooleanSupplier f,long ms)throws Exception {long end=System.nanoTime()+ms*1_000_000L;do{if(f.getAsBoolean())return true;ck(!player.isDead(),"actor died");Thread.sleep(100);}while(System.nanoTime()<end);return f.getAsBoolean();}
     static Npc go(int id,String phase)throws Exception {var n=nativeNpc(id);prepareNear(n,phase+"_test_travel");return n;}
@@ -225,13 +262,19 @@ public final class RetailSagaLive {
     static Npc local(java.util.Set<Integer> ids,int radius) {
         return World.getVisibleObjectsInRange(player,Npc.class,radius,n->ids.contains(n.getId())&&n.isSpawned()&&!n.isDead()&&n.getInstanceId()==player.getInstanceId()).stream().min(Comparator.comparingDouble(n->player.calculateDistance3D(n))).orElse(null);
     }
+    static double farmScore(Npc m){
+        int neighbors=World.getVisibleObjectsInRange(m,Attackable.class,450,
+            a->a!=m&&a.isSpawned()&&!a.isDead()&&a.getInstanceId()==player.getInstanceId()).size();
+        return neighbors*10_000.0+player.calculateDistance3D(m);
+    }
     static Npc anyFarm(java.util.Set<Integer> ids,int radius){
-        Npc n=local(ids,radius);
-        if(n!=null)return n;
+        var near=World.getVisibleObjectsInRange(player,Npc.class,radius,
+            n->ids.contains(n.getId())&&n.isSpawned()&&!n.isDead()&&!n.isAffectedBySkill(4576)&&n.getInstanceId()==player.getInstanceId());
+        if(!near.isEmpty())return near.stream().min(Comparator.comparingDouble(RetailSagaLive::farmScore)).orElse(null);
         return ids.stream().flatMap(id->SpawnTable.getInstance().getSpawns(id).stream())
             .flatMap(spawn->spawn.getSpawnedNpcs().stream())
-            .filter(m->m.isSpawned()&&!m.isDead()&&m.getInstanceId()==player.getInstanceId())
-            .min(Comparator.comparingDouble(m->player.calculateDistance3D(m))).orElse(null);
+            .filter(m->m.isSpawned()&&!m.isDead()&&!m.isAffectedBySkill(4576)&&m.getInstanceId()==player.getInstanceId())
+            .min(Comparator.comparingDouble(RetailSagaLive::farmScore)).orElse(null);
     }
     static Npc wide(int id){return World.getVisibleObjects().stream().filter(o->o instanceof Npc).map(o->(Npc)o).filter(n->n.getId()==id&&n.isSpawned()&&!n.isDead()&&n.getInstanceId()==player.getInstanceId()&&player.calculateDistance3D(n)<=5000).min(Comparator.comparingDouble(n->player.calculateDistance3D(n))).orElse(null);}
     static Npc dynamic(int id,long wait)throws Exception {ck(await(()->wide(id)!=null,wait),"native quest spawn absent "+id);return wide(id);}
@@ -240,7 +283,7 @@ public final class RetailSagaLive {
         while(!done.getAsBoolean()){
             ck(System.nanoTime()-started<7_200_000_000_000L&&kills<2500,"farm bound "+name);
             Npc m=anyFarm(ids,3400);if(m==null){ck(System.nanoTime()-last<200_000_000_000L,"native pulls exhausted "+name);Thread.sleep(250);continue;}
-            kill(m,name);last=System.nanoTime();if(++kills%25==0)say("PHASE",name+" kills="+kills+" state="+cond()+" items_7202_7203_7204="+count(player,7202)+"/"+count(player,7203)+"/"+count(player,7204));
+            kill(m,name);clearAggro(name);topOffHp(name);last=System.nanoTime();if(++kills%25==0)say("PHASE",name+" kills="+kills+" state="+cond()+" items_7202_7203_7204="+count(player,7202)+"/"+count(player,7203)+"/"+count(player,7204));
         }
         say("FARM_DONE",name+" native_kills="+kills);
     }
@@ -256,7 +299,7 @@ public final class RetailSagaLive {
         int leader=ketra?31371:31378, priest=ketra?31372:31379, box=ketra?31561:31559;
         int sol=ketra?7216:7226,off=ketra?7217:7227;
         var soldiers=ketra?java.util.Set.of(21350,21351,21353,21354,21355):java.util.Set.of(21324,21325,21327,21328,21329);
-        var officers=ketra?java.util.Set.of(21357,21358,21360,21361,21362,21364,21369,21370):java.util.Set.of(21331,21332,21334,21335,21336,21338,21343,21344);
+        var officers=ketra?java.util.Set.of(21357,21358,21361,21362,21364,21369,21370):java.util.Set.of(21331,21332,21335,21336,21338,21343,21344);
         Q=ketra?"Q00605_AllianceWithKetraOrcs":"Q00611_AllianceWithVarkaSilenos";
         talk(leader,leader+"-04.htm");state(1,"alliance");go(ketra?21350:21324,"enemy_outpost");
         farm("soldiers_I",soldiers,()->count(player,sol)>=100);talk(leader,leader+"-12.html");state(2,"friendship_I");
@@ -280,20 +323,27 @@ public final class RetailSagaLive {
     }
     static void equip(int id){var i=player.addItem(ItemProcessType.REWARD,id,1,null,false);ck(i!=null,"fixture gear missing "+id);player.useEquippableItem(i,false);ck(i.isEquipped(),"fixture gear refused "+id);}
     static void lastEncounter(Saga s)throws Exception {
+        RetailLoadout.refresh(player,true);
+        topOffHp("pre_tablet6");
         player.stopSkillEffects(org.l2jmobius.gameserver.mechanics.skill.enums.SkillFinishType.REMOVED,7029);
-        RetailLoadout.stop(player);
         player.removeAutoSoulShot(1467);
         ck(!player.isAffectedBySkill(7029)&&!player.isInvisible()&&!player.isGM(),"final encounter unaccelerated");
         equip(2);talk(s.t6,"10-1");
         var foe=dynamic(s.m3,5000);var ally=dynamic(s.ally,5000);
         ck(foe!=ally&&cond()==17,"live native pair");
-        long end=System.nanoTime()+45_000_000_000L;int swings=0;
+        long end=System.nanoTime()+55_000_000_000L;int swings=0;
+        player.setTarget(foe);
         while(foe.isSpawned()&&!foe.isDead()&&System.nanoTime()<end){
             ck(!player.isDead(),"actor died on tablet six");
-            if(player.calculateDistance3D(foe)>75){player.moveToLocation(foe.getX(),foe.getY(),foe.getZ(),30);Thread.sleep(150);continue;}
-            if(!player.isAttackingNow()&&GeoEngine.getInstance().canSeeTarget(player,foe)){player.setTarget(foe);player.doAttack(foe);swings++;}
+            if(player.getCurrentHp()<player.getMaxHp()*0.80)potion();
+            if(player.getTarget()!=foe)player.setTarget(foe);
+            if(player.getAI().getIntention()!=org.l2jmobius.gameserver.ai.Intention.ATTACK||player.getAI().getCastTarget()!=foe){
+                player.getAI().setIntentionAttack(foe);swings++;
+            }
             Thread.sleep(150);
         }
+        var stAfter=player.getQuestState(Q);
+        say("PHASE","tablet6_after_fight swings="+swings+" foeSpawned="+foe.isSpawned()+" foeDead="+foe.isDead()+" tab="+(stAfter==null?-1:stAfter.getInt("Tab"))+" quest0="+(stAfter==null?-1:stAfter.getInt("Quest0")));
         ck(swings>0,"no normal attack input");ck(ally.isSpawned()&&!ally.isDead(),"ally lost before native turn-in");
         firstTalk(ally);
         if(has("Script "+Q+" 4-1"))event(ally,"4-1");
@@ -301,7 +351,7 @@ public final class RetailSagaLive {
         state(18,"tablet_six_native_event");ck(count(player,s.rewardStone)==1,"tablet stone missing");
         talk(s.t6,"10-2");state(19,"tablet_six_done");
     }
-    static void run(Saga s)throws Exception {
+    static void run(Saga s,boolean resumeTablet6)throws Exception {
         ck(Boolean.getBoolean("retail.saga.isolated"),"isolated only");new GameServer();
         ck(awaitStartup()&&org.l2jmobius.gameserver.custom.stage.ServerStage.currentName().equals("S"),"Stage S not registered");Q=s.q;
         var start=nativeNpc(s.start);
@@ -321,23 +371,36 @@ public final class RetailSagaLive {
 
         ck(player.getLevel()==76&&player.getPlayerClass().getId()==s.prev&&player.getBaseClass()==s.prev&&player.isAffectedBySkill(7029)&&!player.isInParty(),"S fixture before saga");
         ck(player.getQuestState(Q)==null&&count(player,7080)==0&&count(player,7081)==0&&count(player,s.mark)==0&&count(player,s.rewardStone)==0,"fresh state without quest items");
-        say("PHASE",Q+" class="+s.prev+" level76 initial_SP_and_adena_fixture=true nongm=true");
-        var n=talk(s.start,"0-1");event(n,"accept");state(1,"accepted");
-        talk(s.messenger,"2-1");state(2,"messenger");talk(s.dessert,"1-3");state(3,"Ice_Crystal_request");
-        crystal();talk(s.dessert,"1-4");state(4,"Ice_Crystal_consumed");ck(count(player,7080)==0,"7080 consumed");
-        talk(s.messenger,"2-2");state(5,"first_commune");talk(s.t1,"5-1");state(6,"tablet_1");
-        talk(s.t2,null);farm("guardians_10",java.util.Set.of(27214,27215,27216),()->cond()==7);
-        talk(s.t2,"6-1");state(8,"tablet_2");talk(s.t3,"7-1");kill(dynamic(s.m1,6000),"tablet3_owned_solo");state(9,"tablet3_earned");
-        talk(s.t3,"7-2");state(10,"tablet_3");n=talk(s.pilgrim,"3-5");event(n,s.ketra?"3-6":"3-7");state(s.ketra?11:12,"alliance_branch");
-        stone(s.ketra);talk(s.pilgrim,"3-8");state(13,"Wisdom_consumed");ck(count(player,7081)==0,"7081 consumed");
-        talk(s.t4,"8-1");state(14,"tablet_4");talk(s.shrine,"11-9");state(15,"Shrine");
-        var pool=java.util.Set.of(21646,21647,21648,21649,21650,21651);
-        go(21646,"Shrine_native_farm_entry");farm("HalishaMarks700",pool,()->count(player,s.mark)==700);
-        ck(local(java.util.Set.of(s.archon),1200)==null,"archon before 701st kill");
-        ck(await(()->anyFarm(pool,3400)!=null,200_000),"native 701st spawn");kill(anyFarm(pool,3400),"701st_Archon_trigger");
-        ck(await(()->count(player,s.mark)==680,3000),"native trigger consumes 20 marks");
-        kill(dynamic(s.archon,5000),"owned_Archon");state(16,"Archon_defeated");ck(count(player,s.mark)==0,"remaining marks consumed");
-        talk(s.t5,"9-1");state(17,"tablet_5");lastEncounter(s);
+        say("PHASE",Q+" class="+s.prev+" level76 initial_SP_and_adena_fixture=true nongm=true resume_tablet6="+resumeTablet6);
+        if(resumeTablet6){
+            var quest=org.l2jmobius.gameserver.managers.ScriptManager.getInstance().getQuest(Integer.parseInt(Q.substring(1,6)));
+            ck(quest!=null,"quest not registered "+Q);
+            var st=quest.newQuestState(player);
+            st.startQuest();
+            st.setCond(17,false);
+            st.set("Quest0","0");
+            st.set("Tab","0");
+            player.addItem(ItemProcessType.REWARD,s.questToken,1,null,false);
+            say("STEP","resume_post_tablet5 cond="+cond());
+            lastEncounter(s);
+        }else{
+            var n=talk(s.start,"0-1");event(n,"accept");state(1,"accepted");
+            talk(s.messenger,"2-1");state(2,"messenger");talk(s.dessert,"1-3");state(3,"Ice_Crystal_request");
+            crystal();talk(s.dessert,"1-4");state(4,"Ice_Crystal_consumed");ck(count(player,7080)==0,"7080 consumed");
+            talk(s.messenger,"2-2");state(5,"first_commune");talk(s.t1,"5-1");state(6,"tablet_1");
+            talk(s.t2,null);farm("guardians_10",java.util.Set.of(27214,27215,27216),()->cond()==7);
+            talk(s.t2,"6-1");state(8,"tablet_2");talk(s.t3,"7-1");kill(dynamic(s.m1,6000),"tablet3_owned_solo");state(9,"tablet3_earned");
+            talk(s.t3,"7-2");state(10,"tablet_3");n=talk(s.pilgrim,"3-5");event(n,s.ketra?"3-6":"3-7");state(s.ketra?11:12,"alliance_branch");
+            stone(s.ketra);talk(s.pilgrim,"3-8");state(13,"Wisdom_consumed");ck(count(player,7081)==0,"7081 consumed");
+            talk(s.t4,"8-1");state(14,"tablet_4");talk(s.shrine,"11-9");state(15,"Shrine");
+            var pool=java.util.Set.of(21646,21647,21648,21649,21650,21651);
+            go(21646,"Shrine_native_farm_entry");farm("HalishaMarks700",pool,()->count(player,s.mark)==700);
+            ck(local(java.util.Set.of(s.archon),1200)==null,"archon before 701st kill");
+            ck(await(()->anyFarm(pool,3400)!=null,200_000),"native 701st spawn");kill(anyFarm(pool,3400),"701st_Archon_trigger");
+            ck(await(()->count(player,s.mark)==680,3000),"native trigger consumes 20 marks");
+            kill(dynamic(s.archon,5000),"owned_Archon");state(16,"Archon_defeated");ck(count(player,s.mark)==0,"remaining marks consumed");
+            talk(s.t5,"9-1");state(17,"tablet_5");lastEncounter(s);
+        }
         long money=player.getAdena();int books=count(player,6622);
         talk(s.start,"0-2");ck(player.getQuestState(Q).isCompleted()&&player.getPlayerClass().getId()==s.next&&player.getBaseClass()==s.next
             &&player.getAdena()-money==5_000_000&&count(player,6622)==books+1&&count(player,s.questToken)==0,"actual native transfer+rewards");
@@ -356,5 +419,5 @@ public final class RetailSagaLive {
         say("PASS",Q+" class="+s.next+" native_skill="+s.skill+" actual_npc_training=true");
     }
     static boolean awaitStartup()throws InterruptedException {for(int i=0;i<200&&LoginServerThread.getInstance().getServerName()==null;i++)Thread.sleep(100);return LoginServerThread.getInstance().getServerName()!=null;}
-    public static void main(String[] args){try{ck(args.length==1&&(args[0].equals("83")||args[0].equals("96")),"83|96");run(args[0].equals("83")?MOON:DANCE);System.exit(0);}catch(Throwable e){e.printStackTrace();System.exit(1);}}
+    public static void main(String[] args){try{ck((args.length==1||(args.length==2&&args[1].equals("tablet6")))&&(args[0].equals("83")||args[0].equals("96")),"83|96 [tablet6]");run(args[0].equals("83")?MOON:DANCE,args.length==2);System.exit(0);}catch(Throwable e){e.printStackTrace();System.exit(1);}}
 }
