@@ -44,6 +44,7 @@ import org.l2jmobius.gameserver.entity.itemcontainer.Inventory;
 import org.l2jmobius.gameserver.mechanics.events.EventDispatcher;
 import org.l2jmobius.gameserver.mechanics.events.EventType;
 import org.l2jmobius.gameserver.mechanics.events.holders.item.OnItemCreate;
+import org.l2jmobius.gameserver.util.EconomyMonitor;
 import org.l2jmobius.gameserver.util.GMAudit;
 
 /**
@@ -117,6 +118,7 @@ public class ItemManager
 		{
 			item.setCount(count);
 		}
+		EconomyMonitor.recordCreate(process, item.getId(), item.getCount());
 		
 		if ((GeneralConfig.LOG_ITEMS && ((!GeneralConfig.LOG_ITEMS_SMALL_LOG) && (!GeneralConfig.LOG_ITEMS_IDS_ONLY))) || (GeneralConfig.LOG_ITEMS_SMALL_LOG && (item.isEquipable() || (item.getId() == Inventory.ADENA_ID))) || (GeneralConfig.LOG_ITEMS_IDS_ONLY && GeneralConfig.LOG_ITEMS_IDS_LIST.contains(item.getId())))
 		{
@@ -175,6 +177,7 @@ public class ItemManager
 			
 			World.removeObject(item);
 			IdManager.getInstance().releaseId(item.getObjectId());
+			EconomyMonitor.recordDestroy(process, item.getId(), old);
 			
 			if ((process != null) && (process != ItemProcessType.NONE))
 			{
