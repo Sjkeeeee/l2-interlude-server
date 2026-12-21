@@ -20,6 +20,8 @@
  */
 package org.l2jmobius.gameserver.entity.actor;
 
+import org.l2jmobius.gameserver.ai.NpcAiDiagnostics;
+
 import java.io.File;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -1401,6 +1403,10 @@ public class Npc extends Creature
 		{
 			WalkingManager.getInstance().onSpawn(this);
 		}
+		if (NpcAiDiagnostics.isWatching(this))
+		{
+			NpcAiDiagnostics.record(this, NpcAiDiagnostics.Category.SPAWN_LIFECYCLE, NpcAiDiagnostics.Layer.SPAWN, "SPAWNED", "type=" + getTemplate().getType());
+		}
 	}
 	
 	public static void addCreatureSeeId(int id)
@@ -1430,6 +1436,10 @@ public class Npc extends Creature
 		
 		setDecayed(true);
 		
+		if (NpcAiDiagnostics.isWatching(this))
+		{
+			NpcAiDiagnostics.record(this, NpcAiDiagnostics.Category.SPAWN_LIFECYCLE, NpcAiDiagnostics.Layer.SPAWN, "DECAYED", "type=" + getTemplate().getType());
+		}
 		// Remove the Npc from the world when the decay task is launched.
 		super.onDecay();
 		

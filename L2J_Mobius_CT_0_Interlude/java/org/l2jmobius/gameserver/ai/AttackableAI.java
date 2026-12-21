@@ -1496,6 +1496,7 @@ public class AttackableAI extends CreatureAI
 		
 		if (!allowsParameterizedCast(caster, sk, getAttackTarget()))
 		{
+			if (NpcAiDiagnostics.isWatching(caster)) { NpcAiDiagnostics.record(caster, NpcAiDiagnostics.Category.SKILL_REFUSAL, NpcAiDiagnostics.Layer.AI, "PARAM_GATE", "skill=" + sk.getId()); }
 			return false;
 		}
 		
@@ -1527,6 +1528,7 @@ public class AttackableAI extends CreatureAI
 					clientStopMoving(null);
 					caster.setTarget(caster);
 					caster.doCast(sk);
+					if (NpcAiDiagnostics.isWatching(caster)) { NpcAiDiagnostics.record(caster, NpcAiDiagnostics.Category.SKILL_OUTCOME, NpcAiDiagnostics.Layer.AI, "CAST_DISPATCHED", "selfBuff skill=" + sk.getId() + " lv=" + sk.getLevel()); }
 					_actor.setTarget(attackTarget);
 					return true;
 				}
@@ -1999,6 +2001,7 @@ public class AttackableAI extends CreatureAI
 			
 			clientStopMoving(null);
 			npc.doCast(sk);
+			if (NpcAiDiagnostics.isWatching(npc)) { NpcAiDiagnostics.record(npc, NpcAiDiagnostics.Category.SKILL_OUTCOME, NpcAiDiagnostics.Layer.AI, "CAST_DISPATCHED", "scope=" + aiSkillScope + " skill=" + sk.getId() + " lv=" + sk.getLevel()); }
 			return true;
 		}
 		
@@ -2020,12 +2023,14 @@ public class AttackableAI extends CreatureAI
 		// Not enough MP.
 		if (skill.getMpConsume() >= caster.getCurrentMp())
 		{
+			if (NpcAiDiagnostics.isWatching(caster)) { NpcAiDiagnostics.record(caster, NpcAiDiagnostics.Category.SKILL_REFUSAL, NpcAiDiagnostics.Layer.AI, "LOW_MP", "skill=" + skill.getId() + " need=" + skill.getMpConsume() + " mp=" + (int) caster.getCurrentMp()); }
 			return false;
 		}
 		
 		// Character is in "skill disabled" mode.
 		if (caster.isSkillDisabled(skill))
 		{
+			if (NpcAiDiagnostics.isWatching(caster)) { NpcAiDiagnostics.record(caster, NpcAiDiagnostics.Category.SKILL_REFUSAL, NpcAiDiagnostics.Layer.AI, "SKILL_DISABLED", "skill=" + skill.getId()); }
 			return false;
 		}
 		
