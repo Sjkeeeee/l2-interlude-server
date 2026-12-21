@@ -45,7 +45,8 @@ public final class NpcAiDiagnostics
 		AI_TRANSITION,
 		SKILL_REFUSAL,
 		SKILL_OUTCOME,
-		EFFECT_RESULT
+		EFFECT_RESULT,
+		GROUP_FORMATION
 	}
 	
 	public enum Layer
@@ -233,6 +234,18 @@ public final class NpcAiDiagnostics
 	public static List<TraceEntry> getAllEntries()
 	{
 		return new ArrayList<>(_entries);
+	}
+	
+	public static void recordGroupMove(Npc minion, Creature leader, NpcGroupFormation.FormationSlot slot, double distToLeader)
+	{
+		if (!isWatching(minion) || (leader == null) || (slot == null))
+		{
+			return;
+		}
+		final String detail = String.format("leader=%d/%d slot=%d ring=%d sector=%d target=(%d,%d,%d) dist=%.1f fallback=%s pathable=%s",
+			leader.getId(), leader.getObjectId(), slot.getSlotIndex(), slot.getRing(), slot.getSector(),
+			slot.getX(), slot.getY(), slot.getZ(), distToLeader, slot.isFallbackUsed(), slot.isPathable());
+		record(minion, Category.GROUP_FORMATION, Layer.AI, "GROUP_FOLLOW_SLOT", detail);
 	}
 	
 	public static String formatReport(int npcId)
