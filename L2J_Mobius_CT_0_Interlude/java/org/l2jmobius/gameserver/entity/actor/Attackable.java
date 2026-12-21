@@ -1591,8 +1591,9 @@ public class Attackable extends Npc
 			// Set the intention of the Attackable to ACTIVE.
 			getAI().setIntentionActive();
 			
-			// Check the region where this mob is, do not activate the AI if region is inactive.
-			if (!isInActiveRegion())
+			// Check the region where this mob is, do not activate the AI if region is inactive
+			// unless this Attackable is exempt from region sleep (RaidBoss / GrandBoss).
+			if (!isInActiveRegion() && !isExemptFromRegionSleep())
 			{
 				getAI().stopAITask();
 			}
@@ -1838,6 +1839,16 @@ public class Attackable extends Npc
 	/** Return True if the Creature is RaidBoss or his minion. */
 	@Override
 	public boolean isRaid()
+	{
+		return _isRaid;
+	}
+	
+	/**
+	 * Epics (GrandBoss) and RaidBosses remain awake when their WorldRegion has no players,
+	 * preserving their AI, timers, and HP/MP regeneration without observers.
+	 * @return {@code true} if this Attackable must not be put to sleep by WorldRegion deactivation
+	 */
+	public boolean isExemptFromRegionSleep()
 	{
 		return _isRaid;
 	}

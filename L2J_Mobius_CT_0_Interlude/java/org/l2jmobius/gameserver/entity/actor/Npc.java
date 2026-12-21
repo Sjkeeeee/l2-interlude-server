@@ -181,6 +181,7 @@ public class Npc extends Creature
 	
 	private final List<QuestTimer> _questTimers = new ArrayList<>();
 	private final List<TimerHolder<?>> _timerHolders = new ArrayList<>();
+	private volatile Runnable _regionWakeListener;
 	
 	/**
 	 * Creates a NPC.
@@ -2277,6 +2278,20 @@ public class Npc extends Creature
 			}
 			
 			_timerHolders.clear();
+		}
+	}
+	
+	public void setRegionWakeListener(Runnable listener)
+	{
+		_regionWakeListener = listener;
+	}
+	
+	public void onWorldRegionActivated()
+	{
+		final Runnable listener = _regionWakeListener;
+		if (listener != null)
+		{
+			listener.run();
 		}
 	}
 	
