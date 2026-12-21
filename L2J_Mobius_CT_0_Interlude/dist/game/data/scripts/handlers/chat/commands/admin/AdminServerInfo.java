@@ -23,16 +23,12 @@ import java.lang.management.MemoryUsage;
 import java.lang.management.ThreadMXBean;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.Collection;
-import java.util.HashSet;
-import java.util.Set;
 import java.util.concurrent.TimeUnit;
 
 import org.l2jmobius.gameserver.GameServer;
 import org.l2jmobius.gameserver.cache.HtmCache;
 import org.l2jmobius.gameserver.config.GeoEngineConfig;
 import org.l2jmobius.gameserver.config.ServerConfig;
-import org.l2jmobius.gameserver.data.xml.AdminData;
 import org.l2jmobius.gameserver.entity.World;
 import org.l2jmobius.gameserver.entity.actor.Player;
 import org.l2jmobius.gameserver.handler.IAdminCommandHandler;
@@ -70,16 +66,20 @@ public class AdminServerInfo implements IAdminCommandHandler
 			html.setHtml(HtmCache.getInstance().getHtm(activeChar, "data/html/admin/serverinfo.htm"));
 			html.replace("%os_name%", System.getProperty("os.name"));
 			html.replace("%os_ver%", System.getProperty("os.version"));
-			html.replace("%slots%", getPlayersCount("ALL") + "/" + ServerConfig.MAXIMUM_ONLINE_USERS);
+			final World.OnlineBreakdown online = World.getOnlineBreakdown();
+			html.replace("%slots%", online.total() + "/" + ServerConfig.MAXIMUM_ONLINE_USERS);
 			html.replace("%gameTime%", GameTimeTaskManager.getInstance().getGameHour() + ":" + GameTimeTaskManager.getInstance().getGameMinute());
 			html.replace("%dayNight%", GameTimeTaskManager.getInstance().isNight() ? "Night" : "Day");
 			html.replace("%geodata%", GeoEngineConfig.PATHFINDING > 0 ? "Enabled" : "Disabled");
 			html.replace("%serverTime%", SDF.format(LocalDateTime.now()));
 			html.replace("%serverUpTime%", getServerUpTime());
-			html.replace("%onlineAll%", getPlayersCount("ALL"));
-			html.replace("%offlineTrade%", getPlayersCount("OFF_TRADE"));
-			html.replace("%onlineGM%", getPlayersCount("GM"));
-			html.replace("%onlineReal%", getPlayersCount("ALL_REAL"));
+			html.replace("%onlineAll%", online.total());
+			html.replace("%onlineLive%", online.livePlayers());
+			html.replace("%offlineTrade%", online.offlineTraders());
+			html.replace("%onlinePhantoms%", online.phantoms());
+			html.replace("%onlineDetached%", online.detachedOther());
+			html.replace("%onlineGM%", online.liveGmPlayers());
+			html.replace("%onlineReal%", online.uniqueLiveIps());
 			html.replace("%usedMem%", (MEMORY_MX_BEAN.getHeapMemoryUsage().getUsed() / 0x100000) + " Mb");
 			html.replace("%freeMem%", (freeMemory / 0x100000) + " Mb");
 			html.replace("%totalMem%", (MEMORY_MX_BEAN.getHeapMemoryUsage().getMax() / 0x100000) + " Mb");
@@ -110,60 +110,6 @@ public class AdminServerInfo implements IAdminCommandHandler
 		final long hours = TimeUnit.MILLISECONDS.toHours(time);
 		time -= TimeUnit.HOURS.toMillis(hours);
 		return days + " Days, " + hours + " Hours, " + TimeUnit.MILLISECONDS.toMinutes(time) + " Minutes";
-	}
-	
-	private int getPlayersCount(String type)
-	{
-		switch (type)
-		{
-			case "ALL":
-			{
-				return World.getPlayers().size();
-			}
-			case "OFF_TRADE":
-			{
-				int offlineCount = 0;
-				
-				final Collection<Player> objs = World.getPlayers();
-				for (Player player : objs)
-				{
-					if ((player.getClient() == null) || player.getClient().isDetached())
-					{
-						offlineCount++;
-					}
-				}
-				
-				return offlineCount;
-			}
-			case "GM":
-			{
-				int onlineGMcount = 0;
-				for (Player gm : AdminData.getInstance().getAllGms(true))
-				{
-					if ((gm != null) && gm.isOnline() && (gm.getClient() != null) && !gm.getClient().isDetached())
-					{
-						onlineGMcount++;
-					}
-				}
-				
-				return onlineGMcount;
-			}
-			case "ALL_REAL":
-			{
-				final Set<String> realPlayers = new HashSet<>();
-				for (Player onlinePlayer : World.getPlayers())
-				{
-					if ((onlinePlayer != null) && (onlinePlayer.getClient() != null) && !onlinePlayer.getClient().isDetached())
-					{
-						realPlayers.add(onlinePlayer.getIPAddress());
-					}
-				}
-				
-				return realPlayers.size();
-			}
-		}
-		
-		return 0;
 	}
 	
 	@Override
