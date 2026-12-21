@@ -16,6 +16,9 @@
  */
 package org.l2jmobius.gameserver.network.clientpackets;
 
+import org.l2jmobius.gameserver.custom.phantom.PhantomConfig;
+import org.l2jmobius.gameserver.custom.phantom.PhantomManager;
+import org.l2jmobius.gameserver.custom.phantom.social.PhantomInteractionHandler;
 import org.l2jmobius.gameserver.entity.World;
 import org.l2jmobius.gameserver.entity.actor.Player;
 import org.l2jmobius.gameserver.entity.groups.Party;
@@ -159,6 +162,10 @@ public class RequestDuelStart extends ClientPacket
 			{
 				player.onTransactionRequest(targetChar);
 				targetChar.sendPacket(new ExDuelAskStart(player.getName(), _partyDuel));
+				if (PhantomConfig.ENABLED && PhantomConfig.INTERACTIONS_ENABLED && PhantomManager.isPhantom(targetChar))
+				{
+					PhantomInteractionHandler.onDuelRequest(player, targetChar, _partyDuel);
+				}
 				SystemMessage msg = new SystemMessage(SystemMessageId.S1_HAS_BEEN_CHALLENGED_TO_A_DUEL);
 				msg.addString(targetChar.getName());
 				player.sendPacket(msg);

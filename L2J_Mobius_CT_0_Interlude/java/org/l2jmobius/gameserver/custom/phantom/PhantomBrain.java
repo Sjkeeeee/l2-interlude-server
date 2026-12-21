@@ -14,6 +14,8 @@ import org.l2jmobius.gameserver.ai.Intention;
 import org.l2jmobius.gameserver.custom.phantom.chat.ChatEvent;
 import org.l2jmobius.gameserver.custom.phantom.chat.PhantomChatRouter;
 import org.l2jmobius.gameserver.custom.phantom.combat.PhantomCombatEngine;
+import org.l2jmobius.gameserver.custom.phantom.social.PhantomConstantPartyManager;
+import org.l2jmobius.gameserver.custom.phantom.social.PhantomRelationshipMemory;
 import org.l2jmobius.gameserver.entity.Location;
 import org.l2jmobius.gameserver.entity.World;
 import org.l2jmobius.gameserver.entity.actor.Player;
@@ -297,7 +299,7 @@ public class PhantomBrain
 	 * @param leader the party leader
 	 * @param until end time (ms)
 	 */
-	public void followLeader(Player leader, long until)
+	public synchronized void followLeader(Player leader, long until)
 	{
 		releaseTarget();
 		_walker.clear();
@@ -352,7 +354,7 @@ public class PhantomBrain
 		return _running;
 	}
 	
-	public void stop()
+	public synchronized void stop()
 	{
 		_running = false;
 		_pendingTask = null;
@@ -377,6 +379,8 @@ public class PhantomBrain
 		{
 			PhantomParty.leave(_player, false);
 		}
+		PhantomConstantPartyManager.getInstance().removePhantom(_player.getObjectId());
+		PhantomTuringGuard.getInstance().removePhantom(_player.getObjectId());
 		_leader = null;
 	}
 	
@@ -391,7 +395,7 @@ public class PhantomBrain
 	}
 	
 	/** Called by the shared tick. */
-	void tick(long now)
+	synchronized void tick(long now)
 	{
 		if (!_running)
 		{
@@ -399,6 +403,10 @@ public class PhantomBrain
 		}
 		final boolean inPvp = (_pvpAttacker != null) && (now < _pvpAttackerUntil);
 		_lodTier = PhantomLodManager.getInstance().evaluateAndRecord(_player, inPvp);
+		if (PhantomTuringGuard.getInstance().checkStuckOscillation(_player.getObjectId(), _player.getX(), _player.getY(), _walker.isActive(), _player.isInCombat(), now))
+		{
+			_walker.clear();
+		}
 		try
 		{
 			think(now);
@@ -425,7 +433,7 @@ public class PhantomBrain
 		{
 			delay = PhantomLodManager.scaleDelayMs(delay, _lodTier);
 		}
-		_nextThink = now + delay;
+		_nextThink = now + delay + PhantomTuringGuard.getInstance().recordDecisionAndDesyncMs(now);
 	}
 	
 	private void think(long now)
@@ -965,8 +973,13 @@ public class PhantomBrain
 			return;
 		}
 		
-		// Assist: our attacker first, then the leader's target.
+		// Assist: our attacker first, then CP Main Assist's live target, then leader's target.
 		Monster target = attacker;
+		final Player ma = PhantomConstantPartyManager.getInstance().getMainAssist(_player);
+		if ((target == null) && (ma != null) && (ma != _player) && ma.isOnline() && !ma.isDead() && (ma.getTarget() instanceof Monster maMob) && !maMob.isDead() && (ma.isInCombat() || maMob.isInCombat()) && (_player.calculateDistance2D(maMob) < 1500))
+		{
+			target = maMob;
+		}
 		if ((target == null) && (leader.getTarget() instanceof Monster mob) && !mob.isDead() && (leader.isInCombat() || mob.isInCombat()) && (_player.calculateDistance2D(mob) < 1500))
 		{
 			target = mob;
@@ -1012,11 +1025,14 @@ public class PhantomBrain
 			return;
 		}
 		_walker.clear();
-		final Skill buff = PhantomGear.missingSelfBuff(_player);
-		if ((buff != null) && !_player.isCastingNow())
+		if (!PhantomCombatEngine.getInstance().execute(_player, null, _persona, _lodTier, false, now))
 		{
-			_player.setTarget(_player);
-			_player.useMagic(buff, false, false);
+			final Skill buff = PhantomGear.missingSelfBuff(_player);
+			if ((buff != null) && !_player.isCastingNow())
+			{
+				_player.setTarget(_player);
+				_player.useMagic(buff, false, false);
+			}
 		}
 	}
 	
@@ -1194,6 +1210,7 @@ public class PhantomBrain
 		_targetSince = now;
 		_targetHp = mob.getCurrentHp();
 		PhantomManager.getInstance().claim(mob, _player);
+		PhantomTuringGuard.getInstance().registerSoloTarget(_player.getObjectId(), mob.getObjectId(), _player.isInParty());
 	}
 	
 	private void attack(org.l2jmobius.gameserver.entity.actor.Creature mob, boolean mystic)
@@ -1397,7 +1414,7 @@ public class PhantomBrain
 			{
 				continue; // somebody else hit it
 			}
-			if (PhantomManager.getInstance().isClaimedByOther(mob, _player))
+			if (PhantomManager.getInstance().isClaimedByOther(mob, _player) || PhantomTuringGuard.getInstance().isTargetOverstacked(_player.getObjectId(), mob.getObjectId(), _player.isInParty()))
 			{
 				continue;
 			}
@@ -1524,6 +1541,7 @@ public class PhantomBrain
 	{
 		if (_target != null)
 		{
+			PhantomTuringGuard.getInstance().releaseSoloTarget(_player.getObjectId(), _target.getObjectId());
 			PhantomManager.getInstance().release(_target, _player);
 			_target = null;
 		}
@@ -1668,6 +1686,10 @@ public class PhantomBrain
 			_state = State.DEAD;
 			_deadSince = now;
 			_deaths++;
+			if (PhantomConfig.RELATIONSHIP_ENABLED && (_pvpAttacker != null) && !PhantomManager.isPhantom(_pvpAttacker) && (now < _pvpAttackerUntil))
+			{
+				PhantomRelationshipMemory.getInstance().recordPk(_player.getObjectId(), _pvpAttacker.getObjectId());
+			}
 			_walker.clear();
 			_teleportTo = null;
 			final Player leader = _leader;
@@ -1824,6 +1846,22 @@ public class PhantomBrain
 		{
 			return false;
 		}
+		if (PhantomConfig.RELATIONSHIP_ENABLED)
+		{
+			final String sName = (skill != null) && (skill.getName() != null) ? skill.getName().toLowerCase() : "";
+			if (sName.contains("resurrect"))
+			{
+				PhantomRelationshipMemory.getInstance().recordRes(_player.getObjectId(), caster.getObjectId());
+			}
+			else if (sName.contains("heal") || sName.contains("restore") || sName.contains("balance life"))
+			{
+				PhantomRelationshipMemory.getInstance().recordHeal(_player.getObjectId(), caster.getObjectId());
+			}
+			else
+			{
+				PhantomRelationshipMemory.getInstance().recordBuff(_player.getObjectId(), caster.getObjectId());
+			}
+		}
 		final long now = System.currentTimeMillis();
 		if (now < _nextSocialReactionAt)
 		{
@@ -1870,6 +1908,10 @@ public class PhantomBrain
 			return false;
 		}
 		_nextSocialReactionAt = now + (PhantomConfig.SOCIAL_REACTION_COOLDOWN_SEC * 1000L);
+		if (PhantomConfig.RELATIONSHIP_ENABLED)
+		{
+			PhantomRelationshipMemory.getInstance().recordKs(_player.getObjectId(), attacker.getObjectId());
+		}
 		final boolean yieldSpot = (_persona.archetype() == PhantomPersona.Archetype.CASUAL_EXPLORER) || (_persona.archetype() == PhantomPersona.Archetype.TRADER_CRAFTER) || (Rnd.get(100) < 35);
 		if (yieldSpot)
 		{
@@ -1909,6 +1951,10 @@ public class PhantomBrain
 		final long now = System.currentTimeMillis();
 		_pvpAttacker = attacker;
 		_pvpAttackerUntil = now + 15_000L;
+		if (PhantomConfig.RELATIONSHIP_ENABLED)
+		{
+			PhantomRelationshipMemory.getInstance().recordPvpAttack(_player.getObjectId(), attacker.getObjectId());
+		}
 		if (PhantomConfig.SOCIAL_REACTION_ENABLED && PhantomConfig.CHAT_ENABLED && (now >= _nextSocialReactionAt) && (Rnd.get(100) < 55))
 		{
 			_nextSocialReactionAt = now + (PhantomConfig.SOCIAL_REACTION_COOLDOWN_SEC * 1000L);

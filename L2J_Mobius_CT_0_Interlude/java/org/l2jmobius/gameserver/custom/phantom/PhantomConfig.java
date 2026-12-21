@@ -174,6 +174,23 @@ public final class PhantomConfig
 	public static double LOD_MESO_TICK_MULTIPLIER = 2.5;
 	public static double LOD_MACRO_TICK_MULTIPLIER = 5.5;
 	
+	// Phase 3: Social, Relationship Memory, Constant Parties, Crests, Path Curvature, TuringGuard.
+	public static boolean RELATIONSHIP_ENABLED = true;
+	public static int RELATIONSHIP_MAX_PAIRS = 16384;
+	public static boolean INTERACTIONS_ENABLED = true;
+	public static int INTERACTION_DELAY_MIN_MS = 1500;
+	public static int INTERACTION_DELAY_MAX_MS = 4500;
+	public static boolean CP_ENABLED = true;
+	public static int CP_MIN_SIZE = 4;
+	public static int CP_MAX_SIZE = 9;
+	public static int CP_LEVEL_GAP = 9;
+	public static int CP_MAX_ACTIVE = 20;
+	public static boolean CLAN_CREST_ENABLED = true;
+	public static boolean PATH_HUMANIZER_ENABLED = true;
+	public static boolean TURING_GUARD_ENABLED = true;
+	public static int TURING_SYNC_BUCKET_MAX = 6;
+	public static int TURING_CHAT_DEDUP_WINDOW_SEC = 45;
+	
 	// Server stages (Erica style).
 	public static boolean STAGE_ENABLED;
 	public static String STAGE_MODE;
@@ -425,6 +442,21 @@ public final class PhantomConfig
 		LOD_MESO_RADIUS = Math.max(LOD_MICRO_RADIUS + 500, c.getInt("LodMesoRadius", 9000));
 		LOD_MESO_TICK_MULTIPLIER = Math.max(1.0, c.getDouble("LodMesoTickMultiplier", 2.5));
 		LOD_MACRO_TICK_MULTIPLIER = Math.max(LOD_MESO_TICK_MULTIPLIER, c.getDouble("LodMacroTickMultiplier", 5.5));
+		RELATIONSHIP_ENABLED = c.getBoolean("RelationshipEnabled", true);
+		RELATIONSHIP_MAX_PAIRS = Math.max(128, c.getInt("RelationshipMaxPairs", 16384));
+		INTERACTIONS_ENABLED = c.getBoolean("InteractionsEnabled", true);
+		INTERACTION_DELAY_MIN_MS = Math.max(1500, c.getInt("InteractionDelayMinMs", 1500));
+		INTERACTION_DELAY_MAX_MS = Math.max(INTERACTION_DELAY_MIN_MS, c.getInt("InteractionDelayMaxMs", 4500));
+		CP_ENABLED = c.getBoolean("CpEnabled", true);
+		CP_MIN_SIZE = Math.max(3, c.getInt("CpMinSize", 4));
+		CP_MAX_SIZE = Math.min(9, Math.max(CP_MIN_SIZE, c.getInt("CpMaxSize", 9)));
+		CP_LEVEL_GAP = Math.max(3, c.getInt("CpLevelGap", 9));
+		CP_MAX_ACTIVE = Math.max(1, c.getInt("CpMaxActive", 20));
+		CLAN_CREST_ENABLED = c.getBoolean("ClanCrestEnabled", true);
+		PATH_HUMANIZER_ENABLED = c.getBoolean("PathHumanizerEnabled", true);
+		TURING_GUARD_ENABLED = c.getBoolean("TuringGuardEnabled", true);
+		TURING_SYNC_BUCKET_MAX = Math.max(2, c.getInt("TuringSyncBucketMax", 6));
+		TURING_CHAT_DEDUP_WINDOW_SEC = Math.max(5, c.getInt("TuringChatDedupWindowSec", 45));
 		
 				PhantomEndgame.load(c);
 	}

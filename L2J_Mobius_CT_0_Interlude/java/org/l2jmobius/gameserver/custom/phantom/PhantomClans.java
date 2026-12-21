@@ -13,6 +13,7 @@ import java.util.logging.Logger;
 import org.l2jmobius.commons.threads.ThreadPool;
 import org.l2jmobius.commons.util.Rnd;
 import org.l2jmobius.gameserver.custom.phantom.chat.PhantomChat;
+import org.l2jmobius.gameserver.custom.phantom.visual.PhantomCrestFactory;
 import org.l2jmobius.gameserver.data.sql.ClanTable;
 import org.l2jmobius.gameserver.entity.actor.Player;
 import org.l2jmobius.gameserver.entity.clan.Clan;
@@ -134,6 +135,7 @@ public final class PhantomClans
 			for (Clan clan : clans)
 			{
 				levelUp(clan);
+				PhantomCrestFactory.ensureClanCrest(clan);
 			}
 		}
 		catch (Exception e)
@@ -159,6 +161,7 @@ public final class PhantomClans
 			if (clan != null)
 			{
 				CREATED.incrementAndGet();
+				PhantomCrestFactory.ensureClanCrest(clan);
 				leader.broadcastUserInfo();
 				final String line = PhantomChat.line("clan_recruit", PhantomChat.persona(leader), Map.of("name", name));
 				PhantomChat.shout(leader, ChatType.SHOUT, line);

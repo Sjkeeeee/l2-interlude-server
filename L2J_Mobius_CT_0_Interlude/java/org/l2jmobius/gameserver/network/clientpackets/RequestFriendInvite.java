@@ -20,6 +20,9 @@
  */
 package org.l2jmobius.gameserver.network.clientpackets;
 
+import org.l2jmobius.gameserver.custom.phantom.PhantomConfig;
+import org.l2jmobius.gameserver.custom.phantom.PhantomManager;
+import org.l2jmobius.gameserver.custom.phantom.social.PhantomInteractionHandler;
 import org.l2jmobius.gameserver.entity.World;
 import org.l2jmobius.gameserver.entity.actor.Player;
 import org.l2jmobius.gameserver.entity.actor.holders.player.BlockList;
@@ -112,5 +115,9 @@ public class RequestFriendInvite extends ClientPacket
 		sm = new SystemMessage(SystemMessageId.S1_HAS_REQUESTED_TO_BECOME_FRIENDS);
 		sm.addString(player.getName());
 		friend.sendPacket(sm);
+		if (PhantomConfig.ENABLED && PhantomConfig.INTERACTIONS_ENABLED && PhantomManager.isPhantom(friend))
+		{
+			PhantomInteractionHandler.onFriendInvite(player, friend);
+		}
 	}
 }

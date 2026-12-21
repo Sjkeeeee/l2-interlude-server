@@ -17,6 +17,7 @@ import java.util.concurrent.atomic.AtomicLong;
 import org.l2jmobius.commons.threads.ThreadPool;
 import org.l2jmobius.commons.util.Rnd;
 import org.l2jmobius.gameserver.custom.phantom.PhantomConfig;
+import org.l2jmobius.gameserver.custom.phantom.social.PhantomRelationshipMemory;
 import org.l2jmobius.gameserver.entity.actor.Player;
 import org.l2jmobius.gameserver.network.enums.ChatType;
 
@@ -94,6 +95,10 @@ public final class PhantomChatRouter
 			return;
 		}
 		_lastReply.put(key, now);
+		if (PhantomConfig.RELATIONSHIP_ENABLED && (phantom != null))
+		{
+			PhantomRelationshipMemory.getInstance().recordChat(phantom.getObjectId(), sender.getObjectId());
+		}
 		final List<String> history = remember(key, sender.getName() + ": " + (event.kind() == ChatEvent.Kind.PARTY_INVITE ? "(приглашает в пати)" : event.text()));
 		
 		CompletableFuture<String> answer;
