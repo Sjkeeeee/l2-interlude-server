@@ -38,6 +38,7 @@ import org.l2jmobius.gameserver.entity.item.enums.ItemLocation;
 import org.l2jmobius.gameserver.entity.item.enums.ItemProcessType;
 import org.l2jmobius.gameserver.entity.item.instance.Item;
 import org.l2jmobius.gameserver.managers.ItemManager;
+import org.l2jmobius.gameserver.util.EconomyMonitor;
 import org.l2jmobius.gameserver.mechanics.variables.ItemVariables;
 import org.l2jmobius.gameserver.network.serverpackets.InventoryUpdate;
 
@@ -426,32 +427,51 @@ public abstract class ItemContainer
 			return null;
 		}
 		
-		// If possible, move entire item object.
-		if ((sourceitem.getCount() == count) && (targetitem == null) && !sourceitem.isStackable())
+		final boolean monitorActive = EconomyMonitor.isEnabled();
+		if (monitorActive)
 		{
-			removeItem(sourceitem);
-			target.addItem(process, sourceitem, actor, reference);
-			targetitem = sourceitem;
+			EconomyMonitor.beginTransferScope();
 		}
-		else
+		try
 		{
-			if (sourceitem.getCount() > count) // If possible, only update counts.
-			{
-				sourceitem.changeCount(process, -count, actor, reference);
-			}
-			else // Otherwise destroy old item.
+			// If possible, move entire item object.
+			if ((sourceitem.getCount() == count) && (targetitem == null) && !sourceitem.isStackable())
 			{
 				removeItem(sourceitem);
-				ItemManager.destroyItem(process, sourceitem, actor, reference);
+				target.addItem(process, sourceitem, actor, reference);
+				targetitem = sourceitem;
 			}
-			
-			if (targetitem != null) // If possible, only update counts.
+			else
 			{
-				targetitem.changeCount(process, count, actor, reference);
+				if (sourceitem.getCount() > count) // If possible, only update counts.
+				{
+					sourceitem.changeCount(process, -count, actor, reference);
+				}
+				else // Otherwise destroy old item.
+				{
+					removeItem(sourceitem);
+					ItemManager.destroyItem(process, sourceitem, actor, reference);
+				}
+				
+				if (targetitem != null) // If possible, only update counts.
+				{
+					targetitem.changeCount(process, count, actor, reference);
+				}
+				else // Otherwise add new item.
+				{
+					targetitem = target.addItem(process, sourceitem.getId(), count, actor, reference);
+				}
 			}
-			else // Otherwise add new item.
+			if (monitorActive)
 			{
-				targetitem = target.addItem(process, sourceitem.getId(), count, actor, reference);
+				EconomyMonitor.recordTransfer(process, sourceitem.getId(), count);
+			}
+		}
+		finally
+		{
+			if (monitorActive)
+			{
+				EconomyMonitor.endTransferScope();
 			}
 		}
 		

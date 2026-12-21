@@ -86,6 +86,7 @@ import org.l2jmobius.gameserver.network.serverpackets.StatusUpdate;
 import org.l2jmobius.gameserver.network.serverpackets.SystemMessage;
 import org.l2jmobius.gameserver.taskmanagers.ItemLifeTimeTaskManager;
 import org.l2jmobius.gameserver.taskmanagers.ItemManaTaskManager;
+import org.l2jmobius.gameserver.util.EconomyMonitor;
 import org.l2jmobius.gameserver.util.GMAudit;
 
 /**
@@ -584,6 +585,7 @@ public class Item extends WorldObject
 		{
 			_dbLock.unlock();
 		}
+		EconomyMonitor.recordCountChange(process, _itemId, old, updated);
 
 		if ((process != null) && (process != ItemProcessType.NONE))
 		{
