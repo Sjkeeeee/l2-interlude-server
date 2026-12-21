@@ -1,9 +1,37 @@
-# L2Dex — Реестр решений по игровым механикам (Mechanic Decision Ledger · MT18-010)
+# L2Dex — Реестр решений по игровым механикам (Mechanic Decision Ledger · MT18-010 & CL-11)
 
 **Правило принятия решений (`MT18-010`):**
 1. Ни одно изменение механики в `main` не принимается по одному устному комментарию, одной расшифровке ASR или одному непроверенному патчноуту.
 2. Каждое решение фиксирует: источник, контекст хроник, лицензию/происхождение, фактически наблюдаемое поведение в `main`, независимую проверку (тест/харнес) и принятое правило.
 3. При конфликте источников или отсутствии независимого подтверждения для Interlude CT0 базовое поведение `main` сохраняется без изменений со статусом `OPEN_BASELINE_KEPT`.
+
+---
+
+## Формальная схема версионной доказательности (`CL-11`, P0 Gate)
+
+Машиночитаемый реестр: [`docs/qa/evidence-version-registry.csv`](evidence-version-registry.csv).
+Автоматический валидатор: `tools/qa/closure/ClosureNpcCoverageAndEvidenceTest.java` (`CL-11`).
+
+Каждая карточка/запись в реестре обязана заполнять **7 обязательных полей версионной доказательности**:
+
+| Поле | Формат / допустимые значения | Назначение |
+|---|---|---|
+| `source_date` | `YYYY-MM-DD` или диапазон `YYYY-MM-DD..YYYY-MM-DD` | Дата публикации первичного источника или аудита |
+| `chronicle` | `C1`, `C2`, `C1-C2`, `C4`, `C5`, `Interlude`, `Interlude_CT0`, `Mixed_Non_IL`, `Multi_Chronicle` | Хроника, к которой относится источник |
+| `source_type` | `INTERLUDE_CODE_AND_DATA`, `PROJECT_SPEC_AGENTS`, `FORUM_POST_HISTORICAL`, `PATCH_NOTES_HISTORICAL`, `INTERVIEW_TRANSCRIPT`, `VIDEO_CLIP_UNVERIFIED`, `QA_HARNESS_LOCAL` | Тип и статус первичности источника |
+| `target_spec` | Свободная непустая строка (например, `L2Dex Interlude CT0 x1` или `Historical C1 reference only — NOT IL requirement`) | Целевая спецификация или явное указание на исторический характер |
+| `evidence_confidence` | `CONFIRMED_LOCAL_IL`, `HISTORICAL_NON_IL`, `OPEN_NEEDS_IL_PROOF`, `POLICY_PROJECT_INVARIANT` | Уровень доказанности применительно к Interlude CT0 |
+| `planned_test` | Идентификатор теста/харнеса, `NONE_HISTORICAL_ONLY` или `LIVE_CLIENT_REQUIRED` | Привязка к воспроизводимому тесту |
+| `tested_sha` | Полный или короткий hex-SHA коммита (`[0-9a-f]{7,40}`), `N/A_HISTORICAL` или `NOT_TESTED_OPEN` | Точный проверенный коммит `main` |
+
+### Жёсткие инварианты P0-гейта (`CL-11`):
+1. **Запрет кросс-хроникного переноса без локального Interlude-доказательства:** ни одна запись с `action_applied = INTERLUDE_CHANGE` не может опираться на хронику вне Interlude (`C1`, `C2`, `C1-C2`, `C4`, `C5`, `Mixed_Non_IL`) или на `source_type = VIDEO_CLIP_UNVERIFIED`, если отсутствует `evidence_confidence = CONFIRMED_LOCAL_IL` и валидный `tested_sha`.
+2. **Строгое разделение исторических фактов и требований Interlude:** любая запись с `evidence_confidence = HISTORICAL_NON_IL` обязана иметь `requirement_class = HISTORICAL_FACT` и `action_applied = NONE_HISTORICAL_ONLY`.
+3. **Честный статус `OPEN`:** обнаруженное расхождение без локального подтверждения в коде/харнесе Interlude остаётся в статусе `OPEN` и не меняет production-код.
+
+---
+
+## Реестр решений (`MDL-001` .. `MDL-014`)
 
 | Decision ID | Механика | Источник(и) | Контекст хроник | Лицензия / происхождение | Наблюдаемое поведение в `main` | Независимая проверка / Test ID | Принятое правило | Статус |
 |---|---|---|---|---|---|---|---|---|
@@ -17,3 +45,7 @@
 | **MDL-008** | Стадийная прогрессия `ServerStage` (`D -> C -> B -> A -> S`) | Продуктовая спецификация L2Dex + `ServerStage.ini` | Прогрессивный Interlude CT0 (L2Dex) | Собственная подсистема L2Dex | По умолчанию `StartStage = D` (cap 39, grade D), переходы `C(51)/B(60)/A(75)/S(80)` закрывают зоны и усыпляют боссов | `Stage17ProgressionEventsStagesTest`, `Stage18NpcGroupsDependenciesTest` (`MT18-007..009`) | Сохранять `StartStage = D` и `x1` как неприкосновенный инвариант; переключение стадии только по решению владельца | `RESOLVED` |
 | **MDL-009** | Custom-экономика и идеи из поздних хроник из интервью Master Toma | Master Toma #12 (устные оценки/обсуждения поздних хроник) | Смешанный (не Interlude CT0) | Устное интервью (не спецификация) | В `main` не включены; базовый x1 Interlude сохранён | Аудит Stage 18.1 (`MT18-010`) | Не применять custom-экономику и механики поздних хроник без отдельного решения владельца (Sjkeeeee) | `OPEN_BASELINE_KEPT` |
 | **MDL-010** | Клиентские UI-улучшения и визуальная приёмка 3D-клиента | Master Toma #12 (2:23:30–2:24:57) + `AGENTS.md` | Interlude CT0 (протокол `746`) | Политика проекта (клиентские ресурсы не хранятся в репо) | Сервер авторитативно проверяет боевые правила; клиентские бинарные файлы в репозитории отсутствуют | `Stage18NpcGroupsDependenciesTest` (`MT18-012`, `MT18-013`) | Серверный контракт подтверждён (`HEADLESS`); 3D-приёмка клиента и UI помечены `LIVE CLIENT REQUIRED` | `OPEN_BASELINE_KEPT` |
+| **MDL-011** | Исторические различия квеста Coin of Magic (Prima Guide C1–C2 vs C4/Interlude) | Пост MasterToma на форуме (09.01.2023, `official-prima-guide-from-ncsoft-s1.2279`) | C1–C2 (исторический факт, не Interlude CT0) | Письменный пост на форуме (исторический источник) | В `main` сохранён штатный Interlude-квест без переноса C1–C2 таблиц | `ClosureNpcCoverageAndEvidenceTest` (`CL-11`) | Хранить строго как `HISTORICAL_FACT`; запрещено применять C1–C2 значения к Interlude без локального IL-доказательства | `RESOLVED` |
+| **MDL-012** | Версионные различия механики Aggression / Mass Aggression | Пост MasterToma на форуме (27.08.2022, `agro-and-mass-agro.976`) | Multi_Chronicle (версионные различия) | Письменный пост на форуме (исторический источник) | В `main` проверен локальный Interlude-контракт агра (`Stage14MobAggroTest`); кросс-хроникные формулы не импортировались | `Stage14MobAggroTest`, `ClosureNpcCoverageAndEvidenceTest` (`CL-11`) | Любая правка формулы агра требует локального Interlude-доказательства и `tested_sha` | `RESOLVED` |
+| **MDL-013** | Журнал патчноутов C1 (06.10.2022–02.02.2023) | Посты MasterToma (`server-c1-patch-notes.1556`) | C1 (исторический опыт, не Interlude CT0) | Письменные патчноуты C1 | Используется исключительно как источник QA-гипотез; ни одно C1-число не перенесено в `main` | `ClosureNpcCoverageAndEvidenceTest` (`CL-11`) | Хранить отдельно как `HISTORICAL_FACT` (`NONE_HISTORICAL_ONLY`); каждое совпадение проверять локально на Interlude | `RESOLVED` |
+| **MDL-014** | Расширение личного покрытия NPC по многозначным свойствам и поведенческому fingerprint | Отчёт Stage 17.1 + `NpcAiDiagnostics.java` + Closure `CL-12` | Interlude CT0 | Собственный код L2Dex (единый трассировщик `NpcAiDiagnostics`) | Классификация всех 6 541 runtime NPC по 7 осям свойств + fingerprint; расширенное индивидуальное покрытие без создания второго трассировщика | `ClosureNpcCoverageAndEvidenceTest` (`CL-12`) | Всегда публиковать раздельные знаменатели `static / linked / contract-simulated / naturally observed / client observed` без их объединения | `RESOLVED` |
