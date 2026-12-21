@@ -427,17 +427,12 @@ public class Attackable extends Npc
 				}
 			}
 			
+			// Aggregate party damage from rewards so pet/servitor damage credited to owners is included
+			// and out-of-range members (> ALT_PARTY_RANGE) are excluded consistently with maxDealer.
 			final List<PartyContainer> damagingParties = new ArrayList<>();
-			for (AggroInfo info : _aggroList.values())
+			for (DamageDoneInfo reward : rewards.values())
 			{
-				final Creature attacker = info.getAttacker();
-				if (attacker == null)
-				{
-					continue;
-				}
-				
-				long totalMemberDamage = 0;
-				final Party party = attacker.getParty();
+				final Party party = reward.getAttacker().getParty();
 				if (party == null)
 				{
 					continue;
@@ -454,27 +449,13 @@ public class Attackable extends Npc
 					}
 				}
 				
-				final PartyContainer container = found != null ? found : new PartyContainer(party, 0L);
-				final List<Player> members = party.getMembers();
-				for (Player e : members)
+				if (found != null)
 				{
-					final AggroInfo memberAggro = _aggroList.get(e);
-					if (memberAggro == null)
-					{
-						continue;
-					}
-					
-					if (memberAggro.getDamage() > 1)
-					{
-						totalMemberDamage += memberAggro.getDamage();
-					}
+					found.damage += reward.getDamage();
 				}
-				
-				container.damage = totalMemberDamage;
-				
-				if (found == null)
+				else
 				{
-					damagingParties.add(container);
+					damagingParties.add(new PartyContainer(party, reward.getDamage()));
 				}
 			}
 			
