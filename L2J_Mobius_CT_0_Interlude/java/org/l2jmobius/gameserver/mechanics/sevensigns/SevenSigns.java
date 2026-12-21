@@ -1101,12 +1101,12 @@ public class SevenSigns
 	{
 		final StatSet currPlayer = _signsPlayerData.get(objectId);
 		final int rewardAmount = currPlayer.getInt("ancient_adena_amount");
-		currPlayer.set("red_stones", 0);
-		currPlayer.set("green_stones", 0);
-		currPlayer.set("blue_stones", 0);
-		currPlayer.set("ancient_adena_amount", 0);
 		if (removeReward)
 		{
+			currPlayer.set("red_stones", 0);
+			currPlayer.set("green_stones", 0);
+			currPlayer.set("blue_stones", 0);
+			currPlayer.set("ancient_adena_amount", 0);
 			_signsPlayerData.put(objectId, currPlayer);
 			if (!FeatureConfig.ALT_SEVENSIGNS_LAZY_UPDATE)
 			{

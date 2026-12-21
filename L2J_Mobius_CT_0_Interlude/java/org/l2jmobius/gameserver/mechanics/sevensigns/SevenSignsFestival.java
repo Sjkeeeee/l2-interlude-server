@@ -24,6 +24,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.StringJoiner;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ScheduledFuture;
@@ -766,6 +767,7 @@ public class SevenSignsFestival
 	protected boolean _festivalInitialized;
 	protected boolean _festivalInProgress;
 	protected List<Integer> _accumulatedBonuses = new ArrayList<>(); // The total bonus available (in Ancient Adena)
+	private final Set<String> _bonusClaimed = ConcurrentHashMap.newKeySet();
 	
 	boolean _noPartyRegister;
 	private Npc _dawnChatGuide;
@@ -905,7 +907,7 @@ public class SevenSignsFestival
 	 */
 	protected static boolean isFestivalChest(int npcId)
 	{
-		return ((npcId < 18109) || (npcId > 18118));
+		return ((npcId >= 18109) && (npcId <= 18118));
 	}
 	
 	/**
@@ -1175,6 +1177,7 @@ public class SevenSignsFestival
 		{
 			_accumulatedBonuses.set(i, 0);
 		}
+		_bonusClaimed.clear();
 		
 		_dawnFestivalParticipants.clear();
 		_dawnPreviousParticipants.clear();
@@ -1561,20 +1564,22 @@ public class SevenSignsFestival
 		// Check if this is the highest score for this level range so far for the player's cabal.
 		if (offeringScore > thisCabalHighScore)
 		{
-			// If the current score is greater than that for the other cabal,
-			// then they already have the points from this festival.
-			if (thisCabalHighScore > otherCabalHighScore)
-			{
-				return false;
-			}
+			final int otherOracle = (oracle == SevenSigns.CABAL_DAWN) ? SevenSigns.CABAL_DUSK : SevenSigns.CABAL_DAWN;
+			final StatSet otherFestData = getHighestScoreData(otherOracle, festivalId);
+			final boolean alreadyHeldPoints = (thisCabalHighScore > otherCabalHighScore)
+				|| ((thisCabalHighScore > 0) && (thisCabalHighScore == otherCabalHighScore)
+					&& (currFestData.getLong("date", Long.MAX_VALUE) < otherFestData.getLong("date", Long.MAX_VALUE)));
 			
 			final List<Integer> prevParticipants = getPreviousParticipants(oracle, festivalId);
 			
 			// Record a string list of the party members involved.
 			final StringJoiner sj = new StringJoiner(",");
-			for (Integer partyMember : prevParticipants)
+			if (prevParticipants != null)
 			{
-				sj.add(CharInfoTable.getInstance().getNameById(partyMember));
+				for (Integer partyMember : prevParticipants)
+				{
+					sj.add(CharInfoTable.getInstance().getNameById(partyMember));
+				}
 			}
 			
 			// Update the highest scores and party list.
@@ -1582,8 +1587,9 @@ public class SevenSignsFestival
 			currFestData.set("score", offeringScore);
 			currFestData.set("members", sj.toString());
 			
-			// Only add the score to the cabal's overall if it's higher than the other cabal's score.
-			if (offeringScore > otherCabalHighScore)
+			// Only add the score to the cabal's overall if it's higher than the other cabal's score
+			// and this cabal did not already hold the bracket points.
+			if ((offeringScore > otherCabalHighScore) && !alreadyHeldPoints)
 			{
 				final int contribPoints = FESTIVAL_LEVEL_SCORES[festivalId];
 				
@@ -1647,29 +1653,74 @@ public class SevenSignsFestival
 	 * @param player
 	 * @return playerBonus (the share of the bonus for the party)
 	 */
-	public int distribAccumulatedBonus(Player player)
+	public synchronized int distribAccumulatedBonus(Player player)
 	{
 		final int playerCabal = SevenSigns.getInstance().getPlayerCabal(player.getObjectId());
-		if (playerCabal != SevenSigns.getInstance().getCabalHighestScore())
+		if ((playerCabal == SevenSigns.CABAL_NULL) || (playerCabal != SevenSigns.getInstance().getCabalHighestScore()))
 		{
 			return 0;
 		}
 		
 		int playerBonus = 0;
 		final String playerName = player.getName();
+		final String cabalShortName = SevenSigns.getCabalShortName(playerCabal);
+		final int otherCabal = (playerCabal == SevenSigns.CABAL_DAWN) ? SevenSigns.CABAL_DUSK : SevenSigns.CABAL_DAWN;
 		
 		final Map<Integer, StatSet> festivalDataMap = _festivalData.get(_signsCycle);
 		if (festivalDataMap != null)
 		{
 			for (StatSet festivalData : festivalDataMap.values())
 			{
-				if (festivalData.getString("members").contains(playerName))
+				if (!cabalShortName.equals(festivalData.getString("cabal", "")))
 				{
-					final int festivalId = festivalData.getInt("festivalId");
-					final int numPartyMembers = festivalData.getString("members").split(",").length;
+					continue;
+				}
+				
+				final int festivalId = festivalData.getInt("festivalId");
+				final int thisScore = festivalData.getInt("score", 0);
+				final int otherScore = getHighestScore(otherCabal, festivalId);
+				if ((thisScore <= 0) || (thisScore < otherScore))
+				{
+					continue;
+				}
+				
+				final String membersRaw = festivalData.getString("members", "");
+				if (membersRaw.isEmpty())
+				{
+					continue;
+				}
+				
+				final String[] memberNames = membersRaw.split(",");
+				boolean isMember = false;
+				int unclaimedCount = 0;
+				for (String memberName : memberNames)
+				{
+					if (memberName.isEmpty())
+					{
+						continue;
+					}
+					if (memberName.equals(playerName))
+					{
+						isMember = true;
+					}
+					if (!_bonusClaimed.contains(_signsCycle + ":" + festivalId + ":" + memberName))
+					{
+						unclaimedCount++;
+					}
+				}
+				
+				final String claimKey = _signsCycle + ":" + festivalId + ":" + playerName;
+				if (isMember && !_bonusClaimed.contains(claimKey) && (unclaimedCount > 0))
+				{
 					final int totalAccumBonus = _accumulatedBonuses.get(festivalId);
-					playerBonus = totalAccumBonus / numPartyMembers;
+					if (totalAccumBonus <= 0)
+					{
+						break;
+					}
+					playerBonus = totalAccumBonus / unclaimedCount;
 					_accumulatedBonuses.set(festivalId, totalAccumBonus - playerBonus);
+					_bonusClaimed.add(claimKey);
+					SevenSigns.getInstance().saveSevenSignsStatus();
 					break;
 				}
 			}
