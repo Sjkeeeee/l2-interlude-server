@@ -23,7 +23,12 @@ package org.l2jmobius.gameserver.entity;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
@@ -34,6 +39,8 @@ import org.l2jmobius.commons.util.Rnd;
 import org.l2jmobius.gameserver.ai.CreatureAI;
 import org.l2jmobius.gameserver.ai.Intention;
 import org.l2jmobius.gameserver.config.custom.FactionSystemConfig;
+import org.l2jmobius.gameserver.custom.phantom.PhantomManager;
+import org.l2jmobius.gameserver.custom.stage.ServerStage;
 import org.l2jmobius.gameserver.data.sql.CharInfoTable;
 import org.l2jmobius.gameserver.entity.actor.Creature;
 import org.l2jmobius.gameserver.entity.actor.Npc;
@@ -264,6 +271,144 @@ public class World
 	public static Collection<Player> getPlayers()
 	{
 		return _allPlayers.values();
+	}
+	
+	/**
+	 * Mutually exclusive snapshot of all {@link Player} objects currently registered in {@link World}.<br>
+	 * Every player is counted in exactly one category so {@code total == livePlayers + liveGmPlayers + offlineTraders + phantoms + detachedOther}.
+	 * @param capturedAtEpochMs UTC epoch timestamp when the snapshot was captured
+	 * @param total total {@link Player} entries in {@code _allPlayers}
+	 * @param livePlayers attached non-GM, non-phantom network sessions
+	 * @param liveGmPlayers attached GM network sessions (non-phantom)
+	 * @param offlineTraders detached/offline players in private store, craft or offline-play mode (non-phantom)
+	 * @param phantoms server-side phantom players ({@link PhantomManager#isPhantom(Player)} or account {@code #phantoms})
+	 * @param detachedOther other detached or headless/QA test player entries without an active store
+	 * @param uniqueLiveIps distinct non-empty client IP addresses across live sessions ({@code livePlayers + liveGmPlayers})
+	 */
+	public record OnlineBreakdown(long capturedAtEpochMs, int total, int livePlayers, int liveGmPlayers, int offlineTraders, int phantoms, int detachedOther, int uniqueLiveIps)
+	{
+		public int activeLiveTotal()
+		{
+			return livePlayers + liveGmPlayers;
+		}
+	}
+	
+	/**
+	 * Returns a mutually exclusive online breakdown snapshot with an explicit timestamp (Stage 18.3 / MT18-027).
+	 * @return {@link OnlineBreakdown}
+	 */
+	public static OnlineBreakdown getOnlineBreakdown()
+	{
+		final long capturedAt = System.currentTimeMillis();
+		int livePlayers = 0;
+		int liveGmPlayers = 0;
+		int offlineTraders = 0;
+		int phantoms = 0;
+		int detachedOther = 0;
+		final Set<String> liveIps = new HashSet<>();
+		
+		for (Player player : _allPlayers.values())
+		{
+			if (player == null)
+			{
+				continue;
+			}
+			if (PhantomManager.isPhantom(player) || "#phantoms".equals(player.getAccountName()))
+			{
+				phantoms++;
+			}
+			else if (player.isInOfflineMode())
+			{
+				if (player.isInStoreMode() || player.isOfflinePlay())
+				{
+					offlineTraders++;
+				}
+				else
+				{
+					detachedOther++;
+				}
+			}
+			else
+			{
+				final String ip = player.getIPAddress();
+				if ((ip != null) && !ip.isEmpty())
+				{
+					liveIps.add(ip);
+				}
+				if (player.isGM())
+				{
+					liveGmPlayers++;
+				}
+				else
+				{
+					livePlayers++;
+				}
+			}
+		}
+		
+		final int total = livePlayers + liveGmPlayers + offlineTraders + phantoms + detachedOther;
+		return new OnlineBreakdown(capturedAt, total, livePlayers, liveGmPlayers, offlineTraders, phantoms, detachedOther, liveIps.size());
+	}
+	
+	/**
+	 * PII-free aggregated QA/beta telemetry snapshot with explicit denominator, server stage, class distribution,
+	 * and per-{@link WorldRegion} spatial density so aggregation never masks a hot region (Stage 18.3 / MT18-030, MT18-037).
+	 */
+	public record AggregatedTelemetry(long capturedAtEpochMs, String serverStage, String source, int sampleSize, Map<String, Integer> byClass, Map<String, Integer> byRegion, String hottestRegionKey, int hottestRegionCount)
+	{
+	}
+	
+	/**
+	 * Captures an on-demand PII-free aggregated telemetry snapshot over {@link World#getPlayers()}.
+	 * @param includePhantoms if {@code true}, includes server-side phantoms alongside live players; if {@code false}, counts only attached live players
+	 * @return {@link AggregatedTelemetry}
+	 */
+	public static AggregatedTelemetry getAggregatedTelemetry(boolean includePhantoms)
+	{
+		final long capturedAt = System.currentTimeMillis();
+		final String stageName = ServerStage.currentName();
+		final String source = includePhantoms ? "world:live+phantoms" : "world:live-only";
+		final Map<String, Integer> byClass = new TreeMap<>();
+		final Map<String, Integer> byRegion = new TreeMap<>();
+		int sampleSize = 0;
+		
+		for (Player player : _allPlayers.values())
+		{
+			if (player == null)
+			{
+				continue;
+			}
+			final boolean isPhantom = PhantomManager.isPhantom(player) || "#phantoms".equals(player.getAccountName());
+			if (isPhantom && !includePhantoms)
+			{
+				continue;
+			}
+			if (!isPhantom && player.isInOfflineMode())
+			{
+				continue;
+			}
+			
+			sampleSize++;
+			final String classKey = (player.getPlayerClass() != null) ? player.getPlayerClass().name() : "UNKNOWN";
+			byClass.merge(classKey, 1, Integer::sum);
+			
+			final WorldRegion region = player.getWorldRegion();
+			final String regionKey = (region != null) ? (region.getRegionX() + "," + region.getRegionY() + "," + region.getRegionZ()) : "unassigned";
+			byRegion.merge(regionKey, 1, Integer::sum);
+		}
+		
+		String hottestKey = "none";
+		int hottestCount = 0;
+		for (Map.Entry<String, Integer> entry : byRegion.entrySet())
+		{
+			if (entry.getValue() > hottestCount)
+			{
+				hottestCount = entry.getValue();
+				hottestKey = entry.getKey();
+			}
+		}
+		
+		return new AggregatedTelemetry(capturedAt, stageName, source, sampleSize, Collections.unmodifiableMap(new LinkedHashMap<>(byClass)), Collections.unmodifiableMap(new LinkedHashMap<>(byRegion)), hottestKey, hottestCount);
 	}
 	
 	public static Collection<Player> getAllGoodPlayers()
