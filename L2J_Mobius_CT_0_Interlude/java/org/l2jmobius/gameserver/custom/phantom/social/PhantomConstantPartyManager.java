@@ -523,6 +523,17 @@ public final class PhantomConstantPartyManager
 		return World.getPlayer(cp.getMainAssistId());
 	}
 	
+	public Collection<ConstantParty> getActiveConstantParties()
+	{
+		return Collections.unmodifiableCollection(_cps.values());
+	}
+	
+	public ConstantParty getConstantParty(int playerId)
+	{
+		final Integer cpId = _playerToCp.get(playerId);
+		return (cpId == null) ? null : _cps.get(cpId);
+	}
+	
 	public boolean isInConstantParty(int playerId)
 	{
 		return _playerToCp.containsKey(playerId);

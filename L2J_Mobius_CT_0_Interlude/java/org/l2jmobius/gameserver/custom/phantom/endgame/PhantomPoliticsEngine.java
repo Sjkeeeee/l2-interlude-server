@@ -330,6 +330,32 @@ public final class PhantomPoliticsEngine
 		return false;
 	}
 	
+	/** Snapshot of all current clan rivalries for persistence. */
+	public java.util.List<Map.Entry<ClanPair, RivalryState>> snapshotRivalries()
+	{
+		return new java.util.ArrayList<>(_rivalries.entrySet());
+	}
+	
+	/** Restores a persisted rivalry/war entry cleanly. */
+	public void restoreRivalry(int clanIdA, int clanIdB, int score, boolean warActive, long warStartedMs, long lastWarEndedMs, long lastEventMs)
+	{
+		if ((clanIdA <= 0) || (clanIdB <= 0) || (clanIdA == clanIdB))
+		{
+			return;
+		}
+		final ClanPair pair = ClanPair.of(clanIdA, clanIdB);
+		final RivalryState state = new RivalryState();
+		synchronized (state)
+		{
+			state._score = Math.max(0, Math.min(200, score));
+			state._warActive = warActive;
+			state._warStartedMs = warStartedMs;
+			state._lastWarEndedMs = lastWarEndedMs;
+			state._lastEventMs = lastEventMs;
+		}
+		_rivalries.put(pair, state);
+	}
+	
 	public RivalryState rivalry(int clanIdA, int clanIdB)
 	{
 		return _rivalries.get(ClanPair.of(clanIdA, clanIdB));

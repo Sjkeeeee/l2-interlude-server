@@ -35,7 +35,11 @@ import org.l2jmobius.gameserver.custom.phantom.endgame.PhantomPoliticsEngine;
 import org.l2jmobius.gameserver.custom.phantom.endgame.PhantomSevenSignsManor;
 import org.l2jmobius.gameserver.custom.phantom.social.PhantomConstantPartyManager;
 import org.l2jmobius.gameserver.custom.phantom.social.PhantomInteractionHandler;
+import org.l2jmobius.gameserver.custom.phantom.social.PhantomMemoryPersistence;
 import org.l2jmobius.gameserver.custom.phantom.social.PhantomRelationshipMemory;
+import org.l2jmobius.gameserver.custom.phantom.world.PhantomEventDirector;
+import org.l2jmobius.gameserver.custom.phantom.world.PhantomProgressionEngine;
+import org.l2jmobius.gameserver.custom.phantom.world.PhantomRaidBossCoordinator;
 import org.l2jmobius.gameserver.custom.phantom.visual.PhantomCrestFactory;
 import org.l2jmobius.gameserver.custom.phantom.visual.PhantomPathHumanizer;
 import org.l2jmobius.gameserver.data.sql.CharInfoTable;
@@ -147,6 +151,16 @@ public final class PhantomManager
 	{
 	}
 	
+	/** Called on clean server shutdown to persist phantom relationship and politics state atomically. */
+	public synchronized void shutdown()
+	{
+		if (!_initialized)
+		{
+			return;
+		}
+		PhantomMemoryPersistence.getInstance().flushIfEnabled();
+	}
+	
 	/** Called once at server start when Enabled = True. */
 	public synchronized void init()
 	{
@@ -173,6 +187,15 @@ public final class PhantomManager
 		ThreadPool.scheduleAtFixedRate(PhantomMarketPricing.getInstance()::tick, 30_000L, 60_000L);
 		ThreadPool.scheduleAtFixedRate(PhantomPoliticsEngine.getInstance()::tick, 45_000L, 90_000L);
 		ThreadPool.scheduleAtFixedRate(PhantomSevenSignsManor.getInstance()::tick, 40_000L, 120_000L);
+		PhantomMemoryPersistence.getInstance().loadIfEnabled();
+		ThreadPool.scheduleAtFixedRate(PhantomProgressionEngine.getInstance()::tick, 10_000L, 5_000L);
+		ThreadPool.scheduleAtFixedRate(PhantomRaidBossCoordinator.getInstance()::tick, 35_000L, 15_000L);
+		ThreadPool.scheduleAtFixedRate(PhantomEventDirector.getInstance()::tick, 50_000L, 30_000L);
+		if (PhantomConfig.MEMORY_PERSISTENCE_ENABLED)
+		{
+			final long flushMs = Math.max(30, PhantomConfig.MEMORY_PERSISTENCE_FLUSH_SEC) * 1000L;
+			ThreadPool.scheduleAtFixedRate(PhantomMemoryPersistence.getInstance()::flushIfEnabled, flushMs, flushMs);
+		}
 		if (PhantomConfig.DIURNAL_ENABLED)
 		{
 			final long diurnalMs = Math.max(1, PhantomConfig.DIURNAL_CHECK_MINUTES) * 60_000L;
@@ -443,6 +466,7 @@ public final class PhantomManager
 		lines.add("Phantoms: " + PhantomCombatEngine.getInstance().stats());
 		lines.add("Phantoms: " + PhantomTuringGuard.getInstance().stats() + " " + PhantomConstantPartyManager.getInstance().stats() + " " + PhantomRelationshipMemory.getInstance().stats() + " " + PhantomCrestFactory.stats() + " " + PhantomInteractionHandler.stats() + " " + PhantomPathHumanizer.stats());
 		lines.add("Phantoms: " + PhantomMarketPricing.getInstance().stats() + " " + PhantomPoliticsEngine.getInstance().stats() + " " + PhantomSevenSignsManor.getInstance().stats());
+		lines.add("Phantoms: " + PhantomProgressionEngine.getInstance().stats() + " " + PhantomRaidBossCoordinator.getInstance().stats() + " " + PhantomEventDirector.getInstance().stats() + " " + PhantomMemoryPersistence.getInstance().stats());
 		for (String raid : PhantomEndgame.raidSummary())
 		{
 			lines.add("Phantoms: raid " + raid);
@@ -858,6 +882,10 @@ public final class PhantomManager
 		PhantomPoliticsEngine.getInstance().clear();
 		PhantomOlympiadTactics.getInstance().clear();
 		PhantomSevenSignsManor.getInstance().clear();
+		PhantomProgressionEngine.getInstance().clear();
+		PhantomRaidBossCoordinator.getInstance().clear();
+		PhantomEventDirector.getInstance().clear();
+		PhantomMemoryPersistence.getInstance().clear();
 		loadStored();
 		final int clans = PhantomClans.destroyAll();
 		if (clans > 0)

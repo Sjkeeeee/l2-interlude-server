@@ -202,6 +202,19 @@ public final class PhantomConfig
 	public static boolean SEVEN_SIGNS_ENABLED = true;
 	public static int SEVEN_SIGNS_CATA_PERCENT = 18;
 	public static boolean MANOR_ENABLED = true;
+	// Phase 5: Living world (progression ceremonies, RB coordinator, event director, memory persistence).
+	public static boolean PROGRESSION_CEREMONY_ENABLED = true;
+	public static boolean RAID_COORD_ENABLED = true;
+	public static int RAID_COORD_SCAN_SEC = 60;
+	public static int RAID_COORD_MAX_ACTIVE = 2;
+	public static int RAID_COORD_MIN_LEVEL = 20;
+	public static int RAID_COORD_MAX_LEVEL = 75;
+	public static int RAID_COORD_LEVEL_MARGIN = 8;
+	public static boolean EVENT_DIRECTOR_ENABLED = true;
+	public static double EVENT_DIRECTOR_COOLDOWN_MULT = 1.0;
+	public static boolean MEMORY_PERSISTENCE_ENABLED = true;
+	public static String MEMORY_PERSISTENCE_FILE = "data/phantom/state/phantom_memory.json";
+	public static int MEMORY_PERSISTENCE_FLUSH_SEC = 180;
 	
 	// Server stages (Erica style).
 	public static boolean STAGE_ENABLED;
@@ -481,6 +494,18 @@ public final class PhantomConfig
 		SEVEN_SIGNS_ENABLED = c.getBoolean("SevenSignsEnabled", true);
 		SEVEN_SIGNS_CATA_PERCENT = Math.max(0, Math.min(80, c.getInt("SevenSignsCataPercent", 18)));
 		MANOR_ENABLED = c.getBoolean("ManorEnabled", true);
+		PROGRESSION_CEREMONY_ENABLED = c.getBoolean("ProgressionCeremonyEnabled", true);
+		RAID_COORD_ENABLED = c.getBoolean("RaidCoordinatorEnabled", true);
+		RAID_COORD_SCAN_SEC = Math.max(15, c.getInt("RaidCoordinatorScanSec", 60));
+		RAID_COORD_MAX_ACTIVE = Math.max(1, Math.min(8, c.getInt("RaidCoordinatorMaxActive", 2)));
+		RAID_COORD_MIN_LEVEL = Math.max(10, c.getInt("RaidCoordinatorMinLevel", 20));
+		RAID_COORD_MAX_LEVEL = Math.max(RAID_COORD_MIN_LEVEL, c.getInt("RaidCoordinatorMaxLevel", 75));
+		RAID_COORD_LEVEL_MARGIN = Math.max(2, Math.min(15, c.getInt("RaidCoordinatorLevelMargin", 8)));
+		EVENT_DIRECTOR_ENABLED = c.getBoolean("EventDirectorEnabled", true);
+		EVENT_DIRECTOR_COOLDOWN_MULT = Math.max(0.25, c.getDouble("EventDirectorCooldownMult", 1.0));
+		MEMORY_PERSISTENCE_ENABLED = c.getBoolean("MemoryPersistenceEnabled", true);
+		MEMORY_PERSISTENCE_FILE = c.getString("MemoryPersistenceFile", "data/phantom/state/phantom_memory.json").trim();
+		MEMORY_PERSISTENCE_FLUSH_SEC = Math.max(30, c.getInt("MemoryPersistenceFlushSec", 180));
 		
 				PhantomEndgame.load(c);
 	}

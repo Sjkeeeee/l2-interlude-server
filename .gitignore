@@ -73,3 +73,6 @@ Desktop.ini
 
 # Codex -> Grok handoff archives (built by tools/handoff/make_handoff.*)
 grok-handoff-*.zip
+
+# Phantom runtime persistence snapshots (never commit test/runtime state)
+L2J_Mobius_CT_0_Interlude/dist/game/data/phantom/state/

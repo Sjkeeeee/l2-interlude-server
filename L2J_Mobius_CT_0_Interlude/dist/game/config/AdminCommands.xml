@@ -351,6 +351,9 @@
 	<admin command="fakechat" description="Send a fake chat message appearing to come from a fake player." accessLevel="100" />
 
 	<!-- PHANTOM PLAYERS -->
+	<admin command="phantom" description="Phantom live inspector: //phantom telemetry | //phantom inspect [name]." accessLevel="100" />
+	<admin command="phantom_telemetry" description="Open Phantom AI live telemetry dashboard." accessLevel="100" />
+	<admin command="phantom_inspect" description="Inspect a specific phantom: //phantom_inspect [name]." accessLevel="100" />
 	<admin command="phantom_spawn" description="Bring phantom players into the world: //phantom_spawn [count] [town]." accessLevel="100" />
 	<admin command="phantom_despawn" description="Take phantom players out of the world: //phantom_despawn [count|all]." accessLevel="100" />
 	<admin command="phantom_info" description="Phantom counters and CPU, or one phantom: //phantom_info [name]." accessLevel="100" />

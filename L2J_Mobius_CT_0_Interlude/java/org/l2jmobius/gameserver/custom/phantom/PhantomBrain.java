@@ -623,7 +623,14 @@ public class PhantomBrain
 	{
 		_prepared = true;
 		PhantomGear.sellLoot(_player, _merchant);
-		PhantomGear.changeClassIfDue(_player);
+		if (PhantomConfig.PROGRESSION_CEREMONY_ENABLED)
+		{
+			org.l2jmobius.gameserver.custom.phantom.world.PhantomProgressionEngine.getInstance().scheduleOrAdvance(_player, _homeTown);
+		}
+		else
+		{
+			PhantomGear.changeClassIfDue(_player);
+		}
 		PhantomGear.learnSkills(_player);
 		PhantomGear.equipForLevel(_player, true);
 		PhantomGear.restock(_player);
