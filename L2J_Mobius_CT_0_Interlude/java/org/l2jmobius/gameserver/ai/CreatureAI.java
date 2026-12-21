@@ -121,7 +121,9 @@ public class CreatureAI extends AbstractAI
 	{
 		stopFollow();
 		// Set the AI Intention to IDLE.
+		final Intention prevIntent = _intention;
 		_intention = Intention.IDLE;
+		if (NpcAiDiagnostics.isWatching(_actor)) { NpcAiDiagnostics.record(_actor, NpcAiDiagnostics.Category.AI_TRANSITION, NpcAiDiagnostics.Layer.AI, "INTENTION", prevIntent + "->IDLE"); }
 		
 		// Init cast and attack target.
 		setCastTarget(null);
@@ -165,7 +167,9 @@ public class CreatureAI extends AbstractAI
 			}
 			
 			// Set the AI Intention to ACTIVE.
+			final Intention prevIntent = _intention;
 			_intention = Intention.ACTIVE;
+			if (NpcAiDiagnostics.isWatching(_actor)) { NpcAiDiagnostics.record(_actor, NpcAiDiagnostics.Category.AI_TRANSITION, NpcAiDiagnostics.Layer.AI, "INTENTION", prevIntent + "->ACTIVE"); }
 			
 			// Check if region and its neighbors are active.
 			final WorldRegion region = _actor.getWorldRegion();
@@ -280,7 +284,9 @@ public class CreatureAI extends AbstractAI
 			else
 			{
 				// Set the Intention of this AbstractAI to ATTACK.
+				final Intention prevIntent = _intention;
 				_intention = Intention.ATTACK;
+				if (NpcAiDiagnostics.isWatching(_actor)) { NpcAiDiagnostics.record(_actor, NpcAiDiagnostics.Category.AI_TRANSITION, NpcAiDiagnostics.Layer.AI, "INTENTION", prevIntent + "->ATTACK target=" + attackTarget.getName()); }
 				
 				// Set the AI attack target.
 				setAttackTarget(attackTarget);
@@ -378,7 +384,9 @@ public class CreatureAI extends AbstractAI
 		_skill = skill;
 		
 		// Change the Intention of this AbstractAI to CAST.
+		final Intention prevCastIntent = _intention;
 		_intention = Intention.CAST;
+		if (NpcAiDiagnostics.isWatching(_actor)) { NpcAiDiagnostics.record(_actor, NpcAiDiagnostics.Category.AI_TRANSITION, NpcAiDiagnostics.Layer.AI, "INTENTION", prevCastIntent + "->CAST skill=" + skill.getId()); }
 		
 		// Launch the Think Action.
 		notifyActionThink();
