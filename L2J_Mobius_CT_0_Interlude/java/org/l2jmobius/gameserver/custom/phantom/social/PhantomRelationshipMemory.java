@@ -525,6 +525,67 @@ public final class PhantomRelationshipMemory
 		return sb.toString();
 	}
 	
+	/** Snapshot of all current relationship entries for persistence. */
+	public List<RelationshipEntry> snapshotEntries()
+	{
+		return new ArrayList<>(_entries.values());
+	}
+	
+	/** Restores a persisted relationship entry cleanly. */
+	public void restoreEntry(int phantomId, int targetId, double sentiment, int buffs, int heals, int resses, int trades, int parties, int duels, int ks, int pvp, int pks, int chats, long lastUpdatedMs, List<MemoryEvent> events)
+	{
+		if ((phantomId <= 0) || (targetId <= 0))
+		{
+			return;
+		}
+		final long key = pairKey(phantomId, targetId);
+		final RelationshipEntry entry = new RelationshipEntry(phantomId, targetId);
+		synchronized (entry)
+		{
+			entry._sentiment = clamp(sentiment);
+			entry._buffsReceived = Math.max(0, buffs);
+			entry._healsReceived = Math.max(0, heals);
+			entry._ressesReceived = Math.max(0, resses);
+			entry._tradesCompleted = Math.max(0, trades);
+			entry._partiesShared = Math.max(0, parties);
+			entry._duelsFought = Math.max(0, duels);
+			entry._ksIncidents = Math.max(0, ks);
+			entry._pvpAttacksReceived = Math.max(0, pvp);
+			entry._pksReceived = Math.max(0, pks);
+			entry._chatsExchanged = Math.max(0, chats);
+			entry._lastUpdatedMs = lastUpdatedMs > 0 ? lastUpdatedMs : System.currentTimeMillis();
+			entry._recentEvents.clear();
+			if (events != null)
+			{
+				final int start = Math.max(0, events.size() - MAX_RECENT_EVENTS);
+				for (int i = start; i < events.size(); i++)
+				{
+					entry._recentEvents.addLast(events.get(i));
+				}
+			}
+		}
+		_entries.put(key, entry);
+	}
+	
+	/** Returns up to {@code limit} relationship entries for a phantom, ordered by most recently updated. */
+	public List<RelationshipEntry> getRelationshipsForPhantom(int phantomId, int limit)
+	{
+		final List<RelationshipEntry> out = new ArrayList<>();
+		for (RelationshipEntry e : _entries.values())
+		{
+			if (e.getPhantomId() == phantomId)
+			{
+				out.add(e);
+			}
+		}
+		out.sort((a, b) -> Long.compare(b.getLastUpdatedMs(), a.getLastUpdatedMs()));
+		if ((limit > 0) && (out.size() > limit))
+		{
+			return out.subList(0, limit);
+		}
+		return out;
+	}
+	
 	public int pairCount()
 	{
 		return _entries.size();

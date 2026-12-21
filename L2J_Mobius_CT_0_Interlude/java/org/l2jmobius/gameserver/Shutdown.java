@@ -38,6 +38,8 @@ import org.l2jmobius.gameserver.config.custom.OfflineTradeConfig;
 import org.l2jmobius.gameserver.data.SchemeBufferTable;
 import org.l2jmobius.gameserver.data.sql.ClanTable;
 import org.l2jmobius.gameserver.data.sql.OfflinePlayTable;
+import org.l2jmobius.gameserver.custom.phantom.PhantomConfig;
+import org.l2jmobius.gameserver.custom.phantom.PhantomManager;
 import org.l2jmobius.gameserver.data.sql.OfflineTraderTable;
 import org.l2jmobius.gameserver.entity.World;
 import org.l2jmobius.gameserver.entity.actor.Player;
@@ -497,6 +499,10 @@ public class Shutdown extends Thread
 			saved &= saveStep("Fishing Championship Manager: Data saved", () -> FishingChampionshipManager.getInstance().shutdown());
 		}
 		saved &= saveStep("SchemeBufferTable: Data saved", () -> SchemeBufferTable.getInstance().saveSchemes());
+		if (PhantomConfig.ENABLED)
+		{
+			saved &= saveStep("PhantomManager: Memory saved", () -> PhantomManager.getInstance().shutdown());
+		}
 		if (GeneralConfig.SAVE_DROPPED_ITEM)
 		{
 			saved &= saveStep("Items On Ground Manager: Data saved", () -> ItemsOnGroundManager.getInstance().saveInDb());

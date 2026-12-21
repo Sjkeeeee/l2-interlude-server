@@ -8,7 +8,9 @@ import java.util.StringTokenizer;
 import org.l2jmobius.gameserver.custom.phantom.PhantomBrain;
 import org.l2jmobius.gameserver.custom.phantom.PhantomConfig;
 import org.l2jmobius.gameserver.custom.phantom.PhantomEconomy;
+import org.l2jmobius.gameserver.custom.phantom.PhantomInspector;
 import org.l2jmobius.gameserver.custom.phantom.PhantomManager;
+import org.l2jmobius.gameserver.network.serverpackets.NpcHtmlMessage;
 import org.l2jmobius.gameserver.custom.phantom.PhantomStage;
 import org.l2jmobius.gameserver.custom.phantom.chat.PhantomChat;
 import org.l2jmobius.gameserver.entity.World;
@@ -30,6 +32,9 @@ public class AdminPhantom implements IAdminCommandHandler
 {
 	private static final String[] ADMIN_COMMANDS =
 	{
+		"admin_phantom",
+		"admin_phantom_telemetry",
+		"admin_phantom_inspect",
 		"admin_phantom_spawn",
 		"admin_phantom_despawn",
 		"admin_phantom_info",
@@ -58,6 +63,45 @@ public class AdminPhantom implements IAdminCommandHandler
 		
 		switch (cmd)
 		{
+			case "admin_phantom":
+			{
+				final String sub = st.hasMoreTokens() ? st.nextToken().toLowerCase() : "telemetry";
+				if ("telemetry".equals(sub))
+				{
+					sendHtml(activeChar, PhantomInspector.buildTelemetryHtml());
+				}
+				else if ("inspect".equals(sub))
+				{
+					if (!st.hasMoreTokens())
+					{
+						activeChar.sendSysMessage("Usage: //phantom inspect <name>");
+						return false;
+					}
+					final Player target = World.getPlayer(st.nextToken());
+					sendHtml(activeChar, PhantomInspector.buildInspectHtml(target, manager.getBrain(target)));
+				}
+				else
+				{
+					activeChar.sendSysMessage("Usage: //phantom telemetry | //phantom inspect <name>");
+				}
+				break;
+			}
+			case "admin_phantom_telemetry":
+			{
+				sendHtml(activeChar, PhantomInspector.buildTelemetryHtml());
+				break;
+			}
+			case "admin_phantom_inspect":
+			{
+				if (!st.hasMoreTokens())
+				{
+					activeChar.sendSysMessage("Usage: //phantom_inspect <name>");
+					return false;
+				}
+				final Player target = World.getPlayer(st.nextToken());
+				sendHtml(activeChar, PhantomInspector.buildInspectHtml(target, manager.getBrain(target)));
+				break;
+			}
 			case "admin_phantom_spawn":
 			{
 				// //phantom_spawn [count] -> players joining (stored ones, then level 1 newbies at their race start)
@@ -193,6 +237,13 @@ public class AdminPhantom implements IAdminCommandHandler
 			}
 		}
 		return true;
+	}
+	
+	private static void sendHtml(Player activeChar, String html)
+	{
+		final NpcHtmlMessage msg = new NpcHtmlMessage();
+		msg.setHtml(html);
+		activeChar.sendPacket(msg);
 	}
 	
 	private static int parse(String s, int def)

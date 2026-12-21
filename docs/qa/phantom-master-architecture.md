@@ -1,0 +1,56 @@
+# Phantom Players — Master Architecture (Phases 1–5)
+
+A production-ready, human-like Phantom Players AI subsystem for **L2J Mobius CT_0 Interlude (Java 27)** engineered to sustain **100–500 simultaneous phantoms** at **< 1% of one CPU core** while preserving strict x1 retail Interlude authenticity and `StartStage = D` progression rules.
+
+**Codebase footprint:** **20,446 LOC** across **58 Java files** under `org.l2jmobius.gameserver.custom.phantom`.
+
+---
+
+## 1. Five-Phase Architecture Overview
+
+| Phase | Core Capabilities | Key Packages / Classes |
+|---|---|---|
+| **Phase 1 — Human-like Behavior** | Deterministic personas (`SOLO_GRINDER`, `PARTY_SOCIAL`, `TRADER_CRAFTER`, `CASUAL_EXPLORER`, `PVP_HUNTER`), 24h diurnal online wave, town NPC errands & AFK pauses, live-player social reactions, ranged kiting, gear variance, typing-speed chat delays. | `PhantomPersona`, `PhantomBrain`, `PhantomGear`, `chat/*` |
+| **Phase 2 — Proximity LOD & 31-Class Combat** | Dynamic proximity LOD (`MICRO <= 3000` / `MESO <= 9000` / `MACRO`) + modular Strategy–Trigger–Action `PhantomCombatEngine` covering all **31 Interlude class profiles** (89/89 `PlayerClass`, 285 verified XML skill IDs). | `PhantomLodManager`, `combat/*`, `combat/profiles/*` |
+| **Phase 3 — Social, CPs, Crests & TuringGuard** | Per-pair relationship memory (`ENEMY..ALLY`, 5 recent events + gear inspection for `GrokBrain`/`TemplateBrain`), delayed reactions to live `/trade`/`/duel`/party/clan/friend invites, Constant Parties (4–9 with Main Assist), 16×12 BMP clan crests, geodata-safe path curvature, `PhantomTuringGuard`. | `social/PhantomRelationshipMemory`, `social/PhantomInteractionHandler`, `social/PhantomConstantPartyManager`, `visual/PhantomCrestFactory`, `visual/PhantomPathHumanizer`, `PhantomTuringGuard` |
+| **Phase 4 — Economy, Politics & Endgame** | Dynamic EWMA + median-clamped market pricing, Dwarven `MANUFACTURE` craft shops, organic phantom-vs-phantom clan rivalries & wars (never auto-warring live clans), siege tactical roles, class-aware Olympiad tactics, Seven Signs & Manor participation. | `economy/PhantomMarketPricing`, `economy/PhantomCraftShopManager`, `endgame/PhantomPoliticsEngine`, `endgame/PhantomSiegeTactics`, `endgame/PhantomOlympiadTactics`, `endgame/PhantomSevenSignsManor` |
+| **Phase 5 — Living World, Persistence & GM Inspector** | Stage-aware town class-transfer ceremonies at `VillageMaster`, Constant-Party 4-state Raid Boss coordinator, living-world micro-event director (town gate duels, prime-time plaza gatherings, rival spot skirmishes, world pulse), crash-safe atomic JSON memory persistence, GM live HTML dashboards. | `world/PhantomProgressionEngine`, `world/PhantomRaidBossCoordinator`, `world/PhantomEventDirector`, `social/PhantomMemoryPersistence`, `PhantomInspector` |
+
+---
+
+## 2. Configuration Reference (`config/Custom/Phantom.ini`)
+
+All production defaults keep phantoms disabled until explicitly opted in:
+- **Core:** `Enabled = False`, `AutoSpawnCount = 0`, `MaxCount = 500`, `ChatBrain = template`, `GrokApiKey =` (empty)
+- **Human-like AI & LOD:** `DiurnalEnabled = True`, `LodEnabled = True`, `LodMicroRadius = 3000`, `LodMesoRadius = 9000`
+- **Social & TuringGuard:** `RelationshipEnabled = True`, `InteractionsEnabled = True`, `CpEnabled = True`, `ClanCrestEnabled = True`, `PathHumanizerEnabled = True`, `TuringGuardEnabled = True`
+- **Economy & Endgame:** `DynamicEconomyEnabled = True`, `CraftShopEnabled = True`, `PoliticsEnabled = True`, `PoliticsAllowWarOnLiveClans = False`, `SevenSignsEnabled = True`, `ManorEnabled = True`
+- **Living World & Persistence:** `ProgressionCeremonyEnabled = True`, `RaidCoordinatorEnabled = True`, `EventDirectorEnabled = True`, `MemoryPersistenceEnabled = True`, `MemoryPersistenceFile = data/phantom/state/phantom_memory.json`, `MemoryPersistenceFlushSec = 180`
+
+---
+
+## 3. GM Commands Reference
+
+| Command | Description |
+|---|---|
+| `//phantom telemetry` (or `//phantom_telemetry`) | Opens live `NpcHtmlMessage` telemetry dashboard (online count, CPU %, LOD tiers, TuringGuard score, personas, CPs, politics, economy, 7S/Manor, RB raids, progression ceremonies, events, persistence). |
+| `//phantom inspect <name>` (or `//phantom_inspect <name>`) | Opens per-phantom `NpcHtmlMessage` inspector (persona, LOD tier, combat strategy profile, CP role, clan & crest, top relationships, combat stats & vitals). |
+| `//phantom_spawn [count] [level] [town]` | Spawns phantoms (stored first, then Lv 1 race-village newbies; or test characters at a given level/town). |
+| `//phantom_despawn [count|all]` | Takes phantoms offline while keeping them stored in DB. |
+| `//phantom_info [name]` | Prints full system summary or single-phantom line to GM chat. |
+| `//phantom_goto <name>` | Teleports GM to the specified phantom. |
+| `//phantom_reload` | Hot-reloads `Phantom.ini`, chat templates, economy, spots, and world cache. |
+| `//phantom_event <raid|market|siege|oly|store|clans|status>` | Triggers or inspects endgame subsystems on demand. |
+| `//phantom_purge` | Despawns and permanently deletes all phantom characters and clans. |
+
+---
+
+## 4. How to Enable for Solo ZBT / Production
+
+1. **Solo ZBT (local testing, 35–100 phantoms):**
+   - In `dist/game/config/Custom/Phantom.ini`, set `Enabled = True` and `AutoSpawnCount = 60` (or `100`).
+   - Optionally set `ChatBrain = grok` and supply `GrokApiKey` locally (never commit keys).
+   - Start LoginServer and GameServer; inspect live behavior with `//phantom telemetry` and `//phantom inspect <name>`.
+2. **Production Live Server (150–400 phantoms):**
+   - Keep `PoliticsAllowWarOnLiveClans = False` and `LodEnabled = True`.
+   - Set `Enabled = True`, `AutoSpawnCount = 250` (scaled naturally by `DiurnalEnabled = True` across 24h), and `MemoryPersistenceEnabled = True` so phantom relationships and clan rivalries survive restarts.
