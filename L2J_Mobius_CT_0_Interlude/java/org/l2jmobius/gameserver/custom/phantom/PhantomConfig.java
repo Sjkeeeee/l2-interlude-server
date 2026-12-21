@@ -167,6 +167,13 @@ public final class PhantomConfig
 	public static int CHAT_TYPING_MIN_MS = 2000;
 	public static int CHAT_TYPING_MAX_MS = 6000;
 	
+	// Proximity LOD (Phase 2).
+	public static boolean LOD_ENABLED = true;
+	public static int LOD_MICRO_RADIUS = 3000;
+	public static int LOD_MESO_RADIUS = 9000;
+	public static double LOD_MESO_TICK_MULTIPLIER = 2.5;
+	public static double LOD_MACRO_TICK_MULTIPLIER = 5.5;
+	
 	// Server stages (Erica style).
 	public static boolean STAGE_ENABLED;
 	public static String STAGE_MODE;
@@ -413,6 +420,11 @@ public final class PhantomConfig
 		GEAR_VARIANCE_ENABLED = c.getBoolean("GearVarianceEnabled", true);
 		CHAT_TYPING_MIN_MS = Math.max(500, c.getInt("ChatTypingMinMs", 2000));
 		CHAT_TYPING_MAX_MS = Math.max(CHAT_TYPING_MIN_MS, c.getInt("ChatTypingMaxMs", 6000));
+		LOD_ENABLED = c.getBoolean("LodEnabled", true);
+		LOD_MICRO_RADIUS = Math.max(500, c.getInt("LodMicroRadius", 3000));
+		LOD_MESO_RADIUS = Math.max(LOD_MICRO_RADIUS + 500, c.getInt("LodMesoRadius", 9000));
+		LOD_MESO_TICK_MULTIPLIER = Math.max(1.0, c.getDouble("LodMesoTickMultiplier", 2.5));
+		LOD_MACRO_TICK_MULTIPLIER = Math.max(LOD_MESO_TICK_MULTIPLIER, c.getDouble("LodMacroTickMultiplier", 5.5));
 		
 				PhantomEndgame.load(c);
 	}

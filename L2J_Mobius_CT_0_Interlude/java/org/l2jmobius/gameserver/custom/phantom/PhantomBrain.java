@@ -13,6 +13,7 @@ import org.l2jmobius.commons.util.Rnd;
 import org.l2jmobius.gameserver.ai.Intention;
 import org.l2jmobius.gameserver.custom.phantom.chat.ChatEvent;
 import org.l2jmobius.gameserver.custom.phantom.chat.PhantomChatRouter;
+import org.l2jmobius.gameserver.custom.phantom.combat.PhantomCombatEngine;
 import org.l2jmobius.gameserver.entity.Location;
 import org.l2jmobius.gameserver.entity.World;
 import org.l2jmobius.gameserver.entity.actor.Player;
@@ -70,6 +71,7 @@ public class PhantomBrain
 	private final Deque<PhantomWorld.Poi> _errandKinds = new ArrayDeque<>();
 	private final Deque<Npc> _errandNpcs = new ArrayDeque<>();
 	private final PhantomPersona _persona;
+	private volatile PhantomLodManager.LodTier _lodTier = PhantomLodManager.LodTier.MICRO;
 	private long _sessionUntil;
 	private long _townAfkUntil;
 	private long _lootReadyAt;
@@ -167,6 +169,11 @@ public class PhantomBrain
 	public PhantomPersona getPersona()
 	{
 		return _persona;
+	}
+	
+	public PhantomLodManager.LodTier getLodTier()
+	{
+		return _lodTier;
 	}
 	
 	public boolean isSessionExpired(long now)
@@ -390,6 +397,8 @@ public class PhantomBrain
 		{
 			return;
 		}
+		final boolean inPvp = (_pvpAttacker != null) && (now < _pvpAttackerUntil);
+		_lodTier = PhantomLodManager.getInstance().evaluateAndRecord(_player, inPvp);
 		try
 		{
 			think(now);
@@ -411,6 +420,10 @@ public class PhantomBrain
 		else if ((_state == State.TOWN) || (_state == State.REST) || (_state == State.DEAD) || (_state == State.SHOP))
 		{
 			delay *= 2;
+		}
+		if (!_walker.isActive())
+		{
+			delay = PhantomLodManager.scaleDelayMs(delay, _lodTier);
 		}
 		_nextThink = now + delay;
 	}
@@ -962,6 +975,10 @@ public class PhantomBrain
 		{
 			if (_target.isDead())
 			{
+				if (_target.isSweepActive() && (_target.getSpoilerObjectId() == _player.getObjectId()))
+				{
+					PhantomCombatEngine.getInstance().execute(_player, _target, _persona, _lodTier, false, now);
+				}
 				_kills++;
 				_lootReadyAt = now + computeLootDelayMs();
 			}
@@ -1191,7 +1208,11 @@ public class PhantomBrain
 			return;
 		}
 		final long now = System.currentTimeMillis();
-		if (PhantomConfig.RANGED_KITE_ENABLED && isRangedClass(_player) && (now >= _nextKiteAt) && (_player.calculateDistance2D(mob) < PhantomConfig.RANGED_KITE_MIN_DIST))
+		if (PhantomCombatEngine.getInstance().execute(_player, mob, _persona, _lodTier, mob instanceof Player, now))
+		{
+			return;
+		}
+		if ((_lodTier != PhantomLodManager.LodTier.MACRO) && PhantomConfig.RANGED_KITE_ENABLED && isRangedClass(_player) && (now >= _nextKiteAt) && (_player.calculateDistance2D(mob) < PhantomConfig.RANGED_KITE_MIN_DIST))
 		{
 			final Location kiteLoc = computeKiteLocation(_player, mob, PhantomConfig.RANGED_KITE_STEP_DIST);
 			if (kiteLoc != null)
