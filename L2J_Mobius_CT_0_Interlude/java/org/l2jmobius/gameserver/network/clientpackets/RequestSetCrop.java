@@ -102,7 +102,7 @@ public class RequestSetCrop extends ClientPacket
 		for (CropProcure cp : _items)
 		{
 			final Seed s = manor.getSeedByCrop(cp.getId(), _manorId);
-			if ((s != null) && (cp.getStartAmount() <= s.getCropLimit()) && (cp.getPrice() >= s.getCropMinPrice()) && (cp.getPrice() <= s.getCropMaxPrice()))
+			if ((s != null) && ((cp.getReward() == 1) || (cp.getReward() == 2)) && (cp.getStartAmount() <= s.getCropLimit()) && (cp.getPrice() >= s.getCropMinPrice()) && (cp.getPrice() <= s.getCropMaxPrice()))
 			{
 				list.add(cp);
 			}

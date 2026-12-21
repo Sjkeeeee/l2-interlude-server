@@ -101,7 +101,7 @@ public class RequestSetSeed extends ClientPacket
 		for (SeedProduction sp : _items)
 		{
 			final Seed s = manor.getSeed(sp.getId());
-			if ((s != null) && (sp.getStartAmount() <= s.getSeedLimit()) && (sp.getPrice() >= s.getSeedMinPrice()) && (sp.getPrice() <= s.getSeedMaxPrice()))
+			if ((s != null) && (s.getCastleId() == _manorId) && (sp.getStartAmount() <= s.getSeedLimit()) && (sp.getPrice() >= s.getSeedMinPrice()) && (sp.getPrice() <= s.getSeedMaxPrice()))
 			{
 				list.add(sp);
 			}
