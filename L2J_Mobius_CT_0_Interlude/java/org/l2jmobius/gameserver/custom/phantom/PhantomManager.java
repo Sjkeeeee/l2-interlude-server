@@ -27,6 +27,7 @@ import org.l2jmobius.commons.util.Rnd;
 import org.l2jmobius.gameserver.custom.phantom.chat.ChatEvent;
 import org.l2jmobius.gameserver.custom.phantom.chat.PhantomChat;
 import org.l2jmobius.gameserver.custom.phantom.chat.PhantomChatRouter;
+import org.l2jmobius.gameserver.custom.phantom.combat.PhantomCombatEngine;
 import org.l2jmobius.gameserver.data.sql.CharInfoTable;
 import org.l2jmobius.gameserver.data.xml.ExperienceData;
 import org.l2jmobius.gameserver.data.xml.InitialEquipmentData;
@@ -424,6 +425,8 @@ public final class PhantomManager
 		lines.add("Phantoms: " + PhantomClans.stats());
 		lines.add("Phantoms: " + PhantomStage.status());
 		lines.add("Phantoms: " + PhantomEndgame.stats());
+		lines.add("Phantoms: " + PhantomLodManager.getInstance().stats());
+		lines.add("Phantoms: " + PhantomCombatEngine.getInstance().stats());
 		for (String raid : PhantomEndgame.raidSummary())
 		{
 			lines.add("Phantoms: raid " + raid);
@@ -802,6 +805,8 @@ public final class PhantomManager
 		_byName.remove(p.getName().toLowerCase());
 		_claims.values().removeIf(v -> v == p.getObjectId());
 		PhantomChatRouter.getInstance().forget(p.getObjectId());
+		PhantomLodManager.getInstance().remove(p.getObjectId());
+		PhantomCombatEngine.getInstance().remove(p.getObjectId());
 		try
 		{
 			if (p.isSitting())
@@ -827,6 +832,8 @@ public final class PhantomManager
 	public int purge()
 	{
 		despawn(-1);
+		PhantomLodManager.getInstance().clear();
+		PhantomCombatEngine.getInstance().clear();
 		loadStored();
 		final int clans = PhantomClans.destroyAll();
 		if (clans > 0)

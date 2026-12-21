@@ -45,6 +45,7 @@ public final class PhantomTaskManager implements Runnable
 		try
 		{
 			final long now = System.currentTimeMillis();
+			PhantomLodManager.getInstance().refreshIfStale(now, 1500L);
 			for (PhantomBrain brain : PhantomManager.getInstance().getActive())
 			{
 				if (now >= brain._nextThink)
