@@ -44,7 +44,15 @@ import org.l2jmobius.gameserver.entity.item.instance.Item;
 import org.l2jmobius.gameserver.geoengine.GeoEngine;
 import org.l2jmobius.gameserver.mechanics.events.Containers;
 import org.l2jmobius.gameserver.mechanics.events.EventType;
+import java.time.LocalTime;
+
+import org.l2jmobius.gameserver.entity.WorldObject;
+import org.l2jmobius.gameserver.entity.actor.Creature;
+import org.l2jmobius.gameserver.mechanics.effects.EffectType;
+import org.l2jmobius.gameserver.mechanics.events.holders.actor.creature.OnCreatureDamageReceived;
+import org.l2jmobius.gameserver.mechanics.events.holders.actor.creature.OnCreatureSkillUse;
 import org.l2jmobius.gameserver.mechanics.events.holders.actor.player.OnPlayerChat;
+import org.l2jmobius.gameserver.mechanics.skill.Skill;
 import org.l2jmobius.gameserver.mechanics.events.listeners.ConsumerEventListener;
 import org.l2jmobius.gameserver.network.Disconnection;
 import org.l2jmobius.gameserver.network.GameClient;
@@ -88,7 +96,18 @@ public final class PhantomManager
 	};
 	private static final String[] NICKS =
 	{
-		"Vasya", "Petya", "Dimon", "Kostik", "Lexa", "Sanya", "Vovan", "Serega", "Tolik", "Maks", "Zheka", "Artem", "Nastya", "Katya", "Lena", "Olya", "Masha", "Tanya", "Dasha", "Ivan", "Igor", "Oleg", "Pavel", "Roma", "Kirill", "Denis", "Nikita", "Nagibator", "Tankist", "Kolyan", "Sanek", "Pechenka", "Medved", "Bratan", "Valera", "Grisha"
+		"Vasya", "Dimon", "Kostik", "Lexa", "Sanya", "Vovan", "Serega", "Tolik", "Maks", "Zheka", "Artem",
+		"Nastya", "Katya", "Lena", "Olya", "Masha", "Tanya", "Dasha", "Alina", "Vika", "Ksenia", "Yulia",
+		"Ivan", "Igor", "Oleg", "Pavel", "Roma", "Kirill", "Denis", "Nikita", "Andrey", "Anton", "Vlad", "Egor",
+		"Kolyan", "Sanek", "Pechenka", "Medved", "Valera", "Grisha", "Stas", "Gleb", "Timur", "Ruslan", "Slava",
+		"Kira", "Mila", "Nika", "Lera", "Rina", "Sava", "Misha", "Borya", "Zahar", "Fedor", "Semen"
+	};
+	private static final String[] INTERLUDE_HANDLES =
+	{
+		"Kain", "Frey", "Vex", "Nox", "Riven", "Kael", "Soren", "Lyra", "Talia", "Dante", "Orin", "Bram",
+		"Korsar", "Buran", "Sokol", "Volk", "Tuman", "Veter", "Grom", "Luch", "Rys", "Bars", "Klen", "Yastreb",
+		"Zefir", "Kaktus", "Shaman", "Balkon", "Kefir", "Pelmen", "Kotyara", "Liska", "Puma", "Kobra",
+		"Valkyrie", "Templar", "Reaper", "Phantom", "Warden", "Nomad", "Vagrant", "Corsair", "Paladin", "Strider"
 	};
 	
 	/** objectId -> brain of every phantom in the world. */
@@ -110,6 +129,7 @@ public final class PhantomManager
 	private final AtomicInteger _moveBudget = new AtomicInteger();
 	private volatile long _moveSecond;
 	public final AtomicLong movesDeferred = new AtomicLong();
+	private volatile int _targetPopulation;
 	private boolean _initialized;
 	
 	private PhantomManager()
@@ -132,10 +152,17 @@ public final class PhantomManager
 		
 		// Chat hook: a live player writing a phantom's name nearby (or in shout / trade) is a direct address.
 		Containers.Global().addListener(new ConsumerEventListener(Containers.Global(), EventType.ON_PLAYER_CHAT, (OnPlayerChat event) -> onPlayerChat(event), this));
+		Containers.Global().addListener(new ConsumerEventListener(Containers.Global(), EventType.ON_CREATURE_SKILL_USE, (OnCreatureSkillUse event) -> onCreatureSkillUse(event), this));
+		Containers.Global().addListener(new ConsumerEventListener(Containers.Global(), EventType.ON_CREATURE_DAMAGE_RECEIVED, (OnCreatureDamageReceived event) -> onCreatureDamageReceived(event), this));
 		
 		PhantomTaskManager.getInstance().start();
 		ThreadPool.scheduleAtFixedRate(this::chatTick, 20_000L, PhantomConfig.CHAT_TICK_SEC * 1000L);
 		ThreadPool.scheduleAtFixedRate(PhantomClans::tick, 90_000L, 60_000L);
+		if (PhantomConfig.DIURNAL_ENABLED)
+		{
+			final long diurnalMs = Math.max(1, PhantomConfig.DIURNAL_CHECK_MINUTES) * 60_000L;
+			ThreadPool.scheduleAtFixedRate(this::diurnalTick, diurnalMs, diurnalMs);
+		}
 		PhantomEndgame.start();
 		
 		if (PhantomConfig.STATS_LOG_MINUTES > 0)
@@ -210,6 +237,7 @@ public final class PhantomManager
 	 */
 	public int openingWave(int count)
 	{
+		_targetPopulation = Math.max(_targetPopulation, Math.min(count, PhantomConfig.MAX_COUNT));
 		final int room = Math.max(0, PhantomConfig.MAX_COUNT - _active.size() - _pending.get());
 		final int n = Math.min(count, room);
 		final long ramp = Math.max(10_000L, PhantomConfig.OPENING_RAMP_MINUTES * 60_000L);
@@ -379,7 +407,14 @@ public final class PhantomManager
 		final PhantomTaskManager tm = PhantomTaskManager.getInstance();
 		final PhantomChatRouter r = PhantomChatRouter.getInstance();
 		final List<String> lines = new ArrayList<>(9);
+		final World.OnlineBreakdown ob = World.getOnlineBreakdown();
+		final Map<PhantomPersona.Archetype, Integer> personas = new EnumMap<>(PhantomPersona.Archetype.class);
+		for (PhantomBrain b : _active.values())
+		{
+			personas.merge(b.getPersona().archetype(), 1, Integer::sum);
+		}
 		lines.add("Phantoms: " + stats());
+		lines.add("Phantoms: onlineBreakdown livePlayers=" + ob.livePlayers() + " liveGm=" + ob.liveGmPlayers() + " phantoms=" + ob.phantoms() + " offlineTraders=" + ob.offlineTraders() + " total=" + ob.total() + " personas=" + personas);
 		lines.add("Phantoms: states=" + states + " kills=" + kills + " deaths=" + deaths + " pickups=" + pickups + " potions=" + potions + " trips=" + trips);
 		lines.add(String.format("Phantoms: decisions=%d, decision CPU %.2f%% of one core", tm.thinks.get(), tm.thinkLoad() * 100));
 		lines.add("Phantoms: chat ambient=" + r.ambientLines.get() + " template=" + r.templateReplies.get() + " llm=" + r.llmCalls.get() + " llmFallback=" + r.llmFallbacks.get() + " llmDenied=" + r.llmDenied.get() + " brain=" + PhantomConfig.CHAT_BRAIN + " (" + r.getLlmBrain().name() + " available=" + r.getLlmBrain().isAvailable() + ")");
@@ -651,25 +686,44 @@ public final class PhantomManager
 	
 	private static String generateName()
 	{
-		for (int attempt = 0; attempt < 60; attempt++)
+		for (int attempt = 0; attempt < 80; attempt++)
 		{
 			String name;
 			final int style = Rnd.get(100);
-			if (style < 40)
+			if (style < 34)
 			{
-				name = SYL_A[Rnd.get(SYL_A.length)] + SYL_B[Rnd.get(SYL_B.length)] + (Rnd.get(3) == 0 ? SYL_B[Rnd.get(SYL_B.length)] : "") + SYL_C[Rnd.get(SYL_C.length)];
+				// Natural fantasy syllable name.
+				name = SYL_A[Rnd.get(SYL_A.length)] + SYL_B[Rnd.get(SYL_B.length)] + (Rnd.get(3) == 0 ? SYL_B[Rnd.get(SYL_B.length)] : "") + (Rnd.get(3) == 0 ? SYL_C[Rnd.get(SYL_C.length)] : "");
 			}
-			else if (style < 70)
+			else if (style < 62)
 			{
-				name = WORD_A[Rnd.get(WORD_A.length)] + WORD_B[Rnd.get(WORD_B.length)] + (Rnd.get(4) == 0 ? String.valueOf(Rnd.get(1, 100)) : "");
+				// Authentic Interlude handle with optional short suffix.
+				final String base = INTERLUDE_HANDLES[Rnd.get(INTERLUDE_HANDLES.length)];
+				final int mod = Rnd.get(100);
+				if (mod < 45)
+				{
+					name = base;
+				}
+				else if (mod < 75)
+				{
+					name = base + Rnd.get(10, 99);
+				}
+				else
+				{
+					name = base + SYL_B[Rnd.get(SYL_B.length)];
+				}
 			}
-			else if (style < 92)
+			else if (style < 82)
 			{
-				name = NICKS[Rnd.get(NICKS.length)] + (Rnd.nextBoolean() ? String.valueOf(Rnd.get(1, 2011)) : SYL_C[Rnd.get(SYL_C.length)]);
+				// Two-word compound player nick.
+				name = WORD_A[Rnd.get(WORD_A.length)] + WORD_B[Rnd.get(WORD_B.length)] + (Rnd.get(5) == 0 ? String.valueOf(Rnd.get(1, 99)) : "");
 			}
 			else
 			{
-				name = "x" + WORD_B[Rnd.get(WORD_B.length)] + "x";
+				// Human Russian/CIS nickname with subtle suffix (avoiding 4-digit bot years).
+				final String nick = NICKS[Rnd.get(NICKS.length)];
+				final int mod = Rnd.get(100);
+				name = mod < 35 ? nick : (mod < 75 ? nick + Rnd.get(10, 99) : nick + SYL_C[Rnd.get(SYL_C.length)]);
 			}
 			name = name.replaceAll("[^A-Za-z0-9]", "");
 			if ((name.length() < 3) || (name.length() > 16) || CharInfoTable.getInstance().doesCharNameExist(name))
@@ -1031,6 +1085,155 @@ public final class PhantomManager
 	public void onPartyInvite(Player requestor, Player phantom)
 	{
 		PhantomParty.onInvite(requestor, phantom);
+	}
+	
+	/**
+	 * Smooth 24-hour diurnal online curve: staggers organic logins and logouts so online count rises in prime-time
+	 * and tapers naturally at night, respecting character session durations and avoiding mid-combat despawns.
+	 */
+	private void diurnalTick()
+	{
+		if (!PhantomConfig.DIURNAL_ENABLED || (_targetPopulation <= 0))
+		{
+			return;
+		}
+		final int hour = LocalTime.now().getHour();
+		final int desired = PhantomPersona.targetOnlineCount(_targetPopulation, hour);
+		final int current = _active.size();
+		final int pending = _pending.get();
+		final long now = System.currentTimeMillis();
+		if (current > (desired + 2))
+		{
+			final int toDrop = Math.min(3, current - desired);
+			final List<PhantomBrain> candidates = new ArrayList<>();
+			for (PhantomBrain b : _active.values())
+			{
+				final PhantomBrain.State st = b.getState();
+				if (((st == PhantomBrain.State.TOWN) || (st == PhantomBrain.State.REST)) && !b.getPlayer().isInCombat() && !b.getPlayer().isInParty())
+				{
+					candidates.add(b);
+				}
+			}
+			// Prefer session-expired or lowest hour-affinity phantoms first.
+			candidates.sort((a, b) ->
+			{
+				final boolean ea = a.isSessionExpired(now);
+				final boolean eb = b.isSessionExpired(now);
+				if (ea != eb)
+				{
+					return ea ? -1 : 1;
+				}
+				return Double.compare(a.getPersona().activityAffinity(hour), b.getPersona().activityAffinity(hour));
+			});
+			int dropped = 0;
+			for (PhantomBrain b : candidates)
+			{
+				if (dropped >= toDrop)
+				{
+					break;
+				}
+				// Trader personas occasionally transition to a private store in town instead of logging out.
+				if ((b.getPersona().archetype() == PhantomPersona.Archetype.TRADER_CRAFTER) && PhantomConfig.SHOP_ENABLED && !b.getPlayer().isInStoreMode() && (Rnd.get(100) < 35))
+				{
+					continue;
+				}
+				despawn(b);
+				dropped++;
+			}
+		}
+		else if ((current + pending) < (desired - 2))
+		{
+			final int toAdd = Math.min(3, desired - (current + pending));
+			for (int i = 0; i < toAdd; i++)
+			{
+				queue(null, 0, PhantomPersona.humanDelayMs(5_000L, 45_000L));
+			}
+		}
+	}
+	
+	/** Detects when a live player buffs, heals, or resurrects a phantom and triggers a human-like thank-you reaction. */
+	private void onCreatureSkillUse(OnCreatureSkillUse event)
+	{
+		if (!PhantomConfig.SOCIAL_REACTION_ENABLED || _active.isEmpty())
+		{
+			return;
+		}
+		final Creature caster = event.getCaster();
+		if (!(caster instanceof Player realPlayer) || isPhantom(realPlayer))
+		{
+			return;
+		}
+		final Skill skill = event.getSkill();
+		if ((skill == null) || skill.isDebuff())
+		{
+			return;
+		}
+		final boolean helpful = skill.hasEffectType(EffectType.HEAL, EffectType.CPHEAL, EffectType.MANAHEAL_BY_LEVEL, EffectType.MANAHEAL_PERCENT, EffectType.RESURRECTION, EffectType.RESURRECTION_SPECIAL, EffectType.BUFF);
+		if (!helpful)
+		{
+			return;
+		}
+		final Creature primary = event.getTarget();
+		if ((primary instanceof Player p) && isPhantom(p))
+		{
+			final PhantomBrain brain = _active.get(p.getObjectId());
+			if (brain != null)
+			{
+				brain.onHelpfulSkillFromPlayer(realPlayer, skill);
+			}
+			return;
+		}
+		final Collection<WorldObject> targets = event.getTargets();
+		if (targets != null)
+		{
+			for (WorldObject obj : targets)
+			{
+				if ((obj instanceof Player p) && isPhantom(p))
+				{
+					final PhantomBrain brain = _active.get(p.getObjectId());
+					if (brain != null)
+					{
+						brain.onHelpfulSkillFromPlayer(realPlayer, skill);
+						return;
+					}
+				}
+			}
+		}
+	}
+	
+	/** Detects live player PvP attacks on phantoms and KS hits on a phantom's claimed monster. */
+	private void onCreatureDamageReceived(OnCreatureDamageReceived event)
+	{
+		if (_active.isEmpty())
+		{
+			return;
+		}
+		final Creature attacker = event.getAttacker();
+		if (!(attacker instanceof Player realPlayer) || isPhantom(realPlayer))
+		{
+			return;
+		}
+		final Creature target = event.getTarget();
+		if ((target instanceof Player victim) && isPhantom(victim))
+		{
+			final PhantomBrain brain = _active.get(victim.getObjectId());
+			if (brain != null)
+			{
+				brain.onPlayerAttackedMe(realPlayer);
+			}
+		}
+		else if (target instanceof Monster mob)
+		{
+			final Integer ownerId = _claims.get(mob.getObjectId());
+			if (ownerId != null)
+			{
+				final PhantomBrain brain = _active.get(ownerId);
+				if (brain != null)
+				{
+					brain.onPlayerHitMyTarget(realPlayer, mob);
+				}
+			}
+		}
 	}
 	
 	/** Global chat listener: a live player wrote a nearby phantom's name in general chat, or any phantom's name in shout / trade. */

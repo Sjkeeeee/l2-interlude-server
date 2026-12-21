@@ -116,7 +116,6 @@ public final class PhantomChatRouter
 			answer = CompletableFuture.completedFuture(_template.answer(event));
 		}
 		
-		final long typing = Rnd.get(PhantomConfig.CHAT_REPLY_MIN_MS, PhantomConfig.CHAT_REPLY_MAX_MS);
 		answer.thenAccept(line ->
 		{
 			if ((line == null) || line.isBlank())
@@ -124,8 +123,25 @@ public final class PhantomChatRouter
 				return;
 			}
 			remember(key, phantom.getName() + ": " + line);
+			final long typing = computeTypingDelayMs(line);
 			ThreadPool.schedule(() -> deliver(event, line), typing);
 		});
+	}
+	
+	/**
+	 * Realistic human typing delay proportional to message length (2-6 seconds by default, with small natural jitter).
+	 * Applies to both TemplateBrain and GrokBrain replies.
+	 * @param line message text
+	 * @return typing delay in ms
+	 */
+	public static long computeTypingDelayMs(String line)
+	{
+		final int minMs = Math.max(500, PhantomConfig.CHAT_TYPING_MIN_MS > 0 ? PhantomConfig.CHAT_TYPING_MIN_MS : 2000);
+		final int maxMs = Math.max(minMs, PhantomConfig.CHAT_TYPING_MAX_MS > 0 ? PhantomConfig.CHAT_TYPING_MAX_MS : 6000);
+		final int len = line == null ? 0 : line.trim().length();
+		// ~1.3s base reaction + ~68ms per char (~3.5 chars/sec reading + typing) + slight jitter.
+		final long base = 1300L + (len * 68L) + Rnd.get(-250, 450);
+		return Math.max(minMs, Math.min(maxMs, base));
 	}
 	
 	private void deliver(ChatEvent event, String line)

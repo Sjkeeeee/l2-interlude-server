@@ -144,6 +144,29 @@ public final class PhantomConfig
 	public static int CLAN_CHAT_PER_MINUTE;
 	public static int CLAN_MAX_LEVEL;
 	
+	// Human-like AI (personas, diurnal curve, town errands, social reactions, combat kiting, loot/typing delays).
+	public static boolean DIURNAL_ENABLED = true;
+	public static int DIURNAL_NIGHT_MIN_PERCENT = 25;
+	public static int DIURNAL_DAY_BASE_PERCENT = 70;
+	public static int DIURNAL_PRIME_PEAK_PERCENT = 100;
+	public static int DIURNAL_PRIME_START_HOUR = 18;
+	public static int DIURNAL_PRIME_END_HOUR = 23;
+	public static int DIURNAL_CHECK_MINUTES = 5;
+	public static int TOWN_ERRAND_WAIT_MIN_SEC = 8;
+	public static int TOWN_ERRAND_WAIT_MAX_SEC = 35;
+	public static int TOWN_AFK_MIN_SEC = 20;
+	public static int TOWN_AFK_MAX_SEC = 90;
+	public static boolean SOCIAL_REACTION_ENABLED = true;
+	public static int SOCIAL_REACTION_COOLDOWN_SEC = 45;
+	public static int LOOT_DELAY_MIN_MS = 350;
+	public static int LOOT_DELAY_MAX_MS = 1400;
+	public static boolean RANGED_KITE_ENABLED = true;
+	public static int RANGED_KITE_MIN_DIST = 175;
+	public static int RANGED_KITE_STEP_DIST = 260;
+	public static boolean GEAR_VARIANCE_ENABLED = true;
+	public static int CHAT_TYPING_MIN_MS = 2000;
+	public static int CHAT_TYPING_MAX_MS = 6000;
+	
 	// Server stages (Erica style).
 	public static boolean STAGE_ENABLED;
 	public static String STAGE_MODE;
@@ -368,7 +391,30 @@ public final class PhantomConfig
 				}
 			}
 		}
-		PhantomEndgame.load(c);
+		// Human-like AI settings.
+		DIURNAL_ENABLED = c.getBoolean("DiurnalEnabled", true);
+		DIURNAL_NIGHT_MIN_PERCENT = Math.max(5, Math.min(100, c.getInt("DiurnalNightMinPercent", 25)));
+		DIURNAL_DAY_BASE_PERCENT = Math.max(DIURNAL_NIGHT_MIN_PERCENT, Math.min(100, c.getInt("DiurnalDayBasePercent", 70)));
+		DIURNAL_PRIME_PEAK_PERCENT = Math.max(DIURNAL_DAY_BASE_PERCENT, Math.min(100, c.getInt("DiurnalPrimePeakPercent", 100)));
+		DIURNAL_PRIME_START_HOUR = Math.max(0, Math.min(23, c.getInt("DiurnalPrimeStartHour", 18)));
+		DIURNAL_PRIME_END_HOUR = Math.max(DIURNAL_PRIME_START_HOUR, Math.min(23, c.getInt("DiurnalPrimeEndHour", 23)));
+		DIURNAL_CHECK_MINUTES = Math.max(1, c.getInt("DiurnalCheckMinutes", 5));
+		TOWN_ERRAND_WAIT_MIN_SEC = Math.max(2, c.getInt("TownErrandWaitMinSec", 8));
+		TOWN_ERRAND_WAIT_MAX_SEC = Math.max(TOWN_ERRAND_WAIT_MIN_SEC, c.getInt("TownErrandWaitMaxSec", 35));
+		TOWN_AFK_MIN_SEC = Math.max(5, c.getInt("TownAfkMinSec", 20));
+		TOWN_AFK_MAX_SEC = Math.max(TOWN_AFK_MIN_SEC, c.getInt("TownAfkMaxSec", 90));
+		SOCIAL_REACTION_ENABLED = c.getBoolean("SocialReactionEnabled", true);
+		SOCIAL_REACTION_COOLDOWN_SEC = Math.max(5, c.getInt("SocialReactionCooldownSec", 45));
+		LOOT_DELAY_MIN_MS = Math.max(50, c.getInt("LootDelayMinMs", 350));
+		LOOT_DELAY_MAX_MS = Math.max(LOOT_DELAY_MIN_MS, c.getInt("LootDelayMaxMs", 1400));
+		RANGED_KITE_ENABLED = c.getBoolean("RangedKiteEnabled", true);
+		RANGED_KITE_MIN_DIST = Math.max(60, c.getInt("RangedKiteMinDist", 175));
+		RANGED_KITE_STEP_DIST = Math.max(100, c.getInt("RangedKiteStepDist", 260));
+		GEAR_VARIANCE_ENABLED = c.getBoolean("GearVarianceEnabled", true);
+		CHAT_TYPING_MIN_MS = Math.max(500, c.getInt("ChatTypingMinMs", 2000));
+		CHAT_TYPING_MAX_MS = Math.max(CHAT_TYPING_MIN_MS, c.getInt("ChatTypingMaxMs", 6000));
+		
+				PhantomEndgame.load(c);
 	}
 	
 	private static int[] ints(String value)
