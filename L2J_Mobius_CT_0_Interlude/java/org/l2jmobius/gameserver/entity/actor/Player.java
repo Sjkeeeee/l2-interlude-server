@@ -9481,9 +9481,37 @@ public class Player extends Playable
 	{
 		final Cubic cubic = new Cubic(this, cubicId, level, (int) cubicPower, cubicDelay, cubicSkillChance, cubicMaxCount, cubicDuration, givenByOther);
 		final Cubic oldCubic = _cubics.put(cubicId, cubic);
+		if (oldCubic != null)
+		{
+			oldCubic.stopAction();
+			oldCubic.cancelDisappear();
+		}
 		_cubicOrder.remove(cubicId);
 		_cubicOrder.add(cubicId);
 		return oldCubic;
+	}
+	
+	/**
+	 * Remove a specific cubic instance only if it is still the active entry for its ID.
+	 * Prevents a stale disappear task from evicting a newly replaced cubic of the same ID.
+	 * @param cubic the exact cubic instance to remove
+	 * @return {@code true} if that instance was active and removed
+	 */
+	public boolean removeCubic(Cubic cubic)
+	{
+		if (cubic == null)
+		{
+			return false;
+		}
+		
+		if (_cubics.remove(cubic.getId(), cubic))
+		{
+			_cubicOrder.remove(cubic.getId());
+			cubic.stopAction();
+			cubic.cancelDisappear();
+			return true;
+		}
+		return false;
 	}
 	
 	/**
