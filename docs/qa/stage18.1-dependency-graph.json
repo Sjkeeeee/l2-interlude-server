@@ -1,0 +1,214 @@
+{
+  "dynamic_unknown_resolutions": {
+    "note": "Runtime spawns, variable template lookups, quest state branches, and DB/global-var gates require live/harness execution.",
+    "pattern_file_hits": {
+      "runtime_addSpawn": 70,
+      "runtime_global_var_or_db": 8,
+      "runtime_quest_state_branch": 325
+    },
+    "script_files_scanned": 437,
+    "status": "DYNAMIC_UNKNOWN"
+  },
+  "edges": {
+    "npc_to_minion": {
+      "invalid": 0,
+      "invalid_samples": [],
+      "status": "VALID",
+      "valid": 536
+    },
+    "npc_to_skill": {
+      "invalid": 0,
+      "invalid_samples": [],
+      "status": "VALID",
+      "valid": 28191
+    },
+    "skill_to_effect": {
+      "invalid": 0,
+      "invalid_samples": [],
+      "status": "VALID",
+      "valid": 2578
+    },
+    "spawn_to_npc": {
+      "invalid": 0,
+      "status": "VALID",
+      "valid": 3064
+    },
+    "stage_to_boss": {
+      "invalid": 0,
+      "invalid_samples": [],
+      "status": "VALID",
+      "valid": 15
+    },
+    "stage_to_zone": {
+      "invalid": 0,
+      "invalid_samples": [],
+      "status": "VALID",
+      "valid": 10
+    }
+  },
+  "nodes": {
+    "ai_scripts": 91,
+    "effect_handlers": 146,
+    "npc_templates": 6543,
+    "quest_scripts": 346,
+    "skills": 2694,
+    "spawn_entries": 21749,
+    "zones_total": 2536,
+    "zones_with_id": 114
+  },
+  "schema_version": 1,
+  "scope_disclaimer": "Static dependency graph only (MT18-006/MT18-007). Dynamic script/SQL/reflection bindings are explicitly separated as DYNAMIC_UNKNOWN; static validity never proves 100% live gameplay behavior.",
+  "stage_readiness": [
+    {
+      "level_cap": 39,
+      "max_grade": "D",
+      "qa_harnesses": [
+        "Stage15StatsAndEffectsTest",
+        "Stage16DropsAndSpoilTest",
+        "Stage17NpcInventoryAndAiQaTest",
+        "Stage18NpcGroupsDependenciesTest"
+      ],
+      "stage": "D",
+      "status": "ACTIVE_DEFAULT"
+    },
+    {
+      "level_cap": 51,
+      "max_grade": "C",
+      "qa_harnesses": [
+        "Stage17ProgressionEventsStagesTest",
+        "Stage18NpcGroupsDependenciesTest"
+      ],
+      "stage": "C",
+      "status": "READY_LOCKED_BY_DEFAULT",
+      "unlocked_bosses": [
+        29001,
+        29006,
+        29014
+      ],
+      "unlocked_zones": [
+        12012,
+        79001
+      ]
+    },
+    {
+      "level_cap": 60,
+      "max_grade": "B",
+      "qa_harnesses": [
+        "Stage17ProgressionEventsStagesTest"
+      ],
+      "stage": "B",
+      "status": "READY_LOCKED_BY_DEFAULT",
+      "unlocked_bosses": [
+        29022
+      ],
+      "unlocked_zones": [
+        70053
+      ]
+    },
+    {
+      "level_cap": 75,
+      "max_grade": "A",
+      "qa_harnesses": [
+        "Stage17ProgressionEventsStagesTest"
+      ],
+      "stage": "A",
+      "status": "READY_LOCKED_BY_DEFAULT",
+      "unlocked_bosses": [
+        29020,
+        29025,
+        29065
+      ],
+      "unlocked_zones": [
+        70051,
+        70049
+      ]
+    },
+    {
+      "level_cap": 80,
+      "max_grade": "S",
+      "qa_harnesses": [
+        "Stage17ProgressionEventsStagesTest",
+        "Stage17StabilityAndIntegrityTest"
+      ],
+      "stage": "S",
+      "status": "READY_LOCKED_BY_DEFAULT",
+      "unlocked_bosses": [
+        29019,
+        29066,
+        29067,
+        29068,
+        29028,
+        29045,
+        29046,
+        29047
+      ],
+      "unlocked_zones": [
+        70050,
+        70052,
+        70054,
+        79002,
+        79003
+      ]
+    }
+  ],
+  "subsystem_cycles": [],
+  "subsystem_dag": {
+    "castle_sieges": [
+      "manor_and_castles",
+      "geodata_pathfinding",
+      "combat_formulas_and_enchant"
+    ],
+    "combat_formulas_and_enchant": [
+      "skills_and_effects"
+    ],
+    "core_world_clock": [],
+    "drops_spoil_and_economy": [
+      "npc_templates_and_spawns",
+      "combat_formulas_and_enchant"
+    ],
+    "geodata_pathfinding": [
+      "core_world_clock"
+    ],
+    "manor_and_castles": [
+      "drops_spoil_and_economy",
+      "npc_templates_and_spawns"
+    ],
+    "npc_ai_and_group_formation": [
+      "npc_templates_and_spawns",
+      "geodata_pathfinding",
+      "skills_and_effects"
+    ],
+    "npc_templates_and_spawns": [
+      "core_world_clock",
+      "geodata_pathfinding"
+    ],
+    "olympiad_and_noblesse": [
+      "combat_formulas_and_enchant",
+      "quests_and_class_transfers"
+    ],
+    "quests_and_class_transfers": [
+      "npc_templates_and_spawns",
+      "drops_spoil_and_economy"
+    ],
+    "raids_and_epic_bosses": [
+      "npc_ai_and_group_formation",
+      "drops_spoil_and_economy",
+      "quests_and_class_transfers"
+    ],
+    "server_stage_progression": [
+      "npc_templates_and_spawns",
+      "drops_spoil_and_economy",
+      "raids_and_epic_bosses",
+      "quests_and_class_transfers",
+      "olympiad_and_noblesse",
+      "castle_sieges"
+    ],
+    "seven_signs_and_festival": [
+      "drops_spoil_and_economy",
+      "npc_templates_and_spawns"
+    ],
+    "skills_and_effects": [
+      "core_world_clock"
+    ]
+  }
+}

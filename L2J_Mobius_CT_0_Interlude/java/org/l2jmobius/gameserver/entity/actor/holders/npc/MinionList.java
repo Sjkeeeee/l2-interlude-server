@@ -28,10 +28,9 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ScheduledFuture;
 
 import org.l2jmobius.commons.threads.ThreadPool;
-import org.l2jmobius.commons.util.Rnd;
+import org.l2jmobius.gameserver.ai.NpcGroupFormation;
 import org.l2jmobius.gameserver.config.NpcConfig;
 import org.l2jmobius.gameserver.data.xml.NpcData;
-import org.l2jmobius.gameserver.entity.Location;
 import org.l2jmobius.gameserver.entity.actor.Creature;
 import org.l2jmobius.gameserver.entity.actor.instance.Monster;
 import org.l2jmobius.gameserver.entity.actor.templates.NpcTemplate;
@@ -318,34 +317,13 @@ public class MinionList
 	 */
 	public void onMasterTeleported()
 	{
-		final int spawnRadius = SPAWN_OFFSET_RADIUS;
-		final int minimumRadius = (int) _master.getCollisionRadius() + MINIMUM_SPAWN_RADIUS;
+		final int spawnRadius = _master.isRaid() ? NpcGroupFormation.RAID_FOLLOW_OFFSET : SPAWN_OFFSET_RADIUS;
 		for (Monster minion : _spawnedMinions)
 		{
 			if ((minion != null) && !minion.isDead() && !minion.isMovementDisabled())
 			{
-				int newX = Rnd.get(minimumRadius * 2, spawnRadius * 2); // x
-				int newY = Rnd.get(newX, spawnRadius * 2); // distance
-				newY = (int) Math.sqrt((newY * newY) - (newX * newX)); // y
-				if (newX > (spawnRadius + minimumRadius))
-				{
-					newX = (_master.getX() + newX) - spawnRadius;
-				}
-				else
-				{
-					newX = (_master.getX() - newX) + minimumRadius;
-				}
-				
-				if (newY > (spawnRadius + minimumRadius))
-				{
-					newY = (_master.getY() + newY) - spawnRadius;
-				}
-				else
-				{
-					newY = (_master.getY() - newY) + minimumRadius;
-				}
-				
-				minion.teleToLocation(new Location(newX, newY, _master.getZ()));
+				final NpcGroupFormation.FormationSlot slot = NpcGroupFormation.computeSlot(_master, minion, spawnRadius, MINIMUM_SPAWN_RADIUS);
+				minion.teleToLocation(slot.toLocation());
 			}
 		}
 	}
@@ -454,30 +432,9 @@ public class MinionList
 		}
 		
 		// Initialize the position of the Minion and add it in the world as a visible object.
-		final int spawnRadius = SPAWN_OFFSET_RADIUS;
-		final int minimumRadius = (int) master.getCollisionRadius() + MINIMUM_SPAWN_RADIUS;
-		int newX = Rnd.get(minimumRadius * 2, spawnRadius * 2); // x
-		int newY = Rnd.get(newX, spawnRadius * 2); // distance
-		newY = (int) Math.sqrt((newY * newY) - (newX * newX)); // y
-		if (newX > (spawnRadius + minimumRadius))
-		{
-			newX = (master.getX() + newX) - spawnRadius;
-		}
-		else
-		{
-			newX = (master.getX() - newX) + minimumRadius;
-		}
-		
-		if (newY > (spawnRadius + minimumRadius))
-		{
-			newY = (master.getY() + newY) - spawnRadius;
-		}
-		else
-		{
-			newY = (master.getY() - newY) + minimumRadius;
-		}
-		
-		minion.spawnMe(newX, newY, master.getZ());
+		final int spawnRadius = master.isRaid() ? NpcGroupFormation.RAID_FOLLOW_OFFSET : SPAWN_OFFSET_RADIUS;
+		final NpcGroupFormation.FormationSlot slot = NpcGroupFormation.computeSlot(master, minion, spawnRadius, MINIMUM_SPAWN_RADIUS);
+		minion.spawnMe(slot.getX(), slot.getY(), slot.getZ());
 		
 		// Make sure info is broadcasted in instances.
 		if (minion.isInInstance())

@@ -729,16 +729,16 @@ public class AttackableAI extends CreatureAI
 				npc.setWalking();
 			}
 			
-			if (npc.calculateDistance2D(leader) > offset)
+			final double distToLeader = npc.calculateDistance2D(leader);
+			if (distToLeader > offset)
 			{
-				int x1 = Rnd.get(minRadius * 2, offset * 2); // x
-				int y1 = Rnd.get(x1, offset * 2); // distance
-				y1 = (int) Math.sqrt((y1 * y1) - (x1 * x1)); // y
-				x1 = x1 > (offset + minRadius) ? (leader.getX() + x1) - offset : (leader.getX() - x1) + minRadius;
-				y1 = y1 > (offset + minRadius) ? (leader.getY() + y1) - offset : (leader.getY() - y1) + minRadius;
-				
-				// Move the actor to Location (x,y,z) server side AND client side by sending Server->Client packet MoveToLocation (broadcast).
-				moveTo(x1, y1, leader.getZ());
+				final NpcGroupFormation.FormationSlot slot = NpcGroupFormation.computeSlot(leader, npc, offset, minRadius);
+				if (!NpcGroupFormation.isAlreadyMovingToSlot(npc, slot, NpcGroupFormation.MOVE_REUSE_TOLERANCE))
+				{
+					NpcAiDiagnostics.recordGroupMove(npc, leader, slot, distToLeader);
+					// Move the actor to Location (x,y,z) server side AND client side by sending Server->Client packet MoveToLocation (broadcast).
+					moveTo(slot.getX(), slot.getY(), slot.getZ());
+				}
 				return;
 			}
 			

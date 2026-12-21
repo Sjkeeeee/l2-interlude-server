@@ -486,11 +486,274 @@ def audit(repo: Path):
     return summary, rows
 
 
+
+def build_dependency_graph(repo: Path, summary: dict, rows: list[dict]) -> dict:
+    """Build Stage 18.1 static dependency graph (MT18-006 / MT18-007).
+
+    Explicitly separates statically provable VALID/INVALID edges from DYNAMIC_UNKNOWN
+    runtime-resolved bindings. Never claims 100% behavioral completeness from static XML/Java.
+    """
+    mod = repo / "L2J_Mobius_CT_0_Interlude"
+    if not mod.is_dir():
+        mod = repo
+    data = mod / "dist" / "game" / "data"
+    cfg = mod / "dist" / "game" / "config"
+
+    known_npcs = {int(r["npc_id"]) for r in rows}
+
+    # 1. Skill IDs and skill -> effect names
+    known_skills: set[int] = set()
+    skill_effects: list[tuple[int, str]] = []
+    skill_dir = data / "stats" / "skills"
+    if skill_dir.is_dir():
+        for xml_file in sorted(skill_dir.glob("*.xml")):
+            try:
+                root = ET.parse(xml_file).getroot()
+            except ET.ParseError:
+                continue
+            for sk in root.findall("skill"):
+                sid_raw = sk.attrib.get("id", "")
+                if not sid_raw.isdigit():
+                    continue
+                sid = int(sid_raw)
+                known_skills.add(sid)
+                tables = {t.attrib.get("name", "").strip(): (t.text or "").split() for t in sk.findall("./table") if t.attrib.get("name")}
+                for eff in sk.findall(".//effect"):
+                    ename = eff.attrib.get("name", "").strip()
+                    if not ename:
+                        continue
+                    if ename.startswith("#") and ename in tables:
+                        for resolved in tables[ename]:
+                            skill_effects.append((sid, resolved.strip()))
+                    else:
+                        skill_effects.append((sid, ename))
+
+    # 2. Effect handler classes
+    effect_dir = mod / "dist/game/data/scripts/handlers/skill/effects"
+    known_effects: set[str] = set()
+    if effect_dir.is_dir():
+        for jf in effect_dir.glob("*.java"):
+            known_effects.add(jf.stem)
+
+    # 3. NPC -> skill and NPC -> minion edges
+    npc_skill_valid = 0
+    npc_skill_invalid: list[dict] = []
+    npc_minion_valid = 0
+    npc_minion_invalid: list[dict] = []
+    npc_dir = data / "stats" / "npcs"
+    if npc_dir.is_dir():
+        for xml_file in sorted(npc_dir.rglob("*.xml")):
+            try:
+                root = ET.parse(xml_file).getroot()
+            except ET.ParseError:
+                continue
+            for npc in root.findall("npc"):
+                nid_raw = npc.attrib.get("id", "")
+                if not nid_raw.isdigit():
+                    continue
+                nid = int(nid_raw)
+                for sk in npc.findall("./skillList/skill"):
+                    sid_raw = sk.attrib.get("id", "")
+                    if sid_raw.isdigit():
+                        sid = int(sid_raw)
+                        if sid in known_skills:
+                            npc_skill_valid += 1
+                        else:
+                            npc_skill_invalid.append({"npc_id": nid, "skill_id": sid, "file": xml_file.name})
+                for mn in npc.findall(".//minions/npc"):
+                    mid_raw = mn.attrib.get("id", "")
+                    if mid_raw.isdigit():
+                        mid = int(mid_raw)
+                        if mid in known_npcs:
+                            npc_minion_valid += 1
+                        else:
+                            npc_minion_invalid.append({"npc_id": nid, "minion_id": mid, "file": xml_file.name})
+
+    # 4. Skill -> effect edges
+    sk_eff_valid = 0
+    sk_eff_invalid: list[dict] = []
+    for sid, ename in skill_effects:
+        if ename in known_effects:
+            sk_eff_valid += 1
+        else:
+            sk_eff_invalid.append({"skill_id": sid, "effect": ename})
+
+    # 5. Zones & ServerStage.ini (boss -> stage, zone -> stage)
+    known_zones: set[int] = set()
+    total_zone_elements = 0
+    zone_dir = data / "zones"
+    if zone_dir.is_dir():
+        for xml_file in sorted(zone_dir.rglob("*.xml")):
+            try:
+                root = ET.parse(xml_file).getroot()
+            except ET.ParseError:
+                continue
+            for z in root.findall("zone"):
+                total_zone_elements += 1
+                zid_raw = z.attrib.get("id", "")
+                if zid_raw.isdigit():
+                    known_zones.add(int(zid_raw))
+
+    stage_ini = cfg / "Custom" / "ServerStage.ini"
+    stage_boss_valid = 0
+    stage_boss_invalid: list[dict] = []
+    stage_zone_valid = 0
+    stage_zone_invalid: list[dict] = []
+    if stage_ini.is_file():
+        for line in stage_ini.read_text(encoding="utf-8", errors="replace").splitlines():
+            line = line.strip()
+            if line.startswith("BossStages"):
+                rhs = line.split("=", 1)[1].strip()
+                for part in rhs.split(";"):
+                    if ":" not in part:
+                        continue
+                    st, ids = part.split(":", 1)
+                    for tok in ids.split(","):
+                        tok = tok.strip()
+                        if tok.isdigit():
+                            bid = int(tok)
+                            if bid in known_npcs:
+                                stage_boss_valid += 1
+                            else:
+                                stage_boss_invalid.append({"stage": st.strip(), "npc_id": bid})
+            elif line.startswith("ZoneStages"):
+                rhs = line.split("=", 1)[1].strip()
+                for part in rhs.split(";"):
+                    if ":" not in part:
+                        continue
+                    st, ids = part.split(":", 1)
+                    for tok in ids.split(","):
+                        tok = tok.strip()
+                        if tok.isdigit():
+                            zid = int(tok)
+                            if zid in known_zones:
+                                stage_zone_valid += 1
+                            else:
+                                stage_zone_invalid.append({"stage": st.strip(), "zone_id": zid})
+
+    # 6. Quest & AI script static scan + dynamic-unknown markers
+    quest_files = sorted((data / "scripts" / "quests").rglob("*.java")) if (data / "scripts" / "quests").is_dir() else []
+    ai_files = sorted((data / "scripts" / "ai").rglob("*.java")) if (data / "scripts" / "ai").is_dir() else []
+    dynamic_patterns = {
+        "runtime_addSpawn": re.compile(r"\baddSpawn\s*\("),
+        "runtime_getTemplate_var": re.compile(r"NpcData\.getInstance\(\)\.getTemplate\s*\(\s*[A-Za-z_]"),
+        "runtime_reflection_or_class": re.compile(r"Class\.forName|getDeclaredMethod|getDeclaredField"),
+        "runtime_quest_state_branch": re.compile(r"\bgetQuestState\s*\("),
+        "runtime_global_var_or_db": re.compile(r"GlobalVariablesManager|DatabaseFactory\.getConnection"),
+    }
+    dynamic_counts = Counter()
+    for jf in quest_files + ai_files:
+        txt = jf.read_text(encoding="utf-8", errors="replace")
+        for key, pat in dynamic_patterns.items():
+            if pat.search(txt):
+                dynamic_counts[key] += 1
+
+    # 7. Active content subsystem dependency DAG + cycle detection (MT18-007)
+    subsystem_dag = {
+        "core_world_clock": [],
+        "geodata_pathfinding": ["core_world_clock"],
+        "npc_templates_and_spawns": ["core_world_clock", "geodata_pathfinding"],
+        "npc_ai_and_group_formation": ["npc_templates_and_spawns", "geodata_pathfinding", "skills_and_effects"],
+        "skills_and_effects": ["core_world_clock"],
+        "combat_formulas_and_enchant": ["skills_and_effects"],
+        "drops_spoil_and_economy": ["npc_templates_and_spawns", "combat_formulas_and_enchant"],
+        "manor_and_castles": ["drops_spoil_and_economy", "npc_templates_and_spawns"],
+        "seven_signs_and_festival": ["drops_spoil_and_economy", "npc_templates_and_spawns"],
+        "quests_and_class_transfers": ["npc_templates_and_spawns", "drops_spoil_and_economy"],
+        "raids_and_epic_bosses": ["npc_ai_and_group_formation", "drops_spoil_and_economy", "quests_and_class_transfers"],
+        "olympiad_and_noblesse": ["combat_formulas_and_enchant", "quests_and_class_transfers"],
+        "castle_sieges": ["manor_and_castles", "geodata_pathfinding", "combat_formulas_and_enchant"],
+        "server_stage_progression": [
+            "npc_templates_and_spawns",
+            "drops_spoil_and_economy",
+            "raids_and_epic_bosses",
+            "quests_and_class_transfers",
+            "olympiad_and_noblesse",
+            "castle_sieges",
+        ],
+    }
+
+    # DFS cycle detection
+    visited: dict[str, int] = {}
+    cycles: list[list[str]] = []
+
+    def dfs(node: str, stack: list[str]) -> None:
+        visited[node] = 1
+        stack.append(node)
+        for dep in subsystem_dag.get(node, []):
+            st = visited.get(dep, 0)
+            if st == 1:
+                idx = stack.index(dep)
+                cycles.append(stack[idx:] + [dep])
+            elif st == 0 and dep in subsystem_dag:
+                dfs(dep, stack)
+        stack.pop()
+        visited[node] = 2
+
+    for n in subsystem_dag:
+        if visited.get(n, 0) == 0:
+            dfs(n, [])
+
+    stage_readiness = [
+        {"stage": "D", "level_cap": 39, "max_grade": "D", "status": "ACTIVE_DEFAULT",
+         "qa_harnesses": ["Stage15StatsAndEffectsTest", "Stage16DropsAndSpoilTest", "Stage17NpcInventoryAndAiQaTest", "Stage18NpcGroupsDependenciesTest"]},
+        {"stage": "C", "level_cap": 51, "max_grade": "C", "status": "READY_LOCKED_BY_DEFAULT",
+         "unlocked_bosses": [29001, 29006, 29014], "unlocked_zones": [12012, 79001],
+         "qa_harnesses": ["Stage17ProgressionEventsStagesTest", "Stage18NpcGroupsDependenciesTest"]},
+        {"stage": "B", "level_cap": 60, "max_grade": "B", "status": "READY_LOCKED_BY_DEFAULT",
+         "unlocked_bosses": [29022], "unlocked_zones": [70053],
+         "qa_harnesses": ["Stage17ProgressionEventsStagesTest"]},
+        {"stage": "A", "level_cap": 75, "max_grade": "A", "status": "READY_LOCKED_BY_DEFAULT",
+         "unlocked_bosses": [29020, 29025, 29065], "unlocked_zones": [70051, 70049],
+         "qa_harnesses": ["Stage17ProgressionEventsStagesTest"]},
+        {"stage": "S", "level_cap": 80, "max_grade": "S", "status": "READY_LOCKED_BY_DEFAULT",
+         "unlocked_bosses": [29019, 29066, 29067, 29068, 29028, 29045, 29046, 29047],
+         "unlocked_zones": [70050, 70052, 70054, 79002, 79003],
+         "qa_harnesses": ["Stage17ProgressionEventsStagesTest", "Stage17StabilityAndIntegrityTest"]},
+    ]
+
+    spawn_valid = summary["totals"]["unique_spawn_ids"] - summary["totals"]["spawn_ids_missing_in_npc_xml"]
+    spawn_invalid = summary["totals"]["spawn_ids_missing_in_npc_xml"]
+
+    return {
+        "schema_version": 1,
+        "scope_disclaimer": "Static dependency graph only (MT18-006/MT18-007). Dynamic script/SQL/reflection bindings are explicitly separated as DYNAMIC_UNKNOWN; static validity never proves 100% live gameplay behavior.",
+        "nodes": {
+            "npc_templates": len(known_npcs),
+            "skills": len(known_skills),
+            "effect_handlers": len(known_effects),
+            "zones_total": total_zone_elements,
+            "zones_with_id": len(known_zones),
+            "spawn_entries": summary["totals"]["spawn_npc_elements"],
+            "quest_scripts": len(quest_files),
+            "ai_scripts": len(ai_files),
+        },
+        "edges": {
+            "npc_to_skill": {"valid": npc_skill_valid, "invalid": len(npc_skill_invalid), "status": "VALID" if not npc_skill_invalid else "INVALID", "invalid_samples": npc_skill_invalid[:20]},
+            "skill_to_effect": {"valid": sk_eff_valid, "invalid": len(sk_eff_invalid), "status": "VALID" if not sk_eff_invalid else "INVALID", "invalid_samples": sk_eff_invalid[:20]},
+            "npc_to_minion": {"valid": npc_minion_valid, "invalid": len(npc_minion_invalid), "status": "VALID" if not npc_minion_invalid else "INVALID", "invalid_samples": npc_minion_invalid[:20]},
+            "spawn_to_npc": {"valid": spawn_valid, "invalid": spawn_invalid, "status": "VALID" if spawn_invalid == 0 else "INVALID"},
+            "stage_to_boss": {"valid": stage_boss_valid, "invalid": len(stage_boss_invalid), "status": "VALID" if not stage_boss_invalid else "INVALID", "invalid_samples": stage_boss_invalid[:20]},
+            "stage_to_zone": {"valid": stage_zone_valid, "invalid": len(stage_zone_invalid), "status": "VALID" if not stage_zone_invalid else "INVALID", "invalid_samples": stage_zone_invalid[:20]},
+        },
+        "dynamic_unknown_resolutions": {
+            "status": "DYNAMIC_UNKNOWN",
+            "script_files_scanned": len(quest_files) + len(ai_files),
+            "pattern_file_hits": dict(sorted(dynamic_counts.items())),
+            "note": "Runtime spawns, variable template lookups, quest state branches, and DB/global-var gates require live/harness execution.",
+        },
+        "subsystem_dag": subsystem_dag,
+        "subsystem_cycles": cycles,
+        "stage_readiness": stage_readiness,
+    }
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repo", type=Path, default=Path.cwd(), help="repository or Interlude module root")
     parser.add_argument("--json", type=Path, required=True, help="UTF-8 summary and evidence JSON")
     parser.add_argument("--registry", type=Path, required=True, help="UTF-8 one-row-per-NPC-declaration CSV")
+    parser.add_argument("--dependency-graph", type=Path, default=None, help="Optional UTF-8 Stage 18.1 static dependency graph JSON")
     opts = parser.parse_args()
     if opts.json.resolve() == opts.registry.resolve():
         parser.error("--json and --registry must refer to different files")
@@ -503,6 +766,10 @@ def main():
             writer = csv.DictWriter(out, fieldnames=CSV_FIELDS, lineterminator="\n")
             writer.writeheader()
             writer.writerows(rows)
+        if opts.dependency_graph is not None:
+            dep_graph = build_dependency_graph(opts.repo.resolve(), summary, rows)
+            opts.dependency_graph.parent.mkdir(parents=True, exist_ok=True)
+            opts.dependency_graph.write_text(json.dumps(dep_graph, sort_keys=True, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
         print(json.dumps({"totals":summary["totals"], "finding_counts":summary["finding_counts"]}, sort_keys=True))
     except (OSError, ValueError) as err:
         parser.exit(2, f"{err}\n")
