@@ -244,6 +244,7 @@ public final class PhantomGear
 			}
 			if ((item != null) && item.isEquipable())
 			{
+				applyGearVariance(player, item);
 				player.getInventory().equipItem(item);
 				changed = true;
 			}
@@ -267,6 +268,34 @@ public final class PhantomGear
 			player.broadcastUserInfo();
 		}
 		return changed;
+	}
+	
+	/**
+	 * Subtle, realistic gear enchant variance so phantoms of the same level do not all look identically +0.
+	 * Bounded strictly to safe Interlude x1 values (0..+3 for lv20+ weapons/armor, 0 for newbies).
+	 * @param player the phantom
+	 * @param item newly equipped item
+	 */
+	public static void applyGearVariance(Player player, Item item)
+	{
+		if (!PhantomConfig.GEAR_VARIANCE_ENABLED || (item == null) || !item.isEnchantable() || (player.getLevel() < PhantomConfig.MAIN_TOWN_LEVEL))
+		{
+			return;
+		}
+		if (item.getEnchantLevel() > 0)
+		{
+			return;
+		}
+		final int offset = PhantomPersona.of(player).gearVarianceOffset();
+		if (offset <= 0)
+		{
+			return;
+		}
+		final int enchant = item.isWeapon() ? Math.min(3, offset) : Math.min(2, Math.max(0, offset - 1));
+		if (enchant > 0)
+		{
+			item.setEnchantLevel(enchant);
+		}
 	}
 	
 	private static void topUp(Player player, int itemId, int wanted)

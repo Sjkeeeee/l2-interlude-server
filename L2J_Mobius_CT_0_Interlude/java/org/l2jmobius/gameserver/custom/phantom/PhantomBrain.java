@@ -21,7 +21,18 @@ import org.l2jmobius.gameserver.entity.item.instance.Item;
 import org.l2jmobius.gameserver.entity.zone.ZoneId;
 import org.l2jmobius.gameserver.geoengine.GeoEngine;
 import org.l2jmobius.gameserver.mechanics.skill.Skill;
+import org.l2jmobius.commons.threads.ThreadPool;
+import org.l2jmobius.gameserver.custom.phantom.chat.PhantomChat;
+import org.l2jmobius.gameserver.entity.actor.Creature;
+import org.l2jmobius.gameserver.entity.actor.Npc;
+import org.l2jmobius.gameserver.entity.actor.instance.Merchant;
+import org.l2jmobius.gameserver.entity.actor.instance.Teleporter;
+import org.l2jmobius.gameserver.entity.actor.instance.VillageMaster;
+import org.l2jmobius.gameserver.entity.actor.instance.Warehouse;
 import org.l2jmobius.gameserver.network.serverpackets.MagicSkillUse;
+import org.l2jmobius.gameserver.network.serverpackets.SocialAction;
+import org.l2jmobius.gameserver.network.serverpackets.ValidateLocation;
+import org.l2jmobius.gameserver.util.LocationUtil;
 
 /**
  * Decisions of one phantom, called by the shared {@link PhantomTaskManager} tick (no thread or task per phantom).<br>
@@ -57,6 +68,16 @@ public class PhantomBrain
 	/** Town errands still to do: NPC standing points, the kind of NPC in the parallel deque. */
 	private final Deque<Location> _errands = new ArrayDeque<>();
 	private final Deque<PhantomWorld.Poi> _errandKinds = new ArrayDeque<>();
+	private final Deque<Npc> _errandNpcs = new ArrayDeque<>();
+	private final PhantomPersona _persona;
+	private long _sessionUntil;
+	private long _townAfkUntil;
+	private long _lootReadyAt;
+	private long _nextKiteAt;
+	private long _restStandAt;
+	private long _nextSocialReactionAt;
+	private volatile Player _pvpAttacker;
+	private volatile long _pvpAttackerUntil;
 	private long _errandWaitUntil;
 	private boolean _prepared;
 	/** Far trip: teleport target after the gatekeeper. */
@@ -118,10 +139,12 @@ public class PhantomBrain
 		_homeTown = homeTown;
 		_farmer = farmer;
 		_walker = new PhantomWalker(player);
+		_persona = PhantomPersona.of(player);
 		_merchant = PhantomConfig.SHOP_ENABLED && (Rnd.get(100) < PhantomConfig.SHOP_PERCENT);
 		_lastLevel = player.getLevel();
 		final long now = System.currentTimeMillis();
-		_nextThink = now + Rnd.get(200, PhantomConfig.THINK_MAX_MS);
+		_sessionUntil = now + (_persona.sessionMinutes() * 60_000L);
+		_nextThink = now + PhantomPersona.humanDelayMs(200, PhantomConfig.THINK_MAX_MS);
 		_state = State.TOWN;
 		// A new character looks around for a moment; some go to the newbie guide first. Others just logged in and get going.
 		_stateUntil = now + (fresh ? Rnd.get(4, 25) : Rnd.get(3, 15)) * 1000L;
@@ -139,6 +162,16 @@ public class PhantomBrain
 	public Player getPlayer()
 	{
 		return _player;
+	}
+	
+	public PhantomPersona getPersona()
+	{
+		return _persona;
+	}
+	
+	public boolean isSessionExpired(long now)
+	{
+		return now >= _sessionUntil;
 	}
 	
 	public State getState()
@@ -365,7 +398,7 @@ public class PhantomBrain
 		{
 			LOGGER.warning("Phantoms: tick error for " + _player.getName() + ": " + e);
 		}
-		long delay = Rnd.get(PhantomConfig.THINK_MIN_MS, PhantomConfig.THINK_MAX_MS);
+		long delay = PhantomPersona.humanDelayMs(PhantomConfig.THINK_MIN_MS, PhantomConfig.THINK_MAX_MS);
 		if (_walker.isActive())
 		{
 			// Walking: cheap checks often, so the next waypoint is ordered before the current one is reached (no stop-and-go).
@@ -459,33 +492,107 @@ public class PhantomBrain
 		_spot = null;
 		_state = State.TOWN;
 		_stateUntil = now + (seconds * 1000L);
+		_townAfkUntil = 0;
 		_errands.clear();
 		_errandKinds.clear();
+		_errandNpcs.clear();
 		_prepared = false;
-		// Errands like a player back from a hunt: the shop (sell, supplies, gear), sometimes the warehouse.
-		final Location shop = PhantomWorld.closest(_homeTown, PhantomWorld.Poi.SHOP, _player.getX(), _player.getY());
-		if (shop != null)
-		{
-			addErrand(shop, PhantomWorld.Poi.SHOP);
-		}
-		else
+		// Errands like a real player returning to town: visit nearby Merchant/Grocer/Blacksmith, Warehouse, Class Master / Guide.
+		if (!queueTownNpcErrand(PhantomWorld.Poi.SHOP))
 		{
 			prepareInTown();
 		}
+		if (Rnd.get(100) < (_persona.archetype() == PhantomPersona.Archetype.TRADER_CRAFTER ? 60 : 35))
+		{
+			queueTownNpcErrand(PhantomWorld.Poi.WAREHOUSE);
+		}
 		if (Rnd.get(100) < 25)
 		{
-			final Location wh = PhantomWorld.closest(_homeTown, PhantomWorld.Poi.WAREHOUSE, _player.getX(), _player.getY());
-			if (wh != null)
-			{
-				addErrand(wh, PhantomWorld.Poi.WAREHOUSE);
-			}
+			queueTownNpcErrand(PhantomWorld.Poi.GUIDE);
 		}
+	}
+	
+	private boolean queueTownNpcErrand(PhantomWorld.Poi kind)
+	{
+		final Npc liveNpc = findNearbyTownNpc(kind);
+		if (liveNpc != null)
+		{
+			addErrand(new Location(liveNpc.getX(), liveNpc.getY(), liveNpc.getZ()), kind, liveNpc);
+			return true;
+		}
+		final Location fallback = PhantomWorld.closest(_homeTown, kind, _player.getX(), _player.getY());
+		if (fallback != null)
+		{
+			addErrand(fallback, kind, null);
+			return true;
+		}
+		return false;
+	}
+	
+	/**
+	 * Scans real visible town NPCs (Gatekeeper, Warehouse, Merchant/Grocer/Blacksmith, Class Master/Newbie Guide)
+	 * via World.forEachVisibleObjectInRange so phantoms interact with actual NPCs instead of wandering empty coordinates.
+	 */
+	private Npc findNearbyTownNpc(PhantomWorld.Poi kind)
+	{
+		final java.util.List<Npc> candidates = new java.util.ArrayList<>();
+		World.forEachVisibleObjectInRange(_player, Npc.class, 2600, npc ->
+		{
+			if ((npc == null) || npc.isDead() || !npc.isSpawned())
+			{
+				return;
+			}
+			if (matchesTownPoi(npc, kind))
+			{
+				candidates.add(npc);
+			}
+		});
+		if (candidates.isEmpty())
+		{
+			return null;
+		}
+		return candidates.get(Rnd.get(candidates.size()));
+	}
+	
+	private static boolean matchesTownPoi(Npc npc, PhantomWorld.Poi kind)
+	{
+		return switch (kind)
+		{
+			case GATEKEEPER -> npc instanceof Teleporter;
+			case WAREHOUSE -> npc instanceof Warehouse;
+			case SHOP -> (npc instanceof Merchant) && !(npc instanceof Teleporter);
+			case GUIDE ->
+			{
+				if (npc instanceof VillageMaster)
+				{
+					yield true;
+				}
+				final String n = ((npc.getName() == null ? "" : npc.getName()) + " " + (npc.getTitle() == null ? "" : npc.getTitle())).toLowerCase();
+				yield n.contains("guide") || n.contains("blacksmith") || n.contains("class master");
+			}
+		};
+	}
+	
+	private void faceCreature(Creature target)
+	{
+		if ((target == null) || (target == _player))
+		{
+			return;
+		}
+		_player.setHeading(LocationUtil.calculateHeadingFrom(_player, target));
+		_player.broadcastPacket(new ValidateLocation(_player));
 	}
 	
 	private void addErrand(Location npc, PhantomWorld.Poi kind)
 	{
+		addErrand(npc, kind, null);
+	}
+	
+	private void addErrand(Location npc, PhantomWorld.Poi kind, Npc npcObj)
+	{
 		_errands.addLast(PhantomWorld.standNear(npc));
 		_errandKinds.addLast(kind);
+		_errandNpcs.addLast(npcObj);
 	}
 	
 	/** What a player does at the shop between hunts: sell, new class and skills, gear for the level, supplies. */
@@ -524,14 +631,21 @@ public class PhantomBrain
 			{
 				return true;
 			}
-			// Arrived (or could not get there): do the errand, then stand a moment like talking to the NPC.
+			// Arrived (or could not get there): face the NPC, do the errand, and pause naturally (8-35s, or 3-8s at Gatekeeper).
 			final PhantomWorld.Poi kind = _errandKinds.pollFirst();
 			_errands.pollFirst();
+			final Npc npcObj = _errandNpcs.pollFirst();
+			if (npcObj != null)
+			{
+				faceCreature(npcObj);
+			}
 			if ((kind == PhantomWorld.Poi.SHOP) && !_prepared)
 			{
 				prepareInTown();
 			}
-			_errandWaitUntil = now + (Rnd.get(kind == PhantomWorld.Poi.GATEKEEPER ? 2 : 4, kind == PhantomWorld.Poi.GATEKEEPER ? 5 : 14) * 1000L);
+			final long waitMin = kind == PhantomWorld.Poi.GATEKEEPER ? 3_000L : (PhantomConfig.TOWN_ERRAND_WAIT_MIN_SEC * 1000L);
+			final long waitMax = kind == PhantomWorld.Poi.GATEKEEPER ? 8_000L : (PhantomConfig.TOWN_ERRAND_WAIT_MAX_SEC * 1000L);
+			_errandWaitUntil = now + PhantomPersona.humanDelayMs(waitMin, waitMax);
 			return true;
 		}
 		if (now < _errandWaitUntil)
@@ -599,17 +713,26 @@ public class PhantomBrain
 			}
 			return;
 		}
-		// Waiting in town: stand, sometimes sit down for a while.
-		if (_player.isSitting())
+		// Natural AFK / rest pause in town (20-90s jittered block based on persona afkTendency).
+		if (_townAfkUntil > 0)
 		{
-			if (Rnd.get(100) < 10)
+			if (now >= _townAfkUntil)
 			{
-				_player.standUp();
+				_townAfkUntil = 0;
+				if (_player.isSitting())
+				{
+					_player.standUp();
+				}
 			}
+			return;
 		}
-		else if (!_player.isMoving() && (Rnd.get(100) < 4))
+		if (!_player.isMoving() && (Rnd.nextDouble() < (_persona.afkTendency() * 0.12)))
 		{
-			_player.sitDown();
+			_townAfkUntil = now + PhantomPersona.humanDelayMs(PhantomConfig.TOWN_AFK_MIN_SEC * 1000L, PhantomConfig.TOWN_AFK_MAX_SEC * 1000L);
+			if (!_player.isSitting() && (Rnd.get(100) < 70))
+			{
+				_player.sitDown();
+			}
 		}
 	}
 	
@@ -840,6 +963,7 @@ public class PhantomBrain
 			if (_target.isDead())
 			{
 				_kills++;
+				_lootReadyAt = now + computeLootDelayMs();
 			}
 			releaseTarget();
 		}
@@ -946,6 +1070,10 @@ public class PhantomBrain
 	
 	private void thinkFarm(long now)
 	{
+		if (handlePvpThreat(now))
+		{
+			return;
+		}
 		final Monster attacker = findMobAttacker();
 		final boolean needTown = _wantTown || !_player.isInventoryUnder80(false);
 		if (((now > _farmUntil) || needTown) && (attacker == null) && !_player.isInCombat())
@@ -1006,7 +1134,7 @@ public class PhantomBrain
 		
 		if (_target == null)
 		{
-			if (pickupLoot())
+			if (pickupLoot(now))
 			{
 				return;
 			}
@@ -1062,6 +1190,17 @@ public class PhantomBrain
 		{
 			return;
 		}
+		final long now = System.currentTimeMillis();
+		if (PhantomConfig.RANGED_KITE_ENABLED && isRangedClass(_player) && (now >= _nextKiteAt) && (_player.calculateDistance2D(mob) < PhantomConfig.RANGED_KITE_MIN_DIST))
+		{
+			final Location kiteLoc = computeKiteLocation(_player, mob, PhantomConfig.RANGED_KITE_STEP_DIST);
+			if (kiteLoc != null)
+			{
+				_nextKiteAt = now + PhantomPersona.humanDelayMs(2500, 4500);
+				moveTo(kiteLoc);
+				return;
+			}
+		}
 		if (_player.getTarget() != mob)
 		{
 			_player.setTarget(mob);
@@ -1078,7 +1217,6 @@ public class PhantomBrain
 		if (!_player.isAttackingNow())
 		{
 			final boolean ordered = (_player.getAI().getIntention() == Intention.ATTACK) && (_player.getAI().getAttackTarget() == mob);
-			final long now = System.currentTimeMillis();
 			if (!ordered || (!_player.isMoving() && ((now - _lastAttackOrder) > 2500)))
 			{
 				_lastAttackOrder = now;
@@ -1087,9 +1225,72 @@ public class PhantomBrain
 		}
 	}
 	
-	private boolean pickupLoot()
+	/** @return natural human reaction/loot delay in ms (350-1400ms by default, jittered). */
+	public static long computeLootDelayMs()
+	{
+		final int minMs = Math.max(50, PhantomConfig.LOOT_DELAY_MIN_MS > 0 ? PhantomConfig.LOOT_DELAY_MIN_MS : 350);
+		final int maxMs = Math.max(minMs, PhantomConfig.LOOT_DELAY_MAX_MS > 0 ? PhantomConfig.LOOT_DELAY_MAX_MS : 1400);
+		return PhantomPersona.humanDelayMs(minMs, maxMs);
+	}
+	
+	/** @return true for ranged archetypes (archers, nukers, summoners, healers) that should maintain distance. */
+	public static boolean isRangedClass(Player player)
+	{
+		if (player == null)
+		{
+			return false;
+		}
+		final String arch = PhantomGear.archetype(player);
+		return "archer".equals(arch) || "nuker".equals(arch) || "summoner".equals(arch) || "healer".equals(arch);
+	}
+	
+	/**
+	 * Computes a geodata-validated step-back kite location away from a melee threat.
+	 * Tests straight-back and angled vectors (180 deg, +/-35 deg, +/-70 deg) via GeoEngine.
+	 * @param player the ranged phantom
+	 * @param threat the closing attacker
+	 * @param stepDist desired step-back distance
+	 * @return walkable Location or null if blocked
+	 */
+	public static Location computeKiteLocation(Player player, Creature threat, int stepDist)
+	{
+		if ((player == null) || (threat == null) || (stepDist <= 0))
+		{
+			return null;
+		}
+		final int px = player.getX();
+		final int py = player.getY();
+		final int pz = player.getZ();
+		final double awayAngle = Math.atan2(py - threat.getY(), px - threat.getX());
+		final double[] offsets =
+		{
+			0.0,
+			0.6,
+			-0.6,
+			1.2,
+			-1.2
+		};
+		final GeoEngine geo = GeoEngine.getInstance();
+		for (double off : offsets)
+		{
+			final int tx = px + (int) Math.round(Math.cos(awayAngle + off) * stepDist);
+			final int ty = py + (int) Math.round(Math.sin(awayAngle + off) * stepDist);
+			final int tz = geo.getHeight(tx, ty, pz);
+			if ((Math.abs(tz - pz) <= 250) && geo.canMoveToTarget(px, py, pz, tx, ty, tz, player.getInstanceId()))
+			{
+				return new Location(tx, ty, tz);
+			}
+		}
+		return null;
+	}
+	
+	private boolean pickupLoot(long now)
 	{
 		if (!PhantomConfig.PICKUP_LOOT || !_player.isInventoryUnder80(false))
+		{
+			return false;
+		}
+		if (now < _lootReadyAt)
 		{
 			return false;
 		}
@@ -1311,25 +1512,51 @@ public class PhantomBrain
 	
 	private void thinkRest(long now)
 	{
+		if (handlePvpThreat(now))
+		{
+			_restStandAt = 0;
+			return;
+		}
 		final Monster attacker = findMobAttacker();
 		final boolean mystic = _player.getPlayerClass().isMage();
 		final boolean mpOk = !mystic || (((_player.getCurrentMp() * 100) / _player.getMaxMp()) >= PhantomConfig.REST_UNTIL_PERCENT);
 		final boolean hpOk = ((_player.getCurrentHp() * 100) / _player.getMaxHp()) >= PhantomConfig.REST_UNTIL_PERCENT;
-		if ((attacker != null) || (mpOk && hpOk))
+		if (attacker != null)
 		{
+			_restStandAt = 0;
 			if (_player.isSitting())
 			{
 				_player.standUp();
 			}
 			_state = State.FARM;
-			if (attacker != null)
+			setTarget(attacker, now);
+			return;
+		}
+		if (mpOk && hpOk)
+		{
+			if (_restStandAt == 0)
 			{
-				setTarget(attacker, now);
+				// Natural human jitter (1-4s) before standing up once recovered.
+				_restStandAt = now + PhantomPersona.humanDelayMs(1000, 4000);
+				return;
+			}
+			if (now >= _restStandAt)
+			{
+				_restStandAt = 0;
+				if (_player.isSitting())
+				{
+					_player.standUp();
+				}
+				_state = State.FARM;
 			}
 		}
-		else if (!_player.isSitting())
+		else
 		{
-			_player.sitDown();
+			_restStandAt = 0;
+			if (!_player.isSitting())
+			{
+				_player.sitDown();
+			}
 		}
 	}
 	
@@ -1559,6 +1786,172 @@ public class PhantomBrain
 	void countPickup()
 	{
 		_pickups++;
+	}
+	
+	// ------------------------------------------------------------------ social & PvP reactions to real players
+	
+	/**
+	 * Called when a non-phantom live player casts a helpful skill (buff, heal, resurrection) on this phantom.
+	 * Responds after a human reaction delay (1.2-4.5s) with a bow/victory social action and/or short thank-you, with cooldown.
+	 * @param caster the real player
+	 * @param skill the helpful skill
+	 * @return true if a reaction was scheduled
+	 */
+	public boolean onHelpfulSkillFromPlayer(Player caster, Skill skill)
+	{
+		if (!PhantomConfig.SOCIAL_REACTION_ENABLED || !_running || (caster == null) || (caster == _player) || PhantomManager.isPhantom(caster))
+		{
+			return false;
+		}
+		final long now = System.currentTimeMillis();
+		if (now < _nextSocialReactionAt)
+		{
+			return false;
+		}
+		_nextSocialReactionAt = now + (PhantomConfig.SOCIAL_REACTION_COOLDOWN_SEC * 1000L);
+		final long delay = PhantomPersona.humanDelayMs(1200, 4500);
+		ThreadPool.schedule(() ->
+		{
+			if (!_running || !_player.isOnline() || _player.isDead() || !caster.isOnline())
+			{
+				return;
+			}
+			faceCreature(caster);
+			if (Rnd.get(100) < 60)
+			{
+				// SocialAction 7 = Bow, 3 = Victory.
+				_player.broadcastPacket(new SocialAction(_player.getObjectId(), Rnd.nextBoolean() ? 7 : 3));
+			}
+			if (PhantomConfig.CHAT_ENABLED && (Rnd.get(100) < 85))
+			{
+				final String line = PhantomChat.line("social_thanks", PhantomChat.persona(_player), Map.of("name", caster.getName()));
+				PhantomChat.say(_player, line != null ? line : "спс!");
+			}
+		}, delay);
+		return true;
+	}
+	
+	/**
+	 * Called when a non-phantom live player damages a monster currently claimed by this phantom (KS detection).
+	 * @param attacker the real player
+	 * @param mob the claimed monster
+	 * @return true if a reaction was triggered
+	 */
+	public boolean onPlayerHitMyTarget(Player attacker, Monster mob)
+	{
+		if (!PhantomConfig.SOCIAL_REACTION_ENABLED || !_running || (attacker == null) || (mob == null) || (_target != mob) || PhantomManager.isPhantom(attacker))
+		{
+			return false;
+		}
+		final long now = System.currentTimeMillis();
+		if (now < _nextSocialReactionAt)
+		{
+			return false;
+		}
+		_nextSocialReactionAt = now + (PhantomConfig.SOCIAL_REACTION_COOLDOWN_SEC * 1000L);
+		final boolean yieldSpot = (_persona.archetype() == PhantomPersona.Archetype.CASUAL_EXPLORER) || (_persona.archetype() == PhantomPersona.Archetype.TRADER_CRAFTER) || (Rnd.get(100) < 35);
+		if (yieldSpot)
+		{
+			_ignore.put(mob.getObjectId(), now + 60_000L);
+			releaseTarget();
+		}
+		if (PhantomConfig.CHAT_ENABLED)
+		{
+			final String section = yieldSpot ? "social_ks_polite" : "social_ks";
+			final long delay = PhantomPersona.humanDelayMs(1200, 3500);
+			ThreadPool.schedule(() ->
+			{
+				if (!_running || !_player.isOnline() || _player.isDead())
+				{
+					return;
+				}
+				final String line = PhantomChat.line(section, PhantomChat.persona(_player), Map.of("name", attacker.getName()));
+				if (line != null)
+				{
+					PhantomChat.say(_player, line);
+				}
+			}, delay);
+		}
+		return true;
+	}
+	
+	/**
+	 * Called when a non-phantom live player attacks this phantom (PvP / flag / PK).
+	 * @param attacker the attacking player
+	 */
+	public void onPlayerAttackedMe(Player attacker)
+	{
+		if (!_running || (attacker == null) || (attacker == _player) || PhantomManager.isPhantom(attacker))
+		{
+			return;
+		}
+		final long now = System.currentTimeMillis();
+		_pvpAttacker = attacker;
+		_pvpAttackerUntil = now + 15_000L;
+		if (PhantomConfig.SOCIAL_REACTION_ENABLED && PhantomConfig.CHAT_ENABLED && (now >= _nextSocialReactionAt) && (Rnd.get(100) < 55))
+		{
+			_nextSocialReactionAt = now + (PhantomConfig.SOCIAL_REACTION_COOLDOWN_SEC * 1000L);
+			final long delay = PhantomPersona.humanDelayMs(900, 2600);
+			ThreadPool.schedule(() ->
+			{
+				if (!_running || !_player.isOnline() || _player.isDead())
+				{
+					return;
+				}
+				final String line = PhantomChat.line("social_pvp", PhantomChat.persona(_player), Map.of("name", attacker.getName()));
+				if (line != null)
+				{
+					PhantomChat.say(_player, line);
+				}
+			}, delay);
+		}
+	}
+	
+	/**
+	 * Resolves the PvP response action for a given persona style and HP ratio.
+	 * @param style persona PvP style
+	 * @param hpRatio current HP / max HP in [0, 1]
+	 * @return effective PvP style to execute
+	 */
+	public static PhantomPersona.PvpStyle decidePvpAction(PhantomPersona.PvpStyle style, double hpRatio)
+	{
+		if (hpRatio < 0.30)
+		{
+			return PhantomPersona.PvpStyle.RETREAT_SOE;
+		}
+		return style == null ? PhantomPersona.PvpStyle.KITE_AND_FIGHT : style;
+	}
+	
+	private boolean handlePvpThreat(long now)
+	{
+		final Player attacker = _pvpAttacker;
+		if ((attacker == null) || (now > _pvpAttackerUntil) || attacker.isDead() || !attacker.isOnline() || _player.isInsideZone(ZoneId.PEACE) || (_player.calculateDistance2D(attacker) > 1200))
+		{
+			if ((attacker != null) && (now > _pvpAttackerUntil))
+			{
+				_pvpAttacker = null;
+			}
+			return false;
+		}
+		final double hpRatio = _player.getCurrentHp() / Math.max(1.0, _player.getMaxHp());
+		if (((hpRatio * 100) < PhantomConfig.POTION_HP_PERCENT) && PhantomGear.usePotion(_player))
+		{
+			_potions++;
+		}
+		final PhantomPersona.PvpStyle action = decidePvpAction(_persona.pvpStyle(), hpRatio);
+		if (action == PhantomPersona.PvpStyle.RETREAT_SOE)
+		{
+			_pvpAttacker = null;
+			final Location flee = computeKiteLocation(_player, attacker, 450);
+			if (flee != null)
+			{
+				moveTo(flee);
+			}
+			startReturn(now);
+			return true;
+		}
+		attack(attacker, _player.getPlayerClass().isMage());
+		return true;
 	}
 	
 	// ------------------------------------------------------------------ helpers
