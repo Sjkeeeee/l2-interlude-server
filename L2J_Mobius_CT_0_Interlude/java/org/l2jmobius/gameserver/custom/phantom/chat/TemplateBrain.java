@@ -14,7 +14,9 @@ import java.util.regex.Pattern;
 import org.l2jmobius.gameserver.custom.phantom.PhantomBrain;
 import org.l2jmobius.gameserver.custom.phantom.PhantomGear;
 import org.l2jmobius.gameserver.custom.phantom.PhantomManager;
+import org.l2jmobius.gameserver.custom.phantom.PhantomConfig;
 import org.l2jmobius.gameserver.custom.phantom.PhantomParty;
+import org.l2jmobius.gameserver.custom.phantom.social.PhantomRelationshipMemory;
 import org.l2jmobius.gameserver.custom.phantom.PhantomSpots;
 import org.l2jmobius.gameserver.custom.phantom.PhantomStores;
 import org.l2jmobius.gameserver.entity.actor.Player;
@@ -127,6 +129,18 @@ public class TemplateBrain implements PhantomChatBrain
 			default:
 			{
 				section = classify(event.text());
+				if (PhantomConfig.RELATIONSHIP_ENABLED && (me != null) && (other != null) && ("ru_greet".equals(section) || "ru_other".equals(section)))
+				{
+					final PhantomRelationshipMemory.RelationshipTier tier = PhantomRelationshipMemory.getInstance().getTier(me.getObjectId(), other.getObjectId());
+					if ((tier == PhantomRelationshipMemory.RelationshipTier.ALLY) || (tier == PhantomRelationshipMemory.RelationshipTier.FRIENDLY))
+					{
+						section = "relationship_friend_greet";
+					}
+					else if (tier == PhantomRelationshipMemory.RelationshipTier.ENEMY)
+					{
+						section = "relationship_rival_taunt";
+					}
+				}
 				if (section.equals("ru_spot"))
 				{
 					// Facts from the KB: a hunting zone for the level asked (or the asker's level).

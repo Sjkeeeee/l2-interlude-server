@@ -28,6 +28,11 @@ import org.l2jmobius.gameserver.custom.phantom.chat.ChatEvent;
 import org.l2jmobius.gameserver.custom.phantom.chat.PhantomChat;
 import org.l2jmobius.gameserver.custom.phantom.chat.PhantomChatRouter;
 import org.l2jmobius.gameserver.custom.phantom.combat.PhantomCombatEngine;
+import org.l2jmobius.gameserver.custom.phantom.social.PhantomConstantPartyManager;
+import org.l2jmobius.gameserver.custom.phantom.social.PhantomInteractionHandler;
+import org.l2jmobius.gameserver.custom.phantom.social.PhantomRelationshipMemory;
+import org.l2jmobius.gameserver.custom.phantom.visual.PhantomCrestFactory;
+import org.l2jmobius.gameserver.custom.phantom.visual.PhantomPathHumanizer;
 import org.l2jmobius.gameserver.data.sql.CharInfoTable;
 import org.l2jmobius.gameserver.data.xml.ExperienceData;
 import org.l2jmobius.gameserver.data.xml.InitialEquipmentData;
@@ -158,7 +163,8 @@ public final class PhantomManager
 		
 		PhantomTaskManager.getInstance().start();
 		ThreadPool.scheduleAtFixedRate(this::chatTick, 20_000L, PhantomConfig.CHAT_TICK_SEC * 1000L);
-		ThreadPool.scheduleAtFixedRate(PhantomClans::tick, 90_000L, 60_000L);
+		ThreadPool.scheduleAtFixedRate(PhantomClans::tick, 35_000L, 60_000L);
+		ThreadPool.scheduleAtFixedRate(PhantomConstantPartyManager.getInstance()::tick, 25_000L, 45_000L);
 		if (PhantomConfig.DIURNAL_ENABLED)
 		{
 			final long diurnalMs = Math.max(1, PhantomConfig.DIURNAL_CHECK_MINUTES) * 60_000L;
@@ -427,6 +433,7 @@ public final class PhantomManager
 		lines.add("Phantoms: " + PhantomEndgame.stats());
 		lines.add("Phantoms: " + PhantomLodManager.getInstance().stats());
 		lines.add("Phantoms: " + PhantomCombatEngine.getInstance().stats());
+		lines.add("Phantoms: " + PhantomTuringGuard.getInstance().stats() + " " + PhantomConstantPartyManager.getInstance().stats() + " " + PhantomRelationshipMemory.getInstance().stats() + " " + PhantomCrestFactory.stats() + " " + PhantomInteractionHandler.stats() + " " + PhantomPathHumanizer.stats());
 		for (String raid : PhantomEndgame.raidSummary())
 		{
 			lines.add("Phantoms: raid " + raid);
@@ -834,6 +841,9 @@ public final class PhantomManager
 		despawn(-1);
 		PhantomLodManager.getInstance().clear();
 		PhantomCombatEngine.getInstance().clear();
+		PhantomConstantPartyManager.getInstance().clear();
+		PhantomRelationshipMemory.getInstance().clear();
+		PhantomTuringGuard.getInstance().clear();
 		loadStored();
 		final int clans = PhantomClans.destroyAll();
 		if (clans > 0)
@@ -1091,7 +1101,7 @@ public final class PhantomManager
 	/** Hook from RequestJoinParty: a player invited a phantom; it accepts within reason (level gap, current activity) or declines with a chat answer. */
 	public void onPartyInvite(Player requestor, Player phantom)
 	{
-		PhantomParty.onInvite(requestor, phantom);
+		PhantomInteractionHandler.onPartyInvite(requestor, phantom);
 	}
 	
 	/**

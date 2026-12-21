@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import org.l2jmobius.gameserver.custom.stage.ServerStage;
+import org.l2jmobius.gameserver.custom.phantom.visual.PhantomPathHumanizer;
 import org.l2jmobius.gameserver.entity.Location;
 import org.l2jmobius.gameserver.entity.actor.Player;
 import org.l2jmobius.gameserver.geoengine.GeoEngine;
@@ -311,6 +312,13 @@ public final class PhantomWalker
 		}
 		if ((dist <= LEG) && geo.canMoveToTarget(x, y, z, _dest.getX(), _dest.getY(), _dest.getZ(), _player.getInstanceId()))
 		{
+			final PhantomBrain brain = PhantomManager.getInstance().getBrain(_player);
+			final PhantomLodManager.LodTier tier = brain != null ? brain.getLodTier() : PhantomLodManager.LodTier.MACRO;
+			final Location curved = PhantomPathHumanizer.humanizeWaypoint(_player, _dest, tier);
+			if (curved != null)
+			{
+				_route.add(curved);
+			}
 			_route.add(_dest);
 			return 1;
 		}

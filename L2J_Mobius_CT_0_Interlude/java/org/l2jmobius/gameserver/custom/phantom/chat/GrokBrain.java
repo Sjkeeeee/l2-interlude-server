@@ -26,6 +26,7 @@ import org.l2jmobius.gameserver.custom.phantom.PhantomParty;
 import org.l2jmobius.gameserver.custom.phantom.PhantomSpots;
 import org.l2jmobius.gameserver.custom.phantom.PhantomStage;
 import org.l2jmobius.gameserver.custom.phantom.PhantomStores;
+import org.l2jmobius.gameserver.custom.phantom.social.PhantomRelationshipMemory;
 import org.l2jmobius.gameserver.entity.actor.Player;
 
 /**
@@ -55,8 +56,12 @@ public class GrokBrain implements PhantomChatBrain
 	}
 	
 	/** What the model knows about the phantom (built from the game objects, or directly in tests). */
-	public record Facts(String name, int level, String className, String persona, String place, String town, String clan, String activity, String store, String party, String senderName, int senderLevel, String spotForSender, String stage)
+	public record Facts(String name, int level, String className, String persona, String place, String town, String clan, String activity, String store, String party, String senderName, int senderLevel, String spotForSender, String stage, String relationshipSummary, String senderGearSummary)
 	{
+		public Facts(String name, int level, String className, String persona, String place, String town, String clan, String activity, String store, String party, String senderName, int senderLevel, String spotForSender, String stage)
+		{
+			this(name, level, className, persona, place, town, clan, activity, store, party, senderName, senderLevel, spotForSender, stage, "", "");
+		}
 	}
 	
 	private final Transport _transport;
@@ -181,7 +186,9 @@ public class GrokBrain implements PhantomChatBrain
 		}
 		final String store = PhantomStores.priceFacts(me);
 		final String stage = PhantomStage.enabled() ? PhantomStage.name(PhantomStage.current()) + (PhantomStage.levelCap() > 0 ? ", кап " + PhantomStage.levelCap() + " лвл" : "") : "";
-		return new Facts(me.getName(), me.getLevel(), me.getPlayerClass().name().toLowerCase(Locale.ROOT).replace('_', ' ') + ("MYSTIC".equals(PhantomGear.kind(me)) ? " (маг)" : ""), PhantomChat.persona(me), place, town, me.getClan() == null ? "" : me.getClan().getName(), activity, store == null ? "" : store, party, other == null ? "" : other.getName(), other == null ? 0 : other.getLevel(), spot, stage);
+		final String rel = (PhantomConfig.RELATIONSHIP_ENABLED && (other != null)) ? PhantomRelationshipMemory.getInstance().describeRelationshipRu(me.getObjectId(), other.getObjectId()) : "";
+		final String gear = (PhantomConfig.RELATIONSHIP_ENABLED && (other != null)) ? PhantomRelationshipMemory.inspectPlayerGearSummary(other) : "";
+		return new Facts(me.getName(), me.getLevel(), me.getPlayerClass().name().toLowerCase(Locale.ROOT).replace('_', ' ') + ("MYSTIC".equals(PhantomGear.kind(me)) ? " (маг)" : ""), PhantomChat.persona(me), place, town, me.getClan() == null ? "" : me.getClan().getName(), activity, store == null ? "" : store, party, other == null ? "" : other.getName(), other == null ? 0 : other.getLevel(), spot, stage, rel, gear);
 	}
 	
 	static String personaRu(String persona)
@@ -231,6 +238,14 @@ public class GrokBrain implements PhantomChatBrain
 				sb.append(" (на его уровень подходит спот: ").append(f.spotForSender()).append(")");
 			}
 			sb.append(". ");
+		}
+		if ((f.relationshipSummary() != null) && !f.relationshipSummary().isEmpty())
+		{
+			sb.append("Твоё отношение к нему: ").append(f.relationshipSummary()).append(". ");
+		}
+		if ((f.senderGearSummary() != null) && !f.senderGearSummary().isEmpty())
+		{
+			sb.append("На нём видно: ").append(f.senderGearSummary()).append(". ");
 		}
 		if (!f.stage().isEmpty())
 		{

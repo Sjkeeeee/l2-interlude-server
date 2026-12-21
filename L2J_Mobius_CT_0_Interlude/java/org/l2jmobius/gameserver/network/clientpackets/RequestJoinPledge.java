@@ -20,6 +20,9 @@
  */
 package org.l2jmobius.gameserver.network.clientpackets;
 
+import org.l2jmobius.gameserver.custom.phantom.PhantomConfig;
+import org.l2jmobius.gameserver.custom.phantom.PhantomManager;
+import org.l2jmobius.gameserver.custom.phantom.social.PhantomInteractionHandler;
 import org.l2jmobius.gameserver.entity.World;
 import org.l2jmobius.gameserver.entity.actor.Player;
 import org.l2jmobius.gameserver.entity.clan.Clan;
@@ -76,6 +79,10 @@ public class RequestJoinPledge extends ClientPacket
 		final String pledgeName = player.getClan().getName();
 		final String subPledgeName = (player.getClan().getSubPledge(_pledgeType) != null ? player.getClan().getSubPledge(_pledgeType).getName() : null);
 		target.sendPacket(new AskJoinPledge(player.getObjectId(), subPledgeName, _pledgeType, pledgeName));
+		if (PhantomConfig.ENABLED && PhantomConfig.INTERACTIONS_ENABLED && PhantomManager.isPhantom(target))
+		{
+			PhantomInteractionHandler.onClanInvite(player, target, _pledgeType);
+		}
 	}
 	
 	public int getPledgeType()

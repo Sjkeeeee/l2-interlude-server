@@ -16,6 +16,7 @@ import java.util.logging.Logger;
 
 import org.l2jmobius.commons.util.Rnd;
 import org.l2jmobius.gameserver.custom.phantom.PhantomConfig;
+import org.l2jmobius.gameserver.custom.phantom.PhantomTuringGuard;
 import org.l2jmobius.gameserver.entity.World;
 import org.l2jmobius.gameserver.entity.actor.Player;
 import org.l2jmobius.gameserver.network.enums.ChatType;
@@ -172,7 +173,12 @@ public final class PhantomChat
 		{
 			return;
 		}
-		phantom.broadcastPacket(new CreatureSay(phantom, ChatType.GENERAL, phantom.getName(), cut(text)));
+		final String trimmed = cut(text);
+		if (!PhantomTuringGuard.getInstance().allowChatLine(trimmed, System.currentTimeMillis()))
+		{
+			return;
+		}
+		phantom.broadcastPacket(new CreatureSay(phantom, ChatType.GENERAL, phantom.getName(), trimmed));
 	}
 	
 	/** Shout / trade: live players within the region range (Interlude regions are big; 30000 units keeps it local to the area). */
@@ -182,7 +188,12 @@ public final class PhantomChat
 		{
 			return;
 		}
-		final CreatureSay cs = new CreatureSay(phantom, type, phantom.getName(), cut(text));
+		final String trimmed = cut(text);
+		if (!PhantomTuringGuard.getInstance().allowChatLine(trimmed, System.currentTimeMillis()))
+		{
+			return;
+		}
+		final CreatureSay cs = new CreatureSay(phantom, type, phantom.getName(), trimmed);
 		for (Player p : World.getPlayers())
 		{
 			if ((p.getClient() != null) && (p.calculateDistance2D(phantom) < 30000))
