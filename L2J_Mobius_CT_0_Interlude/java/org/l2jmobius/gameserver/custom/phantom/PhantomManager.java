@@ -29,6 +29,8 @@ import org.l2jmobius.gameserver.custom.phantom.chat.PhantomChat;
 import org.l2jmobius.gameserver.custom.phantom.chat.PhantomChatActionBridge;
 import org.l2jmobius.gameserver.custom.phantom.chat.PhantomChatRouter;
 import org.l2jmobius.gameserver.custom.phantom.combat.PhantomCombatEngine;
+import org.l2jmobius.gameserver.custom.phantom.combat.PhantomTrainFarmer;
+import org.l2jmobius.gameserver.custom.phantom.social.PhantomPartyRecruiter;
 import org.l2jmobius.gameserver.custom.phantom.economy.PhantomCraftShopManager;
 import org.l2jmobius.gameserver.custom.phantom.economy.PhantomMarketPricing;
 import org.l2jmobius.gameserver.custom.phantom.economy.PhantomTradeNegotiator;
@@ -203,6 +205,7 @@ public final class PhantomManager
 		PhantomMemoryPersistence.getInstance().loadIfEnabled();
 		ThreadPool.scheduleAtFixedRate(PhantomProgressionEngine.getInstance()::tick, 10_000L, 5_000L);
 		ThreadPool.scheduleAtFixedRate(PhantomRaidBossCoordinator.getInstance()::tick, 35_000L, 15_000L);
+		ThreadPool.scheduleAtFixedRate(PhantomPartyRecruiter.getInstance()::tick, 25_000L, 5_000L);
 		ThreadPool.scheduleAtFixedRate(PhantomEventDirector.getInstance()::tick, 50_000L, 30_000L);
 		if (PhantomConfig.MEMORY_PERSISTENCE_ENABLED)
 		{
@@ -546,6 +549,7 @@ public final class PhantomManager
 		lines.add("Phantoms: " + PhantomUtilityPlanner.getInstance().stats() + " " + PhantomThreatAssessor.getInstance().stats() + " " + PhantomSpotIntelligence.getInstance().stats() + " " + PhantomTacticalBrain.getInstance().stats() + " " + PhantomSupplyManager.getInstance().stats() + " " + PhantomConversationMemory.getInstance().stats() + " " + PhantomWorldPopulator.getInstance().stats());
 		lines.add("Phantoms: " + PhantomChatActionBridge.getInstance().stats() + " " + PhantomTradeNegotiator.getInstance().stats() + " " + PhantomSpatialChoreography.getInstance().stats());
 		lines.add("Phantoms: " + PhantomLearningEngine.getInstance().stats() + " " + PhantomInterludeAtlas.stats() + " " + PhantomEpicTactics.stats());
+		lines.add("Phantoms: " + PhantomTrainFarmer.getInstance().stats() + " " + PhantomPartyRecruiter.getInstance().stats());
 		for (String raid : PhantomEndgame.raidSummary())
 		{
 			lines.add("Phantoms: raid " + raid);
@@ -984,6 +988,8 @@ public final class PhantomManager
 		PhantomSevenSignsManor.getInstance().clear();
 		PhantomProgressionEngine.getInstance().clear();
 		PhantomRaidBossCoordinator.getInstance().clear();
+		PhantomTrainFarmer.getInstance().clear();
+		PhantomPartyRecruiter.getInstance().clear();
 		PhantomEventDirector.getInstance().clear();
 		PhantomMemoryPersistence.getInstance().clear();
 		loadStored();
@@ -1237,6 +1243,10 @@ public final class PhantomManager
 		{
 			return;
 		}
+		if (PhantomPartyRecruiter.getInstance().onLivePlayerChat(sender, ChatType.WHISPER, text))
+		{
+			return;
+		}
 		PhantomChatRouter.getInstance().direct(new ChatEvent(ChatEvent.Kind.WHISPER, phantom, sender, text));
 	}
 	
@@ -1429,7 +1439,15 @@ public final class PhantomManager
 			return;
 		}
 		final String text = event.getText();
-		if ((text == null) || (text.length() < 3))
+		if (text == null)
+		{
+			return;
+		}
+		if (PhantomPartyRecruiter.getInstance().onLivePlayerChat(sender, type, text))
+		{
+			return;
+		}
+		if (text.length() < 3)
 		{
 			return;
 		}

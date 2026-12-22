@@ -21,6 +21,7 @@ import org.l2jmobius.gameserver.custom.phantom.ai.PhantomTacticalBrain;
 import org.l2jmobius.gameserver.custom.phantom.ai.PhantomThreatAssessor;
 import org.l2jmobius.gameserver.custom.phantom.ai.PhantomUtilityPlanner;
 import org.l2jmobius.gameserver.custom.phantom.combat.PhantomCombatEngine;
+import org.l2jmobius.gameserver.custom.phantom.combat.PhantomTrainFarmer;
 import org.l2jmobius.gameserver.custom.phantom.economy.PhantomCraftShopManager;
 import org.l2jmobius.gameserver.custom.phantom.social.PhantomConstantPartyManager;
 import org.l2jmobius.gameserver.custom.phantom.endgame.PhantomPoliticsEngine;
@@ -1086,6 +1087,12 @@ public class PhantomBrain
 		{
 			target = mob;
 		}
+		// Phase 9: Destroyer/Warlord AoE train farming cycle.
+		if (PhantomConfig.TRAIN_FARMING_ENABLED && PhantomTrainFarmer.isTrainEligible(_player.getPlayerClass()) && PhantomTrainFarmer.getInstance().tickTrain(_player, _spot != null ? _spot.anchor() : _player.getLocation(), now))
+		{
+			return;
+		}
+		
 		if ((_target != null) && (_target.isDead() || !_target.isSpawned()))
 		{
 			if (_target.isDead())
@@ -1237,15 +1244,16 @@ public class PhantomBrain
 			return;
 		}
 		
+		final boolean holdLimitHeal = PhantomTrainFarmer.getInstance().shouldHoldHealForLimitPrep(_player);
 		final double hp = _player.getCurrentHp() / _player.getMaxHp();
-		if ((hp * 100) < PhantomConfig.POTION_HP_PERCENT)
+		if (!holdLimitHeal && ((hp * 100) < PhantomConfig.POTION_HP_PERCENT))
 		{
 			if (PhantomGear.usePotion(_player))
 			{
 				_potions++;
 			}
 		}
-		if ((hp < 0.55) && !_player.isCastingNow())
+		if (!holdLimitHeal && (hp < 0.55) && !_player.isCastingNow())
 		{
 			final Skill heal = PhantomGear.healSkill(_player);
 			if (heal != null)
@@ -1824,6 +1832,7 @@ public class PhantomBrain
 			_state = State.DEAD;
 			_deadSince = now;
 			_deaths++;
+			PhantomTrainFarmer.getInstance().onPhantomDeath(_player);
 			if (PhantomConfig.LEARNING_ENABLED)
 			{
 				final PhantomLearningEngine le = PhantomLearningEngine.getInstance();

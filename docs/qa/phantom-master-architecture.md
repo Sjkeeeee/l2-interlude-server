@@ -80,3 +80,8 @@ All production defaults keep phantoms disabled until explicitly opted in:
 - **`custom/phantom/endgame/PhantomEpicTactics`**: Dedicated tactical profiles for all 7 iconic Interlude Epic Bosses (Queen Ant, Core, Orfen, Zaken, Baium, Antharas, Valakas) wired into `PhantomRaidBossCoordinator` and `PhantomCombatEngine`.
 - **GM Dashboard**: `//phantom learning` / `//phantom_learning` (`PhantomInspector.buildLearningHtml()`).
 - See `docs/qa/phantom-phase8-self-learning.md` for full Phase 8 test (345/345 PASS) & Boot A / Boot B / Boot B2 v2-persistence verification results.
+
+## Phase 9 — Destroyer/Warlord Catacomb AoE Train Farming & Dynamic Role-Based LFP Recruitment (Added 2026-12-22)
+- **`custom/phantom/combat/PhantomTrainFarmer`**: Full 5-state Destroyer/Titan & Warlord/Dreadnought AoE train («парики») cycle (`PULLING → CORNERING → LIMIT_PREP → AOE_BURN → LOOT_REST`) with anti-KS guard, party healer `shouldHoldHealForLimitPrep` coordination (holds heals above 16% HP so Destroyer `Frenzy`/`Zealot`/`Guts` limits aren't sabotaged), and adaptive pull-size + limit-threshold learning via `PhantomLearningEngine`.
+- **`custom/phantom/social/PhantomPartyRecruiter`**: Dynamic role-based ad-hoc party recruitment from scratch for World Raid Bosses and Catacomb AoE trains with authentic RU/EN missing-role shouts, live player `+` / `+биш` / `inv` chat intake (`<= 19` level gap + real `Party` invites), staggered solo phantom joins, and direct handoff to `PhantomRaidBossCoordinator.launchAdHocExpedition` / `PhantomTrainFarmer`.
+- See `docs/qa/phantom-phase9-trains-lfp.md` for full Phase 9 test (376/376 PASS) & Boot A / Boot B soak results.

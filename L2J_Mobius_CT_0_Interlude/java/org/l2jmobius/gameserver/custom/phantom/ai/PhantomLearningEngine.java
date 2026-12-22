@@ -363,6 +363,61 @@ public final class PhantomLearningEngine
 	private final Map<String, SpotBanditEntry> _spotBandits = new ConcurrentHashMap<>();
 	private final Map<Integer, MarketMarginEntry> _marketMargins = new ConcurrentHashMap<>();
 	private final List<AvoidanceZone> _avoidanceZones = new ArrayList<>();
+
+	public static final class TrainProfile
+	{
+		private int _recommendedPullSize;
+		private int _consecutiveCleanClears;
+		private long _trainsCleared;
+		private long _trainDeaths;
+		
+		public TrainProfile(int initialPullSize)
+		{
+			_recommendedPullSize = Math.max(3, Math.min(10, initialPullSize));
+		}
+		
+		public synchronized void recordOutcome(int pullSize, int mobsCleared, boolean died, int maxCap)
+		{
+			final int cap = Math.max(3, Math.min(10, maxCap));
+			if (died)
+			{
+				_trainDeaths++;
+				_consecutiveCleanClears = 0;
+				_recommendedPullSize = Math.max(3, Math.min(_recommendedPullSize, pullSize) - 1);
+			}
+			else
+			{
+				_trainsCleared++;
+				if (mobsCleared >= Math.max(3, pullSize - 1))
+				{
+					_consecutiveCleanClears++;
+					if (_consecutiveCleanClears >= 2)
+					{
+						_recommendedPullSize = Math.min(cap, _recommendedPullSize + 1);
+						_consecutiveCleanClears = 0;
+					}
+				}
+			}
+		}
+		
+		public synchronized int recommendedPullSize(int maxCap)
+		{
+			return Math.max(3, Math.min(Math.max(3, maxCap), _recommendedPullSize));
+		}
+		
+		public synchronized long trainDeaths()
+		{
+			return _trainDeaths;
+		}
+		
+		public synchronized long trainsCleared()
+		{
+			return _trainsCleared;
+		}
+	}
+	
+	private final Map<String, TrainProfile> _trainProfiles = new ConcurrentHashMap<>();
+
 	private final Map<Integer, LastRuleCast> _lastCastByPhantom = new ConcurrentHashMap<>();
 	
 	public final AtomicLong totalEpisodes = new AtomicLong();
@@ -871,6 +926,55 @@ public final class PhantomLearningEngine
 		};
 	}
 	
+	
+	// =========================================================================
+	// 6. Phase 9: Adaptive Train Pull Size & Limit Prep Learning
+	// =========================================================================
+	
+	public void recordTrainOutcome(String archetype, int pullSize, int mobsCleared, long durationMs, boolean died)
+	{
+		if (!PhantomConfig.LEARNING_ENABLED || (archetype == null) || archetype.isEmpty())
+		{
+			return;
+		}
+		final String key = archetype.toUpperCase(java.util.Locale.ROOT);
+		final TrainProfile tp = _trainProfiles.computeIfAbsent(key, k -> new TrainProfile(PhantomConfig.TRAIN_MAX_PULL_SIZE));
+		tp.recordOutcome(pullSize, mobsCleared, died, PhantomConfig.TRAIN_MAX_PULL_SIZE);
+		if (died)
+		{
+			final SurvivalProfile sp = _survivalProfiles.computeIfAbsent(key, k -> new SurvivalProfile());
+			sp.onDeathMistake(false, 25.0);
+			deathsAnalyzed.incrementAndGet();
+		}
+		totalEpisodes.incrementAndGet();
+	}
+	
+	public int getRecommendedTrainSize(String archetype, int baseMax)
+	{
+		final int clampedBase = Math.max(3, Math.min(10, baseMax));
+		if (!PhantomConfig.LEARNING_ENABLED || (archetype == null) || archetype.isEmpty())
+		{
+			return clampedBase;
+		}
+		final TrainProfile tp = _trainProfiles.get(archetype.toUpperCase(java.util.Locale.ROOT));
+		return (tp == null) ? clampedBase : tp.recommendedPullSize(clampedBase);
+	}
+	
+	/** Returns authentic Destroyer limit threshold: 30% baseline, raised up to 35% after train deaths. */
+	public double getLimitPrepHpThresholdPct(String archetype)
+	{
+		if (!PhantomConfig.LEARNING_ENABLED || (archetype == null) || archetype.isEmpty())
+		{
+			return 30.0;
+		}
+		final TrainProfile tp = _trainProfiles.get(archetype.toUpperCase(java.util.Locale.ROOT));
+		if ((tp == null) || (tp.trainDeaths() <= 0))
+		{
+			return 30.0;
+		}
+		return Math.min(35.0, 30.0 + (tp.trainDeaths() * 2.5));
+	}
+
 	public void clear()
 	{
 		_qTable.clear();
@@ -880,6 +984,7 @@ public final class PhantomLearningEngine
 		synchronized (_avoidanceZones)
 		{
 			_avoidanceZones.clear();
+		_trainProfiles.clear();
 		}
 		_lastCastByPhantom.clear();
 		totalEpisodes.set(0L);

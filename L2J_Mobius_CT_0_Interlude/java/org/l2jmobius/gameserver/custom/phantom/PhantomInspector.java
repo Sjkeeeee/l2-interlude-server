@@ -23,6 +23,8 @@ import org.l2jmobius.gameserver.custom.phantom.visual.PhantomSpatialChoreography
 import org.l2jmobius.gameserver.custom.phantom.combat.CombatStrategy;
 import org.l2jmobius.gameserver.custom.phantom.world.PhantomWorldPopulator;
 import org.l2jmobius.gameserver.custom.phantom.combat.PhantomClassRegistry;
+import org.l2jmobius.gameserver.custom.phantom.combat.PhantomTrainFarmer;
+import org.l2jmobius.gameserver.custom.phantom.social.PhantomPartyRecruiter;
 import org.l2jmobius.gameserver.custom.phantom.economy.PhantomCraftShopManager;
 import org.l2jmobius.gameserver.custom.phantom.economy.PhantomMarketPricing;
 import org.l2jmobius.gameserver.custom.phantom.endgame.PhantomPoliticsEngine;
@@ -110,7 +112,8 @@ public final class PhantomInspector
 		sb.append("Supply / Shots: ").append(escapeHtml(PhantomSupplyManager.getInstance().stats())).append("<br1>");
 		sb.append("Dialogue &amp; World: ").append(escapeHtml(PhantomConversationMemory.getInstance().stats())).append(" | ").append(escapeHtml(PhantomWorldPopulator.getInstance().stats())).append("<br>");
 		sb.append("Action Chat &amp; Trade: ").append(escapeHtml(PhantomChatActionBridge.getInstance().stats())).append(" | ").append(escapeHtml(PhantomTradeNegotiator.getInstance().stats())).append("<br1>");
-		sb.append("3D Choreography: ").append(escapeHtml(PhantomSpatialChoreography.getInstance().stats())).append("<br>");
+		sb.append("3D Choreography: ").append(escapeHtml(PhantomSpatialChoreography.getInstance().stats())).append("<br1>");
+		sb.append("Trains &amp; LFP (Phase 9): ").append(escapeHtml(PhantomTrainFarmer.getInstance().stats())).append(" | ").append(escapeHtml(PhantomPartyRecruiter.getInstance().stats())).append("<br>");
 		sb.append("</body></html>");
 		return sb.toString();
 	}
