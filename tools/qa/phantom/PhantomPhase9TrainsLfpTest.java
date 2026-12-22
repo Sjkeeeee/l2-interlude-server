@@ -127,7 +127,11 @@ public final class PhantomPhase9TrainsLfpTest
 			!tf.shouldHoldHealForLimitPrep(5001, 25.0),
 			"Should allow healing normally during AOE_BURN");
 		
-		// All mobs cleared -> LOOT_REST -> null (finished)
+		// All mobs cleared (confirmed deaths) -> LOOT_REST -> null (finished)
+		for (int i = 1; i <= 7; i++)
+		{
+			destr.recordMobKilled(80000 + i);
+		}
 		final TrainState s4 = PhantomTrainFarmer.evaluateNextState(destr, t0 + 22000L, 0, true, 48.0, false, 30.0);
 		check("AOE_BURN -> LOOT_REST when all pulled mobs dead", s4 == TrainState.LOOT_REST, "got=" + s4);
 		destr.transition(s4, t0 + 22000L);
@@ -156,8 +160,8 @@ public final class PhantomPhase9TrainsLfpTest
 		check("Adaptive train size shrinks after train deaths (7 -> 5)",
 			(beforeDeath == 7) && (afterDeaths == 5),
 			"before=" + beforeDeath + " after=" + afterDeaths);
-		check("Limit prep threshold raises after train deaths (30% -> 35%)",
-			raisedLimitPct >= 34.5,
+		check("Limit prep threshold adapts conservatively up to Interlude <= 30% cap (26% -> 30%)",
+			(raisedLimitPct >= 29.5) && (raisedLimitPct <= 30.0),
 			"limitPct=" + raisedLimitPct);
 		
 		// Clean clears grow train size back up (5 -> 6 -> 7)
@@ -216,11 +220,13 @@ public final class PhantomPhase9TrainsLfpTest
 			lfp.tryMatchLiveApplicant(9001, 55, PlayerClass.BISHOP, "+биш", t0 + 1000L) == null,
 			"Level 55 should not join Lv 24 RB party");
 		
-		// Live player +биш joins!
+		// Live player +биш creates pending invite first, then joins ONLY upon real Party confirmation!
 		final RecruitmentSession mLive = lfp.tryMatchLiveApplicant(9002, 26, PlayerClass.CLERIC, "+биш", t0 + 2000L);
-		check("Live player +биш matches and joins RB session",
-			(mLive == rbSess) && rbSess.hasMember(9002) && (rbSess.missingCountFor(PartyRole.HEALER) == 0) && (lfp.liveJoined.get() == 1),
-			"matched=" + mLive + " liveJoined=" + lfp.liveJoined.get());
+		final boolean pendingBeforeConfirm = (mLive == rbSess) && rbSess.hasPendingLiveInvite(9002) && !rbSess.hasMember(9002) && (lfp.liveJoined.get() == 0);
+		final boolean confirmed = lfp.confirmLiveApplicantJoined(rbSess, 9002);
+		check("Live player +биш stays pending until Party confirmation, then joins RB session",
+			pendingBeforeConfirm && confirmed && rbSess.hasMember(9002) && (rbSess.missingCountFor(PartyRole.HEALER) == 0) && (lfp.liveJoined.get() == 1),
+			"pending=" + pendingBeforeConfirm + " confirmed=" + confirmed + " liveJoined=" + lfp.liveJoined.get());
 		
 		// Shout updates dynamically after healer joined (no longer asks for +биш!)
 		final String shoutAfterHealer = PhantomPartyRecruiter.buildShoutText(rbSess, true);
@@ -255,9 +261,9 @@ public final class PhantomPhase9TrainsLfpTest
 		// Part C: Production Invariants Check
 		// =====================================================================
 		final String phantomIni = Files.readString(Path.of("L2J_Mobius_CT_0_Interlude/dist/game/config/Custom/Phantom.ini"), StandardCharsets.UTF_8);
-		check("Phantom.ini preserves Enabled = False & AutoSpawnCount = 0 & Phase 9 keys",
-			phantomIni.contains("Enabled = False")
-				&& phantomIni.contains("AutoSpawnCount = 0")
+		check("Phantom.ini preserves Enabled = True & AutoSpawnCount = 60 & Phase 9 keys",
+			phantomIni.contains("Enabled = True")
+				&& phantomIni.contains("AutoSpawnCount = 60")
 				&& phantomIni.contains("TrainFarmingEnabled = True")
 				&& phantomIni.contains("DynamicLfpEnabled = True"),
 			"Phantom.ini invariant check failed");

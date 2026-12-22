@@ -143,6 +143,78 @@ public class PhantomBrain
 	private int _potions;
 	private int _trips;
 	
+	// Phase 11: Real per-spot profitability session counters (replaces synthetic level-only XP/adena formulas).
+	private String _spotSessionKey;
+	private long _spotSessionStartMs;
+	private long _spotStartExp;
+	private long _spotStartAdena;
+	private int _spotSessionKills;
+	private long _spotSpentAdena;
+	private long _spotLootValueAdena;
+	
+	/** Phase 11: Pure measured spot profitability sample (XP/min and net Adena/min). */
+	public record SpotProfitabilitySample(double xpPerMin, double netAdenaPerMin)
+	{
+	}
+	
+	/**
+	 * Phase 11: Computes real measured XP/min and net Adena/min (actual gained adena + loot value - expenses)
+	 * over an elapsed farming window, replacing synthetic {@code 450 + 25*level} formulas.
+	 */
+	public static SpotProfitabilitySample computeSpotProfitability(long deltaExp, long deltaAdena, long lootValueAdena, long spentAdena, long elapsedMs)
+	{
+		final double elapsedMin = Math.max(0.1, elapsedMs / 60_000.0);
+		final double xpPerMin = Math.max(0.0, deltaExp / elapsedMin);
+		final double netAdena = (deltaAdena + Math.max(0L, lootValueAdena)) - Math.max(0L, spentAdena);
+		final double netAdenaPerMin = Math.max(0.0, netAdena / elapsedMin);
+		return new SpotProfitabilitySample(xpPerMin, netAdenaPerMin);
+	}
+	
+	private void beginSpotSession(PhantomSpots.Spot spot, long now)
+	{
+		if (spot == null)
+		{
+			_spotSessionKey = null;
+			_spotSessionStartMs = 0L;
+			return;
+		}
+		_spotSessionKey = spot.key();
+		_spotSessionStartMs = now;
+		_spotStartExp = _player.getExp();
+		_spotStartAdena = _player.getAdena();
+		_spotSessionKills = 0;
+		_spotSpentAdena = 0L;
+		_spotLootValueAdena = 0L;
+	}
+	
+	private void flushSpotSession(long now, boolean died)
+	{
+		if (!PhantomConfig.LEARNING_ENABLED || (_spotSessionKey == null) || (_spotSessionStartMs <= 0L))
+		{
+			return;
+		}
+		final long elapsedMs = Math.max(1_000L, now - _spotSessionStartMs);
+		final long deltaExp = Math.max(0L, _player.getExp() - _spotStartExp);
+		final long deltaAdena = _player.getAdena() - _spotStartAdena;
+		if (!died && (_spotSessionKills <= 0) && (deltaExp <= 0L) && (deltaAdena <= 0L) && (_spotLootValueAdena <= 0L))
+		{
+			return;
+		}
+		final SpotProfitabilitySample sample = computeSpotProfitability(deltaExp, deltaAdena, _spotLootValueAdena, _spotSpentAdena, elapsedMs);
+		final PhantomLearningEngine le = PhantomLearningEngine.getInstance();
+		final String arch = PhantomLearningEngine.resolveArchetype(_player);
+		final int bracket = PhantomLearningEngine.levelBracket(_player.getLevel());
+		le.recordSpotOutcome(arch, bracket, _spotSessionKey, sample.xpPerMin(), sample.netAdenaPerMin(), died);
+		le.recordSpotOutcome("ANY", bracket, _spotSessionKey, sample.xpPerMin(), sample.netAdenaPerMin(), died);
+		// Reset window for continued farming on the same spot.
+		_spotSessionStartMs = now;
+		_spotStartExp = _player.getExp();
+		_spotStartAdena = _player.getAdena();
+		_spotSessionKills = 0;
+		_spotSpentAdena = 0L;
+		_spotLootValueAdena = 0L;
+	}
+	
 	/**
 	 * @param player the phantom
 	 * @param homeTown the town it calls home now
@@ -645,6 +717,9 @@ public class PhantomBrain
 	
 	private void enterTown(long now, int seconds)
 	{
+		flushSpotSession(now, false);
+		_spotSessionKey = null;
+		_spotSessionStartMs = 0L;
 		releaseTarget();
 		_walker.clear();
 		PhantomManager.getInstance().leaveSpot(this);
@@ -1388,20 +1463,25 @@ public class PhantomBrain
 			if (_target.isDead())
 			{
 				_kills++;
+				if (_spot != null)
+				{
+					if ((_spotSessionKey == null) || !_spotSessionKey.equals(_spot.key()))
+					{
+						flushSpotSession(now, false);
+						beginSpotSession(_spot, now);
+					}
+					_spotSessionKills++;
+				}
 				if (PhantomConfig.SPOT_INTELLIGENCE_ENABLED && (_spot != null))
 				{
 					PhantomSpotIntelligence.getInstance().recordKill(_spot.key());
 				}
 				if (PhantomConfig.LEARNING_ENABLED)
 				{
-					final PhantomLearningEngine le = PhantomLearningEngine.getInstance();
-					le.recordCombatVictory(_player, false);
-					if (_spot != null)
+					PhantomLearningEngine.getInstance().recordCombatVictory(_player, false);
+					if ((_spot != null) && (_spotSessionStartMs > 0L) && ((now - _spotSessionStartMs) >= 60_000L))
 					{
-						final String arch = PhantomLearningEngine.resolveArchetype(_player);
-						final int bracket = PhantomLearningEngine.levelBracket(_player.getLevel());
-						le.recordSpotOutcome(arch, bracket, _spot.key(), 450.0 + (_player.getLevel() * 25.0), 300.0 + (_player.getLevel() * 35.0), false);
-						le.recordSpotOutcome("ANY", bracket, _spot.key(), 450.0 + (_player.getLevel() * 25.0), 300.0 + (_player.getLevel() * 35.0), false);
+						flushSpotSession(now, false);
 					}
 				}
 			}
@@ -1607,6 +1687,14 @@ public class PhantomBrain
 			return false;
 		}
 		_pickups++;
+		if (best.getId() != PhantomGear.ADENA)
+		{
+			final long est = (long) PhantomEconomy.basePrice(best.getId()) * Math.max(1L, best.getCount());
+			if (est > 0L)
+			{
+				_spotLootValueAdena += est;
+			}
+		}
 		_player.getAI().setIntentionPickUp(best);
 		return true;
 	}
@@ -1940,18 +2028,25 @@ public class PhantomBrain
 			_state = State.DEAD;
 			_deadSince = now;
 			_deaths++;
-			PhantomTrainFarmer.getInstance().onPhantomDeath(_player);
+			final boolean wasInLimitPrep = PhantomTrainFarmer.getInstance().onPhantomDeath(_player);
 			if (PhantomConfig.LEARNING_ENABLED)
 			{
 				final PhantomLearningEngine le = PhantomLearningEngine.getInstance();
 				final double hpRatio = (_player.getMaxHp() > 0) ? ((_player.getCurrentHp() * 100.0) / _player.getMaxHp()) : 0.0;
-				le.recordDeathMistake(_player, _pvpAttacker, false, hpRatio);
+				le.recordDeathMistake(_player, _pvpAttacker, false, hpRatio, wasInLimitPrep);
 				if (_spot != null)
 				{
-					final String arch = PhantomLearningEngine.resolveArchetype(_player);
-					final int bracket = PhantomLearningEngine.levelBracket(_player.getLevel());
-					le.recordSpotOutcome(arch, bracket, _spot.key(), 0.0, 0.0, true);
-					le.recordSpotOutcome("ANY", bracket, _spot.key(), 0.0, 0.0, true);
+					if ((_spotSessionKey != null) && _spotSessionKey.equals(_spot.key()))
+					{
+						flushSpotSession(now, true);
+					}
+					else
+					{
+						final String arch = PhantomLearningEngine.resolveArchetype(_player);
+						final int bracket = PhantomLearningEngine.levelBracket(_player.getLevel());
+						le.recordSpotOutcome(arch, bracket, _spot.key(), 0.0, 0.0, true);
+						le.recordSpotOutcome("ANY", bracket, _spot.key(), 0.0, 0.0, true);
+					}
 				}
 			}
 			if ((_pvpAttacker != null) && (now < _pvpAttackerUntil))

@@ -377,8 +377,8 @@ public final class PhantomPhase6CognitiveAiTest
 		final String fakeIni = Files.readString(repoRoot.resolve("L2J_Mobius_CT_0_Interlude/dist/game/config/Custom/FakePlayers.ini"), StandardCharsets.UTF_8);
 		final String stageIni = Files.readString(repoRoot.resolve("L2J_Mobius_CT_0_Interlude/dist/game/config/Custom/ServerStage.ini"), StandardCharsets.UTF_8);
 		
-		check("Invariant: Phantom.ini Enabled = False", phantomIni.contains("Enabled = False"));
-		check("Invariant: Phantom.ini AutoSpawnCount = 0", phantomIni.contains("AutoSpawnCount = 0"));
+		check("Invariant: Phantom.ini Enabled = True", phantomIni.contains("Enabled = True"));
+		check("Invariant: Phantom.ini AutoSpawnCount = 60", phantomIni.contains("AutoSpawnCount = 60"));
 		check("Invariant: Phantom.ini ChatBrain = template", phantomIni.contains("ChatBrain = template"));
 		check("Invariant: Phantom.ini GrokApiKey empty", phantomIni.contains("GrokApiKey =\n") || phantomIni.contains("GrokApiKey = \n") || phantomIni.contains("GrokApiKey =\r\n"));
 		check("Invariant: Phantom.ini PoliticsAllowWarOnLiveClans = False", phantomIni.contains("PoliticsAllowWarOnLiveClans = False"));

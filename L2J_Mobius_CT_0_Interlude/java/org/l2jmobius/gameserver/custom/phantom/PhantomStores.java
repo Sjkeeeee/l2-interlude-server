@@ -14,6 +14,7 @@ import org.l2jmobius.commons.util.Rnd;
 import org.l2jmobius.gameserver.custom.phantom.chat.PhantomChat;
 import org.l2jmobius.gameserver.custom.phantom.economy.PhantomCraftShopManager;
 import org.l2jmobius.gameserver.custom.phantom.visual.PhantomSpatialChoreography;
+import org.l2jmobius.gameserver.custom.phantom.ai.PhantomLearningEngine;
 import org.l2jmobius.gameserver.custom.phantom.economy.PhantomMarketPricing;
 import org.l2jmobius.gameserver.data.xml.ItemData;
 import org.l2jmobius.gameserver.entity.World;
@@ -267,6 +268,17 @@ public final class PhantomStores
 		if (p.getPrivateStoreType() == PrivateStoreType.NONE)
 		{
 			return;
+		}
+		// Phase 11: Record unsold sell-store items so market margin learning lowers overpriced margins.
+		if (PhantomConfig.LEARNING_ENABLED && (p.getPrivateStoreType() == PrivateStoreType.SELL))
+		{
+			for (TradeItem unsold : p.getSellList().getItems())
+			{
+				if (unsold.getItem() != null)
+				{
+					PhantomLearningEngine.getInstance().recordStoreOutcome(unsold.getItem().getId(), false);
+				}
+			}
 		}
 		p.setPrivateStoreType(PrivateStoreType.NONE);
 		p.getSellList().clear();

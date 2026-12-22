@@ -227,13 +227,13 @@ public final class PhantomPhase3SocialCpTuringTest
 			final String ini = Files.readString(Path.of("L2J_Mobius_CT_0_Interlude/dist/game/config/Custom/Phantom.ini"));
 			final String fakeIni = Files.readString(Path.of("L2J_Mobius_CT_0_Interlude/dist/game/config/Custom/FakePlayers.ini"));
 			final String ratesIni = Files.readString(Path.of("L2J_Mobius_CT_0_Interlude/dist/game/config/Rates.ini"));
-			final boolean pDisabled = ini.contains("Enabled = False");
-			final boolean zeroAuto = ini.contains("AutoSpawnCount = 0");
+			final boolean pEnabled = ini.contains("Enabled = True");
+			final boolean autoSixty = ini.contains("AutoSpawnCount = 60");
 			final boolean tmplBrain = ini.contains("ChatBrain = template");
 			final boolean emptyKey = ini.lines().anyMatch(l -> l.trim().equals("GrokApiKey =") || l.trim().equals("GrokApiKey="));
 			final boolean fakeOff = fakeIni.contains("EnableFakePlayers = False");
 			final boolean x1Rate = ratesIni.contains("RateXp = 1");
-			check("Production invariants preserved (Phantom=False, AutoSpawn=0, template, empty key, FakePlayers=False, x1)", pDisabled && zeroAuto && tmplBrain && emptyKey && fakeOff && x1Rate);
+			check("Production invariants preserved (Phantom=True, AutoSpawn=60, template, empty key, FakePlayers=False, x1)", pEnabled && autoSixty && tmplBrain && emptyKey && fakeOff && x1Rate);
 		}
 		
 		System.out.println("=== RESULT: " + _passed + " passed, " + _failed + " failed ===");

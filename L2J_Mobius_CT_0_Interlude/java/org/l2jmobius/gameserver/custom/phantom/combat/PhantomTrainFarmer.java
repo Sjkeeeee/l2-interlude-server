@@ -90,10 +90,12 @@ public final class PhantomTrainFarmer
 		private final Location _cornerAnchor;
 		private final long _startedMs;
 		private final Set<Integer> _pulledMobIds = ConcurrentHashMap.newKeySet();
+		private final Set<Integer> _killedMobIds = ConcurrentHashMap.newKeySet();
 		private volatile TrainState _state;
 		private volatile long _stateEnteredMs;
 		private volatile int _mobsCleared;
 		private volatile boolean _limitsPopped;
+		private volatile boolean _timedOut;
 		
 		public TrainSession(int phantomId, String archetype, boolean destroyer, int targetPullSize, Location cornerAnchor, long nowMs)
 		{
@@ -164,12 +166,38 @@ public final class PhantomTrainFarmer
 		
 		public int getMobsCleared()
 		{
-			return _mobsCleared;
+			return Math.max(_mobsCleared, _killedMobIds.size());
 		}
 		
 		public void setMobsCleared(int count)
 		{
 			_mobsCleared = Math.max(0, count);
+		}
+		
+		/** Phase 11: Records a confirmed mob death (never inferred from distance or timeout). */
+		public boolean recordMobKilled(int mobObjectId)
+		{
+			final boolean added = _killedMobIds.add(mobObjectId);
+			if (_killedMobIds.size() > _mobsCleared)
+			{
+				_mobsCleared = _killedMobIds.size();
+			}
+			return added;
+		}
+		
+		public int confirmedKillCount()
+		{
+			return _killedMobIds.size();
+		}
+		
+		public boolean isTimedOut()
+		{
+			return _timedOut;
+		}
+		
+		public void markTimedOut()
+		{
+			_timedOut = true;
 		}
 		
 		public boolean isLimitsPopped()
@@ -283,9 +311,11 @@ public final class PhantomTrainFarmer
 			{
 				if (alivePulledCount <= 0)
 				{
-					yield TrainState.LOOT_REST;
+					yield (session.getMobsCleared() > 0) ? TrainState.LOOT_REST : null;
 				}
-				if (session.isLimitsPopped() || (hpPercent <= limitPrepThresholdPct) || (elapsed >= LIMIT_PREP_TIMEOUT_MS))
+				// Phase 11: Interlude Frenzy/Guts/Zealot require HP <= 30% strictly.
+				final double effectiveThreshold = Math.min(30.0, limitPrepThresholdPct);
+				if (session.isLimitsPopped() || (hpPercent <= effectiveThreshold) || (elapsed >= LIMIT_PREP_TIMEOUT_MS))
 				{
 					yield TrainState.AOE_BURN;
 				}
@@ -293,9 +323,15 @@ public final class PhantomTrainFarmer
 			}
 			case AOE_BURN ->
 			{
-				if ((alivePulledCount <= 0) || (elapsed >= AOE_BURN_TIMEOUT_MS))
+				if (alivePulledCount <= 0)
 				{
-					yield TrainState.LOOT_REST;
+					yield (session.getMobsCleared() > 0) ? TrainState.LOOT_REST : null;
+				}
+				// Phase 11: Timeout with mobs still alive is an ABORT/FAILURE, NEVER a successful LOOT_REST clear!
+				if (elapsed >= AOE_BURN_TIMEOUT_MS)
+				{
+					session.markTimedOut();
+					yield null;
 				}
 				yield TrainState.AOE_BURN;
 			}
@@ -395,18 +431,19 @@ public final class PhantomTrainFarmer
 		
 		if (next == null)
 		{
-			// Session completed or aborted.
+			// Phase 11: Only record a clear if we genuinely entered LOOT_REST without timeout and with confirmed kills!
 			_sessions.remove(phantom.getObjectId());
 			final long durationMs = Math.max(1L, now - session.getStartedMs());
-			if (prev == TrainState.LOOT_REST)
+			final int confirmedCleared = session.getMobsCleared();
+			if ((prev == TrainState.LOOT_REST) && !session.isTimedOut() && (confirmedCleared > 0))
 			{
-				final int cleared = Math.max(session.getMobsCleared(), session.pulledCount());
 				trainsCleared.incrementAndGet();
-				PhantomLearningEngine.getInstance().recordTrainOutcome(session.getArchetype(), session.getTargetPullSize(), cleared, durationMs, false);
+				PhantomLearningEngine.getInstance().recordTrainOutcome(session.getArchetype(), session.getTargetPullSize(), confirmedCleared, durationMs, false, false);
 			}
 			else
 			{
 				trainsAborted.incrementAndGet();
+				PhantomLearningEngine.getInstance().recordTrainOutcome(session.getArchetype(), session.getTargetPullSize(), confirmedCleared, durationMs, false, true);
 			}
 			return false;
 		}
@@ -431,20 +468,27 @@ public final class PhantomTrainFarmer
 		return true;
 	}
 	
-	/** Called when a phantom dies so any active train is aborted and recorded as a learning mistake. */
-	public void onPhantomDeath(Player phantom)
+	/**
+	 * Called when a phantom dies so any active train is aborted and recorded in the train profile.
+	 * @return {@code true} if the phantom died while intentionally dipping HP in {@link TrainState#LIMIT_PREP}
+	 *         so {@link PhantomLearningEngine#recordDeathMistake} preserves limit-prep thresholds without double-counting.
+	 */
+	public boolean onPhantomDeath(Player phantom)
 	{
 		if (phantom == null)
 		{
-			return;
+			return false;
 		}
 		final TrainSession session = _sessions.remove(phantom.getObjectId());
 		if (session != null)
 		{
+			final boolean wasInLimitPrep = session.isDestroyer() && (session.getState() == TrainState.LIMIT_PREP) && !session.isLimitsPopped();
 			trainsAborted.incrementAndGet();
 			final long durationMs = Math.max(1L, System.currentTimeMillis() - session.getStartedMs());
-			PhantomLearningEngine.getInstance().recordTrainOutcome(session.getArchetype(), session.getTargetPullSize(), session.getMobsCleared(), durationMs, true);
+			PhantomLearningEngine.getInstance().recordTrainOutcome(session.getArchetype(), session.getTargetPullSize(), session.getMobsCleared(), durationMs, true, true);
+			return wasInLimitPrep;
 		}
+		return false;
 	}
 	
 	public void completeSessionForTest(int phantomId, int mobsCleared, long durationMs, boolean died)
@@ -519,10 +563,53 @@ public final class PhantomTrainFarmer
 		}
 	}
 	
+	/**
+	 * Phase 11: Authentic Interlude Destroyer limit selector.
+	 * <ul>
+	 * <li>All three limit skills ({@code Frenzy}=176, {@code Guts}=139, {@code Zealot}=420) require {@code HP <= 30%}.</li>
+	 * <li>{@code Frenzy} (176) and {@code Guts} (139) share {@code abnormalType=PINCH} and replace each other: NEVER cast one while the other is active!</li>
+	 * <li>{@code Zealot} (420, {@code PD_UP_SPECIAL}) stacks with {@code Frenzy} (and {@code Guts}).</li>
+	 * </ul>
+	 * @return the skill ID to cast ({@code 176}, {@code 420}, {@code 139}), or {@code 0} if none should be cast.
+	 */
+	public static int selectDestroyerLimitSkill(double hpPercent, boolean frenzyActive, boolean gutsActive, boolean zealotActive, boolean frenzyReady, boolean zealotReady, boolean gutsReady, boolean emergencyDefense)
+	{
+		if (hpPercent > 30.0)
+		{
+			return 0;
+		}
+		if (emergencyDefense)
+		{
+			if (!frenzyActive && !gutsActive && gutsReady)
+			{
+				return SKILL_GUTS;
+			}
+			if (!zealotActive && zealotReady)
+			{
+				return SKILL_ZEALOT;
+			}
+			return 0;
+		}
+		// Offensive train burn: Frenzy first (if Guts not active), then stack Zealot, Guts only as fallback when Frenzy unavailable.
+		if (!frenzyActive && !gutsActive && frenzyReady)
+		{
+			return SKILL_FRENZY;
+		}
+		if (!zealotActive && zealotReady)
+		{
+			return SKILL_ZEALOT;
+		}
+		if (!frenzyActive && !gutsActive && !frenzyReady && gutsReady)
+		{
+			return SKILL_GUTS;
+		}
+		return 0;
+	}
+	
 	private void executeLimitPrep(Player phantom, TrainSession session, double hpPct, double limitThreshold)
 	{
-		// Stand at corner absorbing hits until HP reaches limit window, then immediately pop Frenzy/Zealot/Guts + Rage.
-		if (hpPct <= limitThreshold)
+		// Stand at corner absorbing hits until HP reaches <= 30% Interlude limit window, then pop Frenzy/Zealot (+ Rage).
+		if (hpPct <= Math.min(30.0, limitThreshold))
 		{
 			popDestroyerLimits(phantom, session);
 			session.transition(TrainState.AOE_BURN, System.currentTimeMillis());
@@ -531,15 +618,32 @@ public final class PhantomTrainFarmer
 	
 	private void popDestroyerLimits(Player phantom, TrainSession session)
 	{
-		session.markLimitsPopped();
 		if (phantom.isCastingNow())
 		{
 			return;
 		}
-		// Pop Frenzy (176), Zealot (420), or Guts (139), plus Rage (94) if ready.
-		if (!CombatHelpers.castFirstOnSelf(phantom, SKILL_FRENZY, SKILL_ZEALOT, SKILL_GUTS))
+		final double hpPct = (phantom.getMaxHp() > 0) ? ((phantom.getCurrentHp() * 100.0) / phantom.getMaxHp()) : 100.0;
+		final Skill frenzy = phantom.getKnownSkill(SKILL_FRENZY);
+		final Skill zealot = phantom.getKnownSkill(SKILL_ZEALOT);
+		final Skill guts = phantom.getKnownSkill(SKILL_GUTS);
+		final int chosen = selectDestroyerLimitSkill(
+			hpPct,
+			phantom.isAffectedBySkill(SKILL_FRENZY),
+			phantom.isAffectedBySkill(SKILL_GUTS),
+			phantom.isAffectedBySkill(SKILL_ZEALOT),
+			(frenzy != null) && !phantom.isSkillDisabled(frenzy),
+			(zealot != null) && !phantom.isSkillDisabled(zealot),
+			(guts != null) && !phantom.isSkillDisabled(guts),
+			false);
+		if (chosen > 0)
+		{
+			CombatHelpers.castFirstOnSelf(phantom, chosen);
+			session.markLimitsPopped();
+		}
+		else if (hpPct <= 30.0)
 		{
 			CombatHelpers.castFirstOnSelf(phantom, SKILL_RAGE);
+			session.markLimitsPopped();
 		}
 	}
 	
@@ -549,10 +653,22 @@ public final class PhantomTrainFarmer
 		{
 			return;
 		}
-		// Emergency survival inside AoE burn.
+		// Emergency survival inside AoE burn (never overwrite active Frenzy with Guts!).
 		if ((hpPct < 22.0) && !phantom.isCastingNow())
 		{
-			if (CombatHelpers.castFirstOnSelf(phantom, SKILL_REVIVAL, SKILL_BATTLE_ROAR, SKILL_GUTS))
+			if (CombatHelpers.castFirstOnSelf(phantom, SKILL_REVIVAL, SKILL_BATTLE_ROAR))
+			{
+				return;
+			}
+			if (!phantom.isAffectedBySkill(SKILL_FRENZY) && CombatHelpers.castFirstOnSelf(phantom, SKILL_GUTS))
+			{
+				return;
+			}
+		}
+		// Stack Zealot alongside Frenzy if still <= 30% HP during AoE burn.
+		if (session.isDestroyer() && (hpPct <= 30.0) && !phantom.isCastingNow() && !phantom.isAffectedBySkill(SKILL_ZEALOT))
+		{
+			if (CombatHelpers.castFirstOnSelf(phantom, SKILL_ZEALOT))
 			{
 				return;
 			}
@@ -641,29 +757,21 @@ public final class PhantomTrainFarmer
 	private List<Monster> resolveAlivePulledMobs(Player phantom, TrainSession session)
 	{
 		final List<Monster> alive = new ArrayList<>();
-		int deadCount = 0;
 		for (int mobId : session.getPulledMobIds())
 		{
 			final var obj = World.findObject(mobId);
 			if (obj instanceof Monster mob)
 			{
-				if (!mob.isDead() && mob.isSpawned() && (phantom.calculateDistance2D(mob) <= 1400))
+				if (mob.isDead())
+				{
+					// Phase 11: Count ONLY confirmed mob deaths, never out-of-range or despawned mobs!
+					session.recordMobKilled(mobId);
+				}
+				else if (mob.isSpawned() && (phantom.calculateDistance2D(mob) <= 1400))
 				{
 					alive.add(mob);
 				}
-				else
-				{
-					deadCount++;
-				}
 			}
-			else
-			{
-				deadCount++;
-			}
-		}
-		if (deadCount > session.getMobsCleared())
-		{
-			session.setMobsCleared(deadCount);
 		}
 		return alive;
 	}

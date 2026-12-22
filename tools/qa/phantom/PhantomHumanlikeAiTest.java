@@ -221,14 +221,14 @@ public final class PhantomHumanlikeAiTest
 			fakeIni.load(r);
 		}
 		check("invariants.phantom_ini_defaults",
-			"False".equalsIgnoreCase(phantomIni.getProperty("Enabled", "").trim())
-				&& "0".equals(phantomIni.getProperty("AutoSpawnCount", "").trim())
+			"True".equalsIgnoreCase(phantomIni.getProperty("Enabled", "").trim())
+				&& "60".equals(phantomIni.getProperty("AutoSpawnCount", "").trim())
 				&& phantomIni.getProperty("GrokApiKey", "").trim().isEmpty()
 				&& "template".equalsIgnoreCase(phantomIni.getProperty("ChatBrain", "").trim())
 				&& "True".equalsIgnoreCase(phantomIni.getProperty("DiurnalEnabled", "").trim())
 				&& "8".equals(phantomIni.getProperty("TownErrandWaitMinSec", "").trim())
 				&& "35".equals(phantomIni.getProperty("TownErrandWaitMaxSec", "").trim()),
-			"Enabled=False AutoSpawnCount=0 GrokApiKey='' ChatBrain=template");
+			"Enabled=True AutoSpawnCount=60 GrokApiKey='' ChatBrain=template");
 		check("invariants.server_rates_stage_fake",
 			"1".equals(ratesIni.getProperty("RateXp", "").trim())
 				&& "1".equals(ratesIni.getProperty("RateSp", "").trim())

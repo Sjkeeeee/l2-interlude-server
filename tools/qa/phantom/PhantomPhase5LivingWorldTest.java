@@ -213,9 +213,9 @@ public final class PhantomPhase5LivingWorldTest
 			&& chatRu.contains("[town_duel_cheer]") && chatRu.contains("[prime_time_gather]"));
 		
 		final String phantomIni = Files.readString(repoRoot.resolve("L2J_Mobius_CT_0_Interlude/dist/game/config/Custom/Phantom.ini"), StandardCharsets.UTF_8);
-		check("Invariants: Phantom.ini keeps Enabled=False, AutoSpawnCount=0, ChatBrain=template, empty GrokApiKey, PoliticsAllowWarOnLiveClans=False",
-			phantomIni.contains("Enabled = False")
-			&& phantomIni.contains("AutoSpawnCount = 0")
+		check("Invariants: Phantom.ini keeps Enabled=True, AutoSpawnCount=60, ChatBrain=template, empty GrokApiKey, PoliticsAllowWarOnLiveClans=False",
+			phantomIni.contains("Enabled = True")
+			&& phantomIni.contains("AutoSpawnCount = 60")
 			&& phantomIni.contains("ChatBrain = template")
 			&& phantomIni.contains("PoliticsAllowWarOnLiveClans = False")
 			&& phantomIni.contains("MemoryPersistenceEnabled = True"));

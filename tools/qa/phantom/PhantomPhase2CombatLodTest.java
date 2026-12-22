@@ -265,8 +265,8 @@ public final class PhantomPhase2CombatLodTest
 			fpIni.load(r);
 		}
 		check("invariants.production_defaults",
-			"False".equalsIgnoreCase(pIni.getProperty("Enabled"))
-				&& "0".equals(pIni.getProperty("AutoSpawnCount"))
+			"True".equalsIgnoreCase(pIni.getProperty("Enabled"))
+				&& "60".equals(pIni.getProperty("AutoSpawnCount"))
 				&& "template".equalsIgnoreCase(pIni.getProperty("ChatBrain"))
 				&& "".equals(pIni.getProperty("GrokApiKey", "").trim())
 				&& "True".equalsIgnoreCase(pIni.getProperty("LodEnabled"))

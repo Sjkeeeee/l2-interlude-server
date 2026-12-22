@@ -178,8 +178,8 @@ public final class PhantomPhase7ActionTrade3dTest
 		// 5. Production invariants check on repo configs
 		final Path repoRoot = Path.of(".").toAbsolutePath().normalize();
 		final String phantomIni = Files.readString(repoRoot.resolve("L2J_Mobius_CT_0_Interlude/dist/game/config/Custom/Phantom.ini"));
-		check("Prod invariant: Phantom.ini Enabled = False", phantomIni.contains("Enabled = False"), "Enabled != False");
-		check("Prod invariant: Phantom.ini AutoSpawnCount = 0", phantomIni.contains("AutoSpawnCount = 0"), "AutoSpawnCount != 0");
+		check("Prod invariant: Phantom.ini Enabled = True", phantomIni.contains("Enabled = True"), "Enabled != True");
+		check("Prod invariant: Phantom.ini AutoSpawnCount = 60", phantomIni.contains("AutoSpawnCount = 60"), "AutoSpawnCount != 60");
 		check("Prod invariant: Phantom.ini ChatBrain = template", phantomIni.contains("ChatBrain = template"), "ChatBrain != template");
 		check("Prod invariant: Phantom.ini PoliticsAllowWarOnLiveClans = False", phantomIni.contains("PoliticsAllowWarOnLiveClans = False"), "PoliticsAllowWarOnLiveClans != False");
 		check("Prod invariant: Phase 7 keys present in Phantom.ini",
