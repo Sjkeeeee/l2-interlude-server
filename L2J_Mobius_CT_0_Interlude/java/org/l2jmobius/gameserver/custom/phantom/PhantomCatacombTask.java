@@ -15,7 +15,7 @@ import org.l2jmobius.gameserver.entity.actor.instance.Monster;
 import org.l2jmobius.gameserver.entity.groups.Party;
 import org.l2jmobius.gameserver.geoengine.GeoEngine;
 
-/** Bounded, walk-only handoff from a real party to one train. Never moves other party members. */
+/** Bounded party handoff. Only phantoms take the stock gate or walk under AI control. */
 public final class PhantomCatacombTask extends PhantomTask
 {
 	private static final long APPROACH_TIMEOUT_MS = 180_000L;
@@ -28,6 +28,7 @@ public final class PhantomCatacombTask extends PhantomTask
 	private final long _approachDeadline;
 	private long _roomReachedAt;
 	private boolean _begun;
+	private boolean _passedEntry;
 	private Set<Integer> _initialParticipants = Set.of();
 
 	PhantomCatacombTask(Party party, Player healer, Location room, long now)
@@ -40,7 +41,11 @@ public final class PhantomCatacombTask extends PhantomTask
 
 	public static boolean isLocalRoom(Player player, Location room)
 	{
-		if ((player == null) || (room == null) || (player.getInstanceId() != 0) || (player.calculateDistance2D(room) > Math.min(PhantomConfig.WALK_MAX_DISTANCE, MAX_START_DISTANCE))
+		if (PhantomBrandedRoute.isRoom(room))
+		{
+			return PhantomBrandedRoute.canGather(player);
+		}
+		if ((player == null) || !player.isIn7sDungeon() || (room == null) || (player.getInstanceId() != 0) || (player.calculateDistance2D(room) > Math.min(PhantomConfig.WALK_MAX_DISTANCE, MAX_START_DISTANCE))
 			|| (Math.abs(player.getZ() - room.getZ()) > MAX_FLOOR_DELTA) || (ServerStage.isLocationClosed(room.getX(), room.getY(), room.getZ()) != null))
 		{
 			return false;
@@ -53,6 +58,12 @@ public final class PhantomCatacombTask extends PhantomTask
 	{
 		final PhantomBrain b = (leader != null) ? PhantomManager.getInstance().getBrain(leader) : null;
 		return (b != null) && (b.getTask() instanceof PhantomCatacombTask);
+	}
+
+	public static boolean isBrandedTrip(Player leader)
+	{
+		final PhantomBrain brain = (leader == null) ? null : PhantomManager.getInstance().getBrain(leader);
+		return (brain != null) && (brain.getTask() instanceof PhantomCatacombTask catacomb) && PhantomBrandedRoute.isRoom(catacomb._room);
 	}
 
 	public static boolean readyForFirstPull(int readyMembers, boolean healerInSight, double healerMpRatio)
@@ -75,6 +86,20 @@ public final class PhantomCatacombTask extends PhantomTask
 			|| (ServerStage.isLocationClosed(_room.getX(), _room.getY(), _room.getZ()) != null))
 		{
 			return false;
+		}
+		if (PhantomBrandedRoute.isRoom(_room) && !_passedEntry)
+		{
+			if (now >= _approachDeadline)
+			{
+				return false;
+			}
+			final PhantomBrandedRoute.Entry entry = PhantomBrandedRoute.approachEntry(leader, brain.walker());
+			if (entry == PhantomBrandedRoute.Entry.DENIED)
+			{
+				return false;
+			}
+			_passedEntry = entry == PhantomBrandedRoute.Entry.ENTERED;
+			return true;
 		}
 		final PhantomTrainFarmer trains = PhantomTrainFarmer.getInstance();
 		if (!trains.shouldHoldHealForLimitPrep(leader))
@@ -111,9 +136,9 @@ public final class PhantomCatacombTask extends PhantomTask
 			{
 				return false;
 			}
-			final int near = (int) _party.getMembers().stream().filter(p -> p.isOnline() && !p.isDead() && (p.getParty() == _party)
+			final int near = (int) _party.getMembers().stream().filter(p -> p.isOnline() && !p.isDead() && p.isIn7sDungeon() && (p.getParty() == _party)
 				&& (p.getInstanceId() == leader.getInstanceId()) && (leader.calculateDistance2D(p) <= 850) && (Math.abs(leader.getZ() - p.getZ()) <= 180)).count();
-			final boolean healerVisible = (leader.calculateDistance2D(_healer) <= 850) && GeoEngine.getInstance().canSeeTarget(leader, _healer);
+			final boolean healerVisible = _healer.isIn7sDungeon() && (leader.calculateDistance2D(_healer) <= 850) && GeoEngine.getInstance().canSeeTarget(leader, _healer);
 			if (!readyForFirstPull(near, healerVisible, _healer.getCurrentMp() / Math.max(1.0, _healer.getMaxMp())))
 			{
 				final Monster attacker = brain.attackerMob();
