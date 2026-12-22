@@ -14,6 +14,7 @@ import org.l2jmobius.gameserver.custom.phantom.PhantomEconomy;
 import org.l2jmobius.gameserver.custom.phantom.PhantomManager;
 import org.l2jmobius.gameserver.custom.phantom.PhantomPersona;
 import org.l2jmobius.gameserver.custom.phantom.ai.PhantomLearningEngine;
+import org.l2jmobius.gameserver.custom.phantom.ai.PhantomPsychologyEngine;
 import org.l2jmobius.gameserver.custom.phantom.PhantomStores;
 import org.l2jmobius.gameserver.custom.stage.ServerStage;
 import org.l2jmobius.gameserver.entity.World;
@@ -300,6 +301,12 @@ public final class PhantomMarketPricing
 	 */
 	public int computeSellPrice(int itemId, int baseNpcPrice, PhantomPersona persona)
 	{
+		return computeSellPrice(itemId, baseNpcPrice, persona, null);
+	}
+	
+	/** Phase 12 overload: modulates store sell price by phantom greed, patience, and fatigue mood. */
+	public int computeSellPrice(int itemId, int baseNpcPrice, PhantomPersona persona, PhantomPsychologyEngine.PsychologyState psych)
+	{
 		final long safeBase = Math.max(1L, baseNpcPrice);
 		final PriceTracker tracker = _trackers.get(itemId);
 		long anchor = safeBase;
@@ -315,7 +322,7 @@ public final class PhantomMarketPricing
 			anchor = Math.max(minBound, Math.min(maxBound, blended));
 		}
 		final double learnedBias = PhantomConfig.LEARNING_ENABLED ? PhantomLearningEngine.getInstance().getLearnedMarginBias(itemId) : 0.0;
-		final double spreadFactor = personaSellMultiplier(persona) * (1.0 + learnedBias);
+		final double spreadFactor = personaSellMultiplier(persona) * (1.0 + learnedBias) * PhantomPsychologyEngine.computeStoreSellPriceMultiplier(psych);
 		return humanRound(Math.round(anchor * spreadFactor));
 	}
 	

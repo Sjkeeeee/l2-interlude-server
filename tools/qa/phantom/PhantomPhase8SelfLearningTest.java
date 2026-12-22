@@ -145,7 +145,7 @@ public final class PhantomPhase8SelfLearningTest
 		final boolean saved = persist.save(v2File);
 		check("Persist v2: atomic save succeeds", saved && Files.exists(v2File), "saved=" + saved);
 		final String v2Json = Files.readString(v2File, StandardCharsets.UTF_8);
-		check("Persist v2: writes version 2 and learning section", v2Json.contains("\"version\": 2") && v2Json.contains("\"learning\""), "missing v2 fields");
+		check("Persist v2+: writes current schema version and learning section", v2Json.contains("\"version\": " + PhantomMemoryPersistence.SCHEMA_VERSION) && v2Json.contains("\"learning\""), "missing schema/learning fields");
 		
 		// Clear everything and reload from v2
 		final long origEpisodes = le.totalEpisodes.get();
@@ -156,7 +156,7 @@ public final class PhantomPhase8SelfLearningTest
 		le.clear();
 		final var resV2 = persist.load(v2File);
 		check("Persist v2: reload valid with rel & riv", resV2.valid() && resV2.relationshipsLoaded() == 1 && resV2.rivalriesLoaded() == 1, "res=" + resV2);
-		check("Persist v2: schema version 2 & learning entries restored", persist.getLastLoadedSchemaVersion() == 2 && persist.getLastLoadedLearningEntries() >= 6, "ver=" + persist.getLastLoadedSchemaVersion() + " entries=" + persist.getLastLoadedLearningEntries());
+		check("Persist v2+: schema version >= 2 & learning entries restored", persist.getLastLoadedSchemaVersion() >= 2 && persist.getLastLoadedLearningEntries() >= 6, "ver=" + persist.getLastLoadedSchemaVersion() + " entries=" + persist.getLastLoadedLearningEntries());
 		check("Persist v2: Q-value restored accurately", Math.abs(le.getQValue("ARCHER", "double_shot", "PVP") - origQ) < 0.002, "got " + le.getQValue("ARCHER", "double_shot", "PVP"));
 		check("Persist v2: survival profile restored accurately", Math.abs(le.getSurvivalProfile("DAGGER").healThresholdPct() - origHeal) < 0.05, "got " + le.getSurvivalProfile("DAGGER").healThresholdPct());
 		check("Persist v2: totalEpisodes & nav avoidance restored", le.totalEpisodes.get() == origEpisodes && le.avoidanceZoneCount() == 1, "ep=" + le.totalEpisodes.get() + " nav=" + le.avoidanceZoneCount());

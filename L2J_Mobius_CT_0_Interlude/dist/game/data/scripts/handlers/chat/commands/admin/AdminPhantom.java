@@ -36,6 +36,8 @@ public class AdminPhantom implements IAdminCommandHandler
 		"admin_phantom_telemetry",
 		"admin_phantom_inspect",
 		"admin_phantom_learning",
+		"admin_phantom_mind",
+		"admin_phantom_psychology",
 		"admin_phantom_spawn",
 		"admin_phantom_despawn",
 		"admin_phantom_info",
@@ -85,9 +87,14 @@ public class AdminPhantom implements IAdminCommandHandler
 				{
 					sendHtml(activeChar, PhantomInspector.buildLearningHtml());
 				}
+				else if ("mind".equals(sub) || "psychology".equals(sub))
+				{
+					final Player target = st.hasMoreTokens() ? World.getPlayer(st.nextToken()) : null;
+					sendHtml(activeChar, PhantomInspector.buildPsychologyHtml(target));
+				}
 				else
 				{
-					activeChar.sendSysMessage("Usage: //phantom telemetry | //phantom inspect <name> | //phantom learning");
+					activeChar.sendSysMessage("Usage: //phantom telemetry | //phantom inspect <name> | //phantom learning | //phantom mind [name]");
 				}
 				break;
 			}
@@ -99,6 +106,13 @@ public class AdminPhantom implements IAdminCommandHandler
 			case "admin_phantom_learning":
 			{
 				sendHtml(activeChar, PhantomInspector.buildLearningHtml());
+				break;
+			}
+			case "admin_phantom_mind":
+			case "admin_phantom_psychology":
+			{
+				final Player target = st.hasMoreTokens() ? World.getPlayer(st.nextToken()) : null;
+				sendHtml(activeChar, PhantomInspector.buildPsychologyHtml(target));
 				break;
 			}
 			case "admin_phantom_inspect":

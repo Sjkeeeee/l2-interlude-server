@@ -16,6 +16,7 @@ import org.l2jmobius.gameserver.custom.phantom.PhantomConfig;
 import org.l2jmobius.gameserver.custom.phantom.PhantomManager;
 import org.l2jmobius.gameserver.custom.phantom.PhantomSpots;
 import org.l2jmobius.gameserver.custom.phantom.ai.PhantomLearningEngine;
+import org.l2jmobius.gameserver.custom.phantom.ai.PhantomPsychologyEngine;
 import org.l2jmobius.gameserver.entity.Location;
 import org.l2jmobius.gameserver.entity.World;
 import org.l2jmobius.gameserver.entity.actor.Creature;
@@ -218,6 +219,7 @@ public final class PhantomTrainFarmer
 	}
 	
 	private final Map<Integer, TrainSession> _sessions = new ConcurrentHashMap<>();
+	private final Map<Integer, PhantomPsychologyEngine.SetbackDecision> _pendingSetbacks = new ConcurrentHashMap<>();
 	
 	public final AtomicLong trainsStarted = new AtomicLong();
 	public final AtomicLong trainsCleared = new AtomicLong();
@@ -380,11 +382,26 @@ public final class PhantomTrainFarmer
 	public TrainSession startSession(int phantomId, PlayerClass cls, Location cornerAnchor, long nowMs)
 	{
 		final String arch = resolveTrainArchetype(cls);
-		final int targetSize = PhantomLearningEngine.getInstance().getRecommendedTrainSize(arch, PhantomConfig.TRAIN_MAX_PULL_SIZE);
+		int targetSize = PhantomLearningEngine.getInstance().getRecommendedTrainSize(arch, PhantomConfig.TRAIN_MAX_PULL_SIZE);
+		if (PhantomConfig.PSYCHOLOGY_ENABLED)
+		{
+			final PhantomPsychologyEngine.PsychologyState psych = PhantomPsychologyEngine.getInstance().get(phantomId);
+			if (psych != null)
+			{
+				targetSize += PhantomPsychologyEngine.computePsychPullSizeModifier(psych);
+			}
+		}
+		targetSize = Math.max(MIN_TRAIN_PULL_SIZE, Math.min(MAX_TRAIN_PULL_SIZE_CAP, targetSize));
 		final TrainSession session = new TrainSession(phantomId, arch, isDestroyerClass(cls), targetSize, cornerAnchor, nowMs);
 		_sessions.put(phantomId, session);
 		trainsStarted.incrementAndGet();
 		return session;
+	}
+	
+	/** Retrieves and clears any pending Phase 12 setback decision (e.g. {@code SWITCH_SPOT} or {@code SEEK_HEALER}) for {@code PhantomBrain}. */
+	public PhantomPsychologyEngine.SetbackDecision pollPendingSetbackDecision(int phantomId)
+	{
+		return _pendingSetbacks.remove(phantomId);
 	}
 	
 	public TrainSession getSession(int phantomId)
@@ -439,11 +456,25 @@ public final class PhantomTrainFarmer
 			{
 				trainsCleared.incrementAndGet();
 				PhantomLearningEngine.getInstance().recordTrainOutcome(session.getArchetype(), session.getTargetPullSize(), confirmedCleared, durationMs, false, false);
+				if (PhantomConfig.PSYCHOLOGY_ENABLED)
+				{
+					PhantomPsychologyEngine.getInstance().recordTrainClear(phantom.getObjectId(), phantom.getName(), confirmedCleared, now);
+				}
 			}
 			else
 			{
 				trainsAborted.incrementAndGet();
 				PhantomLearningEngine.getInstance().recordTrainOutcome(session.getArchetype(), session.getTargetPullSize(), confirmedCleared, durationMs, false, true);
+				if (PhantomConfig.PSYCHOLOGY_ENABLED)
+				{
+					final PhantomPsychologyEngine pe = PhantomPsychologyEngine.getInstance();
+					pe.recordTrainAbort(phantom.getObjectId(), phantom.getName(), now);
+					final PhantomPsychologyEngine.SetbackDecision dec = pe.evaluateTrainSetback(pe.get(phantom.getObjectId()), session.getTargetPullSize());
+					if (dec != null)
+					{
+						_pendingSetbacks.put(phantom.getObjectId(), dec);
+					}
+				}
 			}
 			return false;
 		}
@@ -484,8 +515,19 @@ public final class PhantomTrainFarmer
 		{
 			final boolean wasInLimitPrep = session.isDestroyer() && (session.getState() == TrainState.LIMIT_PREP) && !session.isLimitsPopped();
 			trainsAborted.incrementAndGet();
-			final long durationMs = Math.max(1L, System.currentTimeMillis() - session.getStartedMs());
+			final long nowMs = System.currentTimeMillis();
+			final long durationMs = Math.max(1L, nowMs - session.getStartedMs());
 			PhantomLearningEngine.getInstance().recordTrainOutcome(session.getArchetype(), session.getTargetPullSize(), session.getMobsCleared(), durationMs, true, true);
+			if (PhantomConfig.PSYCHOLOGY_ENABLED)
+			{
+				final PhantomPsychologyEngine pe = PhantomPsychologyEngine.getInstance();
+				pe.recordDeath(phantom.getObjectId(), phantom.getName(), true, nowMs);
+				final PhantomPsychologyEngine.SetbackDecision dec = pe.evaluateTrainSetback(pe.get(phantom.getObjectId()), session.getTargetPullSize());
+				if (dec != null)
+				{
+					_pendingSetbacks.put(phantom.getObjectId(), dec);
+				}
+			}
 			return wasInLimitPrep;
 		}
 		return false;
@@ -825,6 +867,7 @@ public final class PhantomTrainFarmer
 	public void clear()
 	{
 		_sessions.clear();
+		_pendingSetbacks.clear();
 		trainsStarted.set(0);
 		trainsCleared.set(0);
 		trainsAborted.set(0);

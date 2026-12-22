@@ -15,6 +15,7 @@ import org.l2jmobius.gameserver.custom.phantom.chat.PhantomChat;
 import org.l2jmobius.gameserver.custom.phantom.economy.PhantomCraftShopManager;
 import org.l2jmobius.gameserver.custom.phantom.visual.PhantomSpatialChoreography;
 import org.l2jmobius.gameserver.custom.phantom.ai.PhantomLearningEngine;
+import org.l2jmobius.gameserver.custom.phantom.ai.PhantomPsychologyEngine;
 import org.l2jmobius.gameserver.custom.phantom.economy.PhantomMarketPricing;
 import org.l2jmobius.gameserver.data.xml.ItemData;
 import org.l2jmobius.gameserver.entity.World;
@@ -144,7 +145,8 @@ public final class PhantomStores
 			{
 				break;
 			}
-			if (list.addItem(item.getObjectId(), item.getCount(), (PhantomConfig.DYNAMIC_ECONOMY_ENABLED ? PhantomMarketPricing.getInstance().computeSellPrice(item.getId(), PhantomEconomy.basePrice(item.getId()), PhantomPersona.of(p)) : PhantomEconomy.sellPrice(item.getId()))) != null)
+			final PhantomPsychologyEngine.PsychologyState psych = PhantomConfig.PSYCHOLOGY_ENABLED ? PhantomPsychologyEngine.getInstance().get(p.getObjectId()) : null;
+			if (list.addItem(item.getObjectId(), item.getCount(), (PhantomConfig.DYNAMIC_ECONOMY_ENABLED ? PhantomMarketPricing.getInstance().computeSellPrice(item.getId(), PhantomEconomy.basePrice(item.getId()), PhantomPersona.of(p), psych) : PhantomEconomy.sellPrice(item.getId()))) != null)
 			{
 				slots--;
 			}

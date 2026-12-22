@@ -14,7 +14,10 @@ RATES = (
 EXPECTED = {
     "Rates.ini": dict.fromkeys(RATES, "1"),
     "Custom/ServerStage.ini": {"Enabled": "true", "StartStage": "D"},
-    "Custom/Phantom.ini": {"Enabled": "false", "GrokApiKey": ""},
+    "Custom/Phantom.ini": {
+        "Enabled": "true", "AutoSpawnCount": "60", "PopulationPreset": "stage_living",
+        "StrictX1Economy": "True", "ChatBrain": "template", "GrokApiKey": "",
+    },
 }
 
 

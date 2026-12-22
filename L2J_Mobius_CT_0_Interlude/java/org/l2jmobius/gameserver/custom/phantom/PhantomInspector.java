@@ -10,6 +10,7 @@ import java.util.Map;
 
 import org.l2jmobius.gameserver.custom.phantom.ai.PhantomSpotIntelligence;
 import org.l2jmobius.gameserver.custom.phantom.ai.PhantomLearningEngine;
+import org.l2jmobius.gameserver.custom.phantom.ai.PhantomPsychologyEngine;
 import org.l2jmobius.gameserver.custom.phantom.ai.PhantomSupplyManager;
 import org.l2jmobius.gameserver.custom.phantom.endgame.PhantomEpicTactics;
 import org.l2jmobius.gameserver.custom.phantom.world.PhantomInterludeAtlas;
@@ -113,7 +114,8 @@ public final class PhantomInspector
 		sb.append("Dialogue &amp; World: ").append(escapeHtml(PhantomConversationMemory.getInstance().stats())).append(" | ").append(escapeHtml(PhantomWorldPopulator.getInstance().stats())).append("<br>");
 		sb.append("Action Chat &amp; Trade: ").append(escapeHtml(PhantomChatActionBridge.getInstance().stats())).append(" | ").append(escapeHtml(PhantomTradeNegotiator.getInstance().stats())).append("<br1>");
 		sb.append("3D Choreography: ").append(escapeHtml(PhantomSpatialChoreography.getInstance().stats())).append("<br1>");
-		sb.append("Trains &amp; LFP (Phase 9): ").append(escapeHtml(PhantomTrainFarmer.getInstance().stats())).append(" | ").append(escapeHtml(PhantomPartyRecruiter.getInstance().stats())).append("<br>");
+		sb.append("Trains &amp; LFP (Phase 9): ").append(escapeHtml(PhantomTrainFarmer.getInstance().stats())).append(" | ").append(escapeHtml(PhantomPartyRecruiter.getInstance().stats())).append("<br1>");
+		sb.append("Psychology (Phase 12): ").append(escapeHtml(PhantomPsychologyEngine.getInstance().compactSummary())).append("<br>");
 		sb.append("</body></html>");
 		return sb.toString();
 	}
@@ -173,6 +175,12 @@ public final class PhantomInspector
 		sb.append("<tr><td>Utility Goal:</td><td>").append(escapeHtml(uGoal.name())).append(" (").append(escapeHtml(uGoalRu)).append(")</td></tr>");
 		sb.append("<tr><td>Threat Verdict:</td><td>").append(escapeHtml(lastThreat == null ? "NONE" : (lastThreat.verdict().name() + " (" + String.format(Locale.ROOT, "%.2f", lastThreat.powerRatio()) + ")"))).append("</td></tr>");
 		sb.append("<tr><td>Supplies / Shots:</td><td>").append(escapeHtml(PhantomSupplyManager.getInstance().describeShotStatus(phantom))).append("</td></tr>");
+		final PhantomPsychologyEngine.PsychologyState psych = PhantomPsychologyEngine.getInstance().get(phantom.getObjectId());
+		if (psych != null)
+		{
+			sb.append("<tr><td>Mood / Focus:</td><td>").append(psych.getMood().name()).append(" (fat=").append(String.format(Locale.ROOT, "%.0f%%", psych.getFatigue() * 100.0)).append(" foc=").append(String.format(Locale.ROOT, "%.0f%%", psych.getFocus() * 100.0)).append(" conf=").append(String.format(Locale.ROOT, "%.0f%%", psych.getConfidence() * 100.0)).append(")</td></tr>");
+			sb.append("<tr><td>Coping Style:</td><td>").append(psych.getTraits().copingStyle().name()).append("</td></tr>");
+		}
 		sb.append("</table><br>");
 		
 		sb.append("<font color=\"LEVEL\">Top Relationships (").append(rels.size()).append("):</font><br1>");
@@ -188,6 +196,49 @@ public final class PhantomInspector
 			}
 		}
 		sb.append("</body></html>");
+		return sb.toString();
+	}
+	
+	/**
+	 * Phase 12: Builds the GM {@code //phantom mind [name]} or {@code //phantom psychology [name]} HTML panel.
+	 * Shows server-wide mood/fatigue overview when {@code target} is null, or detailed traits &amp; state for a phantom.
+	 */
+	public static String buildPsychologyHtml(Player target)
+	{
+		final PhantomPsychologyEngine pe = PhantomPsychologyEngine.getInstance();
+		final StringBuilder sb = new StringBuilder(1536);
+		sb.append("<html><body><title>Phantom Psychology (Phase 12)</title>");
+		if (target == null)
+		{
+			sb.append("<center><font color=\"LEVEL\">Phantom Psychology Overview</font></center><br>");
+			sb.append("Enabled: ").append(PhantomConfig.PSYCHOLOGY_ENABLED).append(" | Tracked: ").append(pe.trackedCount()).append(" | Avg Fatigue: ").append(String.format(Locale.ROOT, "%.1f%%", pe.averageFatigue() * 100.0)).append("<br1>");
+			sb.append("Ticks: ").append(pe.ticksProcessed.get()).append(" | Kills: ").append(pe.killsProcessed.get()).append(" | Deaths: ").append(pe.deathsProcessed.get()).append(" | KS: ").append(pe.ksProcessed.get()).append("<br1>");
+			sb.append("Train Setbacks: pull=").append(pe.setbackReducePull.get()).append(" spot=").append(pe.setbackSwitchSpot.get()).append(" healer=").append(pe.setbackSeekHealer.get()).append(" | Fatigue Breaks: ").append(pe.fatigueTownBreaks.get()).append("<br><br>");
+			sb.append("<font color=\"LEVEL\">Mood Distribution:</font><br1>");
+			for (var e : pe.moodDistribution().entrySet())
+			{
+				sb.append(e.getKey().name()).append(": ").append(e.getValue()).append("<br1>");
+			}
+			sb.append("</body></html>");
+			return sb.toString();
+		}
+		final PhantomPsychologyEngine.PsychologyState s = pe.get(target.getObjectId());
+		if (s == null)
+		{
+			sb.append("<font color=\"FF5555\">No psychology state tracked for ").append(escapeHtml(target.getName())).append(".</font></body></html>");
+			return sb.toString();
+		}
+		final var t = s.getTraits();
+		sb.append("<center><font color=\"LEVEL\">Mind: ").append(escapeHtml(s.getCharacterName())).append("</font></center><br>");
+		sb.append("<table width=280 bgcolor=111111>");
+		sb.append("<tr><td>Mood:</td><td><font color=\"00FFFF\">").append(s.getMood().name()).append("</font></td></tr>");
+		sb.append("<tr><td>Fatigue / Focus:</td><td>").append(String.format(Locale.ROOT, "%.1f%% / %.1f%%", s.getFatigue() * 100.0, s.getFocus() * 100.0)).append("</td></tr>");
+		sb.append("<tr><td>Confidence:</td><td>").append(String.format(Locale.ROOT, "%.1f%% (base %.0f%%)", s.getConfidence() * 100.0, t.baselineConfidence() * 100.0)).append("</td></tr>");
+		sb.append("<tr><td>Traits (P/G/C/R):</td><td>").append(String.format(Locale.ROOT, "%.2f / %.2f / %.2f / %.2f", t.patience(), t.greed(), t.caution(), t.riskAppetite())).append("</td></tr>");
+		sb.append("<tr><td>Coping Style:</td><td>").append(t.copingStyle().name()).append("</td></tr>");
+		sb.append("<tr><td>Streaks (K/D/T/KS):</td><td>").append(s.getRecentKills()).append(" / ").append(s.getRecentDeaths()).append(" / ").append(s.getRecentTrainSetbacks()).append(" / ").append(s.getRecentKsEvents()).append("</td></tr>");
+		sb.append("<tr><td>Session Minutes:</td><td>").append(String.format(Locale.ROOT, "%.1f min", s.getActiveSessionMinutes())).append("</td></tr>");
+		sb.append("</table></body></html>");
 		return sb.toString();
 	}
 	

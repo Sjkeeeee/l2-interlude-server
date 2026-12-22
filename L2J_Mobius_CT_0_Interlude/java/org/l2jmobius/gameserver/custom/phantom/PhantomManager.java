@@ -44,6 +44,7 @@ import org.l2jmobius.gameserver.custom.phantom.social.PhantomRelationshipMemory;
 import org.l2jmobius.gameserver.custom.phantom.world.PhantomEventDirector;
 import org.l2jmobius.gameserver.custom.phantom.world.PhantomProgressionEngine;
 import org.l2jmobius.gameserver.custom.phantom.ai.PhantomLearningEngine;
+import org.l2jmobius.gameserver.custom.phantom.ai.PhantomPsychologyEngine;
 import org.l2jmobius.gameserver.custom.phantom.ai.PhantomSpotIntelligence;
 import org.l2jmobius.gameserver.custom.phantom.endgame.PhantomEpicTactics;
 import org.l2jmobius.gameserver.custom.phantom.world.PhantomInterludeAtlas;
@@ -549,6 +550,7 @@ public final class PhantomManager
 		lines.add("Phantoms: " + PhantomUtilityPlanner.getInstance().stats() + " " + PhantomThreatAssessor.getInstance().stats() + " " + PhantomSpotIntelligence.getInstance().stats() + " " + PhantomTacticalBrain.getInstance().stats() + " " + PhantomSupplyManager.getInstance().stats() + " " + PhantomConversationMemory.getInstance().stats() + " " + PhantomWorldPopulator.getInstance().stats());
 		lines.add("Phantoms: " + PhantomChatActionBridge.getInstance().stats() + " " + PhantomTradeNegotiator.getInstance().stats() + " " + PhantomSpatialChoreography.getInstance().stats());
 		lines.add("Phantoms: " + PhantomLearningEngine.getInstance().stats() + " " + PhantomInterludeAtlas.stats() + " " + PhantomEpicTactics.stats());
+		lines.add("Phantoms: psychology " + PhantomPsychologyEngine.getInstance().compactSummary());
 		lines.add("Phantoms: " + PhantomTrainFarmer.getInstance().stats() + " " + PhantomPartyRecruiter.getInstance().stats());
 		for (String raid : PhantomEndgame.raidSummary())
 		{

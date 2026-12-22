@@ -109,6 +109,9 @@ expect("game/config/Rates.ini", {k:"1" for k in (
     "RateXp","RateSp","RateQuestRewardXP","RateQuestRewardSP","RateQuestRewardAdena","RateQuestReward",
     "RateQuestRewardPotion","RateQuestRewardScroll","RateQuestRewardRecipe","RateQuestRewardMaterial")})
 expect("game/config/Custom/ServerStage.ini", {"StartStage":"D"})
+# Validate the shipped archive first; disable phantoms only in the unpacked test copy.
+expect("game/config/Custom/Phantom.ini", {"Enabled":"True", "GrokApiKey":""})
+patch("game/config/Custom/Phantom.ini", {"Enabled":"False"})
 expect("game/config/Custom/Phantom.ini", {"Enabled":"False", "GrokApiKey":""})
 expect("game/config/General.ini", {"GridsAlwaysOn":"False"})
 for app in ("login", "game"):
