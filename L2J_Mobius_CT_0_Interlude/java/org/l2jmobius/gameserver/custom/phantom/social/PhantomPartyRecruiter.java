@@ -856,6 +856,10 @@ public final class PhantomPartyRecruiter
 		if (session.confirmLiveMemberJoined(playerId))
 		{
 			liveJoined.incrementAndGet();
+			if (PhantomConfig.RELATIONSHIP_ENABLED)
+			{
+				PhantomSocialMemory.getInstance().recordPartyJoined(new PhantomSocialMemory.Pair(session.getLeaderId(), playerId), System.currentTimeMillis());
+			}
 			return true;
 		}
 		return false;
@@ -1027,6 +1031,24 @@ public final class PhantomPartyRecruiter
 		}
 		final List<PhantomBrain> brains = new ArrayList<>(PhantomManager.getInstance().getActive());
 		Collections.shuffle(brains);
+		if (PhantomConfig.RELATIONSHIP_ENABLED && (Rnd.get(100) < 70))
+		{
+			final PhantomSocialMemory memory = PhantomSocialMemory.getInstance();
+			final int leaderId = leader.getObjectId();
+			final Map<Integer, Double> scores = new java.util.HashMap<>();
+			for (PhantomBrain brain : brains)
+			{
+				final Player candidate = brain.getPlayer();
+				if (candidate != null)
+				{
+					final int id = candidate.getObjectId();
+					scores.put(id, memory.preference(new PhantomSocialMemory.Pair(leaderId, id), now));
+				}
+			}
+			// Stable sort after shuffling: neutral ties stay random and 30% keeps exploration.
+			brains.sort(java.util.Comparator.comparingDouble((PhantomBrain b) ->
+				(b.getPlayer() != null) ? scores.getOrDefault(b.getPlayer().getObjectId(), 0.0) : 0.0).reversed());
+		}
 		for (PhantomBrain b : brains)
 		{
 			final Player cand = b.getPlayer();
@@ -1067,6 +1089,12 @@ public final class PhantomPartyRecruiter
 					if (s.getGoal() == RecruitmentGoal.CATACOMB_TRAIN)
 					{
 						b.followLeader(leader, now + 5 * 60_000L);
+					}
+					if (PhantomConfig.RELATIONSHIP_ENABLED)
+					{
+						final PhantomSocialMemory memory = PhantomSocialMemory.getInstance();
+						memory.recordPartyJoined(new PhantomSocialMemory.Pair(leader.getObjectId(), cand.getObjectId()), now);
+						memory.recordPartyJoined(new PhantomSocialMemory.Pair(cand.getObjectId(), leader.getObjectId()), now);
 					}
 					phantomJoined.incrementAndGet();
 					return;

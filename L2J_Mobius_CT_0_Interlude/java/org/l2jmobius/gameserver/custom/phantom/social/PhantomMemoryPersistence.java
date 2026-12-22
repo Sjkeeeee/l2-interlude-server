@@ -380,6 +380,20 @@ public final class PhantomMemoryPersistence
 						asLong(pm.get("ts"), savedAtMs));
 				}
 			}
+			if (root.get("socialHistory") instanceof List<?> social)
+			{
+				final long now = System.currentTimeMillis();
+				for (Object item : social)
+				{
+					if (item instanceof Map<?, ?> m)
+					{
+						final var pair = new PhantomSocialMemory.Pair(asInt(m.get("phantom"), 0), asInt(m.get("partner"), 0));
+						final var history = new PhantomSocialMemory.History(asInt(m.get("clears"), 0),
+							asLong(m.get("clearAt"), 0L), asLong(m.get("planUntil"), 0L), asLong(m.get("seenAt"), 0L));
+						PhantomSocialMemory.getInstance().restore(new PhantomSocialMemory.Snapshot(pair, history), now);
+					}
+				}
+			}
 			_lastLoadedRelationships = relLoaded;
 			_lastLoadedRivalries = rivLoaded;
 			_lastLoadedLearningEntries = learnLoaded;
@@ -399,6 +413,22 @@ public final class PhantomMemoryPersistence
 		sb.append("{\n");
 		sb.append("  \"version\": ").append(SCHEMA_VERSION).append(",\n");
 		sb.append("  \"savedAtMs\": ").append(System.currentTimeMillis()).append(",\n");
+		sb.append("  \"socialHistory\": [");
+		int socialIndex = 0;
+		for (PhantomSocialMemory.Snapshot snapshot : PhantomSocialMemory.getInstance().snapshot(System.currentTimeMillis()))
+		{
+			if (socialIndex++ > 0)
+			{
+				sb.append(',');
+			}
+			final var pair = snapshot.pair();
+			final var history = snapshot.history();
+			sb.append("{\"phantom\":").append(pair.phantomId()).append(",\"partner\":").append(pair.partnerId())
+				.append(",\"clears\":").append(history.clears())
+				.append(",\"clearAt\":").append(history.lastClearId()).append(",\"planUntil\":").append(history.partyPlanUntil())
+				.append(",\"seenAt\":").append(history.lastEventAt()).append('}');
+		}
+		sb.append("],\n");
 		sb.append("  \"relationships\": [\n");
 		final List<RelationshipEntry> entries = PhantomRelationshipMemory.getInstance().snapshotEntries();
 		for (int i = 0; i < entries.size(); i++)
