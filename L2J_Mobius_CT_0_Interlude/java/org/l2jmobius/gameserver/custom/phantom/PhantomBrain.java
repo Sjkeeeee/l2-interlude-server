@@ -12,6 +12,7 @@ import java.util.logging.Logger;
 import org.l2jmobius.commons.util.Rnd;
 import org.l2jmobius.gameserver.ai.Intention;
 import org.l2jmobius.gameserver.custom.phantom.chat.ChatEvent;
+import org.l2jmobius.gameserver.custom.phantom.visual.PhantomSpatialChoreography;
 import org.l2jmobius.gameserver.custom.phantom.chat.PhantomChatRouter;
 import org.l2jmobius.gameserver.custom.phantom.ai.PhantomSpotIntelligence;
 import org.l2jmobius.gameserver.custom.phantom.ai.PhantomSupplyManager;
@@ -79,7 +80,7 @@ public class PhantomBrain
 	/** Town errands still to do: NPC standing points, the kind of NPC in the parallel deque. */
 	private final Deque<Location> _errands = new ArrayDeque<>();
 	private final Deque<PhantomWorld.Poi> _errandKinds = new ArrayDeque<>();
-	private final Deque<Npc> _errandNpcs = new ArrayDeque<>();
+	private final Deque<Npc> _errandNpcs = new java.util.LinkedList<>();
 	private final PhantomPersona _persona;
 	private volatile PhantomLodManager.LodTier _lodTier = PhantomLodManager.LodTier.MICRO;
 	private long _sessionUntil;
@@ -453,7 +454,7 @@ public class PhantomBrain
 		}
 		catch (Exception e)
 		{
-			LOGGER.warning("Phantoms: tick error for " + _player.getName() + ": " + e);
+			LOGGER.warning("Phantoms: tick error for " + _player.getName() + ": " + e + ((e.getStackTrace().length > 0) ? (" at " + e.getStackTrace()[0]) : ""));
 		}
 		long delay = PhantomPersona.humanDelayMs(PhantomConfig.THINK_MIN_MS, PhantomConfig.THINK_MAX_MS);
 		if (_walker.isActive())
@@ -537,10 +538,18 @@ public class PhantomBrain
 		switch (_state)
 		{
 			case TASK -> thinkTask(now);
-			case TOWN -> thinkTown(now);
+			case TOWN ->
+			{
+				PhantomSpatialChoreography.getInstance().maybeIdleMicroTurn(_player, now);
+				thinkTown(now);
+			}
 			case TRAVEL -> thinkTravel(now);
 			case FARM -> thinkFarm(now);
-			case REST -> thinkRest(now);
+			case REST ->
+			{
+				PhantomSpatialChoreography.getInstance().maybeIdleMicroTurn(_player, now);
+				thinkRest(now);
+			}
 			case RETURN -> thinkReturn(now);
 			case SHOP -> thinkShop(now);
 			case FOLLOW -> thinkFollow(now);
@@ -1103,10 +1112,30 @@ public class PhantomBrain
 			final Location dest = _walker.getDestination();
 			if ((dest == null) || (Math.hypot(dest.getX() - leader.getX(), dest.getY() - leader.getY()) > 350))
 			{
-				final double a = Math.toRadians(_followAngle);
-				final int x = leader.getX() + (int) (Math.cos(a) * 120);
-				final int y = leader.getY() + (int) (Math.sin(a) * 120);
-				_walker.walkTo(new Location(x, y, GeoEngine.getInstance().getHeight(x, y, leader.getZ())));
+				if (PhantomConfig.SPATIAL_CHOREOGRAPHY_ENABLED)
+				{
+					int slotIdx = Math.abs(_player.getObjectId()) % 8;
+					if (_player.isInParty() && (_player.getParty() != null))
+					{
+						final int idx = _player.getParty().getMembers().indexOf(_player);
+						if (idx >= 0)
+						{
+							slotIdx = idx;
+						}
+					}
+					final Location formDest = PhantomSpatialChoreography.getInstance().computeCpFormationTarget(leader, _player, slotIdx);
+					if (formDest != null)
+					{
+						_walker.walkTo(formDest);
+					}
+				}
+				else
+				{
+					final double a = Math.toRadians(_followAngle);
+					final int x = leader.getX() + (int) (Math.cos(a) * 120);
+					final int y = leader.getY() + (int) (Math.sin(a) * 120);
+					_walker.walkTo(new Location(x, y, GeoEngine.getInstance().getHeight(x, y, leader.getZ())));
+				}
 			}
 			if (_walker.update() == PhantomWalker.Status.FAILED)
 			{

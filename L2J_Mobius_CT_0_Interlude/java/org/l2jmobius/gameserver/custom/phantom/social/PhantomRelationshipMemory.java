@@ -373,6 +373,16 @@ public final class PhantomRelationshipMemory
 		return e;
 	}
 	
+	public RelationshipEntry recordTradeCompleted(int phantomId, int targetId)
+	{
+		_eventsRecorded.incrementAndGet();
+		final RelationshipEntry e = getOrCreate(phantomId, targetId);
+		final long now = System.currentTimeMillis();
+		e.incTrade(now);
+		e.incTrade(now);
+		return e;
+	}
+	
 	public RelationshipEntry recordDuel(int phantomId, int targetId)
 	{
 		_eventsRecorded.incrementAndGet();

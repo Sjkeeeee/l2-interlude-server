@@ -26,10 +26,12 @@ import org.l2jmobius.commons.threads.ThreadPool;
 import org.l2jmobius.commons.util.Rnd;
 import org.l2jmobius.gameserver.custom.phantom.chat.ChatEvent;
 import org.l2jmobius.gameserver.custom.phantom.chat.PhantomChat;
+import org.l2jmobius.gameserver.custom.phantom.chat.PhantomChatActionBridge;
 import org.l2jmobius.gameserver.custom.phantom.chat.PhantomChatRouter;
 import org.l2jmobius.gameserver.custom.phantom.combat.PhantomCombatEngine;
 import org.l2jmobius.gameserver.custom.phantom.economy.PhantomCraftShopManager;
 import org.l2jmobius.gameserver.custom.phantom.economy.PhantomMarketPricing;
+import org.l2jmobius.gameserver.custom.phantom.economy.PhantomTradeNegotiator;
 import org.l2jmobius.gameserver.custom.phantom.endgame.PhantomOlympiadTactics;
 import org.l2jmobius.gameserver.custom.phantom.endgame.PhantomPoliticsEngine;
 import org.l2jmobius.gameserver.custom.phantom.endgame.PhantomSevenSignsManor;
@@ -49,6 +51,7 @@ import org.l2jmobius.gameserver.custom.phantom.world.PhantomRaidBossCoordinator;
 import org.l2jmobius.gameserver.custom.phantom.world.PhantomWorldPopulator;
 import org.l2jmobius.gameserver.custom.phantom.visual.PhantomCrestFactory;
 import org.l2jmobius.gameserver.custom.phantom.visual.PhantomPathHumanizer;
+import org.l2jmobius.gameserver.custom.phantom.visual.PhantomSpatialChoreography;
 import org.l2jmobius.gameserver.data.sql.CharInfoTable;
 import org.l2jmobius.gameserver.data.xml.ExperienceData;
 import org.l2jmobius.gameserver.data.xml.InitialEquipmentData;
@@ -538,6 +541,7 @@ public final class PhantomManager
 		lines.add("Phantoms: " + PhantomMarketPricing.getInstance().stats() + " " + PhantomPoliticsEngine.getInstance().stats() + " " + PhantomSevenSignsManor.getInstance().stats());
 		lines.add("Phantoms: " + PhantomProgressionEngine.getInstance().stats() + " " + PhantomRaidBossCoordinator.getInstance().stats() + " " + PhantomEventDirector.getInstance().stats() + " " + PhantomMemoryPersistence.getInstance().stats());
 		lines.add("Phantoms: " + PhantomUtilityPlanner.getInstance().stats() + " " + PhantomThreatAssessor.getInstance().stats() + " " + PhantomSpotIntelligence.getInstance().stats() + " " + PhantomTacticalBrain.getInstance().stats() + " " + PhantomSupplyManager.getInstance().stats() + " " + PhantomConversationMemory.getInstance().stats() + " " + PhantomWorldPopulator.getInstance().stats());
+		lines.add("Phantoms: " + PhantomChatActionBridge.getInstance().stats() + " " + PhantomTradeNegotiator.getInstance().stats() + " " + PhantomSpatialChoreography.getInstance().stats());
 		for (String raid : PhantomEndgame.raidSummary())
 		{
 			lines.add("Phantoms: raid " + raid);
@@ -784,7 +788,9 @@ public final class PhantomManager
 			player.addExpAndSp(ExperienceData.getInstance().getExpForLevel(level) - player.getExp(), 0);
 			if (preferCrafter && (level >= 20))
 			{
-				player.setPlayerClass(level >= 76 ? PlayerClass.MAESTRO.getId() : (level >= 40 ? PlayerClass.WARSMITH.getId() : PlayerClass.ARTISAN.getId()));
+				final int crafterClassId = level >= 76 ? PlayerClass.MAESTRO.getId() : (level >= 40 ? PlayerClass.WARSMITH.getId() : PlayerClass.ARTISAN.getId());
+				player.setPlayerClass(crafterClassId);
+				player.setBaseClass(crafterClassId);
 			}
 			else
 			{
@@ -929,6 +935,7 @@ public final class PhantomManager
 		_byName.remove(p.getName().toLowerCase());
 		_claims.values().removeIf(v -> v == p.getObjectId());
 		PhantomChatRouter.getInstance().forget(p.getObjectId());
+		PhantomSpatialChoreography.getInstance().forget(p.getObjectId());
 		PhantomLodManager.getInstance().remove(p.getObjectId());
 		PhantomCombatEngine.getInstance().remove(p.getObjectId());
 		PhantomUtilityPlanner.getInstance().forget(p.getObjectId());

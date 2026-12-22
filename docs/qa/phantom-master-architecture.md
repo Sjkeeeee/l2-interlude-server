@@ -65,3 +65,10 @@ All production defaults keep phantoms disabled until explicitly opted in:
 - **`custom/phantom/chat/PhantomConversationMemory`**: Bounded 6-turn rolling dialogue memory (30-min TTL, 2048-pair cap) enriching `GrokBrain` & `TemplateBrain`.
 - **`custom/phantom/world/PhantomWorldPopulator`**: `PopulationPreset = stage_living` multi-tier living world seeding (~25% town traders & Dwarf crafters, ~45% mid-tier CPs, ~30% starter villages) strictly respecting `StartStage` level cap.
 - See `docs/qa/phantom-phase6-cognitive-ai.md` for full Phase 6 test & 60-bot `stage_living` soak results.
+
+
+## Phase 7 — Action-Driven Chat, Live `/trade` Negotiation & 3D Spatial Choreography (Added 2026-12-22)
+- **`custom/phantom/chat/PhantomChatActionBridge`**: Natural Russian/English intent detector (`BUFF`, `HEAL_RES`, `PARTY`, `DUEL`, `FOLLOW`, `GEAR_STATUS`) + `GrokBrain` `[ACTION:...]` tag parser/stripper executing real delayed (1.2–3.5s) in-world actions.
+- **`custom/phantom/economy/PhantomTradeNegotiator`**: Safe, anti-exploit live `/trade` negotiator hooked into `AddTradeItem` / `TradeDone` (guarded by `PhantomConfig.ENABLED && PhantomManager.isPhantom(partner)`), pricing via `PhantomMarketPricing` + `ItemTemplate.getReferencePrice()`, never minting adena, capped by `phantom.getAdena()` and `TradeNegotiatorMaxAdenaPerDeal`, with 30s per-player cooldown.
+- **`custom/phantom/visual/PhantomSpatialChoreography`**: Anti-stacking town shop placement (`>= 75` units clearance + facing plaza center), role-aware CP formation geometry (`TANK` front, `MELEE_DD` flanks, `RANGED_DD` mid-rear, `HEALER_BARD` safe rear), and `MICRO`-LOD idle micro-turns.
+- See `docs/qa/phantom-phase7-action-trade-3d.md` for full Phase 7 test (276/276 PASS) & 60-bot `stage_living` soak results.

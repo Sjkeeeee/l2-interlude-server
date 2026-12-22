@@ -223,6 +223,13 @@ public final class PhantomConfig
 	public static boolean SPOT_INTELLIGENCE_ENABLED = true;
 	public static String POPULATION_PRESET = "stage_living";
 	
+	// Phase 7: Action-driven chat, live /trade negotiation & 3D spatial choreography.
+	public static boolean CHAT_ACTIONS_ENABLED = true;
+	public static boolean TRADE_NEGOTIATOR_ENABLED = true;
+	public static long TRADE_NEGOTIATOR_MAX_ADENA_PER_DEAL = 500_000L;
+	public static int TRADE_NEGOTIATOR_COOLDOWN_SEC = 30;
+	public static boolean SPATIAL_CHOREOGRAPHY_ENABLED = true;
+	
 	// Server stages (Erica style).
 	public static boolean STAGE_ENABLED;
 	public static String STAGE_MODE;
@@ -518,6 +525,11 @@ public final class PhantomConfig
 		TACTICAL_PVP_FOCUS_ENABLED = c.getBoolean("TacticalPvpFocusEnabled", true);
 		SPOT_INTELLIGENCE_ENABLED = c.getBoolean("SpotIntelligenceEnabled", true);
 		POPULATION_PRESET = c.getString("PopulationPreset", "stage_living").trim().toLowerCase();
+		CHAT_ACTIONS_ENABLED = c.getBoolean("ChatActionsEnabled", true);
+		TRADE_NEGOTIATOR_ENABLED = c.getBoolean("TradeNegotiatorEnabled", true);
+		TRADE_NEGOTIATOR_MAX_ADENA_PER_DEAL = Math.max(1_000L, c.getLong("TradeNegotiatorMaxAdenaPerDeal", 500_000L));
+		TRADE_NEGOTIATOR_COOLDOWN_SEC = Math.max(5, c.getInt("TradeNegotiatorCooldownSec", 30));
+		SPATIAL_CHOREOGRAPHY_ENABLED = c.getBoolean("SpatialChoreographyEnabled", true);
 		
 				PhantomEndgame.load(c);
 	}
