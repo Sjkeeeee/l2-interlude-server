@@ -11,7 +11,9 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
 
 import org.l2jmobius.gameserver.custom.phantom.PhantomLodManager.LodTier;
+import org.l2jmobius.gameserver.custom.phantom.PhantomConfig;
 import org.l2jmobius.gameserver.custom.phantom.PhantomPersona;
+import org.l2jmobius.gameserver.custom.phantom.ai.PhantomTacticalBrain;
 import org.l2jmobius.gameserver.entity.actor.Creature;
 import org.l2jmobius.gameserver.entity.actor.Player;
 
@@ -56,6 +58,13 @@ public final class PhantomCombatEngine
 			return false;
 		}
 		evaluations.incrementAndGet();
+		
+		// Phase 6: Tactical cast interruption on high-value enemy spells in PvP.
+		if (isPvp && PhantomConfig.TACTICAL_PVP_FOCUS_ENABLED && (target != null) && PhantomTacticalBrain.getInstance().tryInterruptCast(phantom, target))
+		{
+			skillsCast.incrementAndGet();
+			return true;
+		}
 		
 		final CombatContext ctx = CombatContext.of(phantom, target, persona, lodTier, isPvp, now);
 		final CombatStrategy strategy = PhantomClassRegistry.strategyFor(phantom.getPlayerClass());

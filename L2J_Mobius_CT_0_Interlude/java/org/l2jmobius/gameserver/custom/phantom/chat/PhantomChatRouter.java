@@ -99,7 +99,8 @@ public final class PhantomChatRouter
 		{
 			PhantomRelationshipMemory.getInstance().recordChat(phantom.getObjectId(), sender.getObjectId());
 		}
-		final List<String> history = remember(key, sender.getName() + ": " + (event.kind() == ChatEvent.Kind.PARTY_INVITE ? "(приглашает в пати)" : event.text()));
+		final String incomingText = event.kind() == ChatEvent.Kind.PARTY_INVITE ? "(приглашает в пати)" : event.text();
+		final List<String> history = PhantomConversationMemory.getInstance().recordTurn(phantom.getObjectId(), sender.getObjectId(), sender.getName(), incomingText, now);
 		
 		CompletableFuture<String> answer;
 		if (event.kind().isDirectAddress() && (sender.getClient() != null) && "grok".equals(PhantomConfig.CHAT_BRAIN) && allowLlm(phantom, sender, now))
@@ -127,7 +128,7 @@ public final class PhantomChatRouter
 			{
 				return;
 			}
-			remember(key, phantom.getName() + ": " + line);
+			PhantomConversationMemory.getInstance().recordTurn(phantom.getObjectId(), sender.getObjectId(), phantom.getName(), line, System.currentTimeMillis());
 			final long typing = computeTypingDelayMs(line);
 			ThreadPool.schedule(() -> deliver(event, line), typing);
 		});

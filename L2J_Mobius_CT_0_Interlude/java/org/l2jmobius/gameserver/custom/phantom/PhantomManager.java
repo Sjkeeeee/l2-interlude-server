@@ -39,7 +39,14 @@ import org.l2jmobius.gameserver.custom.phantom.social.PhantomMemoryPersistence;
 import org.l2jmobius.gameserver.custom.phantom.social.PhantomRelationshipMemory;
 import org.l2jmobius.gameserver.custom.phantom.world.PhantomEventDirector;
 import org.l2jmobius.gameserver.custom.phantom.world.PhantomProgressionEngine;
+import org.l2jmobius.gameserver.custom.phantom.ai.PhantomSpotIntelligence;
+import org.l2jmobius.gameserver.custom.phantom.ai.PhantomSupplyManager;
+import org.l2jmobius.gameserver.custom.phantom.ai.PhantomTacticalBrain;
+import org.l2jmobius.gameserver.custom.phantom.ai.PhantomThreatAssessor;
+import org.l2jmobius.gameserver.custom.phantom.ai.PhantomUtilityPlanner;
+import org.l2jmobius.gameserver.custom.phantom.chat.PhantomConversationMemory;
 import org.l2jmobius.gameserver.custom.phantom.world.PhantomRaidBossCoordinator;
+import org.l2jmobius.gameserver.custom.phantom.world.PhantomWorldPopulator;
 import org.l2jmobius.gameserver.custom.phantom.visual.PhantomCrestFactory;
 import org.l2jmobius.gameserver.custom.phantom.visual.PhantomPathHumanizer;
 import org.l2jmobius.gameserver.data.sql.CharInfoTable;
@@ -295,12 +302,75 @@ public final class PhantomManager
 			}
 		}
 		Collections.sort(delays);
-		for (long delay : delays)
+		if (PhantomWorldPopulator.isStageLivingPreset() && _stored.isEmpty())
 		{
-			queue(null, 0, delay);
+			final List<PhantomWorldPopulator.SpawnSpec> specs = PhantomWorldPopulator.getInstance().planForCurrentStage(n);
+			for (int i = 0; i < specs.size(); i++)
+			{
+				queueSpec(specs.get(i), delays.get(i));
+			}
+			LOGGER.info("Phantoms: stage_living populator planned " + specs.size() + " phantoms (cap=" + PhantomStage.levelCap() + ").");
+		}
+		else
+		{
+			for (long delay : delays)
+			{
+				queue(null, 0, delay);
+			}
 		}
 		LOGGER.info("Phantoms: opening wave of " + n + " (" + rampCount + " within " + (ramp / 60_000) + " min, the rest over the next " + (trickle / 60_000) + " min).");
 		return n;
+	}
+	
+	private void queueSpec(PhantomWorldPopulator.SpawnSpec spec, long delay)
+	{
+		_pending.incrementAndGet();
+		ThreadPool.schedule(() ->
+		{
+			try
+			{
+				spawnFromSpec(spec);
+			}
+			catch (Exception e)
+			{
+				_failed.incrementAndGet();
+				LOGGER.log(Level.WARNING, "Phantoms: stage_living spawn failed: " + e, e);
+			}
+			finally
+			{
+				_pending.decrementAndGet();
+			}
+		}, delay);
+	}
+	
+	private void spawnFromSpec(PhantomWorldPopulator.SpawnSpec spec)
+	{
+		final String townKey = (spec.townKey() != null) && PhantomConfig.TOWNS.containsKey(spec.townKey()) ? spec.townKey() : randomTown();
+		final Player player = create(spec.level(), spec.preferCrafter());
+		if (player == null)
+		{
+			_failed.incrementAndGet();
+			return;
+		}
+		_created.incrementAndGet();
+		PhantomWorldPopulator.getInstance().recordSpawned(spec);
+		final Location center = PhantomConfig.TOWNS.get(townKey);
+		final Location loc = randomPointNear(center, PhantomConfig.TOWN_RADIUS / 2);
+		player.setXYZInvisible(loc.getX(), loc.getY(), loc.getZ());
+		enterWorld(player, townKey, false);
+		PhantomSupplyManager.getInstance().ensureSuppliesAndEnableAutoShots(player, true);
+		if (spec.openShopOnSpawn())
+		{
+			final int objId = player.getObjectId();
+			ThreadPool.schedule(() ->
+			{
+				final PhantomBrain b = _active.get(objId);
+				if (b != null)
+				{
+					b.openLivingShop(System.currentTimeMillis());
+				}
+			}, Rnd.get(4000, 12000));
+		}
 	}
 	
 	private void queue(String town, int level, long delay)
@@ -467,6 +537,7 @@ public final class PhantomManager
 		lines.add("Phantoms: " + PhantomTuringGuard.getInstance().stats() + " " + PhantomConstantPartyManager.getInstance().stats() + " " + PhantomRelationshipMemory.getInstance().stats() + " " + PhantomCrestFactory.stats() + " " + PhantomInteractionHandler.stats() + " " + PhantomPathHumanizer.stats());
 		lines.add("Phantoms: " + PhantomMarketPricing.getInstance().stats() + " " + PhantomPoliticsEngine.getInstance().stats() + " " + PhantomSevenSignsManor.getInstance().stats());
 		lines.add("Phantoms: " + PhantomProgressionEngine.getInstance().stats() + " " + PhantomRaidBossCoordinator.getInstance().stats() + " " + PhantomEventDirector.getInstance().stats() + " " + PhantomMemoryPersistence.getInstance().stats());
+		lines.add("Phantoms: " + PhantomUtilityPlanner.getInstance().stats() + " " + PhantomThreatAssessor.getInstance().stats() + " " + PhantomSpotIntelligence.getInstance().stats() + " " + PhantomTacticalBrain.getInstance().stats() + " " + PhantomSupplyManager.getInstance().stats() + " " + PhantomConversationMemory.getInstance().stats() + " " + PhantomWorldPopulator.getInstance().stats());
 		for (String raid : PhantomEndgame.raidSummary())
 		{
 			lines.add("Phantoms: raid " + raid);
@@ -659,7 +730,12 @@ public final class PhantomManager
 	 */
 	private Player create(int level)
 	{
-		final PlayerClass base = pickStartingClass();
+		return create(level, false);
+	}
+	
+	private Player create(int level, boolean preferCrafter)
+	{
+		final PlayerClass base = preferCrafter ? PlayerClass.DWARVEN_FIGHTER : pickStartingClass();
 		final PlayerTemplate template = PlayerTemplateData.getInstance().getTemplate(base);
 		final String name = generateName();
 		if (name == null)
@@ -704,14 +780,22 @@ public final class PhantomManager
 		
 		if (level > 1)
 		{
-			// GM test spawn only.
+			// Stage-living or GM test spawn: advance level, class transfers, skills, gear & auto-soulshots.
 			player.addExpAndSp(ExperienceData.getInstance().getExpForLevel(level) - player.getExp(), 0);
-			PhantomGear.changeClassIfDue(player);
-			PhantomGear.changeClassIfDue(player);
+			if (preferCrafter && (level >= 20))
+			{
+				player.setPlayerClass(level >= 76 ? PlayerClass.MAESTRO.getId() : (level >= 40 ? PlayerClass.WARSMITH.getId() : PlayerClass.ARTISAN.getId()));
+			}
+			else
+			{
+				PhantomGear.changeClassIfDue(player);
+				PhantomGear.changeClassIfDue(player);
+			}
 			PhantomGear.learnSkills(player);
 			PhantomGear.equipForLevel(player, false);
-			player.addAdena(ItemProcessType.REWARD, level * 2000, null, false);
+			player.addAdena(ItemProcessType.REWARD, level * 4000, null, false);
 			PhantomGear.restock(player);
+			PhantomSupplyManager.getInstance().ensureSuppliesAndEnableAutoShots(player, true);
 		}
 		else
 		{
@@ -847,6 +931,8 @@ public final class PhantomManager
 		PhantomChatRouter.getInstance().forget(p.getObjectId());
 		PhantomLodManager.getInstance().remove(p.getObjectId());
 		PhantomCombatEngine.getInstance().remove(p.getObjectId());
+		PhantomUtilityPlanner.getInstance().forget(p.getObjectId());
+		PhantomThreatAssessor.getInstance().forget(p.getObjectId());
 		try
 		{
 			if (p.isSitting())
@@ -877,6 +963,9 @@ public final class PhantomManager
 		PhantomConstantPartyManager.getInstance().clear();
 		PhantomRelationshipMemory.getInstance().clear();
 		PhantomTuringGuard.getInstance().clear();
+		PhantomUtilityPlanner.getInstance().clear();
+		PhantomSpotIntelligence.getInstance().clear();
+		PhantomConversationMemory.getInstance().clear();
 		PhantomMarketPricing.getInstance().clear();
 		PhantomCraftShopManager.getInstance().clear();
 		PhantomPoliticsEngine.getInstance().clear();

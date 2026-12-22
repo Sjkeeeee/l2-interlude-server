@@ -18,7 +18,10 @@ import org.l2jmobius.gameserver.custom.phantom.PhantomConfig;
 import org.l2jmobius.gameserver.custom.phantom.PhantomParty;
 import org.l2jmobius.gameserver.custom.phantom.social.PhantomRelationshipMemory;
 import org.l2jmobius.gameserver.custom.phantom.PhantomSpots;
+import org.l2jmobius.gameserver.custom.phantom.PhantomConfig;
 import org.l2jmobius.gameserver.custom.phantom.PhantomStores;
+import org.l2jmobius.gameserver.custom.phantom.ai.PhantomUtilityPlanner;
+import org.l2jmobius.gameserver.custom.phantom.economy.PhantomCraftShopManager;
 import org.l2jmobius.gameserver.entity.actor.Player;
 
 /**
@@ -194,6 +197,11 @@ public class TemplateBrain implements PhantomChatBrain
 		if (line == null)
 		{
 			line = PhantomChat.line(event.kind() == ChatEvent.Kind.AMBIENT ? section.replace("amb_", "") : "ru_dunno", persona, vars);
+		}
+		if (PhantomConfig.COGNITIVE_AI_ENABLED && event.kind().isDirectAddress() && (me != null))
+		{
+			final String goalRu = PhantomUtilityPlanner.getInstance().describeCurrentGoalRu(me.getObjectId(), PhantomCraftShopManager.isCrafterClass(me.getPlayerClass()));
+			line = PhantomConversationMemory.getInstance().enrichTemplateReply(line, goalRu, section);
 		}
 		return line;
 	}
