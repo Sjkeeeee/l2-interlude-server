@@ -189,12 +189,14 @@ public final class PhantomCombatEngine
 	public void remove(int objectId)
 	{
 		_cooldowns.remove(objectId);
+		PhantomFinisherLearning.cancel(objectId);
 	}
 	
 	/** Clears all cooldowns (used on purge). */
 	public void clear()
 	{
 		_cooldowns.clear();
+		PhantomFinisherLearning.clear();
 	}
 	
 	public String stats()

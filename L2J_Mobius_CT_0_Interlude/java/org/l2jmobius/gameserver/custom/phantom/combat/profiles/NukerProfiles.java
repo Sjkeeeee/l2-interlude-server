@@ -12,6 +12,7 @@ import org.l2jmobius.gameserver.custom.phantom.combat.CombatHelpers;
 import org.l2jmobius.gameserver.custom.phantom.combat.CombatRule;
 import org.l2jmobius.gameserver.custom.phantom.combat.CombatStrategy;
 import org.l2jmobius.gameserver.custom.phantom.combat.PhantomCombatEngine;
+import org.l2jmobius.gameserver.custom.phantom.combat.PhantomFinisherLearning;
 import org.l2jmobius.gameserver.entity.Location;
 
 /**
@@ -96,7 +97,7 @@ public final class NukerProfiles
 		// Primary elemental nuke chain
 		rules.add(CombatRule.of(prefix + ".main_nuke", CombatRule.PRIORITY_PRIMARY_SKILL, 900L, 8.0,
 			ctx -> (ctx.target != null) && !ctx.isTargetDead,
-			ctx -> CombatHelpers.castFirstOnTarget(ctx.phantom, ctx.target, mainNukes), mainNukes));
+			ctx -> PhantomFinisherLearning.cast(ctx, mainNukes), mainNukes));
 		
 		// Arcane Power toggle (ON while HP > 65% and MP > 35%)
 		rules.add(CombatRule.of(prefix + ".arcane_power", CombatRule.PRIORITY_TOGGLE, 8000L, 0.0,

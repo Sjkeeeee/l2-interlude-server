@@ -47,6 +47,7 @@ import org.l2jmobius.gameserver.data.xml.ItemData;
 import org.l2jmobius.gameserver.custom.phantom.PhantomConfig;
 import org.l2jmobius.gameserver.custom.phantom.PhantomManager;
 import org.l2jmobius.gameserver.custom.phantom.ai.PhantomLearningEngine;
+import org.l2jmobius.gameserver.custom.phantom.combat.PhantomFinisherLearning;
 import org.l2jmobius.gameserver.entity.WorldObject;
 import org.l2jmobius.gameserver.entity.actor.enums.creature.InstanceType;
 import org.l2jmobius.gameserver.entity.actor.enums.creature.Race;
@@ -295,7 +296,12 @@ public class Attackable extends Npc
 		super.reduceCurrentHp(damage, attacker, awake, isDOT, skill);
 		if (observe && (getCurrentHp() < beforeHp))
 		{
-			PhantomLearningEngine.getInstance().recordAppliedPvESkill(attacker.getObjectId(), getObjectId(), skill.getId(), beforeHp - getCurrentHp(), System.currentTimeMillis());
+			final long now = System.currentTimeMillis();
+			PhantomLearningEngine.getInstance().recordAppliedPvESkill(attacker.getObjectId(), getObjectId(), skill.getId(), beforeHp - getCurrentHp(), now);
+			if (PhantomConfig.FINISHER_LEARNING_ENABLED && this instanceof Monster monster)
+			{
+				PhantomFinisherLearning.damage(attacker.asPlayer(), monster, skill.getId(), beforeHp, getCurrentHp(), now);
+			}
 		}
 	}
 	
@@ -336,6 +342,10 @@ public class Attackable extends Npc
 		if (canObservePhantomCombat(killer))
 		{
 			PhantomLearningEngine.getInstance().recordNativePvEVictory(killer.asPlayer(), getObjectId(), System.currentTimeMillis());
+			if (PhantomConfig.FINISHER_LEARNING_ENABLED)
+			{
+				PhantomFinisherLearning.nativeKill(killer.getObjectId(), getObjectId());
+			}
 		}
 
 		// Delayed notification.

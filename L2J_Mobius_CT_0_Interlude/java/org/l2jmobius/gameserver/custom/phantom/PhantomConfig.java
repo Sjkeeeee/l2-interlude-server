@@ -236,6 +236,8 @@ public final class PhantomConfig
 	public static boolean LEARNING_ENABLED = true;
 	public static boolean PEER_LEARNING_OBSERVATIONS_ENABLED;
 	public static boolean PEER_LEARNING_TRIALS_ENABLED;
+	public static boolean FINISHER_LEARNING_ENABLED;
+	public static boolean FINISHER_TRIALS_ENABLED;
 	public static boolean LIFE_GOALS_ENABLED;
 	// Phase 9: Destroyer/Warlord AoE train farming & Dynamic role-based LFP recruitment.
 	public static boolean TRAIN_FARMING_ENABLED = true;
@@ -554,6 +556,8 @@ public final class PhantomConfig
 		LEARNING_ENABLED = c.getBoolean("LearningEnabled", true);
 		PEER_LEARNING_OBSERVATIONS_ENABLED = c.getBoolean("PeerLearningObservationsEnabled", false);
 		PEER_LEARNING_TRIALS_ENABLED = PEER_LEARNING_OBSERVATIONS_ENABLED && c.getBoolean("PeerLearningTrialsEnabled", false);
+		FINISHER_LEARNING_ENABLED = c.getBoolean("FinisherLearningEnabled", false);
+		FINISHER_TRIALS_ENABLED = FINISHER_LEARNING_ENABLED && c.getBoolean("FinisherTrialsEnabled", false);
 		LIFE_GOALS_ENABLED = c.getBoolean("LifeGoalsEnabled", false);
 		// Phase 9: Destroyer/Warlord AoE train farming & Dynamic LFP recruitment.
 		TRAIN_FARMING_ENABLED = c.getBoolean("TrainFarmingEnabled", true);
