@@ -722,6 +722,19 @@ public final class PhantomPartyRecruiter
 		return onLivePlayerChat(sender, chatType, text, 0);
 	}
 
+	/** Narrow opt-in language; never persist message text or reinterpret a refusal. */
+	private static final java.util.regex.Pattern CHECK_IN_DELAY = java.util.regex.Pattern.compile("(?:буду|готов(?:а)?) через ([1-3]) (?:мин|минуту|минуты|минут)[.!]?");
+
+	public static int parseCheckInMinutes(String text)
+	{
+		if (text == null)
+		{
+			return 0;
+		}
+		final var m = CHECK_IN_DELAY.matcher(text.strip().toLowerCase(Locale.ROOT));
+		return m.matches() ? Integer.parseInt(m.group(1)) : 0;
+	}
+
 	public boolean onLivePlayerChat(Player sender, ChatType chatType, String text, int recipientLeaderId)
 	{
 		if ((chatType == ChatType.WHISPER) && (recipientLeaderId <= 0))
@@ -737,7 +750,37 @@ public final class PhantomPartyRecruiter
 			return false;
 		}
 		final long now = System.currentTimeMillis();
-		final RecruitmentSession matched = tryMatchLiveApplicant(sender.getObjectId(), sender.getLevel(), sender.getPlayerClass(), text, now, recipientLeaderId);
+		final PhantomSocialMemory history = PhantomSocialMemory.getInstance();
+		final var pair = new PhantomSocialMemory.Pair(recipientLeaderId, sender.getObjectId());
+		PhantomSocialMemory.CheckIn pending = PhantomSocialMemory.CheckIn.NONE;
+		if (PhantomConfig.RELATIONSHIP_ENABLED && (chatType == ChatType.WHISPER))
+		{
+			final Player recipient = World.getPlayer(recipientLeaderId);
+			final int minutes = parseCheckInMinutes(text);
+			if ((recipient != null) && recipient.isOnline() && PhantomManager.isPhantom(recipient) && !recipient.isDead())
+			{
+				if ((minutes > 0) && _sessions.values().stream().anyMatch(s -> (s.getLeaderId() == recipientLeaderId)
+					&& (s.getState() == RecruitmentState.RECRUITING) && isLevelCompatible(sender.getLevel(), s.getLeaderLevel(), s.getTargetLevel())))
+				{
+					if (history.scheduleCheckIn(pair, minutes, now))
+					{
+						PhantomChat.whisper(recipient, sender, "ок, напиши «готов» когда освободишься. если ещё будет место, кину пати");
+						return true;
+					}
+				}
+				if ((text != null) && (text.strip().matches("(?iu)готов[а]?[.!]?")))
+				{
+					pending = history.checkInStatus(pair, now);
+					if (pending == PhantomSocialMemory.CheckIn.EARLY)
+					{
+						PhantomChat.whisper(recipient, sender, "ещё рано, напиши чуть позже");
+						return true;
+					}
+				}
+			}
+		}
+		final String application = (pending == PhantomSocialMemory.CheckIn.READY) ? "инвайт" : text;
+		final RecruitmentSession matched = tryMatchLiveApplicant(sender.getObjectId(), sender.getLevel(), sender.getPlayerClass(), application, now, recipientLeaderId);
 		if (matched == null)
 		{
 			return false;
@@ -765,6 +808,10 @@ public final class PhantomPartyRecruiter
 			leader.setPartyDistributionType(dist);
 		}
 		matched._invitedLiveIds.put(sender.getObjectId(), now);
+		if (pending == PhantomSocialMemory.CheckIn.READY)
+		{
+			history.clearCheckIn(pair);
+		}
 		sender.sendPacket(new AskJoinParty(leader.getName(), dist));
 		// Warm short reply naming remaining missing roles.
 		final Map<PartyRole, Integer> missing = matched.getMissingRoles();
