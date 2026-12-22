@@ -13,7 +13,9 @@ import java.util.concurrent.atomic.AtomicLong;
 import org.l2jmobius.gameserver.custom.phantom.PhantomLodManager.LodTier;
 import org.l2jmobius.gameserver.custom.phantom.PhantomConfig;
 import org.l2jmobius.gameserver.custom.phantom.PhantomPersona;
+import org.l2jmobius.gameserver.custom.phantom.ai.PhantomLearningEngine;
 import org.l2jmobius.gameserver.custom.phantom.ai.PhantomTacticalBrain;
+import org.l2jmobius.gameserver.custom.phantom.endgame.PhantomEpicTactics;
 import org.l2jmobius.gameserver.entity.actor.Creature;
 import org.l2jmobius.gameserver.entity.actor.Player;
 
@@ -66,11 +68,20 @@ public final class PhantomCombatEngine
 			return true;
 		}
 		
-		final CombatContext ctx = CombatContext.of(phantom, target, persona, lodTier, isPvp, now);
+		// Phase 8: Epic Boss tactical target override (e.g., Ant Nurse 29003 priority on Queen Ant).
+		final Creature effectiveTarget = (!isPvp && (target != null)) ? PhantomEpicTactics.resolveTacticalTarget(phantom, target) : target;
+		if ((effectiveTarget != null) && (effectiveTarget != target))
+		{
+			phantom.setTarget(effectiveTarget);
+		}
+		
+		final CombatContext ctx = CombatContext.of(phantom, effectiveTarget, persona, lodTier, isPvp, now);
 		final CombatStrategy strategy = PhantomClassRegistry.strategyFor(phantom.getPlayerClass());
 		final Map<String, Long> cdMap = _cooldowns.computeIfAbsent(phantom.getObjectId(), k -> new ConcurrentHashMap<>());
 		
-		final List<CombatRule> combined = combineRules(strategy);
+		final String archetype = PhantomLearningEngine.resolveArchetype(phantom);
+		final String matchupBucket = isPvp ? "PVP" : ((effectiveTarget != null && PhantomEpicTactics.isEpicBoss(effectiveTarget.getId())) ? "EPIC" : "PVE");
+		final List<CombatRule> combined = combineRules(strategy, archetype, matchupBucket);
 		for (CombatRule rule : combined)
 		{
 			if (!isEligible(rule, ctx, cdMap))
@@ -86,6 +97,15 @@ public final class PhantomCombatEngine
 				if (rule.referencedSkillIds().length > 0)
 				{
 					skillsCast.incrementAndGet();
+				}
+				if (PhantomConfig.LEARNING_ENABLED)
+				{
+					final PhantomLearningEngine le = PhantomLearningEngine.getInstance();
+					le.recordLastRuleCast(phantom.getObjectId(), archetype, rule.name(), matchupBucket, now);
+					if (rule.priority() >= CombatRule.PRIORITY_DEFENSIVE)
+					{
+						le.recordSkillOutcome(archetype, rule.name(), matchupBucket, 0.15);
+					}
 				}
 				return true;
 			}
@@ -137,10 +157,28 @@ public final class PhantomCombatEngine
 	
 	private static List<CombatRule> combineRules(CombatStrategy strategy)
 	{
+		return combineRules(strategy, null, null);
+	}
+	
+	private static List<CombatRule> combineRules(CombatStrategy strategy, String archetype, String matchupBucket)
+	{
 		final List<CombatRule> all = new ArrayList<>(CommonSurvivalStrategy.INSTANCE.rules().size() + strategy.rules().size());
 		all.addAll(CommonSurvivalStrategy.INSTANCE.rules());
 		all.addAll(strategy.rules());
-		Collections.sort(all);
+		if (PhantomConfig.LEARNING_ENABLED && (archetype != null) && (matchupBucket != null))
+		{
+			final PhantomLearningEngine le = PhantomLearningEngine.getInstance();
+			all.sort((a, b) ->
+			{
+				final int pa = a.priority() + le.getRulePriorityBonus(archetype, a.name(), matchupBucket);
+				final int pb = b.priority() + le.getRulePriorityBonus(archetype, b.name(), matchupBucket);
+				return Integer.compare(pb, pa);
+			});
+		}
+		else
+		{
+			Collections.sort(all);
+		}
 		return all;
 	}
 	

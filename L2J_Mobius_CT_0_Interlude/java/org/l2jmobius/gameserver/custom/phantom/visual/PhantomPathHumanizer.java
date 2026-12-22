@@ -7,6 +7,7 @@ import java.util.concurrent.atomic.AtomicLong;
 
 import org.l2jmobius.gameserver.custom.phantom.PhantomConfig;
 import org.l2jmobius.gameserver.custom.phantom.PhantomLodManager.LodTier;
+import org.l2jmobius.gameserver.custom.phantom.ai.PhantomLearningEngine;
 import org.l2jmobius.gameserver.entity.Location;
 import org.l2jmobius.gameserver.entity.actor.Player;
 import org.l2jmobius.gameserver.geoengine.GeoEngine;
@@ -100,10 +101,21 @@ public final class PhantomPathHumanizer
 		final int y1 = player.getY();
 		final int z1 = player.getZ();
 		final int seed = player.getObjectId() ^ dest.getX() ^ (dest.getY() << 1);
-		final Location rawMid = computeCurvedMidpoint(x1, y1, dest.getX(), dest.getY(), z1, seed);
+		Location rawMid = computeCurvedMidpoint(x1, y1, dest.getX(), dest.getY(), z1, seed);
 		if (rawMid == null)
 		{
 			return null;
+		}
+		// Phase 8: Steer curved waypoint away from learned stuck/oscillation avoidance zones.
+		if (PhantomLearningEngine.getInstance().isNearAvoidanceZone(rawMid.getX(), rawMid.getY(), rawMid.getZ()))
+		{
+			final Location alt = computeCurvedMidpoint(x1, y1, dest.getX(), dest.getY(), z1, seed ^ 1);
+			if ((alt == null) || PhantomLearningEngine.getInstance().isNearAvoidanceZone(alt.getX(), alt.getY(), alt.getZ()))
+			{
+				CURVES_FALLBACK.incrementAndGet();
+				return null;
+			}
+			rawMid = alt;
 		}
 		final GeoEngine geo = GeoEngine.getInstance();
 		if (!geo.hasGeo(rawMid.getX(), rawMid.getY()))

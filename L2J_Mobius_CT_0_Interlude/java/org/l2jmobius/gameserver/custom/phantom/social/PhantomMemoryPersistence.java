@@ -18,6 +18,7 @@ import java.util.concurrent.atomic.AtomicLong;
 import java.util.logging.Logger;
 
 import org.l2jmobius.gameserver.custom.phantom.PhantomConfig;
+import org.l2jmobius.gameserver.custom.phantom.ai.PhantomLearningEngine;
 import org.l2jmobius.gameserver.custom.phantom.endgame.PhantomPoliticsEngine;
 import org.l2jmobius.gameserver.custom.phantom.endgame.PhantomPoliticsEngine.ClanPair;
 import org.l2jmobius.gameserver.custom.phantom.endgame.PhantomPoliticsEngine.RivalryState;
@@ -37,7 +38,7 @@ import org.l2jmobius.gameserver.custom.phantom.social.PhantomRelationshipMemory.
 public final class PhantomMemoryPersistence
 {
 	private static final Logger LOGGER = Logger.getLogger(PhantomMemoryPersistence.class.getName());
-	private static final int SCHEMA_VERSION = 1;
+	public static final int SCHEMA_VERSION = 2;
 	
 	public record LoadResult(int relationshipsLoaded, int rivalriesLoaded, boolean fileFound, boolean valid)
 	{
@@ -47,6 +48,8 @@ public final class PhantomMemoryPersistence
 	private final AtomicLong _lastSaveMs = new AtomicLong();
 	private volatile int _lastLoadedRelationships;
 	private volatile int _lastLoadedRivalries;
+	private volatile int _lastLoadedLearningEntries;
+	private volatile int _lastLoadedSchemaVersion;
 	
 	private PhantomMemoryPersistence()
 	{
@@ -68,7 +71,7 @@ public final class PhantomMemoryPersistence
 		final LoadResult res = load(resolveConfiguredPath());
 		if (res.fileFound() && res.valid())
 		{
-			LOGGER.info("Phantoms: restored memory snapshot (relationships=" + res.relationshipsLoaded() + ", rivalries=" + res.rivalriesLoaded() + ").");
+			LOGGER.info("Phantoms: restored memory snapshot v" + _lastLoadedSchemaVersion + " (relationships=" + res.relationshipsLoaded() + ", rivalries=" + res.rivalriesLoaded() + ", learning=" + _lastLoadedLearningEntries + ").");
 		}
 		return res;
 	}
@@ -218,8 +221,122 @@ public final class PhantomMemoryPersistence
 					rivLoaded++;
 				}
 			}
+			int learnLoaded = 0;
+			final int schemaVer = asInt(root.get("version"), 1);
+			final Object learnObj = root.get("learning");
+			if (learnObj instanceof Map<?, ?> lm)
+			{
+				final PhantomLearningEngine le = PhantomLearningEngine.getInstance();
+				if (lm.get("counters") instanceof Map<?, ?> cm)
+				{
+					le.restoreCounters(
+						asLong(cm.get("totalEpisodes"), 0L),
+						asLong(cm.get("deathsAnalyzed"), 0L),
+						asLong(cm.get("skillUpdates"), 0L),
+						asLong(cm.get("spotUpdates"), 0L),
+						asLong(cm.get("marketUpdates"), 0L),
+						asLong(cm.get("navMistakes"), 0L));
+				}
+				if (lm.get("qTable") instanceof List<?> qList)
+				{
+					for (Object item : qList)
+					{
+						if (item instanceof Map<?, ?> qm)
+						{
+							final String key = asString(qm.get("k"));
+							if ((key != null) && !key.isEmpty())
+							{
+								le.restoreQEntry(key, asDouble(qm.get("q"), 0.0), asLong(qm.get("u"), 0L), asLong(qm.get("ts"), System.currentTimeMillis()));
+								learnLoaded++;
+							}
+						}
+					}
+				}
+				if (lm.get("survival") instanceof List<?> sList)
+				{
+					for (Object item : sList)
+					{
+						if (item instanceof Map<?, ?> sm)
+						{
+							final String arch = asString(sm.get("arch"));
+							if ((arch != null) && !arch.isEmpty())
+							{
+								le.restoreSurvivalProfile(
+									arch,
+									asDouble(sm.get("heal"), 55.0),
+									asDouble(sm.get("defCd"), 42.0),
+									asDouble(sm.get("retreat"), 26.0),
+									asDouble(sm.get("agg"), 0.0),
+									asLong(sm.get("deaths"), 0L),
+									asLong(sm.get("wins"), 0L));
+								learnLoaded++;
+							}
+						}
+					}
+				}
+				if (lm.get("spots") instanceof List<?> spList)
+				{
+					for (Object item : spList)
+					{
+						if (item instanceof Map<?, ?> spm)
+						{
+							final String key = asString(spm.get("k"));
+							if ((key != null) && !key.isEmpty())
+							{
+								le.restoreSpotBandit(
+									key,
+									asLong(spm.get("v"), 0L),
+									asDouble(spm.get("xp"), 0.0),
+									asDouble(spm.get("adena"), 0.0),
+									asDouble(spm.get("dr"), 0.0),
+									asLong(spm.get("ts"), System.currentTimeMillis()));
+								learnLoaded++;
+							}
+						}
+					}
+				}
+				if (lm.get("market") instanceof List<?> mList)
+				{
+					for (Object item : mList)
+					{
+						if (item instanceof Map<?, ?> mm)
+						{
+							final int itemId = asInt(mm.get("id"), 0);
+							if (itemId > 0)
+							{
+								le.restoreMarketMargin(
+									itemId,
+									asDouble(mm.get("bias"), 0.0),
+									asLong(mm.get("quick"), 0L),
+									asLong(mm.get("slow"), 0L),
+									asLong(mm.get("ts"), System.currentTimeMillis()));
+								learnLoaded++;
+							}
+						}
+					}
+				}
+				if (lm.get("navAvoid") instanceof List<?> nList)
+				{
+					for (Object item : nList)
+					{
+						if (item instanceof Map<?, ?> nm)
+						{
+							le.restoreAvoidanceZone(
+								asInt(nm.get("x"), 0),
+								asInt(nm.get("y"), 0),
+								asInt(nm.get("z"), 0),
+								asInt(nm.get("r"), PhantomLearningEngine.DEFAULT_AVOIDANCE_RADIUS),
+								asInt(nm.get("c"), 1),
+								asLong(nm.get("ts"), System.currentTimeMillis()));
+							learnLoaded++;
+						}
+					}
+				}
+			}
 			_lastLoadedRelationships = relLoaded;
 			_lastLoadedRivalries = rivLoaded;
+			_lastLoadedLearningEntries = learnLoaded;
+			_lastLoadedSchemaVersion = schemaVer;
 			return new LoadResult(relLoaded, rivLoaded, true, true);
 		}
 		catch (Exception e)
@@ -296,7 +413,83 @@ public final class PhantomMemoryPersistence
 			}
 			sb.append('\n');
 		}
-		sb.append("  ]\n");
+		sb.append("  ],\n");
+		// Phase 8: Schema v2 online self-learning state.
+		final PhantomLearningEngine le = PhantomLearningEngine.getInstance();
+		sb.append("  \"learning\": {\n");
+		sb.append("    \"counters\": {");
+		sb.append("\"totalEpisodes\":").append(le.totalEpisodes.get());
+		sb.append(",\"deathsAnalyzed\":").append(le.deathsAnalyzed.get());
+		sb.append(",\"skillUpdates\":").append(le.skillUpdates.get());
+		sb.append(",\"spotUpdates\":").append(le.spotUpdates.get());
+		sb.append(",\"marketUpdates\":").append(le.marketUpdates.get());
+		sb.append(",\"navMistakes\":").append(le.navMistakesRecorded.get());
+		sb.append("},\n");
+		
+		sb.append("    \"qTable\": [");
+		int idx = 0;
+		for (Map.Entry<String, PhantomLearningEngine.QEntry> qe : le.snapshotQTable().entrySet())
+		{
+			if (idx++ > 0)
+			{
+				sb.append(',');
+			}
+			final var v = qe.getValue();
+			sb.append("{\"k\":\"").append(escapeJson(qe.getKey())).append("\",\"q\":").append(String.format(Locale.ROOT, "%.4f", v.qValue())).append(",\"u\":").append(v.updates()).append(",\"ts\":").append(v.lastUpdatedMs()).append('}');
+		}
+		sb.append("],\n");
+		
+		sb.append("    \"survival\": [");
+		idx = 0;
+		for (Map.Entry<String, PhantomLearningEngine.SurvivalProfile> se : le.snapshotSurvivalProfiles().entrySet())
+		{
+			if (idx++ > 0)
+			{
+				sb.append(',');
+			}
+			final var p = se.getValue();
+			sb.append("{\"arch\":\"").append(escapeJson(se.getKey())).append("\",\"heal\":").append(String.format(Locale.ROOT, "%.2f", p.healThresholdPct())).append(",\"defCd\":").append(String.format(Locale.ROOT, "%.2f", p.defensiveCdThresholdPct())).append(",\"retreat\":").append(String.format(Locale.ROOT, "%.2f", p.retreatThresholdPct())).append(",\"agg\":").append(String.format(Locale.ROOT, "%.4f", p.aggressionBias())).append(",\"deaths\":").append(p.deaths()).append(",\"wins\":").append(p.victories()).append('}');
+		}
+		sb.append("],\n");
+		
+		sb.append("    \"spots\": [");
+		idx = 0;
+		for (Map.Entry<String, PhantomLearningEngine.SpotBanditEntry> spe : le.snapshotSpotBandits().entrySet())
+		{
+			if (idx++ > 0)
+			{
+				sb.append(',');
+			}
+			final var sp = spe.getValue();
+			sb.append("{\"k\":\"").append(escapeJson(spe.getKey())).append("\",\"v\":").append(sp.visits()).append(",\"xp\":").append(String.format(Locale.ROOT, "%.2f", sp.avgXpPerMin())).append(",\"adena\":").append(String.format(Locale.ROOT, "%.2f", sp.avgAdenaPerMin())).append(",\"dr\":").append(String.format(Locale.ROOT, "%.4f", sp.deathRate())).append(",\"ts\":").append(sp.lastUpdatedMs()).append('}');
+		}
+		sb.append("],\n");
+		
+		sb.append("    \"market\": [");
+		idx = 0;
+		for (Map.Entry<Integer, PhantomLearningEngine.MarketMarginEntry> me : le.snapshotMarketMargins().entrySet())
+		{
+			if (idx++ > 0)
+			{
+				sb.append(',');
+			}
+			final var mv = me.getValue();
+			sb.append("{\"id\":").append(me.getKey()).append(",\"bias\":").append(String.format(Locale.ROOT, "%.4f", mv.marginBias())).append(",\"quick\":").append(mv.quickSales()).append(",\"slow\":").append(mv.slowListings()).append(",\"ts\":").append(mv.lastUpdatedMs()).append('}');
+		}
+		sb.append("],\n");
+		
+		sb.append("    \"navAvoid\": [");
+		idx = 0;
+		for (PhantomLearningEngine.AvoidanceZone z : le.snapshotAvoidanceZones())
+		{
+			if (idx++ > 0)
+			{
+				sb.append(',');
+			}
+			sb.append("{\"x\":").append(z.x()).append(",\"y\":").append(z.y()).append(",\"z\":").append(z.z()).append(",\"r\":").append(z.radius()).append(",\"c\":").append(z.failCount()).append(",\"ts\":").append(z.lastSeenMs()).append('}');
+		}
+		sb.append("]\n");
+		sb.append("  }\n");
 		sb.append("}\n");
 		return sb.toString();
 	}
@@ -579,17 +772,29 @@ public final class PhantomMemoryPersistence
 		return _lastLoadedRivalries;
 	}
 	
+	public int getLastLoadedLearningEntries()
+	{
+		return _lastLoadedLearningEntries;
+	}
+	
+	public int getLastLoadedSchemaVersion()
+	{
+		return _lastLoadedSchemaVersion;
+	}
+	
 	public void clear()
 	{
 		_savesCompleted.set(0);
 		_lastSaveMs.set(0);
 		_lastLoadedRelationships = 0;
 		_lastLoadedRivalries = 0;
+		_lastLoadedLearningEntries = 0;
+		_lastLoadedSchemaVersion = 0;
 	}
 	
 	public String stats()
 	{
-		return "persist[saves=" + _savesCompleted.get() + " loadedRel=" + _lastLoadedRelationships + " loadedRiv=" + _lastLoadedRivalries + "]";
+		return "persist[v" + SCHEMA_VERSION + " saves=" + _savesCompleted.get() + " loadedRel=" + _lastLoadedRelationships + " loadedRiv=" + _lastLoadedRivalries + " loadedLearn=" + _lastLoadedLearningEntries + "]";
 	}
 	
 	public static PhantomMemoryPersistence getInstance()

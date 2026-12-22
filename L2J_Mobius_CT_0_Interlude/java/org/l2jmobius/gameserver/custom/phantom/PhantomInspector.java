@@ -9,7 +9,10 @@ import java.util.Locale;
 import java.util.Map;
 
 import org.l2jmobius.gameserver.custom.phantom.ai.PhantomSpotIntelligence;
+import org.l2jmobius.gameserver.custom.phantom.ai.PhantomLearningEngine;
 import org.l2jmobius.gameserver.custom.phantom.ai.PhantomSupplyManager;
+import org.l2jmobius.gameserver.custom.phantom.endgame.PhantomEpicTactics;
+import org.l2jmobius.gameserver.custom.phantom.world.PhantomInterludeAtlas;
 import org.l2jmobius.gameserver.custom.phantom.ai.PhantomTacticalBrain;
 import org.l2jmobius.gameserver.custom.phantom.ai.PhantomThreatAssessor;
 import org.l2jmobius.gameserver.custom.phantom.ai.PhantomUtilityPlanner;
@@ -179,6 +182,73 @@ public final class PhantomInspector
 			for (RelationshipEntry r : rels)
 			{
 				sb.append("Target#").append(r.getTargetId()).append(" ").append(r.getTier().name()).append(" (").append(String.format(Locale.ROOT, "%.2f", r.getSentiment())).append(")<br1>");
+			}
+		}
+		sb.append("</body></html>");
+		return sb.toString();
+	}
+	
+	/** Builds the GM //phantom learning dashboard HTML (null-safe, never throws). */
+	public static String buildLearningHtml()
+	{
+		final PhantomLearningEngine le = PhantomLearningEngine.getInstance();
+		final StringBuilder sb = new StringBuilder(2048);
+		sb.append("<html><body><title>Phantom Self-Learning AI</title>");
+		sb.append("<center><font color=\"LEVEL\">Phantom Self-Learning Dashboard (Phase 8)</font></center><br>");
+		sb.append("<table width=290>");
+		sb.append("<tr><td>Generation:</td><td>").append(le.learningGeneration()).append("</td></tr>");
+		sb.append("<tr><td>Total Episodes:</td><td>").append(le.totalEpisodes.get()).append("</td></tr>");
+		sb.append("<tr><td>Deaths Analyzed:</td><td>").append(le.deathsAnalyzed.get()).append("</td></tr>");
+		sb.append("<tr><td>Q-Rules / Spots / Mkt:</td><td>").append(le.snapshotQTable().size()).append(" / ").append(le.snapshotSpotBandits().size()).append(" / ").append(le.snapshotMarketMargins().size()).append("</td></tr>");
+		sb.append("<tr><td>Nav Avoidance Zones:</td><td>").append(le.avoidanceZoneCount()).append("</td></tr>");
+		sb.append("<tr><td>World Atlas / Epics:</td><td>").append(PhantomInterludeAtlas.getAllTownHubs().size()).append(" hubs, ").append(PhantomInterludeAtlas.getAllSpots().size()).append(" spots, ").append(PhantomEpicTactics.allProfiles().size()).append(" epics</td></tr>");
+		sb.append("</table><br>");
+		
+		sb.append("<font color=\"LEVEL\">Top Learned Combat Rules:</font><br1>");
+		final List<PhantomLearningEngine.RankedQRule> rules = le.topLearnedRules(6);
+		if (rules.isEmpty())
+		{
+			sb.append("No Q-learning combat updates yet.<br>");
+		}
+		else
+		{
+			for (PhantomLearningEngine.RankedQRule r : rules)
+			{
+				sb.append(escapeHtml(r.key())).append(" Q=").append(String.format(Locale.ROOT, "%.2f", r.qValue())).append(" (prio ").append(r.priorityBonus() >= 0 ? "+" : "").append(r.priorityBonus()).append(", n=").append(r.updates()).append(")<br1>");
+			}
+		}
+		
+		sb.append("<br><font color=\"LEVEL\">Top UCB1 Hunting Spots:</font><br1>");
+		final List<PhantomLearningEngine.RankedSpot> spots = le.topLearnedSpots(6);
+		if (spots.isEmpty())
+		{
+			sb.append("No UCB1 spot trials yet.<br>");
+		}
+		else
+		{
+			for (PhantomLearningEngine.RankedSpot s : spots)
+			{
+				sb.append(escapeHtml(s.key())).append(" score=").append(String.format(Locale.ROOT, "%.2f", s.ucbScore())).append(" v=").append(s.visits()).append(" death=").append(String.format(Locale.ROOT, "%.0f%%", s.deathRate() * 100.0)).append("<br1>");
+			}
+		}
+		
+		sb.append("<br><font color=\"LEVEL\">Adaptive Survival Thresholds:</font><br1>");
+		final var profiles = le.snapshotSurvivalProfiles();
+		if (profiles.isEmpty())
+		{
+			sb.append("Default thresholds active (no deaths/victories recorded yet).<br>");
+		}
+		else
+		{
+			int shown = 0;
+			for (var e : profiles.entrySet())
+			{
+				if (++shown > 6)
+				{
+					break;
+				}
+				final var p = e.getValue();
+				sb.append(escapeHtml(e.getKey())).append(" heal=").append(String.format(Locale.ROOT, "%.0f%%", p.healThresholdPct())).append(" retreat=").append(String.format(Locale.ROOT, "%.0f%%", p.retreatThresholdPct())).append(" agg=").append(String.format(Locale.ROOT, "%+.2f", p.aggressionBias())).append("<br1>");
 			}
 		}
 		sb.append("</body></html>");
