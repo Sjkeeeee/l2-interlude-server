@@ -398,12 +398,23 @@ public final class PhantomLearningEngine
 		
 		public synchronized void recordOutcome(int pullSize, int mobsCleared, boolean died, int maxCap)
 		{
+			recordOutcome(pullSize, mobsCleared, died, !died && (mobsCleared <= 0), maxCap);
+		}
+		
+		/** Phase 11: Distinguishes aborted/timed-out trains (0 kills) from genuine clears so failed pulls NEVER grow pull size. */
+		public synchronized void recordOutcome(int pullSize, int mobsCleared, boolean died, boolean aborted, int maxCap)
+		{
 			final int cap = Math.max(3, Math.min(10, maxCap));
 			if (died)
 			{
 				_trainDeaths++;
 				_consecutiveCleanClears = 0;
 				_recommendedPullSize = Math.max(3, Math.min(_recommendedPullSize, pullSize) - 1);
+			}
+			else if (aborted || (mobsCleared <= 0))
+			{
+				// Aborted / timed-out pull with 0 confirmed kills: reset streak, do NOT count as cleared or grow pull size!
+				_consecutiveCleanClears = 0;
 			}
 			else
 			{
@@ -416,6 +427,10 @@ public final class PhantomLearningEngine
 						_recommendedPullSize = Math.min(cap, _recommendedPullSize + 1);
 						_consecutiveCleanClears = 0;
 					}
+				}
+				else
+				{
+					_consecutiveCleanClears = 0;
 				}
 			}
 		}
@@ -524,12 +539,18 @@ public final class PhantomLearningEngine
 	
 	public void recordDeathMistake(Player phantom, Creature killer, boolean hadDefensiveCdUnused, double hpAtLastHealPct)
 	{
+		recordDeathMistake(phantom, killer, hadDefensiveCdUnused, hpAtLastHealPct, false);
+	}
+	
+	/** Phase 11: Accepts explicit {@code inLimitPrepContext} captured before removing the train session on death. */
+	public void recordDeathMistake(Player phantom, Creature killer, boolean hadDefensiveCdUnused, double hpAtLastHealPct, boolean inLimitPrepOverride)
+	{
 		if ((phantom == null) || !PhantomConfig.LEARNING_ENABLED)
 		{
 			return;
 		}
 		final String arch = resolveArchetype(phantom);
-		final boolean inLimitPrep = org.l2jmobius.gameserver.custom.phantom.combat.PhantomTrainFarmer.getInstance().shouldHoldHealForLimitPrep(phantom);
+		final boolean inLimitPrep = inLimitPrepOverride || org.l2jmobius.gameserver.custom.phantom.combat.PhantomTrainFarmer.getInstance().shouldHoldHealForLimitPrep(phantom);
 		recordDeathMistake(arch, hadDefensiveCdUnused, hpAtLastHealPct, inLimitPrep);
 		
 		// Penalize the most recent combat rule if the phantom died shortly (< 12 s) after casting it.
@@ -985,6 +1006,8 @@ public final class PhantomLearningEngine
 			case WARLOCK, ELEMENTAL_SUMMONER, PHANTOM_SUMMONER, ARCANA_LORD, ELEMENTAL_MASTER, SPECTRAL_MASTER -> "SUMMONER";
 			case BOUNTY_HUNTER, FORTUNE_SEEKER, SCAVENGER -> "SPOILER";
 			case WARSMITH, MAESTRO, ARTISAN -> "CRAFTER";
+			case ORC_RAIDER, DESTROYER, TITAN -> "DESTROYER";
+			case WARLORD, DREADNOUGHT -> "WARLORD";
 			default -> pc.isMage() ? "NUKER" : "FIGHTER";
 		};
 	}
@@ -996,19 +1019,23 @@ public final class PhantomLearningEngine
 	
 	public void recordTrainOutcome(String archetype, int pullSize, int mobsCleared, long durationMs, boolean died)
 	{
+		recordTrainOutcome(archetype, pullSize, mobsCleared, durationMs, died, !died && (mobsCleared <= 0));
+	}
+	
+	/**
+	 * Phase 11: Records train pull outcome into {@link TrainProfile} ONLY (pull size & limit prep adaptation).
+	 * Does NOT duplicate {@code deathsAnalyzed} or pollute {@link SurvivalProfile} — survival death analysis is
+	 * handled exclusively once by {@link #recordDeathMistake}.
+	 */
+	public void recordTrainOutcome(String archetype, int pullSize, int mobsCleared, long durationMs, boolean died, boolean aborted)
+	{
 		if (!PhantomConfig.LEARNING_ENABLED || (archetype == null) || archetype.isEmpty())
 		{
 			return;
 		}
 		final String key = archetype.toUpperCase(java.util.Locale.ROOT);
 		final TrainProfile tp = _trainProfiles.computeIfAbsent(key, k -> new TrainProfile(PhantomConfig.TRAIN_MAX_PULL_SIZE));
-		tp.recordOutcome(pullSize, mobsCleared, died, PhantomConfig.TRAIN_MAX_PULL_SIZE);
-		if (died)
-		{
-			final SurvivalProfile sp = _survivalProfiles.computeIfAbsent(key, k -> new SurvivalProfile());
-			sp.onDeathMistake(false, 25.0);
-			deathsAnalyzed.incrementAndGet();
-		}
+		tp.recordOutcome(pullSize, mobsCleared, died, aborted, PhantomConfig.TRAIN_MAX_PULL_SIZE);
 		totalEpisodes.incrementAndGet();
 	}
 	
@@ -1023,19 +1050,23 @@ public final class PhantomLearningEngine
 		return (tp == null) ? clampedBase : tp.recommendedPullSize(clampedBase);
 	}
 	
-	/** Returns authentic Destroyer limit threshold: 30% baseline, raised up to 35% after train deaths. */
+	/**
+	 * Phase 11: Authentic Interlude Destroyer limit-prep threshold.
+	 * Interlude XML {@code <player hp="30"/>} forbids casting Frenzy/Guts/Zealot above 30% HP!
+	 * Baseline 26%, adapting conservatively up to a hard cap of {@code 30.0%} (NEVER 35%).
+	 */
 	public double getLimitPrepHpThresholdPct(String archetype)
 	{
 		if (!PhantomConfig.LEARNING_ENABLED || (archetype == null) || archetype.isEmpty())
 		{
-			return 30.0;
+			return 26.0;
 		}
 		final TrainProfile tp = _trainProfiles.get(archetype.toUpperCase(java.util.Locale.ROOT));
 		if ((tp == null) || (tp.trainDeaths() <= 0))
 		{
-			return 30.0;
+			return 26.0;
 		}
-		return Math.min(35.0, 30.0 + (tp.trainDeaths() * 2.5));
+		return Math.min(30.0, 26.0 + (tp.trainDeaths() * 2.0));
 	}
 
 	public void clear()

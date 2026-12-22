@@ -4,6 +4,8 @@
 package org.l2jmobius.gameserver.custom.phantom.economy;
 
 import java.text.NumberFormat;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Collection;
 import java.util.Locale;
 import java.util.Map;
@@ -17,6 +19,7 @@ import org.l2jmobius.gameserver.custom.phantom.PhantomConfig;
 import org.l2jmobius.gameserver.custom.phantom.PhantomManager;
 import org.l2jmobius.gameserver.custom.phantom.PhantomPersona;
 import org.l2jmobius.gameserver.custom.phantom.chat.PhantomChat;
+import org.l2jmobius.gameserver.custom.phantom.ai.PhantomLearningEngine;
 import org.l2jmobius.gameserver.custom.phantom.social.PhantomRelationshipMemory;
 import org.l2jmobius.gameserver.entity.World;
 import org.l2jmobius.gameserver.entity.actor.Player;
@@ -351,11 +354,33 @@ public final class PhantomTradeNegotiator
 				declineTrade(phantom, livePlayer, "подожди, ещё не посмотрел");
 				return;
 			}
+			final List<TradeItem> tradedSnapshot = new ArrayList<>(liveTrade.getItems());
 			if (phantomTrade.confirm())
 			{
 				dealsAccepted.incrementAndGet();
 				adenaSpent.addAndGet(expectedOffer);
 				recordCooldown(livePlayer.getObjectId(), System.currentTimeMillis());
+				// Phase 11: Feed real executed /trade deals into MarketPricing & LearningEngine.
+				long totalQty = 0L;
+				for (TradeItem ti : tradedSnapshot)
+				{
+					if ((ti.getItem() != null) && (ti.getItem().getId() != 57))
+					{
+						totalQty += Math.max(1L, ti.getCount());
+					}
+				}
+				if (totalQty > 0L)
+				{
+					final long avgUnit = Math.max(1L, expectedOffer / totalQty);
+					for (TradeItem ti : tradedSnapshot)
+					{
+						if ((ti.getItem() != null) && (ti.getItem().getId() != 57))
+						{
+							PhantomMarketPricing.getInstance().recordExecutedDeal(ti.getItem().getId(), avgUnit, true);
+							PhantomLearningEngine.getInstance().recordStoreOutcome(ti.getItem().getId(), true);
+						}
+					}
+				}
 				if (PhantomConfig.RELATIONSHIP_ENABLED)
 				{
 					PhantomRelationshipMemory.getInstance().recordTradeCompleted(phantom.getObjectId(), livePlayer.getObjectId());

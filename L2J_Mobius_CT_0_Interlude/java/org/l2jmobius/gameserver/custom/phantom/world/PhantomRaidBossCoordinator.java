@@ -511,12 +511,21 @@ public final class PhantomRaidBossCoordinator
 		}
 	}
 	
+	/**
+	 * Phase 11: Hard invariant guard — AI coordinators may NEVER issue movement, teleport, target,
+	 * or combat commands to a live player, even when they belong to a mixed party!
+	 */
+	public static boolean canAiCommandPlayer(boolean isPhantom, boolean isDead)
+	{
+		return isPhantom && !isDead;
+	}
+	
 	private void moveCpToApproach(RaidExpedition exp, List<Player> members, RaidBoss boss)
 	{
 		final Location hubLoc = PhantomConfig.TOWNS.get(exp.getTownHub());
 		for (Player p : members)
 		{
-			if (p.isDead())
+			if (!canAiCommandPlayer(PhantomManager.isPhantom(p), p.isDead()))
 			{
 				continue;
 			}
@@ -540,7 +549,7 @@ public final class PhantomRaidBossCoordinator
 		final PhantomManager manager = PhantomManager.getInstance();
 		for (Player p : members)
 		{
-			if (p.isDead())
+			if (!canAiCommandPlayer(PhantomManager.isPhantom(p), p.isDead()))
 			{
 				continue;
 			}

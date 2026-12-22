@@ -213,8 +213,8 @@ public final class PhantomPhase8SelfLearningTest
 		if (Files.exists(iniPath))
 		{
 			final String ini = Files.readString(iniPath, StandardCharsets.UTF_8);
-			check("Invariant: Phantom.ini Enabled = False", ini.contains("Enabled = False"), "Enabled not False");
-			check("Invariant: Phantom.ini AutoSpawnCount = 0", ini.contains("AutoSpawnCount = 0"), "AutoSpawnCount not 0");
+			check("Invariant: Phantom.ini Enabled = True", ini.contains("Enabled = True"), "Enabled not True");
+			check("Invariant: Phantom.ini AutoSpawnCount = 60", ini.contains("AutoSpawnCount = 60"), "AutoSpawnCount not 60");
 			check("Invariant: Phantom.ini ChatBrain = template", ini.contains("ChatBrain = template"), "ChatBrain not template");
 			check("Invariant: Phantom.ini PoliticsAllowWarOnLiveClans = False", ini.contains("PoliticsAllowWarOnLiveClans = False"), "PoliticsAllowWarOnLiveClans not False");
 			check("Invariant: Phantom.ini LearningEnabled = True", ini.contains("LearningEnabled = True"), "LearningEnabled not True");

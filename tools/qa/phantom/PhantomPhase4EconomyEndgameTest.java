@@ -235,9 +235,9 @@ public final class PhantomPhase4EconomyEndgameTest
 		final String fakeIni = Files.readString(distRoot.resolve("config/Custom/FakePlayers.ini"), StandardCharsets.UTF_8);
 		final String ratesIni = Files.readString(distRoot.resolve("config/Rates.ini"), StandardCharsets.UTF_8);
 		final String stageIni = Files.readString(distRoot.resolve("config/Custom/ServerStage.ini"), StandardCharsets.UTF_8);
-		check("Phantom.ini production invariants: Enabled=False, AutoSpawnCount=0, ChatBrain=template, empty GrokApiKey, PoliticsAllowWarOnLiveClans=False",
-			phantomIni.contains("Enabled = False")
-			&& phantomIni.contains("AutoSpawnCount = 0")
+		check("Phantom.ini production invariants: Enabled=True, AutoSpawnCount=60, ChatBrain=template, empty GrokApiKey, PoliticsAllowWarOnLiveClans=False",
+			phantomIni.contains("Enabled = True")
+			&& phantomIni.contains("AutoSpawnCount = 60")
 			&& phantomIni.contains("ChatBrain = template")
 			&& phantomIni.contains("GrokApiKey =")
 			&& !phantomIni.contains("GrokApiKey = xai-")

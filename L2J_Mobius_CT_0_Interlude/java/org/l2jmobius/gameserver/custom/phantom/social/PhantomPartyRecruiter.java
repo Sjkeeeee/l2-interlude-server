@@ -54,6 +54,8 @@ public final class PhantomPartyRecruiter
 	public static final long RECRUIT_TIMEOUT_MS = 180_000L;
 	public static final long PHANTOM_JOIN_MIN_DELAY_MS = 2_000L;
 	public static final long PHANTOM_JOIN_MAX_DELAY_MS = 12_000L;
+	/** Phase 11: Pending live party invite expiration window (20s). */
+	public static final long PENDING_INVITE_TTL_MS = 20_000L;
 	
 	public enum RecruitmentGoal
 	{
@@ -103,6 +105,11 @@ public final class PhantomPartyRecruiter
 		public static final ApplyIntent NONE = new ApplyIntent(false, null);
 	}
 	
+	/** Phase 11: Tracks an invited live player who has NOT yet accepted the party invite. */
+	public record PendingLiveInvite(int playerId, PartyRole role, long invitedAtMs)
+	{
+	}
+	
 	public static final class RecruitmentSession
 	{
 		private final int _sessionId;
@@ -121,6 +128,7 @@ public final class PhantomPartyRecruiter
 		private final Map<Integer, PartyRole> _memberRoles = new LinkedHashMap<>();
 		private final Set<Integer> _liveMemberIds = ConcurrentHashMap.newKeySet();
 		private final Map<Integer, Long> _invitedLiveIds = new ConcurrentHashMap<>();
+		private final Map<Integer, PendingLiveInvite> _pendingLiveInvites = new ConcurrentHashMap<>();
 		private volatile RecruitmentState _state = RecruitmentState.RECRUITING;
 		private volatile long _lastShoutMs;
 		private volatile long _nextPhantomJoinMs;
@@ -281,6 +289,77 @@ public final class PhantomPartyRecruiter
 			return true;
 		}
 		
+		/** Phase 11: Removes a member (e.g. a live player who left the party) and frees their role slot. */
+		public synchronized boolean removeMemberInternal(int objectId)
+		{
+			final PartyRole removed = _memberRoles.remove(objectId);
+			if (removed == null)
+			{
+				return false;
+			}
+			_memberIds.remove(Integer.valueOf(objectId));
+			_liveMemberIds.remove(objectId);
+			_filledRoles.compute(removed, (k, v) -> ((v == null) || (v <= 1)) ? 0 : (v - 1));
+			return true;
+		}
+		
+		/** Phase 11: Records a pending invite for a live player WITHOUT counting them as joined. */
+		public synchronized boolean addPendingLiveInvite(int playerId, PartyRole role, long nowMs)
+		{
+			if (_memberRoles.containsKey(playerId) || _pendingLiveInvites.containsKey(playerId) || (_memberIds.size() >= MAX_PARTY_SIZE))
+			{
+				return false;
+			}
+			_pendingLiveInvites.put(playerId, new PendingLiveInvite(playerId, role, nowMs));
+			return true;
+		}
+		
+		/** Phase 11: Confirms a pending live player ONLY after verifying real Mobius Party membership. */
+		public synchronized boolean confirmLiveMemberJoined(int playerId)
+		{
+			final PendingLiveInvite pending = _pendingLiveInvites.remove(playerId);
+			if (pending == null)
+			{
+				return false;
+			}
+			return addMemberInternal(playerId, pending.role(), true);
+		}
+		
+		public synchronized void cancelPendingLiveInvite(int playerId)
+		{
+			_pendingLiveInvites.remove(playerId);
+		}
+		
+		public synchronized int pruneExpiredPendingInvites(long nowMs)
+		{
+			int removed = 0;
+			final var it = _pendingLiveInvites.entrySet().iterator();
+			while (it.hasNext())
+			{
+				if ((nowMs - it.next().getValue().invitedAtMs()) >= PENDING_INVITE_TTL_MS)
+				{
+					it.remove();
+					removed++;
+				}
+			}
+			return removed;
+		}
+		
+		public synchronized boolean hasPendingLiveInvite(int playerId)
+		{
+			return _pendingLiveInvites.containsKey(playerId);
+		}
+		
+		public synchronized int pendingLiveInviteCount()
+		{
+			return _pendingLiveInvites.size();
+		}
+		
+		public synchronized Map<Integer, PendingLiveInvite> snapshotPendingLiveInvites()
+		{
+			return Map.copyOf(_pendingLiveInvites);
+		}
+		
 		public synchronized boolean hasCoreComposition()
 		{
 			final boolean hasHealer = _filledRoles.getOrDefault(PartyRole.HEALER, 0) >= 1;
@@ -368,8 +447,16 @@ public final class PhantomPartyRecruiter
 	}
 	
 	/**
-	 * Parses a live player's chat message for LFP/join intent ({@code +}, {@code +1}, {@code +биш}, {@code +танк},
-	 * {@code инвайт}, {@code возьми}, {@code inv}, {@code lfp}, etc.).
+	 * Parses a live player's chat message for LFP/join intent ({@code +}, {@code +1}, {@code +биш}, {@code + биш 52},
+	 * {@code +танк}, {@code инвайт}, {@code возьми}, {@code inv}, {@code lfp}, etc.).
+	 * <p>
+	 * Phase 11 hardening:
+	 * <ul>
+	 * <li>Rejects negations ({@code не инвайт}, {@code не бери}, {@code не надо пати}, {@code no inv}, etc.).</li>
+	 * <li>Rejects other players' LFM shouts ({@code +танк +биш на РБ 60+}, {@code собираем}, {@code нужны}, {@code lfm}).</li>
+	 * <li>Normalizes spaces after {@code +} so {@code + биш 52} parses as {@link PartyRole#HEALER}, NOT {@link PartyRole#DD}.</li>
+	 * <li>Rejects bare {@code го} without explicit LFP/party intent.</li>
+	 * </ul>
 	 */
 	public static ApplyIntent parseApplyIntent(String rawText)
 	{
@@ -377,36 +464,83 @@ public final class PhantomPartyRecruiter
 		{
 			return ApplyIntent.NONE;
 		}
-		final String t = rawText.trim().toLowerCase(Locale.ROOT);
-		if (t.isEmpty() || (t.length() > 64))
+		final String raw = rawText.trim().toLowerCase(Locale.ROOT).replaceAll("\\s+", " ");
+		if (raw.isEmpty() || (raw.length() > 64))
 		{
 			return ApplyIntent.NONE;
 		}
-		// Exact short plus / invite tokens
-		if (t.equals("+") || t.equals("++") || t.equals("+1") || t.equals("инв") || t.equals("инвайт") || t.equals("inv") || t.equals("invite") || t.equals("lfp") || t.equals("пати") || t.equals("возьми") || t.equals("возьмите") || t.equals("го"))
+		// 1. Negation guard: NEVER invite someone saying "не инвайт", "не бери", "не надо пати", "no inv", etc.
+		if (raw.startsWith("не ") || raw.equals("нет") || raw.contains(" не ") || raw.contains("не инв") || raw.contains("не бер") || raw.contains("не над") || raw.contains("не хоч") || raw.contains("без пати") || raw.contains("отказ") || raw.contains("don't") || raw.contains("dont") || raw.contains("no inv") || raw.contains("no party") || raw.contains("not lfp"))
+		{
+			return ApplyIntent.NONE;
+		}
+		// Normalize spaces immediately after '+' so "+ биш 52" -> "+биш 52"
+		final String t = raw.replaceAll("\\+\\s+", "+");
+		// 2. Reject other PLs' recruitment shouts (LFM announcements or 2+ role tags like "+танк +биш на РБ 60+")
+		if (t.contains("собира") || t.contains("нужн") || t.contains("на рб") || t.contains("на rb") || t.contains("lfm") || t.contains("need ") || t.contains("ищем") || t.contains("добор"))
+		{
+			return ApplyIntent.NONE;
+		}
+		int roleTagsMatched = 0;
+		final boolean hasTank = t.contains("+танк") || t.contains("+tank") || t.equals("танк") || t.equals("tank");
+		final boolean hasHealer = t.contains("+биш") || t.contains("+бп") || t.contains("+хил") || t.contains("+heal") || t.contains("+healer") || t.contains("+ее") || t.contains("+ше") || t.equals("биш") || t.equals("хил");
+		final boolean hasBuffer = t.contains("+баф") || t.contains("+пп") || t.contains("+вк") || t.contains("+бд") || t.contains("+свс") || t.contains("+buf") || t.contains("+buff");
+		final boolean hasPuller = t.contains("+дестр") || t.contains("+вл") || t.contains("+destr") || t.contains("+wl") || t.contains("+pull");
+		final boolean hasDd = t.contains("+дд") || t.contains("+dd");
+		if (hasTank)
+		{
+			roleTagsMatched++;
+		}
+		if (hasHealer)
+		{
+			roleTagsMatched++;
+		}
+		if (hasBuffer)
+		{
+			roleTagsMatched++;
+		}
+		if (hasPuller)
+		{
+			roleTagsMatched++;
+		}
+		if (hasDd)
+		{
+			roleTagsMatched++;
+		}
+		if (roleTagsMatched >= 2)
+		{
+			return ApplyIntent.NONE;
+		}
+		// 3. Exact short plus / invite tokens (bare "го" deliberately rejected!)
+		if (t.equals("+") || t.equals("++") || t.equals("+1") || t.equals("инв") || t.equals("инвайт") || t.equals("inv") || t.equals("invite") || t.equals("lfp") || t.equals("пати") || t.equals("возьми") || t.equals("возьмите"))
 		{
 			return new ApplyIntent(true, null);
 		}
-		// Explicit role tags
-		if (t.contains("+танк") || t.contains("+tank") || t.equals("танк") || t.equals("tank"))
+		// 4. Single explicit role tag
+		if (hasTank)
 		{
 			return new ApplyIntent(true, PartyRole.TANK);
 		}
-		if (t.contains("+биш") || t.contains("+бп") || t.contains("+хил") || t.contains("+heal") || t.contains("+healer") || t.contains("+ее") || t.contains("+ше") || t.equals("биш") || t.equals("хил"))
+		if (hasHealer)
 		{
 			return new ApplyIntent(true, PartyRole.HEALER);
 		}
-		if (t.contains("+баф") || t.contains("+пп") || t.contains("+вк") || t.contains("+бд") || t.contains("+свс") || t.contains("+buf") || t.contains("+buff"))
+		if (hasBuffer)
 		{
 			return new ApplyIntent(true, PartyRole.BUFFER);
 		}
-		if (t.contains("+дестр") || t.contains("+вл") || t.contains("+destr") || t.contains("+wl") || t.contains("+pull"))
+		if (hasPuller)
 		{
 			return new ApplyIntent(true, PartyRole.PULLER);
 		}
-		if (t.contains("+дд") || t.contains("+dd") || t.startsWith("+ ") || t.contains("возьми") || t.contains("инвайт") || t.contains("lfp"))
+		if (hasDd)
 		{
 			return new ApplyIntent(true, PartyRole.DD);
+		}
+		// 5. Explicit LFP / invite phrase without specific role (role resolved from applicant's actual class)
+		if (t.startsWith("+") || t.contains("возьми") || t.contains("инвайт") || t.contains("lfp"))
+		{
+			return new ApplyIntent(true, null);
 		}
 		return ApplyIntent.NONE;
 	}
@@ -464,7 +598,7 @@ public final class PhantomPartyRecruiter
 		{
 			return RecruitmentState.LAUNCHING;
 		}
-		if ((elapsed >= SOFT_LAUNCH_MS) && (session.memberCount() >= MIN_VIABLE_PARTY_SIZE))
+		if ((elapsed >= SOFT_LAUNCH_MS) && (session.memberCount() >= MIN_VIABLE_PARTY_SIZE) && session.hasCoreComposition())
 		{
 			return RecruitmentState.LAUNCHING;
 		}
@@ -517,9 +651,9 @@ public final class PhantomPartyRecruiter
 				continue;
 			}
 			s._invitedLiveIds.put(playerId, nowMs);
-			if (s.addMemberInternal(playerId, role, true))
+			// Phase 11: Record ONLY as a pending invite — NEVER count as joined until real Party membership is confirmed!
+			if (s.addPendingLiveInvite(playerId, role, nowMs))
 			{
-				liveJoined.incrementAndGet();
 				return s;
 			}
 		}
@@ -641,6 +775,59 @@ public final class PhantomPartyRecruiter
 		return null;
 	}
 	
+	/**
+	 * Phase 11: Confirms a live player's membership in a recruitment session ONLY once they are verified
+	 * inside the leader's real {@link Party} (also usable in deterministic tests).
+	 */
+	public boolean confirmLiveApplicantJoined(RecruitmentSession session, int playerId)
+	{
+		if (session == null)
+		{
+			return false;
+		}
+		if (session.confirmLiveMemberJoined(playerId))
+		{
+			liveJoined.incrementAndGet();
+			return true;
+		}
+		return false;
+	}
+	
+	/** Phase 11: Reconciles pending live invites and active live members against the leader's actual {@link Party}. */
+	private void syncLivePartyMembership(RecruitmentSession s, long now)
+	{
+		s.pruneExpiredPendingInvites(now);
+		final Player leader = World.getPlayer(s.getLeaderId());
+		final Party party = (leader != null) ? leader.getParty() : null;
+		for (Map.Entry<Integer, PendingLiveInvite> e : s.snapshotPendingLiveInvites().entrySet())
+		{
+			final int liveId = e.getKey();
+			final Player livePlayer = World.getPlayer(liveId);
+			if ((livePlayer == null) || !livePlayer.isOnline())
+			{
+				s.cancelPendingLiveInvite(liveId);
+				continue;
+			}
+			if ((party != null) && party.containsPlayer(livePlayer))
+			{
+				confirmLiveApplicantJoined(s, liveId);
+			}
+			else if (livePlayer.isInParty())
+			{
+				// Joined someone else's party — free pending reservation immediately.
+				s.cancelPendingLiveInvite(liveId);
+			}
+		}
+		for (int liveId : new ArrayList<>(s.getLiveMemberIds()))
+		{
+			final Player livePlayer = World.getPlayer(liveId);
+			if ((livePlayer == null) || !livePlayer.isOnline() || (party == null) || !party.containsPlayer(livePlayer))
+			{
+				s.removeMemberInternal(liveId);
+			}
+		}
+	}
+	
 	/** Periodic supervisor tick wired into {@link PhantomManager}. */
 	public void tick()
 	{
@@ -667,6 +854,9 @@ public final class PhantomPartyRecruiter
 				_sessions.remove(s.getSessionId());
 				continue;
 			}
+			
+			// Phase 11: Reconcile pending live invites & real Party membership before evaluating composition.
+			syncLivePartyMembership(s, now);
 			
 			// Staggered organic join of solo phantoms matching missing roles.
 			if ((s.getState() == RecruitmentState.RECRUITING) && (now >= s._nextPhantomJoinMs))
