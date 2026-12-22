@@ -24,6 +24,7 @@ import org.l2jmobius.gameserver.custom.phantom.ai.PhantomThreatAssessor;
 import org.l2jmobius.gameserver.custom.phantom.ai.PhantomUtilityPlanner;
 import org.l2jmobius.gameserver.custom.phantom.combat.PhantomCombatEngine;
 import org.l2jmobius.gameserver.custom.phantom.combat.PhantomTrainFarmer;
+import org.l2jmobius.gameserver.custom.phantom.combat.PhantomFinisherLearning;
 import org.l2jmobius.gameserver.custom.phantom.economy.PhantomCraftShopManager;
 import org.l2jmobius.gameserver.custom.phantom.social.PhantomConstantPartyManager;
 import org.l2jmobius.gameserver.custom.phantom.social.PhantomPartyRecruiter;
@@ -2226,6 +2227,7 @@ public class PhantomBrain
 			_state = State.DEAD;
 			_deadSince = now;
 			_deaths++;
+			PhantomFinisherLearning.cancel(_player.getObjectId());
 			final boolean hadTrainSession = PhantomTrainFarmer.getInstance().getSession(_player.getObjectId()) != null;
 			final boolean wasInLimitPrep = PhantomTrainFarmer.getInstance().onPhantomDeath(_player);
 			if (PhantomConfig.PSYCHOLOGY_ENABLED && !hadTrainSession)
