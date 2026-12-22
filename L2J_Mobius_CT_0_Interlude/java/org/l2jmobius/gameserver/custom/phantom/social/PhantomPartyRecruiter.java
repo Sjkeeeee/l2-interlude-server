@@ -1,0 +1,863 @@
+/*
+ * Phantom players for L2J Mobius CT_0 Interlude.
+ */
+package org.l2jmobius.gameserver.custom.phantom.social;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.EnumMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicLong;
+
+import org.l2jmobius.commons.util.Rnd;
+import org.l2jmobius.gameserver.custom.phantom.PhantomBrain;
+import org.l2jmobius.gameserver.custom.phantom.PhantomConfig;
+import org.l2jmobius.gameserver.custom.phantom.PhantomManager;
+import org.l2jmobius.gameserver.custom.phantom.PhantomTuringGuard;
+import org.l2jmobius.gameserver.custom.phantom.chat.PhantomChat;
+import org.l2jmobius.gameserver.custom.phantom.combat.PhantomTrainFarmer;
+import org.l2jmobius.gameserver.custom.phantom.endgame.PhantomSevenSignsManor;
+import org.l2jmobius.gameserver.custom.phantom.endgame.PhantomSevenSignsManor.CataSpot;
+import org.l2jmobius.gameserver.custom.phantom.PhantomStage;
+import org.l2jmobius.gameserver.custom.phantom.world.PhantomRaidBossCoordinator;
+import org.l2jmobius.gameserver.custom.phantom.world.PhantomRaidBossCoordinator.BossCandidate;
+import org.l2jmobius.gameserver.entity.Location;
+import org.l2jmobius.gameserver.entity.World;
+import org.l2jmobius.gameserver.entity.actor.Player;
+import org.l2jmobius.gameserver.entity.actor.enums.player.PlayerClass;
+import org.l2jmobius.gameserver.entity.groups.Party;
+import org.l2jmobius.gameserver.entity.groups.PartyDistributionType;
+import org.l2jmobius.gameserver.network.enums.ChatType;
+import org.l2jmobius.gameserver.network.serverpackets.AskJoinParty;
+
+/**
+ * Phase 9: Dynamic role-based random party recruitment from scratch for World Raid Bosses and Catacomb AoE trains.
+ * <p>
+ * Accepts BOTH live players (typing {@code +}, {@code +1}, {@code +биш}, {@code +танк}, {@code инвайт}, {@code inv}, {@code lfp}
+ * in Shout/Trade/General/Whisper) AND solo phantoms joining with staggered human delays (2-12s).
+ * Once minimum viable composition is reached, hands off directly to {@link PhantomRaidBossCoordinator} or {@link PhantomTrainFarmer}.
+ */
+public final class PhantomPartyRecruiter
+{
+	/** Authentic Interlude party XP/invite level gap cap. */
+	public static final int MAX_PARTY_LEVEL_GAP = 19;
+	public static final int MIN_VIABLE_PARTY_SIZE = 4;
+	public static final int MAX_PARTY_SIZE = 9;
+	public static final long SHOUT_COOLDOWN_MS = 28_000L;
+	public static final long SOFT_LAUNCH_MS = 90_000L;
+	public static final long RECRUIT_TIMEOUT_MS = 180_000L;
+	public static final long PHANTOM_JOIN_MIN_DELAY_MS = 2_000L;
+	public static final long PHANTOM_JOIN_MAX_DELAY_MS = 12_000L;
+	
+	public enum RecruitmentGoal
+	{
+		RAID_BOSS,
+		CATACOMB_TRAIN
+	}
+	
+	public enum RecruitmentState
+	{
+		RECRUITING,
+		LAUNCHING,
+		ACTIVE,
+		CANCELLED
+	}
+	
+	public enum PartyRole
+	{
+		TANK("+танк", "+tank"),
+		HEALER("+биш", "+healer"),
+		BUFFER("+баф", "+buffer"),
+		PULLER("+дестр/вл", "+puller"),
+		DD("+дд", "+dd");
+		
+		private final String _ruTag;
+		private final String _enTag;
+		
+		PartyRole(String ruTag, String enTag)
+		{
+			_ruTag = ruTag;
+			_enTag = enTag;
+		}
+		
+		public String ruTag()
+		{
+			return _ruTag;
+		}
+		
+		public String enTag()
+		{
+			return _enTag;
+		}
+	}
+	
+	/** Parsed chat application intent from a live player. */
+	public record ApplyIntent(boolean matched, PartyRole requestedRole)
+	{
+		public static final ApplyIntent NONE = new ApplyIntent(false, null);
+	}
+	
+	public static final class RecruitmentSession
+	{
+		private final int _sessionId;
+		private final RecruitmentGoal _goal;
+		private final int _leaderId;
+		private final String _leaderName;
+		private final int _leaderLevel;
+		private final String _targetName;
+		private final int _targetLevel;
+		private final BossCandidate _boss; // non-null for RAID_BOSS
+		private final Location _targetLocation;
+		private final long _createdMs;
+		private final Map<PartyRole, Integer> _neededRoles = new EnumMap<>(PartyRole.class);
+		private final Map<PartyRole, Integer> _filledRoles = new EnumMap<>(PartyRole.class);
+		private final List<Integer> _memberIds = new ArrayList<>();
+		private final Map<Integer, PartyRole> _memberRoles = new LinkedHashMap<>();
+		private final Set<Integer> _liveMemberIds = ConcurrentHashMap.newKeySet();
+		private final Map<Integer, Long> _invitedLiveIds = new ConcurrentHashMap<>();
+		private volatile RecruitmentState _state = RecruitmentState.RECRUITING;
+		private volatile long _lastShoutMs;
+		private volatile long _nextPhantomJoinMs;
+		private volatile long _stateEnteredMs;
+		private volatile int _shoutsSent;
+		
+		public RecruitmentSession(int sessionId, RecruitmentGoal goal, int leaderId, String leaderName, int leaderLevel, PartyRole leaderRole, String targetName, int targetLevel, BossCandidate boss, Location targetLocation, Map<PartyRole, Integer> targetSlots, long nowMs)
+		{
+			_sessionId = sessionId;
+			_goal = goal;
+			_leaderId = leaderId;
+			_leaderName = leaderName;
+			_leaderLevel = leaderLevel;
+			_targetName = targetName;
+			_targetLevel = targetLevel;
+			_boss = boss;
+			_targetLocation = targetLocation;
+			_createdMs = nowMs;
+			_stateEnteredMs = nowMs;
+			_nextPhantomJoinMs = nowMs + PHANTOM_JOIN_MIN_DELAY_MS + Rnd.get((int) (PHANTOM_JOIN_MAX_DELAY_MS - PHANTOM_JOIN_MIN_DELAY_MS));
+			_neededRoles.putAll(targetSlots);
+			for (PartyRole r : PartyRole.values())
+			{
+				_filledRoles.put(r, 0);
+			}
+			addMemberInternal(leaderId, leaderRole, false);
+		}
+		
+		public int getSessionId()
+		{
+			return _sessionId;
+		}
+		
+		public RecruitmentGoal getGoal()
+		{
+			return _goal;
+		}
+		
+		public int getLeaderId()
+		{
+			return _leaderId;
+		}
+		
+		public String getLeaderName()
+		{
+			return _leaderName;
+		}
+		
+		public int getLeaderLevel()
+		{
+			return _leaderLevel;
+		}
+		
+		public String getTargetName()
+		{
+			return _targetName;
+		}
+		
+		public int getTargetLevel()
+		{
+			return _targetLevel;
+		}
+		
+		public BossCandidate getBoss()
+		{
+			return _boss;
+		}
+		
+		public Location getTargetLocation()
+		{
+			return _targetLocation;
+		}
+		
+		public long getCreatedMs()
+		{
+			return _createdMs;
+		}
+		
+		public RecruitmentState getState()
+		{
+			return _state;
+		}
+		
+		public long getStateEnteredMs()
+		{
+			return _stateEnteredMs;
+		}
+		
+		public int getShoutsSent()
+		{
+			return _shoutsSent;
+		}
+		
+		public synchronized List<Integer> getMemberIds()
+		{
+			return List.copyOf(_memberIds);
+		}
+		
+		public synchronized int memberCount()
+		{
+			return _memberIds.size();
+		}
+		
+		public synchronized boolean hasMember(int objectId)
+		{
+			return _memberRoles.containsKey(objectId);
+		}
+		
+		public synchronized int missingCountFor(PartyRole role)
+		{
+			final int need = _neededRoles.getOrDefault(role, 0);
+			final int have = _filledRoles.getOrDefault(role, 0);
+			return Math.max(0, need - have);
+		}
+		
+		public synchronized Map<PartyRole, Integer> getMissingRoles()
+		{
+			final Map<PartyRole, Integer> out = new EnumMap<>(PartyRole.class);
+			for (PartyRole role : PartyRole.values())
+			{
+				final int miss = missingCountFor(role);
+				if (miss > 0)
+				{
+					out.put(role, miss);
+				}
+			}
+			return out;
+		}
+		
+		public synchronized boolean needsRole(PartyRole role)
+		{
+			if (_memberIds.size() >= MAX_PARTY_SIZE)
+			{
+				return false;
+			}
+			if (missingCountFor(role) > 0)
+			{
+				return true;
+			}
+			// Flex: DD slot can accept overflow DD/Puller/Tank if DD still needed.
+			return (role != PartyRole.HEALER) && (missingCountFor(PartyRole.DD) > 0);
+		}
+		
+		public synchronized boolean addMemberInternal(int objectId, PartyRole role, boolean isLive)
+		{
+			if (_memberRoles.containsKey(objectId) || (_memberIds.size() >= MAX_PARTY_SIZE))
+			{
+				return false;
+			}
+			final PartyRole assigned = (missingCountFor(role) > 0) ? role : (missingCountFor(PartyRole.DD) > 0 ? PartyRole.DD : role);
+			_memberIds.add(objectId);
+			_memberRoles.put(objectId, assigned);
+			_filledRoles.merge(assigned, 1, Integer::sum);
+			if (isLive)
+			{
+				_liveMemberIds.add(objectId);
+			}
+			return true;
+		}
+		
+		public synchronized boolean hasCoreComposition()
+		{
+			final boolean hasHealer = _filledRoles.getOrDefault(PartyRole.HEALER, 0) >= 1;
+			if (_goal == RecruitmentGoal.RAID_BOSS)
+			{
+				final boolean hasTank = _filledRoles.getOrDefault(PartyRole.TANK, 0) >= 1;
+				return (_memberIds.size() >= MIN_VIABLE_PARTY_SIZE) && hasTank && hasHealer;
+			}
+			final boolean hasPuller = _filledRoles.getOrDefault(PartyRole.PULLER, 0) >= 1;
+			return (_memberIds.size() >= MIN_VIABLE_PARTY_SIZE) && hasPuller && hasHealer;
+		}
+		
+		public synchronized boolean isFullForGoal()
+		{
+			return getMissingRoles().isEmpty() || (_memberIds.size() >= MAX_PARTY_SIZE);
+		}
+		
+		public Set<Integer> getLiveMemberIds()
+		{
+			return Collections.unmodifiableSet(_liveMemberIds);
+		}
+		
+		void transition(RecruitmentState next, long nowMs)
+		{
+			_state = next;
+			_stateEnteredMs = nowMs;
+		}
+	}
+	
+	private final Map<Integer, RecruitmentSession> _sessions = new ConcurrentHashMap<>();
+	private final AtomicInteger _nextSessionId = new AtomicInteger(1);
+	
+	public final AtomicLong sessionsOpened = new AtomicLong();
+	public final AtomicLong partiesFormed = new AtomicLong();
+	public final AtomicLong sessionsCancelled = new AtomicLong();
+	public final AtomicLong liveJoined = new AtomicLong();
+	public final AtomicLong phantomJoined = new AtomicLong();
+	
+	private volatile long _lastOpenAttemptMs;
+	
+	private PhantomPartyRecruiter()
+	{
+	}
+	
+	/** Default role template for a World Raid Boss party (1 Tank, 1 Healer, 1 Buffer, 3 DD). */
+	public static Map<PartyRole, Integer> defaultRaidSlots()
+	{
+		final Map<PartyRole, Integer> slots = new EnumMap<>(PartyRole.class);
+		slots.put(PartyRole.TANK, 1);
+		slots.put(PartyRole.HEALER, 1);
+		slots.put(PartyRole.BUFFER, 1);
+		slots.put(PartyRole.DD, 3);
+		return slots;
+	}
+	
+	/** Default role template for a Catacomb AoE Train party (1 Puller, 1 Healer, 1 Buffer, 2 DD). */
+	public static Map<PartyRole, Integer> defaultCatacombSlots()
+	{
+		final Map<PartyRole, Integer> slots = new EnumMap<>(PartyRole.class);
+		slots.put(PartyRole.PULLER, 1);
+		slots.put(PartyRole.HEALER, 1);
+		slots.put(PartyRole.BUFFER, 1);
+		slots.put(PartyRole.DD, 2);
+		return slots;
+	}
+	
+	/** Maps an Interlude {@link PlayerClass} to a recruitment {@link PartyRole}. */
+	public static PartyRole classifyRole(PlayerClass cls, RecruitmentGoal goal)
+	{
+		if (cls == null)
+		{
+			return PartyRole.DD;
+		}
+		if ((goal == RecruitmentGoal.CATACOMB_TRAIN) && PhantomTrainFarmer.isTrainEligible(cls))
+		{
+			return PartyRole.PULLER;
+		}
+		return switch (PhantomConstantPartyManager.classifyRole(cls))
+		{
+			case TANK -> PartyRole.TANK;
+			case HEALER -> PartyRole.HEALER;
+			case BUFFER, BARD -> PartyRole.BUFFER;
+			default -> PartyRole.DD;
+		};
+	}
+	
+	/**
+	 * Parses a live player's chat message for LFP/join intent ({@code +}, {@code +1}, {@code +биш}, {@code +танк},
+	 * {@code инвайт}, {@code возьми}, {@code inv}, {@code lfp}, etc.).
+	 */
+	public static ApplyIntent parseApplyIntent(String rawText)
+	{
+		if (rawText == null)
+		{
+			return ApplyIntent.NONE;
+		}
+		final String t = rawText.trim().toLowerCase(Locale.ROOT);
+		if (t.isEmpty() || (t.length() > 64))
+		{
+			return ApplyIntent.NONE;
+		}
+		// Exact short plus / invite tokens
+		if (t.equals("+") || t.equals("++") || t.equals("+1") || t.equals("инв") || t.equals("инвайт") || t.equals("inv") || t.equals("invite") || t.equals("lfp") || t.equals("пати") || t.equals("возьми") || t.equals("возьмите") || t.equals("го"))
+		{
+			return new ApplyIntent(true, null);
+		}
+		// Explicit role tags
+		if (t.contains("+танк") || t.contains("+tank") || t.equals("танк") || t.equals("tank"))
+		{
+			return new ApplyIntent(true, PartyRole.TANK);
+		}
+		if (t.contains("+биш") || t.contains("+бп") || t.contains("+хил") || t.contains("+heal") || t.contains("+healer") || t.contains("+ее") || t.contains("+ше") || t.equals("биш") || t.equals("хил"))
+		{
+			return new ApplyIntent(true, PartyRole.HEALER);
+		}
+		if (t.contains("+баф") || t.contains("+пп") || t.contains("+вк") || t.contains("+бд") || t.contains("+свс") || t.contains("+buf") || t.contains("+buff"))
+		{
+			return new ApplyIntent(true, PartyRole.BUFFER);
+		}
+		if (t.contains("+дестр") || t.contains("+вл") || t.contains("+destr") || t.contains("+wl") || t.contains("+pull"))
+		{
+			return new ApplyIntent(true, PartyRole.PULLER);
+		}
+		if (t.contains("+дд") || t.contains("+dd") || t.startsWith("+ ") || t.contains("возьми") || t.contains("инвайт") || t.contains("lfp"))
+		{
+			return new ApplyIntent(true, PartyRole.DD);
+		}
+		return ApplyIntent.NONE;
+	}
+	
+	/** Validates Interlude party level gap ({@code <= 19}) between applicant and session leader/target. */
+	public static boolean isLevelCompatible(int applicantLevel, int leaderLevel, int targetLevel)
+	{
+		return (Math.abs(applicantLevel - leaderLevel) <= MAX_PARTY_LEVEL_GAP) && (Math.abs(applicantLevel - targetLevel) <= MAX_PARTY_LEVEL_GAP);
+	}
+	
+	/**
+	 * Builds an authentic RU or EN recruitment shout naming the exact Raid Boss (with level) or Catacomb
+	 * and the currently missing roles.
+	 */
+	public static String buildShoutText(RecruitmentSession session, boolean russian)
+	{
+		final Map<PartyRole, Integer> missing = session.getMissingRoles();
+		final StringBuilder roles = new StringBuilder();
+		for (Map.Entry<PartyRole, Integer> e : missing.entrySet())
+		{
+			if (roles.length() > 0)
+			{
+				roles.append(' ');
+			}
+			roles.append(russian ? e.getKey().ruTag() : e.getKey().enTag());
+		}
+		if (roles.length() == 0)
+		{
+			roles.append(russian ? "+дд" : "+dd");
+		}
+		if (session.getGoal() == RecruitmentGoal.RAID_BOSS)
+		{
+			if (russian)
+			{
+				return "Собираем на RB " + session.getTargetName() + " (" + session.getTargetLevel() + "), нужны " + roles + ", пишите + в чат!";
+			}
+			return "LFM RB " + session.getTargetName() + " (" + session.getTargetLevel() + "): need " + roles + ", type +";
+		}
+		if (russian)
+		{
+			return "Собираем пати в " + session.getTargetName() + " (" + session.getTargetLevel() + ") на парики, нужны " + roles + ", пишите +!";
+		}
+		return "LFM " + session.getTargetName() + " (" + session.getTargetLevel() + ") AoE train: need " + roles + ", type +";
+	}
+	
+	/** Evaluates whether a session should stay RECRUITING, transition to LAUNCHING, or CANCELLED. */
+	public static RecruitmentState evaluateSessionState(RecruitmentSession session, long nowMs)
+	{
+		if (session.getState() != RecruitmentState.RECRUITING)
+		{
+			return session.getState();
+		}
+		final long elapsed = nowMs - session.getCreatedMs();
+		if (session.isFullForGoal() || session.hasCoreComposition())
+		{
+			return RecruitmentState.LAUNCHING;
+		}
+		if ((elapsed >= SOFT_LAUNCH_MS) && (session.memberCount() >= MIN_VIABLE_PARTY_SIZE))
+		{
+			return RecruitmentState.LAUNCHING;
+		}
+		if (elapsed >= RECRUIT_TIMEOUT_MS)
+		{
+			return RecruitmentState.CANCELLED;
+		}
+		return RecruitmentState.RECRUITING;
+	}
+	
+	/** Creates a recruitment session directly (used by both live logic and unit tests). */
+	public RecruitmentSession openSession(RecruitmentGoal goal, int leaderId, String leaderName, int leaderLevel, PartyRole leaderRole, String targetName, int targetLevel, BossCandidate boss, Location targetLocation, long nowMs)
+	{
+		final Map<PartyRole, Integer> slots = (goal == RecruitmentGoal.RAID_BOSS) ? defaultRaidSlots() : defaultCatacombSlots();
+		final RecruitmentSession session = new RecruitmentSession(_nextSessionId.getAndIncrement(), goal, leaderId, leaderName, leaderLevel, leaderRole, targetName, targetLevel, boss, targetLocation, slots, nowMs);
+		_sessions.put(session.getSessionId(), session);
+		sessionsOpened.incrementAndGet();
+		return session;
+	}
+	
+	/**
+	 * Attempts to match a live player's {@code +} chat message against open recruitment sessions (pure + live safe).
+	 * @return the matched {@link RecruitmentSession}, or {@code null} if none matched.
+	 */
+	public RecruitmentSession tryMatchLiveApplicant(int playerId, int playerLevel, PlayerClass playerClass, String text, long nowMs)
+	{
+		final ApplyIntent intent = parseApplyIntent(text);
+		if (!intent.matched())
+		{
+			return null;
+		}
+		for (RecruitmentSession s : _sessions.values())
+		{
+			if (s.getState() != RecruitmentState.RECRUITING)
+			{
+				continue;
+			}
+			if (s.hasMember(playerId) || !isLevelCompatible(playerLevel, s.getLeaderLevel(), s.getTargetLevel()))
+			{
+				continue;
+			}
+			final PartyRole role = (intent.requestedRole() != null) ? intent.requestedRole() : classifyRole(playerClass, s.getGoal());
+			if (!s.needsRole(role))
+			{
+				continue;
+			}
+			final Long lastInv = s._invitedLiveIds.get(playerId);
+			if ((lastInv != null) && ((nowMs - lastInv) < 15_000L))
+			{
+				continue;
+			}
+			s._invitedLiveIds.put(playerId, nowMs);
+			if (s.addMemberInternal(playerId, role, true))
+			{
+				liveJoined.incrementAndGet();
+				return s;
+			}
+		}
+		return null;
+	}
+	
+	/**
+	 * Live server chat hook called from {@link PhantomManager#onPlayerChat} and {@link PhantomManager#onWhisper}.
+	 * Handles Shout, Trade, General, and Whisper {@code +} applications from live players and sends a real {@link Party} invite.
+	 */
+	public boolean onLivePlayerChat(Player sender, ChatType chatType, String text)
+	{
+		if (!PhantomConfig.DYNAMIC_LFP_ENABLED || (sender == null) || PhantomManager.getInstance().isPhantom(sender) || sender.isInParty() || sender.isProcessingRequest() || _sessions.isEmpty())
+		{
+			return false;
+		}
+		if ((chatType != ChatType.SHOUT) && (chatType != ChatType.TRADE) && (chatType != ChatType.GENERAL) && (chatType != ChatType.WHISPER))
+		{
+			return false;
+		}
+		final long now = System.currentTimeMillis();
+		final RecruitmentSession matched = tryMatchLiveApplicant(sender.getObjectId(), sender.getLevel(), sender.getPlayerClass(), text, now);
+		if (matched == null)
+		{
+			return false;
+		}
+		final Player leader = World.getPlayer(matched.getLeaderId());
+		if ((leader == null) || !leader.isOnline() || leader.isDead())
+		{
+			return false;
+		}
+		// Send authentic Mobius Interlude party invite to live player.
+		final Party existing = leader.getParty();
+		final PartyDistributionType dist = (existing != null) ? existing.getDistributionType() : PartyDistributionType.RANDOM;
+		if (existing != null)
+		{
+			if (existing.isLeader(leader) && (existing.getMemberCount() < MAX_PARTY_SIZE) && leader.offerPartyInvitation(sender, existing, dist))
+			{
+				existing.setPendingInvitation(true);
+				sender.sendPacket(new AskJoinParty(leader.getName(), dist));
+			}
+		}
+		else if (leader.offerPartyInvitation(sender, null, dist))
+		{
+			leader.setPartyDistributionType(dist);
+			sender.sendPacket(new AskJoinParty(leader.getName(), dist));
+		}
+		// Warm short reply naming remaining missing roles.
+		final Map<PartyRole, Integer> missing = matched.getMissingRoles();
+		final String reply;
+		if (missing.isEmpty())
+		{
+			reply = "Кинул пати, комплект есть — выдвигаемся на " + matched.getTargetName() + "!";
+		}
+		else
+		{
+			final PartyRole nextNeed = missing.keySet().iterator().next();
+			reply = "Кинул пати, собираем ещё " + nextNeed.ruTag() + " и летим!";
+		}
+		PhantomChat.whisper(leader, sender, reply);
+		return true;
+	}
+	
+	/** Opens a Raid Boss recruitment session from an available live boss (called by RaidBossCoordinator or tick). */
+	public RecruitmentSession tryOpenRaidSession(BossCandidate boss)
+	{
+		if (!PhantomConfig.DYNAMIC_LFP_ENABLED || (boss == null) || (getOpenCount() >= PhantomConfig.DYNAMIC_LFP_MAX_OPEN))
+		{
+			return null;
+		}
+		for (RecruitmentSession existing : _sessions.values())
+		{
+			if ((existing.getState() == RecruitmentState.RECRUITING) && (existing.getBoss() != null) && (existing.getBoss().bossId() == boss.bossId()))
+			{
+				return null;
+			}
+		}
+		final Player leader = pickEligibleLeader(boss.level(), RecruitmentGoal.RAID_BOSS);
+		if (leader == null)
+		{
+			return null;
+		}
+		final long now = System.currentTimeMillis();
+		final RecruitmentSession s = openSession(RecruitmentGoal.RAID_BOSS, leader.getObjectId(), leader.getName(), leader.getLevel(), classifyRole(leader.getPlayerClass(), RecruitmentGoal.RAID_BOSS), boss.name(), boss.level(), boss, new Location(boss.x(), boss.y(), boss.z()), now);
+		sendRecruitmentShout(s, leader, now);
+		return s;
+	}
+	
+	/** Opens a Catacomb AoE Train recruitment session led by a Destroyer/Warlord phantom. */
+	public RecruitmentSession tryOpenCatacombTrainSession()
+	{
+		if (!PhantomConfig.DYNAMIC_LFP_ENABLED || !PhantomConfig.TRAIN_FARMING_ENABLED || (getOpenCount() >= PhantomConfig.DYNAMIC_LFP_MAX_OPEN))
+		{
+			return null;
+		}
+		final int maxGrade = PhantomStage.levelCap() >= 76 ? 5 : (PhantomStage.levelCap() >= 61 ? 4 : (PhantomStage.levelCap() >= 52 ? 3 : (PhantomStage.levelCap() >= 40 ? 2 : 1)));
+		for (PhantomBrain b : PhantomManager.getInstance().getActive())
+		{
+			final Player p = b.getPlayer();
+			if ((p == null) || !p.isOnline() || p.isDead() || p.isInParty() || p.isInStoreMode() || (p.getLevel() < 20) || !PhantomTrainFarmer.isTrainEligible(p.getPlayerClass()))
+			{
+				continue;
+			}
+			if (isPlayerInAnySession(p.getObjectId()))
+			{
+				continue;
+			}
+			final List<CataSpot> catas = PhantomSevenSignsManor.eligibleCatacombs(p.getLevel(), maxGrade);
+			if (catas.isEmpty())
+			{
+				continue;
+			}
+			final CataSpot spot = catas.get(Rnd.get(catas.size()));
+			final long now = System.currentTimeMillis();
+			final RecruitmentSession s = openSession(RecruitmentGoal.CATACOMB_TRAIN, p.getObjectId(), p.getName(), p.getLevel(), PartyRole.PULLER, spot.nameRu(), p.getLevel(), null, spot.location(), now);
+			sendRecruitmentShout(s, p, now);
+			return s;
+		}
+		return null;
+	}
+	
+	/** Periodic supervisor tick wired into {@link PhantomManager}. */
+	public void tick()
+	{
+		if (!PhantomConfig.DYNAMIC_LFP_ENABLED)
+		{
+			return;
+		}
+		final long now = System.currentTimeMillis();
+		
+		// 1. Advance active recruitment sessions.
+		for (RecruitmentSession s : new ArrayList<>(_sessions.values()))
+		{
+			if (s.getState() == RecruitmentState.ACTIVE)
+			{
+				// Clean up old active sessions after 20 minutes.
+				if ((now - s.getStateEnteredMs()) > (20L * 60_000L))
+				{
+					_sessions.remove(s.getSessionId());
+				}
+				continue;
+			}
+			if (s.getState() == RecruitmentState.CANCELLED)
+			{
+				_sessions.remove(s.getSessionId());
+				continue;
+			}
+			
+			// Staggered organic join of solo phantoms matching missing roles.
+			if ((s.getState() == RecruitmentState.RECRUITING) && (now >= s._nextPhantomJoinMs))
+			{
+				tryJoinSoloPhantom(s, now);
+				s._nextPhantomJoinMs = now + PHANTOM_JOIN_MIN_DELAY_MS + Rnd.get((int) (PHANTOM_JOIN_MAX_DELAY_MS - PHANTOM_JOIN_MIN_DELAY_MS));
+			}
+			
+			// Periodic anti-spam shout reminder.
+			if ((s.getState() == RecruitmentState.RECRUITING) && ((now - s._lastShoutMs) >= SHOUT_COOLDOWN_MS))
+			{
+				final Player leader = World.getPlayer(s.getLeaderId());
+				if ((leader != null) && leader.isOnline() && !leader.isDead())
+				{
+					sendRecruitmentShout(s, leader, now);
+				}
+			}
+			
+			final RecruitmentState next = evaluateSessionState(s, now);
+			if (next == RecruitmentState.LAUNCHING)
+			{
+				launchSession(s, now);
+			}
+			else if (next == RecruitmentState.CANCELLED)
+			{
+				s.transition(RecruitmentState.CANCELLED, now);
+				sessionsCancelled.incrementAndGet();
+				_sessions.remove(s.getSessionId());
+			}
+		}
+		
+		// 2. Periodically open new RB or Catacomb LFP sessions when below cap.
+		if ((getOpenCount() < PhantomConfig.DYNAMIC_LFP_MAX_OPEN) && ((now - _lastOpenAttemptMs) >= 40_000L))
+		{
+			_lastOpenAttemptMs = now;
+			final List<BossCandidate> bosses = PhantomRaidBossCoordinator.getInstance().findAvailableRaidBossesForLfp();
+			if (!bosses.isEmpty() && (Rnd.get(100) < 65))
+			{
+				tryOpenRaidSession(bosses.get(Rnd.get(bosses.size())));
+			}
+			else
+			{
+				tryOpenCatacombTrainSession();
+			}
+		}
+	}
+	
+	private void tryJoinSoloPhantom(RecruitmentSession s, long now)
+	{
+		final Player leader = World.getPlayer(s.getLeaderId());
+		if ((leader == null) || !leader.isOnline() || leader.isDead())
+		{
+			return;
+		}
+		final List<PhantomBrain> brains = new ArrayList<>(PhantomManager.getInstance().getActive());
+		Collections.shuffle(brains);
+		for (PhantomBrain b : brains)
+		{
+			final Player cand = b.getPlayer();
+			if ((cand == null) || !cand.isOnline() || cand.isDead() || cand.isInParty() || cand.isInStoreMode() || (cand.getObjectId() == s.getLeaderId()))
+			{
+				continue;
+			}
+			if (isPlayerInAnySession(cand.getObjectId()) || !isLevelCompatible(cand.getLevel(), s.getLeaderLevel(), s.getTargetLevel()))
+			{
+				continue;
+			}
+			final PartyRole role = classifyRole(cand.getPlayerClass(), s.getGoal());
+			if (!s.needsRole(role))
+			{
+				continue;
+			}
+			if (s.addMemberInternal(cand.getObjectId(), role, false))
+			{
+				// Add phantom to leader's real Mobius Party.
+				Party party = leader.getParty();
+				if (party == null)
+				{
+					party = new Party(leader, PartyDistributionType.RANDOM);
+				}
+				if (party.getMemberCount() < MAX_PARTY_SIZE)
+				{
+					party.addPartyMember(cand);
+				}
+				phantomJoined.incrementAndGet();
+				return;
+			}
+		}
+	}
+	
+	private void launchSession(RecruitmentSession s, long now)
+	{
+		s.transition(RecruitmentState.LAUNCHING, now);
+		partiesFormed.incrementAndGet();
+		final Player leader = World.getPlayer(s.getLeaderId());
+		if ((leader != null) && leader.isOnline() && !leader.isDead())
+		{
+			if (leader.isInParty())
+			{
+				PhantomChat.party(leader, "Комплект собран, выдвигаемся на " + s.getTargetName() + "!");
+			}
+			if ((s.getGoal() == RecruitmentGoal.RAID_BOSS) && (s.getBoss() != null))
+			{
+				PhantomRaidBossCoordinator.getInstance().launchAdHocExpedition(s.getLeaderId(), s.getMemberIds(), s.getBoss());
+			}
+		}
+		s.transition(RecruitmentState.ACTIVE, now);
+	}
+	
+	private void sendRecruitmentShout(RecruitmentSession s, Player leader, long now)
+	{
+		final String line = buildShoutText(s, Rnd.get(100) < 80);
+		if (PhantomTuringGuard.getInstance().allowChatLine(line, now))
+		{
+			PhantomChat.shout(leader, ChatType.SHOUT, line);
+			s._lastShoutMs = now;
+			s._shoutsSent++;
+		}
+	}
+	
+	private Player pickEligibleLeader(int targetLevel, RecruitmentGoal goal)
+	{
+		final List<PhantomBrain> brains = new ArrayList<>(PhantomManager.getInstance().getActive());
+		Collections.shuffle(brains);
+		for (PhantomBrain b : brains)
+		{
+			final Player p = b.getPlayer();
+			if ((p == null) || !p.isOnline() || p.isDead() || p.isInParty() || p.isInStoreMode())
+			{
+				continue;
+			}
+			if (!isPlayerInAnySession(p.getObjectId()) && (Math.abs(p.getLevel() - targetLevel) <= Math.min(10, MAX_PARTY_LEVEL_GAP)))
+			{
+				return p;
+			}
+		}
+		return null;
+	}
+	
+	private boolean isPlayerInAnySession(int objectId)
+	{
+		for (RecruitmentSession s : _sessions.values())
+		{
+			if ((s.getState() != RecruitmentState.CANCELLED) && s.hasMember(objectId))
+			{
+				return true;
+			}
+		}
+		return false;
+	}
+	
+	public int getOpenCount()
+	{
+		int open = 0;
+		for (RecruitmentSession s : _sessions.values())
+		{
+			if (s.getState() == RecruitmentState.RECRUITING)
+			{
+				open++;
+			}
+		}
+		return open;
+	}
+	
+	public String stats()
+	{
+		return "lfp[open=" + getOpenCount()
+			+ " formed=" + partiesFormed.get()
+			+ " cancelled=" + sessionsCancelled.get()
+			+ " liveJoined=" + liveJoined.get()
+			+ " phantomJoined=" + phantomJoined.get() + "]";
+	}
+	
+	public void clear()
+	{
+		_sessions.clear();
+		sessionsOpened.set(0);
+		partiesFormed.set(0);
+		sessionsCancelled.set(0);
+		liveJoined.set(0);
+		phantomJoined.set(0);
+		_lastOpenAttemptMs = 0L;
+	}
+	
+	public static PhantomPartyRecruiter getInstance()
+	{
+		return SingletonHolder.INSTANCE;
+	}
+	
+	private static class SingletonHolder
+	{
+		protected static final PhantomPartyRecruiter INSTANCE = new PhantomPartyRecruiter();
+	}
+}

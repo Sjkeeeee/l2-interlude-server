@@ -25,6 +25,7 @@ import org.l2jmobius.gameserver.custom.phantom.chat.PhantomChat;
 import org.l2jmobius.gameserver.custom.phantom.combat.PhantomCombatEngine;
 import org.l2jmobius.gameserver.custom.phantom.endgame.PhantomEpicTactics;
 import org.l2jmobius.gameserver.custom.phantom.social.PhantomConstantPartyManager;
+import org.l2jmobius.gameserver.custom.phantom.social.PhantomPartyRecruiter;
 import org.l2jmobius.gameserver.custom.phantom.social.PhantomConstantPartyManager.ConstantParty;
 import org.l2jmobius.gameserver.custom.phantom.social.PhantomConstantPartyManager.Role;
 import org.l2jmobius.gameserver.custom.stage.ServerStage;
@@ -346,10 +347,6 @@ public final class PhantomRaidBossCoordinator
 			return;
 		}
 		final List<CpSnapshot> cpSnapshots = buildLiveCpSnapshots();
-		if (cpSnapshots.isEmpty())
-		{
-			return;
-		}
 		Collections.shuffle(eligibleBosses);
 		for (BossCandidate boss : eligibleBosses)
 		{
@@ -369,7 +366,48 @@ public final class PhantomRaidBossCoordinator
 				onEnterGathering(exp, now);
 				return;
 			}
+			// Phase 9: No idle CP matched -> open dynamic role-based LFP recruitment for this Raid Boss.
+			if (PhantomConfig.DYNAMIC_LFP_ENABLED && (PhantomPartyRecruiter.getInstance().tryOpenRaidSession(boss) != null))
+			{
+				return;
+			}
 		}
+	}
+	
+	/** Phase 9: Lists stage-eligible live World Raid Bosses not currently targeted by an expedition. */
+	public List<BossCandidate> findAvailableRaidBossesForLfp()
+	{
+		final List<BossCandidate> liveBosses = scanLiveRaidBosses();
+		final int stageCap = PhantomProgressionEngine.resolveEffectiveLevelCap();
+		final List<BossCandidate> eligible = filterStageEligibleBosses(liveBosses, stageCap, PhantomConfig.RAID_COORD_MIN_LEVEL, PhantomConfig.RAID_COORD_MAX_LEVEL);
+		final List<BossCandidate> out = new ArrayList<>();
+		for (BossCandidate b : eligible)
+		{
+			if (!_targetedBossIds.contains(b.bossId()))
+			{
+				out.add(b);
+			}
+		}
+		return out;
+	}
+	
+	/** Phase 9: Launches a Raid Expedition for a dynamically recruited ad-hoc party from {@link PhantomPartyRecruiter}. */
+	public RaidExpedition launchAdHocExpedition(int leaderId, List<Integer> memberIds, BossCandidate boss)
+	{
+		if ((boss == null) || (memberIds == null) || memberIds.isEmpty() || _targetedBossIds.contains(boss.bossId()))
+		{
+			return null;
+		}
+		final long now = System.currentTimeMillis();
+		final int adHocKey = -_nextExpeditionId.getAndIncrement();
+		final Player leader = World.getPlayer(leaderId);
+		final String townHub = (leader != null) ? PhantomWorld.nearestTown(leader.getRace(), leader.getLevel(), boss.x(), boss.y()) : "giran";
+		final RaidExpedition exp = new RaidExpedition(-adHocKey, adHocKey, leaderId, leaderId, memberIds, boss, townHub, now);
+		_expeditionsByCp.put(adHocKey, exp);
+		_targetedBossIds.add(boss.bossId());
+		_raidsStarted.incrementAndGet();
+		onEnterGathering(exp, now);
+		return exp;
 	}
 	
 	private void onEnterGathering(RaidExpedition exp, long now)

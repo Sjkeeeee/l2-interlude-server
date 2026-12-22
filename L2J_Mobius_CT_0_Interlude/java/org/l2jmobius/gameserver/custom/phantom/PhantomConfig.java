@@ -232,6 +232,11 @@ public final class PhantomConfig
 	
 	// Phase 8: Self-learning adaptive AI, full D-S atlas & 7 epic boss tactics.
 	public static boolean LEARNING_ENABLED = true;
+	// Phase 9: Destroyer/Warlord AoE train farming & Dynamic role-based LFP recruitment.
+	public static boolean TRAIN_FARMING_ENABLED = true;
+	public static int TRAIN_MAX_PULL_SIZE = 7;
+	public static boolean DYNAMIC_LFP_ENABLED = true;
+	public static int DYNAMIC_LFP_MAX_OPEN = 3;
 	public static double LEARNING_RATE = 0.15;
 	public static double LEARNING_EXPLORE_C = 1.2;
 	
@@ -536,6 +541,11 @@ public final class PhantomConfig
 		TRADE_NEGOTIATOR_COOLDOWN_SEC = Math.max(5, c.getInt("TradeNegotiatorCooldownSec", 30));
 		SPATIAL_CHOREOGRAPHY_ENABLED = c.getBoolean("SpatialChoreographyEnabled", true);
 		LEARNING_ENABLED = c.getBoolean("LearningEnabled", true);
+		// Phase 9: Destroyer/Warlord AoE train farming & Dynamic LFP recruitment.
+		TRAIN_FARMING_ENABLED = c.getBoolean("TrainFarmingEnabled", true);
+		TRAIN_MAX_PULL_SIZE = Math.max(3, Math.min(10, c.getInt("TrainMaxPullSize", 7)));
+		DYNAMIC_LFP_ENABLED = c.getBoolean("DynamicLfpEnabled", true);
+		DYNAMIC_LFP_MAX_OPEN = Math.max(1, Math.min(8, c.getInt("DynamicLfpMaxOpen", 3)));
 		LEARNING_RATE = Math.max(0.02, Math.min(0.50, c.getDouble("LearningRate", 0.15)));
 		LEARNING_EXPLORE_C = Math.max(0.1, Math.min(5.0, c.getDouble("LearningExploreC", 1.2)));
 		

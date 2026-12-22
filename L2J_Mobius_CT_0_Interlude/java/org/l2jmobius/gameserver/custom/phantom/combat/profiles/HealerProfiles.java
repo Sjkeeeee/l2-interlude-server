@@ -10,6 +10,7 @@ import org.l2jmobius.gameserver.custom.phantom.combat.CombatHelpers;
 import org.l2jmobius.gameserver.custom.phantom.combat.CombatRule;
 import org.l2jmobius.gameserver.custom.phantom.combat.CombatStrategy;
 import org.l2jmobius.gameserver.custom.phantom.combat.PhantomCombatEngine;
+import org.l2jmobius.gameserver.custom.phantom.combat.PhantomTrainFarmer;
 
 /**
  * Combat profiles for all 3 Interlude Healer classes:
@@ -47,7 +48,7 @@ public final class HealerProfiles
 		if (isBishop)
 		{
 			rules.add(CombatRule.of(prefix + ".balance_life", CombatRule.PRIORITY_HEAL_TRIAGE + 25, 15000L, 15.0,
-				ctx -> ctx.hasParty() && (ctx.lowestPartyHpPercent < 40.0),
+				ctx -> ctx.hasParty() && (ctx.lowestPartyHpPercent < 40.0) && !PhantomTrainFarmer.getInstance().shouldHoldHealForLimitPrep(ctx.lowestPartyMember),
 				ctx ->
 				{
 					if (CombatHelpers.castFirstOnSelf(ctx.phantom, 1335, 1402, 1219))
@@ -60,7 +61,7 @@ public final class HealerProfiles
 		}
 		
 		rules.add(CombatRule.of(prefix + ".party_heal", CombatRule.PRIORITY_HEAL_TRIAGE, 1800L, 8.0,
-			ctx -> ctx.hasParty() && (ctx.lowestPartyHpPercent < 72.0),
+			ctx -> ctx.hasParty() && (ctx.lowestPartyHpPercent < 72.0) && !PhantomTrainFarmer.getInstance().shouldHoldHealForLimitPrep(ctx.lowestPartyMember),
 			ctx ->
 			{
 				if (CombatHelpers.castFirstOnTarget(ctx.phantom, ctx.lowestPartyMember, 1401, 1218, 1217, 1015, 1011))
