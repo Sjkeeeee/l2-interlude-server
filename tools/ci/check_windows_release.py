@@ -43,7 +43,7 @@ with zipfile.ZipFile(archive) as z:
     require(value(rates, "UseQuestRewardMultipliers").lower() == "false", "UseQuestRewardMultipliers")
     require(value(ini("game/config/Custom/ServerStage.ini"), "StartStage") == "D", "StartStage")
     ph = ini("game/config/Custom/Phantom.ini")
-    require(value(ph, "Enabled").lower() == "false" and not value(ph, "GrokApiKey"), "Phantom defaults")
+    require(value(ph, "Enabled").lower() == "true" and value(ph, "AutoSpawnCount") == "60" and value(ph, "StrictX1Economy").lower() == "true" and not value(ph, "GrokApiKey"), "Phantom defaults")
     require(not re.search(rb"\bINSERT\b", z.read("db_installer/sql/login/gameservers.sql"), re.I), "gameservers.sql contains INSERT")
     for name in ("README_RU.txt", "VERSIONS.txt"):
         doc = z.read(name)
@@ -52,7 +52,7 @@ with zipfile.ZipFile(archive) as z:
         doc.decode("utf-8-sig")
     for n in ("libs/GameServer.jar", "libs/LoginServer.jar", "db_installer/DatabaseInstaller.jar", "install.bat", "stop_all.bat", "VERSIONS.txt"):
         require(z.getinfo(n).file_size > 0, "missing required payload: " + n)
-print("PASS: file list, CRC, defaults x1/D/phantom off, empty gameservers seed, README/VERSIONS encoding and credential-pattern scan")
+print("PASS: file list, CRC, defaults x1/D/phantom on (60), empty gameservers seed, README/VERSIONS encoding and credential-pattern scan")
 print(f"bytes={archive.stat().st_size}")
 with archive.open("rb") as f:
     print("sha256=" + file_digest(f,"sha256").hexdigest())
