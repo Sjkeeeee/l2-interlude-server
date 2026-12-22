@@ -454,6 +454,7 @@ public final class PhantomLearningEngine
 	private final Map<String, TrainProfile> _trainProfiles = new ConcurrentHashMap<>();
 
 	private final Map<Integer, LastRuleCast> _lastCastByPhantom = new ConcurrentHashMap<>();
+	private final Map<Integer, PhantomCombatReceipt> _combatReceipts = new ConcurrentHashMap<>();
 	
 	public final AtomicLong totalEpisodes = new AtomicLong();
 	public final AtomicLong deathsAnalyzed = new AtomicLong();
@@ -492,6 +493,7 @@ public final class PhantomLearningEngine
 	public void forgetPhantom(int phantomObjectId)
 	{
 		_lastCastByPhantom.remove(phantomObjectId);
+		_combatReceipts.remove(phantomObjectId);
 	}
 	
 	public void recordSkillOutcome(String archetype, String ruleName, String matchupBucket, double reward)
@@ -586,22 +588,65 @@ public final class PhantomLearningEngine
 		totalEpisodes.incrementAndGet();
 	}
 	
-	public void recordCombatVictory(Player phantom, boolean toughFight)
+	public PhantomCombatReceipt startCombatReceipt(int actorId, int victimId, int[] skills, String archetype, String rule, String matchup, long now)
 	{
-		if ((phantom == null) || !PhantomConfig.LEARNING_ENABLED)
+		if (!PhantomConfig.LEARNING_ENABLED || (actorId <= 0) || (victimId <= 0) || (skills.length == 0))
+		{
+			return null;
+		}
+		final PhantomCombatReceipt receipt = new PhantomCombatReceipt(victimId, skills, archetype, rule, matchup, now);
+		_combatReceipts.put(actorId, receipt);
+		return receipt;
+	}
+
+	public void cancelCombatReceipt(int actorId, PhantomCombatReceipt receipt)
+	{
+		if (receipt != null)
+		{
+			_combatReceipts.remove(actorId, receipt);
+		}
+	}
+
+	public void recordAppliedPvESkill(int actorId, int victimId, int skillId, double hpLoss, long now)
+	{
+		final PhantomCombatReceipt receipt = _combatReceipts.get(actorId);
+		if (receipt != null)
+		{
+			if (receipt.expired(now))
+			{
+				_combatReceipts.remove(actorId, receipt);
+			}
+			else
+			{
+				creditReceipt(actorId, receipt, receipt.damage(victimId, skillId, hpLoss, now));
+			}
+		}
+	}
+
+	public void recordNativePvEVictory(Player phantom, int victimId, long now)
+	{
+		if (!PhantomConfig.LEARNING_ENABLED)
 		{
 			return;
 		}
-		final String arch = resolveArchetype(phantom);
-		recordCombatVictory(arch, toughFight);
-		
-		final LastRuleCast last = _lastCastByPhantom.get(phantom.getObjectId());
-		if ((last != null) && ((System.currentTimeMillis() - last.castMs()) <= 15_000L))
+		recordCombatVictory(resolveArchetype(phantom), false);
+		final int actorId = phantom.getObjectId();
+		final PhantomCombatReceipt receipt = _combatReceipts.get(actorId);
+		if (receipt != null)
 		{
-			recordSkillOutcome(last.archetype(), last.ruleName(), last.matchupBucket(), toughFight ? 0.70 : 0.35);
+			creditReceipt(actorId, receipt, receipt.kill(victimId, now));
 		}
 	}
-	
+
+	private void creditReceipt(int actorId, PhantomCombatReceipt receipt, PhantomCombatReceipt.Credit credit)
+	{
+		if (credit != null)
+		{
+			_combatReceipts.remove(actorId, receipt);
+			recordSkillOutcome(credit.archetype(), credit.rule(), credit.matchup(), 0.35);
+		}
+	}
+
 	public void recordCombatVictory(String archetype, boolean toughFight)
 	{
 		if (!PhantomConfig.LEARNING_ENABLED)
@@ -1081,6 +1126,7 @@ public final class PhantomLearningEngine
 		_trainProfiles.clear();
 		}
 		_lastCastByPhantom.clear();
+		_combatReceipts.clear();
 		totalEpisodes.set(0L);
 		deathsAnalyzed.set(0L);
 		skillUpdates.set(0L);

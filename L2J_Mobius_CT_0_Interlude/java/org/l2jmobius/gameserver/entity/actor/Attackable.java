@@ -44,6 +44,9 @@ import org.l2jmobius.gameserver.config.custom.FakePlayersConfig;
 import org.l2jmobius.gameserver.config.custom.PremiumSystemConfig;
 import org.l2jmobius.gameserver.data.enums.CategoryType;
 import org.l2jmobius.gameserver.data.xml.ItemData;
+import org.l2jmobius.gameserver.custom.phantom.PhantomConfig;
+import org.l2jmobius.gameserver.custom.phantom.PhantomManager;
+import org.l2jmobius.gameserver.custom.phantom.ai.PhantomLearningEngine;
 import org.l2jmobius.gameserver.entity.WorldObject;
 import org.l2jmobius.gameserver.entity.actor.enums.creature.InstanceType;
 import org.l2jmobius.gameserver.entity.actor.enums.creature.Race;
@@ -286,10 +289,22 @@ public class Attackable extends Npc
 			}
 		}
 		
-		// Reduce the current HP of the Attackable and launch the doDie Task if necessary.
+		// Compare HP around native damage application, not around the skill request packet.
+		final boolean observe = (skill != null) && !isDOT && (damage > 0) && canObservePhantomCombat(attacker);
+		final double beforeHp = observe ? getCurrentHp() : 0.0;
 		super.reduceCurrentHp(damage, attacker, awake, isDOT, skill);
+		if (observe && (getCurrentHp() < beforeHp))
+		{
+			PhantomLearningEngine.getInstance().recordAppliedPvESkill(attacker.getObjectId(), getObjectId(), skill.getId(), beforeHp - getCurrentHp(), System.currentTimeMillis());
+		}
 	}
 	
+	private boolean canObservePhantomCombat(Creature attacker)
+	{
+		return PhantomConfig.ENABLED && PhantomConfig.LEARNING_ENABLED && isMonster() && !isRaid() && !isMinion()
+			&& (attacker instanceof Player player) && !player.isInParty() && PhantomManager.isPhantom(player);
+	}
+
 	public synchronized void setMustRewardExpSp(boolean value)
 	{
 		_mustGiveExpSp = value;
@@ -318,6 +333,11 @@ public class Attackable extends Npc
 			return false;
 		}
 		
+		if (canObservePhantomCombat(killer))
+		{
+			PhantomLearningEngine.getInstance().recordNativePvEVictory(killer.asPlayer(), getObjectId(), System.currentTimeMillis());
+		}
+
 		// Delayed notification.
 		if (killer != null)
 		{
