@@ -89,8 +89,9 @@ public final class PhantomChatRouter
 		}
 		final String key = phantom.getObjectId() + ":" + sender.getObjectId();
 		final long now = System.currentTimeMillis();
+		final boolean isUrgentCancel = PhantomChatActionBridge.isCancellationOrStop(event.text());
 		final Long last = _lastReply.get(key);
-		if ((last != null) && ((now - last) < (PhantomConfig.CHAT_REPLY_COOLDOWN_SEC * 1000L)))
+		if (!isUrgentCancel && (last != null) && ((now - last) < (PhantomConfig.CHAT_REPLY_COOLDOWN_SEC * 1000L)))
 		{
 			return;
 		}

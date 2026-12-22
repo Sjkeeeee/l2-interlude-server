@@ -163,7 +163,7 @@ public final class PhantomStores
 			budget -= stock(p, list, potion, Rnd.get(30, 200), budget);
 			slots--;
 		}
-		if ((slots > 0) && (budget > 0))
+		if ((slots > 0) && (budget > 0) && !PhantomConfig.STRICT_X1_ECONOMY)
 		{
 			final List<Integer> gear = gearOfGrade(Math.max(1, grade));
 			for (int i = 0; (i < 4) && !gear.isEmpty(); i++)

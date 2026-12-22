@@ -205,6 +205,53 @@ public class PhantomBrain
 		return _homeTown;
 	}
 	
+	/** Pure helper: returns true if a Spoiler must cast Sweeper (42) on a dead mob before releasing target. */
+	public static boolean shouldSweepCorpseBeforeRelease(boolean isDead, boolean sweepActive, int spoilerObjectId, int playerObjectId)
+	{
+		return isDead && sweepActive && (spoilerObjectId == playerObjectId) && (playerObjectId > 0);
+	}
+	
+	/**
+	 * Phase 10: Describes the phantom's ACTUAL physical location & current brain state in Russian.
+	 * Never claims "торгую в Гиране" when outside town or in FARM state.
+	 */
+	public String describeActualActivityRu()
+	{
+		final org.l2jmobius.gameserver.entity.actor.enums.player.PlayerClass pc = _player.getPlayerClass();
+		final boolean isCrafter = (pc == org.l2jmobius.gameserver.entity.actor.enums.player.PlayerClass.ARTISAN)
+			|| (pc == org.l2jmobius.gameserver.entity.actor.enums.player.PlayerClass.WARSMITH)
+			|| (pc == org.l2jmobius.gameserver.entity.actor.enums.player.PlayerClass.MAESTRO);
+		final boolean inPeace = _player.isInsideZone(org.l2jmobius.gameserver.entity.zone.ZoneId.PEACE);
+		final boolean inStore = _player.isInStoreMode();
+		final String spotLabel = (_spot != null) ? _spot.key() : null;
+		return describeActualActivityRu(_state, inPeace, inStore, isCrafter, _homeTown, spotLabel);
+	}
+	
+	/** Pure testable activity formatter synchronized with physical state. */
+	public static String describeActualActivityRu(State state, boolean inPeaceZone, boolean inStore, boolean isCrafter, String townName, String spotName)
+	{
+		final String town = ((townName == null) || townName.isBlank()) ? "городе" : townName;
+		if (inStore || (state == State.SHOP))
+		{
+			return isCrafter ? ("крафчу в лавке (" + town + ")") : ("торгую в лавке (" + town + ")");
+		}
+		if (state == null)
+		{
+			return inPeaceZone ? ("отдыхаю в " + town) : "качаюсь на споте";
+		}
+		return switch (state)
+		{
+			case FARM -> ((spotName != null) && !spotName.isBlank()) ? ("фармлю на " + spotName) : "фармлю на споте";
+			case FOLLOW -> "бегаю в пати";
+			case TRAVEL -> "бегу на спот";
+			case RETURN -> "возвращаюсь в " + town;
+			case REST -> "сижу регенюсь";
+			case TOWN -> "в городе (" + town + ")";
+			case TASK -> "выполняю задачу";
+			default -> inPeaceZone ? ("в городе (" + town + ")") : "качаюсь потихоньку";
+		};
+	}
+	
 	public PhantomSpots.Spot getSpot()
 	{
 		return _spot;
@@ -533,9 +580,42 @@ public class PhantomBrain
 		{
 			_nextUtilityEvalAt = now + 15_000L;
 			final PhantomUtilityPlanner.GoalDecision gd = PhantomUtilityPlanner.getInstance().evaluate(this, now);
-			if ((gd != null) && (gd.goal() == PhantomUtilityPlanner.Goal.RESTOCK_SUPPLY) && (_state == State.FARM))
+			if (gd != null)
 			{
-				_wantTown = true;
+				switch (gd.goal())
+				{
+					case RESTOCK_SUPPLY ->
+					{
+						if (_state == State.FARM)
+						{
+							_wantTown = true;
+						}
+					}
+					case TRADE_CRAFT, UPGRADE_GEAR ->
+					{
+						if ((_state == State.FARM) && (_player.getLevel() >= PhantomConfig.SHOP_MIN_LEVEL) && (_player.getAdena() >= PhantomConfig.SHOP_MIN_WEALTH) && !_player.isInCombat())
+						{
+							_wantTown = true;
+						}
+					}
+					case SOCIAL_CP, REST_AFK ->
+					{
+						if ((_state == State.FARM) && !_player.isInCombat() && (now >= (_stateUntil - 60_000L)))
+						{
+							_wantTown = true;
+						}
+					}
+					case GRIND_XP, PVP_HUNT ->
+					{
+						if ((_state == State.TOWN) && _prepared && (_stateUntil > (now + 5_000L)))
+						{
+							_stateUntil = now + 5_000L;
+						}
+					}
+					default ->
+					{
+					}
+				}
 			}
 		}
 		
@@ -1069,9 +1149,25 @@ public class PhantomBrain
 		final double dist = _player.calculateDistance2D(leader);
 		if (dist > 4000)
 		{
+			// Phase 10: No cheat blink-teleport directly onto party leader (e.g. deep in Catacombs).
+			// Walk toward the leader on foot if reasonably close, or regroup/depart politely if unreachable.
 			if (!_player.isInCombat())
 			{
-				teleportNear(leader);
+				if (dist <= 12000)
+				{
+					final Location leaderLoc = new Location(leader.getX(), leader.getY(), leader.getZ());
+					final Location dest = _walker.getDestination();
+					if ((dest == null) || (Math.hypot(dest.getX() - leaderLoc.getX(), dest.getY() - leaderLoc.getY()) > 450))
+					{
+						_walker.walkTo(leaderLoc);
+					}
+					_walker.update();
+				}
+				else
+				{
+					// Leader is in a distant territory; politely stop following rather than blinking across the map.
+					stopFollow(now, true, true);
+				}
 			}
 			return;
 		}
@@ -1277,6 +1373,18 @@ public class PhantomBrain
 		
 		if ((_target != null) && (_target.isDead() || !_target.isSpawned()))
 		{
+			// Phase 10: Guarantee Spoiler Sweeper execution in solo FARM BEFORE releasing target or ground loot pickup.
+			if (shouldSweepCorpseBeforeRelease(_target.isDead(), _target.isSweepActive(), _target.getSpoilerObjectId(), _player.getObjectId()))
+			{
+				final Skill sweeper = _player.getKnownSkill(42);
+				if ((sweeper != null) && !_player.isSkillDisabled(sweeper) && (_player.calculateDistance2D(_target) <= 250))
+				{
+					_player.setTarget(_target);
+					_player.useMagic(sweeper, false, false);
+					return;
+				}
+				PhantomCombatEngine.getInstance().execute(_player, _target, _persona, _lodTier, false, now);
+			}
 			if (_target.isDead())
 			{
 				_kills++;

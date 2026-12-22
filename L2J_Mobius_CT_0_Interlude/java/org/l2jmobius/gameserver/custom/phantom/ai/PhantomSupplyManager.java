@@ -278,7 +278,7 @@ public final class PhantomSupplyManager
 		}
 		final int missing = wanted - have;
 		PhantomEconomy.buy(player, itemId, missing, Long.MAX_VALUE);
-		if (grantFloor)
+		if (grantFloor && !PhantomConfig.STRICT_X1_ECONOMY)
 		{
 			final int after = PhantomEconomy.count(player, itemId);
 			final int floor = Math.max(2, wanted / 2);
