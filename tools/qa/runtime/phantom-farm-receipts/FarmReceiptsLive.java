@@ -104,13 +104,13 @@ public final class FarmReceiptsLive
 		a.getStat().addExpAndSp(100.0, 0.0, false);
 		check(count(a, "_spotEarnedExp") == nativeXp, "ordinary non-PvE grant excluded");
 		window(a, "receipt-5000");
-		a.getStat().addExpAndSp(5_000.0, 0.0, false, first);
+		a.addMonsterExpAndSp(first, 5_000.0, 0, false);
 		check(count(a, "_spotEarnedExp") == 5000 && PhantomBrain.computeSpotProfitability(5000, 0, 0, 0, 300_000).xpPerMin() == 1000, "native award path 5000/5min");
 		window(a, "receipt-20000");
-		a.getStat().addExpAndSp(20_000.0, 0.0, false, first);
+		a.addMonsterExpAndSp(first, 20_000.0, 0, false);
 		check(count(a, "_spotEarnedExp") == 20000 && PhantomBrain.computeSpotProfitability(20000, 0, 0, 0, 300_000).xpPerMin() == 4000, "native award path 20000/5min");
 		a.getVariables().set(PlayerVariables.EXP_OFF, true);
-		a.getStat().addExpAndSp(25_000.0, 0.0, false, first);
+		a.addMonsterExpAndSp(first, 25_000.0, 0, false);
 		check(count(a, "_spotEarnedExp") == 20000, "EXP OFF not counted as earned");
 		a.getVariables().set(PlayerVariables.EXP_OFF, false);
 
@@ -143,7 +143,7 @@ public final class FarmReceiptsLive
 
 		a.getStat().addExp(ExperienceData.getInstance().getExpForLevel(40) - a.getExp() - 1);
 		window(a, "stage-check");
-		a.getStat().addExpAndSp(5000, 0, false, second);
+		a.addMonsterExpAndSp(second, 5000, 0, false);
 		check(a.getLevel() == 39 && count(a, "_spotEarnedExp") == 0, "stage D ceiling does not train");
 		final var le = PhantomLearningEngine.getInstance();
 		final String key = PhantomLearningEngine.spotBanditKey("WARLORD", 40, "stage-check");
@@ -152,7 +152,7 @@ public final class FarmReceiptsLive
 		final double weight = le.snapshotSpotBandits().get(key).discountedVisits();
 		ServerStage.addStageListener(stage -> le.onStageChanged(ServerStage.name(stage)));
 		ServerStage.set(1, false);
-		a.getStat().addExpAndSp(5000, 0, false, second);
+		a.addMonsterExpAndSp(second, 5000, 0, false);
 		check(a.getLevel() == 40 && count(a, "_spotEarnedExp") == 5000, "stage C opens actual award");
 		ServerStage.set(1, false);
 		check(le.snapshotSpotBandits().get(key).discountedVisits() == weight * 0.5, "real transition decays once; repeated C is inert");

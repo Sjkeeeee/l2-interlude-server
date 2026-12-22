@@ -898,7 +898,7 @@ public class Party extends AbstractPlayerGroup
 				{
 					xp = (addExp * PlayerConfig.PARTY_XP_CUTOFF_GAP_PERCENTS[i]) / 100;
 					sp = (addSp * PlayerConfig.PARTY_XP_CUTOFF_GAP_PERCENTS[i]) / 100;
-					player.getStat().addExpAndSp(xp, sp, vit, source);
+					player.addMonsterExpAndSp(source, xp, sp, vit);
 					break;
 				}
 				
@@ -907,7 +907,7 @@ public class Party extends AbstractPlayerGroup
 		}
 		else
 		{
-			player.getStat().addExpAndSp(addExp, addSp, vit, source);
+			player.addMonsterExpAndSp(source, addExp, addSp, vit);
 		}
 		
 		return xp;

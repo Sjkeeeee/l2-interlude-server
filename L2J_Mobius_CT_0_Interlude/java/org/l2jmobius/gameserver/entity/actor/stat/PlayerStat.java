@@ -23,8 +23,6 @@ package org.l2jmobius.gameserver.entity.actor.stat;
 import org.l2jmobius.gameserver.config.PlayerConfig;
 import org.l2jmobius.gameserver.config.RatesConfig;
 import org.l2jmobius.gameserver.custom.phantom.PhantomStage;
-import org.l2jmobius.gameserver.custom.phantom.PhantomManager;
-import org.l2jmobius.gameserver.entity.actor.Attackable;
 import org.l2jmobius.gameserver.custom.stage.ServerStage;
 import org.l2jmobius.gameserver.data.holders.PetLevelData;
 import org.l2jmobius.gameserver.data.xml.ExperienceData;
@@ -78,7 +76,7 @@ public class PlayerStat extends PlayableStat
 	@Override
 	public boolean addExp(long value)
 	{
-		return applyExperience(value, false, null);
+		return applyExperience(value, false);
 	}
 
 	/**
@@ -89,10 +87,10 @@ public class PlayerStat extends PlayableStat
 	public boolean restoreExperienceLostOnDeath(double percent)
 	{
 		final Player player = getActiveChar();
-		return applyExperience(Math.round(((player.getExpBeforeDeath() - player.getExp()) * percent) / 100), true, null);
+		return applyExperience(Math.round(((player.getExpBeforeDeath() - player.getExp()) * percent) / 100), true);
 	}
 
-	private boolean applyExperience(long value, boolean restoringDeathLoss, Attackable source)
+	private boolean applyExperience(long value, boolean restoringDeathLoss)
 	{
 		final Player player = getActiveChar();
 		if ((value > 0) && !restoringDeathLoss && player.isExpGainDisabled())
@@ -113,18 +111,11 @@ public class PlayerStat extends PlayableStat
 			return false;
 		}
 		
-		final boolean track = (source != null) && source.isMonster() && (allowed > 0) && PhantomManager.isPhantom(player);
-		final long before = track ? getExp() : 0L;
 		if (!super.addExp(allowed))
 		{
 			return false;
 		}
 		
-		if (track)
-		{
-			PhantomManager.onFarmExperienceReceipt(player, Math.min(allowed, getExp() - before));
-		}
-
 		// Set new karma
 		if (!player.isCursedWeaponEquipped() && (player.getKarma() > 0) && !player.isInsideZone(ZoneId.PVP))
 		{
@@ -143,10 +134,11 @@ public class PlayerStat extends PlayableStat
 	
 	public boolean addExpAndSp(double addToExpValue, double addToSpValue, boolean useBonuses)
 	{
-		return addExpAndSp(addToExpValue, addToSpValue, useBonuses, null);
+		return addExpAndSpWithReceipt(addToExpValue, addToSpValue, useBonuses, null);
 	}
 
-	public boolean addExpAndSp(double addToExpValue, double addToSpValue, boolean useBonuses, Attackable source)
+	public boolean addExpAndSpWithReceipt(double addToExpValue, double addToSpValue, boolean useBonuses,
+		java.util.function.LongConsumer receipt)
 	{
 		final Player player = getActiveChar();
 		
@@ -196,7 +188,12 @@ public class PlayerStat extends PlayableStat
 		
 		final long finalExp = Math.round(addToExp);
 		final long finalSp = Math.round(addToSp);
-		final boolean expAdded = applyExperience(finalExp, false, source);
+		final long before = (receipt != null) ? getExp() : 0L;
+		final boolean expAdded = addExp(finalExp);
+		if ((receipt != null) && expAdded && (finalExp > 0))
+		{
+			receipt.accept(Math.min(finalExp, getExp() - before));
+		}
 		final boolean spAdded = addSp(finalSp);
 		if (!expAdded && spAdded && (finalSp > 0))
 		{

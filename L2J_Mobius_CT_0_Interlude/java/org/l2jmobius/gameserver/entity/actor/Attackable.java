@@ -589,7 +589,7 @@ public class Attackable extends Npc
 								
 								if (attacker instanceof Player player)
 								{
-									player.getStat().addExpAndSp(addExp, addSp, useVitalityRate(), this);
+									player.addMonsterExpAndSp(this, addExp, addSp, useVitalityRate());
 								}
 								else
 								{

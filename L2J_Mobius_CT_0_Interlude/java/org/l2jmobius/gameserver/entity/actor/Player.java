@@ -11388,6 +11388,24 @@ public class Player extends Playable
 		getStat().addExpAndSp(addToExp, addToSp, useVitality);
 	}
 	
+	/**
+	 * Native monster reward. Keep the existing Player lock for stat changes; publish only after releasing it.
+	 */
+	public void addMonsterExpAndSp(Attackable source, double exp, double sp, boolean useVitality)
+	{
+		if ((source == null) || !source.isMonster() || !PhantomManager.isPhantom(this))
+		{
+			addExpAndSp(exp, sp, useVitality);
+			return;
+		}
+		final long[] received = { 0L };
+		synchronized (this)
+		{
+			getStat().addExpAndSpWithReceipt(exp, sp, useVitality, value -> received[0] = value);
+		}
+		PhantomManager.onFarmExperienceReceipt(this, received[0]);
+	}
+
 	public void removeExpAndSp(long removeExp, long removeSp)
 	{
 		getStat().removeExpAndSp(removeExp, removeSp, true);
