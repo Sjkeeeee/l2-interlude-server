@@ -234,6 +234,8 @@ public final class PhantomConfig
 	
 	// Phase 8: Self-learning adaptive AI, full D-S atlas & 7 epic boss tactics.
 	public static boolean LEARNING_ENABLED = true;
+	public static boolean PEER_LEARNING_OBSERVATIONS_ENABLED;
+	public static boolean PEER_LEARNING_TRIALS_ENABLED;
 	// Phase 9: Destroyer/Warlord AoE train farming & Dynamic role-based LFP recruitment.
 	public static boolean TRAIN_FARMING_ENABLED = true;
 	public static int TRAIN_MAX_PULL_SIZE = 7;
@@ -549,6 +551,8 @@ public final class PhantomConfig
 		TRADE_NEGOTIATOR_COOLDOWN_SEC = Math.max(5, c.getInt("TradeNegotiatorCooldownSec", 30));
 		SPATIAL_CHOREOGRAPHY_ENABLED = c.getBoolean("SpatialChoreographyEnabled", true);
 		LEARNING_ENABLED = c.getBoolean("LearningEnabled", true);
+		PEER_LEARNING_OBSERVATIONS_ENABLED = c.getBoolean("PeerLearningObservationsEnabled", false);
+		PEER_LEARNING_TRIALS_ENABLED = PEER_LEARNING_OBSERVATIONS_ENABLED && c.getBoolean("PeerLearningTrialsEnabled", false);
 		// Phase 9: Destroyer/Warlord AoE train farming & Dynamic LFP recruitment.
 		TRAIN_FARMING_ENABLED = c.getBoolean("TrainFarmingEnabled", true);
 		TRAIN_MAX_PULL_SIZE = Math.max(3, Math.min(10, c.getInt("TrainMaxPullSize", 7)));

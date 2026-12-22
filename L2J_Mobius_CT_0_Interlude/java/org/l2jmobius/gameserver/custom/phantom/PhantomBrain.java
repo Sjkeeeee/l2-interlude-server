@@ -15,6 +15,7 @@ import org.l2jmobius.gameserver.custom.phantom.chat.ChatEvent;
 import org.l2jmobius.gameserver.custom.phantom.visual.PhantomSpatialChoreography;
 import org.l2jmobius.gameserver.custom.phantom.chat.PhantomChatRouter;
 import org.l2jmobius.gameserver.custom.phantom.ai.PhantomLearningEngine;
+import org.l2jmobius.gameserver.custom.phantom.ai.PhantomPeerLearning;
 import org.l2jmobius.gameserver.custom.phantom.ai.PhantomPsychologyEngine;
 import org.l2jmobius.gameserver.custom.phantom.ai.PhantomSpotIntelligence;
 import org.l2jmobius.gameserver.custom.phantom.ai.PhantomSupplyManager;
@@ -29,6 +30,7 @@ import org.l2jmobius.gameserver.custom.phantom.social.PhantomPartyRecruiter;
 import org.l2jmobius.gameserver.custom.phantom.endgame.PhantomPoliticsEngine;
 import org.l2jmobius.gameserver.custom.phantom.endgame.PhantomSevenSignsManor;
 import org.l2jmobius.gameserver.custom.phantom.social.PhantomRelationshipMemory;
+import org.l2jmobius.gameserver.custom.stage.ServerStage;
 import org.l2jmobius.gameserver.entity.Location;
 import org.l2jmobius.gameserver.entity.World;
 import org.l2jmobius.gameserver.entity.actor.Player;
@@ -153,6 +155,9 @@ public class PhantomBrain
 	private int _spotSessionKills;
 	private long _spotSpentAdena;
 	private long _spotLootValueAdena;
+	private long _peerVisit;
+	private PhantomPeerLearning.Context _peerFarmContext;
+	private java.util.Set<Integer> _peerWitnesses = java.util.Set.of();
 	
 	/** Phase 11: Pure measured spot profitability sample (XP/min and net Adena/min). */
 	public record SpotProfitabilitySample(double xpPerMin, double netAdenaPerMin)
@@ -213,8 +218,67 @@ public class PhantomBrain
 		_spotSessionKills = 0;
 		_spotSpentAdena = 0L;
 		_spotLootValueAdena = 0L;
+		_peerFarmContext = null;
+		_peerWitnesses = java.util.Set.of();
+		if (PhantomConfig.PEER_LEARNING_OBSERVATIONS_ENABLED)
+		{
+			_peerFarmContext = peerContext(_player);
+			if (_peerFarmContext != null)
+			{
+				final java.util.Set<Integer> witnesses = new java.util.HashSet<>();
+				for (Player other : World.getVisibleObjectsInRange(_player, Player.class, 850))
+				{
+					if ((other != _player) && PhantomManager.isPhantom(other) && _peerFarmContext.equals(peerContext(other)) && GeoEngine.getInstance().canSeeTarget(other, _player))
+					{
+						witnesses.add(other.getObjectId());
+						if (witnesses.size() >= 4)
+						{
+							break;
+						}
+					}
+				}
+				_peerWitnesses = witnesses;
+			}
+			if (_peerVisit == 0L)
+			{
+				_peerVisit = now;
+			}
+		}
 	}
 	
+	private static PhantomPeerLearning.Context peerContext(Player actor)
+	{
+		if (!actor.isOnline() || actor.isInParty() || actor.isGM() || (actor.getInstanceId() != 0))
+		{
+			return null;
+		}
+		final long gear = actor.getInventory().getPaperdollItems().stream()
+			.mapToLong(i -> ((long) i.getId() << 32) | (i.getEnchantLevel() & 0xFFFFFFFFL)).sorted().reduce(1L, (h, value) -> 31L * h + value);
+		final long buffs = actor.getEffectList().getBuffs().stream().mapToLong(info -> ((long) info.getSkill().getId() << 32) | (info.getSkill().getLevel() & 0xFFFFFFFFL))
+			.sorted().reduce(1L, (h, value) -> 31L * h + value);
+		return new PhantomPeerLearning.Context(ServerStage.current(), actor.getPlayerClass().getId(), actor.getLevel(), gear, buffs);
+	}
+
+	private void recordPeerWindow(SpotProfitabilitySample sample, long elapsed, boolean died, long now)
+	{
+		if (!PhantomConfig.PEER_LEARNING_OBSERVATIONS_ENABLED || (_peerFarmContext == null) || (!died && !_peerFarmContext.equals(peerContext(_player))))
+		{
+			return;
+		}
+		final PhantomPeerLearning learner = PhantomPeerLearning.getInstance();
+		final int playerId = _player.getObjectId();
+		final var window = new PhantomPeerLearning.Window(_peerVisit, elapsed, sample.xpPerMin(), sample.netAdenaPerMin(), died);
+		learner.recordOwn(playerId, _peerFarmContext, _spotSessionKey, window, now);
+		for (int observerId : _peerWitnesses)
+		{
+			final Player observer = World.getPlayer(observerId);
+			if (PhantomManager.isPhantom(observer) && (_player.calculateDistance2D(observer) <= 850) && GeoEngine.getInstance().canSeeTarget(observer, _player))
+			{
+				learner.observePeer(observerId, playerId, peerContext(observer), _peerFarmContext, _spotSessionKey, window, now);
+			}
+		}
+	}
+
 	private synchronized void closeSpotSession(long now)
 	{
 		flushSpotSession(now, false);
@@ -236,6 +300,7 @@ public class PhantomBrain
 			return;
 		}
 		final SpotProfitabilitySample sample = computeSpotProfitability(deltaExp, deltaAdena, _spotLootValueAdena, _spotSpentAdena, elapsedMs);
+		recordPeerWindow(sample, elapsedMs, died, now);
 		final PhantomLearningEngine le = PhantomLearningEngine.getInstance();
 		final String arch = PhantomLearningEngine.resolveArchetype(_player);
 		final int bracket = PhantomLearningEngine.levelBracket(_player.getLevel());
@@ -1094,7 +1159,16 @@ public class PhantomBrain
 					candidates.add(s);
 				}
 			}
-			final PhantomSpots.Spot preferred = PhantomSpotIntelligence.getInstance().selectBestSpot(_player.getObjectId(), level, candidates, now);
+			PhantomSpots.Spot preferred = PhantomSpotIntelligence.getInstance().selectBestSpot(_player.getObjectId(), level, candidates, now);
+			if (PhantomConfig.PEER_LEARNING_TRIALS_ENABLED && (preferred != null))
+			{
+				final var decision = PhantomPeerLearning.getInstance().compare(_player.getObjectId(), peerContext(_player), preferred.key(),
+					candidates.stream().map(PhantomSpots.Spot::key).distinct().toList(), _trips, now);
+				if (decision.kind() != PhantomPeerLearning.Recommendation.KEEP)
+				{
+					preferred = candidates.stream().filter(c -> c.key().equals(decision.spot())).findFirst().orElse(preferred);
+				}
+			}
 			if ((preferred != null) && PhantomManager.getInstance().joinSpot(this, preferred, maxPerSpot))
 			{
 				spot = preferred;
@@ -1127,6 +1201,7 @@ public class PhantomBrain
 			return false;
 		}
 		_spot = spot;
+		_peerVisit = now;
 		_trips++;
 		_farmUntil = now + (Rnd.get(PhantomConfig.FARM_MIN_MINUTES, PhantomConfig.FARM_MAX_MINUTES) * 60_000L);
 		_noPreySince = 0;
