@@ -30,6 +30,7 @@ import org.l2jmobius.gameserver.data.xml.ItemData;
 import org.l2jmobius.gameserver.entity.World;
 import org.l2jmobius.gameserver.entity.WorldObject;
 import org.l2jmobius.gameserver.custom.phantom.PhantomConfig;
+import org.l2jmobius.gameserver.custom.phantom.PhantomLifeGoals;
 import org.l2jmobius.gameserver.custom.phantom.PhantomManager;
 import org.l2jmobius.gameserver.custom.phantom.social.PhantomSocialMemory;
 import org.l2jmobius.gameserver.entity.actor.Player;
@@ -845,6 +846,9 @@ public class TradeList
 		// ownerIU.addItem(ownerInventory.getAdenaInstance());
 		boolean ok = true;
 		int delivered = 0; // Price of the items really transferred, used to refund the buyer on a failure.
+		final PhantomLifeGoals.Goal sought = (PhantomConfig.LIFE_GOALS_ENABLED && PhantomManager.isPhantom(player))
+			? PhantomLifeGoals.getInstance().get(player.getObjectId()) : null;
+		long goalPaid = 0L;
 		
 		// Transfer items
 		for (RequestTrade item : items)
@@ -874,6 +878,10 @@ public class TradeList
 			
 			removeItem(item.getObjectId(), -1, item.getCount());
 			delivered += item.getCount() * item.getPrice();
+			if ((sought != null) && sought.active() && (sought.itemId() == item.getItemId()) && (item.getCount() == 1) && (item.getPrice() > 0))
+			{
+				goalPaid = item.getPrice();
+			}
 			if (org.l2jmobius.gameserver.custom.phantom.PhantomConfig.ENABLED)
 			{
 				final boolean involvesLive = !org.l2jmobius.gameserver.custom.phantom.PhantomManager.isPhantom(player) || !org.l2jmobius.gameserver.custom.phantom.PhantomManager.isPhantom(_owner);
@@ -951,6 +959,12 @@ public class TradeList
 		if (ok && (delivered > 0) && creditedSeller)
 		{
 			observeTradeAfterCommit(_owner, player);
+			if ((sought != null) && (goalPaid > 0))
+			{
+				final long paid = goalPaid;
+				final int id = player.getObjectId();
+				ItemDatabaseTransaction.afterConfirmedCommit(() -> PhantomLifeGoals.getInstance().purchasedAfterCommit(id, sought.itemId(), paid));
+			}
 		}
 		return ok ? 0 : 2;
 	}

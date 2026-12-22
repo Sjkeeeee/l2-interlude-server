@@ -449,6 +449,11 @@ public final class PhantomGear
 		}
 		keep.add(SOE);
 		keep.add(ADENA);
+		final PhantomLifeGoals.Goal goal = PhantomConfig.LIFE_GOALS_ENABLED ? PhantomLifeGoals.getInstance().get(player.getObjectId()) : null;
+		if ((goal != null) && (goal.status() != PhantomLifeGoals.Status.EXPIRED) && (goal.classId() == player.getPlayerClass().getId()))
+		{
+			keep.add(goal.itemId());
+		}
 		long gain = 0;
 		int sold = 0;
 		for (Item item : new ArrayList<>(player.getInventory().getItems()))
@@ -470,6 +475,22 @@ public final class PhantomGear
 		return sold;
 	}
 	
+	static void equipOwnedGoalWeapon(Player player, PhantomLifeGoals.Goal goal)
+	{
+		if ((goal == null) || (goal.status() == PhantomLifeGoals.Status.EXPIRED)
+			|| (goal.classId() != player.getPlayerClass().getId()) || org.l2jmobius.gameserver.custom.stage.ServerStage.isItemLocked(goal.itemId()))
+		{
+			return;
+		}
+		final Item item = player.getInventory().getItemByItemId(goal.itemId());
+		if ((item != null) && !item.isEquipped() && (item.getTemplate() instanceof Weapon)
+			&& (gradeOf(item.getTemplate().getCrystalType()) >= gradeIndex(player)))
+		{
+			player.getInventory().equipItem(item);
+			player.broadcastUserInfo();
+		}
+	}
+
 	/** Drink a healing potion if one is ready. */
 	public static boolean usePotion(Player player)
 	{

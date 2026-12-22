@@ -18,6 +18,7 @@ import java.util.concurrent.atomic.AtomicLong;
 import java.util.logging.Logger;
 
 import org.l2jmobius.gameserver.custom.phantom.PhantomConfig;
+import org.l2jmobius.gameserver.custom.phantom.PhantomLifeGoals;
 import org.l2jmobius.gameserver.custom.phantom.ai.PhantomLearningEngine;
 import org.l2jmobius.gameserver.custom.phantom.ai.PhantomPeerLearning;
 import org.l2jmobius.gameserver.custom.phantom.ai.PhantomPsychologyEngine;
@@ -411,6 +412,27 @@ public final class PhantomMemoryPersistence
 					}
 				}
 			}
+			if (root.get("lifeGoals") instanceof List<?> lifeGoals)
+			{
+				final long now = System.currentTimeMillis();
+				for (Object item : lifeGoals)
+				{
+					if (item instanceof Map<?, ?> m && (m.get("status") instanceof String state))
+					{
+						try
+						{
+							final var goal = new PhantomLifeGoals.Goal(asInt(m.get("item"), 0), asInt(m.get("class"), -1), asInt(m.get("stage"), -1),
+								asLong(m.get("ceiling"), 0L), asLong(m.get("reserve"), 0L), asLong(m.get("started"), 0L),
+								PhantomLifeGoals.Status.valueOf(state), asLong(m.get("paid"), 0L));
+							PhantomLifeGoals.getInstance().restore(new PhantomLifeGoals.Snapshot(asInt(m.get("actor"), 0), goal), now);
+						}
+						catch (IllegalArgumentException ignored)
+						{
+							// Discard an unknown goal state, not the rest of the snapshot.
+						}
+					}
+				}
+			}
 			_lastLoadedRelationships = relLoaded;
 			_lastLoadedRivalries = rivLoaded;
 			_lastLoadedLearningEntries = learnLoaded;
@@ -430,6 +452,21 @@ public final class PhantomMemoryPersistence
 		sb.append("{\n");
 		sb.append("  \"version\": ").append(SCHEMA_VERSION).append(",\n");
 		sb.append("  \"savedAtMs\": ").append(System.currentTimeMillis()).append(",\n");
+		sb.append("  \"lifeGoals\": [");
+		int goalIndex = 0;
+		for (var snapshot : PhantomLifeGoals.getInstance().snapshot())
+		{
+			if (goalIndex++ > 0)
+			{
+				sb.append(',');
+			}
+			final var g = snapshot.goal();
+			sb.append("{\"actor\":").append(snapshot.actorId()).append(",\"item\":").append(g.itemId())
+				.append(",\"class\":").append(g.classId()).append(",\"stage\":").append(g.stage()).append(",\"ceiling\":").append(g.ceiling())
+				.append(",\"reserve\":").append(g.supplyReserve()).append(",\"started\":").append(g.startedAt())
+				.append(",\"status\":\"").append(g.status().name()).append('"').append(",\"paid\":").append(g.paid()).append('}');
+		}
+		sb.append("],\n");
 		sb.append("  \"peerFarm\": [");
 		int peerIndex = 0;
 		for (var sample : PhantomPeerLearning.getInstance().snapshot(System.currentTimeMillis()))
