@@ -17,6 +17,7 @@ import java.util.concurrent.atomic.AtomicLong;
 
 import org.l2jmobius.commons.util.Rnd;
 import org.l2jmobius.gameserver.custom.phantom.PhantomBrain;
+import org.l2jmobius.gameserver.custom.phantom.PhantomCatacombTask;
 import org.l2jmobius.gameserver.custom.phantom.PhantomConfig;
 import org.l2jmobius.gameserver.custom.phantom.PhantomManager;
 import org.l2jmobius.gameserver.custom.phantom.PhantomTuringGuard;
@@ -817,7 +818,7 @@ public final class PhantomPartyRecruiter
 		for (PhantomBrain b : PhantomManager.getInstance().getActive())
 		{
 			final Player p = b.getPlayer();
-			if ((p == null) || !p.isOnline() || p.isDead() || p.isInParty() || p.isInStoreMode() || (p.getLevel() < 20) || !PhantomTrainFarmer.isTrainEligible(p.getPlayerClass()))
+			if ((p == null) || !b.isFree() || !p.isOnline() || (p.getLevel() < 20) || !PhantomTrainFarmer.isTrainEligible(p.getPlayerClass()))
 			{
 				continue;
 			}
@@ -825,7 +826,10 @@ public final class PhantomPartyRecruiter
 			{
 				continue;
 			}
-			final List<CataSpot> catas = PhantomSevenSignsManor.eligibleCatacombs(p.getLevel(), maxGrade);
+			// Interior coordinates are not teleport destinations. Recruit only for rooms reachable locally.
+			final List<CataSpot> catas = PhantomSevenSignsManor.eligibleCatacombs(p.getLevel(), maxGrade).stream()
+				.filter(spot -> PhantomCatacombTask.isLocalRoom(p, spot.location()))
+				.toList();
 			if (catas.isEmpty())
 			{
 				continue;
@@ -900,12 +904,16 @@ public final class PhantomPartyRecruiter
 				s.cancelPendingLiveInvite(liveId);
 			}
 		}
-		for (int liveId : new ArrayList<>(s.getLiveMemberIds()))
+		for (int memberId : s.getMemberIds())
 		{
-			final Player livePlayer = World.getPlayer(liveId);
-			if ((livePlayer == null) || !livePlayer.isOnline() || (party == null) || !party.containsPlayer(livePlayer))
+			if (memberId == s.getLeaderId())
 			{
-				s.removeMemberInternal(liveId);
+				continue;
+			}
+			final Player member = World.getPlayer(memberId);
+			if ((member == null) || !member.isOnline() || (party == null) || (member.getParty() != party) || !party.containsPlayer(member))
+			{
+				s.removeMemberInternal(memberId);
 			}
 		}
 	}
@@ -997,6 +1005,19 @@ public final class PhantomPartyRecruiter
 		}
 	}
 	
+	public boolean isGatheringCatacombParty(int leaderId)
+	{
+		for (RecruitmentSession session : _sessions.values())
+		{
+			if ((session.getLeaderId() == leaderId) && (session.getGoal() == RecruitmentGoal.CATACOMB_TRAIN)
+				&& ((session.getState() == RecruitmentState.RECRUITING) || (session.getState() == RecruitmentState.LAUNCHING)))
+			{
+				return true;
+			}
+		}
+		return false;
+	}
+
 	private void tryJoinSoloPhantom(RecruitmentSession s, long now)
 	{
 		final Player leader = World.getPlayer(s.getLeaderId());
@@ -1009,11 +1030,15 @@ public final class PhantomPartyRecruiter
 		for (PhantomBrain b : brains)
 		{
 			final Player cand = b.getPlayer();
-			if ((cand == null) || !cand.isOnline() || cand.isDead() || cand.isInParty() || cand.isInStoreMode() || (cand.getObjectId() == s.getLeaderId()))
+			if ((cand == null) || !b.isFree() || !cand.isOnline() || (cand.getObjectId() == s.getLeaderId()))
 			{
 				continue;
 			}
 			if (isPlayerInAnySession(cand.getObjectId()) || !isLevelCompatible(cand.getLevel(), s.getLeaderLevel(), s.getTargetLevel()))
+			{
+				continue;
+			}
+			if ((s.getGoal() == RecruitmentGoal.CATACOMB_TRAIN) && !PhantomCatacombTask.isLocalRoom(cand, s.getTargetLocation()))
 			{
 				continue;
 			}
@@ -1024,27 +1049,52 @@ public final class PhantomPartyRecruiter
 			}
 			if (s.addMemberInternal(cand.getObjectId(), role, false))
 			{
-				// Add phantom to leader's real Mobius Party.
 				Party party = leader.getParty();
 				if (party == null)
 				{
 					party = new Party(leader, PartyDistributionType.RANDOM);
+					leader.setParty(party);
 				}
-				if (party.getMemberCount() < MAX_PARTY_SIZE)
+				if (!party.isLeader(leader) || (party.getMemberCount() >= MAX_PARTY_SIZE) || cand.isInParty())
 				{
-					party.addPartyMember(cand);
+					s.removeMemberInternal(cand.getObjectId());
+					continue;
 				}
-				phantomJoined.incrementAndGet();
-				return;
+				// Native join updates both the real party list and the player's party reference.
+				cand.joinParty(party);
+				if ((cand.getParty() == party) && party.containsPlayer(cand))
+				{
+					if (s.getGoal() == RecruitmentGoal.CATACOMB_TRAIN)
+					{
+						b.followLeader(leader, now + 5 * 60_000L);
+					}
+					phantomJoined.incrementAndGet();
+					return;
+				}
+				s.removeMemberInternal(cand.getObjectId());
 			}
 		}
 	}
 	
 	private void launchSession(RecruitmentSession s, long now)
 	{
+		final Player leader = World.getPlayer(s.getLeaderId());
+		if (s.getGoal() == RecruitmentGoal.CATACOMB_TRAIN)
+		{
+			final PhantomBrain brain = (leader != null) ? PhantomManager.getInstance().getBrain(leader) : null;
+			final Party party = (leader != null) ? leader.getParty() : null;
+			final Player healer = (party != null) ? party.getMembers().stream()
+				.filter(p -> (p != leader) && p.isOnline() && !p.isDead() && (p.getParty() == party) && (classifyRole(p.getPlayerClass(), s.getGoal()) == PartyRole.HEALER))
+				.findFirst().orElse(null) : null;
+			if ((brain == null) || !PhantomCatacombTask.isLocalRoom(leader, s.getTargetLocation()) || !brain.offerCatacombTrain(party, healer, s.getTargetLocation(), now))
+			{
+				s.transition(RecruitmentState.CANCELLED, now);
+				sessionsCancelled.incrementAndGet();
+				return;
+			}
+		}
 		s.transition(RecruitmentState.LAUNCHING, now);
 		partiesFormed.incrementAndGet();
-		final Player leader = World.getPlayer(s.getLeaderId());
 		if ((leader != null) && leader.isOnline() && !leader.isDead())
 		{
 			if (leader.isInParty())

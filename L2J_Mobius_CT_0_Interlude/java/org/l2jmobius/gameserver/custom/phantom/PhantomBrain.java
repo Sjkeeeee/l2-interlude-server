@@ -448,6 +448,21 @@ public class PhantomBrain
 		return true;
 	}
 	
+	/** Handoff for a confirmed recruitment party; unlike solo offers, membership is required. */
+	public synchronized boolean offerCatacombTrain(org.l2jmobius.gameserver.entity.groups.Party party, Player healer, Location room, long now)
+	{
+		if (!_running || !PhantomManager.isPhantom(_player) || (_task != null) || (_pendingTask != null) || (_leader != null)
+			|| _player.isDead() || _player.isInCombat() || _player.isInStoreMode() || _player.isTeleporting()
+			|| (party == null) || (_player.getParty() != party) || !party.isLeader(_player) || (party.getMemberCount() < 3)
+			|| (healer == null) || (healer.getParty() != party) || !party.containsPlayer(healer) || (room == null))
+		{
+			return false;
+		}
+		_pendingTask = new PhantomCatacombTask(party, healer, room, now);
+		_nextThink = Math.min(_nextThink, now + 300L);
+		return true;
+	}
+
 	/** GM test: come next to the GM and open a store there. */
 	public boolean forceStore(Player gm)
 	{
@@ -697,6 +712,10 @@ public class PhantomBrain
 			if (_player.isSitting())
 			{
 				_player.standUp();
+			}
+			if (pending instanceof PhantomCatacombTask)
+			{
+				closeSpotSession(now);
 			}
 			_task = pending;
 			_state = State.TASK;
@@ -1254,7 +1273,9 @@ public class PhantomBrain
 		
 		// Survival.
 		final double hp = _player.getCurrentHp() / _player.getMaxHp();
-		if (((hp * 100) < PhantomConfig.POTION_HP_PERCENT) && PhantomGear.usePotion(_player))
+		final PhantomTrainFarmer trains = PhantomTrainFarmer.getInstance();
+		final boolean holdingOwnHeal = trains.shouldHoldHealForLimitPrep(_player);
+		if (!holdingOwnHeal && ((hp * 100) < PhantomConfig.POTION_HP_PERCENT) && PhantomGear.usePotion(_player))
 		{
 			_potions++;
 		}
@@ -1263,8 +1284,9 @@ public class PhantomBrain
 			final Skill heal = PhantomGear.healSkill(_player);
 			if (heal != null)
 			{
-				final Player hurt = (leader.getCurrentHp() / leader.getMaxHp()) < 0.6 ? leader : (hp < 0.55 ? _player : null);
-				if ((hurt != null) && !hurt.isDead() && (_player.calculateDistance2D(hurt) < 900))
+				final boolean healLeader = (leader.getCurrentHp() / leader.getMaxHp()) < 0.6 && !trains.shouldHoldHealForLimitPrep(leader);
+				final Player hurt = healLeader ? leader : ((hp < 0.55) && !holdingOwnHeal ? _player : null);
+				if ((hurt != null) && !hurt.isDead() && (_player.calculateDistance2D(hurt) < 900) && ((hurt == _player) || GeoEngine.getInstance().canSeeTarget(_player, hurt)))
 				{
 					_player.setTarget(hurt);
 					_player.useMagic(heal, false, false);
@@ -1311,7 +1333,9 @@ public class PhantomBrain
 			target = mob;
 		}
 		// Phase 9: Destroyer/Warlord AoE train farming cycle.
-		if (PhantomConfig.TRAIN_FARMING_ENABLED && PhantomTrainFarmer.isTrainEligible(_player.getPlayerClass()) && PhantomTrainFarmer.getInstance().tickTrain(_player, _spot != null ? _spot.anchor() : _player.getLocation(), now))
+		if (PhantomConfig.TRAIN_FARMING_ENABLED && PhantomTrainFarmer.isTrainEligible(_player.getPlayerClass())
+			&& !PhantomCatacombTask.isDriving(leader) && !PhantomPartyRecruiter.getInstance().isGatheringCatacombParty(leader.getObjectId())
+			&& PhantomTrainFarmer.getInstance().tickTrain(_player, _spot != null ? _spot.anchor() : _player.getLocation(), now))
 		{
 			return;
 		}

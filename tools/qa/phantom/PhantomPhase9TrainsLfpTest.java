@@ -101,11 +101,11 @@ public final class PhantomPhase9TrainsLfpTest
 		{
 			destr.addPulledMob(80000 + i);
 		}
-		final TrainState s1 = PhantomTrainFarmer.evaluateNextState(destr, t0 + 4000L, 7, false, 95.0, true, 30.0);
+		final TrainState s1 = PhantomTrainFarmer.evaluateNextState(destr, t0 + 4000L, 7, false, 95.0, true);
 		check("PULLING -> CORNERING once target pull size reached", s1 == TrainState.CORNERING, "got=" + s1);
 		destr.transition(s1, t0 + 4000L);
 		
-		final TrainState s2 = PhantomTrainFarmer.evaluateNextState(destr, t0 + 7000L, 7, true, 65.0, true, 30.0);
+		final TrainState s2 = PhantomTrainFarmer.evaluateNextState(destr, t0 + 7000L, 7, true, 65.0, true);
 		check("CORNERING -> LIMIT_PREP for Destroyer with Frenzy ready", s2 == TrainState.LIMIT_PREP, "got=" + s2);
 		destr.transition(s2, t0 + 7000L);
 		
@@ -117,10 +117,10 @@ public final class PhantomPhase9TrainsLfpTest
 			!tf.shouldHoldHealForLimitPrep(5001, 14.0),
 			"Must emergency-heal Destroyer at <= 16% HP");
 		
-		// Dipping to 28% HP triggers AOE_BURN
-		final TrainState s3 = PhantomTrainFarmer.evaluateNextState(destr, t0 + 9500L, 7, true, 28.0, true, 30.0);
-		check("LIMIT_PREP -> AOE_BURN when HP <= 30% limit threshold", s3 == TrainState.AOE_BURN, "got=" + s3);
-		destr.markLimitsPopped();
+		// Reaching 28% opens the cast window; only a confirmed effect starts the buffed burn.
+		destr.observeLimitEffect(true, false, false);
+		final TrainState s3 = PhantomTrainFarmer.evaluateNextState(destr, t0 + 9500L, 7, true, 28.0, true);
+		check("LIMIT_PREP -> AOE_BURN after Frenzy is present", s3 == TrainState.AOE_BURN, "got=" + s3);
 		destr.transition(s3, t0 + 9500L);
 		
 		check("Healer DOES NOT hold heal outside LIMIT_PREP (in AOE_BURN)",
@@ -132,11 +132,11 @@ public final class PhantomPhase9TrainsLfpTest
 		{
 			destr.recordMobKilled(80000 + i);
 		}
-		final TrainState s4 = PhantomTrainFarmer.evaluateNextState(destr, t0 + 22000L, 0, true, 48.0, false, 30.0);
+		final TrainState s4 = PhantomTrainFarmer.evaluateNextState(destr, t0 + 22000L, 0, true, 48.0, false);
 		check("AOE_BURN -> LOOT_REST when all pulled mobs dead", s4 == TrainState.LOOT_REST, "got=" + s4);
 		destr.transition(s4, t0 + 22000L);
 		
-		final TrainState s5 = PhantomTrainFarmer.evaluateNextState(destr, t0 + 27000L, 0, true, 88.0, false, 30.0);
+		final TrainState s5 = PhantomTrainFarmer.evaluateNextState(destr, t0 + 27000L, 0, true, 88.0, false);
 		check("LOOT_REST completes cleanly (returns null)", s5 == null, "got=" + s5);
 		tf.completeSessionForTest(5001, 7, 27000L, false);
 		
@@ -147,7 +147,7 @@ public final class PhantomPhase9TrainsLfpTest
 			wl.addPulledMob(81000 + i);
 		}
 		wl.transition(TrainState.CORNERING, t0 + 3000L);
-		final TrainState wlNext = PhantomTrainFarmer.evaluateNextState(wl, t0 + 5000L, 7, true, 80.0, true, 30.0);
+		final TrainState wlNext = PhantomTrainFarmer.evaluateNextState(wl, t0 + 5000L, 7, true, 80.0, true);
 		check("Warlord transitions CORNERING -> AOE_BURN directly (no LIMIT_PREP)", wlNext == TrainState.AOE_BURN, "got=" + wlNext);
 		tf.completeSessionForTest(5002, 7, 20000L, false);
 		
@@ -269,6 +269,13 @@ public final class PhantomPhase9TrainsLfpTest
 			"Phantom.ini invariant check failed");
 		
 		System.out.println("====================================================");
+		check("A local catacomb handoff cannot pull with fewer than three members, no healer sight or low healer MP",
+			!org.l2jmobius.gameserver.custom.phantom.PhantomCatacombTask.readyForFirstPull(2, true, 0.9)
+				&& !org.l2jmobius.gameserver.custom.phantom.PhantomCatacombTask.readyForFirstPull(4, false, 0.9)
+				&& !org.l2jmobius.gameserver.custom.phantom.PhantomCatacombTask.readyForFirstPull(4, true, 0.349), "room readiness");
+		check("Gathered native party and visible healer with 35% MP permit the first pull",
+			org.l2jmobius.gameserver.custom.phantom.PhantomCatacombTask.readyForFirstPull(3, true, 0.35), "room readiness boundary");
+
 		System.out.println("Phase 9 Tests: " + passed + " passed, " + failed + " failed");
 		if (failed > 0)
 		{

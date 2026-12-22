@@ -206,9 +206,9 @@ public final class PhantomTrainFarmer
 			return _limitsPopped;
 		}
 		
-		public void markLimitsPopped()
+		public void observeLimitEffect(boolean frenzy, boolean guts, boolean zealot)
 		{
-			_limitsPopped = true;
+			_limitsPopped |= frenzy || guts || zealot;
 		}
 		
 		public void transition(TrainState next, long nowMs)
@@ -276,7 +276,7 @@ public final class PhantomTrainFarmer
 	 * Pure 5-state train transition evaluator (deterministic & unit-testable).
 	 * @return next {@link TrainState}, or {@code null} when the train session has completed {@code LOOT_REST} or should abort.
 	 */
-	public static TrainState evaluateNextState(TrainSession session, long nowMs, int alivePulledCount, boolean atCorner, double hpPercent, boolean hasLimitSkillReady, double limitPrepThresholdPct)
+	public static TrainState evaluateNextState(TrainSession session, long nowMs, int alivePulledCount, boolean atCorner, double hpPercent, boolean hasLimitSkillReady)
 	{
 		final long elapsed = nowMs - session.getStateEnteredMs();
 		return switch (session.getState())
@@ -315,9 +315,8 @@ public final class PhantomTrainFarmer
 				{
 					yield (session.getMobsCleared() > 0) ? TrainState.LOOT_REST : null;
 				}
-				// Phase 11: Interlude Frenzy/Guts/Zealot require HP <= 30% strictly.
-				final double effectiveThreshold = Math.min(30.0, limitPrepThresholdPct);
-				if (session.isLimitsPopped() || (hpPercent <= effectiveThreshold) || (elapsed >= LIMIT_PREP_TIMEOUT_MS))
+				// HP permits a cast, but is not evidence that the effect landed.
+				if (session.isLimitsPopped() || (hpPercent <= LIMIT_PREP_EMERGENCY_HP_PCT) || (elapsed >= LIMIT_PREP_TIMEOUT_MS))
 				{
 					yield TrainState.AOE_BURN;
 				}
@@ -444,7 +443,11 @@ public final class PhantomTrainFarmer
 		final double limitThreshold = PhantomLearningEngine.getInstance().getLimitPrepHpThresholdPct(session.getArchetype());
 		
 		final TrainState prev = session.getState();
-		final TrainState next = evaluateNextState(session, now, alivePulled.size(), atCorner, hpPct, hasLimitReady, limitThreshold);
+		if (prev == TrainState.LIMIT_PREP)
+		{
+			session.observeLimitEffect(phantom.isAffectedBySkill(SKILL_FRENZY), phantom.isAffectedBySkill(SKILL_GUTS), phantom.isAffectedBySkill(SKILL_ZEALOT));
+		}
+		final TrainState next = evaluateNextState(session, now, alivePulled.size(), atCorner, hpPct, hasLimitReady);
 		
 		if (next == null)
 		{
@@ -481,10 +484,6 @@ public final class PhantomTrainFarmer
 		
 		if (next != prev)
 		{
-			if ((prev == TrainState.LIMIT_PREP) && (next == TrainState.AOE_BURN) && !session.isLimitsPopped())
-			{
-				popDestroyerLimits(phantom, session);
-			}
 			session.transition(next, now);
 		}
 		
@@ -492,13 +491,24 @@ public final class PhantomTrainFarmer
 		{
 			case PULLING -> executePulling(phantom, session);
 			case CORNERING -> executeCornering(phantom, session);
-			case LIMIT_PREP -> executeLimitPrep(phantom, session, hpPct, limitThreshold);
+			case LIMIT_PREP -> executeLimitPrep(phantom, hpPct, limitThreshold);
 			case AOE_BURN -> executeAoeBurn(phantom, session, alivePulled, hpPct);
 			case LOOT_REST -> executeLootRest(phantom);
 		}
 		return true;
 	}
 	
+	/** External cancellation (for example, lost healer); do not record a death or a clear. */
+	public void cancelActiveTrain(int phantomId, long now)
+	{
+		final TrainSession session = _sessions.remove(phantomId);
+		if (session != null)
+		{
+			trainsAborted.incrementAndGet();
+			PhantomLearningEngine.getInstance().recordTrainOutcome(session.getArchetype(), session.getTargetPullSize(), session.getMobsCleared(), Math.max(1L, now - session.getStartedMs()), false, true);
+		}
+	}
+
 	/**
 	 * Called when a phantom dies so any active train is aborted and recorded in the train profile.
 	 * @return {@code true} if the phantom died while intentionally dipping HP in {@link TrainState#LIMIT_PREP}
@@ -648,17 +658,16 @@ public final class PhantomTrainFarmer
 		return 0;
 	}
 	
-	private void executeLimitPrep(Player phantom, TrainSession session, double hpPct, double limitThreshold)
+	private void executeLimitPrep(Player phantom, double hpPct, double limitThreshold)
 	{
-		// Stand at corner absorbing hits until HP reaches <= 30% Interlude limit window, then pop Frenzy/Zealot (+ Rage).
+		// Stand at corner absorbing hits until HP reaches <= 30% Interlude limit window, then attempt an eligible native limit skill.
 		if (hpPct <= Math.min(30.0, limitThreshold))
 		{
-			popDestroyerLimits(phantom, session);
-			session.transition(TrainState.AOE_BURN, System.currentTimeMillis());
+			tryDestroyerLimits(phantom);
 		}
 	}
 	
-	private void popDestroyerLimits(Player phantom, TrainSession session)
+	private void tryDestroyerLimits(Player phantom)
 	{
 		if (phantom.isCastingNow())
 		{
@@ -679,13 +688,8 @@ public final class PhantomTrainFarmer
 			false);
 		if (chosen > 0)
 		{
+			// A refused or interrupted cast leaves LIMIT_PREP unresolved and may be retried.
 			CombatHelpers.castFirstOnSelf(phantom, chosen);
-			session.markLimitsPopped();
-		}
-		else if (hpPct <= 30.0)
-		{
-			CombatHelpers.castFirstOnSelf(phantom, SKILL_RAGE);
-			session.markLimitsPopped();
 		}
 	}
 	

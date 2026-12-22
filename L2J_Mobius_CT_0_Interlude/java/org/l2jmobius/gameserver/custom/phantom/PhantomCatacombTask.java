@@ -1,0 +1,139 @@
+/*
+ * Phantom players for L2J Mobius CT_0 Interlude.
+ */
+package org.l2jmobius.gameserver.custom.phantom;
+
+import org.l2jmobius.gameserver.custom.phantom.combat.PhantomTrainFarmer;
+import org.l2jmobius.gameserver.custom.stage.ServerStage;
+import org.l2jmobius.gameserver.entity.Location;
+import org.l2jmobius.gameserver.entity.actor.Player;
+import org.l2jmobius.gameserver.entity.actor.instance.Monster;
+import org.l2jmobius.gameserver.entity.groups.Party;
+import org.l2jmobius.gameserver.geoengine.GeoEngine;
+
+/** Bounded, walk-only handoff from a real party to one train. Never moves other party members. */
+public final class PhantomCatacombTask extends PhantomTask
+{
+	private static final long APPROACH_TIMEOUT_MS = 180_000L;
+	private static final long READY_TIMEOUT_MS = 40_000L;
+	private static final double MAX_START_DISTANCE = 1200.0;
+	private static final int MAX_FLOOR_DELTA = 350;
+	private final Party _party;
+	private final Player _healer;
+	private final Location _room;
+	private final long _approachDeadline;
+	private long _roomReachedAt;
+	private boolean _begun;
+
+	PhantomCatacombTask(Party party, Player healer, Location room, long now)
+	{
+		_party = party;
+		_healer = healer;
+		_room = room;
+		_approachDeadline = now + APPROACH_TIMEOUT_MS;
+	}
+
+	public static boolean isLocalRoom(Player player, Location room)
+	{
+		if ((player == null) || (room == null) || (player.getInstanceId() != 0) || (player.calculateDistance2D(room) > Math.min(PhantomConfig.WALK_MAX_DISTANCE, MAX_START_DISTANCE))
+			|| (Math.abs(player.getZ() - room.getZ()) > MAX_FLOOR_DELTA) || (ServerStage.isLocationClosed(room.getX(), room.getY(), room.getZ()) != null))
+		{
+			return false;
+		}
+		final GeoEngine geo = GeoEngine.getInstance();
+		return geo.hasGeo(player.getX(), player.getY()) && geo.hasGeo(room.getX(), room.getY());
+	}
+
+	public static boolean isDriving(Player leader)
+	{
+		final PhantomBrain b = (leader != null) ? PhantomManager.getInstance().getBrain(leader) : null;
+		return (b != null) && (b.getTask() instanceof PhantomCatacombTask);
+	}
+
+	public static boolean readyForFirstPull(int readyMembers, boolean healerInSight, double healerMpRatio)
+	{
+		return (readyMembers >= 3) && healerInSight && (healerMpRatio >= 0.35);
+	}
+
+	@Override
+	public String name()
+	{
+		return "catacomb-train";
+	}
+
+	@Override
+	public boolean think(PhantomBrain brain, long now)
+	{
+		final Player leader = brain.getPlayer();
+		if (!PhantomManager.isPhantom(leader) || leader.isDead() || leader.isTeleporting() || (leader.getParty() != _party) || !_party.isLeader(leader)
+			|| (_healer.getParty() != _party) || !_party.containsPlayer(_healer) || !_healer.isOnline() || _healer.isDead()
+			|| (ServerStage.isLocationClosed(_room.getX(), _room.getY(), _room.getZ()) != null))
+		{
+			return false;
+		}
+		final PhantomTrainFarmer trains = PhantomTrainFarmer.getInstance();
+		if (!trains.shouldHoldHealForLimitPrep(leader))
+		{
+			brain.survive();
+		}
+		if (_roomReachedAt == 0L)
+		{
+			if (now >= _approachDeadline)
+			{
+				return false;
+			}
+			final Monster attacker = brain.attackerMob();
+			if (attacker != null)
+			{
+				brain.fight(attacker);
+				return true;
+			}
+			if ((leader.calculateDistance2D(_room) > 160) || (Math.abs(leader.getZ() - _room.getZ()) > 180))
+			{
+				final PhantomWalker walker = brain.walker();
+				if (!walker.isActive())
+				{
+					walker.walkTo(_room);
+				}
+				return walker.update() != PhantomWalker.Status.FAILED;
+			}
+			brain.walker().clear();
+			_roomReachedAt = now;
+		}
+		if (!_begun)
+		{
+			if (now - _roomReachedAt >= READY_TIMEOUT_MS)
+			{
+				return false;
+			}
+			final int near = (int) _party.getMembers().stream().filter(p -> p.isOnline() && !p.isDead() && (p.getParty() == _party)
+				&& (p.getInstanceId() == leader.getInstanceId()) && (leader.calculateDistance2D(p) <= 850) && (Math.abs(leader.getZ() - p.getZ()) <= 180)).count();
+			final boolean healerVisible = (leader.calculateDistance2D(_healer) <= 850) && GeoEngine.getInstance().canSeeTarget(leader, _healer);
+			if (!readyForFirstPull(near, healerVisible, _healer.getCurrentMp() / Math.max(1.0, _healer.getMaxMp())))
+			{
+				final Monster attacker = brain.attackerMob();
+				if (attacker != null)
+				{
+					brain.fight(attacker);
+				}
+				return true;
+			}
+			final boolean handling = trains.tickTrain(leader, _room, now);
+			_begun = handling && (trains.getSession(leader.getObjectId()) != null);
+			return true;
+		}
+		return (trains.getSession(leader.getObjectId()) != null) && trains.tickTrain(leader, _room, now);
+	}
+
+	@Override
+	public void end(PhantomBrain brain)
+	{
+		final Player leader = brain.getPlayer();
+		PhantomTrainFarmer.getInstance().cancelActiveTrain(leader.getObjectId(), System.currentTimeMillis());
+		brain.walker().clear();
+		if ((leader.getParty() == _party) && _party.isLeader(leader))
+		{
+			PhantomParty.leave(leader, true);
+		}
+	}
+}
