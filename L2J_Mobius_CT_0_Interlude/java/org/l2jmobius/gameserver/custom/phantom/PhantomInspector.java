@@ -169,6 +169,16 @@ public final class PhantomInspector
 		}
 		sb.append("<tr><td>Combat Stats:</td><td>kills=").append(brain.getKills()).append(" deaths=").append(brain.getDeaths()).append(" trips=").append(brain.getTrips()).append("</td></tr>");
 		sb.append("<tr><td>Vitals / Adena:</td><td>HP ").append((int) phantom.getCurrentHp()).append("/").append(phantom.getMaxHp()).append(" | ").append(phantom.getAdena()).append("a</td></tr>");
+		if (PhantomConfig.LIFE_GOALS_ENABLED)
+		{
+			final PhantomLifeGoals.Goal goal = PhantomLifeGoals.getInstance().get(phantom.getObjectId());
+			if (goal != null)
+			{
+				sb.append("<tr><td>Weapon goal:</td><td>#").append(goal.itemId()).append(" | ").append(goal.status())
+					.append(" | cap ").append(goal.ceiling()).append("a | supplies ").append(goal.supplyReserve()).append("a | paid ")
+					.append(goal.paid()).append("a</td></tr>");
+			}
+		}
 		final PhantomUtilityPlanner.Goal uGoal = PhantomUtilityPlanner.getInstance().getCurrentGoal(phantom.getObjectId());
 		final String uGoalRu = PhantomUtilityPlanner.describeCurrentGoalRu(uGoal, PhantomCraftShopManager.isCrafterClass(phantom.getPlayerClass()));
 		final PhantomThreatAssessor.Assessment lastThreat = PhantomThreatAssessor.getInstance().getLastAssessment(phantom.getObjectId());

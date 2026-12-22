@@ -921,7 +921,13 @@ public final class PhantomEndgame
 	/** @return how many the phantom would buy (0 = not interested or cannot afford) */
 	private static int wanted(Player p, TradeItem ti, PhantomEconomy.Category cat)
 	{
-		final long spend = (p.getAdena() * (100 - MARKET_KEEP_ADENA_PERCENT)) / 100;
+		final PhantomLifeGoals.Goal goal = PhantomConfig.LIFE_GOALS_ENABLED ? PhantomLifeGoals.getInstance().get(p.getObjectId()) : null;
+		final boolean goalCurrent = (goal != null) && goal.active() && (goal.stage() == ServerStage.current()) && (goal.classId() == p.getPlayerClass().getId());
+		if (goalCurrent)
+		{
+			return goal.permits(ti.getItem().getId(), ti.getPrice(), p.getAdena(), ((long) p.getAdena() * MARKET_KEEP_ADENA_PERCENT) / 100) ? 1 : 0;
+		}
+		final long spend = ((long) p.getAdena() * (100 - MARKET_KEEP_ADENA_PERCENT)) / 100;
 		if (ti.getPrice() <= 0)
 		{
 			return 0;
@@ -1004,6 +1010,16 @@ public final class PhantomEndgame
 			}
 			b.walker().clear();
 			final TradeList list = _store.getSellList();
+			if ((list == null) || ServerStage.isItemLocked(_itemId) || (p.getInstanceId() != _store.getInstanceId()))
+			{
+				return false;
+			}
+			final PhantomLifeGoals.Goal goal = PhantomConfig.LIFE_GOALS_ENABLED ? PhantomLifeGoals.getInstance().get(p.getObjectId()) : null;
+			if ((goal != null) && goal.active() && ((goal.stage() != ServerStage.current()) || (goal.classId() != p.getPlayerClass().getId())
+				|| !goal.permits(_itemId, (long) _count * _price, p.getAdena(), ((long) p.getAdena() * MARKET_KEEP_ADENA_PERCENT) / 100)))
+			{
+				return false;
+			}
 			final Set<RequestTrade> req = new java.util.HashSet<>();
 			req.add(new RequestTrade(_objectId, _count, _price));
 			final int res = list.privateStoreBuy(p, req);

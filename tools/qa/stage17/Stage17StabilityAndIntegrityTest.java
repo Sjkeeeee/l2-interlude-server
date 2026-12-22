@@ -564,6 +564,7 @@ public class Stage17StabilityAndIntegrityTest
 				(restoredA.getAdena() == 49_500) && (restoredA.getSize() == 1) && (dbRowsA == 2),
 				"restoredInvAdena=" + restoredA.getAdena() + " (exp 49500), restoredSize=" + restoredA.getSize() + ", totalDbRowsA=" + dbRowsA);
 			verifyPhantomStoreHistory(pA, pB);
+			verifyYaksaGoal(pB);
 		}
 		finally
 		{
@@ -616,6 +617,58 @@ public class Stage17StabilityAndIntegrityTest
 			active.remove(merchant.getObjectId());
 			merchant.setOnlineStatus(false, false);
 			buyer.setOnlineStatus(false, false);
+		}
+	}
+
+	@SuppressWarnings("unchecked")
+	private static void verifyYaksaGoal(Player merchant) throws Exception
+	{
+		final Player spoiler = makePlayer("GoalBounty", PlayerClass.BOUNTY_HUNTER, 40);
+		final var manager = org.l2jmobius.gameserver.custom.phantom.PhantomManager.getInstance();
+		final Field activeField = manager.getClass().getDeclaredField("_active");
+		activeField.setAccessible(true);
+		final var active = (java.util.Map<Integer, org.l2jmobius.gameserver.custom.phantom.PhantomBrain>) activeField.get(manager);
+		final boolean goalsWereEnabled = org.l2jmobius.gameserver.custom.phantom.PhantomConfig.LIFE_GOALS_ENABLED;
+		final int previousStage = org.l2jmobius.gameserver.custom.stage.ServerStage.current();
+		spoiler.setOnlineStatus(true, false);
+		merchant.setOnlineStatus(true, false);
+		active.put(spoiler.getObjectId(), new org.l2jmobius.gameserver.custom.phantom.PhantomBrain(spoiler, "giran", true, false));
+		try
+		{
+			org.l2jmobius.gameserver.custom.phantom.PhantomConfig.LIFE_GOALS_ENABLED = true;
+			org.l2jmobius.gameserver.custom.stage.ServerStage.set(1, false);
+			final Item weapon = spoiler.getInventory().addItem(ItemProcessType.REWARD, 159, 1, spoiler, null);
+			spoiler.getInventory().equipItem(weapon);
+			spoiler.getInventory().addAdena(ItemProcessType.REWARD, 2_000_000, spoiler, null);
+			final var goals = org.l2jmobius.gameserver.custom.phantom.PhantomLifeGoals.getInstance();
+			final var choice = goals.planWeapon(spoiler, System.currentTimeMillis());
+			check("MT17-023.yaksa_goal_selects_real_c_grade_weapon",
+				(choice != null) && (choice.itemId() == 2503) && choice.active() && choice.permits(2503, 10_000, spoiler.getAdena(), 0),
+				"goal=" + choice);
+			final Item yaksa = merchant.getInventory().addItem(ItemProcessType.REWARD, 2503, 1, merchant, null);
+			final var listing = new org.l2jmobius.gameserver.network.holders.TradeList(merchant);
+			final var offered = listing.addItem(yaksa.getObjectId(), 1, 10_000);
+			final int trade = listing.privateStoreBuy(spoiler, java.util.Set.of(new org.l2jmobius.gameserver.network.holders.RequestTrade(yaksa.getObjectId(), 2503, 1, 10_000)));
+			final var goal = goals.get(spoiler.getObjectId());
+			check("MT17-023.yaksa_goal_requires_native_purchase_and_sql_receipt",
+				(offered != null) && (trade == 0) && (goal != null) && (goal.status() == org.l2jmobius.gameserver.custom.phantom.PhantomLifeGoals.Status.PURCHASED)
+					&& (goal.paid() == 10_000) && (queryDbItemSum(spoiler.getObjectId(), 2503) == 1) && (queryDbItemSum(merchant.getObjectId(), 2503) == 0)
+					&& (queryDbItemSum(spoiler.getObjectId(), 57) == 1_990_000),
+				"result=" + trade + ", goal=" + goal);
+		}
+		finally
+		{
+			org.l2jmobius.gameserver.custom.stage.ServerStage.set(previousStage, false);
+			org.l2jmobius.gameserver.custom.phantom.PhantomConfig.LIFE_GOALS_ENABLED = goalsWereEnabled;
+			active.remove(spoiler.getObjectId());
+			merchant.setOnlineStatus(false, false);
+			spoiler.setOnlineStatus(false, false);
+			try (Connection con = DatabaseFactory.getConnection(); PreparedStatement ps = con.prepareStatement("DELETE FROM items WHERE owner_id=?"))
+			{
+				ps.setInt(1, spoiler.getObjectId());
+				ps.executeUpdate();
+			}
+			spoiler.decayMe();
 		}
 	}
 

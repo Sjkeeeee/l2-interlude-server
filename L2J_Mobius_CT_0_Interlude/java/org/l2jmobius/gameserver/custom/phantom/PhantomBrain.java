@@ -984,8 +984,22 @@ public class PhantomBrain
 			PhantomGear.changeClassIfDue(_player);
 		}
 		PhantomGear.learnSkills(_player);
-		PhantomGear.equipForLevel(_player, true);
-		PhantomGear.restock(_player);
+		if (PhantomConfig.LIFE_GOALS_ENABLED)
+		{
+			PhantomGear.restock(_player);
+			final PhantomLifeGoals.Goal goal = PhantomLifeGoals.getInstance().planWeapon(_player, System.currentTimeMillis());
+			if ((goal == null) || !goal.active())
+			{
+				PhantomGear.equipOwnedGoalWeapon(_player, goal);
+				PhantomGear.equipForLevel(_player, true);
+			}
+			// While saving, keep the current kit instead of instantiating the sought weapon.
+		}
+		else
+		{
+			PhantomGear.equipForLevel(_player, true);
+			PhantomGear.restock(_player);
+		}
 		PhantomSupplyManager.getInstance().ensureSuppliesAndEnableAutoShots(_player, true);
 		_player.setCurrentHpMp(_player.getMaxHp(), _player.getMaxMp());
 		_player.setCurrentCp(_player.getMaxCp());
