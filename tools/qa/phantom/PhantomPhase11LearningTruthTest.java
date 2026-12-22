@@ -185,6 +185,16 @@ public final class PhantomPhase11LearningTruthTest
 			(Math.abs(spotA.netAdenaPerMin() - 700.0) < 0.01) && (Math.abs(spotB.netAdenaPerMin() - 3500.0) < 0.01) && (spotB.netAdenaPerMin() > spotA.netAdenaPerMin()),
 			"spotA=" + spotA + " spotB=" + spotB);
 		
+		final SpotProfitabilitySample light = PhantomBrain.computeSpotProfitability(5_000L, 3_000L, 1_000L, 500L, 300_000L);
+		final SpotProfitabilitySample heavy = PhantomBrain.computeSpotProfitability(5_000L, 3_000L, 1_000L, 4_500L, 300_000L);
+		check("Same receipts, higher consumption yields a strictly lower signed spot result",
+			(light.netAdenaPerMin() == 700.0) && (heavy.netAdenaPerMin() == -100.0)
+				&& (light.xpPerMin() == heavy.xpPerMin()), "light=" + light + " heavy=" + heavy);
+		final var losingSpot = new PhantomLearningEngine.SpotBanditEntry(1L, 1_000.0, -100.0, 0.0, t0);
+		losingSpot.record(1_000.0, -200.0, false, t0 + 1_000L);
+		check("Learning and restart restore keep a negative farming sample negative",
+			losingSpot.avgAdenaPerMin() < -100.0, "net=" + losingSpot.avgAdenaPerMin());
+
 		final String brainSource = Files.readString(Path.of("L2J_Mobius_CT_0_Interlude/java/org/l2jmobius/gameserver/custom/phantom/PhantomBrain.java"), StandardCharsets.UTF_8);
 		check("Bug #3c: Synthetic formulas 450.0 + (_player.getLevel() * 25.0) & 300.0 + (_player.getLevel() * 35.0) removed from PhantomBrain.java",
 			!brainSource.contains("450.0 + (_player.getLevel() * 25.0)") && !brainSource.contains("300.0 + (_player.getLevel() * 35.0)"),

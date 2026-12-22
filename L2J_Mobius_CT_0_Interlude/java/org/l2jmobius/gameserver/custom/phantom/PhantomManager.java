@@ -475,6 +475,31 @@ public final class PhantomManager
 		}
 	}
 	
+	/** Observation only; native inventory processing remains authoritative. */
+	public static void onFarmInventoryReceipt(Player player, int itemId, int count)
+	{
+		if (isPhantom(player) && (count > 0))
+		{
+			final PhantomBrain brain = getInstance().getBrain(player);
+			if (brain != null)
+			{
+				brain.recordConfirmedFarmReceipt(itemId, count);
+			}
+		}
+	}
+
+	public static void onFarmSupplyConsumed(Player player, int itemId, int count)
+	{
+		if (isPhantom(player) && (count > 0) && PhantomGear.isFarmSupply(itemId))
+		{
+			final PhantomBrain brain = getInstance().getBrain(player);
+			if (brain != null)
+			{
+				brain.recordFarmSupplyConsumed(itemId, count);
+			}
+		}
+	}
+
 	public PhantomBrain getBrain(Player player)
 	{
 		return player == null ? null : _active.get(player.getObjectId());

@@ -149,7 +149,7 @@ public class PhantomBrain
 	private String _spotSessionKey;
 	private long _spotSessionStartMs;
 	private long _spotStartExp;
-	private long _spotStartAdena;
+	private long _spotEarnedAdena;
 	private int _spotSessionKills;
 	private long _spotSpentAdena;
 	private long _spotLootValueAdena;
@@ -168,11 +168,37 @@ public class PhantomBrain
 		final double elapsedMin = Math.max(0.1, elapsedMs / 60_000.0);
 		final double xpPerMin = Math.max(0.0, deltaExp / elapsedMin);
 		final double netAdena = (deltaAdena + Math.max(0L, lootValueAdena)) - Math.max(0L, spentAdena);
-		final double netAdenaPerMin = Math.max(0.0, netAdena / elapsedMin);
+		final double netAdenaPerMin = netAdena / elapsedMin;
 		return new SpotProfitabilitySample(xpPerMin, netAdenaPerMin);
 	}
 	
-	private void beginSpotSession(PhantomSpots.Spot spot, long now)
+	/** Called only after an inventory receipt, on the actual recipient (including Party distribution). */
+	synchronized void recordConfirmedFarmReceipt(int itemId, int count)
+	{
+		if (!PhantomConfig.LEARNING_ENABLED || (_spotSessionKey == null) || (count <= 0))
+		{
+			return;
+		}
+		if (itemId == PhantomGear.ADENA)
+		{
+			_spotEarnedAdena += count;
+		}
+		else
+		{
+			_spotLootValueAdena += (long) Math.max(0, PhantomEconomy.basePrice(itemId)) * count;
+		}
+	}
+
+	/** Charge supplies when consumed, never when bought; restocking cannot double-debit a sample. */
+	synchronized void recordFarmSupplyConsumed(int itemId, int count)
+	{
+		if (PhantomConfig.LEARNING_ENABLED && (_spotSessionKey != null) && (count > 0) && PhantomGear.isFarmSupply(itemId))
+		{
+			_spotSpentAdena += (long) Math.max(0, PhantomEconomy.basePrice(itemId)) * count;
+		}
+	}
+
+	private synchronized void beginSpotSession(PhantomSpots.Spot spot, long now)
 	{
 		if (spot == null)
 		{
@@ -183,13 +209,20 @@ public class PhantomBrain
 		_spotSessionKey = spot.key();
 		_spotSessionStartMs = now;
 		_spotStartExp = _player.getExp();
-		_spotStartAdena = _player.getAdena();
+		_spotEarnedAdena = 0L;
 		_spotSessionKills = 0;
 		_spotSpentAdena = 0L;
 		_spotLootValueAdena = 0L;
 	}
 	
-	private void flushSpotSession(long now, boolean died)
+	private synchronized void closeSpotSession(long now)
+	{
+		flushSpotSession(now, false);
+		_spotSessionKey = null;
+		_spotSessionStartMs = 0L;
+	}
+
+	private synchronized void flushSpotSession(long now, boolean died)
 	{
 		if (!PhantomConfig.LEARNING_ENABLED || (_spotSessionKey == null) || (_spotSessionStartMs <= 0L))
 		{
@@ -197,8 +230,8 @@ public class PhantomBrain
 		}
 		final long elapsedMs = Math.max(1_000L, now - _spotSessionStartMs);
 		final long deltaExp = Math.max(0L, _player.getExp() - _spotStartExp);
-		final long deltaAdena = _player.getAdena() - _spotStartAdena;
-		if (!died && (_spotSessionKills <= 0) && (deltaExp <= 0L) && (deltaAdena <= 0L) && (_spotLootValueAdena <= 0L))
+		final long deltaAdena = _spotEarnedAdena;
+		if (!died && (_spotSessionKills <= 0) && (deltaExp <= 0L) && (deltaAdena <= 0L) && (_spotLootValueAdena <= 0L) && (_spotSpentAdena <= 0L))
 		{
 			return;
 		}
@@ -211,7 +244,7 @@ public class PhantomBrain
 		// Reset window for continued farming on the same spot.
 		_spotSessionStartMs = now;
 		_spotStartExp = _player.getExp();
-		_spotStartAdena = _player.getAdena();
+		_spotEarnedAdena = 0L;
 		_spotSessionKills = 0;
 		_spotSpentAdena = 0L;
 		_spotLootValueAdena = 0L;
@@ -738,9 +771,7 @@ public class PhantomBrain
 	
 	private void enterTown(long now, int seconds)
 	{
-		flushSpotSession(now, false);
-		_spotSessionKey = null;
-		_spotSessionStartMs = 0L;
+		closeSpotSession(now);
 		releaseTarget();
 		_walker.clear();
 		PhantomManager.getInstance().leaveSpot(this);
@@ -1746,14 +1777,6 @@ public class PhantomBrain
 			return false;
 		}
 		_pickups++;
-		if (best.getId() != PhantomGear.ADENA)
-		{
-			final long est = (long) PhantomEconomy.basePrice(best.getId()) * Math.max(1L, best.getCount());
-			if (est > 0L)
-			{
-				_spotLootValueAdena += est;
-			}
-		}
 		_player.getAI().setIntentionPickUp(best);
 		return true;
 	}
@@ -2028,7 +2051,10 @@ public class PhantomBrain
 		_walkingHome = false;
 		if (soe != null)
 		{
-			_player.getInventory().destroyItem(org.l2jmobius.gameserver.entity.item.enums.ItemProcessType.NONE, soe, 1, _player, null);
+			if (_player.getInventory().destroyItem(org.l2jmobius.gameserver.entity.item.enums.ItemProcessType.NONE, soe, 1, _player, null) != null)
+			{
+				recordFarmSupplyConsumed(soe.getId(), 1);
+			}
 		}
 		// Scroll of Escape animation; the teleport itself is done server-side (no client to confirm it).
 		_player.broadcastPacket(new MagicSkillUse(_player, _player, 2013, 1, 15000, 0));

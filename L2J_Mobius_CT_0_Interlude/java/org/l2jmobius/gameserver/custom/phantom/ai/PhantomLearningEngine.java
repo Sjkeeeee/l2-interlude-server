@@ -187,7 +187,7 @@ public final class PhantomLearningEngine
 			_visits = Math.max(0L, visits);
 			_discountedVisits = _visits;
 			_avgXpPerMin = Math.max(0.0, avgXpPerMin);
-			_avgAdenaPerMin = Math.max(0.0, avgAdenaPerMin);
+			_avgAdenaPerMin = avgAdenaPerMin;
 			_deathRate = clamp(deathRate, 0.0, 1.0);
 			_lastUpdatedMs = lastUpdatedMs;
 		}
@@ -199,7 +199,7 @@ public final class PhantomLearningEngine
 			_discountedVisits = (_discountedVisits * DISCOUNT_GAMMA) + 1.0;
 			final double w = (_visits <= 1L) ? 1.0 : Math.max(0.14, 1.0 / _discountedVisits);
 			_avgXpPerMin = _avgXpPerMin + (w * (Math.max(0.0, xpPerMin) - _avgXpPerMin));
-			_avgAdenaPerMin = _avgAdenaPerMin + (w * (Math.max(0.0, adenaPerMin) - _avgAdenaPerMin));
+			_avgAdenaPerMin = _avgAdenaPerMin + (w * (adenaPerMin - _avgAdenaPerMin));
 			_deathRate = clamp(_deathRate + (w * ((died ? 1.0 : 0.0) - _deathRate)), 0.0, 1.0);
 			_lastUpdatedMs = nowMs;
 		}
@@ -728,7 +728,7 @@ public final class PhantomLearningEngine
 			return (1.0 + c) - crowdingPenalty + personalBias;
 		}
 		final double xpNorm = Math.min(2.0, entry.avgXpPerMin() / 1500.0);
-		final double adenaNorm = Math.min(2.0, entry.avgAdenaPerMin() / 2500.0);
+		final double adenaNorm = Math.clamp(entry.avgAdenaPerMin() / 2500.0, -2.0, 2.0);
 		final double reward = (xpNorm * 0.65) + (adenaNorm * 0.35);
 		final double nDisc = entry.discountedVisits();
 		final double nTotal = Math.max(nDisc + 1.0, Math.max(2.0, (double) totalArchetypeVisits));

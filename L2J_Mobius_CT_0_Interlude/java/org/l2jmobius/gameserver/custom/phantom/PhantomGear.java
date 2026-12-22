@@ -64,6 +64,27 @@ public final class PhantomGear
 		1539
 	};
 	
+	private static final int[][] FARM_SUPPLY_GROUPS = { SOULSHOTS, BLESSED_SPIRITSHOTS, ARROWS, HP_POTIONS };
+
+	static boolean isFarmSupply(int itemId)
+	{
+		if (itemId == SOE)
+		{
+			return true;
+		}
+		for (int[] supplies : FARM_SUPPLY_GROUPS)
+		{
+			for (int id : supplies)
+			{
+				if (id == itemId)
+				{
+					return true;
+				}
+			}
+		}
+		return false;
+	}
+
 	private static final Set<PlayerClass> ARCHER_LINES = Set.of(PlayerClass.HAWKEYE, PlayerClass.SILVER_RANGER, PlayerClass.PHANTOM_RANGER);
 	private static final Set<PlayerClass> DAGGER_LINES = Set.of(PlayerClass.ROGUE, PlayerClass.ELVEN_SCOUT, PlayerClass.ASSASSIN, PlayerClass.TREASURE_HUNTER, PlayerClass.PLAINS_WALKER, PlayerClass.ABYSS_WALKER);
 	private static final Set<PlayerClass> DUAL_LINES = Set.of(PlayerClass.GLADIATOR, PlayerClass.BLADEDANCER);
