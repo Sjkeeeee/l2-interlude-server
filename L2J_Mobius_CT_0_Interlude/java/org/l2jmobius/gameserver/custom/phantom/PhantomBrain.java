@@ -13,7 +13,13 @@ import org.l2jmobius.commons.util.Rnd;
 import org.l2jmobius.gameserver.ai.Intention;
 import org.l2jmobius.gameserver.custom.phantom.chat.ChatEvent;
 import org.l2jmobius.gameserver.custom.phantom.chat.PhantomChatRouter;
+import org.l2jmobius.gameserver.custom.phantom.ai.PhantomSpotIntelligence;
+import org.l2jmobius.gameserver.custom.phantom.ai.PhantomSupplyManager;
+import org.l2jmobius.gameserver.custom.phantom.ai.PhantomTacticalBrain;
+import org.l2jmobius.gameserver.custom.phantom.ai.PhantomThreatAssessor;
+import org.l2jmobius.gameserver.custom.phantom.ai.PhantomUtilityPlanner;
 import org.l2jmobius.gameserver.custom.phantom.combat.PhantomCombatEngine;
+import org.l2jmobius.gameserver.custom.phantom.economy.PhantomCraftShopManager;
 import org.l2jmobius.gameserver.custom.phantom.social.PhantomConstantPartyManager;
 import org.l2jmobius.gameserver.custom.phantom.endgame.PhantomPoliticsEngine;
 import org.l2jmobius.gameserver.custom.phantom.endgame.PhantomSevenSignsManor;
@@ -112,6 +118,7 @@ public class PhantomBrain
 	private final Map<Integer, Long> _ignore = new HashMap<>();
 	private int _lastLevel;
 	private boolean _wantTown;
+	private long _nextUtilityEvalAt;
 	
 	// Store.
 	private long _shopAdena;
@@ -208,6 +215,37 @@ public class PhantomBrain
 	public int getDeaths()
 	{
 		return _deaths;
+	}
+	
+	public boolean isGearMilestoneDue()
+	{
+		return _wantTown;
+	}
+	
+	/** Opens a town trade shop or Dwarven MANUFACTURE craft shop immediately (used by stage_living populator). */
+	public boolean openLivingShop(long now)
+	{
+		if (_player.isDead() || _player.isInStoreMode())
+		{
+			return _player.isInStoreMode();
+		}
+		boolean opened = false;
+		if (PhantomConfig.CRAFT_SHOP_ENABLED && PhantomCraftShopManager.isCrafterClass(_player.getPlayerClass()))
+		{
+			opened = PhantomCraftShopManager.getInstance().openCraftShop(this);
+		}
+		if (!opened)
+		{
+			opened = PhantomStores.open(this);
+		}
+		if (opened)
+		{
+			_state = State.SHOP;
+			_stateUntil = now + (Rnd.get(PhantomConfig.SHOP_MIN_MINUTES, PhantomConfig.SHOP_MAX_MINUTES) * 60_000L);
+			_shopAdena = _player.getAdena();
+			_shopStacks = stacks();
+		}
+		return opened;
 	}
 	
 	public int getPickups()
@@ -486,6 +524,16 @@ public class PhantomBrain
 			_state = State.TASK;
 		}
 		
+		if (PhantomConfig.COGNITIVE_AI_ENABLED && (now >= _nextUtilityEvalAt))
+		{
+			_nextUtilityEvalAt = now + 15_000L;
+			final PhantomUtilityPlanner.GoalDecision gd = PhantomUtilityPlanner.getInstance().evaluate(this, now);
+			if ((gd != null) && (gd.goal() == PhantomUtilityPlanner.Goal.RESTOCK_SUPPLY) && (_state == State.FARM))
+			{
+				_wantTown = true;
+			}
+		}
+		
 		switch (_state)
 		{
 			case TASK -> thinkTask(now);
@@ -634,6 +682,7 @@ public class PhantomBrain
 		PhantomGear.learnSkills(_player);
 		PhantomGear.equipForLevel(_player, true);
 		PhantomGear.restock(_player);
+		PhantomSupplyManager.getInstance().ensureSuppliesAndEnableAutoShots(_player, true);
 		_player.setCurrentHpMp(_player.getMaxHp(), _player.getMaxMp());
 		_player.setCurrentCp(_player.getMaxCp());
 		_wantTown = false;
@@ -794,12 +843,44 @@ public class PhantomBrain
 		final String archetype = PhantomGear.archetype(_player);
 		final int level = _player.getLevel();
 		PhantomSpots.Spot spot = null;
-		for (int i = 0; (i < 5) && (spot == null); i++)
+		final int maxPerSpot = level < 10 ? PhantomConfig.NEWBIE_SPOT_MAX_PHANTOMS : PhantomConfig.SPOT_MAX_PHANTOMS;
+		if (PhantomConfig.SPOT_INTELLIGENCE_ENABLED)
 		{
-			final PhantomSpots.Spot s = PhantomSpots.pickNear(_homeTown, level, archetype, _player.getX(), _player.getY(), _player.getZ(), i);
-			if ((s != null) && PhantomManager.getInstance().joinSpot(this, s, level < 10 ? PhantomConfig.NEWBIE_SPOT_MAX_PHANTOMS : PhantomConfig.SPOT_MAX_PHANTOMS))
+			final java.util.List<PhantomSpots.Spot> candidates = new java.util.ArrayList<>(5);
+			for (int i = 0; i < 5; i++)
 			{
-				spot = s;
+				final PhantomSpots.Spot s = PhantomSpots.pickNear(_homeTown, level, archetype, _player.getX(), _player.getY(), _player.getZ(), i);
+				if (s != null)
+				{
+					candidates.add(s);
+				}
+			}
+			final PhantomSpots.Spot preferred = PhantomSpotIntelligence.getInstance().selectBestSpot(_player.getObjectId(), level, candidates, now);
+			if ((preferred != null) && PhantomManager.getInstance().joinSpot(this, preferred, maxPerSpot))
+			{
+				spot = preferred;
+			}
+			else
+			{
+				for (PhantomSpots.Spot c : candidates)
+				{
+					if (PhantomManager.getInstance().joinSpot(this, c, maxPerSpot))
+					{
+						spot = c;
+						break;
+					}
+				}
+			}
+		}
+		else
+		{
+			for (int i = 0; (i < 5) && (spot == null); i++)
+			{
+				final PhantomSpots.Spot s = PhantomSpots.pickNear(_homeTown, level, archetype, _player.getX(), _player.getY(), _player.getZ(), i);
+				if ((s != null) && PhantomManager.getInstance().joinSpot(this, s, maxPerSpot))
+				{
+					spot = s;
+				}
 			}
 		}
 		if (spot == null)
@@ -1159,6 +1240,10 @@ public class PhantomBrain
 			if (_target.isDead())
 			{
 				_kills++;
+				if (PhantomConfig.SPOT_INTELLIGENCE_ENABLED && (_spot != null))
+				{
+					PhantomSpotIntelligence.getInstance().recordKill(_spot.key());
+				}
 			}
 			releaseTarget();
 		}
@@ -1695,9 +1780,16 @@ public class PhantomBrain
 			_state = State.DEAD;
 			_deadSince = now;
 			_deaths++;
-			if (PhantomConfig.RELATIONSHIP_ENABLED && (_pvpAttacker != null) && !PhantomManager.isPhantom(_pvpAttacker) && (now < _pvpAttackerUntil))
+			if ((_pvpAttacker != null) && (now < _pvpAttackerUntil))
 			{
-				PhantomRelationshipMemory.getInstance().recordPk(_player.getObjectId(), _pvpAttacker.getObjectId());
+				if (PhantomConfig.RELATIONSHIP_ENABLED && !PhantomManager.isPhantom(_pvpAttacker))
+				{
+					PhantomRelationshipMemory.getInstance().recordPk(_player.getObjectId(), _pvpAttacker.getObjectId());
+				}
+				if (PhantomConfig.SPOT_INTELLIGENCE_ENABLED && (_spot != null))
+				{
+					PhantomSpotIntelligence.getInstance().recordPkDanger(_spot.key(), _player.getObjectId(), 1.2, now);
+				}
 			}
 			_walker.clear();
 			_teleportTo = null;
@@ -2017,6 +2109,49 @@ public class PhantomBrain
 		if (((hpRatio * 100) < PhantomConfig.POTION_HP_PERCENT) && PhantomGear.usePotion(_player))
 		{
 			_potions++;
+		}
+		Player focusTarget = attacker;
+		if (PhantomConfig.TACTICAL_PVP_FOCUS_ENABLED)
+		{
+			final java.util.List<Player> hostiles = new java.util.ArrayList<>();
+			hostiles.add(attacker);
+			for (Player nearby : World.getVisibleObjectsInRange(_player, Player.class, 900))
+			{
+				if ((nearby != null) && !nearby.isDead() && (nearby != _player) && (nearby != attacker) && (nearby.getPvpFlag() > 0 || nearby.getKarma() > 0) && ((_player.getClanId() == 0) || (_player.getClanId() != nearby.getClanId())))
+				{
+					hostiles.add(nearby);
+				}
+			}
+			if (hostiles.size() > 1)
+			{
+				final Player picked = PhantomTacticalBrain.getInstance().selectBestTarget(_player, hostiles);
+				if (picked != null)
+				{
+					focusTarget = picked;
+				}
+			}
+			final PhantomThreatAssessor.Assessment threat = PhantomThreatAssessor.getInstance().assess(_player, focusTarget, _persona);
+			if (threat.verdict() == PhantomThreatAssessor.Verdict.DISENGAGE_RETREAT)
+			{
+				_pvpAttacker = null;
+				final Location flee = computeKiteLocation(_player, focusTarget, 450);
+				if (flee != null)
+				{
+					moveTo(flee);
+				}
+				startReturn(now);
+				return true;
+			}
+			if (threat.verdict() == PhantomThreatAssessor.Verdict.KITE_ENGAGE)
+			{
+				final Location kite = computeKiteLocation(_player, focusTarget, 260);
+				if ((kite != null) && (_player.calculateDistance2D(focusTarget) < 220))
+				{
+					moveTo(kite);
+				}
+			}
+			attack(focusTarget, _player.getPlayerClass().isMage());
+			return true;
 		}
 		final PhantomPersona.PvpStyle action = decidePvpAction(_persona.pvpStyle(), hpRatio);
 		if (action == PhantomPersona.PvpStyle.RETREAT_SOE)

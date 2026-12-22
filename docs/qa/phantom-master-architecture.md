@@ -54,3 +54,14 @@ All production defaults keep phantoms disabled until explicitly opted in:
 2. **Production Live Server (150–400 phantoms):**
    - Keep `PoliticsAllowWarOnLiveClans = False` and `LodEnabled = True`.
    - Set `Enabled = True`, `AutoSpawnCount = 250` (scaled naturally by `DiurnalEnabled = True` across 24h), and `MemoryPersistenceEnabled = True` so phantom relationships and clan rivalries survive restarts.
+
+## Phase 6 — Cognitive & Tactical Intelligence (Added 2026-12-22)
+- **`custom/phantom/ai/`**:
+  - `PhantomUtilityPlanner`: 7-goal Utility AI planner with hysteresis, commitment window, urgent restock/upgrade pre-emption, and Russian situation summaries.
+  - `PhantomThreatAssessor`: Tactical PvP power-ratio & ally-aware threat evaluator (`ENGAGE`, `KITE_ENGAGE`, `CALL_BACKUP`, `DISENGAGE_RETREAT`).
+  - `PhantomSpotIntelligence`: Exponentially decaying PK danger heatmap, crowding avoidance, and organic spot migration.
+  - `PhantomTacticalBrain`: PvP role focus (`HEALER > NUKER_ARCHER > BARD_BUFFER > MELEE_DD > TANK`, UD penalty, execute bonus) & cast interruption.
+  - `PhantomSupplyManager`: Stage-aware Soulshots / Blessed Spiritshots / Arrows / Potions / SoE with real `addAutoSoulShot` + `rechargeShots`.
+- **`custom/phantom/chat/PhantomConversationMemory`**: Bounded 6-turn rolling dialogue memory (30-min TTL, 2048-pair cap) enriching `GrokBrain` & `TemplateBrain`.
+- **`custom/phantom/world/PhantomWorldPopulator`**: `PopulationPreset = stage_living` multi-tier living world seeding (~25% town traders & Dwarf crafters, ~45% mid-tier CPs, ~30% starter villages) strictly respecting `StartStage` level cap.
+- See `docs/qa/phantom-phase6-cognitive-ai.md` for full Phase 6 test & 60-bot `stage_living` soak results.

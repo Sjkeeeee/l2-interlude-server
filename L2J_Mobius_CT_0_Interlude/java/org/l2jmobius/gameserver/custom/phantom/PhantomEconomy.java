@@ -327,7 +327,7 @@ public final class PhantomEconomy
 		}
 	}
 	
-	static int count(Player player, int itemId)
+	public static int count(Player player, int itemId)
 	{
 		final var item = player.getInventory().getItemByItemId(itemId);
 		return item == null ? 0 : item.getCount();

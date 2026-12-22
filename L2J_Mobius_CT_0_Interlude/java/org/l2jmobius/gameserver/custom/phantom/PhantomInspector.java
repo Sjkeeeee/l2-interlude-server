@@ -8,7 +8,14 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
+import org.l2jmobius.gameserver.custom.phantom.ai.PhantomSpotIntelligence;
+import org.l2jmobius.gameserver.custom.phantom.ai.PhantomSupplyManager;
+import org.l2jmobius.gameserver.custom.phantom.ai.PhantomTacticalBrain;
+import org.l2jmobius.gameserver.custom.phantom.ai.PhantomThreatAssessor;
+import org.l2jmobius.gameserver.custom.phantom.ai.PhantomUtilityPlanner;
+import org.l2jmobius.gameserver.custom.phantom.chat.PhantomConversationMemory;
 import org.l2jmobius.gameserver.custom.phantom.combat.CombatStrategy;
+import org.l2jmobius.gameserver.custom.phantom.world.PhantomWorldPopulator;
 import org.l2jmobius.gameserver.custom.phantom.combat.PhantomClassRegistry;
 import org.l2jmobius.gameserver.custom.phantom.economy.PhantomCraftShopManager;
 import org.l2jmobius.gameserver.custom.phantom.economy.PhantomMarketPricing;
@@ -89,7 +96,13 @@ public final class PhantomInspector
 		sb.append("RB Coordinator: active=").append(rb.getActiveExpeditionCount()).append(" started=").append(rb.getRaidsStarted()).append(" killed=").append(rb.getRaidsSucceeded()).append("<br1>");
 		sb.append("Progression: active=").append(prog.getCeremoniesActive()).append(" transfers=").append(prog.getClassTransfers()).append("<br1>");
 		sb.append("Event Director: ").append(escapeHtml(ev.stats())).append("<br1>");
-		sb.append("Memory Persistence: ").append(escapeHtml(persist.stats())).append("<br>");
+		sb.append("Memory Persistence: ").append(escapeHtml(persist.stats())).append("<br><br>");
+		sb.append("<font color=\"LEVEL\">Cognitive &amp; Tactical AI (Phase 6):</font><br1>");
+		sb.append("Utility AI: ").append(escapeHtml(PhantomUtilityPlanner.getInstance().stats())).append("<br1>");
+		sb.append("Threat &amp; Focus: ").append(escapeHtml(PhantomThreatAssessor.getInstance().stats())).append(" | ").append(escapeHtml(PhantomTacticalBrain.getInstance().stats())).append("<br1>");
+		sb.append("Spot Heatmap: ").append(escapeHtml(PhantomSpotIntelligence.getInstance().stats())).append("<br1>");
+		sb.append("Supply / Shots: ").append(escapeHtml(PhantomSupplyManager.getInstance().stats())).append("<br1>");
+		sb.append("Dialogue &amp; World: ").append(escapeHtml(PhantomConversationMemory.getInstance().stats())).append(" | ").append(escapeHtml(PhantomWorldPopulator.getInstance().stats())).append("<br>");
 		sb.append("</body></html>");
 		return sb.toString();
 	}
@@ -143,6 +156,12 @@ public final class PhantomInspector
 		}
 		sb.append("<tr><td>Combat Stats:</td><td>kills=").append(brain.getKills()).append(" deaths=").append(brain.getDeaths()).append(" trips=").append(brain.getTrips()).append("</td></tr>");
 		sb.append("<tr><td>Vitals / Adena:</td><td>HP ").append((int) phantom.getCurrentHp()).append("/").append(phantom.getMaxHp()).append(" | ").append(phantom.getAdena()).append("a</td></tr>");
+		final PhantomUtilityPlanner.Goal uGoal = PhantomUtilityPlanner.getInstance().getCurrentGoal(phantom.getObjectId());
+		final String uGoalRu = PhantomUtilityPlanner.describeCurrentGoalRu(uGoal, PhantomCraftShopManager.isCrafterClass(phantom.getPlayerClass()));
+		final PhantomThreatAssessor.Assessment lastThreat = PhantomThreatAssessor.getInstance().getLastAssessment(phantom.getObjectId());
+		sb.append("<tr><td>Utility Goal:</td><td>").append(escapeHtml(uGoal.name())).append(" (").append(escapeHtml(uGoalRu)).append(")</td></tr>");
+		sb.append("<tr><td>Threat Verdict:</td><td>").append(escapeHtml(lastThreat == null ? "NONE" : (lastThreat.verdict().name() + " (" + String.format(Locale.ROOT, "%.2f", lastThreat.powerRatio()) + ")"))).append("</td></tr>");
+		sb.append("<tr><td>Supplies / Shots:</td><td>").append(escapeHtml(PhantomSupplyManager.getInstance().describeShotStatus(phantom))).append("</td></tr>");
 		sb.append("</table><br>");
 		
 		sb.append("<font color=\"LEVEL\">Top Relationships (").append(rels.size()).append("):</font><br1>");

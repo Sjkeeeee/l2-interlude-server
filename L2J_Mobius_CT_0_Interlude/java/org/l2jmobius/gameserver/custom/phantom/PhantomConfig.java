@@ -216,6 +216,13 @@ public final class PhantomConfig
 	public static String MEMORY_PERSISTENCE_FILE = "data/phantom/state/phantom_memory.json";
 	public static int MEMORY_PERSISTENCE_FLUSH_SEC = 180;
 	
+	// Phase 6: Cognitive & tactical AI + stage-aware world populator.
+	public static boolean COGNITIVE_AI_ENABLED = true;
+	public static int UTILITY_COMMITMENT_SEC = 90;
+	public static boolean TACTICAL_PVP_FOCUS_ENABLED = true;
+	public static boolean SPOT_INTELLIGENCE_ENABLED = true;
+	public static String POPULATION_PRESET = "stage_living";
+	
 	// Server stages (Erica style).
 	public static boolean STAGE_ENABLED;
 	public static String STAGE_MODE;
@@ -506,6 +513,11 @@ public final class PhantomConfig
 		MEMORY_PERSISTENCE_ENABLED = c.getBoolean("MemoryPersistenceEnabled", true);
 		MEMORY_PERSISTENCE_FILE = c.getString("MemoryPersistenceFile", "data/phantom/state/phantom_memory.json").trim();
 		MEMORY_PERSISTENCE_FLUSH_SEC = Math.max(30, c.getInt("MemoryPersistenceFlushSec", 180));
+		COGNITIVE_AI_ENABLED = c.getBoolean("CognitiveAiEnabled", true);
+		UTILITY_COMMITMENT_SEC = Math.max(15, c.getInt("UtilityCommitmentSec", 90));
+		TACTICAL_PVP_FOCUS_ENABLED = c.getBoolean("TacticalPvpFocusEnabled", true);
+		SPOT_INTELLIGENCE_ENABLED = c.getBoolean("SpotIntelligenceEnabled", true);
+		POPULATION_PRESET = c.getString("PopulationPreset", "stage_living").trim().toLowerCase();
 		
 				PhantomEndgame.load(c);
 	}

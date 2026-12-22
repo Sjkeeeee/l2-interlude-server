@@ -26,6 +26,8 @@ import org.l2jmobius.gameserver.custom.phantom.PhantomParty;
 import org.l2jmobius.gameserver.custom.phantom.PhantomSpots;
 import org.l2jmobius.gameserver.custom.phantom.PhantomStage;
 import org.l2jmobius.gameserver.custom.phantom.PhantomStores;
+import org.l2jmobius.gameserver.custom.phantom.ai.PhantomUtilityPlanner;
+import org.l2jmobius.gameserver.custom.phantom.economy.PhantomCraftShopManager;
 import org.l2jmobius.gameserver.custom.phantom.social.PhantomRelationshipMemory;
 import org.l2jmobius.gameserver.entity.actor.Player;
 
@@ -161,6 +163,14 @@ public class GrokBrain implements PhantomChatBrain
 				case RETURN -> "возвращаешься в город по свитку";
 				default -> "стоишь в городе";
 			};
+			if (PhantomConfig.COGNITIVE_AI_ENABLED)
+			{
+				final String goalRu = PhantomUtilityPlanner.getInstance().describeCurrentGoalRu(me.getObjectId(), PhantomCraftShopManager.isCrafterClass(me.getPlayerClass()));
+				if ((goalRu != null) && !goalRu.isBlank())
+				{
+					activity = activity + " (цель: " + goalRu + ")";
+				}
+			}
 		}
 		String party = "";
 		if (event.kind() == ChatEvent.Kind.PARTY_INVITE)
