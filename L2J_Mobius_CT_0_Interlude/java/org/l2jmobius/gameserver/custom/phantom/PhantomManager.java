@@ -58,6 +58,7 @@ import org.l2jmobius.gameserver.custom.phantom.world.PhantomWorldPopulator;
 import org.l2jmobius.gameserver.custom.phantom.visual.PhantomCrestFactory;
 import org.l2jmobius.gameserver.custom.phantom.visual.PhantomPathHumanizer;
 import org.l2jmobius.gameserver.custom.phantom.visual.PhantomSpatialChoreography;
+import org.l2jmobius.gameserver.custom.stage.ServerStage;
 import org.l2jmobius.gameserver.data.sql.CharInfoTable;
 import org.l2jmobius.gameserver.data.xml.ExperienceData;
 import org.l2jmobius.gameserver.data.xml.InitialEquipmentData;
@@ -204,6 +205,11 @@ public final class PhantomManager
 		ThreadPool.scheduleAtFixedRate(PhantomPoliticsEngine.getInstance()::tick, 45_000L, 90_000L);
 		ThreadPool.scheduleAtFixedRate(PhantomSevenSignsManor.getInstance()::tick, 40_000L, 120_000L);
 		PhantomMemoryPersistence.getInstance().loadIfEnabled();
+		if (PhantomConfig.LEARNING_ENABLED)
+		{
+			// Restore history first, then discount it once on an actual stage change.
+			ServerStage.addStageListener(stage -> PhantomLearningEngine.getInstance().onStageChanged(ServerStage.name(stage)));
+		}
 		ThreadPool.scheduleAtFixedRate(PhantomProgressionEngine.getInstance()::tick, 10_000L, 5_000L);
 		ThreadPool.scheduleAtFixedRate(PhantomRaidBossCoordinator.getInstance()::tick, 35_000L, 15_000L);
 		ThreadPool.scheduleAtFixedRate(PhantomPartyRecruiter.getInstance()::tick, 25_000L, 5_000L);

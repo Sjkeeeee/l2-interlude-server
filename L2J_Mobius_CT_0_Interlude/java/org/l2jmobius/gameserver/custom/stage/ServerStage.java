@@ -229,15 +229,18 @@ public final class ServerStage
 				World.broadcastToAllOnlinePlayers(new ExShowScreenMessage("Стадия сервера: " + currentName() + (cap > 0 ? " (кап " + cap + ")" : ""), ExShowScreenMessage.TOP_CENTER, 8000));
 			}
 		}
-		for (IntConsumer listener : LISTENERS)
+		if (old != newStage)
 		{
-			try
+			for (IntConsumer listener : LISTENERS)
 			{
-				listener.accept(newStage);
-			}
-			catch (Exception e)
-			{
-				LOGGER.warning("ServerStage: listener failed: " + e.getMessage());
+				try
+				{
+					listener.accept(newStage);
+				}
+				catch (Exception e)
+				{
+					LOGGER.warning("ServerStage: listener failed: " + e.getMessage());
+				}
 			}
 		}
 	}
