@@ -126,6 +126,10 @@ public final class PhantomPhase11LearningTruthTest
 		second.cancelPendingLiveInvite(9993);
 		check("Failed offer frees its reservation for an immediate retry",
 			lfp.tryMatchLiveApplicant(9993, 52, PlayerClass.BISHOP, "+ биш", t0 + 1_002L, 2002) == second, "cancelled reservation");
+		check("The native answer from a different leader cannot close the reservation",
+			!lfp.finishLiveInvitation(2001, 9993, false) && second.hasPendingLiveInvite(9993), "unrelated answer");
+		check("A native refusal immediately releases the addressed reservation",
+			lfp.finishLiveInvitation(2002, 9993, false) && !second.hasPendingLiveInvite(9993) && !second.hasMember(9993), "refusal");
 		check("Explicit role is checked against the applicant class",
 			lfp.tryMatchLiveApplicant(9994, 52, PlayerClass.BISHOP, "+ танк", t0 + 1_003L, 2002) == null, "claimed role");
 		lfp.clear();
@@ -276,6 +280,17 @@ public final class PhantomPhase11LearningTruthTest
 			"Missing runtime recordStoreOutcome wiring");
 		
 		// Behavioral check on executed deal & store outcome
+		final var offers = new PhantomMarketPricing.ListingSnapshot();
+		final var firstAsk = new PhantomMarketPricing.ListedOffer(1, 1060, 60, PhantomMarketPricing.ObservationKind.SELL, true);
+		final var changedAsk = new PhantomMarketPricing.ListedOffer(1, 1060, 70, PhantomMarketPricing.ObservationKind.SELL, true);
+		final var otherAsk = new PhantomMarketPricing.ListedOffer(2, 1060, 70, PhantomMarketPricing.ObservationKind.SELL, true);
+		final var firstBid = new PhantomMarketPricing.ListedOffer(1, 1060, 70, PhantomMarketPricing.ObservationKind.BUY, true);
+		check("A standing ask is observed once, not again on every scan",
+			offers.replace(java.util.Set.of(firstAsk)).contains(firstAsk) && offers.replace(java.util.Set.of(firstAsk)).isEmpty(), "standing ask");
+		check("Changed prices, independent sellers and bids have distinct signals",
+			offers.replace(java.util.Set.of(changedAsk, otherAsk, firstBid)).size() == 3, "listing identities");
+		check("Closure produces no price signal; a later relist does",
+			offers.replace(java.util.Set.of()).isEmpty() && offers.replace(java.util.Set.of(changedAsk)).contains(changedAsk), "closure and relist");
 		final PhantomMarketPricing mp = PhantomMarketPricing.getInstance();
 		mp.recordExecutedDeal(1864, 150L, true);
 		le.recordStoreOutcome(1864, true);

@@ -857,6 +857,24 @@ public final class PhantomPartyRecruiter
 		return false;
 	}
 	
+	/** Mirrors the result of the native invitation, after the server has applied it. */
+	public boolean finishLiveInvitation(int leaderId, int applicantId, boolean joinedParty)
+	{
+		for (RecruitmentSession session : _sessions.values())
+		{
+			if ((session.getLeaderId() == leaderId) && session.hasPendingLiveInvite(applicantId))
+			{
+				if (joinedParty)
+				{
+					return confirmLiveApplicantJoined(session, applicantId);
+				}
+				session.cancelPendingLiveInvite(applicantId);
+				return true;
+			}
+		}
+		return false;
+	}
+
 	/** Phase 11: Reconciles pending live invites and active live members against the leader's actual {@link Party}. */
 	private void syncLivePartyMembership(RecruitmentSession s, long now)
 	{
@@ -919,6 +937,17 @@ public final class PhantomPartyRecruiter
 				continue;
 			}
 			
+			// A transferred leadership or vanished recruiter cannot authorize launch.
+			final Player recruiter = World.getPlayer(s.getLeaderId());
+			final Party recruitingParty = (recruiter != null) ? recruiter.getParty() : null;
+			if ((recruiter == null) || !recruiter.isOnline() || !PhantomManager.isPhantom(recruiter) || ((recruitingParty != null) && !recruitingParty.isLeader(recruiter)))
+			{
+				s.transition(RecruitmentState.CANCELLED, now);
+				sessionsCancelled.incrementAndGet();
+				_sessions.remove(s.getSessionId());
+				continue;
+			}
+
 			// Phase 11: Reconcile pending live invites & real Party membership before evaluating composition.
 			syncLivePartyMembership(s, now);
 			
