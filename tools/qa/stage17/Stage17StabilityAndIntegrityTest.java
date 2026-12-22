@@ -475,10 +475,27 @@ public class Stage17StabilityAndIntegrityTest
 				"expected=" + expectedAdena + ", mem=" + memAdena + ", db=" + dbAdena + ", swordDbCount=" + dbSwordA);
 
 			// 2. Atomic multi-player commit via ItemDatabaseTransaction
+			final AtomicInteger confirmedObservations = new AtomicInteger();
+			final AtomicInteger observerSawCommittedRows = new AtomicInteger();
 			ItemDatabaseTransaction.run(pA, pB, pA.getInventory(), pB.getInventory(), () ->
 			{
 				pA.getInventory().transferItem(ItemProcessType.TRANSFER, swordA.getObjectId(), 1, pB.getInventory(), pA, pB);
 				pB.getInventory().transferItem(ItemProcessType.TRANSFER, pB.getInventory().getAdenaInstance().getObjectId(), 12_000, pA.getInventory(), pB, pA);
+				ItemDatabaseTransaction.afterConfirmedCommit(() ->
+				{
+					confirmedObservations.incrementAndGet();
+					try
+					{
+						if (queryDbItemSum(pB.getObjectId(), 1) == 1 && queryDbItemSum(pB.getObjectId(), 57) == 8_000)
+						{
+							observerSawCommittedRows.incrementAndGet();
+						}
+					}
+					catch (Exception e)
+					{
+						throw new IllegalStateException(e);
+					}
+				});
 			});
 			final long dbAdenaAAfterTx = queryDbItemSum(pA.getObjectId(), 57); // 37,500 inv + 10,000 wh + 12,000 = 59,500
 			final long dbAdenaBAfterTx = queryDbItemSum(pB.getObjectId(), 57); // 8,000
@@ -487,6 +504,26 @@ public class Stage17StabilityAndIntegrityTest
 			check("MT17-023.item_db_transaction_atomic_commit",
 				(dbAdenaAAfterTx == 59_500) && (dbAdenaBAfterTx == 8_000) && (dbSwordBAfterTx == 1) && (dbSwordAAfterTx == 0),
 				"dbA=" + dbAdenaAAfterTx + ", dbB=" + dbAdenaBAfterTx + ", swordA=" + dbSwordAAfterTx + ", swordB=" + dbSwordBAfterTx);
+
+			check("MT17-023.trade_observer_sees_commit_once",
+				(confirmedObservations.get() == 1) && (observerSawCommittedRows.get() == 1)
+					&& !ItemDatabaseTransaction.afterConfirmedCommit(confirmedObservations::incrementAndGet),
+				"observations=" + confirmedObservations.get() + ", committed rows visible=" + observerSawCommittedRows.get());
+			boolean actionFailed = false;
+			try
+			{
+				ItemDatabaseTransaction.run(pA, pB, pA.getInventory(), pB.getInventory(), () ->
+				{
+					ItemDatabaseTransaction.afterConfirmedCommit(confirmedObservations::incrementAndGet);
+					throw new IllegalStateException("synthetic business abort with no inventory changes");
+				});
+			}
+			catch (IllegalStateException expected)
+			{
+				actionFailed = true;
+			}
+			check("MT17-023.aborted_action_not_observed", actionFailed && (confirmedObservations.get() == 1),
+				"observations=" + confirmedObservations.get());
 
 			// 3. Rollback / failure atomicity: mid-batch SQL failure on JDBC transaction must roll back all partial writes
 			boolean rolledBack = false;
@@ -526,6 +563,7 @@ public class Stage17StabilityAndIntegrityTest
 			check("MT17-023.db_snapshot_restore_consistent_no_dupes",
 				(restoredA.getAdena() == 49_500) && (restoredA.getSize() == 1) && (dbRowsA == 2),
 				"restoredInvAdena=" + restoredA.getAdena() + " (exp 49500), restoredSize=" + restoredA.getSize() + ", totalDbRowsA=" + dbRowsA);
+			verifyPhantomStoreHistory(pA, pB);
 		}
 		finally
 		{
@@ -539,6 +577,45 @@ public class Stage17StabilityAndIntegrityTest
 			}
 			pA.decayMe();
 			pB.decayMe();
+		}
+	}
+
+	@SuppressWarnings("unchecked")
+	private static void verifyPhantomStoreHistory(Player buyer, Player merchant) throws Exception
+	{
+		org.l2jmobius.gameserver.custom.phantom.PhantomConfig.load();
+		final var manager = org.l2jmobius.gameserver.custom.phantom.PhantomManager.getInstance();
+		final Field activeField = manager.getClass().getDeclaredField("_active");
+		activeField.setAccessible(true);
+		final var active = (java.util.Map<Integer, org.l2jmobius.gameserver.custom.phantom.PhantomBrain>) activeField.get(manager);
+		buyer.setOnlineStatus(true, false);
+		merchant.setOnlineStatus(true, false);
+		active.put(merchant.getObjectId(), new org.l2jmobius.gameserver.custom.phantom.PhantomBrain(merchant, "giran", false, false));
+		try
+		{
+			final var pair = new org.l2jmobius.gameserver.custom.phantom.social.PhantomSocialMemory.Pair(merchant.getObjectId(), buyer.getObjectId());
+			final var history = org.l2jmobius.gameserver.custom.phantom.social.PhantomSocialMemory.getInstance();
+			final var stack = merchant.getInventory().addItem(ItemProcessType.REWARD, 1864, 5, merchant, null);
+			final var listing = new org.l2jmobius.gameserver.network.holders.TradeList(merchant);
+			final var offered = listing.addItem(stack.getObjectId(), 5, 30);
+			final int before = history.recentCompletedTrades(pair, System.currentTimeMillis());
+			final int result = listing.privateStoreBuy(buyer, java.util.Set.of(new org.l2jmobius.gameserver.network.holders.RequestTrade(stack.getObjectId(), 1864, 2, 30)));
+			check("MT17-023.phantom_partial_store_history_once",
+				(offered != null) && (result == 0) && (history.recentCompletedTrades(pair, System.currentTimeMillis()) == before + 1)
+					&& (queryDbItemSum(buyer.getObjectId(), 1864) == 2) && (queryDbItemSum(merchant.getObjectId(), 1864) == 3)
+					&& (queryDbItemSum(buyer.getObjectId(), 57) == 59_440) && (queryDbItemSum(merchant.getObjectId(), 57) == 8_060),
+				"native partial purchase result=" + result + ", trades=" + history.recentCompletedTrades(pair, System.currentTimeMillis()));
+			final var expensive = new org.l2jmobius.gameserver.network.holders.TradeList(merchant);
+			expensive.addItem(stack.getObjectId(), 3, 100_000);
+			final int refused = expensive.privateStoreBuy(buyer, java.util.Set.of(new org.l2jmobius.gameserver.network.holders.RequestTrade(stack.getObjectId(), 1864, 1, 100_000)));
+			check("MT17-023.refused_store_not_learned", (refused != 0) && (history.recentCompletedTrades(pair, System.currentTimeMillis()) == before + 1),
+				"refused result=" + refused);
+		}
+		finally
+		{
+			active.remove(merchant.getObjectId());
+			merchant.setOnlineStatus(false, false);
+			buyer.setOnlineStatus(false, false);
 		}
 	}
 
@@ -777,14 +854,17 @@ public class Stage17StabilityAndIntegrityTest
 		final boolean stageDOk = "D".equalsIgnoreCase(stage.getProperty("StartStage", "").trim());
 
 		final Properties phantom = loadIni(dist.resolve("game/config/Custom/Phantom.ini"));
-		final boolean phantomOff = "False".equalsIgnoreCase(phantom.getProperty("Enabled", "").trim());
+		final boolean phantomReleaseOk = "True".equalsIgnoreCase(phantom.getProperty("Enabled", "").trim())
+			&& "60".equals(phantom.getProperty("AutoSpawnCount", "").trim())
+			&& "stage_living".equals(phantom.getProperty("PopulationPreset", "").trim())
+			&& "True".equalsIgnoreCase(phantom.getProperty("StrictX1Economy", "").trim());
 		final boolean grokEmpty = phantom.getProperty("GrokApiKey", "").trim().isEmpty();
 
 		final String gsSql = Files.readString(dist.resolve("db_installer/sql/login/gameservers.sql"), StandardCharsets.UTF_8);
 		final boolean gsSqlEmpty = !gsSql.toUpperCase(Locale.ROOT).contains("INSERT ");
 
-		check("MT17-026.l2dex_config_invariants", x1Ok && stageDOk && phantomOff && grokEmpty && gsSqlEmpty,
-			"x1=" + x1Ok + ", StartStage=D:" + stageDOk + ", PhantomOff=" + phantomOff + ", GrokEmpty=" + grokEmpty + ", gameserversSqlEmpty=" + gsSqlEmpty);
+		check("MT17-026.l2dex_config_invariants", x1Ok && stageDOk && phantomReleaseOk && grokEmpty && gsSqlEmpty,
+			"x1=" + x1Ok + ", StartStage=D:" + stageDOk + ", PhantomReleaseProfile=" + phantomReleaseOk + ", GrokEmpty=" + grokEmpty + ", gameserversSqlEmpty=" + gsSqlEmpty);
 
 		// 3. README_RU.txt UTF-8 BOM + pure CRLF & VERSIONS.txt
 		final byte[] readmeBytes = Files.readAllBytes(_repoRoot.resolve("windows-package/README_RU.txt"));

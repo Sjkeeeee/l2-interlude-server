@@ -388,8 +388,8 @@ public final class PhantomMemoryPersistence
 					if (item instanceof Map<?, ?> m)
 					{
 						final var pair = new PhantomSocialMemory.Pair(asInt(m.get("phantom"), 0), asInt(m.get("partner"), 0));
-						final var history = new PhantomSocialMemory.History(asInt(m.get("clears"), 0),
-							asLong(m.get("clearAt"), 0L), asLong(m.get("planUntil"), 0L), asLong(m.get("seenAt"), 0L));
+						final var history = new PhantomSocialMemory.History(asInt(m.get("clears"), 0), asInt(m.get("trades"), 0),
+							asLong(m.get("clearAt"), 0L), asLong(m.get("tradeAt"), 0L), asLong(m.get("planUntil"), 0L), asLong(m.get("checkInAt"), 0L), asLong(m.get("seenAt"), 0L));
 						PhantomSocialMemory.getInstance().restore(new PhantomSocialMemory.Snapshot(pair, history), now);
 					}
 				}
@@ -424,9 +424,9 @@ public final class PhantomMemoryPersistence
 			final var pair = snapshot.pair();
 			final var history = snapshot.history();
 			sb.append("{\"phantom\":").append(pair.phantomId()).append(",\"partner\":").append(pair.partnerId())
-				.append(",\"clears\":").append(history.clears())
-				.append(",\"clearAt\":").append(history.lastClearId()).append(",\"planUntil\":").append(history.partyPlanUntil())
-				.append(",\"seenAt\":").append(history.lastEventAt()).append('}');
+				.append(",\"clears\":").append(history.clears()).append(",\"trades\":").append(history.trades())
+				.append(",\"clearAt\":").append(history.lastClearId()).append(",\"tradeAt\":").append(history.lastTradeAt()).append(",\"planUntil\":").append(history.partyPlanUntil())
+				.append(",\"checkInAt\":").append(history.checkInAt()).append(",\"seenAt\":").append(history.lastEventAt()).append('}');
 		}
 		sb.append("],\n");
 		sb.append("  \"relationships\": [\n");

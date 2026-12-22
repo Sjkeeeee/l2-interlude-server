@@ -32,9 +32,19 @@ public final class PhantomPhase13SocialMemoryTest
 			final var loaded = PhantomSocialMemory.getInstance();
 			check(loaded.hasPartyPlan(accepted, now) && loaded.preference(accepted, now) == 0.0, "active plan restored, without unearned trust");
 			check(!loaded.hasPartyPlan(completed, now) && loaded.preference(completed, now) > 0.0, "proved clear restored with closed plan");
+			check(loaded.recentCompletedTrades(completed, now) == 2, "confirmed trade history restored independently of party trust");
+			check(loaded.checkInStatus(accepted, now) == PhantomSocialMemory.CheckIn.READY, "addressed check-in survives restart without automatic invitation");
 			return;
 		}
 		final var memory = new PhantomSocialMemory(2);
+		check(org.l2jmobius.gameserver.custom.phantom.social.PhantomPartyRecruiter.parseCheckInMinutes("буду через 2 минуты") == 2
+			&& org.l2jmobius.gameserver.custom.phantom.social.PhantomPartyRecruiter.parseCheckInMinutes("не буду через 2 минуты") == 0, "explicit check-in only");
+		check(memory.scheduleCheckIn(accepted, 2, now) && memory.checkInStatus(accepted, now + 60_000L) == PhantomSocialMemory.CheckIn.EARLY, "no early check-in");
+		check(memory.checkInStatus(accepted, now + 120_000L) == PhantomSocialMemory.CheckIn.READY
+			&& memory.checkInStatus(accepted, now + 240_000L) == PhantomSocialMemory.CheckIn.NONE
+			&& memory.checkInStatus(completed, now + 120_000L) == PhantomSocialMemory.CheckIn.NONE, "ready interval, expiry and correct partner");
+		memory.clearCheckIn(accepted);
+		check(memory.checkInStatus(accepted, now + 120_000L) == PhantomSocialMemory.CheckIn.NONE, "accepted appointment consumed once");
 		memory.recordPartyJoined(accepted, now);
 		check(memory.hasPartyPlan(accepted, now) && memory.preference(accepted, now) == 0.0, "a native join is only a plan");
 		check(!memory.hasPartyPlan(accepted, now + 16 * 60_000L) && memory.preference(accepted, now + 16 * 60_000L) == 0.0, "missed plan expires without blame");
@@ -50,9 +60,14 @@ public final class PhantomPhase13SocialMemoryTest
 		check(memory.snapshot(now + 4).size() == 2 && !memory.hasPartyPlan(accepted, now + 4), "bounded memory evicts oldest pair");
 
 		final var live = PhantomSocialMemory.getInstance();
-		live.recordPartyJoined(accepted, now - 1000);
+		live.recordPartyJoined(accepted, now - 123_000);
+		live.scheduleCheckIn(accepted, 2, now - 122_000);
 		live.recordPartyJoined(completed, now - 1000);
 		live.recordSharedClear(completed, now - 700, now - 500);
+		live.recordCompletedTrade(completed, now - 400);
+		live.recordCompletedTrade(completed, now - 350);
+		check(live.recentCompletedTrades(completed, now) == 2 && live.recentCompletedTrades(completed, now + 29 * DAY) == 0,
+			"trade observations age out separately");
 		final Path path = Files.createTempFile("phantom-social", ".json");
 		try
 		{
@@ -64,12 +79,12 @@ public final class PhantomPhase13SocialMemoryTest
 			{
 				child.destroyForcibly();
 			}
-			check(finished && child.exitValue() == 0, "three cold-load assertions passed");
+			check(finished && child.exitValue() == 0, "five cold-load assertions passed");
 		}
 		finally
 		{
 			Files.deleteIfExists(path);
 		}
-		System.out.println("Phase 13 social memory: " + (checks + 3) + " passed, 0 failed");
+		System.out.println("Phase 13 social memory: " + (checks + 5) + " passed, 0 failed");
 	}
 }

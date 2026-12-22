@@ -29,6 +29,9 @@ import org.l2jmobius.gameserver.config.GeneralConfig;
 import org.l2jmobius.gameserver.data.xml.ItemData;
 import org.l2jmobius.gameserver.entity.World;
 import org.l2jmobius.gameserver.entity.WorldObject;
+import org.l2jmobius.gameserver.custom.phantom.PhantomConfig;
+import org.l2jmobius.gameserver.custom.phantom.PhantomManager;
+import org.l2jmobius.gameserver.custom.phantom.social.PhantomSocialMemory;
 import org.l2jmobius.gameserver.entity.actor.Player;
 import org.l2jmobius.gameserver.entity.item.ItemTemplate;
 import org.l2jmobius.gameserver.entity.item.enums.ItemProcessType;
@@ -644,8 +647,13 @@ public class TradeList
 			final InventoryUpdate partnerIU = new InventoryUpdate();
 			
 			// Transfer items
-			partnerList.TransferItems(_owner, partnerIU, ownerIU);
-			TransferItems(partnerList.getOwner(), ownerIU, partnerIU);
+			final boolean hasTwoSides = (getItemCount() > 0) && (partnerList.getItemCount() > 0);
+			final boolean received = partnerList.TransferItems(_owner, partnerIU, ownerIU);
+			final boolean delivered = TransferItems(partnerList.getOwner(), ownerIU, partnerIU);
+			if (hasTwoSides && received && delivered)
+			{
+				observeTradeAfterCommit(_owner, partnerList.getOwner());
+			}
 			_owner.sendInventoryUpdate(ownerIU);
 			_partner.sendInventoryUpdate(partnerIU);
 			
@@ -830,7 +838,9 @@ public class TradeList
 		final InventoryUpdate playerIU = new InventoryUpdate();
 		final Item adenaItem = playerInventory.getAdenaInstance();
 		playerIU.addItem(adenaItem);
+		final int sellerAdenaBefore = ownerInventory.getAdena();
 		ownerInventory.addAdena(ItemProcessType.SELL, totalPrice, _owner, player);
+		final boolean creditedSeller = (long) ownerInventory.getAdena() - sellerAdenaBefore == totalPrice;
 		
 		// ownerIU.addItem(ownerInventory.getAdenaInstance());
 		boolean ok = true;
@@ -938,6 +948,10 @@ public class TradeList
 		// Send inventory update packet.
 		_owner.sendInventoryUpdate(ownerIU);
 		player.sendInventoryUpdate(playerIU);
+		if (ok && (delivered > 0) && creditedSeller)
+		{
+			observeTradeAfterCommit(_owner, player);
+		}
 		return ok ? 0 : 2;
 	}
 	
@@ -1130,6 +1144,7 @@ public class TradeList
 			player.sendPacket(msg);
 		}
 		
+		boolean paidSeller = false;
 		if (totalPrice > 0)
 		{
 			// Transfer adena
@@ -1140,9 +1155,11 @@ public class TradeList
 			}
 			
 			final Item adenaItem = ownerInventory.getAdenaInstance();
-			ownerInventory.reduceAdena(ItemProcessType.BUY, totalPrice, _owner, player);
+			final boolean debited = ownerInventory.reduceAdena(ItemProcessType.BUY, totalPrice, _owner, player);
 			ownerIU.addItem(adenaItem);
+			final int sellerBefore = playerInventory.getAdena();
 			playerInventory.addAdena(ItemProcessType.SELL, totalPrice, player, _owner);
+			paidSeller = debited && ((long) playerInventory.getAdena() - sellerBefore == totalPrice);
 			playerIU.addItem(playerInventory.getAdenaInstance());
 		}
 		
@@ -1153,6 +1170,38 @@ public class TradeList
 			player.sendInventoryUpdate(playerIU);
 		}
 		
+		if (ok && paidSeller)
+		{
+			observeTradeAfterCommit(_owner, player);
+		}
 		return ok;
+	}
+
+	private static void observeTradeAfterCommit(Player first, Player second)
+	{
+		if (!PhantomConfig.ENABLED || !PhantomConfig.RELATIONSHIP_ENABLED)
+		{
+			return;
+		}
+		final boolean firstPhantom = PhantomManager.isPhantom(first);
+		final boolean secondPhantom = PhantomManager.isPhantom(second);
+		if (firstPhantom || secondPhantom)
+		{
+			final int firstId = first.getObjectId();
+			final int secondId = second.getObjectId();
+			ItemDatabaseTransaction.afterConfirmedCommit(() ->
+			{
+				final long now = System.currentTimeMillis();
+				final PhantomSocialMemory history = PhantomSocialMemory.getInstance();
+				if (firstPhantom)
+				{
+					history.recordCompletedTrade(new PhantomSocialMemory.Pair(firstId, secondId), now);
+				}
+				if (secondPhantom)
+				{
+					history.recordCompletedTrade(new PhantomSocialMemory.Pair(secondId, firstId), now);
+				}
+			});
+		}
 	}
 }

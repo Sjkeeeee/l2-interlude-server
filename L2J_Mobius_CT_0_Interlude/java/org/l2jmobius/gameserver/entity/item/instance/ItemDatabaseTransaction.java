@@ -44,6 +44,7 @@ public final class ItemDatabaseTransaction
 	private static final Map<Integer, ReentrantLock> PLAYER_LOCKS = new ConcurrentHashMap<>();
 	
 	private final Map<Item, Boolean> _items = new IdentityHashMap<>();
+	private final List<Runnable> _confirmedObservers = new ArrayList<>();
 	
 	private ItemDatabaseTransaction()
 	{
@@ -79,16 +80,19 @@ public final class ItemDatabaseTransaction
 		
 		final ItemDatabaseTransaction transaction = new ItemDatabaseTransaction();
 		ACTIVE.set(transaction);
+		boolean completedAction = false;
+		boolean confirmed = false;
 		try
 		{
 			action.run();
+			completedAction = true;
 		}
 		finally
 		{
 			ACTIVE.remove();
 			try
 			{
-				transaction.commit(firstInventory, secondInventory);
+				confirmed = transaction.commit(firstInventory, secondInventory);
 			}
 			finally
 			{
@@ -98,7 +102,33 @@ public final class ItemDatabaseTransaction
 				}
 				lockA.unlock();
 			}
+			if (completedAction && confirmed)
+			{
+				for (Runnable observer : transaction._confirmedObservers)
+				{
+					try
+					{
+						observer.run();
+					}
+					catch (RuntimeException e)
+					{
+						LOGGER.log(Level.WARNING, "Trade observation failed after confirmed commit", e);
+					}
+				}
+			}
 		}
+	}
+
+	/** Observability only: drops the callback unless the enclosing item write is positively committed. */
+	public static boolean afterConfirmedCommit(Runnable observer)
+	{
+		final ItemDatabaseTransaction transaction = ACTIVE.get();
+		if ((transaction == null) || (observer == null))
+		{
+			return false;
+		}
+		transaction._confirmedObservers.add(observer);
+		return true;
 	}
 	
 	private static ReentrantLock lockFor(int objectId)
@@ -123,7 +153,7 @@ public final class ItemDatabaseTransaction
 		return true;
 	}
 	
-	private void commit(ItemContainer firstInventory, ItemContainer secondInventory)
+	private boolean commit(ItemContainer firstInventory, ItemContainer secondInventory)
 	{
 		final List<Item> items = new ArrayList<>(_items.keySet());
 		final Map<Item, Boolean> forces = new IdentityHashMap<>(_items);
@@ -151,13 +181,14 @@ public final class ItemDatabaseTransaction
 		
 		if (items.isEmpty())
 		{
-			return;
+			return false;
 		}
 		
 		// Deterministic order of item locks and row writes.
 		items.sort((a, b) -> Integer.compare(a.getObjectId(), b.getObjectId()));
 		
 		int locked = 0;
+		boolean confirmed = false;
 		try
 		{
 			for (Item item : items)
@@ -185,6 +216,7 @@ public final class ItemDatabaseTransaction
 				{
 					item.markDatabaseCommitted();
 				}
+				confirmed = true;
 			}
 			catch (ItemSqlBatch.Failure failure)
 			{
@@ -218,5 +250,6 @@ public final class ItemDatabaseTransaction
 				items.get(i).unlockDatabase();
 			}
 		}
+		return confirmed;
 	}
 }
