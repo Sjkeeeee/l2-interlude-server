@@ -90,10 +90,13 @@ public final class PhantomThreatAssessor
 			enemyPower *= 1.65;
 		}
 		
-		final double ratio = Math.max(0.0, Math.min(3.0, selfPower / enemyPower));
+		final PhantomLearningEngine le = PhantomLearningEngine.getInstance();
+		final double learnedRetreatRatio = le.getRetreatThresholdRatio(in.selfArchetype());
+		final double learnedAggBias = le.getAggressionBias(in.selfArchetype());
+		final double ratio = Math.max(0.0, Math.min(3.0, (selfPower / enemyPower) + learnedAggBias));
 		
-		// Critical HP or strongly passive persona -> disengage immediately.
-		if (in.selfHpRatio() < 0.28)
+		// Critical HP (adaptive learned retreat threshold) or strongly passive persona -> disengage immediately.
+		if (in.selfHpRatio() < learnedRetreatRatio)
 		{
 			return new Assessment(ratio, Verdict.DISENGAGE_RETREAT, "low_hp");
 		}

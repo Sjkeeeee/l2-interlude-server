@@ -8,7 +8,9 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
 
+import org.l2jmobius.gameserver.custom.phantom.PhantomConfig;
 import org.l2jmobius.gameserver.custom.phantom.PhantomSpots;
+import org.l2jmobius.gameserver.custom.phantom.world.PhantomInterludeAtlas;
 
 /**
  * Shared + per-phantom hunting spot intelligence and PK danger heatmap.
@@ -162,7 +164,18 @@ public final class PhantomSpotIntelligence
 		final double yieldBonus = Math.min(0.25, kills * 0.008);
 		final double crowdingPenalty = Math.max(0, occupants - 1) * 0.18;
 		final double pkPenalty = (danger * 0.45) + (personalAvoid ? 0.70 : 0.0);
-		return levelFit + yieldBonus - crowdingPenalty - pkPenalty;
+		double ucbBonus = 0.0;
+		if (PhantomConfig.LEARNING_ENABLED && (spotKey != null))
+		{
+			final PhantomLearningEngine le = PhantomLearningEngine.getInstance();
+			final int bracket = PhantomLearningEngine.levelBracket(phantomLevel);
+			final long totalVisits = le.getTotalArchetypeVisits("ANY", bracket);
+			if (totalVisits > 0L)
+			{
+				ucbBonus = Math.max(-0.35, Math.min(0.35, le.computeSpotUcbScore("ANY", bracket, spotKey, totalVisits) * 0.15));
+			}
+		}
+		return levelFit + yieldBonus + ucbBonus - crowdingPenalty - pkPenalty;
 	}
 	
 	/**
@@ -198,6 +211,42 @@ public final class PhantomSpotIntelligence
 		if (skippedHot && (best != null) && (getDecayedDanger(best.key(), now) < 0.5))
 		{
 			dangerMigrations.incrementAndGet();
+		}
+		return best;
+	}
+	
+	/**
+	 * Selects the best hunting spot from {@link PhantomInterludeAtlas} for the given phantom,
+	 * strictly bounded by {@code stageName} and weighted by UCB1 learned scores + danger heatmap.
+	 */
+	public PhantomInterludeAtlas.AtlasSpot selectBestAtlasSpot(int phantomId, int phantomLevel, String archetype, String stageName, long now)
+	{
+		final List<PhantomInterludeAtlas.AtlasSpot> candidates = PhantomInterludeAtlas.getSpotsForLevelAndStage(phantomLevel, stageName);
+		if (candidates.isEmpty())
+		{
+			return null;
+		}
+		final PhantomLearningEngine le = PhantomLearningEngine.getInstance();
+		final int bracket = PhantomLearningEngine.levelBracket(phantomLevel);
+		final long totalVisits = le.getTotalArchetypeVisits(archetype, bracket);
+		PhantomInterludeAtlas.AtlasSpot best = null;
+		double bestScore = Double.NEGATIVE_INFINITY;
+		for (PhantomInterludeAtlas.AtlasSpot s : candidates)
+		{
+			double sc = scoreSpot(phantomId, phantomLevel, s.id(), s.minLevel(), s.maxLevel(), -1, now);
+			if (PhantomConfig.LEARNING_ENABLED)
+			{
+				sc += le.computeSpotUcbScore(archetype, bracket, s.id(), totalVisits) * 0.25;
+			}
+			if ((archetype != null) && (archetype.equalsIgnoreCase(s.preferredArchetype()) || "ANY".equals(s.preferredArchetype())))
+			{
+				sc += 0.12;
+			}
+			if (sc > bestScore)
+			{
+				bestScore = sc;
+				best = s;
+			}
 		}
 		return best;
 	}

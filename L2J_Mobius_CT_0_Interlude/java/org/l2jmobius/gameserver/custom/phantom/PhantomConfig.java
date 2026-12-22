@@ -230,6 +230,11 @@ public final class PhantomConfig
 	public static int TRADE_NEGOTIATOR_COOLDOWN_SEC = 30;
 	public static boolean SPATIAL_CHOREOGRAPHY_ENABLED = true;
 	
+	// Phase 8: Self-learning adaptive AI, full D-S atlas & 7 epic boss tactics.
+	public static boolean LEARNING_ENABLED = true;
+	public static double LEARNING_RATE = 0.15;
+	public static double LEARNING_EXPLORE_C = 1.2;
+	
 	// Server stages (Erica style).
 	public static boolean STAGE_ENABLED;
 	public static String STAGE_MODE;
@@ -530,6 +535,9 @@ public final class PhantomConfig
 		TRADE_NEGOTIATOR_MAX_ADENA_PER_DEAL = Math.max(1_000L, c.getLong("TradeNegotiatorMaxAdenaPerDeal", 500_000L));
 		TRADE_NEGOTIATOR_COOLDOWN_SEC = Math.max(5, c.getInt("TradeNegotiatorCooldownSec", 30));
 		SPATIAL_CHOREOGRAPHY_ENABLED = c.getBoolean("SpatialChoreographyEnabled", true);
+		LEARNING_ENABLED = c.getBoolean("LearningEnabled", true);
+		LEARNING_RATE = Math.max(0.02, Math.min(0.50, c.getDouble("LearningRate", 0.15)));
+		LEARNING_EXPLORE_C = Math.max(0.1, Math.min(5.0, c.getDouble("LearningExploreC", 1.2)));
 		
 				PhantomEndgame.load(c);
 	}

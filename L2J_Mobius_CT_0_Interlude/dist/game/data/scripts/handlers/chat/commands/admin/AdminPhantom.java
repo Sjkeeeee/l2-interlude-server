@@ -35,6 +35,7 @@ public class AdminPhantom implements IAdminCommandHandler
 		"admin_phantom",
 		"admin_phantom_telemetry",
 		"admin_phantom_inspect",
+		"admin_phantom_learning",
 		"admin_phantom_spawn",
 		"admin_phantom_despawn",
 		"admin_phantom_info",
@@ -80,15 +81,24 @@ public class AdminPhantom implements IAdminCommandHandler
 					final Player target = World.getPlayer(st.nextToken());
 					sendHtml(activeChar, PhantomInspector.buildInspectHtml(target, manager.getBrain(target)));
 				}
+				else if ("learning".equals(sub))
+				{
+					sendHtml(activeChar, PhantomInspector.buildLearningHtml());
+				}
 				else
 				{
-					activeChar.sendSysMessage("Usage: //phantom telemetry | //phantom inspect <name>");
+					activeChar.sendSysMessage("Usage: //phantom telemetry | //phantom inspect <name> | //phantom learning");
 				}
 				break;
 			}
 			case "admin_phantom_telemetry":
 			{
 				sendHtml(activeChar, PhantomInspector.buildTelemetryHtml());
+				break;
+			}
+			case "admin_phantom_learning":
+			{
+				sendHtml(activeChar, PhantomInspector.buildLearningHtml());
 				break;
 			}
 			case "admin_phantom_inspect":

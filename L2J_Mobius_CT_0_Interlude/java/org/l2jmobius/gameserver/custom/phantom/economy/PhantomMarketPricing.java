@@ -13,6 +13,7 @@ import org.l2jmobius.gameserver.custom.phantom.PhantomConfig;
 import org.l2jmobius.gameserver.custom.phantom.PhantomEconomy;
 import org.l2jmobius.gameserver.custom.phantom.PhantomManager;
 import org.l2jmobius.gameserver.custom.phantom.PhantomPersona;
+import org.l2jmobius.gameserver.custom.phantom.ai.PhantomLearningEngine;
 import org.l2jmobius.gameserver.custom.phantom.PhantomStores;
 import org.l2jmobius.gameserver.custom.stage.ServerStage;
 import org.l2jmobius.gameserver.entity.World;
@@ -195,7 +196,8 @@ public final class PhantomMarketPricing
 			final long maxBound = Math.max(minBound, Math.round(safeBase * 2.20));
 			anchor = Math.max(minBound, Math.min(maxBound, blended));
 		}
-		final double spreadFactor = personaSellMultiplier(persona);
+		final double learnedBias = PhantomConfig.LEARNING_ENABLED ? PhantomLearningEngine.getInstance().getLearnedMarginBias(itemId) : 0.0;
+		final double spreadFactor = personaSellMultiplier(persona) * (1.0 + learnedBias);
 		return humanRound(Math.round(anchor * spreadFactor));
 	}
 	

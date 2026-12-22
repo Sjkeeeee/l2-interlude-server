@@ -1,0 +1,935 @@
+/*
+ * Phantom players for L2J Mobius CT_0 Interlude (Phase 8: Self-Learning Adaptive AI).
+ */
+package org.l2jmobius.gameserver.custom.phantom.ai;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicLong;
+
+import org.l2jmobius.gameserver.custom.phantom.PhantomConfig;
+import org.l2jmobius.gameserver.entity.actor.Creature;
+import org.l2jmobius.gameserver.entity.actor.Player;
+import org.l2jmobius.gameserver.entity.actor.enums.player.PlayerClass;
+
+/**
+ * Online self-learning engine for Phantom Players.
+ * <p>
+ * Combines five bounded, deterministic, thread-safe learning subsystems with zero external ML dependencies:
+ * <ol>
+ * <li><b>Combat Skill &amp; Matchup Q-Learning:</b> EMA Q-values in {@code [-1.0 .. +1.0]} per
+ * {@code (archetype, ruleName, matchupBucket)} mapped to a {@code [-25 .. +25]} priority delta in
+ * {@code PhantomCombatEngine}.</li>
+ * <li><b>Adaptive Survival Threshold Learning:</b> raises heal / defensive-CD / retreat HP thresholds and lowers
+ * aggression bias after deaths, and gently relaxes them after clean combat victories.</li>
+ * <li><b>UCB1 Spot Bandit Learning:</b> exploration + exploitation scoring per
+ * {@code (archetype, levelBracket, spotId)} wired into {@code PhantomSpotIntelligence}.</li>
+ * <li><b>Market Margin Learning:</b> per-{@code itemId} bounded margin bias {@code [-0.12 .. +0.12]} from sale
+ * velocity, wired into {@code PhantomMarketPricing}.</li>
+ * <li><b>Navigation Mistake Memory:</b> bounded LRU avoidance zones recorded when a phantom gets stuck or
+ * oscillates, queried by {@code PhantomPathHumanizer}.</li>
+ * </ol>
+ */
+public final class PhantomLearningEngine
+{
+	public static final int MAX_Q_ENTRIES = 4096;
+	public static final int MAX_SPOT_ENTRIES = 2048;
+	public static final int MAX_MARKET_ENTRIES = 1024;
+	public static final int MAX_AVOIDANCE_ZONES = 256;
+	public static final int DEFAULT_AVOIDANCE_RADIUS = 160;
+	public static final long AVOIDANCE_TTL_MS = 45L * 60_000L;
+	
+	public static final double MIN_HEAL_THRESHOLD_PCT = 45.0;
+	public static final double MAX_HEAL_THRESHOLD_PCT = 72.0;
+	public static final double MIN_DEF_CD_THRESHOLD_PCT = 30.0;
+	public static final double MAX_DEF_CD_THRESHOLD_PCT = 62.0;
+	public static final double MIN_RETREAT_THRESHOLD_PCT = 18.0;
+	public static final double MAX_RETREAT_THRESHOLD_PCT = 40.0;
+	public static final double MIN_AGGRESSION_BIAS = -0.25;
+	public static final double MAX_AGGRESSION_BIAS = 0.25;
+	public static final double MIN_MARKET_MARGIN_BIAS = -0.12;
+	public static final double MAX_MARKET_MARGIN_BIAS = 0.12;
+	
+	public static final class QEntry
+	{
+		private double _qValue;
+		private long _updates;
+		private long _lastUpdatedMs;
+		
+		public QEntry(double qValue, long updates, long lastUpdatedMs)
+		{
+			_qValue = clamp(qValue, -1.0, 1.0);
+			_updates = Math.max(0L, updates);
+			_lastUpdatedMs = lastUpdatedMs;
+		}
+		
+		public synchronized void update(double reward, double alpha, long nowMs)
+		{
+			final double r = clamp(reward, -1.0, 1.0);
+			_qValue = clamp(_qValue + (alpha * (r - _qValue)), -1.0, 1.0);
+			_updates++;
+			_lastUpdatedMs = nowMs;
+		}
+		
+		public synchronized double qValue()
+		{
+			return _qValue;
+		}
+		
+		public synchronized long updates()
+		{
+			return _updates;
+		}
+		
+		public synchronized long lastUpdatedMs()
+		{
+			return _lastUpdatedMs;
+		}
+	}
+	
+	public static final class SurvivalProfile
+	{
+		private double _healThresholdPct = 55.0;
+		private double _defensiveCdThresholdPct = 42.0;
+		private double _retreatThresholdPct = 26.0;
+		private double _aggressionBias = 0.0;
+		private long _deaths;
+		private long _victories;
+		
+		public SurvivalProfile()
+		{
+		}
+		
+		public SurvivalProfile(double healPct, double defCdPct, double retreatPct, double aggBias, long deaths, long victories)
+		{
+			_healThresholdPct = clamp(healPct, MIN_HEAL_THRESHOLD_PCT, MAX_HEAL_THRESHOLD_PCT);
+			_defensiveCdThresholdPct = clamp(defCdPct, MIN_DEF_CD_THRESHOLD_PCT, MAX_DEF_CD_THRESHOLD_PCT);
+			_retreatThresholdPct = clamp(retreatPct, MIN_RETREAT_THRESHOLD_PCT, MAX_RETREAT_THRESHOLD_PCT);
+			_aggressionBias = clamp(aggBias, MIN_AGGRESSION_BIAS, MAX_AGGRESSION_BIAS);
+			_deaths = Math.max(0L, deaths);
+			_victories = Math.max(0L, victories);
+		}
+		
+		public synchronized void onDeathMistake(boolean hadDefensiveCdUnused, double hpAtLastHealPct)
+		{
+			final double healBump = (hpAtLastHealPct < 45.0) ? 2.5 : 1.8;
+			final double defBump = hadDefensiveCdUnused ? 2.4 : 1.0;
+			_healThresholdPct = clamp(_healThresholdPct + healBump, MIN_HEAL_THRESHOLD_PCT, MAX_HEAL_THRESHOLD_PCT);
+			_defensiveCdThresholdPct = clamp(_defensiveCdThresholdPct + defBump, MIN_DEF_CD_THRESHOLD_PCT, MAX_DEF_CD_THRESHOLD_PCT);
+			_retreatThresholdPct = clamp(_retreatThresholdPct + 1.5, MIN_RETREAT_THRESHOLD_PCT, MAX_RETREAT_THRESHOLD_PCT);
+			_aggressionBias = clamp(_aggressionBias - 0.03, MIN_AGGRESSION_BIAS, MAX_AGGRESSION_BIAS);
+			_deaths++;
+		}
+		
+		public synchronized void onCombatVictory(boolean toughFight)
+		{
+			final double step = toughFight ? 1.0 : 0.5;
+			_healThresholdPct = clamp(_healThresholdPct - (0.35 * step), MIN_HEAL_THRESHOLD_PCT, MAX_HEAL_THRESHOLD_PCT);
+			_defensiveCdThresholdPct = clamp(_defensiveCdThresholdPct - (0.30 * step), MIN_DEF_CD_THRESHOLD_PCT, MAX_DEF_CD_THRESHOLD_PCT);
+			_retreatThresholdPct = clamp(_retreatThresholdPct - (0.25 * step), MIN_RETREAT_THRESHOLD_PCT, MAX_RETREAT_THRESHOLD_PCT);
+			_aggressionBias = clamp(_aggressionBias + (0.015 * step), MIN_AGGRESSION_BIAS, MAX_AGGRESSION_BIAS);
+			_victories++;
+		}
+		
+		public synchronized double healThresholdPct()
+		{
+			return _healThresholdPct;
+		}
+		
+		public synchronized double defensiveCdThresholdPct()
+		{
+			return _defensiveCdThresholdPct;
+		}
+		
+		public synchronized double retreatThresholdPct()
+		{
+			return _retreatThresholdPct;
+		}
+		
+		public synchronized double aggressionBias()
+		{
+			return _aggressionBias;
+		}
+		
+		public synchronized long deaths()
+		{
+			return _deaths;
+		}
+		
+		public synchronized long victories()
+		{
+			return _victories;
+		}
+	}
+	
+	public static final class SpotBanditEntry
+	{
+		private long _visits;
+		private double _avgXpPerMin;
+		private double _avgAdenaPerMin;
+		private double _deathRate;
+		private long _lastUpdatedMs;
+		
+		public SpotBanditEntry()
+		{
+		}
+		
+		public SpotBanditEntry(long visits, double avgXpPerMin, double avgAdenaPerMin, double deathRate, long lastUpdatedMs)
+		{
+			_visits = Math.max(0L, visits);
+			_avgXpPerMin = Math.max(0.0, avgXpPerMin);
+			_avgAdenaPerMin = Math.max(0.0, avgAdenaPerMin);
+			_deathRate = clamp(deathRate, 0.0, 1.0);
+			_lastUpdatedMs = lastUpdatedMs;
+		}
+		
+		public synchronized void record(double xpPerMin, double adenaPerMin, boolean died, long nowMs)
+		{
+			_visits++;
+			final double w = (_visits <= 1L) ? 1.0 : Math.max(0.12, 1.0 / _visits);
+			_avgXpPerMin = _avgXpPerMin + (w * (Math.max(0.0, xpPerMin) - _avgXpPerMin));
+			_avgAdenaPerMin = _avgAdenaPerMin + (w * (Math.max(0.0, adenaPerMin) - _avgAdenaPerMin));
+			_deathRate = clamp(_deathRate + (w * ((died ? 1.0 : 0.0) - _deathRate)), 0.0, 1.0);
+			_lastUpdatedMs = nowMs;
+		}
+		
+		public synchronized long visits()
+		{
+			return _visits;
+		}
+		
+		public synchronized double avgXpPerMin()
+		{
+			return _avgXpPerMin;
+		}
+		
+		public synchronized double avgAdenaPerMin()
+		{
+			return _avgAdenaPerMin;
+		}
+		
+		public synchronized double deathRate()
+		{
+			return _deathRate;
+		}
+		
+		public synchronized long lastUpdatedMs()
+		{
+			return _lastUpdatedMs;
+		}
+	}
+	
+	public static final class MarketMarginEntry
+	{
+		private double _marginBias;
+		private long _quickSales;
+		private long _slowListings;
+		private long _lastUpdatedMs;
+		
+		public MarketMarginEntry()
+		{
+		}
+		
+		public MarketMarginEntry(double marginBias, long quickSales, long slowListings, long lastUpdatedMs)
+		{
+			_marginBias = clamp(marginBias, MIN_MARKET_MARGIN_BIAS, MAX_MARKET_MARGIN_BIAS);
+			_quickSales = Math.max(0L, quickSales);
+			_slowListings = Math.max(0L, slowListings);
+			_lastUpdatedMs = lastUpdatedMs;
+		}
+		
+		public synchronized void record(boolean soldQuickly, long nowMs)
+		{
+			if (soldQuickly)
+			{
+				_marginBias = clamp(_marginBias + 0.015, MIN_MARKET_MARGIN_BIAS, MAX_MARKET_MARGIN_BIAS);
+				_quickSales++;
+			}
+			else
+			{
+				_marginBias = clamp(_marginBias - 0.015, MIN_MARKET_MARGIN_BIAS, MAX_MARKET_MARGIN_BIAS);
+				_slowListings++;
+			}
+			_lastUpdatedMs = nowMs;
+		}
+		
+		public synchronized double marginBias()
+		{
+			return _marginBias;
+		}
+		
+		public synchronized long quickSales()
+		{
+			return _quickSales;
+		}
+		
+		public synchronized long slowListings()
+		{
+			return _slowListings;
+		}
+		
+		public synchronized long lastUpdatedMs()
+		{
+			return _lastUpdatedMs;
+		}
+	}
+	
+	public static final class AvoidanceZone
+	{
+		private final int _x;
+		private final int _y;
+		private final int _z;
+		private final int _radius;
+		private int _failCount;
+		private long _lastSeenMs;
+		
+		public AvoidanceZone(int x, int y, int z, int radius, int failCount, long lastSeenMs)
+		{
+			_x = x;
+			_y = y;
+			_z = z;
+			_radius = Math.max(60, radius);
+			_failCount = Math.max(1, failCount);
+			_lastSeenMs = lastSeenMs;
+		}
+		
+		public synchronized void bump(long nowMs)
+		{
+			_failCount = Math.min(999, _failCount + 1);
+			_lastSeenMs = nowMs;
+		}
+		
+		public boolean contains(int x, int y, int z)
+		{
+			if (Math.abs(z - _z) > 300)
+			{
+				return false;
+			}
+			final long dx = (long) x - _x;
+			final long dy = (long) y - _y;
+			return ((dx * dx) + (dy * dy)) <= ((long) _radius * _radius);
+		}
+		
+		public int x()
+		{
+			return _x;
+		}
+		
+		public int y()
+		{
+			return _y;
+		}
+		
+		public int z()
+		{
+			return _z;
+		}
+		
+		public int radius()
+		{
+			return _radius;
+		}
+		
+		public synchronized int failCount()
+		{
+			return _failCount;
+		}
+		
+		public synchronized long lastSeenMs()
+		{
+			return _lastSeenMs;
+		}
+	}
+	
+	public record LastRuleCast(String archetype, String ruleName, String matchupBucket, long castMs)
+	{
+	}
+	
+	public record RankedQRule(String key, double qValue, int priorityBonus, long updates)
+	{
+	}
+	
+	public record RankedSpot(String key, long visits, double avgXpPerMin, double avgAdenaPerMin, double deathRate, double ucbScore)
+	{
+	}
+	
+	private final Map<String, QEntry> _qTable = new ConcurrentHashMap<>();
+	private final Map<String, SurvivalProfile> _survivalProfiles = new ConcurrentHashMap<>();
+	private final Map<String, SpotBanditEntry> _spotBandits = new ConcurrentHashMap<>();
+	private final Map<Integer, MarketMarginEntry> _marketMargins = new ConcurrentHashMap<>();
+	private final List<AvoidanceZone> _avoidanceZones = new ArrayList<>();
+	private final Map<Integer, LastRuleCast> _lastCastByPhantom = new ConcurrentHashMap<>();
+	
+	public final AtomicLong totalEpisodes = new AtomicLong();
+	public final AtomicLong deathsAnalyzed = new AtomicLong();
+	public final AtomicLong skillUpdates = new AtomicLong();
+	public final AtomicLong spotUpdates = new AtomicLong();
+	public final AtomicLong marketUpdates = new AtomicLong();
+	public final AtomicLong navMistakesRecorded = new AtomicLong();
+	
+	private PhantomLearningEngine()
+	{
+	}
+	
+	// =========================================================================
+	// 1. Combat Skill & Matchup Q-Learning
+	// =========================================================================
+	
+	public static String qKey(String archetype, String ruleName, String matchupBucket)
+	{
+		return normalizeTag(archetype) + "|" + normalizeTag(ruleName) + "|" + normalizeTag(matchupBucket);
+	}
+	
+	public void recordLastRuleCast(int phantomObjectId, String archetype, String ruleName, String matchupBucket, long nowMs)
+	{
+		if ((phantomObjectId <= 0) || (ruleName == null) || ruleName.isEmpty())
+		{
+			return;
+		}
+		_lastCastByPhantom.put(phantomObjectId, new LastRuleCast(normalizeTag(archetype), normalizeTag(ruleName), normalizeTag(matchupBucket), nowMs));
+	}
+	
+	public LastRuleCast getLastRuleCast(int phantomObjectId)
+	{
+		return _lastCastByPhantom.get(phantomObjectId);
+	}
+	
+	public void forgetPhantom(int phantomObjectId)
+	{
+		_lastCastByPhantom.remove(phantomObjectId);
+	}
+	
+	public void recordSkillOutcome(String archetype, String ruleName, String matchupBucket, double reward)
+	{
+		if (!PhantomConfig.LEARNING_ENABLED || (ruleName == null) || ruleName.isEmpty())
+		{
+			return;
+		}
+		final String key = qKey(archetype, ruleName, matchupBucket);
+		if (!_qTable.containsKey(key) && (_qTable.size() >= MAX_Q_ENTRIES))
+		{
+			return;
+		}
+		final long now = System.currentTimeMillis();
+		final double alpha = clamp(PhantomConfig.LEARNING_RATE, 0.02, 0.50);
+		_qTable.computeIfAbsent(key, k -> new QEntry(0.0, 0L, now)).update(reward, alpha, now);
+		skillUpdates.incrementAndGet();
+		totalEpisodes.incrementAndGet();
+	}
+	
+	public double getQValue(String archetype, String ruleName, String matchupBucket)
+	{
+		final QEntry e = _qTable.get(qKey(archetype, ruleName, matchupBucket));
+		return (e == null) ? 0.0 : e.qValue();
+	}
+	
+	/** Returns learned integer priority delta in {@code [-25 .. +25]} for {@code PhantomCombatEngine}. */
+	public int getRulePriorityBonus(String archetype, String ruleName, String matchupBucket)
+	{
+		if (!PhantomConfig.LEARNING_ENABLED || (ruleName == null) || ruleName.isEmpty())
+		{
+			return 0;
+		}
+		final QEntry e = _qTable.get(qKey(archetype, ruleName, matchupBucket));
+		if ((e == null) || (e.updates() == 0L))
+		{
+			return 0;
+		}
+		return (int) Math.max(-25L, Math.min(25L, Math.round(e.qValue() * 25.0)));
+	}
+	
+	// =========================================================================
+	// 2. Adaptive Survival Threshold Learning (Death Mistake Correction)
+	// =========================================================================
+	
+	public void recordDeathMistake(Player phantom, Creature killer, boolean hadDefensiveCdUnused, double hpAtLastHealPct)
+	{
+		if ((phantom == null) || !PhantomConfig.LEARNING_ENABLED)
+		{
+			return;
+		}
+		final String arch = resolveArchetype(phantom);
+		recordDeathMistake(arch, hadDefensiveCdUnused, hpAtLastHealPct);
+		
+		// Penalize the most recent combat rule if the phantom died shortly (< 12 s) after casting it.
+		final LastRuleCast last = _lastCastByPhantom.remove(phantom.getObjectId());
+		if ((last != null) && ((System.currentTimeMillis() - last.castMs()) <= 12_000L))
+		{
+			recordSkillOutcome(last.archetype(), last.ruleName(), last.matchupBucket(), (killer instanceof Player) ? -0.65 : -0.45);
+		}
+	}
+	
+	public void recordDeathMistake(String archetype, boolean hadDefensiveCdUnused, double hpAtLastHealPct)
+	{
+		if (!PhantomConfig.LEARNING_ENABLED)
+		{
+			return;
+		}
+		final String arch = normalizeTag(archetype);
+		_survivalProfiles.computeIfAbsent(arch, k -> new SurvivalProfile()).onDeathMistake(hadDefensiveCdUnused, hpAtLastHealPct);
+		deathsAnalyzed.incrementAndGet();
+		totalEpisodes.incrementAndGet();
+	}
+	
+	public void recordCombatVictory(Player phantom, boolean toughFight)
+	{
+		if ((phantom == null) || !PhantomConfig.LEARNING_ENABLED)
+		{
+			return;
+		}
+		final String arch = resolveArchetype(phantom);
+		recordCombatVictory(arch, toughFight);
+		
+		final LastRuleCast last = _lastCastByPhantom.get(phantom.getObjectId());
+		if ((last != null) && ((System.currentTimeMillis() - last.castMs()) <= 15_000L))
+		{
+			recordSkillOutcome(last.archetype(), last.ruleName(), last.matchupBucket(), toughFight ? 0.70 : 0.35);
+		}
+	}
+	
+	public void recordCombatVictory(String archetype, boolean toughFight)
+	{
+		if (!PhantomConfig.LEARNING_ENABLED)
+		{
+			return;
+		}
+		final String arch = normalizeTag(archetype);
+		_survivalProfiles.computeIfAbsent(arch, k -> new SurvivalProfile()).onCombatVictory(toughFight);
+		totalEpisodes.incrementAndGet();
+	}
+	
+	public SurvivalProfile getSurvivalProfile(String archetype)
+	{
+		return _survivalProfiles.computeIfAbsent(normalizeTag(archetype), k -> new SurvivalProfile());
+	}
+	
+	public double getRetreatThresholdRatio(String archetype)
+	{
+		if (!PhantomConfig.LEARNING_ENABLED)
+		{
+			return 0.28;
+		}
+		final SurvivalProfile p = _survivalProfiles.get(normalizeTag(archetype));
+		return (p == null) ? 0.28 : (p.retreatThresholdPct() / 100.0);
+	}
+	
+	public double getAggressionBias(String archetype)
+	{
+		if (!PhantomConfig.LEARNING_ENABLED)
+		{
+			return 0.0;
+		}
+		final SurvivalProfile p = _survivalProfiles.get(normalizeTag(archetype));
+		return (p == null) ? 0.0 : p.aggressionBias();
+	}
+	
+	// =========================================================================
+	// 3. UCB1 Spot Bandit Learning
+	// =========================================================================
+	
+	public static int levelBracket(int level)
+	{
+		return (Math.max(1, level) / 10) * 10;
+	}
+	
+	public static String spotBanditKey(String archetype, int levelBracket, String spotId)
+	{
+		return normalizeTag(archetype) + "|" + levelBracket + "|" + normalizeTag(spotId);
+	}
+	
+	public void recordSpotOutcome(String archetype, int levelBracket, String spotId, double xpPerMin, double adenaPerMin, boolean died)
+	{
+		if (!PhantomConfig.LEARNING_ENABLED || (spotId == null) || spotId.isEmpty())
+		{
+			return;
+		}
+		final String key = spotBanditKey(archetype, levelBracket, spotId);
+		if (!_spotBandits.containsKey(key) && (_spotBandits.size() >= MAX_SPOT_ENTRIES))
+		{
+			return;
+		}
+		final long now = System.currentTimeMillis();
+		_spotBandits.computeIfAbsent(key, k -> new SpotBanditEntry()).record(xpPerMin, adenaPerMin, died, now);
+		spotUpdates.incrementAndGet();
+		totalEpisodes.incrementAndGet();
+	}
+	
+	public long getTotalArchetypeVisits(String archetype, int levelBracket)
+	{
+		final String prefix = normalizeTag(archetype) + "|" + levelBracket + "|";
+		long total = 0L;
+		for (Map.Entry<String, SpotBanditEntry> e : _spotBandits.entrySet())
+		{
+			if (e.getKey().startsWith(prefix))
+			{
+				total += e.getValue().visits();
+			}
+		}
+		return total;
+	}
+	
+	/**
+	 * UCB1 exploration + exploitation score for a hunting spot.
+	 */
+	public double computeSpotUcbScore(String archetype, int levelBracket, String spotId, long totalArchetypeVisits)
+	{
+		if (!PhantomConfig.LEARNING_ENABLED || (spotId == null) || spotId.isEmpty())
+		{
+			return 0.0;
+		}
+		final double c = Math.max(0.1, PhantomConfig.LEARNING_EXPLORE_C);
+		final SpotBanditEntry entry = _spotBandits.get(spotBanditKey(archetype, levelBracket, spotId));
+		if ((entry == null) || (entry.visits() <= 0L))
+		{
+			// Optimistic exploration bonus for untried spots.
+			return 1.0 + c;
+		}
+		final double xpNorm = Math.min(2.0, entry.avgXpPerMin() / 1500.0);
+		final double adenaNorm = Math.min(2.0, entry.avgAdenaPerMin() / 2500.0);
+		final double reward = (xpNorm * 0.65) + (adenaNorm * 0.35);
+		final long nTotal = Math.max(entry.visits() + 1L, Math.max(2L, totalArchetypeVisits));
+		final double explore = c * Math.sqrt(Math.log(nTotal) / entry.visits());
+		final double deathPenalty = Math.min(1.5, entry.deathRate() * 1.4);
+		return reward + explore - deathPenalty;
+	}
+	
+	// =========================================================================
+	// 4. Market Margin Learning
+	// =========================================================================
+	
+	public void recordStoreOutcome(int itemId, boolean soldQuickly)
+	{
+		if (!PhantomConfig.LEARNING_ENABLED || (itemId <= 0))
+		{
+			return;
+		}
+		if (!_marketMargins.containsKey(itemId) && (_marketMargins.size() >= MAX_MARKET_ENTRIES))
+		{
+			return;
+		}
+		_marketMargins.computeIfAbsent(itemId, k -> new MarketMarginEntry()).record(soldQuickly, System.currentTimeMillis());
+		marketUpdates.incrementAndGet();
+		totalEpisodes.incrementAndGet();
+	}
+	
+	public double getLearnedMarginBias(int itemId)
+	{
+		if (!PhantomConfig.LEARNING_ENABLED || (itemId <= 0))
+		{
+			return 0.0;
+		}
+		final MarketMarginEntry e = _marketMargins.get(itemId);
+		return (e == null) ? 0.0 : e.marginBias();
+	}
+	
+	// =========================================================================
+	// 5. Navigation Mistake Memory (Avoidance Zones)
+	// =========================================================================
+	
+	public void recordNavigationMistake(int x, int y, int z)
+	{
+		recordNavigationMistake(x, y, z, System.currentTimeMillis());
+	}
+	
+	public void recordNavigationMistake(int x, int y, int z, long nowMs)
+	{
+		if (!PhantomConfig.LEARNING_ENABLED)
+		{
+			return;
+		}
+		synchronized (_avoidanceZones)
+		{
+			for (AvoidanceZone zone : _avoidanceZones)
+			{
+				if (zone.contains(x, y, z))
+				{
+					zone.bump(nowMs);
+					navMistakesRecorded.incrementAndGet();
+					totalEpisodes.incrementAndGet();
+					return;
+				}
+			}
+			if (_avoidanceZones.size() >= MAX_AVOIDANCE_ZONES)
+			{
+				_avoidanceZones.sort(Comparator.comparingLong(AvoidanceZone::lastSeenMs));
+				_avoidanceZones.remove(0);
+			}
+			_avoidanceZones.add(new AvoidanceZone(x, y, z, DEFAULT_AVOIDANCE_RADIUS, 1, nowMs));
+		}
+		navMistakesRecorded.incrementAndGet();
+		totalEpisodes.incrementAndGet();
+	}
+	
+	public boolean isNearAvoidanceZone(int x, int y, int z)
+	{
+		return isNearAvoidanceZone(x, y, z, System.currentTimeMillis());
+	}
+	
+	public boolean isNearAvoidanceZone(int x, int y, int z, long nowMs)
+	{
+		if (!PhantomConfig.LEARNING_ENABLED)
+		{
+			return false;
+		}
+		synchronized (_avoidanceZones)
+		{
+			for (AvoidanceZone zone : _avoidanceZones)
+			{
+				if (((nowMs - zone.lastSeenMs()) <= AVOIDANCE_TTL_MS) && zone.contains(x, y, z))
+				{
+					return true;
+				}
+			}
+		}
+		return false;
+	}
+	
+	public int pruneExpiredAvoidanceZones(long nowMs)
+	{
+		int removed = 0;
+		synchronized (_avoidanceZones)
+		{
+			final Iterator<AvoidanceZone> it = _avoidanceZones.iterator();
+			while (it.hasNext())
+			{
+				final AvoidanceZone z = it.next();
+				if ((nowMs - z.lastSeenMs()) > AVOIDANCE_TTL_MS)
+				{
+					it.remove();
+					removed++;
+				}
+			}
+		}
+		return removed;
+	}
+	
+	public int avoidanceZoneCount()
+	{
+		synchronized (_avoidanceZones)
+		{
+			return _avoidanceZones.size();
+		}
+	}
+	
+	// =========================================================================
+	// 6. Telemetry, Inspection & Persistence v2 Snapshots
+	// =========================================================================
+	
+	public long learningGeneration()
+	{
+		return 1L + (totalEpisodes.get() / 100L);
+	}
+	
+	public Map<String, QEntry> snapshotQTable()
+	{
+		return Collections.unmodifiableMap(_qTable);
+	}
+	
+	public Map<String, SurvivalProfile> snapshotSurvivalProfiles()
+	{
+		return Collections.unmodifiableMap(_survivalProfiles);
+	}
+	
+	public Map<String, SpotBanditEntry> snapshotSpotBandits()
+	{
+		return Collections.unmodifiableMap(_spotBandits);
+	}
+	
+	public Map<Integer, MarketMarginEntry> snapshotMarketMargins()
+	{
+		return Collections.unmodifiableMap(_marketMargins);
+	}
+	
+	public List<AvoidanceZone> snapshotAvoidanceZones()
+	{
+		synchronized (_avoidanceZones)
+		{
+			return new ArrayList<>(_avoidanceZones);
+		}
+	}
+	
+	public void restoreQEntry(String key, double qValue, long updates, long lastUpdatedMs)
+	{
+		if ((key == null) || key.isEmpty() || (_qTable.size() >= MAX_Q_ENTRIES))
+		{
+			return;
+		}
+		_qTable.put(key, new QEntry(qValue, updates, lastUpdatedMs));
+	}
+	
+	public void restoreSurvivalProfile(String archetype, double healPct, double defCdPct, double retreatPct, double aggBias, long deaths, long victories)
+	{
+		if ((archetype == null) || archetype.isEmpty())
+		{
+			return;
+		}
+		_survivalProfiles.put(normalizeTag(archetype), new SurvivalProfile(healPct, defCdPct, retreatPct, aggBias, deaths, victories));
+	}
+	
+	public void restoreSpotBandit(String key, long visits, double avgXpPerMin, double avgAdenaPerMin, double deathRate, long lastUpdatedMs)
+	{
+		if ((key == null) || key.isEmpty() || (_spotBandits.size() >= MAX_SPOT_ENTRIES))
+		{
+			return;
+		}
+		_spotBandits.put(key, new SpotBanditEntry(visits, avgXpPerMin, avgAdenaPerMin, deathRate, lastUpdatedMs));
+	}
+	
+	public void restoreMarketMargin(int itemId, double marginBias, long quickSales, long slowListings, long lastUpdatedMs)
+	{
+		if ((itemId <= 0) || (_marketMargins.size() >= MAX_MARKET_ENTRIES))
+		{
+			return;
+		}
+		_marketMargins.put(itemId, new MarketMarginEntry(marginBias, quickSales, slowListings, lastUpdatedMs));
+	}
+	
+	public void restoreAvoidanceZone(int x, int y, int z, int radius, int failCount, long lastSeenMs)
+	{
+		synchronized (_avoidanceZones)
+		{
+			if (_avoidanceZones.size() < MAX_AVOIDANCE_ZONES)
+			{
+				_avoidanceZones.add(new AvoidanceZone(x, y, z, radius, failCount, lastSeenMs));
+			}
+		}
+	}
+	
+	public void restoreCounters(long episodes, long deaths, long qUpd, long spotUpd, long mktUpd, long navUpd)
+	{
+		totalEpisodes.set(Math.max(0L, episodes));
+		deathsAnalyzed.set(Math.max(0L, deaths));
+		skillUpdates.set(Math.max(0L, qUpd));
+		spotUpdates.set(Math.max(0L, spotUpd));
+		marketUpdates.set(Math.max(0L, mktUpd));
+		navMistakesRecorded.set(Math.max(0L, navUpd));
+	}
+	
+	public List<RankedQRule> topLearnedRules(int limit)
+	{
+		final List<RankedQRule> list = new ArrayList<>();
+		for (Map.Entry<String, QEntry> e : _qTable.entrySet())
+		{
+			final double q = e.getValue().qValue();
+			list.add(new RankedQRule(e.getKey(), q, (int) Math.round(q * 25.0), e.getValue().updates()));
+		}
+		list.sort((a, b) -> Double.compare(Math.abs(b.qValue()), Math.abs(a.qValue())));
+		return list.subList(0, Math.min(Math.max(0, limit), list.size()));
+	}
+	
+	public List<RankedSpot> topLearnedSpots(int limit)
+	{
+		final List<RankedSpot> list = new ArrayList<>();
+		for (Map.Entry<String, SpotBanditEntry> e : _spotBandits.entrySet())
+		{
+			final String[] parts = e.getKey().split("\\|");
+			final String arch = parts.length > 0 ? parts[0] : "FIGHTER";
+			final int bracket = parts.length > 1 ? parseIntSafe(parts[1], 20) : 20;
+			final String spotId = parts.length > 2 ? parts[2] : e.getKey();
+			final long total = Math.max(2L, getTotalArchetypeVisits(arch, bracket));
+			final double score = computeSpotUcbScore(arch, bracket, spotId, total);
+			final SpotBanditEntry v = e.getValue();
+			list.add(new RankedSpot(e.getKey(), v.visits(), v.avgXpPerMin(), v.avgAdenaPerMin(), v.deathRate(), score));
+		}
+		list.sort((a, b) -> Double.compare(b.ucbScore(), a.ucbScore()));
+		return list.subList(0, Math.min(Math.max(0, limit), list.size()));
+	}
+	
+	public static String resolveArchetype(Player player)
+	{
+		if (player == null)
+		{
+			return "FIGHTER";
+		}
+		return resolveArchetype(player.getPlayerClass());
+	}
+	
+	public static String resolveArchetype(PlayerClass pc)
+	{
+		if (pc == null)
+		{
+			return "FIGHTER";
+		}
+		return switch (pc)
+		{
+			case HAWKEYE, SILVER_RANGER, PHANTOM_RANGER, SAGITTARIUS, MOONLIGHT_SENTINEL, GHOST_SENTINEL -> "ARCHER";
+			case TREASURE_HUNTER, PLAINS_WALKER, ABYSS_WALKER, ADVENTURER, WIND_RIDER, GHOST_HUNTER -> "DAGGER";
+			case SORCERER, SPELLSINGER, SPELLHOWLER, NECROMANCER, ARCHMAGE, MYSTIC_MUSE, STORM_SCREAMER, SOULTAKER -> "NUKER";
+			case BISHOP, ELDER, SHILLIEN_ELDER, CARDINAL, EVA_SAINT, SHILLIEN_SAINT -> "HEALER";
+			case PROPHET, OVERLORD, WARCRYER, HIEROPHANT, DOMINATOR, DOOMCRYER -> "BUFFER";
+			case SWORDSINGER, BLADEDANCER, SWORD_MUSE, SPECTRAL_DANCER -> "BARD";
+			case PALADIN, DARK_AVENGER, TEMPLE_KNIGHT, SHILLIEN_KNIGHT, PHOENIX_KNIGHT, HELL_KNIGHT, EVA_TEMPLAR, SHILLIEN_TEMPLAR -> "TANK";
+			case WARLOCK, ELEMENTAL_SUMMONER, PHANTOM_SUMMONER, ARCANA_LORD, ELEMENTAL_MASTER, SPECTRAL_MASTER -> "SUMMONER";
+			case BOUNTY_HUNTER, FORTUNE_SEEKER, SCAVENGER -> "SPOILER";
+			case WARSMITH, MAESTRO, ARTISAN -> "CRAFTER";
+			default -> pc.isMage() ? "NUKER" : "FIGHTER";
+		};
+	}
+	
+	public void clear()
+	{
+		_qTable.clear();
+		_survivalProfiles.clear();
+		_spotBandits.clear();
+		_marketMargins.clear();
+		synchronized (_avoidanceZones)
+		{
+			_avoidanceZones.clear();
+		}
+		_lastCastByPhantom.clear();
+		totalEpisodes.set(0L);
+		deathsAnalyzed.set(0L);
+		skillUpdates.set(0L);
+		spotUpdates.set(0L);
+		marketUpdates.set(0L);
+		navMistakesRecorded.set(0L);
+	}
+	
+	public String stats()
+	{
+		return "learn[gen=" + learningGeneration()
+			+ " ep=" + totalEpisodes.get()
+			+ " deaths=" + deathsAnalyzed.get()
+			+ " q=" + _qTable.size()
+			+ " spots=" + _spotBandits.size()
+			+ " mkt=" + _marketMargins.size()
+			+ " nav=" + avoidanceZoneCount() + "]";
+	}
+	
+	private static String normalizeTag(String s)
+	{
+		return (s == null) ? "UNKNOWN" : s.trim().toUpperCase().replace('|', '_');
+	}
+	
+	private static double clamp(double v, double min, double max)
+	{
+		return Math.max(min, Math.min(max, v));
+	}
+	
+	private static int parseIntSafe(String s, int def)
+	{
+		try
+		{
+			return Integer.parseInt(s);
+		}
+		catch (NumberFormatException e)
+		{
+			return def;
+		}
+	}
+	
+	public static PhantomLearningEngine getInstance()
+	{
+		return SingletonHolder.INSTANCE;
+	}
+	
+	private static class SingletonHolder
+	{
+		protected static final PhantomLearningEngine INSTANCE = new PhantomLearningEngine();
+	}
+}

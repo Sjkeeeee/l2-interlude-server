@@ -23,6 +23,7 @@ import org.l2jmobius.gameserver.custom.phantom.PhantomTuringGuard;
 import org.l2jmobius.gameserver.custom.phantom.PhantomWorld;
 import org.l2jmobius.gameserver.custom.phantom.chat.PhantomChat;
 import org.l2jmobius.gameserver.custom.phantom.combat.PhantomCombatEngine;
+import org.l2jmobius.gameserver.custom.phantom.endgame.PhantomEpicTactics;
 import org.l2jmobius.gameserver.custom.phantom.social.PhantomConstantPartyManager;
 import org.l2jmobius.gameserver.custom.phantom.social.PhantomConstantPartyManager.ConstantParty;
 import org.l2jmobius.gameserver.custom.phantom.social.PhantomConstantPartyManager.Role;
@@ -232,6 +233,10 @@ public final class PhantomRaidBossCoordinator
 				continue;
 			}
 			if ((busyCpIds != null) && busyCpIds.contains(cp.cpId()))
+			{
+				continue;
+			}
+			if (!PhantomEpicTactics.isLevelSafeForEpic(boss.bossId(), cp.averageLevel()))
 			{
 				continue;
 			}
@@ -480,8 +485,9 @@ public final class PhantomRaidBossCoordinator
 			final PhantomBrain brain = manager.getBrain(p);
 			final PhantomPersona persona = (brain != null) ? brain.getPersona() : PhantomPersona.of(p);
 			final var lod = (brain != null) ? brain.getLodTier() : org.l2jmobius.gameserver.custom.phantom.PhantomLodManager.LodTier.MICRO;
-			p.setTarget(boss);
-			PhantomCombatEngine.getInstance().execute(p, boss, persona, lod, false, now);
+			final org.l2jmobius.gameserver.entity.actor.Creature epicTarget = PhantomEpicTactics.resolveTacticalTarget(p, boss);
+			p.setTarget(epicTarget);
+			PhantomCombatEngine.getInstance().execute(p, epicTarget, persona, lod, false, now);
 		}
 	}
 	

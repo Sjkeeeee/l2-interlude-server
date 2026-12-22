@@ -169,7 +169,7 @@ public final class PhantomWorldPopulator
 	
 	private static String resolveTown(String preferred)
 	{
-		if ((preferred != null) && PhantomConfig.TOWNS.containsKey(preferred))
+		if ((preferred != null) && (PhantomConfig.TOWNS.containsKey(preferred) || (PhantomInterludeAtlas.getTownHub(preferred) != null)))
 		{
 			return preferred;
 		}

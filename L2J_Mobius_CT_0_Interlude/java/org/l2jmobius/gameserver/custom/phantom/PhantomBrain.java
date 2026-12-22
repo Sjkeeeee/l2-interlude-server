@@ -14,6 +14,7 @@ import org.l2jmobius.gameserver.ai.Intention;
 import org.l2jmobius.gameserver.custom.phantom.chat.ChatEvent;
 import org.l2jmobius.gameserver.custom.phantom.visual.PhantomSpatialChoreography;
 import org.l2jmobius.gameserver.custom.phantom.chat.PhantomChatRouter;
+import org.l2jmobius.gameserver.custom.phantom.ai.PhantomLearningEngine;
 import org.l2jmobius.gameserver.custom.phantom.ai.PhantomSpotIntelligence;
 import org.l2jmobius.gameserver.custom.phantom.ai.PhantomSupplyManager;
 import org.l2jmobius.gameserver.custom.phantom.ai.PhantomTacticalBrain;
@@ -422,6 +423,7 @@ public class PhantomBrain
 		}
 		PhantomConstantPartyManager.getInstance().removePhantom(_player.getObjectId());
 		PhantomTuringGuard.getInstance().removePhantom(_player.getObjectId());
+		PhantomLearningEngine.getInstance().forgetPhantom(_player.getObjectId());
 		_leader = null;
 	}
 	
@@ -446,6 +448,7 @@ public class PhantomBrain
 		_lodTier = PhantomLodManager.getInstance().evaluateAndRecord(_player, inPvp);
 		if (PhantomTuringGuard.getInstance().checkStuckOscillation(_player.getObjectId(), _player.getX(), _player.getY(), _walker.isActive(), _player.isInCombat(), now))
 		{
+			PhantomLearningEngine.getInstance().recordNavigationMistake(_player.getX(), _player.getY(), _player.getZ(), now);
 			_walker.clear();
 		}
 		try
@@ -1273,6 +1276,18 @@ public class PhantomBrain
 				{
 					PhantomSpotIntelligence.getInstance().recordKill(_spot.key());
 				}
+				if (PhantomConfig.LEARNING_ENABLED)
+				{
+					final PhantomLearningEngine le = PhantomLearningEngine.getInstance();
+					le.recordCombatVictory(_player, false);
+					if (_spot != null)
+					{
+						final String arch = PhantomLearningEngine.resolveArchetype(_player);
+						final int bracket = PhantomLearningEngine.levelBracket(_player.getLevel());
+						le.recordSpotOutcome(arch, bracket, _spot.key(), 450.0 + (_player.getLevel() * 25.0), 300.0 + (_player.getLevel() * 35.0), false);
+						le.recordSpotOutcome("ANY", bracket, _spot.key(), 450.0 + (_player.getLevel() * 25.0), 300.0 + (_player.getLevel() * 35.0), false);
+					}
+				}
 			}
 			releaseTarget();
 		}
@@ -1809,6 +1824,19 @@ public class PhantomBrain
 			_state = State.DEAD;
 			_deadSince = now;
 			_deaths++;
+			if (PhantomConfig.LEARNING_ENABLED)
+			{
+				final PhantomLearningEngine le = PhantomLearningEngine.getInstance();
+				final double hpRatio = (_player.getMaxHp() > 0) ? ((_player.getCurrentHp() * 100.0) / _player.getMaxHp()) : 0.0;
+				le.recordDeathMistake(_player, _pvpAttacker, false, hpRatio);
+				if (_spot != null)
+				{
+					final String arch = PhantomLearningEngine.resolveArchetype(_player);
+					final int bracket = PhantomLearningEngine.levelBracket(_player.getLevel());
+					le.recordSpotOutcome(arch, bracket, _spot.key(), 0.0, 0.0, true);
+					le.recordSpotOutcome("ANY", bracket, _spot.key(), 0.0, 0.0, true);
+				}
+			}
 			if ((_pvpAttacker != null) && (now < _pvpAttackerUntil))
 			{
 				if (PhantomConfig.RELATIONSHIP_ENABLED && !PhantomManager.isPhantom(_pvpAttacker))
