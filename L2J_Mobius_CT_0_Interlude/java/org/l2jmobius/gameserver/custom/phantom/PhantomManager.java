@@ -1249,7 +1249,7 @@ public final class PhantomManager
 		{
 			return;
 		}
-		if (PhantomPartyRecruiter.getInstance().onLivePlayerChat(sender, ChatType.WHISPER, text))
+		if (PhantomPartyRecruiter.getInstance().onLivePlayerChat(sender, ChatType.WHISPER, text, phantom.getObjectId()))
 		{
 			return;
 		}

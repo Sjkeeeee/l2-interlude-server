@@ -113,6 +113,23 @@ public final class PhantomPhase11LearningTruthTest
 			confirmed && sess.hasMember(9992) && (lfp.liveJoined.get() == 1) && (stateAfterAccept == RecruitmentState.LAUNCHING),
 			"confirmed=" + confirmed + " liveJoined=" + lfp.liveJoined.get() + " state=" + stateAfterAccept);
 		
+		// Two compatible announcements: a private application is scoped to its recipient.
+		lfp.clear();
+		final RecruitmentSession first = lfp.openSession(RecruitmentGoal.RAID_BOSS, 2001, "First", 52, PartyRole.TANK, rb.name(), rb.level(), rb, new Location(rb.x(), rb.y(), rb.z()), t0);
+		final RecruitmentSession second = lfp.openSession(RecruitmentGoal.RAID_BOSS, 2002, "Second", 52, PartyRole.TANK, rb.name(), rb.level(), rb, new Location(rb.x(), rb.y(), rb.z()), t0);
+		check("Two eligible public groups do not create an arbitrary invitation",
+			(lfp.tryMatchLiveApplicant(9993, 52, PlayerClass.BISHOP, "+ биш", t0 + 1_000L) == null)
+				&& (first.pendingLiveInviteCount() == 0) && (second.pendingLiveInviteCount() == 0), "ambiguous public application");
+		check("Whisper reserves the addressed leader only without joining",
+			(lfp.tryMatchLiveApplicant(9993, 52, PlayerClass.BISHOP, "+ биш", t0 + 1_001L, 2002) == second)
+				&& !first.hasPendingLiveInvite(9993) && second.hasPendingLiveInvite(9993) && !second.hasMember(9993), "private recipient");
+		second.cancelPendingLiveInvite(9993);
+		check("Failed offer frees its reservation for an immediate retry",
+			lfp.tryMatchLiveApplicant(9993, 52, PlayerClass.BISHOP, "+ биш", t0 + 1_002L, 2002) == second, "cancelled reservation");
+		check("Explicit role is checked against the applicant class",
+			lfp.tryMatchLiveApplicant(9994, 52, PlayerClass.BISHOP, "+ танк", t0 + 1_003L, 2002) == null, "claimed role");
+		lfp.clear();
+
 		// Live player AI command guard in RaidBossCoordinator
 		check("Bug #1l: RaidBossCoordinator NEVER commands live players (canAiCommandPlayer)",
 			!PhantomRaidBossCoordinator.canAiCommandPlayer(false, false)

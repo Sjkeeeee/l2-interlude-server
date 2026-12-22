@@ -384,7 +384,7 @@ public final class PhantomChatActionBridge
 			{
 				if (PhantomConfig.DYNAMIC_LFP_ENABLED)
 				{
-					PhantomPartyRecruiter.getInstance().onLivePlayerChat(sender, org.l2jmobius.gameserver.network.enums.ChatType.GENERAL, event.text());
+					PhantomPartyRecruiter.getInstance().onLivePlayerChat(sender, org.l2jmobius.gameserver.network.enums.ChatType.GENERAL, event.text(), phantom.getObjectId());
 				}
 			}
 			default ->
