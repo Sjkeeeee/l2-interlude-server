@@ -83,22 +83,30 @@ public final class RetailPlayerMenuLive {
         do{if(check.getAsBoolean())return true;Thread.sleep(60);}while(System.nanoTime()<end);
         return check.getAsBoolean();
     }
-    private static Monster mob(){
+    private static Monster mob(Player player){
         try{
             final Spawn s=new Spawn(20099);
-            s.setXYZ(X+60,Y,Z);
+            // This test measures experience, not pathfinding. Start in melee reach
+            // of this player object, including immediately after an SQL reload.
+            s.setXYZ(player.getX()+30,player.getY(),player.getZ());
             final Monster m=s.doSpawn(false).asMonster();s.stopRespawn();return m;
         }catch(Exception e){throw new IllegalStateException("native mob spawn fixture",e);}
     }
     private static void mobReward(Player p,boolean allow) throws Exception {
-        Monster m=mob();
+        Monster m=mob(p);
         try{
             long xp=p.getExp(),sp=p.getStat().getSp();
             ck(!p.isDead(),"D test player's HP not safe");
             p.setCurrentHp(p.getMaxHp()); // reset health between independent QA windows
             p.setTarget(m);
             p.getAI().setIntentionAttack(m);
-            ck(await(()->m.isDead()||p.isDead(),18000)&&m.isDead()&&!p.isDead(),"native timed attacks must kill the monster");
+            if (!await(()->m.isDead()||p.isDead(),18000) || !m.isDead() || p.isDead()) {
+                throw new AssertionError("native timed attacks must kill the monster: playerHp=" + p.getCurrentHp()
+                    + ", mobHp=" + m.getCurrentHp() + ", player=" + p.getLocation() + ", mob=" + m.getLocation()
+                    + ", intention=" + p.getAI().getIntention() + ", attacking=" + p.isAttackingNow()
+                    + ", skillsDisabled=" + p.isAllSkillsDisabled() + ", controlBlocked=" + p.isControlBlocked()
+                    + ", weaponEquipped=" + (p.getActiveWeaponInstance() != null));
+            }
             ck(await(()->p.getStat().getSp()>sp,2000),"real NPC death and SP reward required");
             long dx=p.getExp()-xp, ds=p.getStat().getSp()-sp;
             ck(allow?dx>0:dx==0,"mob XP award wrong");
@@ -167,7 +175,7 @@ public final class RetailPlayerMenuLive {
         ck(p.isExpGainDisabled(),"personal validated HTML action did not lock");
         long xp=p.getExp(); ck(!p.getStat().addExp(500)&&p.getExp()==xp,"direct earned XP bypassed lock");
         mobReward(p,false); lockedQuest(p);questTurnIn(p,false);
-        Monster killer=mob();
+        Monster killer=mob(p);
         try{
             long pre=p.getExp();
             ck(p.doDie(killer)&&p.isDead(),"native controlled PvE death");

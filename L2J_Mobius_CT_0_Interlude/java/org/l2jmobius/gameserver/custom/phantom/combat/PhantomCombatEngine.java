@@ -12,6 +12,7 @@ import java.util.concurrent.atomic.AtomicLong;
 
 import org.l2jmobius.gameserver.custom.phantom.PhantomLodManager.LodTier;
 import org.l2jmobius.gameserver.custom.phantom.PhantomConfig;
+import org.l2jmobius.gameserver.custom.phantom.PhantomManager;
 import org.l2jmobius.gameserver.custom.phantom.PhantomPersona;
 import org.l2jmobius.gameserver.custom.phantom.ai.PhantomLearningEngine;
 import org.l2jmobius.gameserver.custom.phantom.ai.PhantomTacticalBrain;
@@ -88,6 +89,12 @@ public final class PhantomCombatEngine
 			{
 				continue;
 			}
+			final PhantomLearningEngine le = PhantomLearningEngine.getInstance();
+			final boolean nativeEvidence = PhantomConfig.LEARNING_ENABLED && !isPvp && "PVE".equals(matchupBucket)
+				&& !phantom.isInParty() && PhantomManager.isPhantom(phantom)
+				&& (effectiveTarget instanceof org.l2jmobius.gameserver.entity.actor.instance.Monster monster) && !monster.isRaid() && !monster.isMinion();
+			final var receipt = nativeEvidence ? le.startCombatReceipt(phantom.getObjectId(), effectiveTarget.getObjectId(),
+				rule.referencedSkillIds(), archetype, rule.name(), matchupBucket, now) : null;
 			if (rule.action().execute(ctx))
 			{
 				if (rule.cooldownMs() > 0L)
@@ -100,15 +107,11 @@ public final class PhantomCombatEngine
 				}
 				if (PhantomConfig.LEARNING_ENABLED)
 				{
-					final PhantomLearningEngine le = PhantomLearningEngine.getInstance();
 					le.recordLastRuleCast(phantom.getObjectId(), archetype, rule.name(), matchupBucket, now);
-					if (rule.priority() >= CombatRule.PRIORITY_DEFENSIVE)
-					{
-						le.recordSkillOutcome(archetype, rule.name(), matchupBucket, 0.15);
-					}
 				}
 				return true;
 			}
+			le.cancelCombatReceipt(phantom.getObjectId(), receipt);
 		}
 		return false;
 	}

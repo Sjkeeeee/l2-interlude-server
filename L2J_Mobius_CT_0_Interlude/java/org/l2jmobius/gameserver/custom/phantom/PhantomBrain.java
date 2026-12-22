@@ -1672,7 +1672,6 @@ public class PhantomBrain
 				}
 				if (PhantomConfig.LEARNING_ENABLED)
 				{
-					PhantomLearningEngine.getInstance().recordCombatVictory(_player, false);
 					if ((_spot != null) && (_spotSessionStartMs > 0L) && ((now - _spotSessionStartMs) >= 60_000L))
 					{
 						flushSpotSession(now, false);

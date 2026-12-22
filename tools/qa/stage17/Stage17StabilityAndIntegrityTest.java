@@ -655,6 +655,7 @@ public class Stage17StabilityAndIntegrityTest
 					&& (goal.paid() == 10_000) && (queryDbItemSum(spoiler.getObjectId(), 2503) == 1) && (queryDbItemSum(merchant.getObjectId(), 2503) == 0)
 					&& (queryDbItemSum(spoiler.getObjectId(), 57) == 1_990_000),
 				"result=" + trade + ", goal=" + goal);
+			verifyCombatReceiptWithNativeHp(spoiler);
 		}
 		finally
 		{
@@ -669,6 +670,33 @@ public class Stage17StabilityAndIntegrityTest
 				ps.executeUpdate();
 			}
 			spoiler.decayMe();
+		}
+	}
+
+	private static void verifyCombatReceiptWithNativeHp(Player phantom)
+	{
+		final var learning = org.l2jmobius.gameserver.custom.phantom.ai.PhantomLearningEngine.getInstance();
+		final var template = org.l2jmobius.gameserver.data.xml.NpcData.getInstance().getTemplate(20002);
+		final var target = new org.l2jmobius.gameserver.entity.actor.instance.Monster(template);
+		final var skill = org.l2jmobius.gameserver.data.xml.SkillData.getInstance().getSkill(3, 1);
+		target.setMustRewardExpSp(false);
+		target.spawnMe(10030, 10030, 0);
+		target.setCurrentHp(target.getMaxHp());
+		final String rule = "qa_native_power_strike";
+		final var arch = org.l2jmobius.gameserver.custom.phantom.ai.PhantomLearningEngine.resolveArchetype(phantom);
+		try
+		{
+			learning.startCombatReceipt(phantom.getObjectId(), target.getObjectId(), new int[] { skill.getId() }, arch, rule, "PVE", System.currentTimeMillis());
+			check("MT17-023.native_skill_request_alone_not_rewarded", learning.getQValue(arch, rule, "PVE") == 0.0, "intent without native effect");
+			target.reduceCurrentHp(target.getCurrentHp() + 1, phantom, true, false, skill);
+			check("MT17-023.native_skill_hp_and_kill_credit_once",
+				target.isDead() && (target.getCurrentHp() == 0.0) && (learning.getQValue(arch, rule, "PVE") > 0),
+				"dead=" + target.isDead() + ", HP=" + target.getCurrentHp() + ", maxHP=" + target.getMaxHp() + ", skill Q=" + learning.getQValue(arch, rule, "PVE"));
+		}
+		finally
+		{
+			learning.forgetPhantom(phantom.getObjectId());
+			target.decayMe();
 		}
 	}
 
