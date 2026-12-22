@@ -1354,6 +1354,15 @@ public class PhantomBrain
 			return;
 		}
 		final boolean liveLeader = !PhantomManager.isPhantom(leader);
+		if (!liveLeader && party.isLeader(leader) && !_player.isIn7sDungeon() && PhantomCatacombTask.isBrandedTrip(leader))
+		{
+			final PhantomBrandedRoute.Entry entry = PhantomBrandedRoute.approachEntry(_player, _walker);
+			if (entry == PhantomBrandedRoute.Entry.DENIED)
+			{
+				stopFollow(now, true, true);
+			}
+			return;
+		}
 		final Monster attacker = findMobAttacker();
 		if (liveLeader && (now > _partyUntil) && (attacker == null) && !_player.isInCombat())
 		{

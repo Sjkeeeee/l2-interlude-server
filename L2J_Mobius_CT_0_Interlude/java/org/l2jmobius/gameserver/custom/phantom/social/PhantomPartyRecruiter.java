@@ -18,6 +18,7 @@ import java.util.concurrent.atomic.AtomicLong;
 import org.l2jmobius.commons.util.Rnd;
 import org.l2jmobius.gameserver.custom.phantom.PhantomBrain;
 import org.l2jmobius.gameserver.custom.phantom.PhantomCatacombTask;
+import org.l2jmobius.gameserver.custom.phantom.PhantomBrandedRoute;
 import org.l2jmobius.gameserver.custom.phantom.PhantomConfig;
 import org.l2jmobius.gameserver.custom.phantom.PhantomManager;
 import org.l2jmobius.gameserver.custom.phantom.PhantomTuringGuard;
@@ -370,7 +371,9 @@ public final class PhantomPartyRecruiter
 				return (_memberIds.size() >= MIN_VIABLE_PARTY_SIZE) && hasTank && hasHealer;
 			}
 			final boolean hasPuller = _filledRoles.getOrDefault(PartyRole.PULLER, 0) >= 1;
-			return (_memberIds.size() >= MIN_VIABLE_PARTY_SIZE) && hasPuller && hasHealer;
+			final boolean branded = PhantomBrandedRoute.isRoom(_targetLocation);
+			return (_memberIds.size() >= (branded ? 3 : MIN_VIABLE_PARTY_SIZE)) && hasPuller && hasHealer
+				&& (!branded || (_filledRoles.getOrDefault(PartyRole.DD, 0) >= 1));
 		}
 		
 		public synchronized boolean isFullForGoal()
@@ -873,9 +876,9 @@ public final class PhantomPartyRecruiter
 			{
 				continue;
 			}
-			// Interior coordinates are not teleport destinations. Recruit only for rooms reachable locally.
+			// Branded is the validated native-gate route; other spots still require a local interior party.
 			final List<CataSpot> catas = PhantomSevenSignsManor.eligibleCatacombs(p.getLevel(), maxGrade).stream()
-				.filter(spot -> PhantomCatacombTask.isLocalRoom(p, spot.location()))
+				.filter(spot -> PhantomCatacombTask.isLocalRoom(p, catacombTarget(spot)))
 				.toList();
 			if (catas.isEmpty())
 			{
@@ -883,13 +886,18 @@ public final class PhantomPartyRecruiter
 			}
 			final CataSpot spot = catas.get(Rnd.get(catas.size()));
 			final long now = System.currentTimeMillis();
-			final RecruitmentSession s = openSession(RecruitmentGoal.CATACOMB_TRAIN, p.getObjectId(), p.getName(), p.getLevel(), PartyRole.PULLER, spot.nameRu(), p.getLevel(), null, spot.location(), now);
+			final RecruitmentSession s = openSession(RecruitmentGoal.CATACOMB_TRAIN, p.getObjectId(), p.getName(), p.getLevel(), PartyRole.PULLER, spot.nameRu(), p.getLevel(), null, catacombTarget(spot), now);
 			sendRecruitmentShout(s, p, now);
 			return s;
 		}
 		return null;
 	}
 	
+	private static Location catacombTarget(CataSpot spot)
+	{
+		return "cata-branded".equals(spot.key()) ? PhantomBrandedRoute.room() : spot.location();
+	}
+
 	/**
 	 * Phase 11: Confirms a live player's membership in a recruitment session ONLY once they are verified
 	 * inside the leader's real {@link Party} (also usable in deterministic tests).
