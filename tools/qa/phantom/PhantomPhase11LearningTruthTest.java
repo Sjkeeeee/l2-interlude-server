@@ -113,6 +113,27 @@ public final class PhantomPhase11LearningTruthTest
 			confirmed && sess.hasMember(9992) && (lfp.liveJoined.get() == 1) && (stateAfterAccept == RecruitmentState.LAUNCHING),
 			"confirmed=" + confirmed + " liveJoined=" + lfp.liveJoined.get() + " state=" + stateAfterAccept);
 		
+		// Two compatible announcements: a private application is scoped to its recipient.
+		lfp.clear();
+		final RecruitmentSession first = lfp.openSession(RecruitmentGoal.RAID_BOSS, 2001, "First", 52, PartyRole.TANK, rb.name(), rb.level(), rb, new Location(rb.x(), rb.y(), rb.z()), t0);
+		final RecruitmentSession second = lfp.openSession(RecruitmentGoal.RAID_BOSS, 2002, "Second", 52, PartyRole.TANK, rb.name(), rb.level(), rb, new Location(rb.x(), rb.y(), rb.z()), t0);
+		check("Two eligible public groups do not create an arbitrary invitation",
+			(lfp.tryMatchLiveApplicant(9993, 52, PlayerClass.BISHOP, "+ биш", t0 + 1_000L) == null)
+				&& (first.pendingLiveInviteCount() == 0) && (second.pendingLiveInviteCount() == 0), "ambiguous public application");
+		check("Whisper reserves the addressed leader only without joining",
+			(lfp.tryMatchLiveApplicant(9993, 52, PlayerClass.BISHOP, "+ биш", t0 + 1_001L, 2002) == second)
+				&& !first.hasPendingLiveInvite(9993) && second.hasPendingLiveInvite(9993) && !second.hasMember(9993), "private recipient");
+		second.cancelPendingLiveInvite(9993);
+		check("Failed offer frees its reservation for an immediate retry",
+			lfp.tryMatchLiveApplicant(9993, 52, PlayerClass.BISHOP, "+ биш", t0 + 1_002L, 2002) == second, "cancelled reservation");
+		check("The native answer from a different leader cannot close the reservation",
+			!lfp.finishLiveInvitation(2001, 9993, false) && second.hasPendingLiveInvite(9993), "unrelated answer");
+		check("A native refusal immediately releases the addressed reservation",
+			lfp.finishLiveInvitation(2002, 9993, false) && !second.hasPendingLiveInvite(9993) && !second.hasMember(9993), "refusal");
+		check("Explicit role is checked against the applicant class",
+			lfp.tryMatchLiveApplicant(9994, 52, PlayerClass.BISHOP, "+ танк", t0 + 1_003L, 2002) == null, "claimed role");
+		lfp.clear();
+
 		// Live player AI command guard in RaidBossCoordinator
 		check("Bug #1l: RaidBossCoordinator NEVER commands live players (canAiCommandPlayer)",
 			!PhantomRaidBossCoordinator.canAiCommandPlayer(false, false)
@@ -168,6 +189,16 @@ public final class PhantomPhase11LearningTruthTest
 			(Math.abs(spotA.netAdenaPerMin() - 700.0) < 0.01) && (Math.abs(spotB.netAdenaPerMin() - 3500.0) < 0.01) && (spotB.netAdenaPerMin() > spotA.netAdenaPerMin()),
 			"spotA=" + spotA + " spotB=" + spotB);
 		
+		final SpotProfitabilitySample light = PhantomBrain.computeSpotProfitability(5_000L, 3_000L, 1_000L, 500L, 300_000L);
+		final SpotProfitabilitySample heavy = PhantomBrain.computeSpotProfitability(5_000L, 3_000L, 1_000L, 4_500L, 300_000L);
+		check("Same receipts, higher consumption yields a strictly lower signed spot result",
+			(light.netAdenaPerMin() == 700.0) && (heavy.netAdenaPerMin() == -100.0)
+				&& (light.xpPerMin() == heavy.xpPerMin()), "light=" + light + " heavy=" + heavy);
+		final var losingSpot = new PhantomLearningEngine.SpotBanditEntry(1L, 1_000.0, -100.0, 0.0, t0);
+		losingSpot.record(1_000.0, -200.0, false, t0 + 1_000L);
+		check("Learning and restart restore keep a negative farming sample negative",
+			losingSpot.avgAdenaPerMin() < -100.0, "net=" + losingSpot.avgAdenaPerMin());
+
 		final String brainSource = Files.readString(Path.of("L2J_Mobius_CT_0_Interlude/java/org/l2jmobius/gameserver/custom/phantom/PhantomBrain.java"), StandardCharsets.UTF_8);
 		check("Bug #3c: Synthetic formulas 450.0 + (_player.getLevel() * 25.0) & 300.0 + (_player.getLevel() * 35.0) removed from PhantomBrain.java",
 			!brainSource.contains("450.0 + (_player.getLevel() * 25.0)") && !brainSource.contains("300.0 + (_player.getLevel() * 35.0)"),
@@ -249,6 +280,17 @@ public final class PhantomPhase11LearningTruthTest
 			"Missing runtime recordStoreOutcome wiring");
 		
 		// Behavioral check on executed deal & store outcome
+		final var offers = new PhantomMarketPricing.ListingSnapshot();
+		final var firstAsk = new PhantomMarketPricing.ListedOffer(1, 1060, 60, PhantomMarketPricing.ObservationKind.SELL, true);
+		final var changedAsk = new PhantomMarketPricing.ListedOffer(1, 1060, 70, PhantomMarketPricing.ObservationKind.SELL, true);
+		final var otherAsk = new PhantomMarketPricing.ListedOffer(2, 1060, 70, PhantomMarketPricing.ObservationKind.SELL, true);
+		final var firstBid = new PhantomMarketPricing.ListedOffer(1, 1060, 70, PhantomMarketPricing.ObservationKind.BUY, true);
+		check("A standing ask is observed once, not again on every scan",
+			offers.replace(java.util.Set.of(firstAsk)).contains(firstAsk) && offers.replace(java.util.Set.of(firstAsk)).isEmpty(), "standing ask");
+		check("Changed prices, independent sellers and bids have distinct signals",
+			offers.replace(java.util.Set.of(changedAsk, otherAsk, firstBid)).size() == 3, "listing identities");
+		check("Closure produces no price signal; a later relist does",
+			offers.replace(java.util.Set.of()).isEmpty() && offers.replace(java.util.Set.of(changedAsk)).contains(changedAsk), "closure and relist");
 		final PhantomMarketPricing mp = PhantomMarketPricing.getInstance();
 		mp.recordExecutedDeal(1864, 150L, true);
 		le.recordStoreOutcome(1864, true);

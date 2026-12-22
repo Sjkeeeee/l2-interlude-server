@@ -668,23 +668,31 @@ public final class PhantomPartyRecruiter
 	 */
 	public RecruitmentSession tryMatchLiveApplicant(int playerId, int playerLevel, PlayerClass playerClass, String text, long nowMs)
 	{
+		return tryMatchLiveApplicant(playerId, playerLevel, playerClass, text, nowMs, 0);
+	}
+
+	/** A positive recipient id scopes a private application to that exact leader. */
+	public RecruitmentSession tryMatchLiveApplicant(int playerId, int playerLevel, PlayerClass playerClass, String text, long nowMs, int recipientLeaderId)
+	{
 		final ApplyIntent intent = parseApplyIntent(text);
 		if (!intent.matched())
 		{
 			return null;
 		}
+		RecruitmentSession selected = null;
+		PartyRole selectedRole = null;
 		for (RecruitmentSession s : _sessions.values())
 		{
-			if (s.getState() != RecruitmentState.RECRUITING)
+			if (s.hasPendingLiveInvite(playerId) || s.hasMember(playerId))
+			{
+				return null;
+			}
+			if ((s.getState() != RecruitmentState.RECRUITING) || ((recipientLeaderId > 0) && (s.getLeaderId() != recipientLeaderId)) || !isLevelCompatible(playerLevel, s.getLeaderLevel(), s.getTargetLevel()))
 			{
 				continue;
 			}
-			if (s.hasMember(playerId) || !isLevelCompatible(playerLevel, s.getLeaderLevel(), s.getTargetLevel()))
-			{
-				continue;
-			}
-			final PartyRole role = (intent.requestedRole() != null) ? intent.requestedRole() : classifyRole(playerClass, s.getGoal());
-			if (!s.needsRole(role))
+			final PartyRole role = classifyRole(playerClass, s.getGoal());
+			if (((intent.requestedRole() != null) && (intent.requestedRole() != role)) || !s.needsRole(role))
 			{
 				continue;
 			}
@@ -693,22 +701,32 @@ public final class PhantomPartyRecruiter
 			{
 				continue;
 			}
-			s._invitedLiveIds.put(playerId, nowMs);
-			// Phase 11: Record ONLY as a pending invite — NEVER count as joined until real Party membership is confirmed!
-			if (s.addPendingLiveInvite(playerId, role, nowMs))
+			if (selected != null)
 			{
-				return s;
+				// Ambiguous public application: never invite from an arbitrary group.
+				return null;
 			}
+			selected = s;
+			selectedRole = role;
 		}
-		return null;
+		return ((selected != null) && selected.addPendingLiveInvite(playerId, selectedRole, nowMs)) ? selected : null;
 	}
-	
+
 	/**
 	 * Live server chat hook called from {@link PhantomManager#onPlayerChat} and {@link PhantomManager#onWhisper}.
 	 * Handles Shout, Trade, General, and Whisper {@code +} applications from live players and sends a real {@link Party} invite.
 	 */
 	public boolean onLivePlayerChat(Player sender, ChatType chatType, String text)
 	{
+		return onLivePlayerChat(sender, chatType, text, 0);
+	}
+
+	public boolean onLivePlayerChat(Player sender, ChatType chatType, String text, int recipientLeaderId)
+	{
+		if ((chatType == ChatType.WHISPER) && (recipientLeaderId <= 0))
+		{
+			return false;
+		}
 		if (!PhantomConfig.DYNAMIC_LFP_ENABLED || (sender == null) || PhantomManager.getInstance().isPhantom(sender) || sender.isInParty() || sender.isProcessingRequest() || _sessions.isEmpty())
 		{
 			return false;
@@ -718,32 +736,35 @@ public final class PhantomPartyRecruiter
 			return false;
 		}
 		final long now = System.currentTimeMillis();
-		final RecruitmentSession matched = tryMatchLiveApplicant(sender.getObjectId(), sender.getLevel(), sender.getPlayerClass(), text, now);
+		final RecruitmentSession matched = tryMatchLiveApplicant(sender.getObjectId(), sender.getLevel(), sender.getPlayerClass(), text, now, recipientLeaderId);
 		if (matched == null)
 		{
 			return false;
 		}
 		final Player leader = World.getPlayer(matched.getLeaderId());
-		if ((leader == null) || !leader.isOnline() || leader.isDead())
+		if ((leader == null) || !leader.isOnline() || leader.isDead() || !PhantomManager.isPhantom(leader))
 		{
+			matched.cancelPendingLiveInvite(sender.getObjectId());
 			return false;
 		}
-		// Send authentic Mobius Interlude party invite to live player.
+		// Native request must actually be registered before any success message is sent.
 		final Party existing = leader.getParty();
 		final PartyDistributionType dist = (existing != null) ? existing.getDistributionType() : PartyDistributionType.RANDOM;
+		if (((existing != null) && (!existing.isLeader(leader) || (existing.getMemberCount() >= MAX_PARTY_SIZE))) || !leader.offerPartyInvitation(sender, existing, dist))
+		{
+			matched.cancelPendingLiveInvite(sender.getObjectId());
+			return false;
+		}
 		if (existing != null)
 		{
-			if (existing.isLeader(leader) && (existing.getMemberCount() < MAX_PARTY_SIZE) && leader.offerPartyInvitation(sender, existing, dist))
-			{
-				existing.setPendingInvitation(true);
-				sender.sendPacket(new AskJoinParty(leader.getName(), dist));
-			}
+			existing.setPendingInvitation(true);
 		}
-		else if (leader.offerPartyInvitation(sender, null, dist))
+		else
 		{
 			leader.setPartyDistributionType(dist);
-			sender.sendPacket(new AskJoinParty(leader.getName(), dist));
 		}
+		matched._invitedLiveIds.put(sender.getObjectId(), now);
+		sender.sendPacket(new AskJoinParty(leader.getName(), dist));
 		// Warm short reply naming remaining missing roles.
 		final Map<PartyRole, Integer> missing = matched.getMissingRoles();
 		final String reply;
@@ -836,6 +857,24 @@ public final class PhantomPartyRecruiter
 		return false;
 	}
 	
+	/** Mirrors the result of the native invitation, after the server has applied it. */
+	public boolean finishLiveInvitation(int leaderId, int applicantId, boolean joinedParty)
+	{
+		for (RecruitmentSession session : _sessions.values())
+		{
+			if ((session.getLeaderId() == leaderId) && session.hasPendingLiveInvite(applicantId))
+			{
+				if (joinedParty)
+				{
+					return confirmLiveApplicantJoined(session, applicantId);
+				}
+				session.cancelPendingLiveInvite(applicantId);
+				return true;
+			}
+		}
+		return false;
+	}
+
 	/** Phase 11: Reconciles pending live invites and active live members against the leader's actual {@link Party}. */
 	private void syncLivePartyMembership(RecruitmentSession s, long now)
 	{
@@ -898,6 +937,17 @@ public final class PhantomPartyRecruiter
 				continue;
 			}
 			
+			// A transferred leadership or vanished recruiter cannot authorize launch.
+			final Player recruiter = World.getPlayer(s.getLeaderId());
+			final Party recruitingParty = (recruiter != null) ? recruiter.getParty() : null;
+			if ((recruiter == null) || !recruiter.isOnline() || !PhantomManager.isPhantom(recruiter) || ((recruitingParty != null) && !recruitingParty.isLeader(recruiter)))
+			{
+				s.transition(RecruitmentState.CANCELLED, now);
+				sessionsCancelled.incrementAndGet();
+				_sessions.remove(s.getSessionId());
+				continue;
+			}
+
 			// Phase 11: Reconcile pending live invites & real Party membership before evaluating composition.
 			syncLivePartyMembership(s, now);
 			

@@ -20,6 +20,8 @@
  */
 package org.l2jmobius.gameserver.network.clientpackets;
 
+import org.l2jmobius.gameserver.custom.phantom.PhantomManager;
+import org.l2jmobius.gameserver.custom.phantom.social.PhantomPartyRecruiter;
 import org.l2jmobius.gameserver.entity.actor.Player;
 import org.l2jmobius.gameserver.entity.groups.Party;
 import org.l2jmobius.gameserver.entity.groups.matching.PartyMatchRoom;
@@ -64,6 +66,13 @@ public class RequestAnswerJoinParty extends ClientPacket
 				invitation.party().setPendingInvitation(false);
 			}
 			invitation.finish();
+			final Player recruiter = invitation.requester();
+			if (PhantomManager.isPhantom(recruiter) && !PhantomManager.isPhantom(player))
+			{
+				final Party actualParty = recruiter.getParty();
+				final boolean joined = (_response == 1) && (actualParty != null) && (actualParty == player.getParty()) && actualParty.containsPlayer(player);
+				PhantomPartyRecruiter.getInstance().finishLiveInvitation(recruiter.getObjectId(), player.getObjectId(), joined);
+			}
 		}
 	}
 

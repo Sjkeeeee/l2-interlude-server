@@ -79,6 +79,7 @@ import org.l2jmobius.gameserver.config.custom.PvpAnnounceConfig;
 import org.l2jmobius.gameserver.config.custom.PvpRewardItemConfig;
 import org.l2jmobius.gameserver.config.custom.PvpTitleColorConfig;
 import org.l2jmobius.gameserver.config.custom.RebirthConfig;
+import org.l2jmobius.gameserver.custom.phantom.PhantomManager;
 import org.l2jmobius.gameserver.custom.stage.ServerStage;
 import org.l2jmobius.gameserver.data.enums.CategoryType;
 import org.l2jmobius.gameserver.data.holders.AccessLevel;
@@ -3113,6 +3114,10 @@ public class Player extends Playable
 		if (count > 0)
 		{
 			_inventory.addAdena(process, count, this, reference);
+			if (isFarmReceipt(process))
+			{
+				PhantomManager.onFarmInventoryReceipt(this, Inventory.ADENA_ID, Math.min(count, getAdena() - currentAdena));
+			}
 			
 			// Send update packet.
 			if (count == getAdena())
@@ -3270,6 +3275,11 @@ public class Player extends Playable
 		return true;
 	}
 	
+	private static boolean isFarmReceipt(ItemProcessType process)
+	{
+		return (process == ItemProcessType.LOOT) || (process == ItemProcessType.PICKUP) || (process == ItemProcessType.SWEEP);
+	}
+
 	/**
 	 * Adds item to inventory and send a Server->Client InventoryUpdate packet to the Player.
 	 * @param process : ItemProcessType identifier of process triggering this action
@@ -3306,7 +3316,11 @@ public class Player extends Playable
 				sendPacket(sm);
 			}
 			
-			// Add the item to inventory.
+			// Account only the actual inventory delta for a phantom receiving world loot.
+			final boolean track = isFarmReceipt(process) && !item.isQuestItem() && PhantomManager.isPhantom(this);
+			final int receivedId = item.getId();
+			final int requested = item.getCount();
+			final int before = track ? _inventory.getInventoryItemCount(receivedId, -1) : 0;
 			final Item newitem = _inventory.addItem(process, item, this, reference);
 			
 			// Send inventory update packet.
@@ -3327,6 +3341,10 @@ public class Player extends Playable
 			else if (CursedWeaponsManager.getInstance().isCursed(newitem.getId()))
 			{
 				CursedWeaponsManager.getInstance().activate(this, newitem);
+			}
+			if (track)
+			{
+				PhantomManager.onFarmInventoryReceipt(this, receivedId, Math.min(requested, _inventory.getInventoryItemCount(receivedId, -1) - before));
 			}
 		}
 	}
@@ -3413,6 +3431,8 @@ public class Player extends Playable
 			else
 			{
 				// Add the item to inventory.
+				final boolean track = isFarmReceipt(process) && !item.isQuestItem() && PhantomManager.isPhantom(this);
+				final int before = track ? _inventory.getInventoryItemCount(itemId, -1) : 0;
 				final Item createdItem = _inventory.addItem(process, itemId, count, this, reference);
 				if (enchantLevel > -1)
 				{
@@ -3441,6 +3461,10 @@ public class Player extends Playable
 					CursedWeaponsManager.getInstance().activate(this, createdItem);
 				}
 				
+				if (track)
+				{
+					PhantomManager.onFarmInventoryReceipt(this, itemId, Math.min(count, _inventory.getInventoryItemCount(itemId, -1) - before));
+				}
 				return createdItem;
 			}
 		}
@@ -3495,6 +3519,11 @@ public class Player extends Playable
 			return false;
 		}
 		
+		if (process == ItemProcessType.NONE)
+		{
+			PhantomManager.onFarmSupplyConsumed(this, item.getId(), count);
+		}
+
 		// Send inventory update packet.
 		final InventoryUpdate playerIU = new InventoryUpdate();
 		playerIU.addItem(destoyedItem);
@@ -3599,6 +3628,11 @@ public class Player extends Playable
 			return false;
 		}
 		
+		if (process == ItemProcessType.NONE)
+		{
+			PhantomManager.onFarmSupplyConsumed(this, itemId, removeCount);
+		}
+
 		// Send inventory update packet.
 		final InventoryUpdate playerIU = new InventoryUpdate();
 		playerIU.addItem(item);
@@ -6302,7 +6336,10 @@ public class Player extends Playable
 		else
 		{
 			// Destroy entire item and save to database.
-			_inventory.destroyItem(ItemProcessType.NONE, arrows, this, null);
+			if (_inventory.destroyItem(ItemProcessType.NONE, arrows, this, null) != null)
+			{
+				PhantomManager.onFarmSupplyConsumed(this, arrows.getId(), 1);
+			}
 			_inventory.unEquipItemInSlot(Inventory.PAPERDOLL_LHAND);
 			_arrowItem = null;
 			sendItemList(false);
@@ -6310,6 +6347,7 @@ public class Player extends Playable
 		}
 		
 		final InventoryUpdate iu = new InventoryUpdate();
+		PhantomManager.onFarmSupplyConsumed(this, arrows.getId(), 1);
 		iu.addModifiedItem(arrows);
 		sendInventoryUpdate(iu);
 	}

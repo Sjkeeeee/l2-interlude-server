@@ -4,7 +4,9 @@
 package org.l2jmobius.gameserver.custom.phantom.economy;
 
 import java.util.Arrays;
+import java.util.LinkedHashSet;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
 
@@ -52,6 +54,26 @@ public final class PhantomMarketPricing
 		EXECUTED_DEAL
 	}
 	
+	/** One ask/bid at a seller and price, independent of how many stacks were listed. */
+	public record ListedOffer(int shopOwnerId, int itemId, int price, ObservationKind kind, boolean live)
+	{
+	}
+
+	public static final class ListingSnapshot
+	{
+		private Set<ListedOffer> _previous = Set.of();
+
+		public Set<ListedOffer> replace(Set<ListedOffer> scanned)
+		{
+			final Set<ListedOffer> changed = new LinkedHashSet<>(scanned);
+			changed.removeAll(_previous);
+			_previous = Set.copyOf(scanned);
+			return changed;
+		}
+	}
+
+	private final ListingSnapshot _listingSnapshot = new ListingSnapshot();
+
 	private static final class Bucket
 	{
 		private final long[] _ring = new long[RING_CAPACITY];
@@ -452,7 +474,7 @@ public final class PhantomMarketPricing
 	/**
 	 * Periodic world scan: observes prices from active live and phantom private stores and refreshes town mix stats.
 	 */
-	public void tick()
+	public synchronized void tick()
 	{
 		if (!PhantomConfig.DYNAMIC_ECONOMY_ENABLED)
 		{
@@ -460,6 +482,7 @@ public final class PhantomMarketPricing
 		}
 		_scans.incrementAndGet();
 		final Map<String, int[]> counts = new ConcurrentHashMap<>();
+		final Set<ListedOffer> scanned = new LinkedHashSet<>();
 		try
 		{
 			for (Player player : World.getPlayers())
@@ -482,7 +505,7 @@ public final class PhantomMarketPricing
 						{
 							if ((item != null) && (item.getItem() != null))
 							{
-								observePrice(item.getItem().getId(), item.getPrice(), ObservationKind.SELL, live);
+								scanned.add(new ListedOffer(player.getObjectId(), item.getItem().getId(), item.getPrice(), ObservationKind.SELL, live));
 							}
 						}
 					}
@@ -496,7 +519,7 @@ public final class PhantomMarketPricing
 						{
 							if ((item != null) && (item.getItem() != null))
 							{
-								observePrice(item.getItem().getId(), item.getPrice(), ObservationKind.BUY, live);
+								scanned.add(new ListedOffer(player.getObjectId(), item.getItem().getId(), item.getPrice(), ObservationKind.BUY, live));
 							}
 						}
 					}
@@ -509,7 +532,12 @@ public final class PhantomMarketPricing
 		}
 		catch (Throwable t)
 		{
-			// Safe in partial/unit-test environments.
+			// An incomplete scan must not expire still-active offers.
+			return;
+		}
+		for (ListedOffer offer : _listingSnapshot.replace(scanned))
+		{
+			observePrice(offer.itemId(), offer.price(), offer.kind(), offer.live());
 		}
 		_townMix.clear();
 		for (Map.Entry<String, int[]> e : counts.entrySet())
@@ -564,8 +592,9 @@ public final class PhantomMarketPricing
 		return _totalObservations.get();
 	}
 	
-	public void clear()
+	public synchronized void clear()
 	{
+		_listingSnapshot.replace(Set.of());
 		_trackers.clear();
 		_townMix.clear();
 		_totalObservations.set(0);
