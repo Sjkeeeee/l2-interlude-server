@@ -13,7 +13,10 @@ import org.l2jmobius.gameserver.custom.phantom.ai.PhantomSupplyManager;
 import org.l2jmobius.gameserver.custom.phantom.ai.PhantomTacticalBrain;
 import org.l2jmobius.gameserver.custom.phantom.ai.PhantomThreatAssessor;
 import org.l2jmobius.gameserver.custom.phantom.ai.PhantomUtilityPlanner;
+import org.l2jmobius.gameserver.custom.phantom.chat.PhantomChatActionBridge;
 import org.l2jmobius.gameserver.custom.phantom.chat.PhantomConversationMemory;
+import org.l2jmobius.gameserver.custom.phantom.economy.PhantomTradeNegotiator;
+import org.l2jmobius.gameserver.custom.phantom.visual.PhantomSpatialChoreography;
 import org.l2jmobius.gameserver.custom.phantom.combat.CombatStrategy;
 import org.l2jmobius.gameserver.custom.phantom.world.PhantomWorldPopulator;
 import org.l2jmobius.gameserver.custom.phantom.combat.PhantomClassRegistry;
@@ -103,6 +106,8 @@ public final class PhantomInspector
 		sb.append("Spot Heatmap: ").append(escapeHtml(PhantomSpotIntelligence.getInstance().stats())).append("<br1>");
 		sb.append("Supply / Shots: ").append(escapeHtml(PhantomSupplyManager.getInstance().stats())).append("<br1>");
 		sb.append("Dialogue &amp; World: ").append(escapeHtml(PhantomConversationMemory.getInstance().stats())).append(" | ").append(escapeHtml(PhantomWorldPopulator.getInstance().stats())).append("<br>");
+		sb.append("Action Chat &amp; Trade: ").append(escapeHtml(PhantomChatActionBridge.getInstance().stats())).append(" | ").append(escapeHtml(PhantomTradeNegotiator.getInstance().stats())).append("<br1>");
+		sb.append("3D Choreography: ").append(escapeHtml(PhantomSpatialChoreography.getInstance().stats())).append("<br>");
 		sb.append("</body></html>");
 		return sb.toString();
 	}

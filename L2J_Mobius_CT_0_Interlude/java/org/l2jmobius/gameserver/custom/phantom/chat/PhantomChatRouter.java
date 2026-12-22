@@ -102,8 +102,19 @@ public final class PhantomChatRouter
 		final String incomingText = event.kind() == ChatEvent.Kind.PARTY_INVITE ? "(приглашает в пати)" : event.text();
 		final List<String> history = PhantomConversationMemory.getInstance().recordTurn(phantom.getObjectId(), sender.getObjectId(), sender.getName(), incomingText, now);
 		
+		final PhantomChatActionBridge.ActionType detectedIntent = (PhantomConfig.CHAT_ACTIONS_ENABLED && event.kind().isDirectAddress()) ? PhantomChatActionBridge.detectIntent(event.text()) : PhantomChatActionBridge.ActionType.NONE;
+		final boolean useGrok = event.kind().isDirectAddress() && (sender.getClient() != null) && "grok".equals(PhantomConfig.CHAT_BRAIN) && allowLlm(phantom, sender, now);
+		
+		// In template mode (no LLM), actionable requests trigger the real action + matched Russian reply directly.
+		if (!useGrok && (detectedIntent != PhantomChatActionBridge.ActionType.NONE))
+		{
+			templateReplies.incrementAndGet();
+			PhantomChatActionBridge.getInstance().scheduleAction(event, detectedIntent, false);
+			return;
+		}
+		
 		CompletableFuture<String> answer;
-		if (event.kind().isDirectAddress() && (sender.getClient() != null) && "grok".equals(PhantomConfig.CHAT_BRAIN) && allowLlm(phantom, sender, now))
+		if (useGrok)
 		{
 			llmCalls.incrementAndGet();
 			answer = _llm.reply(event, history).completeOnTimeout(null, PhantomConfig.GROK_TIMEOUT_MS, TimeUnit.MILLISECONDS).exceptionally(e -> null).thenApply(s ->
@@ -113,7 +124,7 @@ public final class PhantomChatRouter
 					llmFallbacks.incrementAndGet();
 					return _template.answer(event);
 				}
-				return s.length() > PhantomConfig.GROK_MAX_REPLY_CHARS ? s.substring(0, PhantomConfig.GROK_MAX_REPLY_CHARS) : s;
+				return s;
 			});
 		}
 		else
@@ -122,15 +133,25 @@ public final class PhantomChatRouter
 			answer = CompletableFuture.completedFuture(_template.answer(event));
 		}
 		
-		answer.thenAccept(line ->
+		answer.thenAccept(rawLine ->
 		{
-			if ((line == null) || line.isBlank())
+			if ((rawLine == null) || rawLine.isBlank())
 			{
 				return;
 			}
-			PhantomConversationMemory.getInstance().recordTurn(phantom.getObjectId(), sender.getObjectId(), phantom.getName(), line, System.currentTimeMillis());
-			final long typing = computeTypingDelayMs(line);
-			ThreadPool.schedule(() -> deliver(event, line), typing);
+			final PhantomChatActionBridge.ParsedAction parsed = PhantomChatActionBridge.parseGrokActionTag(rawLine);
+			final String clean = parsed.cleanReply().length() > PhantomConfig.GROK_MAX_REPLY_CHARS ? parsed.cleanReply().substring(0, PhantomConfig.GROK_MAX_REPLY_CHARS) : parsed.cleanReply();
+			final PhantomChatActionBridge.ActionType resolvedAction = parsed.action() != PhantomChatActionBridge.ActionType.NONE ? parsed.action() : detectedIntent;
+			if (!clean.isBlank())
+			{
+				PhantomConversationMemory.getInstance().recordTurn(phantom.getObjectId(), sender.getObjectId(), phantom.getName(), clean, System.currentTimeMillis());
+				final long typing = computeTypingDelayMs(clean);
+				ThreadPool.schedule(() -> deliver(event, clean), typing);
+			}
+			if (resolvedAction != PhantomChatActionBridge.ActionType.NONE)
+			{
+				PhantomChatActionBridge.getInstance().scheduleAction(event, resolvedAction, !clean.isBlank());
+			}
 		});
 	}
 	

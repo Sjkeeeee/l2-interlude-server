@@ -13,6 +13,7 @@ import java.util.concurrent.atomic.AtomicLong;
 import org.l2jmobius.commons.util.Rnd;
 import org.l2jmobius.gameserver.custom.phantom.chat.PhantomChat;
 import org.l2jmobius.gameserver.custom.phantom.economy.PhantomCraftShopManager;
+import org.l2jmobius.gameserver.custom.phantom.visual.PhantomSpatialChoreography;
 import org.l2jmobius.gameserver.custom.phantom.economy.PhantomMarketPricing;
 import org.l2jmobius.gameserver.data.xml.ItemData;
 import org.l2jmobius.gameserver.entity.World;
@@ -187,6 +188,8 @@ public final class PhantomStores
 		{
 			return false;
 		}
+		final PhantomBrain sellBrain = PhantomManager.getInstance().getBrain(p);
+		PhantomSpatialChoreography.getInstance().prepareShopPlacement(p, sellBrain != null ? PhantomConfig.TOWNS.get(sellBrain.getHomeTown()) : null);
 		list.setTitle(title("store_sell", list.getItems()));
 		p.sitDown();
 		p.setPrivateStoreType(PrivateStoreType.SELL);
@@ -246,6 +249,8 @@ public final class PhantomStores
 		{
 			return false;
 		}
+		final PhantomBrain buyBrain = PhantomManager.getInstance().getBrain(p);
+		PhantomSpatialChoreography.getInstance().prepareShopPlacement(p, buyBrain != null ? PhantomConfig.TOWNS.get(buyBrain.getHomeTown()) : null);
 		list.setTitle(title("store_buy", list.getItems()));
 		p.sitDown();
 		p.setPrivateStoreType(PrivateStoreType.BUY);

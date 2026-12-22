@@ -20,6 +20,9 @@
  */
 package org.l2jmobius.gameserver.network.clientpackets;
 
+import org.l2jmobius.gameserver.custom.phantom.PhantomConfig;
+import org.l2jmobius.gameserver.custom.phantom.PhantomManager;
+import org.l2jmobius.gameserver.custom.phantom.economy.PhantomTradeNegotiator;
 import org.l2jmobius.gameserver.entity.World;
 import org.l2jmobius.gameserver.entity.actor.Player;
 import org.l2jmobius.gameserver.network.SystemMessageId;
@@ -107,6 +110,10 @@ public class TradeDone extends ClientPacket
 			}
 			
 			trade.confirm();
+			if (PhantomConfig.ENABLED && PhantomManager.isPhantom(partner))
+			{
+				PhantomTradeNegotiator.getInstance().onLivePlayerConfirmed(player, partner);
+			}
 		}
 		else
 		{

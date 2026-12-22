@@ -17,6 +17,7 @@ import org.l2jmobius.gameserver.custom.phantom.PhantomBrain;
 import org.l2jmobius.gameserver.custom.phantom.PhantomConfig;
 import org.l2jmobius.gameserver.custom.phantom.PhantomPersona;
 import org.l2jmobius.gameserver.custom.phantom.chat.PhantomChat;
+import org.l2jmobius.gameserver.custom.phantom.visual.PhantomSpatialChoreography;
 import org.l2jmobius.gameserver.data.xml.RecipeData;
 import org.l2jmobius.gameserver.entity.World;
 import org.l2jmobius.gameserver.entity.actor.Player;
@@ -318,6 +319,7 @@ public final class PhantomCraftShopManager
 		{
 			return false;
 		}
+		PhantomSpatialChoreography.getInstance().prepareShopPlacement(p, town != null ? PhantomConfig.TOWNS.get(town) : null);
 		final String title = pickShopTitle(offers);
 		p.setStoreName(title);
 		p.setPrivateStoreType(PrivateStoreType.MANUFACTURE);
