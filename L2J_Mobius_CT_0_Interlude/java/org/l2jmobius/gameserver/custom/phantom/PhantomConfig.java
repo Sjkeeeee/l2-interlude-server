@@ -239,6 +239,10 @@ public final class PhantomConfig
 	public static int TRAIN_MAX_PULL_SIZE = 7;
 	public static boolean DYNAMIC_LFP_ENABLED = true;
 	public static int DYNAMIC_LFP_MAX_OPEN = 3;
+	// Phase 12: Psychology, Attention, Fatigue, Individual Traits & Emotional State.
+	public static boolean PSYCHOLOGY_ENABLED = true;
+	public static double PSYCHOLOGY_FATIGUE_RATE_MULT = 1.0;
+	public static int PSYCHOLOGY_REACTION_DELAY_CAP_MS = 650;
 	public static double LEARNING_RATE = 0.15;
 	public static double LEARNING_EXPLORE_C = 1.2;
 	
@@ -550,6 +554,10 @@ public final class PhantomConfig
 		TRAIN_MAX_PULL_SIZE = Math.max(3, Math.min(10, c.getInt("TrainMaxPullSize", 7)));
 		DYNAMIC_LFP_ENABLED = c.getBoolean("DynamicLfpEnabled", true);
 		DYNAMIC_LFP_MAX_OPEN = Math.max(1, Math.min(8, c.getInt("DynamicLfpMaxOpen", 3)));
+		// Phase 12: Psychology, Attention, Fatigue, Individual Traits & Emotional State.
+		PSYCHOLOGY_ENABLED = c.getBoolean("PsychologyEnabled", true);
+		PSYCHOLOGY_FATIGUE_RATE_MULT = Math.max(0.1, Math.min(5.0, c.getDouble("PsychologyFatigueRateMult", 1.0)));
+		PSYCHOLOGY_REACTION_DELAY_CAP_MS = Math.max(100, Math.min(2000, c.getInt("PsychologyReactionDelayCapMs", 650)));
 		LEARNING_RATE = Math.max(0.02, Math.min(0.50, c.getDouble("LearningRate", 0.15)));
 		LEARNING_EXPLORE_C = Math.max(0.1, Math.min(5.0, c.getDouble("LearningExploreC", 1.2)));
 		

@@ -18,6 +18,7 @@ import org.l2jmobius.gameserver.custom.phantom.PhantomBrain;
 import org.l2jmobius.gameserver.custom.phantom.PhantomConfig;
 import org.l2jmobius.gameserver.custom.phantom.PhantomManager;
 import org.l2jmobius.gameserver.custom.phantom.PhantomPersona;
+import org.l2jmobius.gameserver.custom.phantom.ai.PhantomPsychologyEngine;
 import org.l2jmobius.gameserver.custom.phantom.chat.PhantomChat;
 import org.l2jmobius.gameserver.custom.phantom.ai.PhantomLearningEngine;
 import org.l2jmobius.gameserver.custom.phantom.social.PhantomRelationshipMemory;
@@ -106,6 +107,12 @@ public final class PhantomTradeNegotiator
 	 */
 	public static double computeBuybackMargin(PhantomPersona persona, double sentiment)
 	{
+		return computeBuybackMargin(persona, sentiment, null);
+	}
+	
+	/** Phase 12 overload: modulates buyback margin using individual greed, patience, and mood. */
+	public static double computeBuybackMargin(PhantomPersona persona, double sentiment, PhantomPsychologyEngine.PsychologyState psych)
+	{
 		final PhantomPersona.Archetype arch = persona == null ? PhantomPersona.Archetype.CASUAL_EXPLORER : persona.archetype();
 		final double base = switch (arch)
 		{
@@ -117,7 +124,8 @@ public final class PhantomTradeNegotiator
 		};
 		final double s = PhantomRelationshipMemory.clamp(sentiment);
 		final double adj = (s - 0.50) * 0.22;
-		return Math.max(MIN_BUYBACK_MARGIN, Math.min(MAX_BUYBACK_MARGIN, base + adj));
+		final double psychDelta = PhantomPsychologyEngine.computeTradeBuybackMarginDelta(psych);
+		return Math.max(MIN_BUYBACK_MARGIN, Math.min(MAX_BUYBACK_MARGIN, base + adj + psychDelta));
 	}
 	
 	/**
@@ -129,6 +137,12 @@ public final class PhantomTradeNegotiator
 	 */
 	public static OfferDecision computeFairOffer(long totalBaseValue, PhantomPersona persona, double sentiment, long phantomAdena, long maxAdenaPerDeal)
 	{
+		return computeFairOffer(totalBaseValue, persona, sentiment, phantomAdena, maxAdenaPerDeal, null);
+	}
+	
+	/** Phase 12 overload: applies individual psychology traits (greed, patience, mood) to trade offer. */
+	public static OfferDecision computeFairOffer(long totalBaseValue, PhantomPersona persona, double sentiment, long phantomAdena, long maxAdenaPerDeal, PhantomPsychologyEngine.PsychologyState psych)
+	{
 		if (totalBaseValue <= 0)
 		{
 			return new OfferDecision(false, 0, "zero_value");
@@ -138,7 +152,7 @@ public final class PhantomTradeNegotiator
 			return new OfferDecision(false, 0, "no_adena");
 		}
 		final long cap = maxAdenaPerDeal > 0 ? maxAdenaPerDeal : DEFAULT_MAX_ADENA_PER_DEAL;
-		final double margin = computeBuybackMargin(persona, sentiment);
+		final double margin = computeBuybackMargin(persona, sentiment, psych);
 		long raw = Math.round(totalBaseValue * margin);
 		if (raw <= 0)
 		{
@@ -276,7 +290,8 @@ public final class PhantomTradeNegotiator
 		final PhantomBrain brain = PhantomManager.getInstance().getBrain(phantom);
 		final double sentiment = PhantomRelationshipMemory.getInstance().getSentiment(phantom.getObjectId(), livePlayer.getObjectId());
 		final long realPhantomAdena = phantom.getAdena();
-		final OfferDecision decision = computeFairOffer(totalBaseValue, brain != null ? brain.getPersona() : null, sentiment, realPhantomAdena, PhantomConfig.TRADE_NEGOTIATOR_MAX_ADENA_PER_DEAL);
+		final PhantomPsychologyEngine.PsychologyState psych = PhantomConfig.PSYCHOLOGY_ENABLED ? PhantomPsychologyEngine.getInstance().getOrCreate(phantom.getObjectId(), phantom.getName()) : null;
+		final OfferDecision decision = computeFairOffer(totalBaseValue, brain != null ? brain.getPersona() : null, sentiment, realPhantomAdena, PhantomConfig.TRADE_NEGOTIATOR_MAX_ADENA_PER_DEAL, psych);
 		if (!decision.accept())
 		{
 			final String fallback = "cannot_afford".equals(decision.reason()) || "no_adena".equals(decision.reason()) ? "не, столько адены нет" : "мне такое не надо, сори";

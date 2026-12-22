@@ -15,6 +15,7 @@ import org.l2jmobius.gameserver.custom.phantom.chat.ChatEvent;
 import org.l2jmobius.gameserver.custom.phantom.visual.PhantomSpatialChoreography;
 import org.l2jmobius.gameserver.custom.phantom.chat.PhantomChatRouter;
 import org.l2jmobius.gameserver.custom.phantom.ai.PhantomLearningEngine;
+import org.l2jmobius.gameserver.custom.phantom.ai.PhantomPsychologyEngine;
 import org.l2jmobius.gameserver.custom.phantom.ai.PhantomSpotIntelligence;
 import org.l2jmobius.gameserver.custom.phantom.ai.PhantomSupplyManager;
 import org.l2jmobius.gameserver.custom.phantom.ai.PhantomTacticalBrain;
@@ -24,6 +25,7 @@ import org.l2jmobius.gameserver.custom.phantom.combat.PhantomCombatEngine;
 import org.l2jmobius.gameserver.custom.phantom.combat.PhantomTrainFarmer;
 import org.l2jmobius.gameserver.custom.phantom.economy.PhantomCraftShopManager;
 import org.l2jmobius.gameserver.custom.phantom.social.PhantomConstantPartyManager;
+import org.l2jmobius.gameserver.custom.phantom.social.PhantomPartyRecruiter;
 import org.l2jmobius.gameserver.custom.phantom.endgame.PhantomPoliticsEngine;
 import org.l2jmobius.gameserver.custom.phantom.endgame.PhantomSevenSignsManor;
 import org.l2jmobius.gameserver.custom.phantom.social.PhantomRelationshipMemory;
@@ -566,6 +568,19 @@ public class PhantomBrain
 		}
 		final boolean inPvp = (_pvpAttacker != null) && (now < _pvpAttackerUntil);
 		_lodTier = PhantomLodManager.getInstance().evaluateAndRecord(_player, inPvp);
+		if (PhantomConfig.PSYCHOLOGY_ENABLED)
+		{
+			final PhantomPsychologyEngine.ActivityMode mode = switch (_state)
+			{
+				case FARM, TASK -> (PhantomTrainFarmer.getInstance().getSession(_player.getObjectId()) != null) ? PhantomPsychologyEngine.ActivityMode.TRAIN_FARM : PhantomPsychologyEngine.ActivityMode.COMBAT_GRIND;
+				case REST -> PhantomPsychologyEngine.ActivityMode.REST_SIT;
+				case SHOP -> PhantomPsychologyEngine.ActivityMode.SHOP_IDLE;
+				default -> PhantomPsychologyEngine.ActivityMode.TOWN_REST;
+			};
+			final int nearbyMobs = (_state == State.FARM) ? World.getVisibleObjectsInRange(_player, Monster.class, 650).size() : 0;
+			final int nearbyAllies = _player.isInParty() ? Math.max(0, _player.getParty().getMemberCount() - 1) : 0;
+			PhantomPsychologyEngine.getInstance().tick(_player.getObjectId(), _player.getName(), mode, nearbyMobs, nearbyAllies, inPvp, now);
+		}
 		if (PhantomTuringGuard.getInstance().checkStuckOscillation(_player.getObjectId(), _player.getX(), _player.getY(), _walker.isActive(), _player.isInCombat(), now))
 		{
 			PhantomLearningEngine.getInstance().recordNavigationMistake(_player.getX(), _player.getY(), _player.getZ(), now);
@@ -595,6 +610,12 @@ public class PhantomBrain
 		}
 		if (!_walker.isActive())
 		{
+			if (PhantomConfig.PSYCHOLOGY_ENABLED)
+			{
+				final double hpPct = (_player.getMaxHp() > 0) ? ((_player.getCurrentHp() * 100.0) / _player.getMaxHp()) : 100.0;
+				final boolean emergencySurvival = inPvp || (hpPct < 35.0);
+				delay = PhantomPsychologyEngine.computeReactionDelayMs(delay, PhantomPsychologyEngine.getInstance().get(_player.getObjectId()), emergencySurvival);
+			}
 			delay = PhantomLodManager.scaleDelayMs(delay, _lodTier);
 		}
 		_nextThink = now + delay + PhantomTuringGuard.getInstance().recordDecisionAndDesyncMs(now);
@@ -1408,6 +1429,28 @@ public class PhantomBrain
 			return;
 		}
 		final Monster attacker = findMobAttacker();
+		final PhantomPsychologyEngine.PsychologyState psych = PhantomConfig.PSYCHOLOGY_ENABLED ? PhantomPsychologyEngine.getInstance().get(_player.getObjectId()) : null;
+		if ((psych != null) && (attacker == null) && !_player.isInCombat())
+		{
+			final PhantomPsychologyEngine.SetbackDecision setback = PhantomTrainFarmer.getInstance().pollPendingSetbackDecision(_player.getObjectId());
+			if (setback != null)
+			{
+				if (setback.shouldSwitchSpot())
+				{
+					PhantomManager.getInstance().leaveSpot(this);
+					_spot = null;
+					_noPreySince = 0;
+				}
+				if (setback.shouldSeekHealer())
+				{
+					PhantomPartyRecruiter.getInstance().requestHealerSupport(_player, _spot != null ? _spot.nameRu() : _homeTown, _player.getLocation(), now);
+				}
+			}
+			if (!_wantTown && PhantomPsychologyEngine.getInstance().shouldTakeFatigueTownBreak(psych))
+			{
+				_wantTown = true;
+			}
+		}
 		final boolean needTown = _wantTown || !_player.isInventoryUnder80(false);
 		if (((now > _farmUntil) || needTown) && (attacker == null) && !_player.isInCombat())
 		{
@@ -1436,8 +1479,11 @@ public class PhantomBrain
 		}
 		
 		final boolean mystic = _player.getPlayerClass().isMage();
-		final boolean lowMp = mystic && (((_player.getCurrentMp() * 100) / _player.getMaxMp()) < PhantomConfig.REST_MP_PERCENT);
-		if ((attacker == null) && ((_target == null) || _target.isDead()) && (lowMp || ((hp * 100) < PhantomConfig.REST_HP_PERCENT)))
+		final int restOffset = PhantomPsychologyEngine.computeRestThresholdOffsetPct(psych);
+		final int effRestMp = Math.max(15, Math.min(85, PhantomConfig.REST_MP_PERCENT + restOffset));
+		final int effRestHp = Math.max(15, Math.min(85, PhantomConfig.REST_HP_PERCENT + restOffset));
+		final boolean lowMp = mystic && (((_player.getCurrentMp() * 100) / _player.getMaxMp()) < effRestMp);
+		if ((attacker == null) && ((_target == null) || _target.isDead()) && (lowMp || ((hp * 100) < effRestHp)))
 		{
 			releaseTarget();
 			_player.getAI().setIntentionIdle();
@@ -1475,6 +1521,10 @@ public class PhantomBrain
 				if (PhantomConfig.SPOT_INTELLIGENCE_ENABLED && (_spot != null))
 				{
 					PhantomSpotIntelligence.getInstance().recordKill(_spot.key());
+				}
+				if (PhantomConfig.PSYCHOLOGY_ENABLED)
+				{
+					PhantomPsychologyEngine.getInstance().recordKill(_player.getObjectId(), _player.getName(), now);
 				}
 				if (PhantomConfig.LEARNING_ENABLED)
 				{
@@ -1565,7 +1615,10 @@ public class PhantomBrain
 		}
 		if ((_lodTier != PhantomLodManager.LodTier.MACRO) && PhantomConfig.RANGED_KITE_ENABLED && isRangedClass(_player) && (now >= _nextKiteAt) && (_player.calculateDistance2D(mob) < PhantomConfig.RANGED_KITE_MIN_DIST))
 		{
-			final Location kiteLoc = computeKiteLocation(_player, mob, PhantomConfig.RANGED_KITE_STEP_DIST);
+			final double kiteDrift = PhantomConfig.PSYCHOLOGY_ENABLED
+				? PhantomPsychologyEngine.computeKitePerceptionErrorRad(PhantomPsychologyEngine.getInstance().get(_player.getObjectId()), 1, now / 3000L)
+				: 0.0;
+			final Location kiteLoc = computeKiteLocation(_player, mob, PhantomConfig.RANGED_KITE_STEP_DIST, kiteDrift);
 			if (kiteLoc != null)
 			{
 				_nextKiteAt = now + PhantomPersona.humanDelayMs(2500, 4500);
@@ -1626,6 +1679,12 @@ public class PhantomBrain
 	 */
 	public static Location computeKiteLocation(Player player, Creature threat, int stepDist)
 	{
+		return computeKiteLocation(player, threat, stepDist, 0.0);
+	}
+	
+	/** Phase 12 overload: applies bounded situational perception drift (still GeoEngine validated). */
+	public static Location computeKiteLocation(Player player, Creature threat, int stepDist, double perceptionDriftRad)
+	{
 		if ((player == null) || (threat == null) || (stepDist <= 0))
 		{
 			return null;
@@ -1633,7 +1692,7 @@ public class PhantomBrain
 		final int px = player.getX();
 		final int py = player.getY();
 		final int pz = player.getZ();
-		final double awayAngle = Math.atan2(py - threat.getY(), px - threat.getX());
+		final double awayAngle = Math.atan2(py - threat.getY(), px - threat.getX()) + perceptionDriftRad;
 		final double[] offsets =
 		{
 			0.0,
@@ -1900,8 +1959,9 @@ public class PhantomBrain
 		}
 		final Monster attacker = findMobAttacker();
 		final boolean mystic = _player.getPlayerClass().isMage();
-		final boolean mpOk = !mystic || (((_player.getCurrentMp() * 100) / _player.getMaxMp()) >= PhantomConfig.REST_UNTIL_PERCENT);
-		final boolean hpOk = ((_player.getCurrentHp() * 100) / _player.getMaxHp()) >= PhantomConfig.REST_UNTIL_PERCENT;
+		final int restUntil = Math.max(55, Math.min(98, PhantomConfig.REST_UNTIL_PERCENT + PhantomPsychologyEngine.computeRestThresholdOffsetPct(PhantomConfig.PSYCHOLOGY_ENABLED ? PhantomPsychologyEngine.getInstance().get(_player.getObjectId()) : null)));
+		final boolean mpOk = !mystic || (((_player.getCurrentMp() * 100) / _player.getMaxMp()) >= restUntil);
+		final boolean hpOk = ((_player.getCurrentHp() * 100) / _player.getMaxHp()) >= restUntil;
 		if (attacker != null)
 		{
 			_restStandAt = 0;
@@ -2028,7 +2088,12 @@ public class PhantomBrain
 			_state = State.DEAD;
 			_deadSince = now;
 			_deaths++;
+			final boolean hadTrainSession = PhantomTrainFarmer.getInstance().getSession(_player.getObjectId()) != null;
 			final boolean wasInLimitPrep = PhantomTrainFarmer.getInstance().onPhantomDeath(_player);
+			if (PhantomConfig.PSYCHOLOGY_ENABLED && !hadTrainSession)
+			{
+				PhantomPsychologyEngine.getInstance().recordDeath(_player.getObjectId(), _player.getName(), false, now);
+			}
 			if (PhantomConfig.LEARNING_ENABLED)
 			{
 				final PhantomLearningEngine le = PhantomLearningEngine.getInstance();
@@ -2282,7 +2347,12 @@ public class PhantomBrain
 		{
 			PhantomRelationshipMemory.getInstance().recordKs(_player.getObjectId(), attacker.getObjectId());
 		}
-		final boolean yieldSpot = (_persona.archetype() == PhantomPersona.Archetype.CASUAL_EXPLORER) || (_persona.archetype() == PhantomPersona.Archetype.TRADER_CRAFTER) || (Rnd.get(100) < 35);
+		if (PhantomConfig.PSYCHOLOGY_ENABLED)
+		{
+			PhantomPsychologyEngine.getInstance().recordKs(_player.getObjectId(), _player.getName(), now);
+		}
+		final PhantomPsychologyEngine.PsychologyState ksPsych = PhantomConfig.PSYCHOLOGY_ENABLED ? PhantomPsychologyEngine.getInstance().get(_player.getObjectId()) : null;
+		final boolean yieldSpot = (_persona.archetype() == PhantomPersona.Archetype.CASUAL_EXPLORER) || (_persona.archetype() == PhantomPersona.Archetype.TRADER_CRAFTER) || (ksPsych != null ? PhantomPsychologyEngine.shouldYieldOnKs(ksPsych) : (Rnd.get(100) < 35));
 		if (yieldSpot)
 		{
 			_ignore.put(mob.getObjectId(), now + 60_000L);

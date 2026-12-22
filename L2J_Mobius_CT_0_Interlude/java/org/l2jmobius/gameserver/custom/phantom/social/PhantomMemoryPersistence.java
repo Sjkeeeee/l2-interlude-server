@@ -19,6 +19,7 @@ import java.util.logging.Logger;
 
 import org.l2jmobius.gameserver.custom.phantom.PhantomConfig;
 import org.l2jmobius.gameserver.custom.phantom.ai.PhantomLearningEngine;
+import org.l2jmobius.gameserver.custom.phantom.ai.PhantomPsychologyEngine;
 import org.l2jmobius.gameserver.custom.phantom.endgame.PhantomPoliticsEngine;
 import org.l2jmobius.gameserver.custom.phantom.endgame.PhantomPoliticsEngine.ClanPair;
 import org.l2jmobius.gameserver.custom.phantom.endgame.PhantomPoliticsEngine.RivalryState;
@@ -38,7 +39,7 @@ import org.l2jmobius.gameserver.custom.phantom.social.PhantomRelationshipMemory.
 public final class PhantomMemoryPersistence
 {
 	private static final Logger LOGGER = Logger.getLogger(PhantomMemoryPersistence.class.getName());
-	public static final int SCHEMA_VERSION = 2;
+	public static final int SCHEMA_VERSION = 3;
 	
 	public record LoadResult(int relationshipsLoaded, int rivalriesLoaded, boolean fileFound, boolean valid)
 	{
@@ -333,6 +334,52 @@ public final class PhantomMemoryPersistence
 					}
 				}
 			}
+			// Phase 12: Schema v3 psychology state (backward-compatible: optional in v1/v2 snapshots).
+			if (root.get("psychology") instanceof List<?> psychList)
+			{
+				final long savedAtMs = asLong(root.get("savedAtMs"), System.currentTimeMillis());
+				final PhantomPsychologyEngine pe = PhantomPsychologyEngine.getInstance();
+				for (Object item : psychList)
+				{
+					if (!(item instanceof Map<?, ?> pm))
+					{
+						continue;
+					}
+					final int pid = asInt(pm.get("id"), 0);
+					if (pid <= 0)
+					{
+						continue;
+					}
+					final String pname = asString(pm.get("name"));
+					PhantomPsychologyEngine.EmotionalState mood = null;
+					final String moodStr = asString(pm.get("mood"));
+					if (moodStr != null)
+					{
+						try
+						{
+							mood = PhantomPsychologyEngine.EmotionalState.valueOf(moodStr);
+						}
+						catch (IllegalArgumentException ignored)
+						{
+							mood = null;
+						}
+					}
+					pe.restoreState(
+						pid,
+						pname,
+						asDouble(pm.get("fatigue"), 0.0),
+						asDouble(pm.get("focus"), 0.90),
+						asDouble(pm.get("confidence"), 0.55),
+						mood,
+						asInt(pm.get("rDeaths"), 0),
+						asInt(pm.get("rTrainSetbacks"), 0),
+						asInt(pm.get("rKills"), 0),
+						asInt(pm.get("rKs"), 0),
+						asInt(pm.get("rDrops"), 0),
+						asDouble(pm.get("sessMin"), 0.0),
+						asLong(pm.get("ts"), savedAtMs));
+				}
+			}
 			_lastLoadedRelationships = relLoaded;
 			_lastLoadedRivalries = rivLoaded;
 			_lastLoadedLearningEntries = learnLoaded;
@@ -489,7 +536,32 @@ public final class PhantomMemoryPersistence
 			sb.append("{\"x\":").append(z.x()).append(",\"y\":").append(z.y()).append(",\"z\":").append(z.z()).append(",\"r\":").append(z.radius()).append(",\"c\":").append(z.failCount()).append(",\"ts\":").append(z.lastSeenMs()).append('}');
 		}
 		sb.append("]\n");
-		sb.append("  }\n");
+		sb.append("  },\n");
+		// Phase 12: Schema v3 psychology & emotional state.
+		sb.append("  \"psychology\": [");
+		idx = 0;
+		for (PhantomPsychologyEngine.StateSnapshot ps : PhantomPsychologyEngine.getInstance().snapshotStates())
+		{
+			if (idx++ > 0)
+			{
+				sb.append(',');
+			}
+			sb.append("{\"id\":").append(ps.phantomId());
+			sb.append(",\"name\":\"").append(escapeJson(ps.characterName())).append('"');
+			sb.append(",\"fatigue\":").append(String.format(Locale.ROOT, "%.4f", ps.fatigue()));
+			sb.append(",\"focus\":").append(String.format(Locale.ROOT, "%.4f", ps.focus()));
+			sb.append(",\"confidence\":").append(String.format(Locale.ROOT, "%.4f", ps.confidence()));
+			sb.append(",\"mood\":\"").append(ps.mood().name()).append('"');
+			sb.append(",\"rDeaths\":").append(ps.recentDeaths());
+			sb.append(",\"rTrainSetbacks\":").append(ps.recentTrainSetbacks());
+			sb.append(",\"rKills\":").append(ps.recentKills());
+			sb.append(",\"rKs\":").append(ps.recentKsEvents());
+			sb.append(",\"rDrops\":").append(ps.recentBigDrops());
+			sb.append(",\"sessMin\":").append(String.format(Locale.ROOT, "%.2f", ps.activeSessionMinutes()));
+			sb.append(",\"ts\":").append(ps.lastUpdatedMs());
+			sb.append('}');
+		}
+		sb.append("]\n");
 		sb.append("}\n");
 		return sb.toString();
 	}

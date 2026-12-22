@@ -17,6 +17,7 @@ import java.util.logging.Logger;
 import org.l2jmobius.commons.util.Rnd;
 import org.l2jmobius.gameserver.custom.phantom.PhantomConfig;
 import org.l2jmobius.gameserver.custom.phantom.PhantomTuringGuard;
+import org.l2jmobius.gameserver.custom.phantom.ai.PhantomPsychologyEngine;
 import org.l2jmobius.gameserver.entity.World;
 import org.l2jmobius.gameserver.entity.actor.Player;
 import org.l2jmobius.gameserver.network.enums.ChatType;
@@ -166,6 +167,20 @@ public final class PhantomChat
 		return t.length() > 100 ? t.substring(0, 100) : t;
 	}
 	
+	private static String applyMood(Player phantom, String text)
+	{
+		if (!PhantomConfig.PSYCHOLOGY_ENABLED || (phantom == null) || (text == null))
+		{
+			return text;
+		}
+		final PhantomPsychologyEngine.PsychologyState psych = PhantomPsychologyEngine.getInstance().get(phantom.getObjectId());
+		if (psych == null)
+		{
+			return text;
+		}
+		return PhantomPsychologyEngine.modulateChatTone(text, psych.getMood(), psych.getTraits());
+	}
+	
 	/** Nearby ("general") chat: everybody who sees the phantom. */
 	public static void say(Player phantom, String text)
 	{
@@ -173,7 +188,7 @@ public final class PhantomChat
 		{
 			return;
 		}
-		final String trimmed = cut(text);
+		final String trimmed = cut(applyMood(phantom, text));
 		if (!PhantomTuringGuard.getInstance().allowChatLine(trimmed, System.currentTimeMillis()))
 		{
 			return;
@@ -210,7 +225,7 @@ public final class PhantomChat
 		{
 			return;
 		}
-		phantom.getParty().broadcastPacket(new CreatureSay(phantom, ChatType.PARTY, phantom.getName(), cut(text)));
+		phantom.getParty().broadcastPacket(new CreatureSay(phantom, ChatType.PARTY, phantom.getName(), cut(applyMood(phantom, text))));
 	}
 	
 	/** Clan chat. */
@@ -230,6 +245,6 @@ public final class PhantomChat
 		{
 			return;
 		}
-		target.sendPacket(new CreatureSay(phantom, ChatType.WHISPER, phantom.getName(), cut(text)));
+		target.sendPacket(new CreatureSay(phantom, ChatType.WHISPER, phantom.getName(), cut(applyMood(phantom, text))));
 	}
 }

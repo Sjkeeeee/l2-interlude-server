@@ -620,6 +620,49 @@ public final class PhantomPartyRecruiter
 	}
 	
 	/**
+	 * Phase 12: Opens a focused healer-support recruitment session for a train farmer whose
+	 * {@code SEEK_HEALER} coping style triggered after repeated train setbacks.
+	 * Avoids duplicate open sessions for the same leader.
+	 */
+	public RecruitmentSession openHealerSupportSession(int leaderId, String leaderName, int leaderLevel, String zoneName, Location targetLocation, long nowMs)
+	{
+		if (!PhantomConfig.DYNAMIC_LFP_ENABLED)
+		{
+			return null;
+		}
+		for (RecruitmentSession existing : _sessions.values())
+		{
+			if ((existing.getLeaderId() == leaderId) && (existing.getState() == RecruitmentState.RECRUITING))
+			{
+				return existing;
+			}
+		}
+		if (_sessions.size() >= Math.max(1, PhantomConfig.DYNAMIC_LFP_MAX_OPEN))
+		{
+			return null;
+		}
+		final Map<PartyRole, Integer> slots = new EnumMap<>(PartyRole.class);
+		slots.put(PartyRole.PULLER, 1);
+		slots.put(PartyRole.HEALER, 2); // explicitly requests an additional healer
+		slots.put(PartyRole.BUFFER, 1);
+		final String target = ((zoneName != null) && !zoneName.isBlank()) ? zoneName : "Catacombs";
+		final RecruitmentSession session = new RecruitmentSession(_nextSessionId.getAndIncrement(), RecruitmentGoal.CATACOMB_TRAIN, leaderId, leaderName, leaderLevel, PartyRole.PULLER, target, leaderLevel, null, targetLocation, slots, nowMs);
+		_sessions.put(session.getSessionId(), session);
+		sessionsOpened.incrementAndGet();
+		return session;
+	}
+	
+	/** Live wrapper for {@link #openHealerSupportSession} triggered by {@code PhantomBrain} on {@code SEEK_HEALER} setback. */
+	public RecruitmentSession requestHealerSupport(Player leader, String zoneName, Location spotAnchor, long nowMs)
+	{
+		if ((leader == null) || !leader.isOnline() || leader.isDead())
+		{
+			return null;
+		}
+		return openHealerSupportSession(leader.getObjectId(), leader.getName(), leader.getLevel(), zoneName, spotAnchor != null ? spotAnchor : leader.getLocation(), nowMs);
+	}
+	
+	/**
 	 * Attempts to match a live player's {@code +} chat message against open recruitment sessions (pure + live safe).
 	 * @return the matched {@link RecruitmentSession}, or {@code null} if none matched.
 	 */
