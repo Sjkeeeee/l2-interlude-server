@@ -164,7 +164,7 @@ public final class PhantomCatacombTask extends PhantomTask
 		}
 		final boolean handling = trains.tickTrain(leader, _room, now);
 		if (PhantomConfig.RELATIONSHIP_ENABLED && !handling && (train.getState() == PhantomTrainFarmer.TrainState.LOOT_REST)
-			&& !train.isTimedOut() && (train.pulledCount() > 0) && (train.confirmedKillCount() == train.pulledCount()))
+			&& (train.result() != null) && train.result().fullClear())
 		{
 			final PhantomSocialMemory memory = PhantomSocialMemory.getInstance();
 			for (Player participant : _party.getMembers())

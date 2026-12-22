@@ -48,6 +48,7 @@ import org.l2jmobius.gameserver.custom.phantom.PhantomConfig;
 import org.l2jmobius.gameserver.custom.phantom.PhantomManager;
 import org.l2jmobius.gameserver.custom.phantom.ai.PhantomLearningEngine;
 import org.l2jmobius.gameserver.custom.phantom.combat.PhantomFinisherLearning;
+import org.l2jmobius.gameserver.custom.phantom.combat.PhantomTrainFarmer;
 import org.l2jmobius.gameserver.entity.WorldObject;
 import org.l2jmobius.gameserver.entity.actor.enums.creature.InstanceType;
 import org.l2jmobius.gameserver.entity.actor.enums.creature.Race;
@@ -125,6 +126,7 @@ public class Attackable extends Npc
 	// Misc
 	private boolean _mustGiveExpSp;
 	private long _spawnTime = System.currentTimeMillis();
+	private volatile long _spawnGeneration;
 	protected int _onKillDelay = 2500; // L2J uses 5000
 	
 	/**
@@ -339,6 +341,11 @@ public class Attackable extends Npc
 			return false;
 		}
 		
+		if (PhantomConfig.ENABLED && PhantomConfig.TRAIN_FARMING_ENABLED && (this instanceof Monster monster))
+		{
+			PhantomTrainFarmer.getInstance().onNativeMobDeath(monster, killer);
+		}
+
 		if (canObservePhantomCombat(killer))
 		{
 			PhantomLearningEngine.getInstance().recordNativePvEVictory(killer.asPlayer(), getObjectId(), System.currentTimeMillis());
@@ -580,7 +587,14 @@ public class Attackable extends Npc
 									addSp *= PremiumSystemConfig.PREMIUM_RATE_SP;
 								}
 								
-								attacker.addExpAndSp(addExp, addSp, useVitalityRate());
+								if (attacker instanceof Player player)
+								{
+									player.getStat().addExpAndSp(addExp, addSp, useVitalityRate(), this);
+								}
+								else
+								{
+									attacker.addExpAndSp(addExp, addSp, useVitalityRate());
+								}
 								if ((addExp > 0) && useVitalityRate())
 								{
 									attacker.updateVitalityPoints(getVitalityPoints(attacker.getLevel(), damage), true, false);
@@ -1552,6 +1566,7 @@ public class Attackable extends Npc
 	{
 		// Keep track of the spawn time.
 		_spawnTime = System.currentTimeMillis();
+		_spawnGeneration++;
 		
 		super.onSpawn();
 		
@@ -1614,6 +1629,11 @@ public class Attackable extends Npc
 	/**
 	 * @return the time in milliseconds when this attackable was spawned.
 	 */
+	public long getSpawnGeneration()
+	{
+		return _spawnGeneration;
+	}
+
 	public long getSpawnTime()
 	{
 		return _spawnTime;

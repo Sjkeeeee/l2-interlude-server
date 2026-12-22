@@ -132,6 +132,8 @@ public final class BrandedPartyLive {
         chk(mobs.stream().allMatch(m->GeoEngine.getInstance().hasGeo(m.getX(),m.getY())),"geo valid at all mobs");
         var trains=PhantomTrainFarmer.getInstance();
         var combat=PhantomCombatEngine.getInstance();
+        final boolean lossControl=Boolean.getBoolean("branded.party.lossControl");
+        boolean inducedLoss=false;
         PhantomTrainFarmer.TrainSession train=null;
         var states=new TreeSet<String>();
         double hpBefore=leader.getCurrentHp(), minHp=hpBefore;
@@ -148,6 +150,15 @@ public final class BrandedPartyLive {
                     states.add(state);oldState=state;
                     System.out.printf("BRANDED_PARTY_STATE %s pulled=%d confirmed=%d leaderHP=%.0f%n",state,train.pulledCount(),train.confirmedKillCount(),leader.getCurrentHp());
                 }
+            }
+            if(lossControl && !inducedLoss && current!=null && current.pulledCount()==3 && current.confirmedKillCount()==0
+                && current.getState()==PhantomTrainFarmer.TrainState.PULLING){
+                // Deliberate negative fixture only: one real group death, two living targets vanish from the world.
+                Monster confirmed=mobs.get(0);
+                confirmed.reduceCurrentHp(confirmed.getCurrentHp()+1,leader,true,false,null);
+                mobs.get(1).deleteMe();
+                mobs.get(2).deleteMe();
+                inducedLoss=true;
             }
             double hp=leader.getCurrentHp();
             if(hp-hpBefore>100&&System.currentTimeMillis()-lastHeal<3000&&healer.getTarget()==leader)confirmedHeal++;
@@ -168,7 +179,15 @@ public final class BrandedPartyLive {
         int confirmed=train==null?0:train.confirmedKillCount();
         System.out.printf("BRANDED_PARTY_RESULT dead=%d pulled=%d confirmed=%d states=%s healCasts=%d healObserved=%d minLeaderHp=%.1f leaderHP=%.1f healerMP=%.1f timeout=%s%n",
             dead,pulled,confirmed,states,healsStarted,confirmedHeal,minHp,leader.getCurrentHp(),healer.getCurrentMp(),train==null||train.isTimedOut());
-        chk(train!=null && pulled>=3 && confirmed==pulled && dead==3 && !train.isTimedOut(),"success requires all native deaths and train credit");
+        if(lossControl){
+            chk(inducedLoss && train!=null && train.result()!=null && train.result().pulled()==3 && train.result().killed()==1
+                && train.result().unconfirmed()==2 && !train.result().fullClear(),
+                "one kill and two disappearances must not be a victory: "+(train==null?null:train.result()));
+            System.out.println("BRANDED_PARTY_LOSS_CONTROL "+train.result());
+        } else {
+            chk(train!=null && pulled>=3 && confirmed==pulled && dead==3 && !train.isTimedOut() && train.result()!=null && train.result().fullClear(),
+                "success requires all native deaths and train credit");
+        }
         chk(players.stream().noneMatch(Player::isDead),"all party members alive");
         System.out.println("BRANDED_PARTY_PASS");
     }

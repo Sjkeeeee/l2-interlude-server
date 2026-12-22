@@ -2021,6 +2021,11 @@ public class Npc extends Creature
 				item.getDropProtection().protect(creature);
 			}
 			
+			if ((this instanceof Attackable mob) && mob.isMonster() && mob.isDead())
+			{
+				item.markNativeMonsterDrop();
+			}
+
 			// Randomize drop position.
 			final int newX = (getX() + Rnd.get((RANDOM_ITEM_DROP_LIMIT * 2) + 1)) - RANDOM_ITEM_DROP_LIMIT;
 			final int newY = (getY() + Rnd.get((RANDOM_ITEM_DROP_LIMIT * 2) + 1)) - RANDOM_ITEM_DROP_LIMIT;
