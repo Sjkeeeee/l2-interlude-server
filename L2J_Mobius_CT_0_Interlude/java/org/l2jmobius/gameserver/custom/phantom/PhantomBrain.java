@@ -448,6 +448,21 @@ public class PhantomBrain
 		return true;
 	}
 	
+	/** Handoff for a confirmed recruitment party; unlike solo offers, membership is required. */
+	public synchronized boolean offerCatacombTrain(org.l2jmobius.gameserver.entity.groups.Party party, Player healer, Location room, long now)
+	{
+		if (!_running || !PhantomManager.isPhantom(_player) || (_task != null) || (_pendingTask != null) || (_leader != null)
+			|| _player.isDead() || _player.isInCombat() || _player.isInStoreMode() || _player.isTeleporting()
+			|| (party == null) || (_player.getParty() != party) || !party.isLeader(_player) || (party.getMemberCount() < 3)
+			|| (healer == null) || (healer.getParty() != party) || !party.containsPlayer(healer) || (room == null))
+		{
+			return false;
+		}
+		_pendingTask = new PhantomCatacombTask(party, healer, room, now);
+		_nextThink = Math.min(_nextThink, now + 300L);
+		return true;
+	}
+
 	/** GM test: come next to the GM and open a store there. */
 	public boolean forceStore(Player gm)
 	{
@@ -697,6 +712,10 @@ public class PhantomBrain
 			if (_player.isSitting())
 			{
 				_player.standUp();
+			}
+			if (pending instanceof PhantomCatacombTask)
+			{
+				closeSpotSession(now);
 			}
 			_task = pending;
 			_state = State.TASK;
@@ -1314,7 +1333,9 @@ public class PhantomBrain
 			target = mob;
 		}
 		// Phase 9: Destroyer/Warlord AoE train farming cycle.
-		if (PhantomConfig.TRAIN_FARMING_ENABLED && PhantomTrainFarmer.isTrainEligible(_player.getPlayerClass()) && PhantomTrainFarmer.getInstance().tickTrain(_player, _spot != null ? _spot.anchor() : _player.getLocation(), now))
+		if (PhantomConfig.TRAIN_FARMING_ENABLED && PhantomTrainFarmer.isTrainEligible(_player.getPlayerClass())
+			&& !PhantomCatacombTask.isDriving(leader) && !PhantomPartyRecruiter.getInstance().isGatheringCatacombParty(leader.getObjectId())
+			&& PhantomTrainFarmer.getInstance().tickTrain(_player, _spot != null ? _spot.anchor() : _player.getLocation(), now))
 		{
 			return;
 		}

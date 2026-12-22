@@ -269,6 +269,13 @@ public final class PhantomPhase9TrainsLfpTest
 			"Phantom.ini invariant check failed");
 		
 		System.out.println("====================================================");
+		check("A local catacomb handoff cannot pull with fewer than three members, no healer sight or low healer MP",
+			!org.l2jmobius.gameserver.custom.phantom.PhantomCatacombTask.readyForFirstPull(2, true, 0.9)
+				&& !org.l2jmobius.gameserver.custom.phantom.PhantomCatacombTask.readyForFirstPull(4, false, 0.9)
+				&& !org.l2jmobius.gameserver.custom.phantom.PhantomCatacombTask.readyForFirstPull(4, true, 0.349), "room readiness");
+		check("Gathered native party and visible healer with 35% MP permit the first pull",
+			org.l2jmobius.gameserver.custom.phantom.PhantomCatacombTask.readyForFirstPull(3, true, 0.35), "room readiness boundary");
+
 		System.out.println("Phase 9 Tests: " + passed + " passed, " + failed + " failed");
 		if (failed > 0)
 		{

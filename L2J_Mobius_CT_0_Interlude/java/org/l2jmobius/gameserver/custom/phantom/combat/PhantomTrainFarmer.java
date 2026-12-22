@@ -498,6 +498,17 @@ public final class PhantomTrainFarmer
 		return true;
 	}
 	
+	/** External cancellation (for example, lost healer); do not record a death or a clear. */
+	public void cancelActiveTrain(int phantomId, long now)
+	{
+		final TrainSession session = _sessions.remove(phantomId);
+		if (session != null)
+		{
+			trainsAborted.incrementAndGet();
+			PhantomLearningEngine.getInstance().recordTrainOutcome(session.getArchetype(), session.getTargetPullSize(), session.getMobsCleared(), Math.max(1L, now - session.getStartedMs()), false, true);
+		}
+	}
+
 	/**
 	 * Called when a phantom dies so any active train is aborted and recorded in the train profile.
 	 * @return {@code true} if the phantom died while intentionally dipping HP in {@link TrainState#LIMIT_PREP}
