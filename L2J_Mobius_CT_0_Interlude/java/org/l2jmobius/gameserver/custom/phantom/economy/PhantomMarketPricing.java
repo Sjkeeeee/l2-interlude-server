@@ -44,7 +44,14 @@ public final class PhantomMarketPricing
 		return SingletonHolder.INSTANCE;
 	}
 	
-	public static final class PriceTracker
+	public enum ObservationKind
+	{
+		BUY,
+		SELL,
+		EXECUTED_DEAL
+	}
+	
+	private static final class Bucket
 	{
 		private final long[] _ring = new long[RING_CAPACITY];
 		private int _count;
@@ -54,16 +61,15 @@ public final class PhantomMarketPricing
 		private int _phantomObs;
 		private long _lastUpdateMs;
 		
-		synchronized void record(long price, boolean livePlayer, long nowMs)
+		void record(long price, boolean livePlayer, long nowMs)
 		{
 			if ((price <= 0) || (price > MAX_SANE_PRICE))
 			{
 				return;
 			}
-			// Median outlier rejection once we have enough history.
 			if (_count >= 4)
 			{
-				final long med = medianLocked();
+				final long med = median();
 				if ((price < (med * 0.25)) || (price > (med * 4.0)))
 				{
 					return;
@@ -88,12 +94,7 @@ public final class PhantomMarketPricing
 			_lastUpdateMs = nowMs;
 		}
 		
-		synchronized long median()
-		{
-			return medianLocked();
-		}
-		
-		private long medianLocked()
+		long median()
 		{
 			if (_count == 0)
 			{
@@ -105,30 +106,135 @@ public final class PhantomMarketPricing
 			return (_count % 2 == 1) ? copy[mid] : ((copy[mid - 1] + copy[mid]) / 2L);
 		}
 		
-		synchronized long clampedEstimate()
+		long clampedEstimate()
 		{
 			if (_count == 0)
 			{
 				return 0L;
 			}
-			final long med = medianLocked();
+			final long med = median();
 			final long low = Math.max(1L, Math.round(med * 0.65));
 			final long high = Math.max(low, Math.round(med * 1.45));
 			final long est = Math.round(_ewma);
 			return Math.max(low, Math.min(high, est));
 		}
 		
-		synchronized int totalObservations()
+		int count()
+		{
+			return _count;
+		}
+		
+		int totalObs()
 		{
 			return _liveObs + _phantomObs;
 		}
 		
-		synchronized int liveObservations()
+		int liveObs()
 		{
 			return _liveObs;
 		}
 		
-		synchronized long lastUpdateMs()
+		long lastUpdateMs()
+		{
+			return _lastUpdateMs;
+		}
+	}
+	
+	/**
+	 * Phase 10: Order-invariant PriceTracker separating BUY bids, SELL asks, and EXECUTED_DEAL transactions.
+	 * Executed deals take precedence; otherwise fair value is computed from the order-invariant midpoint of (medianBid, medianAsk).
+	 */
+	public static final class PriceTracker
+	{
+		private final Bucket _bids = new Bucket();
+		private final Bucket _asks = new Bucket();
+		private final Bucket _deals = new Bucket();
+		private long _lastUpdateMs;
+		
+		public synchronized void record(long price, boolean livePlayer, long nowMs)
+		{
+			record(price, ObservationKind.SELL, livePlayer, nowMs);
+		}
+		
+		public synchronized void record(long price, ObservationKind kind, boolean livePlayer, long nowMs)
+		{
+			if ((price <= 0) || (price > MAX_SANE_PRICE))
+			{
+				return;
+			}
+			final ObservationKind k = (kind == null) ? ObservationKind.SELL : kind;
+			switch (k)
+			{
+				case BUY -> _bids.record(price, livePlayer, nowMs);
+				case SELL -> _asks.record(price, livePlayer, nowMs);
+				case EXECUTED_DEAL -> _deals.record(price, livePlayer, nowMs);
+			}
+			_lastUpdateMs = Math.max(_lastUpdateMs, nowMs);
+		}
+		
+		public synchronized long bidMedian()
+		{
+			return _bids.median();
+		}
+		
+		public synchronized long askMedian()
+		{
+			return _asks.median();
+		}
+		
+		public synchronized long dealMedian()
+		{
+			return _deals.median();
+		}
+		
+		public synchronized long median()
+		{
+			if (_deals.count() > 0)
+			{
+				return _deals.median();
+			}
+			if ((_bids.count() > 0) && (_asks.count() > 0))
+			{
+				return (_bids.median() + _asks.median()) / 2L;
+			}
+			return (_asks.count() > 0) ? _asks.median() : _bids.median();
+		}
+		
+		public synchronized long clampedEstimate()
+		{
+			// 1. Confirmed executed deals always take precedence over unexecuted listings.
+			if (_deals.count() > 0)
+			{
+				return _deals.clampedEstimate();
+			}
+			// 2. When both BUY and SELL listings exist, use order-invariant midpoint of medians.
+			if ((_bids.count() > 0) && (_asks.count() > 0))
+			{
+				return (_bids.median() + _asks.median()) / 2L;
+			}
+			if (_asks.count() > 0)
+			{
+				return _asks.clampedEstimate();
+			}
+			return _bids.clampedEstimate();
+		}
+		
+		public synchronized int totalObservations()
+		{
+			return _bids.totalObs() + _asks.totalObs() + _deals.totalObs();
+		}
+		
+		public synchronized int liveObservations()
+		{
+			return _bids.liveObs() + _asks.liveObs() + _deals.liveObs();
+		}
+		
+		public synchronized int executedDeals()
+		{
+			return _deals.totalObs();
+		}
+		
+		public synchronized long lastUpdateMs()
 		{
 			return _lastUpdateMs;
 		}
@@ -154,13 +260,25 @@ public final class PhantomMarketPricing
 	/** Record an observed store price for an item (from a live player or phantom private store). */
 	public void observePrice(int itemId, long price, boolean livePlayer)
 	{
+		observePrice(itemId, price, ObservationKind.SELL, livePlayer);
+	}
+	
+	/** Record an observed store price separated by BUY / SELL / EXECUTED_DEAL. */
+	public void observePrice(int itemId, long price, ObservationKind kind, boolean livePlayer)
+	{
 		if ((itemId <= 0) || (price <= 0) || (price > MAX_SANE_PRICE))
 		{
 			return;
 		}
 		final PriceTracker tracker = _trackers.computeIfAbsent(itemId, k -> new PriceTracker());
-		tracker.record(price, livePlayer, System.currentTimeMillis());
+		tracker.record(price, kind, livePlayer, System.currentTimeMillis());
 		_totalObservations.incrementAndGet();
+	}
+	
+	/** Record a confirmed executed trade deal (takes precedence over passive store listings). */
+	public void recordExecutedDeal(int itemId, long price, boolean livePlayer)
+	{
+		observePrice(itemId, price, ObservationKind.EXECUTED_DEAL, livePlayer);
 	}
 	
 	/** @return the current clamped EWMA/median price estimate for itemId, or 0 if unobserved. */
@@ -357,7 +475,7 @@ public final class PhantomMarketPricing
 						{
 							if ((item != null) && (item.getItem() != null))
 							{
-								observePrice(item.getItem().getId(), item.getPrice(), live);
+								observePrice(item.getItem().getId(), item.getPrice(), ObservationKind.SELL, live);
 							}
 						}
 					}
@@ -371,7 +489,7 @@ public final class PhantomMarketPricing
 						{
 							if ((item != null) && (item.getItem() != null))
 							{
-								observePrice(item.getItem().getId(), item.getPrice(), live);
+								observePrice(item.getItem().getId(), item.getPrice(), ObservationKind.BUY, live);
 							}
 						}
 					}

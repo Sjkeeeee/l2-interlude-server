@@ -807,7 +807,11 @@ public final class PhantomManager
 			}
 			PhantomGear.learnSkills(player);
 			PhantomGear.equipForLevel(player, false);
-			player.addAdena(ItemProcessType.REWARD, level * 4000, null, false);
+			final int bootstrapAdena = PhantomConfig.STRICT_X1_ECONOMY ? (level * PhantomConfig.BOOTSTRAP_ADENA_PER_LEVEL) : (level * 4000);
+			if (bootstrapAdena > 0)
+			{
+				player.addAdena(ItemProcessType.REWARD, bootstrapAdena, null, false);
+			}
 			PhantomGear.restock(player);
 			PhantomSupplyManager.getInstance().ensureSuppliesAndEnableAutoShots(player, true);
 		}

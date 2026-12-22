@@ -77,11 +77,17 @@ public final class MeleeFighterProfiles
 	{
 	};
 	
-	/** Titan (Destroyer / Orc Raider): Frenzy / Guts / Zealot at low HP, Rage, Battle Roar, Armor Crush, Crush of Doom. */
+	/** Titan (Destroyer / Orc Raider): Distinct Zealot (420), Frenzy (176), and Guts (139) limit rules so Zealot+Frenzy can stack sequentially. */
 	public static final CombatStrategy TITAN = new CombatStrategy("titan", "warrior", false, List.of(
-		CombatRule.of("titan.low_hp_limits", CombatRule.PRIORITY_DEFENSIVE + 20, 20000L, 5.0,
+		CombatRule.of("titan.zealot", CombatRule.PRIORITY_DEFENSIVE + 25, 10000L, 5.0,
 			ctx -> ctx.hpPercent <= 30.0,
-			ctx -> CombatHelpers.castFirstOnSelf(ctx.phantom, 420, 176, 139), 420, 176, 139),
+			ctx -> CombatHelpers.castMissingSelfBuff(ctx.phantom, 420), 420),
+		CombatRule.of("titan.frenzy", CombatRule.PRIORITY_DEFENSIVE + 22, 10000L, 5.0,
+			ctx -> ctx.hpPercent <= 30.0,
+			ctx -> CombatHelpers.castMissingSelfBuff(ctx.phantom, 176), 176),
+		CombatRule.of("titan.guts", CombatRule.PRIORITY_DEFENSIVE + 15, 15000L, 5.0,
+			ctx -> (ctx.hpPercent <= 25.0) && ctx.isPvp,
+			ctx -> CombatHelpers.castMissingSelfBuff(ctx.phantom, 139), 139),
 		CombatRule.of("titan.battle_roar", CombatRule.PRIORITY_DEFENSIVE, 25000L, 10.0,
 			ctx -> (ctx.hpPercent < 55.0) && (ctx.hpPercent > 30.0),
 			ctx -> CombatHelpers.castFirstOnSelf(ctx.phantom, 121, 440), 121, 440),

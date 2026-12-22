@@ -176,7 +176,7 @@ public final class PhantomPhase2CombatLodTest
 		final CombatContext titanLowHp = CombatContext.forUnitTest(LodTier.MICRO, 26, 70, 100, 80, 70, false, true, false, false, false, false, false, 100, false, 100, false, false, 0, 0, 1000L);
 		final CombatRule rTitan = PhantomCombatEngine.selectBestMatchingRule(titanLowHp, titan);
 		check("combat.titan_low_hp_limits",
-			(rTitan != null) && rTitan.name().equals("titan.low_hp_limits"),
+			(rTitan != null) && rTitan.name().equals("titan.zealot"),
 			"selected=" + (rTitan != null ? rTitan.name() : "null"));
 		
 		// 8. BD & SWS dance/song rotation priority

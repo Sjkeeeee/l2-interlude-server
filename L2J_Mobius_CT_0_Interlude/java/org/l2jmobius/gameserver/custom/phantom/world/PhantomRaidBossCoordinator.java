@@ -67,6 +67,7 @@ public final class PhantomRaidBossCoordinator
 		NONE,
 		BOSS_KILLED,
 		WIPE,
+		BOSS_STOLEN_OR_UNAVAILABLE,
 		TIMEOUT,
 		BOSS_UNAVAILABLE
 	}
@@ -94,6 +95,7 @@ public final class PhantomRaidBossCoordinator
 		private volatile DisperseReason _disperseReason = DisperseReason.NONE;
 		private volatile boolean _gatherShoutSent;
 		private volatile boolean _victoryRemarkSent;
+		private volatile boolean _engagedBoss;
 		
 		RaidExpedition(int expeditionId, int cpId, int leaderId, int mainAssistId, List<Integer> memberIds, BossCandidate boss, String townHub, long nowMs)
 		{
@@ -162,6 +164,16 @@ public final class PhantomRaidBossCoordinator
 		public DisperseReason getDisperseReason()
 		{
 			return _disperseReason;
+		}
+		
+		public boolean hasEngagedBoss()
+		{
+			return _engagedBoss;
+		}
+		
+		public void markEngagedBoss()
+		{
+			_engagedBoss = true;
 		}
 		
 		void transition(RaidState next, long nowMs)
@@ -284,7 +296,13 @@ public final class PhantomRaidBossCoordinator
 					exp.beginDisperse(DisperseReason.BOSS_UNAVAILABLE, nowMs);
 					yield RaidState.DISPERSING;
 				}
-				if (membersGathered || (elapsed >= MARCH_TIMEOUT_MS))
+				if (membersGathered)
+				{
+					exp.markEngagedBoss();
+					exp.transition(RaidState.ENGAGING, nowMs);
+					yield RaidState.ENGAGING;
+				}
+				if (elapsed >= MARCH_TIMEOUT_MS)
 				{
 					exp.transition(RaidState.ENGAGING, nowMs);
 					yield RaidState.ENGAGING;
@@ -293,9 +311,14 @@ public final class PhantomRaidBossCoordinator
 			}
 			case ENGAGING ->
 			{
+				if (membersGathered && bossAlive)
+				{
+					exp.markEngagedBoss();
+				}
 				if (!bossAlive)
 				{
-					exp.beginDisperse(DisperseReason.BOSS_KILLED, nowMs);
+					// Phase 10: Only attribute BOSS_KILLED if this CP actually gathered & engaged the boss!
+					exp.beginDisperse(exp.hasEngagedBoss() ? DisperseReason.BOSS_KILLED : DisperseReason.BOSS_STOLEN_OR_UNAVAILABLE, nowMs);
 					yield RaidState.DISPERSING;
 				}
 				if (aliveRatio < WIPE_ALIVE_THRESHOLD)
@@ -461,7 +484,7 @@ public final class PhantomRaidBossCoordinator
 		
 		if ((before != RaidState.MARCHING) && (after == RaidState.MARCHING) && (boss != null))
 		{
-			moveCpToApproach(members, boss);
+			moveCpToApproach(exp, members, boss);
 		}
 		if ((after == RaidState.ENGAGING) && (boss != null) && bossAlive)
 		{
@@ -488,8 +511,9 @@ public final class PhantomRaidBossCoordinator
 		}
 	}
 	
-	private void moveCpToApproach(List<Player> members, RaidBoss boss)
+	private void moveCpToApproach(RaidExpedition exp, List<Player> members, RaidBoss boss)
 	{
+		final Location hubLoc = PhantomConfig.TOWNS.get(exp.getTownHub());
 		for (Player p : members)
 		{
 			if (p.isDead())
@@ -500,14 +524,14 @@ public final class PhantomRaidBossCoordinator
 			final int ox = Rnd.get(-220, 220);
 			final int oy = Rnd.get(-220, 220);
 			final Location approach = new Location(boss.getX() + ox, boss.getY() + oy, boss.getZ());
-			if (dist > 4500)
+			// Phase 10: No direct blink-teleport onto the Raid Boss!
+			// If in a far territory (> 12000), use legitimate Gatekeeper travel to the nearest town hub, then march on foot.
+			if ((dist > 12000) && (hubLoc != null) && (p.calculateDistance2D(hubLoc) > 3000))
 			{
-				p.teleToLocation(approach, false);
+				final Location gkSpot = new Location(hubLoc.getX() + Rnd.get(-150, 150), hubLoc.getY() + Rnd.get(-150, 150), hubLoc.getZ());
+				p.teleToLocation(gkSpot, false);
 			}
-			else
-			{
-				p.getAI().setIntentionMoveTo(approach);
-			}
+			p.getAI().setIntentionMoveTo(approach);
 		}
 	}
 	
@@ -523,6 +547,10 @@ public final class PhantomRaidBossCoordinator
 			final PhantomBrain brain = manager.getBrain(p);
 			final PhantomPersona persona = (brain != null) ? brain.getPersona() : PhantomPersona.of(p);
 			final var lod = (brain != null) ? brain.getLodTier() : org.l2jmobius.gameserver.custom.phantom.PhantomLodManager.LodTier.MICRO;
+			if (p.calculateDistance2D(boss) <= 900)
+			{
+				exp.markEngagedBoss();
+			}
 			final org.l2jmobius.gameserver.entity.actor.Creature epicTarget = PhantomEpicTactics.resolveTacticalTarget(p, boss);
 			p.setTarget(epicTarget);
 			PhantomCombatEngine.getInstance().execute(p, epicTarget, persona, lod, false, now);

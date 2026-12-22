@@ -167,9 +167,12 @@ public final class PhantomLearningEngine
 		}
 	}
 	
+	public static final double DISCOUNT_GAMMA = 0.96;
+	
 	public static final class SpotBanditEntry
 	{
 		private long _visits;
+		private double _discountedVisits;
 		private double _avgXpPerMin;
 		private double _avgAdenaPerMin;
 		private double _deathRate;
@@ -182,6 +185,7 @@ public final class PhantomLearningEngine
 		public SpotBanditEntry(long visits, double avgXpPerMin, double avgAdenaPerMin, double deathRate, long lastUpdatedMs)
 		{
 			_visits = Math.max(0L, visits);
+			_discountedVisits = _visits;
 			_avgXpPerMin = Math.max(0.0, avgXpPerMin);
 			_avgAdenaPerMin = Math.max(0.0, avgAdenaPerMin);
 			_deathRate = clamp(deathRate, 0.0, 1.0);
@@ -191,16 +195,32 @@ public final class PhantomLearningEngine
 		public synchronized void record(double xpPerMin, double adenaPerMin, boolean died, long nowMs)
 		{
 			_visits++;
-			final double w = (_visits <= 1L) ? 1.0 : Math.max(0.12, 1.0 / _visits);
+			// Discounted UCB (Garivier & Moulines): decay prior visit weight by gamma = 0.96 for non-stationary spots.
+			_discountedVisits = (_discountedVisits * DISCOUNT_GAMMA) + 1.0;
+			final double w = (_visits <= 1L) ? 1.0 : Math.max(0.14, 1.0 / _discountedVisits);
 			_avgXpPerMin = _avgXpPerMin + (w * (Math.max(0.0, xpPerMin) - _avgXpPerMin));
 			_avgAdenaPerMin = _avgAdenaPerMin + (w * (Math.max(0.0, adenaPerMin) - _avgAdenaPerMin));
 			_deathRate = clamp(_deathRate + (w * ((died ? 1.0 : 0.0) - _deathRate)), 0.0, 1.0);
 			_lastUpdatedMs = nowMs;
 		}
 		
+		public synchronized void decay(double factor)
+		{
+			final double f = clamp(factor, 0.10, 1.0);
+			_discountedVisits = Math.max(0.5, _discountedVisits * f);
+			_avgXpPerMin *= f;
+			_avgAdenaPerMin *= f;
+			_deathRate *= f;
+		}
+		
 		public synchronized long visits()
 		{
 			return _visits;
+		}
+		
+		public synchronized double discountedVisits()
+		{
+			return Math.max(0.5, _discountedVisits);
 		}
 		
 		public synchronized double avgXpPerMin()
@@ -509,7 +529,8 @@ public final class PhantomLearningEngine
 			return;
 		}
 		final String arch = resolveArchetype(phantom);
-		recordDeathMistake(arch, hadDefensiveCdUnused, hpAtLastHealPct);
+		final boolean inLimitPrep = org.l2jmobius.gameserver.custom.phantom.combat.PhantomTrainFarmer.getInstance().shouldHoldHealForLimitPrep(phantom);
+		recordDeathMistake(arch, hadDefensiveCdUnused, hpAtLastHealPct, inLimitPrep);
 		
 		// Penalize the most recent combat rule if the phantom died shortly (< 12 s) after casting it.
 		final LastRuleCast last = _lastCastByPhantom.remove(phantom.getObjectId());
@@ -521,12 +542,25 @@ public final class PhantomLearningEngine
 	
 	public void recordDeathMistake(String archetype, boolean hadDefensiveCdUnused, double hpAtLastHealPct)
 	{
+		recordDeathMistake(archetype, hadDefensiveCdUnused, hpAtLastHealPct, false);
+	}
+	
+	/**
+	 * Phase 10: Limit-prep-aware death learning. When a Destroyer/Titan dies during intentional
+	 * low-HP Frenzy/Zealot preparation ({@code inLimitPrepContext == true}), do NOT raise the
+	 * survival retreat threshold so Destroyers never learn to fear dropping below 30% HP!
+	 */
+	public void recordDeathMistake(String archetype, boolean hadDefensiveCdUnused, double hpAtLastHealPct, boolean inLimitPrepContext)
+	{
 		if (!PhantomConfig.LEARNING_ENABLED)
 		{
 			return;
 		}
 		final String arch = normalizeTag(archetype);
-		_survivalProfiles.computeIfAbsent(arch, k -> new SurvivalProfile()).onDeathMistake(hadDefensiveCdUnused, hpAtLastHealPct);
+		if (!inLimitPrepContext)
+		{
+			_survivalProfiles.computeIfAbsent(arch, k -> new SurvivalProfile()).onDeathMistake(hadDefensiveCdUnused, hpAtLastHealPct);
+		}
 		deathsAnalyzed.incrementAndGet();
 		totalEpisodes.incrementAndGet();
 	}
@@ -629,9 +663,30 @@ public final class PhantomLearningEngine
 	}
 	
 	/**
-	 * UCB1 exploration + exploitation score for a hunting spot.
+	 * Phase 10: Decays old spot rewards when ServerStage advances (e.g. D -> C) so legacy rewards
+	 * do not lock phantoms onto outdated hunting grounds.
+	 */
+	public void onStageChanged(String newStage)
+	{
+		for (SpotBanditEntry entry : _spotBandits.values())
+		{
+			entry.decay(0.50);
+		}
+	}
+	
+	/**
+	 * Discounted UCB exploration + exploitation score for a hunting spot (backwards-compatible overload).
 	 */
 	public double computeSpotUcbScore(String archetype, int levelBracket, String spotId, long totalArchetypeVisits)
+	{
+		return computeSpotUcbScore(archetype, levelBracket, spotId, totalArchetypeVisits, 0, Math.max(1, PhantomConfig.SPOT_MAX_PHANTOMS), 0);
+	}
+	
+	/**
+	 * Phase 10: Discounted UCB score with spot crowding penalty and per-phantom deterministic personality bias
+	 * so phantoms never stampede onto a single spot and maintain diverse individual preferences.
+	 */
+	public double computeSpotUcbScore(String archetype, int levelBracket, String spotId, long totalArchetypeVisits, int activePhantomsOnSpot, int spotCapacity, int phantomObjectId)
 	{
 		if (!PhantomConfig.LEARNING_ENABLED || (spotId == null) || spotId.isEmpty())
 		{
@@ -639,18 +694,26 @@ public final class PhantomLearningEngine
 		}
 		final double c = Math.max(0.1, PhantomConfig.LEARNING_EXPLORE_C);
 		final SpotBanditEntry entry = _spotBandits.get(spotBanditKey(archetype, levelBracket, spotId));
+		final int cap = Math.max(1, spotCapacity);
+		final double crowdingPenalty = (activePhantomsOnSpot >= cap)
+			? (0.45 + (0.20 * (activePhantomsOnSpot - cap)))
+			: (activePhantomsOnSpot > (cap / 2) ? (0.12 * activePhantomsOnSpot / cap) : 0.0);
+		final double personalBias = (phantomObjectId != 0)
+			? (((((phantomObjectId * 31) ^ spotId.hashCode()) & 0xFF) / 255.0) - 0.5) * 0.16
+			: 0.0;
 		if ((entry == null) || (entry.visits() <= 0L))
 		{
-			// Optimistic exploration bonus for untried spots.
-			return 1.0 + c;
+			// Optimistic exploration bonus for untried spots, still respecting crowding & personality.
+			return (1.0 + c) - crowdingPenalty + personalBias;
 		}
 		final double xpNorm = Math.min(2.0, entry.avgXpPerMin() / 1500.0);
 		final double adenaNorm = Math.min(2.0, entry.avgAdenaPerMin() / 2500.0);
 		final double reward = (xpNorm * 0.65) + (adenaNorm * 0.35);
-		final long nTotal = Math.max(entry.visits() + 1L, Math.max(2L, totalArchetypeVisits));
-		final double explore = c * Math.sqrt(Math.log(nTotal) / entry.visits());
+		final double nDisc = entry.discountedVisits();
+		final double nTotal = Math.max(nDisc + 1.0, Math.max(2.0, (double) totalArchetypeVisits));
+		final double explore = c * Math.sqrt(Math.log(nTotal) / nDisc);
 		final double deathPenalty = Math.min(1.5, entry.deathRate() * 1.4);
-		return reward + explore - deathPenalty;
+		return reward + explore - deathPenalty - crowdingPenalty + personalBias;
 	}
 	
 	// =========================================================================

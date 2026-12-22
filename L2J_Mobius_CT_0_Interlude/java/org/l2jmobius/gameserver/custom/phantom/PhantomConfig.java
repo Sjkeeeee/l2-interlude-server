@@ -109,6 +109,8 @@ public final class PhantomConfig
 	public static int GROK_MAX_REPLY_CHARS;
 	
 	// Economy: real adena flow with a safety floor.
+	public static boolean STRICT_X1_ECONOMY = true;
+	public static int BOOTSTRAP_ADENA_PER_LEVEL = 250;
 	public static int GEAR_PRICE_PERCENT;
 	public static int FLOOR_POTIONS;
 	public static int FLOOR_SOE;
@@ -404,6 +406,8 @@ public final class PhantomConfig
 		GROK_HISTORY_LINES = c.getInt("GrokHistoryLines", 4);
 		GROK_MAX_REPLY_CHARS = c.getInt("GrokMaxReplyChars", 90);
 		
+		STRICT_X1_ECONOMY = c.getBoolean("StrictX1Economy", true);
+		BOOTSTRAP_ADENA_PER_LEVEL = Math.max(0, c.getInt("BootstrapAdenaPerLevel", 250));
 		GEAR_PRICE_PERCENT = c.getInt("GearPricePercent", 50);
 		FLOOR_POTIONS = c.getInt("FloorPotions", 5);
 		FLOOR_SOE = c.getInt("FloorScrollsOfEscape", 1);

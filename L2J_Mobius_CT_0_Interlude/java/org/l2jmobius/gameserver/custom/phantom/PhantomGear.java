@@ -66,6 +66,11 @@ public final class PhantomGear
 	
 	private static final Set<PlayerClass> ARCHER_LINES = Set.of(PlayerClass.HAWKEYE, PlayerClass.SILVER_RANGER, PlayerClass.PHANTOM_RANGER);
 	private static final Set<PlayerClass> DAGGER_LINES = Set.of(PlayerClass.ROGUE, PlayerClass.ELVEN_SCOUT, PlayerClass.ASSASSIN, PlayerClass.TREASURE_HUNTER, PlayerClass.PLAINS_WALKER, PlayerClass.ABYSS_WALKER);
+	private static final Set<PlayerClass> DUAL_LINES = Set.of(PlayerClass.GLADIATOR, PlayerClass.BLADEDANCER);
+	private static final Set<PlayerClass> POLE_LINES = Set.of(PlayerClass.WARLORD, PlayerClass.ORC_RAIDER, PlayerClass.DESTROYER);
+	private static final Set<PlayerClass> FIST_LINES = Set.of(PlayerClass.ORC_MONK, PlayerClass.TYRANT);
+	private static final Set<PlayerClass> BLUNT_LINES = Set.of(PlayerClass.DWARVEN_FIGHTER, PlayerClass.SCAVENGER, PlayerClass.BOUNTY_HUNTER, PlayerClass.ARTISAN, PlayerClass.WARSMITH);
+	private static final Set<PlayerClass> TANK_SHIELD_LINES = Set.of(PlayerClass.KNIGHT, PlayerClass.PALADIN, PlayerClass.DARK_AVENGER, PlayerClass.ELVEN_KNIGHT, PlayerClass.TEMPLE_KNIGHT, PlayerClass.SWORDSINGER, PlayerClass.PALUS_KNIGHT, PlayerClass.SHILLIEN_KNIGHT);
 	static final int AGGRESSION_SKILL_ID = 28;
 	private static final int[] RAID_HEALS = {1217, 1015, 1011}; // Greater Heal, Battle Heal, Heal
 	
@@ -73,17 +78,26 @@ public final class PhantomGear
 	{
 	}
 	
-	/** @return FIGHTER, MYSTIC, ARCHER or DAGGER: the gear kind of the class. */
+	/** @return authentic Interlude gear kind for the player's class (MYSTIC, ARCHER, DAGGER, DUAL, POLE, FIST, BLUNT, TANK_SHIELD, or FIGHTER). */
 	public static String kind(Player player)
 	{
-		final PlayerClass pc = player.getPlayerClass();
+		return (player == null) ? "FIGHTER" : kind(player.getPlayerClass());
+	}
+	
+	/** Pure class-to-gear-kind mapping (verified for all 89 Interlude PlayerClass values). */
+	public static String kind(PlayerClass pc)
+	{
+		if (pc == null)
+		{
+			return "FIGHTER";
+		}
 		if (pc.isMage())
 		{
 			return "MYSTIC";
 		}
 		for (PlayerClass a : ARCHER_LINES)
 		{
-			if (pc.equalsOrChildOf(a))
+			if ((pc == a) || pc.equalsOrChildOf(a))
 			{
 				return "ARCHER";
 			}
@@ -93,6 +107,42 @@ public final class PhantomGear
 			if ((pc == d) || pc.equalsOrChildOf(d))
 			{
 				return "DAGGER";
+			}
+		}
+		// Check DUAL before TANK_SHIELD because Bladedancer descends from Palus Knight.
+		for (PlayerClass dual : DUAL_LINES)
+		{
+			if ((pc == dual) || pc.equalsOrChildOf(dual))
+			{
+				return "DUAL";
+			}
+		}
+		for (PlayerClass pole : POLE_LINES)
+		{
+			if ((pc == pole) || pc.equalsOrChildOf(pole))
+			{
+				return "POLE";
+			}
+		}
+		for (PlayerClass fist : FIST_LINES)
+		{
+			if ((pc == fist) || pc.equalsOrChildOf(fist))
+			{
+				return "FIST";
+			}
+		}
+		for (PlayerClass blunt : BLUNT_LINES)
+		{
+			if ((pc == blunt) || pc.equalsOrChildOf(blunt))
+			{
+				return "BLUNT";
+			}
+		}
+		for (PlayerClass tank : TANK_SHIELD_LINES)
+		{
+			if ((pc == tank) || pc.equalsOrChildOf(tank))
+			{
+				return "TANK_SHIELD";
 			}
 		}
 		return "FIGHTER";
@@ -214,7 +264,8 @@ public final class PhantomGear
 				if (item == null)
 				{
 					missing.add(id);
-					cost += ((long) PhantomEconomy.basePrice(id) * PhantomConfig.GEAR_PRICE_PERCENT) / 100;
+					final int pricePct = PhantomConfig.STRICT_X1_ECONOMY ? Math.max(100, PhantomConfig.GEAR_PRICE_PERCENT) : PhantomConfig.GEAR_PRICE_PERCENT;
+					cost += ((long) PhantomEconomy.basePrice(id) * pricePct) / 100;
 				}
 			}
 		}
@@ -278,7 +329,7 @@ public final class PhantomGear
 	 */
 	public static void applyGearVariance(Player player, Item item)
 	{
-		if (!PhantomConfig.GEAR_VARIANCE_ENABLED || (item == null) || !item.isEnchantable() || (player.getLevel() < PhantomConfig.MAIN_TOWN_LEVEL))
+		if (PhantomConfig.STRICT_X1_ECONOMY || !PhantomConfig.GEAR_VARIANCE_ENABLED || (item == null) || !item.isEnchantable() || (player.getLevel() < PhantomConfig.MAIN_TOWN_LEVEL))
 		{
 			return;
 		}
