@@ -95,6 +95,19 @@ import org.l2jmobius.gameserver.util.GMAudit;
  */
 public class Item extends WorldObject
 {
+	// Session-local provenance. Restored ground items without proof are deliberately not counted.
+	private volatile boolean _nativeMonsterDrop;
+
+	public void markNativeMonsterDrop()
+	{
+		_nativeMonsterDrop = true;
+	}
+
+	public boolean isNativeMonsterDrop()
+	{
+		return _nativeMonsterDrop;
+	}
+
 	private static final Logger LOGGER = Logger.getLogger(Item.class.getName());
 	private static final Logger LOG_ITEMS = Logger.getLogger("item");
 	
@@ -1660,6 +1673,11 @@ public class Item extends WorldObject
 	 */
 	public void dropMe(Creature dropper, int locX, int locY, int locZ)
 	{
+		// A discard or player re-drop must not become freshly generated farm loot.
+		if (!(dropper instanceof org.l2jmobius.gameserver.entity.actor.Attackable))
+		{
+			_nativeMonsterDrop = false;
+		}
 		int x = locX;
 		int y = locY;
 		int z = locZ;

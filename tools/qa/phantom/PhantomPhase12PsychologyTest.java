@@ -160,6 +160,7 @@ public final class PhantomPhase12PsychologyTest
 		final SetbackDecision dec3 = pe.evaluateTrainSetback(dest3, basePull);
 		
 		check("Destroyer #1 (REDUCE_PULL) shrinks pull size after 2 deaths", (dec1 != null) && (dec1.action() == SetbackCopingStyle.REDUCE_PULL) && (dec1.pullSizeDelta() < 0) && !dec1.shouldSwitchSpot() && !dec1.shouldSeekHealer(), String.valueOf(dec1));
+		PhantomTrainFarmer.getInstance().cancelActiveTrain(2001, t + 2999L);
 		final TrainSession afterSession = PhantomTrainFarmer.getInstance().startSession(2001, PlayerClass.DESTROYER, new Location(0, 0, 0), t + 3000L);
 		check("PhantomTrainFarmer reduces target pull size for Destroyer #1", afterSession.getTargetPullSize() < basePull, "base=" + basePull + " after=" + afterSession.getTargetPullSize());
 		check("Destroyer #2 (SWITCH_SPOT) decides to change room/spot after 2 deaths", (dec2 != null) && (dec2.action() == SetbackCopingStyle.SWITCH_SPOT) && dec2.shouldSwitchSpot() && !dec2.shouldSeekHealer(), String.valueOf(dec2));
@@ -211,12 +212,12 @@ public final class PhantomPhase12PsychologyTest
 		final Path v3File = tmpDir.resolve("phantom_memory_v3.json");
 		final boolean saved = PhantomMemoryPersistence.getInstance().save(v3File);
 		final String jsonText = Files.readString(v3File, StandardCharsets.UTF_8);
-		check("Schema v3 snapshot saved with psychology section", saved && jsonText.contains("\"version\": 3") && jsonText.contains("\"psychology\""), "saved=" + saved);
+		check("Current schema snapshot saved with psychology section", saved && jsonText.contains("\"version\": " + PhantomMemoryPersistence.SCHEMA_VERSION) && jsonText.contains("\"psychology\""), "saved=" + saved);
 		
 		pe.resetForTest();
 		final LoadResult v3Load = PhantomMemoryPersistence.getInstance().load(v3File);
 		final PsychologyState restoredLucky = pe.get(3001);
-		check("Schema v3 reload restores psychology states cleanly", v3Load.valid() && (restoredLucky != null) && (restoredLucky.getRecentBigDrops() == 1), "valid=" + v3Load.valid() + " restored=" + restoredLucky);
+		check("Current schema reload restores psychology states cleanly", v3Load.valid() && (restoredLucky != null) && (restoredLucky.getRecentBigDrops() == 1), "valid=" + v3Load.valid() + " restored=" + restoredLucky);
 		
 		// Legacy v2 snapshot without "psychology" key must load cleanly with zero errors
 		final Path v2File = tmpDir.resolve("phantom_memory_v2.json");

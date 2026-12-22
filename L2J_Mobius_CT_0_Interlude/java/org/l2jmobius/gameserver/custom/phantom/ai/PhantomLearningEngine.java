@@ -169,6 +169,10 @@ public final class PhantomLearningEngine
 	
 	public static final double DISCOUNT_GAMMA = 0.96;
 	
+	public record SpotSnapshot(long visits, double weight, double xp, double adena, double deathRate, long updated)
+	{
+	}
+
 	public static final class SpotBanditEntry
 	{
 		private long _visits;
@@ -184,8 +188,13 @@ public final class PhantomLearningEngine
 		
 		public SpotBanditEntry(long visits, double avgXpPerMin, double avgAdenaPerMin, double deathRate, long lastUpdatedMs)
 		{
+			this(visits, Math.min(1.0, Math.max(0.0, visits)), avgXpPerMin, avgAdenaPerMin, deathRate, lastUpdatedMs);
+		}
+
+		public SpotBanditEntry(long visits, double discountedVisits, double avgXpPerMin, double avgAdenaPerMin, double deathRate, long lastUpdatedMs)
+		{
 			_visits = Math.max(0L, visits);
-			_discountedVisits = _visits;
+			_discountedVisits = discountedVisits;
 			_avgXpPerMin = Math.max(0.0, avgXpPerMin);
 			_avgAdenaPerMin = avgAdenaPerMin;
 			_deathRate = clamp(deathRate, 0.0, 1.0);
@@ -218,6 +227,11 @@ public final class PhantomLearningEngine
 			return _visits;
 		}
 		
+		public synchronized SpotSnapshot snapshot()
+		{
+			return new SpotSnapshot(_visits, _discountedVisits, _avgXpPerMin, _avgAdenaPerMin, _deathRate, _lastUpdatedMs);
+		}
+
 		public synchronized double discountedVisits()
 		{
 			return Math.max(0.5, _discountedVisits);
@@ -384,18 +398,37 @@ public final class PhantomLearningEngine
 	private final Map<Integer, MarketMarginEntry> _marketMargins = new ConcurrentHashMap<>();
 	private final List<AvoidanceZone> _avoidanceZones = new ArrayList<>();
 
+	public record TrainSnapshot(int recommended, int consecutive, long cleared, long deaths, long partial)
+	{
+	}
+
 	public static final class TrainProfile
 	{
 		private int _recommendedPullSize;
 		private int _consecutiveCleanClears;
 		private long _trainsCleared;
 		private long _trainDeaths;
+		private long _trainPartial;
 		
 		public TrainProfile(int initialPullSize)
 		{
 			_recommendedPullSize = Math.max(3, Math.min(10, initialPullSize));
 		}
 		
+		private TrainProfile(TrainSnapshot snapshot)
+		{
+			this(snapshot.recommended());
+			_consecutiveCleanClears = snapshot.consecutive();
+			_trainsCleared = snapshot.cleared();
+			_trainDeaths = snapshot.deaths();
+			_trainPartial = snapshot.partial();
+		}
+
+		public synchronized TrainSnapshot snapshot()
+		{
+			return new TrainSnapshot(_recommendedPullSize, _consecutiveCleanClears, _trainsCleared, _trainDeaths, _trainPartial);
+		}
+
 		public synchronized void recordOutcome(int pullSize, int mobsCleared, boolean died, int maxCap)
 		{
 			recordOutcome(pullSize, mobsCleared, died, !died && (mobsCleared <= 0), maxCap);
@@ -405,6 +438,10 @@ public final class PhantomLearningEngine
 		public synchronized void recordOutcome(int pullSize, int mobsCleared, boolean died, boolean aborted, int maxCap)
 		{
 			final int cap = Math.max(3, Math.min(10, maxCap));
+			if ((aborted || died) && (mobsCleared > 0))
+			{
+				_trainPartial++;
+			}
 			if (died)
 			{
 				_trainDeaths++;
@@ -419,7 +456,7 @@ public final class PhantomLearningEngine
 			else
 			{
 				_trainsCleared++;
-				if (mobsCleared >= Math.max(3, pullSize - 1))
+				if (mobsCleared >= Math.max(3, pullSize))
 				{
 					_consecutiveCleanClears++;
 					if (_consecutiveCleanClears >= 2)
@@ -699,7 +736,7 @@ public final class PhantomLearningEngine
 	
 	public void recordSpotOutcome(String archetype, int levelBracket, String spotId, double xpPerMin, double adenaPerMin, boolean died)
 	{
-		if (!PhantomConfig.LEARNING_ENABLED || (spotId == null) || spotId.isEmpty())
+		if (!PhantomConfig.LEARNING_ENABLED || (spotId == null) || spotId.isEmpty() || !Double.isFinite(xpPerMin) || !Double.isFinite(adenaPerMin))
 		{
 			return;
 		}
@@ -955,13 +992,38 @@ public final class PhantomLearningEngine
 		_survivalProfiles.put(normalizeTag(archetype), new SurvivalProfile(healPct, defCdPct, retreatPct, aggBias, deaths, victories));
 	}
 	
-	public void restoreSpotBandit(String key, long visits, double avgXpPerMin, double avgAdenaPerMin, double deathRate, long lastUpdatedMs)
+	public boolean restoreSpotBandit(String key, SpotSnapshot snapshot)
 	{
-		if ((key == null) || key.isEmpty() || (_spotBandits.size() >= MAX_SPOT_ENTRIES))
+		if ((key == null) || key.isEmpty() || (_spotBandits.size() >= MAX_SPOT_ENTRIES)
+			|| (snapshot.visits() <= 0) || !Double.isFinite(snapshot.weight()) || (snapshot.weight() < 0.5)
+			|| (snapshot.weight() > Math.min(snapshot.visits(), 1.0 / (1.0 - DISCOUNT_GAMMA) + 1e-8))
+			|| !Double.isFinite(snapshot.xp()) || (snapshot.xp() < 0) || !Double.isFinite(snapshot.adena())
+			|| !Double.isFinite(snapshot.deathRate()) || (snapshot.deathRate() < 0) || (snapshot.deathRate() > 1)
+			|| (snapshot.updated() <= 0))
 		{
-			return;
+			return false;
 		}
-		_spotBandits.put(key, new SpotBanditEntry(visits, avgXpPerMin, avgAdenaPerMin, deathRate, lastUpdatedMs));
+		_spotBandits.put(key, new SpotBanditEntry(snapshot.visits(), snapshot.weight(), snapshot.xp(), snapshot.adena(), snapshot.deathRate(), snapshot.updated()));
+		return true;
+	}
+
+	public Map<String, TrainSnapshot> snapshotTrainProfiles()
+	{
+		final Map<String, TrainSnapshot> records = new java.util.HashMap<>();
+		_trainProfiles.forEach((key, profile) -> records.put(key, profile.snapshot()));
+		return Map.copyOf(records);
+	}
+
+	public boolean restoreTrainProfile(String archetype, TrainSnapshot snapshot)
+	{
+		if ((archetype == null) || !(archetype.equals("DESTROYER") || archetype.equals("WARLORD"))
+			|| (snapshot.recommended() < 3) || (snapshot.recommended() > 10) || (snapshot.consecutive() < 0)
+			|| (snapshot.consecutive() > 1) || (snapshot.cleared() < snapshot.consecutive()) || (snapshot.deaths() < 0) || (snapshot.partial() < 0))
+		{
+			return false;
+		}
+		_trainProfiles.put(archetype, new TrainProfile(snapshot));
+		return true;
 	}
 	
 	public void restoreMarketMargin(int itemId, double marginBias, long quickSales, long slowListings, long lastUpdatedMs)

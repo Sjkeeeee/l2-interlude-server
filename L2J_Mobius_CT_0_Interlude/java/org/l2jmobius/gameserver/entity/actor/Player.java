@@ -3114,7 +3114,7 @@ public class Player extends Playable
 		if (count > 0)
 		{
 			_inventory.addAdena(process, count, this, reference);
-			if (isFarmReceipt(process))
+			if (isFarmReceipt(process, reference))
 			{
 				PhantomManager.onFarmInventoryReceipt(this, Inventory.ADENA_ID, Math.min(count, getAdena() - currentAdena));
 			}
@@ -3275,9 +3275,14 @@ public class Player extends Playable
 		return true;
 	}
 	
-	private static boolean isFarmReceipt(ItemProcessType process)
+	private static boolean isFarmReceipt(ItemProcessType process, WorldObject source)
 	{
-		return (process == ItemProcessType.LOOT) || (process == ItemProcessType.PICKUP) || (process == ItemProcessType.SWEEP);
+		if (source instanceof Item item)
+		{
+			return item.isNativeMonsterDrop() && ((process == ItemProcessType.PICKUP) || (process == ItemProcessType.LOOT));
+		}
+		return (source instanceof Attackable mob) && mob.isMonster()
+			&& ((process == ItemProcessType.LOOT) || (process == ItemProcessType.SWEEP));
 	}
 
 	/**
@@ -3317,7 +3322,7 @@ public class Player extends Playable
 			}
 			
 			// Account only the actual inventory delta for a phantom receiving world loot.
-			final boolean track = isFarmReceipt(process) && !item.isQuestItem() && PhantomManager.isPhantom(this);
+			final boolean track = isFarmReceipt(process, item) && !item.isQuestItem() && PhantomManager.isPhantom(this);
 			final int receivedId = item.getId();
 			final int requested = item.getCount();
 			final int before = track ? _inventory.getInventoryItemCount(receivedId, -1) : 0;
@@ -3431,7 +3436,7 @@ public class Player extends Playable
 			else
 			{
 				// Add the item to inventory.
-				final boolean track = isFarmReceipt(process) && !item.isQuestItem() && PhantomManager.isPhantom(this);
+				final boolean track = isFarmReceipt(process, reference) && !item.isQuestItem() && PhantomManager.isPhantom(this);
 				final int before = track ? _inventory.getInventoryItemCount(itemId, -1) : 0;
 				final Item createdItem = _inventory.addItem(process, itemId, count, this, reference);
 				if (enchantLevel > -1)
@@ -4634,7 +4639,7 @@ public class Player extends Playable
 			}
 			else if ((target.getId() == Inventory.ADENA_ID) && (_inventory.getAdenaInstance() != null))
 			{
-				addAdena(ItemProcessType.PICKUP, target.getCount(), null, true);
+				addAdena(ItemProcessType.PICKUP, target.getCount(), target, true);
 				ItemManager.destroyItem(ItemProcessType.PICKUP, target, this, null);
 			}
 			else
@@ -11383,6 +11388,24 @@ public class Player extends Playable
 		getStat().addExpAndSp(addToExp, addToSp, useVitality);
 	}
 	
+	/**
+	 * Native monster reward. Keep the existing Player lock for stat changes; publish only after releasing it.
+	 */
+	public void addMonsterExpAndSp(Attackable source, double exp, double sp, boolean useVitality)
+	{
+		if ((source == null) || !source.isMonster() || !PhantomManager.isPhantom(this))
+		{
+			addExpAndSp(exp, sp, useVitality);
+			return;
+		}
+		final long[] received = { 0L };
+		synchronized (this)
+		{
+			getStat().addExpAndSpWithReceipt(exp, sp, useVitality, value -> received[0] = value);
+		}
+		PhantomManager.onFarmExperienceReceipt(this, received[0]);
+	}
+
 	public void removeExpAndSp(long removeExp, long removeSp)
 	{
 		getStat().removeExpAndSp(removeExp, removeSp, true);

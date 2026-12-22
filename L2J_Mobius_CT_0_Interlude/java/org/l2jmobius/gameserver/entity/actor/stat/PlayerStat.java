@@ -134,6 +134,12 @@ public class PlayerStat extends PlayableStat
 	
 	public boolean addExpAndSp(double addToExpValue, double addToSpValue, boolean useBonuses)
 	{
+		return addExpAndSpWithReceipt(addToExpValue, addToSpValue, useBonuses, null);
+	}
+
+	public boolean addExpAndSpWithReceipt(double addToExpValue, double addToSpValue, boolean useBonuses,
+		java.util.function.LongConsumer receipt)
+	{
 		final Player player = getActiveChar();
 		
 		// Allowed to gain exp/sp?
@@ -182,7 +188,12 @@ public class PlayerStat extends PlayableStat
 		
 		final long finalExp = Math.round(addToExp);
 		final long finalSp = Math.round(addToSp);
+		final long before = (receipt != null) ? getExp() : 0L;
 		final boolean expAdded = addExp(finalExp);
+		if ((receipt != null) && expAdded && (finalExp > 0))
+		{
+			receipt.accept(Math.min(finalExp, getExp() - before));
+		}
 		final boolean spAdded = addSp(finalSp);
 		if (!expAdded && spAdded && (finalSp > 0))
 		{

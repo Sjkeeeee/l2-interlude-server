@@ -33,6 +33,7 @@ import org.l2jmobius.gameserver.config.PlayerConfig;
 import org.l2jmobius.gameserver.config.RatesConfig;
 import org.l2jmobius.gameserver.config.custom.ClassBalanceConfig;
 import org.l2jmobius.gameserver.config.custom.PremiumSystemConfig;
+import org.l2jmobius.gameserver.entity.WorldObject;
 import org.l2jmobius.gameserver.entity.actor.Attackable;
 import org.l2jmobius.gameserver.entity.actor.Creature;
 import org.l2jmobius.gameserver.entity.actor.Player;
@@ -629,7 +630,7 @@ public class Party extends AbstractPlayerGroup
 				return;
 			}
 			
-			distributeAdena(player, item.getCount(), player);
+			distributeAdena(player, item.getCount(), player, item);
 			ItemManager.destroyItem(ItemProcessType.LOOT, item, player, null);
 			return;
 		}
@@ -754,6 +755,11 @@ public class Party extends AbstractPlayerGroup
 	
 	public void distributeAdena(Player player, int adena, Creature target)
 	{
+		distributeAdena(player, adena, target, target);
+	}
+
+	private void distributeAdena(Player player, int adena, Creature target, WorldObject source)
+	{
 		// List to collect party members eligible to receive adena.
 		final List<Player> toReward = new ArrayList<>();
 		
@@ -800,7 +806,7 @@ public class Party extends AbstractPlayerGroup
 			if (amount > 0)
 			{
 				// Add adena to the player's inventory and send message.
-				entry.getKey().addAdena(ItemProcessType.LOOT, amount, player, true);
+				entry.getKey().addAdena(ItemProcessType.LOOT, amount, source, true);
 			}
 		}
 	}
@@ -854,7 +860,7 @@ public class Party extends AbstractPlayerGroup
 				// Add the XP/SP points to the requested party member.
 				double addexp = Math.round(member.calcStat(Stat.EXPSP_RATE, xpReward * preCalculation, null, null));
 				final double addsp = member.calcStat(Stat.EXPSP_RATE, spReward * preCalculation, null, null);
-				addexp = calculateExpSpPartyCutoff(member.asPlayer(), topLvl, addexp, addsp, useVitalityRate);
+				addexp = calculateExpSpPartyCutoff(member.asPlayer(), topLvl, addexp, addsp, useVitalityRate, target);
 				if (addexp > 0)
 				{
 					member.updateVitalityPoints(vitalityPoints, true, false);
@@ -868,7 +874,7 @@ public class Party extends AbstractPlayerGroup
 		}
 	}
 	
-	private double calculateExpSpPartyCutoff(Player player, int topLvl, double addExpValue, double addSpValue, boolean vit)
+	private double calculateExpSpPartyCutoff(Player player, int topLvl, double addExpValue, double addSpValue, boolean vit, Attackable source)
 	{
 		double addExp = addExpValue * ClassBalanceConfig.EXP_AMOUNT_MULTIPLIERS[player.getPlayerClass().getId()];
 		double addSp = addSpValue * ClassBalanceConfig.SP_AMOUNT_MULTIPLIERS[player.getPlayerClass().getId()];
@@ -892,7 +898,7 @@ public class Party extends AbstractPlayerGroup
 				{
 					xp = (addExp * PlayerConfig.PARTY_XP_CUTOFF_GAP_PERCENTS[i]) / 100;
 					sp = (addSp * PlayerConfig.PARTY_XP_CUTOFF_GAP_PERCENTS[i]) / 100;
-					player.addExpAndSp(xp, sp, vit);
+					player.addMonsterExpAndSp(source, xp, sp, vit);
 					break;
 				}
 				
@@ -901,7 +907,7 @@ public class Party extends AbstractPlayerGroup
 		}
 		else
 		{
-			player.addExpAndSp(addExp, addSp, vit);
+			player.addMonsterExpAndSp(source, addExp, addSp, vit);
 		}
 		
 		return xp;

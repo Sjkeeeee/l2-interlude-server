@@ -476,6 +476,18 @@ public final class PhantomManager
 	}
 	
 	/** Observation only; native inventory processing remains authoritative. */
+	public static void onFarmExperienceReceipt(Player player, long received)
+	{
+		if ((received > 0) && isPhantom(player))
+		{
+			final PhantomBrain brain = getInstance().getBrain(player);
+			if (brain != null)
+			{
+				brain.recordConfirmedFarmExperience(received);
+			}
+		}
+	}
+
 	public static void onFarmInventoryReceipt(Player player, int itemId, int count)
 	{
 		if (isPhantom(player) && (count > 0))

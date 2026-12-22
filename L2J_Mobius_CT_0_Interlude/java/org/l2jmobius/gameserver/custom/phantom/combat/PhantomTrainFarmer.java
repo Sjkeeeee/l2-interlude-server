@@ -15,6 +15,7 @@ import org.l2jmobius.commons.util.Rnd;
 import org.l2jmobius.gameserver.custom.phantom.PhantomConfig;
 import org.l2jmobius.gameserver.custom.phantom.PhantomManager;
 import org.l2jmobius.gameserver.custom.phantom.PhantomSpots;
+import org.l2jmobius.gameserver.custom.phantom.combat.PhantomTrainEvidence.End;
 import org.l2jmobius.gameserver.custom.phantom.ai.PhantomLearningEngine;
 import org.l2jmobius.gameserver.custom.phantom.ai.PhantomPsychologyEngine;
 import org.l2jmobius.gameserver.entity.Location;
@@ -72,6 +73,7 @@ public final class PhantomTrainFarmer
 	public static final long LIMIT_PREP_TIMEOUT_MS = 10_000L;
 	public static final long AOE_BURN_TIMEOUT_MS = 35_000L;
 	public static final long LOOT_REST_DURATION_MS = 4_000L;
+	private static final long DEATH_EVENT_SETTLE_MS = 500L;
 	
 	public enum TrainState
 	{
@@ -90,6 +92,12 @@ public final class PhantomTrainFarmer
 		private final int _targetPullSize;
 		private final Location _cornerAnchor;
 		private final long _startedMs;
+		private final PhantomTrainEvidence _evidence = new PhantomTrainEvidence();
+		private volatile Player _owner;
+		private Party _party;
+		private Player _partyLeader;
+		private Set<Integer> _members = Set.of();
+		private long _emptySince = -1;
 		private final Set<Integer> _pulledMobIds = ConcurrentHashMap.newKeySet();
 		private final Set<Integer> _killedMobIds = ConcurrentHashMap.newKeySet();
 		private volatile TrainState _state;
@@ -142,7 +150,7 @@ public final class PhantomTrainFarmer
 		
 		public Set<Integer> getPulledMobIds()
 		{
-			return Collections.unmodifiableSet(_pulledMobIds);
+			return (_owner == null) ? Collections.unmodifiableSet(_pulledMobIds) : _evidence.pulledIds();
 		}
 		
 		public boolean addPulledMob(int mobObjectId)
@@ -152,7 +160,7 @@ public final class PhantomTrainFarmer
 		
 		public int pulledCount()
 		{
-			return _pulledMobIds.size();
+			return getPulledMobIds().size();
 		}
 		
 		public TrainState getState()
@@ -167,7 +175,7 @@ public final class PhantomTrainFarmer
 		
 		public int getMobsCleared()
 		{
-			return Math.max(_mobsCleared, _killedMobIds.size());
+			return (_owner == null) ? Math.max(_mobsCleared, _killedMobIds.size()) : _evidence.partyKills();
 		}
 		
 		public void setMobsCleared(int count)
@@ -188,9 +196,69 @@ public final class PhantomTrainFarmer
 		
 		public int confirmedKillCount()
 		{
-			return _killedMobIds.size();
+			return (_owner == null) ? _killedMobIds.size() : _evidence.partyKills();
 		}
 		
+		public PhantomTrainEvidence.Result result()
+		{
+			return _evidence.result();
+		}
+
+		private void bind(Player actor)
+		{
+			_party = actor.getParty();
+			_partyLeader = (_party == null) ? null : _party.getLeader();
+			_members = Set.copyOf(partyMemberIds(actor));
+			_owner = actor;
+		}
+
+		private boolean isParticipant(Player actor)
+		{
+			return (actor != null) && _members.contains(actor.getObjectId()) && (actor.getParty() == _party)
+				&& ((_party == null) ? (actor == _owner) : _party.containsPlayer(actor));
+		}
+
+		private End participantIssue(Player actor)
+		{
+			if ((actor.getParty() != _party) || !partyMemberIds(actor).equals(_members)
+				|| ((_party != null) && (_party.getLeader() != _partyLeader)))
+			{
+				return End.PARTY_CHANGED;
+			}
+			if ((_party != null) && _party.getMembers().stream().anyMatch(p -> !p.isOnline()))
+			{
+				return End.PARTY_CHANGED;
+			}
+			if ((_party != null) && _party.getMembers().stream().anyMatch(Player::isDead))
+			{
+				return End.MEMBER_DEATH;
+			}
+			return null;
+		}
+
+		private void watch(Monster mob)
+		{
+			_evidence.watch(mob.getObjectId(), mob, mob.getSpawnGeneration(), _targetPullSize);
+		}
+
+		private boolean waitingForDeathEvent(int alive, long now)
+		{
+			if ((alive != 0) || _evidence.allPulledKilled())
+			{
+				_emptySince = -1;
+				return false;
+			}
+			if ((_state != TrainState.CORNERING) && (_state != TrainState.LIMIT_PREP) && (_state != TrainState.AOE_BURN))
+			{
+				return false;
+			}
+			if (_emptySince == -1)
+			{
+				_emptySince = now;
+			}
+			return now - _emptySince < DEATH_EVENT_SETTLE_MS;
+		}
+
 		public boolean isTimedOut()
 		{
 			return _timedOut;
@@ -224,6 +292,7 @@ public final class PhantomTrainFarmer
 	public final AtomicLong trainsStarted = new AtomicLong();
 	public final AtomicLong trainsCleared = new AtomicLong();
 	public final AtomicLong trainsAborted = new AtomicLong();
+	public final AtomicLong trainsPartial = new AtomicLong();
 	public final AtomicLong mobsPulled = new AtomicLong();
 	
 	private PhantomTrainFarmer()
@@ -380,6 +449,11 @@ public final class PhantomTrainFarmer
 	/** Starts or retrieves a train session (also usable directly in tests). */
 	public TrainSession startSession(int phantomId, PlayerClass cls, Location cornerAnchor, long nowMs)
 	{
+		return startSession(phantomId, cls, cornerAnchor, nowMs, null);
+	}
+
+	private TrainSession startSession(int phantomId, PlayerClass cls, Location cornerAnchor, long nowMs, Player actor)
+	{
 		final String arch = resolveTrainArchetype(cls);
 		int targetSize = PhantomLearningEngine.getInstance().getRecommendedTrainSize(arch, PhantomConfig.TRAIN_MAX_PULL_SIZE);
 		if (PhantomConfig.PSYCHOLOGY_ENABLED)
@@ -392,7 +466,15 @@ public final class PhantomTrainFarmer
 		}
 		targetSize = Math.max(MIN_TRAIN_PULL_SIZE, Math.min(MAX_TRAIN_PULL_SIZE_CAP, targetSize));
 		final TrainSession session = new TrainSession(phantomId, arch, isDestroyerClass(cls), targetSize, cornerAnchor, nowMs);
-		_sessions.put(phantomId, session);
+		if (actor != null)
+		{
+			session.bind(actor);
+		}
+		final TrainSession current = _sessions.putIfAbsent(phantomId, session);
+		if (current != null)
+		{
+			return current;
+		}
 		trainsStarted.incrementAndGet();
 		return session;
 	}
@@ -433,10 +515,20 @@ public final class PhantomTrainFarmer
 				return false;
 			}
 			final Location corner = computeCornerAnchor(phantom, spotAnchor);
-			session = startSession(phantom.getObjectId(), phantom.getPlayerClass(), corner, now);
+			session = startSession(phantom.getObjectId(), phantom.getPlayerClass(), corner, now, phantom);
 		}
-		
+
+		final End participantIssue = session.participantIssue(phantom);
+		if (participantIssue != null)
+		{
+			finish(session, participantIssue, now);
+			return false;
+		}
 		final List<Monster> alivePulled = resolveAlivePulledMobs(phantom, session);
+		if (session.waitingForDeathEvent(alivePulled.size(), now))
+		{
+			return true;
+		}
 		final double hpPct = (phantom.getMaxHp() > 0) ? ((phantom.getCurrentHp() * 100.0) / phantom.getMaxHp()) : 100.0;
 		final boolean atCorner = (session.getCornerAnchor() == null) || (phantom.calculateDistance2D(session.getCornerAnchor()) <= CORNER_ARRIVAL_DIST);
 		final boolean hasLimitReady = hasLimitSkillReady(phantom);
@@ -451,37 +543,10 @@ public final class PhantomTrainFarmer
 		
 		if (next == null)
 		{
-			// Phase 11: Only record a clear if we genuinely entered LOOT_REST without timeout and with confirmed kills!
-			_sessions.remove(phantom.getObjectId());
-			final long durationMs = Math.max(1L, now - session.getStartedMs());
-			final int confirmedCleared = session.getMobsCleared();
-			if ((prev == TrainState.LOOT_REST) && !session.isTimedOut() && (confirmedCleared > 0))
-			{
-				trainsCleared.incrementAndGet();
-				PhantomLearningEngine.getInstance().recordTrainOutcome(session.getArchetype(), session.getTargetPullSize(), confirmedCleared, durationMs, false, false);
-				if (PhantomConfig.PSYCHOLOGY_ENABLED)
-				{
-					PhantomPsychologyEngine.getInstance().recordTrainClear(phantom.getObjectId(), phantom.getName(), confirmedCleared, now);
-				}
-			}
-			else
-			{
-				trainsAborted.incrementAndGet();
-				PhantomLearningEngine.getInstance().recordTrainOutcome(session.getArchetype(), session.getTargetPullSize(), confirmedCleared, durationMs, false, true);
-				if (PhantomConfig.PSYCHOLOGY_ENABLED)
-				{
-					final PhantomPsychologyEngine pe = PhantomPsychologyEngine.getInstance();
-					pe.recordTrainAbort(phantom.getObjectId(), phantom.getName(), now);
-					final PhantomPsychologyEngine.SetbackDecision dec = pe.evaluateTrainSetback(pe.get(phantom.getObjectId()), session.getTargetPullSize());
-					if (dec != null)
-					{
-						_pendingSetbacks.put(phantom.getObjectId(), dec);
-					}
-				}
-			}
+			finish(session, session.isTimedOut() ? End.TIMEOUT : End.NORMAL, now);
 			return false;
 		}
-		
+
 		if (next != prev)
 		{
 			session.transition(next, now);
@@ -498,51 +563,96 @@ public final class PhantomTrainFarmer
 		return true;
 	}
 	
+	/** Dispatch a successful native death to the session that was watching this exact life. */
+	public void onNativeMobDeath(Monster mob, Creature killer)
+	{
+		if (_sessions.isEmpty())
+		{
+			return;
+		}
+		final Player player = (killer == null) ? null : killer.asPlayer();
+		for (TrainSession session : _sessions.values())
+		{
+			if ((session._owner != null) && session._evidence.watched(mob.getObjectId()))
+			{
+				session._evidence.nativeDeath(mob.getObjectId(), mob, mob.getSpawnGeneration(), session.isParticipant(player));
+			}
+		}
+	}
+
+	private void finish(TrainSession session, End end, long now)
+	{
+		if (!_sessions.remove(session.getPhantomId(), session))
+		{
+			return;
+		}
+		final PhantomTrainEvidence.Result result = session._evidence.finish(end);
+		final boolean died = end == End.LEADER_DEATH;
+		if (result.fullClear())
+		{
+			trainsCleared.incrementAndGet();
+		}
+		else
+		{
+			trainsAborted.incrementAndGet();
+			if (result.killed() > 0)
+			{
+				trainsPartial.incrementAndGet();
+			}
+		}
+		PhantomLearningEngine.getInstance().recordTrainOutcome(session.getArchetype(), session.getTargetPullSize(),
+			result.killed(), Math.max(1L, now - session.getStartedMs()), died, !result.fullClear());
+		if (PhantomConfig.PSYCHOLOGY_ENABLED && (session._owner != null) && (end != End.RETREAT))
+		{
+			final PhantomPsychologyEngine pe = PhantomPsychologyEngine.getInstance();
+			if (result.fullClear())
+			{
+				pe.recordTrainClear(session.getPhantomId(), session._owner.getName(), result.killed(), now);
+			}
+			else
+			{
+				if (died)
+				{
+					pe.recordDeath(session.getPhantomId(), session._owner.getName(), true, now);
+				}
+				else
+				{
+					pe.recordTrainAbort(session.getPhantomId(), session._owner.getName(), now);
+				}
+				final var decision = pe.evaluateTrainSetback(pe.get(session.getPhantomId()), session.getTargetPullSize());
+				if (decision != null)
+				{
+					_pendingSetbacks.put(session.getPhantomId(), decision);
+				}
+			}
+		}
+	}
+
 	/** External cancellation (for example, lost healer); do not record a death or a clear. */
 	public void cancelActiveTrain(int phantomId, long now)
 	{
-		final TrainSession session = _sessions.remove(phantomId);
+		final TrainSession session = _sessions.get(phantomId);
 		if (session != null)
 		{
-			trainsAborted.incrementAndGet();
-			PhantomLearningEngine.getInstance().recordTrainOutcome(session.getArchetype(), session.getTargetPullSize(), session.getMobsCleared(), Math.max(1L, now - session.getStartedMs()), false, true);
+			finish(session, End.RETREAT, now);
 		}
 	}
 
 	/**
-	 * Called when a phantom dies so any active train is aborted and recorded in the train profile.
-	 * @return {@code true} if the phantom died while intentionally dipping HP in {@link TrainState#LIMIT_PREP}
-	 *         so {@link PhantomLearningEngine#recordDeathMistake} preserves limit-prep thresholds without double-counting.
+	 * Called after the leader's native death. Return whether this was deliberate limit preparation.
 	 */
 	public boolean onPhantomDeath(Player phantom)
 	{
-		if (phantom == null)
+		final TrainSession session = (phantom == null) ? null : _sessions.get(phantom.getObjectId());
+		if (session == null)
 		{
 			return false;
 		}
-		final TrainSession session = _sessions.remove(phantom.getObjectId());
-		if (session != null)
-		{
-			final boolean wasInLimitPrep = session.isDestroyer() && (session.getState() == TrainState.LIMIT_PREP) && !session.isLimitsPopped();
-			trainsAborted.incrementAndGet();
-			final long nowMs = System.currentTimeMillis();
-			final long durationMs = Math.max(1L, nowMs - session.getStartedMs());
-			PhantomLearningEngine.getInstance().recordTrainOutcome(session.getArchetype(), session.getTargetPullSize(), session.getMobsCleared(), durationMs, true, true);
-			if (PhantomConfig.PSYCHOLOGY_ENABLED)
-			{
-				final PhantomPsychologyEngine pe = PhantomPsychologyEngine.getInstance();
-				pe.recordDeath(phantom.getObjectId(), phantom.getName(), true, nowMs);
-				final PhantomPsychologyEngine.SetbackDecision dec = pe.evaluateTrainSetback(pe.get(phantom.getObjectId()), session.getTargetPullSize());
-				if (dec != null)
-				{
-					_pendingSetbacks.put(phantom.getObjectId(), dec);
-				}
-			}
-			return wasInLimitPrep;
-		}
-		return false;
+		final boolean limitPrep = session.isDestroyer() && (session.getState() == TrainState.LIMIT_PREP) && !session.isLimitsPopped();
+		finish(session, End.LEADER_DEATH, System.currentTimeMillis());
+		return limitPrep;
 	}
-	
+
 	public void completeSessionForTest(int phantomId, int mobsCleared, long durationMs, boolean died)
 	{
 		final TrainSession session = _sessions.remove(phantomId);
@@ -564,48 +674,68 @@ public final class PhantomTrainFarmer
 	private void executePulling(Player phantom, TrainSession session)
 	{
 		final List<Monster> candidates = scanEligibleMobs(phantom, PULL_SCAN_RADIUS);
-		// Warlord uses Provoke (286) to pull room packs quickly.
+		for (Monster mob : candidates)
+		{
+			if (session.isParticipant(asPlayer(mob.getMostHated())))
+			{
+				session.watch(mob);
+				observeAggro(session, mob);
+			}
+		}
+		if ((session.pulledCount() >= session.getTargetPullSize()) || phantom.isCastingNow())
+		{
+			return;
+		}
 		if (!session.isDestroyer())
 		{
 			final Skill provoke = phantom.getKnownSkill(SKILL_PROVOKE);
-			if ((provoke != null) && !phantom.isSkillDisabled(provoke) && !phantom.isCastingNow() && !candidates.isEmpty())
+			if ((provoke != null) && !phantom.isSkillDisabled(provoke) && !candidates.isEmpty())
 			{
-				phantom.setTarget(candidates.get(0));
-				phantom.useMagic(provoke, false, false);
-				for (Monster m : candidates)
+				final Monster first = candidates.stream().filter(m -> !session._evidence.watched(m.getObjectId())).findFirst().orElse(null);
+				if (first != null)
 				{
-					if (session.pulledCount() >= session.getTargetPullSize())
+					phantom.setTarget(first);
+					if (phantom.useMagic(provoke, false, false))
 					{
-						break;
-					}
-					if ((phantom.calculateDistance2D(m) <= 600) && session.addPulledMob(m.getObjectId()))
-					{
-						mobsPulled.incrementAndGet();
+						session.watch(first);
+						for (Monster mob : candidates)
+						{
+							if (phantom.calculateDistance2D(mob) <= 600)
+							{
+								session.watch(mob);
+							}
+						}
+						return;
 					}
 				}
-				return;
 			}
 		}
-		// Tag next untagged mob by quick hit / body-pull.
-		for (Monster m : candidates)
+		for (Monster mob : candidates)
 		{
-			if (session.pulledCount() >= session.getTargetPullSize())
+			if (!session._evidence.watched(mob.getObjectId()))
 			{
-				break;
-			}
-			if (!session.getPulledMobIds().contains(m.getObjectId()))
-			{
-				if (session.addPulledMob(m.getObjectId()))
-				{
-					mobsPulled.incrementAndGet();
-				}
-				phantom.setTarget(m);
-				phantom.getAI().setIntentionAttack(m);
+				session.watch(mob);
+				phantom.setTarget(mob);
+				phantom.getAI().setIntentionAttack(mob);
 				return;
 			}
 		}
 	}
-	
+
+	private void observeAggro(TrainSession session, Monster mob)
+	{
+		if (session.isParticipant(asPlayer(mob.getMostHated()))
+			&& session._evidence.confirmAggro(mob.getObjectId(), mob, mob.getSpawnGeneration()))
+		{
+			mobsPulled.incrementAndGet();
+		}
+	}
+
+	private static Player asPlayer(Creature creature)
+	{
+		return (creature == null) ? null : creature.asPlayer();
+	}
+
 	private void executeCornering(Player phantom, TrainSession session)
 	{
 		final Location corner = session.getCornerAnchor();
@@ -802,26 +932,26 @@ public final class PhantomTrainFarmer
 	
 	private List<Monster> resolveAlivePulledMobs(Player phantom, TrainSession session)
 	{
+		// Native death is the only source of kills. Missing, despawned or reused objects are not positive evidence.
+		for (int mobId : session._evidence.ids())
+		{
+			if ((World.findObject(mobId) instanceof Monster mob) && !mob.isDead() && mob.isSpawned())
+			{
+				observeAggro(session, mob);
+			}
+		}
 		final List<Monster> alive = new ArrayList<>();
 		for (int mobId : session.getPulledMobIds())
 		{
-			final var obj = World.findObject(mobId);
-			if (obj instanceof Monster mob)
+			if ((World.findObject(mobId) instanceof Monster mob) && !mob.isDead() && mob.isSpawned()
+				&& session._evidence.matches(mobId, mob, mob.getSpawnGeneration()) && (phantom.calculateDistance2D(mob) <= 1400))
 			{
-				if (mob.isDead())
-				{
-					// Phase 11: Count ONLY confirmed mob deaths, never out-of-range or despawned mobs!
-					session.recordMobKilled(mobId);
-				}
-				else if (mob.isSpawned() && (phantom.calculateDistance2D(mob) <= 1400))
-				{
-					alive.add(mob);
-				}
+				alive.add(mob);
 			}
 		}
 		return alive;
 	}
-	
+
 	private static Set<Integer> partyMemberIds(Player phantom)
 	{
 		final Party party = phantom.getParty();
@@ -865,6 +995,7 @@ public final class PhantomTrainFarmer
 			+ " started=" + trainsStarted.get()
 			+ " cleared=" + trainsCleared.get()
 			+ " aborted=" + trainsAborted.get()
+			+ " partial=" + trainsPartial.get()
 			+ " mobsPulled=" + mobsPulled.get() + "]";
 	}
 	
@@ -875,6 +1006,7 @@ public final class PhantomTrainFarmer
 		trainsStarted.set(0);
 		trainsCleared.set(0);
 		trainsAborted.set(0);
+		trainsPartial.set(0);
 		mobsPulled.set(0);
 	}
 	

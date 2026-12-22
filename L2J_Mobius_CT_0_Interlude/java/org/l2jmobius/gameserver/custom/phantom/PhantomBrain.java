@@ -151,7 +151,7 @@ public class PhantomBrain
 	// Phase 11: Real per-spot profitability session counters (replaces synthetic level-only XP/adena formulas).
 	private String _spotSessionKey;
 	private long _spotSessionStartMs;
-	private long _spotStartExp;
+	private long _spotEarnedExp;
 	private long _spotEarnedAdena;
 	private int _spotSessionKills;
 	private long _spotSpentAdena;
@@ -178,6 +178,15 @@ public class PhantomBrain
 		return new SpotProfitabilitySample(xpPerMin, netAdenaPerMin);
 	}
 	
+	/** Record earned monster XP only, after lock, caps and the actual award. */
+	synchronized void recordConfirmedFarmExperience(long received)
+	{
+		if (PhantomConfig.LEARNING_ENABLED && (_spotSessionKey != null) && (received > 0))
+		{
+			_spotEarnedExp += received;
+		}
+	}
+
 	/** Called only after an inventory receipt, on the actual recipient (including Party distribution). */
 	synchronized void recordConfirmedFarmReceipt(int itemId, int count)
 	{
@@ -214,7 +223,7 @@ public class PhantomBrain
 		}
 		_spotSessionKey = spot.key();
 		_spotSessionStartMs = now;
-		_spotStartExp = _player.getExp();
+		_spotEarnedExp = 0L;
 		_spotEarnedAdena = 0L;
 		_spotSessionKills = 0;
 		_spotSpentAdena = 0L;
@@ -294,13 +303,14 @@ public class PhantomBrain
 			return;
 		}
 		final long elapsedMs = Math.max(1_000L, now - _spotSessionStartMs);
-		final long deltaExp = Math.max(0L, _player.getExp() - _spotStartExp);
+		final long deltaExp = _spotEarnedExp;
 		final long deltaAdena = _spotEarnedAdena;
 		if (!died && (_spotSessionKills <= 0) && (deltaExp <= 0L) && (deltaAdena <= 0L) && (_spotLootValueAdena <= 0L) && (_spotSpentAdena <= 0L))
 		{
 			return;
 		}
-		final SpotProfitabilitySample sample = computeSpotProfitability(deltaExp, deltaAdena, _spotLootValueAdena, _spotSpentAdena, elapsedMs);
+		// Do not train on reference prices of stock we have not sold.
+		final SpotProfitabilitySample sample = computeSpotProfitability(deltaExp, deltaAdena, 0, _spotSpentAdena, elapsedMs);
 		recordPeerWindow(sample, elapsedMs, died, now);
 		final PhantomLearningEngine le = PhantomLearningEngine.getInstance();
 		final String arch = PhantomLearningEngine.resolveArchetype(_player);
@@ -309,7 +319,7 @@ public class PhantomBrain
 		le.recordSpotOutcome("ANY", bracket, _spotSessionKey, sample.xpPerMin(), sample.netAdenaPerMin(), died);
 		// Reset window for continued farming on the same spot.
 		_spotSessionStartMs = now;
-		_spotStartExp = _player.getExp();
+		_spotEarnedExp = 0L;
 		_spotEarnedAdena = 0L;
 		_spotSessionKills = 0;
 		_spotSpentAdena = 0L;
@@ -635,6 +645,7 @@ public class PhantomBrain
 	public synchronized void stop()
 	{
 		_running = false;
+		PhantomTrainFarmer.getInstance().cancelActiveTrain(_player.getObjectId(), System.currentTimeMillis());
 		_pendingTask = null;
 		final PhantomTask task = _task;
 		_task = null;

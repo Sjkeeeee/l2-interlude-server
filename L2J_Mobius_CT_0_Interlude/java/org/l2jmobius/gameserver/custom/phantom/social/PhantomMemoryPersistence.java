@@ -41,7 +41,7 @@ import org.l2jmobius.gameserver.custom.phantom.social.PhantomRelationshipMemory.
 public final class PhantomMemoryPersistence
 {
 	private static final Logger LOGGER = Logger.getLogger(PhantomMemoryPersistence.class.getName());
-	public static final int SCHEMA_VERSION = 3;
+	public static final int SCHEMA_VERSION = 4;
 	
 	public record LoadResult(int relationshipsLoaded, int rivalriesLoaded, boolean fileFound, boolean valid)
 	{
@@ -284,17 +284,26 @@ public final class PhantomMemoryPersistence
 						if (item instanceof Map<?, ?> spm)
 						{
 							final String key = asString(spm.get("k"));
-							if ((key != null) && !key.isEmpty())
+							// Old aggregate rewards have no provenance: do not feed synthetic scores back into UCB.
+							if ((schemaVer >= 4) && "observed-v4".equals(asString(spm.get("source")))
+								&& le.restoreSpotBandit(key, new PhantomLearningEngine.SpotSnapshot(asLong(spm.get("v"), 0L),
+									asDouble(spm.get("w"), -1.0), asDouble(spm.get("xp"), -1.0),
+									asDouble(spm.get("adena"), Double.NaN), asDouble(spm.get("dr"), -1.0), asLong(spm.get("ts"), 0L))))
 							{
-								le.restoreSpotBandit(
-									key,
-									asLong(spm.get("v"), 0L),
-									asDouble(spm.get("xp"), 0.0),
-									asDouble(spm.get("adena"), 0.0),
-									asDouble(spm.get("dr"), 0.0),
-									asLong(spm.get("ts"), System.currentTimeMillis()));
 								learnLoaded++;
 							}
+						}
+					}
+				}
+				if ((schemaVer >= 4) && (lm.get("trains") instanceof List<?> trains))
+				{
+					for (Object item : trains)
+					{
+						if ((item instanceof Map<?, ?> t) && le.restoreTrainProfile(asString(t.get("arch")),
+							new PhantomLearningEngine.TrainSnapshot(asInt(t.get("size"), -1), asInt(t.get("streak"), -1),
+								asLong(t.get("clears"), -1L), asLong(t.get("deaths"), -1L), asLong(t.get("partial"), -1L))))
+						{
+							learnLoaded++;
 						}
 					}
 				}
@@ -611,11 +620,28 @@ public final class PhantomMemoryPersistence
 			{
 				sb.append(',');
 			}
-			final var sp = spe.getValue();
-			sb.append("{\"k\":\"").append(escapeJson(spe.getKey())).append("\",\"v\":").append(sp.visits()).append(",\"xp\":").append(String.format(Locale.ROOT, "%.2f", sp.avgXpPerMin())).append(",\"adena\":").append(String.format(Locale.ROOT, "%.2f", sp.avgAdenaPerMin())).append(",\"dr\":").append(String.format(Locale.ROOT, "%.4f", sp.deathRate())).append(",\"ts\":").append(sp.lastUpdatedMs()).append('}');
+			final var sp = spe.getValue().snapshot();
+			sb.append("{\"k\":\"").append(escapeJson(spe.getKey())).append("\",\"source\":\"observed-v4\",\"v\":")
+				.append(sp.visits()).append(",\"w\":").append(sp.weight()).append(",\"xp\":").append(sp.xp())
+				.append(",\"adena\":").append(sp.adena()).append(",\"dr\":").append(sp.deathRate()).append(",\"ts\":").append(sp.updated()).append('}');
 		}
 		sb.append("],\n");
 		
+		sb.append("    \"trains\": [");
+		idx = 0;
+		for (var entry : le.snapshotTrainProfiles().entrySet())
+		{
+			if (idx++ > 0)
+			{
+				sb.append(',');
+			}
+			final var t = entry.getValue();
+			sb.append("{\"arch\":\"").append(escapeJson(entry.getKey())).append("\",\"size\":").append(t.recommended())
+				.append(",\"streak\":").append(t.consecutive()).append(",\"clears\":").append(t.cleared())
+				.append(",\"deaths\":").append(t.deaths()).append(",\"partial\":").append(t.partial()).append('}');
+		}
+		sb.append("],\n");
+
 		sb.append("    \"market\": [");
 		idx = 0;
 		for (Map.Entry<Integer, PhantomLearningEngine.MarketMarginEntry> me : le.snapshotMarketMargins().entrySet())
