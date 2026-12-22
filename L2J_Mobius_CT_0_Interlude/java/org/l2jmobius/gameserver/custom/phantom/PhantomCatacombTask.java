@@ -3,7 +3,11 @@
  */
 package org.l2jmobius.gameserver.custom.phantom;
 
+import java.util.Set;
+import java.util.stream.Collectors;
+
 import org.l2jmobius.gameserver.custom.phantom.combat.PhantomTrainFarmer;
+import org.l2jmobius.gameserver.custom.phantom.social.PhantomSocialMemory;
 import org.l2jmobius.gameserver.custom.stage.ServerStage;
 import org.l2jmobius.gameserver.entity.Location;
 import org.l2jmobius.gameserver.entity.actor.Player;
@@ -24,6 +28,7 @@ public final class PhantomCatacombTask extends PhantomTask
 	private final long _approachDeadline;
 	private long _roomReachedAt;
 	private boolean _begun;
+	private Set<Integer> _initialParticipants = Set.of();
 
 	PhantomCatacombTask(Party party, Player healer, Location room, long now)
 	{
@@ -120,9 +125,43 @@ public final class PhantomCatacombTask extends PhantomTask
 			}
 			final boolean handling = trains.tickTrain(leader, _room, now);
 			_begun = handling && (trains.getSession(leader.getObjectId()) != null);
+			if (_begun && PhantomConfig.RELATIONSHIP_ENABLED)
+			{
+				_initialParticipants = _party.getMembers().stream().filter(p -> (p != leader) && witnessedTogether(leader, p))
+					.map(Player::getObjectId).collect(Collectors.toUnmodifiableSet());
+			}
 			return true;
 		}
-		return (trains.getSession(leader.getObjectId()) != null) && trains.tickTrain(leader, _room, now);
+		final PhantomTrainFarmer.TrainSession train = trains.getSession(leader.getObjectId());
+		if (train == null)
+		{
+			return false;
+		}
+		final boolean handling = trains.tickTrain(leader, _room, now);
+		if (PhantomConfig.RELATIONSHIP_ENABLED && !handling && (train.getState() == PhantomTrainFarmer.TrainState.LOOT_REST)
+			&& !train.isTimedOut() && (train.pulledCount() > 0) && (train.confirmedKillCount() == train.pulledCount()))
+		{
+			final PhantomSocialMemory memory = PhantomSocialMemory.getInstance();
+			for (Player participant : _party.getMembers())
+			{
+				if (_initialParticipants.contains(participant.getObjectId()) && witnessedTogether(leader, participant))
+				{
+					memory.recordSharedClear(new PhantomSocialMemory.Pair(leader.getObjectId(), participant.getObjectId()), train.getStartedMs(), now);
+					if (PhantomManager.isPhantom(participant))
+					{
+						memory.recordSharedClear(new PhantomSocialMemory.Pair(participant.getObjectId(), leader.getObjectId()), train.getStartedMs(), now);
+					}
+				}
+			}
+		}
+		return handling;
+	}
+
+	private boolean witnessedTogether(Player leader, Player candidate)
+	{
+		return candidate.isOnline() && !candidate.isDead() && (candidate.getParty() == _party)
+			&& (candidate.getInstanceId() == leader.getInstanceId()) && (leader.calculateDistance2D(candidate) <= 850)
+			&& (Math.abs(leader.getZ() - candidate.getZ()) <= 180);
 	}
 
 	@Override
