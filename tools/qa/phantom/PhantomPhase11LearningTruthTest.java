@@ -153,7 +153,7 @@ public final class PhantomPhase11LearningTruthTest
 		}
 		train.transition(TrainState.AOE_BURN, t0 + 10_000L);
 		// Timeout expires while all 7 mobs are STILL ALIVE (0 confirmed kills)!
-		final TrainState afterTimeout = PhantomTrainFarmer.evaluateNextState(train, t0 + 10_000L + PhantomTrainFarmer.AOE_BURN_TIMEOUT_MS + 1000L, 7, true, 65.0, false, 26.0);
+		final TrainState afterTimeout = PhantomTrainFarmer.evaluateNextState(train, t0 + 10_000L + PhantomTrainFarmer.AOE_BURN_TIMEOUT_MS + 1000L, 7, true, 65.0, false);
 		check("Bug #2a: AOE_BURN timeout with 7 alive mobs returns null (ABORT), NEVER LOOT_REST",
 			(afterTimeout == null) && train.isTimedOut() && (train.confirmedKillCount() == 0),
 			"afterTimeout=" + afterTimeout + " timedOut=" + train.isTimedOut() + " kills=" + train.confirmedKillCount());
@@ -246,11 +246,19 @@ public final class PhantomPhase11LearningTruthTest
 		// At 33% HP: cannot cast any limit skill (0), LIMIT_PREP must NOT exit early
 		final TrainSession limSess = tf.startSession(5002, PlayerClass.TITAN, new Location(42950, 143934, -5381), t0);
 		limSess.transition(TrainState.LIMIT_PREP, t0 + 5_000L);
-		final TrainState at33Pct = PhantomTrainFarmer.evaluateNextState(limSess, t0 + 7_000L, 5, true, 33.0, true, 35.0);
-		final TrainState at29Pct = PhantomTrainFarmer.evaluateNextState(limSess, t0 + 8_000L, 5, true, 29.0, true, maxLimitThreshold);
-		check("Bug #5b: LIMIT_PREP holds at 33% HP (even if caller passes 35%) and transitions at 29% HP",
-			(at33Pct == TrainState.LIMIT_PREP) && (at29Pct == TrainState.AOE_BURN),
+		final TrainState at33Pct = PhantomTrainFarmer.evaluateNextState(limSess, t0 + 7_000L, 5, true, 33.0, true);
+		final TrainState at29Pct = PhantomTrainFarmer.evaluateNextState(limSess, t0 + 8_000L, 5, true, 29.0, true);
+		check("Bug #5b: HP threshold alone never records a successful limit",
+			(at33Pct == TrainState.LIMIT_PREP) && (at29Pct == TrainState.LIMIT_PREP) && !limSess.isLimitsPopped(),
 			"at33=" + at33Pct + " at29=" + at29Pct);
+		limSess.observeLimitEffect(false, false, false);
+		check("Rejected or interrupted limit releases heal hold at the emergency floor or timeout without claiming success",
+			(PhantomTrainFarmer.evaluateNextState(limSess, t0 + 8_100L, 5, true, 16.0, true) == TrainState.AOE_BURN)
+				&& (PhantomTrainFarmer.evaluateNextState(limSess, t0 + 15_000L, 5, true, 29.0, true) == TrainState.AOE_BURN)
+				&& !limSess.isLimitsPopped(), "not a confirmed limit");
+		limSess.observeLimitEffect(false, false, true);
+		check("A real Zealot effect completes preparation before the deadline",
+			limSess.isLimitsPopped() && (PhantomTrainFarmer.evaluateNextState(limSess, t0 + 8_200L, 5, true, 29.0, true) == TrainState.AOE_BURN), "seen effect");
 		
 		// Frenzy (176) and Guts (139) share PINCH -> mutually exclusive; Zealot (420, PD_UP_SPECIAL) stacks with Frenzy!
 		final int at35 = PhantomTrainFarmer.selectDestroyerLimitSkill(35.0, false, false, false, true, true, true, false);

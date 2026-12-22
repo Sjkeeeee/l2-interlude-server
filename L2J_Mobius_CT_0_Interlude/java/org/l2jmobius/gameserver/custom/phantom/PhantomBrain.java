@@ -1254,7 +1254,9 @@ public class PhantomBrain
 		
 		// Survival.
 		final double hp = _player.getCurrentHp() / _player.getMaxHp();
-		if (((hp * 100) < PhantomConfig.POTION_HP_PERCENT) && PhantomGear.usePotion(_player))
+		final PhantomTrainFarmer trains = PhantomTrainFarmer.getInstance();
+		final boolean holdingOwnHeal = trains.shouldHoldHealForLimitPrep(_player);
+		if (!holdingOwnHeal && ((hp * 100) < PhantomConfig.POTION_HP_PERCENT) && PhantomGear.usePotion(_player))
 		{
 			_potions++;
 		}
@@ -1263,8 +1265,9 @@ public class PhantomBrain
 			final Skill heal = PhantomGear.healSkill(_player);
 			if (heal != null)
 			{
-				final Player hurt = (leader.getCurrentHp() / leader.getMaxHp()) < 0.6 ? leader : (hp < 0.55 ? _player : null);
-				if ((hurt != null) && !hurt.isDead() && (_player.calculateDistance2D(hurt) < 900))
+				final boolean healLeader = (leader.getCurrentHp() / leader.getMaxHp()) < 0.6 && !trains.shouldHoldHealForLimitPrep(leader);
+				final Player hurt = healLeader ? leader : ((hp < 0.55) && !holdingOwnHeal ? _player : null);
+				if ((hurt != null) && !hurt.isDead() && (_player.calculateDistance2D(hurt) < 900) && ((hurt == _player) || GeoEngine.getInstance().canSeeTarget(_player, hurt)))
 				{
 					_player.setTarget(hurt);
 					_player.useMagic(heal, false, false);
