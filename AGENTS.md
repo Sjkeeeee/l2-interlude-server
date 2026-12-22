@@ -21,7 +21,7 @@ that cite retail. Mobius defaults are not the reference when they differ.
 - `tools/` : test tools (questbot, swarm, livecheck, phantomtest, ...).
 
 ## Current defaults (do not change unless a plan item says so)
-- Phantoms: `config/Custom/Phantom.ini` `Enabled = False`.
+- Phantoms: release defaults are `Enabled = True`, `AutoSpawnCount = 60`, `PopulationPreset = stage_living`, `StrictX1Economy = True`. Tests that require an empty world set `Enabled = False` only in their isolated copy.
 - Server stage: `config/Custom/ServerStage.ini` `StartStage = D` (stages D,C,B,A,S: level caps and grade locks).
 - Rates: retail **x1**. Presets x3/x7 exist and are applied only by the owner with `apply_preset`.
 - Grok chat for phantoms: `GrokApiKey` is empty and must stay empty in git; `ChatBrain = template`.
@@ -30,7 +30,7 @@ that cite retail. Mobius defaults are not the reference when they differ.
 1. **Never commit secrets**: no API keys (`GrokApiKey` stays empty), no `hexid.txt`, no passwords (the only allowed local default is DB `l2j` / `l2j_local`), no client/pass files, no private keys. Check `git diff --cached` before every commit.
 2. **Open-source code is fine** (aCis, L2J, L2J_Mobius, other GPL/MIT emulators). **Never use leaked closed-source code** (official server sources, leaked commercial packs).
 3. **Retail Interlude behaviour is the reference.** When you change a value, cite the source (aCis file, retail data, page) in the commit message or in `HANDOFF.md`. If no reliable source exists, leave it and write it down as open.
-4. Keep defaults: phantoms off, stage D, x1 rates, custom/paid features off (GM shop, buffers, premium, champions ...).
+4. Keep the release defaults above: phantoms on, stage D, x1 rates, custom/paid features off (GM shop, buffers, premium, champions ...).
 5. **Branches only**: work on a branch named `codex/<topic>` (for example `codex/antibot-basics`). **Do not push to `main`** and do not merge PRs. The owner passes your zip to Grok, and Grok reviews and merges.
 6. Small, focused commits: one plan item = one branch. Keep items independent so branches do not conflict. Do not reformat or refactor unrelated code.
 7. Run the Ant build (`ant jar`) before finishing each item. If you cannot run Java 27, say so in `HANDOFF.md`.
