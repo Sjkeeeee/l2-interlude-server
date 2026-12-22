@@ -19,6 +19,7 @@ import java.util.logging.Logger;
 
 import org.l2jmobius.gameserver.custom.phantom.PhantomConfig;
 import org.l2jmobius.gameserver.custom.phantom.ai.PhantomLearningEngine;
+import org.l2jmobius.gameserver.custom.phantom.ai.PhantomPeerLearning;
 import org.l2jmobius.gameserver.custom.phantom.ai.PhantomPsychologyEngine;
 import org.l2jmobius.gameserver.custom.phantom.endgame.PhantomPoliticsEngine;
 import org.l2jmobius.gameserver.custom.phantom.endgame.PhantomPoliticsEngine.ClanPair;
@@ -394,6 +395,22 @@ public final class PhantomMemoryPersistence
 					}
 				}
 			}
+			if (root.get("peerFarm") instanceof List<?> peerFarm)
+			{
+				final long now = System.currentTimeMillis();
+				for (Object item : peerFarm)
+				{
+					if (item instanceof Map<?, ?> m && (m.get("spot") instanceof String spot))
+					{
+						final var context = new PhantomPeerLearning.Context(asInt(m.get("stage"), -1), asInt(m.get("class"), -1), asInt(m.get("level"), 0),
+							asLong(m.get("gear"), 0L), asLong(m.get("buffs"), 0L));
+						PhantomPeerLearning.getInstance().restore(new PhantomPeerLearning.Snapshot(asInt(m.get("learner"), 0), context, spot,
+							asInt(m.get("n"), 0), asDouble(m.get("xp"), 0.0), asDouble(m.get("net"), 0.0), asInt(m.get("deaths"), 0),
+							asLong(m.get("visit"), 0L), asLong(m.get("p1"), 0L), asLong(m.get("p2"), 0L), asDouble(m.get("peerXp"), 0.0),
+							Boolean.TRUE.equals(m.get("peerDeath")), asLong(m.get("updated"), 0L)), now);
+					}
+				}
+			}
 			_lastLoadedRelationships = relLoaded;
 			_lastLoadedRivalries = rivLoaded;
 			_lastLoadedLearningEntries = learnLoaded;
@@ -413,6 +430,26 @@ public final class PhantomMemoryPersistence
 		sb.append("{\n");
 		sb.append("  \"version\": ").append(SCHEMA_VERSION).append(",\n");
 		sb.append("  \"savedAtMs\": ").append(System.currentTimeMillis()).append(",\n");
+		sb.append("  \"peerFarm\": [");
+		int peerIndex = 0;
+		for (var sample : PhantomPeerLearning.getInstance().snapshot(System.currentTimeMillis()))
+		{
+			if (peerIndex++ > 0)
+			{
+				sb.append(',');
+			}
+			final var context = sample.context();
+			sb.append("{\"learner\":").append(sample.learner()).append(",\"stage\":").append(context.stage())
+				.append(",\"class\":").append(context.classId()).append(",\"level\":").append(context.level())
+				.append(",\"gear\":").append(context.gear()).append(",\"buffs\":").append(context.buffs())
+				.append(",\"spot\":\"").append(escapeJson(sample.spot())).append('"')
+				.append(",\"n\":").append(sample.windows()).append(",\"xp\":").append(sample.xp())
+				.append(",\"net\":").append(sample.net()).append(",\"deaths\":").append(sample.deaths())
+				.append(",\"visit\":").append(sample.lastVisit()).append(",\"p1\":").append(sample.firstPeer())
+				.append(",\"p2\":").append(sample.secondPeer()).append(",\"peerXp\":").append(sample.peerXp())
+				.append(",\"peerDeath\":").append(sample.peerDeath()).append(",\"updated\":").append(sample.updatedAt()).append('}');
+		}
+		sb.append("],\n");
 		sb.append("  \"socialHistory\": [");
 		int socialIndex = 0;
 		for (PhantomSocialMemory.Snapshot snapshot : PhantomSocialMemory.getInstance().snapshot(System.currentTimeMillis()))
