@@ -1,13 +1,20 @@
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import org.l2jmobius.gameserver.GameServer;
 import org.l2jmobius.gameserver.LoginServerThread;
 import org.l2jmobius.gameserver.custom.phantom.PhantomBrain;
 import org.l2jmobius.gameserver.custom.phantom.PhantomConfig;
+import org.l2jmobius.gameserver.custom.phantom.PhantomEconomy;
+import org.l2jmobius.gameserver.custom.phantom.PhantomGear;
+import org.l2jmobius.gameserver.custom.phantom.PhantomLifeGoals;
 import org.l2jmobius.gameserver.custom.phantom.PhantomManager;
 import org.l2jmobius.gameserver.custom.phantom.PhantomSpots;
 import org.l2jmobius.gameserver.custom.phantom.ai.PhantomLearningEngine;
+import org.l2jmobius.gameserver.custom.phantom.social.PhantomSocialMemory;
 import org.l2jmobius.gameserver.custom.stage.ServerStage;
 import org.l2jmobius.gameserver.data.xml.ExperienceData;
 import org.l2jmobius.gameserver.data.xml.PlayerTemplateData;
@@ -21,11 +28,18 @@ import org.l2jmobius.gameserver.entity.groups.PartyDistributionType;
 import org.l2jmobius.gameserver.entity.item.enums.ItemProcessType;
 import org.l2jmobius.gameserver.entity.spawns.Spawn;
 import org.l2jmobius.gameserver.mechanics.variables.PlayerVariables;
+import org.l2jmobius.gameserver.network.holders.RequestTrade;
+import org.l2jmobius.gameserver.network.holders.TradeList;
 
 /** Actual award and pickup handlers; only the stand and a specific drop quantity are prepared. */
 public final class FarmReceiptsLive
 {
 	private static final int X = 70400, Y = 100300, Z = -3514;
+	private static final int SHOT = 1835;
+	private static final int STORE_PRICE = 30;
+	private static final long RESERVE = 1350;
+	private static final Path WARM = Path.of("receipt-warm.local");
+	private static final String STAGE_KEY = PhantomLearningEngine.spotBanditKey("WARLORD", 40, "stage-check");
 	private static final List<Player> ACTORS = new ArrayList<>();
 	private static Map<Integer, PhantomBrain> active;
 
@@ -76,7 +90,7 @@ public final class FarmReceiptsLive
 	}
 
 	@SuppressWarnings("unchecked")
-	private static void run() throws Exception
+	private static void boot() throws Exception
 	{
 		check(Boolean.getBoolean("phantom.receipts.isolated"), "disposable no-spawn server only");
 		new GameServer();
@@ -90,10 +104,77 @@ public final class FarmReceiptsLive
 		field.setAccessible(true);
 		active = (Map<Integer, PhantomBrain>) field.get(PhantomManager.getInstance());
 		check(active.isEmpty(), "no existing phantoms");
-		PhantomConfig.ENABLED = true;
-		PhantomConfig.LEARNING_ENABLED = true;
+		check(PhantomConfig.ENABLED && PhantomConfig.LEARNING_ENABLED, "enabled test learning and memory");
+	}
+
+	private static void paidReceipts(Player buyer, Player otherPhantom) throws Exception
+	{
+		window(buyer, "paid-receipt");
+		final int existing = PhantomEconomy.count(buyer, SHOT);
+		buyer.addItem(ItemProcessType.REWARD, SHOT, 2, null, false);
+		buyer.addAdena(ItemProcessType.REWARD, 50_000, null, false);
+		final int wallet = buyer.getAdena();
+		final int npcPrice = PhantomEconomy.basePrice(SHOT);
+		final long npcSpent = PhantomEconomy.ADENA_SPENT.get();
+		check(PhantomEconomy.buy(buyer, SHOT, 3, 0) == 0 && buyer.getAdena() == wallet, "refused NPC purchase");
+		check(PhantomEconomy.buy(buyer, SHOT, 3, npcPrice * 3L) == 3, "successful NPC purchase");
+		check(PhantomEconomy.ADENA_SPENT.get() - npcSpent == 3L * npcPrice && count(buyer, "_spotSpentAdena") == 0, "cash purchase separated from consumption");
+		check(!buyer.destroyItemByItemId(ItemProcessType.NONE, SHOT, existing + 6, null, false), "refused consumption");
+		final long unknown = PhantomEconomy.UNKNOWN_SUPPLIES_USED.get();
+		check(buyer.destroyItemByItemId(ItemProcessType.NONE, SHOT, existing + 3, null, false), "consume old stock and first purchased shot");
+		check(PhantomEconomy.UNKNOWN_SUPPLIES_USED.get() - unknown == existing + 2 && count(buyer, "_spotSpentAdena") == npcPrice, "old stock has no assumed cost");
+
+		final Player merchant = actor("ReceiptMerchant");
+		active.remove(merchant.getObjectId()).stop();
+		check(!PhantomManager.isPhantom(merchant), "ordinary player is the shop seller");
+		final var listed = merchant.addItem(ItemProcessType.REWARD, SHOT, 5, null, false);
+		final var store = new TradeList(merchant);
+		check(store.addItem(listed.getObjectId(), 5, STORE_PRICE) != null, "list five shots for sale");
+		final int before = buyer.getAdena();
+		final long beforeSales = PhantomEconomy.ADENA_EARNED_STORES.get();
+		final long beforePurchases = PhantomEconomy.ADENA_SPENT_STORES.get();
+		check(store.privateStoreBuy(otherPhantom, Set.of(new RequestTrade(listed.getObjectId(), SHOT, 2, STORE_PRICE))) == 1, "refused store purchase without funds");
+		check(listed.getCount() == 5 && PhantomEconomy.ADENA_SPENT_STORES.get() == beforePurchases, "refusal leaves stock and totals unchanged");
+		check(store.privateStoreBuy(buyer, Set.of(new RequestTrade(listed.getObjectId(), SHOT, 2, STORE_PRICE))) == 0, "buy two of five from a private store");
+		check(buyer.getAdena() == before - 60 && listed.getCount() == 3 && PhantomEconomy.count(buyer, SHOT) == 4, "two delivered and paid");
+		check(PhantomEconomy.ADENA_EARNED_STORES.get() == beforeSales && PhantomEconomy.ADENA_SPENT_STORES.get() - beforePurchases == 60, "ordinary seller is outside phantom sales totals");
+		check(count(buyer, "_spotSpentAdena") == npcPrice, "store purchase has no double cost");
+		check(buyer.destroyItemByItemId(ItemProcessType.NONE, SHOT, 3, null, false), "consume both remaining NPC shots and one store shot");
+		check(count(buyer, "_spotSpentAdena") == (3L * npcPrice + STORE_PRICE), "FIFO actual price per received lot");
+
+		final int varnish = 1865;
+		otherPhantom.addAdena(ItemProcessType.REWARD, 100, null, false);
+		final var goods = buyer.addItem(ItemProcessType.REWARD, varnish, 5, null, false);
+		final var sale = new TradeList(buyer);
+		check(sale.addItem(goods.getObjectId(), 5, STORE_PRICE) != null, "list five units of varnish");
+		check(sale.privateStoreBuy(otherPhantom, Set.of(new RequestTrade(goods.getObjectId(), varnish, 2, STORE_PRICE))) == 0, "sell two of five units");
+		check(goods.getCount() == 3 && PhantomEconomy.ADENA_EARNED_STORES.get() - beforeSales == 60, "realized revenue for two delivered units");
+		final int walletBeforeNpc = buyer.getAdena();
+		final long beforeNpcSales = PhantomEconomy.ADENA_EARNED_NPC.get();
+		check(PhantomGear.sellLoot(buyer, false) > 0, "sell remaining stock to NPC");
+		final int npcRevenue = buyer.getAdena() - walletBeforeNpc;
+		check(npcRevenue > 0 && PhantomEconomy.ADENA_EARNED_NPC.get() - beforeNpcSales == npcRevenue, "NPC sales report only credited adena");
+
+		final long transport = PhantomEconomy.ESCAPE_SCROLLS_USED_COST.get();
+		final int scrolls = PhantomEconomy.count(buyer, PhantomGear.SOE);
+		if (scrolls > 0)
+		{
+			check(buyer.destroyItemByItemId(ItemProcessType.NONE, PhantomGear.SOE, scrolls, null, false), "remove prepared unpriced scrolls");
+		}
+		final int scrollPrice = PhantomEconomy.basePrice(PhantomGear.SOE);
+		check(PhantomEconomy.buy(buyer, PhantomGear.SOE, 1, scrollPrice) == 1, "purchase one escape scroll");
+		check(buyer.destroyItemByItemId(ItemProcessType.NONE, PhantomGear.SOE, 1, null, false), "native scroll consumption");
+		check(PhantomEconomy.ESCAPE_SCROLLS_USED_COST.get() - transport == scrollPrice, "actual transport supply cost");
+		System.out.printf("PAID_RECEIPTS_PASS npcUnit=%d storePaid=60 privateRevenue=60 npcRevenue=%d unknownStock=%d transportCost=%d%n", npcPrice, npcRevenue, existing + 2, scrollPrice);
+	}
+
+	private static void run() throws Exception
+	{
+		boot();
+		check(ServerStage.current() == 0, "starts from stage D");
 		final Player a = actor("FarmReceiptA");
 		final Player b = actor("FarmReceiptB");
+		paidReceipts(a, b);
 		window(a, "receipt-a");
 		final Monster first = mob();
 		first.setMustRewardExpSp(true);
@@ -146,20 +227,105 @@ public final class FarmReceiptsLive
 		a.addMonsterExpAndSp(second, 5000, 0, false);
 		check(a.getLevel() == 39 && count(a, "_spotEarnedExp") == 0, "stage D ceiling does not train");
 		final var le = PhantomLearningEngine.getInstance();
-		final String key = PhantomLearningEngine.spotBanditKey("WARLORD", 40, "stage-check");
 		le.recordSpotOutcome("WARLORD", 40, "stage-check", 1000, 100, false);
 		le.recordSpotOutcome("WARLORD", 40, "stage-check", 1000, 100, false);
-		final double weight = le.snapshotSpotBandits().get(key).discountedVisits();
-		ServerStage.addStageListener(stage -> le.onStageChanged(ServerStage.name(stage)));
+		final double weight = le.snapshotSpotBandits().get(STAGE_KEY).discountedVisits();
+		final long now = System.currentTimeMillis();
+		final var goal = new PhantomLifeGoals.Goal(2503, a.getPlayerClass().getId(), 1, 5_000_000, RESERVE, now, PhantomLifeGoals.Status.SAVING, 0);
+		PhantomLifeGoals.getInstance().restore(new PhantomLifeGoals.Snapshot(a.getObjectId(), goal), now);
 		ServerStage.set(1, false);
 		a.addMonsterExpAndSp(second, 5000, 0, false);
 		check(a.getLevel() == 40 && count(a, "_spotEarnedExp") == 5000, "stage C opens actual award");
-		ServerStage.set(1, false);
-		check(le.snapshotSpotBandits().get(key).discountedVisits() == weight * 0.5, "real transition decays once; repeated C is inert");
+		check(le.snapshotSpotBandits().get(STAGE_KEY).discountedVisits() == weight * 0.5, "real transition decays once");
+		Files.write(WARM, List.of(Integer.toString(a.getObjectId()), Integer.toString(b.getObjectId()), Double.toString(weight * 0.5)));
 		System.out.printf("FARM_RECEIPT_PASS nativeXp=%d partyXp=%d/%d groundAd=777 discardUncredited=69 weight=%.2f%n",
 			nativeXp, partyA, partyB, weight * 0.5);
 		first.deleteMe();
 		second.deleteMe();
+	}
+
+	private static void cold() throws Exception
+	{
+		boot();
+		check(ServerStage.current() == 1, "stage C reloaded from test MariaDB");
+		final List<String> warm = Files.readAllLines(WARM);
+		final int a = Integer.parseInt(warm.get(0)), b = Integer.parseInt(warm.get(1));
+		final double weight = Double.parseDouble(warm.get(2));
+		final var entry = PhantomLearningEngine.getInstance().snapshotSpotBandits().get(STAGE_KEY);
+		check(entry != null && entry.discountedVisits() == weight && entry.snapshot().measuredAdena(), "cold exact visits and cash evidence");
+		ServerStage.set(1, false);
+		check(entry.discountedVisits() == weight, "repeated C does not discount again");
+		final var goal = PhantomLifeGoals.getInstance().get(a);
+		check(goal != null && goal.active() && goal.itemId() == 2503 && goal.supplyReserve() == RESERVE, "cold goal and reserve");
+		check(PhantomSocialMemory.getInstance().recentCompletedTrades(new PhantomSocialMemory.Pair(a, b), System.currentTimeMillis()) == 1, "cold native trade memory");
+		final Player buyer = Player.load(a);
+		check(buyer != null && PhantomEconomy.count(buyer, SHOT) == 1, "cold stock in the persisted character inventory");
+		buyer.setEnteredWorld();
+		buyer.setOnlineStatus(true, false);
+		buyer.spawnMe(X, Y, Z);
+		active.put(a, new PhantomBrain(buyer, "dion", false, false));
+		check(buyer.destroyItemByItemId(ItemProcessType.NONE, SHOT, 1, null, false), "use last store shot after restart");
+		check(PhantomEconomy.SUPPLIES_USED_COST.get() == STORE_PRICE && PhantomEconomy.UNKNOWN_SUPPLIES_USED.get() == 0, "cold remaining store price survives");
+		System.out.printf("COLD_RECEIPTS_PASS stage=C weight=%.2f reserve=%d trades=1 lastShot=%d%n", weight, RESERVE, STORE_PRICE);
+	}
+
+	private static void setBrainField(PhantomBrain brain, String name, Object value) throws Exception
+	{
+		final var field = PhantomBrain.class.getDeclaredField(name);
+		field.setAccessible(true);
+		field.set(brain, value);
+	}
+
+	private static void natural() throws Exception
+	{
+		boot();
+		check(ServerStage.current() == 0, "natural farm on fresh stage D");
+		final Location ground = new Location(X, Y, Z);
+		final Player farmer = actor("NaturalFarm");
+		final PhantomBrain brain = active.get(farmer.getObjectId());
+		farmer.addAdena(ItemProcessType.REWARD, 35_000, null, false);
+		PhantomGear.equipForLevel(farmer, false);
+		PhantomGear.learnSkills(farmer);
+		PhantomGear.restock(farmer);
+		farmer.setCurrentHpMp(farmer.getMaxHp(), farmer.getMaxMp());
+		farmer.setRunning();
+		for (int i = 0; i < 4; i++)
+		{
+			final Spawn spawn = new Spawn(20099);
+			spawn.setXYZ(X + 120 + (i % 2) * 180, Y + (i / 2) * 180, Z);
+			spawn.setRespawnDelay(20);
+			spawn.doSpawn(false).asMonster().setMustRewardExpSp(true);
+			spawn.startRespawn();
+		}
+		final PhantomSpots.Spot spot = new PhantomSpots.Spot("natural-receipts", "natural-receipts", ground, 1, 39);
+		setBrainField(brain, "_spot", spot);
+		setBrainField(brain, "_farmUntil", System.currentTimeMillis() + 680_000L);
+		final var begin = PhantomBrain.class.getDeclaredMethod("beginSpotSession", PhantomSpots.Spot.class, long.class);
+		begin.setAccessible(true);
+		begin.invoke(brain, spot, System.currentTimeMillis());
+		setBrainField(brain, "_state", PhantomBrain.State.FARM);
+		long previousExp = farmer.getExp();
+		long previousAdena = PhantomEconomy.ADENA_EARNED_FARM.get();
+		long previousCost = PhantomEconomy.SUPPLIES_USED_COST.get() + PhantomEconomy.ESCAPE_SCROLLS_USED_COST.get();
+		long previousUnknown = PhantomEconomy.UNKNOWN_SUPPLIES_USED.get();
+		for (int i = 1; i <= 2; i++)
+		{
+			final long started = System.nanoTime();
+			Thread.sleep(300_000);
+			final long elapsedMs = (System.nanoTime() - started) / 1_000_000;
+			final long xp = farmer.getExp();
+			final long adena = PhantomEconomy.ADENA_EARNED_FARM.get();
+			final long cost = PhantomEconomy.SUPPLIES_USED_COST.get() + PhantomEconomy.ESCAPE_SCROLLS_USED_COST.get();
+			final long unknown = PhantomEconomy.UNKNOWN_SUPPLIES_USED.get();
+			System.out.printf("NATURAL_WINDOW number=%d ms=%d xp=%d xpPerMin=%.3f farmAdena=%d supplyCost=%d unknownSupplies=%d state=%s%n",
+				i, elapsedMs, xp - previousExp, (xp - previousExp) * 60_000.0 / elapsedMs, adena - previousAdena,
+				cost - previousCost, unknown - previousUnknown, brain.getState());
+			check(xp > previousExp, "window " + i + " must have normal game XP awards");
+			previousExp = xp;
+			previousAdena = adena;
+			previousCost = cost;
+			previousUnknown = unknown;
+		}
 	}
 
 	public static void main(String[] args)
@@ -167,26 +333,23 @@ public final class FarmReceiptsLive
 		int status = 1;
 		try
 		{
-			run();
+			if (args.length == 1 && "cold".equals(args[0]))
+			{
+				cold();
+			}
+			else if (args.length == 1 && "natural".equals(args[0]))
+			{
+				natural();
+			}
+			else
+			{
+				run();
+			}
 			status = 0;
 		}
 		catch (Exception | AssertionError error)
 		{
 			error.printStackTrace();
-		}
-		finally
-		{
-			for (Player p : ACTORS)
-			{
-				if (active != null)
-				{
-					active.remove(p.getObjectId());
-				}
-				if (p.isSpawned())
-				{
-					p.deleteMe();
-				}
-			}
 		}
 		System.exit(status);
 	}
