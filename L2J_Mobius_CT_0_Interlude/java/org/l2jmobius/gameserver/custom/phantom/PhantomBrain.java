@@ -274,20 +274,36 @@ public class PhantomBrain
 
 	private void recordPeerWindow(SpotProfitabilitySample sample, long elapsed, boolean died, long now)
 	{
-		if (!PhantomConfig.PEER_LEARNING_OBSERVATIONS_ENABLED || (_peerFarmContext == null) || (!died && !_peerFarmContext.equals(peerContext(_player))))
+		if (!PhantomConfig.PEER_LEARNING_OBSERVATIONS_ENABLED || (_peerFarmContext == null) || (_spotUnknownSupplyCost && !died)
+			|| (!died && !_peerFarmContext.equals(peerContext(_player))))
 		{
 			return;
 		}
 		final PhantomPeerLearning learner = PhantomPeerLearning.getInstance();
 		final int playerId = _player.getObjectId();
-		final var window = new PhantomPeerLearning.Window(_peerVisit, elapsed, sample.xpPerMin(), sample.netAdenaPerMin(), died);
-		learner.recordOwn(playerId, _peerFarmContext, _spotSessionKey, window, now);
+		final var window = _spotUnknownSupplyCost ? null : new PhantomPeerLearning.Window(_peerVisit, elapsed, sample.xpPerMin(), sample.netAdenaPerMin(), died);
+		if (window == null)
+		{
+			learner.invalidateSpotEvidence(playerId, _peerFarmContext, _spotSessionKey);
+		}
+		else
+		{
+			learner.recordOwn(playerId, _peerFarmContext, _spotSessionKey, window, now);
+		}
 		for (int observerId : _peerWitnesses)
 		{
 			final Player observer = World.getPlayer(observerId);
 			if (PhantomManager.isPhantom(observer) && (_player.calculateDistance2D(observer) <= 850) && GeoEngine.getInstance().canSeeTarget(observer, _player))
 			{
-				learner.observePeer(observerId, playerId, peerContext(observer), _peerFarmContext, _spotSessionKey, window, now);
+				final var observerContext = peerContext(observer);
+				if (window != null)
+				{
+					learner.observePeer(observerId, playerId, observerContext, _peerFarmContext, _spotSessionKey, window, now);
+				}
+				else if (_peerFarmContext.equals(observerContext))
+				{
+					learner.invalidateSpotEvidence(observerId, observerContext, _spotSessionKey);
+				}
 			}
 		}
 	}
@@ -314,10 +330,7 @@ public class PhantomBrain
 		}
 		// Do not train on reference prices of stock we have not sold.
 		final SpotProfitabilitySample sample = computeSpotProfitability(deltaExp, deltaAdena, 0, _spotSpentAdena, elapsedMs);
-		if (!_spotUnknownSupplyCost)
-		{
-			recordPeerWindow(sample, elapsedMs, died, now);
-		}
+		recordPeerWindow(sample, elapsedMs, died, now);
 		final PhantomLearningEngine le = PhantomLearningEngine.getInstance();
 		final String arch = PhantomLearningEngine.resolveArchetype(_player);
 		final int bracket = PhantomLearningEngine.levelBracket(_player.getLevel());

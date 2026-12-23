@@ -2,6 +2,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import org.l2jmobius.gameserver.GameServer;
@@ -293,9 +294,10 @@ public final class FarmReceiptsLive
 		{
 			final Spawn spawn = new Spawn(20099);
 			spawn.setXYZ(X + 120 + (i % 2) * 180, Y + (i / 2) * 180, Z);
+			spawn.setAmount(1);
 			spawn.setRespawnDelay(20);
-			spawn.doSpawn(false).asMonster().setMustRewardExpSp(true);
 			spawn.startRespawn();
+			spawn.doSpawn(false);
 		}
 		final PhantomSpots.Spot spot = new PhantomSpots.Spot("natural-receipts", "natural-receipts", ground, 1, 39);
 		setBrainField(brain, "_spot", spot);
@@ -317,7 +319,7 @@ public final class FarmReceiptsLive
 			final long adena = PhantomEconomy.ADENA_EARNED_FARM.get();
 			final long cost = PhantomEconomy.SUPPLIES_USED_COST.get() + PhantomEconomy.ESCAPE_SCROLLS_USED_COST.get();
 			final long unknown = PhantomEconomy.UNKNOWN_SUPPLIES_USED.get();
-			System.out.printf("NATURAL_WINDOW number=%d ms=%d xp=%d xpPerMin=%.3f farmAdena=%d supplyCost=%d unknownSupplies=%d state=%s%n",
+			System.out.printf(Locale.ROOT, "NATURAL_WINDOW number=%d ms=%d xp=%d xpPerMin=%.3f farmAdena=%d supplyCost=%d unknownSupplies=%d state=%s%n",
 				i, elapsedMs, xp - previousExp, (xp - previousExp) * 60_000.0 / elapsedMs, adena - previousAdena,
 				cost - previousCost, unknown - previousUnknown, brain.getState());
 			check(xp > previousExp, "window " + i + " must have normal game XP awards");
