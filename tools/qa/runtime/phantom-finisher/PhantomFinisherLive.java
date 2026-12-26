@@ -22,10 +22,14 @@ import org.l2jmobius.gameserver.entity.spawns.Spawn;
 public final class PhantomFinisherLive
 {
 	private static final int X = 70400, Y = 100300, Z = -3514;
-	private static final int HYDRO = 1235, SWIRL = 1175;
-	private static final int[] SKILLS = { 1340, HYDRO, 1265, SWIRL, 1177 };
+	private static final Mage SPELLSINGER = new Mage("Spellsinger", 27, 1235, 1175, new int[] { 1340, 1235, 1265, 1175, 1177 });
+	private static final Mage SPELLHOWLER = new Mage("Spellhowler", 40, 1239, 1178, new int[] { 1341, 1239, 1267, 1178, 1234, 1177 });
 	private static final List<Player> ACTORS = new ArrayList<>();
 	private static Map<Integer, PhantomBrain> active;
+
+	private record Mage(String name, int classId, int standard, int cheaper, int[] rotation)
+	{
+	}
 
 	private static void check(boolean ok, String step)
 	{
@@ -35,16 +39,16 @@ public final class PhantomFinisherLive
 		}
 	}
 
-	private static Player actor(String name, boolean register)
+	private static Player actor(Mage mage, String name, boolean register)
 	{
-		final Player player = Player.create(PlayerTemplateData.getInstance().getTemplate(27), "finisher" + name, name,
+		final Player player = Player.create(PlayerTemplateData.getInstance().getTemplate(mage.classId()), "finisher" + name, name,
 			new PlayerAppearance((byte) 0, (byte) 0, (byte) 0, false));
 		check((player != null) && !player.isGM(), "ordinary fixture " + name);
 		player.getStat().setLevel((byte) 44);
 		player.setCurrentHp(player.getMaxHp());
 		player.setCurrentMp(player.getMaxMp());
-		player.addSkill(SkillData.getInstance().getSkill(HYDRO, 4), false);
-		player.addSkill(SkillData.getInstance().getSkill(SWIRL, 8), false);
+		player.addSkill(SkillData.getInstance().getSkill(mage.standard(), 4), false);
+		player.addSkill(SkillData.getInstance().getSkill(mage.cheaper(), 8), false);
 		player.setEnteredWorld();
 		player.setOnlineStatus(true, false);
 		player.spawnMe(X, Y + 2 * ACTORS.size(), Z);
@@ -56,15 +60,15 @@ public final class PhantomFinisherLive
 		return player;
 	}
 
-	private static void finish(Player player, int expected, boolean usualUnavailable) throws Exception
+	private static void finish(Mage mage, Player player, String arm, int expected, boolean usualUnavailable) throws Exception
 	{
 		player.setCurrentHp(player.getMaxHp());
 		player.setCurrentMp(player.getMaxMp());
-		player.enableSkill(player.getKnownSkill(HYDRO));
-		player.enableSkill(player.getKnownSkill(SWIRL));
+		player.enableSkill(player.getKnownSkill(mage.standard()));
+		player.enableSkill(player.getKnownSkill(mage.cheaper()));
 		if (usualUnavailable)
 		{
-			player.disableSkill(player.getKnownSkill(HYDRO), 10_000);
+			player.disableSkill(player.getKnownSkill(mage.standard()), 10_000);
 		}
 		final Spawn spawn = new Spawn(20002);
 		spawn.setXYZ(X + 350, Y, Z);
@@ -75,7 +79,7 @@ public final class PhantomFinisherLive
 			monster.setMustRewardExpSp(false);
 			monster.setCurrentHp(monster.getMaxHp() * 0.18);
 			final long start = System.currentTimeMillis();
-			check(PhantomFinisherLearning.cast(CombatContext.of(player, monster, null, LodTier.MICRO, false, start), SKILLS),
+			check(PhantomFinisherLearning.cast(CombatContext.of(player, monster, null, LodTier.MICRO, false, start), mage.rotation()),
 				"native start by " + player.getName());
 			while (!monster.isDead() && (System.currentTimeMillis() - start < 7_000))
 			{
@@ -85,8 +89,10 @@ public final class PhantomFinisherLive
 			final int observed = player.getLastSkillCast() == null ? 0 : player.getLastSkillCast().getId();
 			check(monster.isDead() && (observed == expected), player.getName() + " expected=" + expected + " actual=" + observed
 				+ " dead=" + monster.isDead() + " targetHp=" + monster.getCurrentHp() + " dist=" + player.calculateDistance2D(monster));
-			System.out.printf("FINISHER_LIVE actor=%s skill=%d died=true elapsed_ms=%d mp_delta=%.1f%n",
-				player.getName(), observed, System.currentTimeMillis() - start, player.getMaxMp() - player.getCurrentMp());
+			final var usedSkill = player.getKnownSkill(observed);
+			System.out.printf("FINISHER_LIVE class=%s arm=%s skill=%d died=true elapsed_ms=%d mp_cost=%d mp_delta=%.1f%n",
+				mage.name(), arm, observed, System.currentTimeMillis() - start, usedSkill.getMpInitialConsume() + usedSkill.getMpConsume(),
+				player.getMaxMp() - player.getCurrentMp());
 		}
 		finally
 		{
@@ -99,7 +105,7 @@ public final class PhantomFinisherLive
 	}
 
 	@SuppressWarnings("unchecked")
-	private static void run() throws Exception
+	private static void run(Mage mage) throws Exception
 	{
 		check(Boolean.getBoolean("phantom.finisher.isolated"), "disposable no-spawn server only");
 		new GameServer();
@@ -115,25 +121,35 @@ public final class PhantomFinisherLive
 		check(active.isEmpty(), "no managed fixture phantoms preloaded");
 		PhantomConfig.ENABLED = true;
 		PhantomConfig.LEARNING_ENABLED = true;
-		PhantomConfig.FINISHER_LEARNING_ENABLED = true;
-		PhantomConfig.FINISHER_TRIALS_ENABLED = true;
 		ServerStage.set(1, false);
-		final Player learner = actor("FiniLearner", true);
-		final Player first = actor("FiniFirst", true);
-		final Player second = actor("FiniSecond", true);
-		final Player ordinary = actor("FiniControl", false);
-		finish(first, SWIRL, true);
-		finish(learner, HYDRO, false); // a single source cannot trigger an alternative
-		finish(second, SWIRL, true);
-		finish(ordinary, HYDRO, false);
-		finish(learner, HYDRO, false);
-		finish(learner, SWIRL, false);
-		finish(learner, HYDRO, false);
-		finish(learner, SWIRL, false);
-		finish(learner, SWIRL, false);
+		final String prefix = mage == SPELLSINGER ? "Singer" : "Howler";
+		final Player learner = actor(mage, prefix + "Learner", true);
+		final Player first = actor(mage, prefix + "First", true);
+		final Player second = actor(mage, prefix + "Second", true);
+		final Player ordinary = actor(mage, prefix + "Control", false);
+		final int standard = mage.standard(), cheaper = mage.cheaper();
+
+		PhantomConfig.FINISHER_LEARNING_ENABLED = false;
 		PhantomConfig.FINISHER_TRIALS_ENABLED = false;
-		finish(learner, HYDRO, false);
-		System.out.println("FINISHER_LIVE_PASS");
+		finish(mage, learner, "disabled", standard, false);
+		PhantomConfig.FINISHER_LEARNING_ENABLED = true;
+		finish(mage, first, "witness-1", cheaper, true);
+		finish(mage, learner, "observe-one", standard, false);
+		finish(mage, second, "witness-2", cheaper, true);
+		finish(mage, learner, "observe-two", standard, false);
+		PhantomConfig.FINISHER_TRIALS_ENABLED = true;
+		finish(mage, ordinary, "ordinary-player", standard, false);
+		finish(mage, learner, "baseline-1", standard, false);
+		finish(mage, learner, "trial-1", cheaper, false);
+		finish(mage, learner, "baseline-2", standard, false);
+		finish(mage, learner, "trial-2", cheaper, false);
+		finish(mage, learner, "accepted", cheaper, false);
+		PhantomConfig.FINISHER_TRIALS_ENABLED = false;
+		finish(mage, learner, "trial-switch-off", standard, false);
+		PhantomConfig.FINISHER_TRIALS_ENABLED = true;
+		ServerStage.set(2, false);
+		finish(mage, learner, "different-stage", standard, false);
+		System.out.println("FINISHER_LIVE_PASS class=" + mage.name());
 	}
 
 	public static void main(String[] args)
@@ -141,7 +157,7 @@ public final class PhantomFinisherLive
 		int status = 1;
 		try
 		{
-			run();
+			run((args.length == 1 && "spellhowler".equals(args[0])) ? SPELLHOWLER : SPELLSINGER);
 			status = 0;
 		}
 		catch (Exception | AssertionError error)
