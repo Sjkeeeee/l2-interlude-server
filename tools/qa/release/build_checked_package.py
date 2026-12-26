@@ -18,6 +18,7 @@ PACKAGE = "L2Mobius-Interlude-Server.zip"
 REQUIRED = {
     "libs/LoginServer.jar", "libs/GameServer.jar", "db_installer/DatabaseInstaller.jar",
     "game/config/Database.ini", "login/config/Database.ini", "game/config/Custom/Phantom.ini",
+    "VERSIONS.txt",
 }
 BAD_SUFFIX = {
     ".pem", ".key", ".pfx", ".p12", ".bak", ".dump", ".lck", ".log",
@@ -32,7 +33,7 @@ def sha256(stream):
     return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
-def audit(archive):
+def audit(archive, expected_commit=None):
     files, seen = {}, set()
     with ZipFile(archive) as z:
         for record in z.infolist():
@@ -74,6 +75,12 @@ def audit(archive):
                 files[name] = {"size": record.file_size, "sha256": sha256(stream)}
     if any(not files.get(path, {}).get("size") for path in REQUIRED):
         raise ValueError("required files missing or empty")
+    if expected_commit is not None:
+        with ZipFile(archive) as z:
+            versions = z.read("VERSIONS.txt").decode("utf-8-sig").splitlines()
+        sources = [line.partition(":")[2].strip() for line in versions if line.startswith("Source commit ")]
+        if sources != [expected_commit]:
+            raise ValueError("source commit in VERSIONS.txt does not match the archived checkout")
     return files
 
 
@@ -107,13 +114,13 @@ def build(revision, out):
             committed.extractall(source)
         subprocess.run([ant, "-f", "L2J_Mobius_CT_0_Interlude/build.xml", "jar"], cwd=source, check=True)
         status = subprocess.run(
-            [sys.executable, "windows-package/build-packages.py", "--out", str(stage)], cwd=source
+            [sys.executable, "windows-package/build-packages.py", "--out", str(stage), "--source-commit", sha], cwd=source
         ).returncode
         package = stage / PACKAGE
         # The existing packager reports 2 when the attachment-size limit is exceeded.
         if status not in (0, 2) or not package.is_file():
             raise ValueError(f"Windows packager failed: {status}")
-        files = audit(package)
+        files = audit(package, sha)
         with package.open("rb") as stream:
             checksum = sha256(stream)
         manifest = {"schema": 1, "source_commit": sha, "java": version, "ant": output(ant, "-version"),
