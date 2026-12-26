@@ -1378,14 +1378,30 @@ public class PhantomBrain
 			return;
 		}
 		final boolean liveLeader = !PhantomManager.isPhantom(leader);
-		if (!liveLeader && party.isLeader(leader) && !_player.isIn7sDungeon() && PhantomCatacombTask.isBrandedTrip(leader))
+		final PhantomCatacombTask catacomb = (!liveLeader && party.isLeader(leader)) ? PhantomCatacombTask.forLeader(leader) : null;
+		if ((catacomb != null) && (catacomb.route() != null))
 		{
-			final PhantomBrandedRoute.Entry entry = PhantomBrandedRoute.approachEntry(_player, _walker);
-			if (entry == PhantomBrandedRoute.Entry.DENIED)
+			if (catacomb.returning() && _player.isIn7sDungeon())
 			{
-				stopFollow(now, true, true);
+				if (!_player.isInCombat() && (findMobAttacker() == null))
+				{
+					catacomb.route().approachExit(_player, _walker);
+					return;
+				}
 			}
-			return;
+			else if (!catacomb.returning() && !_player.isIn7sDungeon())
+			{
+				if (catacomb.route().approachEntry(_player, _walker) == PhantomCatacombRoute.Passage.DENIED)
+				{
+					stopFollow(now, true, true);
+				}
+				return;
+			}
+			else if (catacomb.returning())
+			{
+				// Wait on the surface for the native party to finish leaving.
+				return;
+			}
 		}
 		final Monster attacker = findMobAttacker();
 		if (liveLeader && (now > _partyUntil) && (attacker == null) && !_player.isInCombat())

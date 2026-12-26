@@ -19,6 +19,7 @@ import org.l2jmobius.commons.util.Rnd;
 import org.l2jmobius.gameserver.custom.phantom.PhantomBrain;
 import org.l2jmobius.gameserver.custom.phantom.PhantomCatacombTask;
 import org.l2jmobius.gameserver.custom.phantom.PhantomBrandedRoute;
+import org.l2jmobius.gameserver.custom.phantom.PhantomCatacombRoute;
 import org.l2jmobius.gameserver.custom.phantom.PhantomConfig;
 import org.l2jmobius.gameserver.custom.phantom.PhantomManager;
 import org.l2jmobius.gameserver.custom.phantom.PhantomTuringGuard;
@@ -876,7 +877,7 @@ public final class PhantomPartyRecruiter
 			{
 				continue;
 			}
-			// Branded is the validated native-gate route; other spots still require a local interior party.
+			// Routes with a stock-gate definition can also gather on the surface.
 			final List<CataSpot> catas = PhantomSevenSignsManor.eligibleCatacombs(p.getLevel(), maxGrade).stream()
 				.filter(spot -> PhantomCatacombTask.isLocalRoom(p, catacombTarget(spot)))
 				.toList();
@@ -895,7 +896,8 @@ public final class PhantomPartyRecruiter
 	
 	private static Location catacombTarget(CataSpot spot)
 	{
-		return "cata-branded".equals(spot.key()) ? PhantomBrandedRoute.room() : spot.location();
+		final PhantomCatacombRoute route = PhantomCatacombRoute.forSpot(spot.key());
+		return route != null ? route.room() : spot.location();
 	}
 
 	/**
