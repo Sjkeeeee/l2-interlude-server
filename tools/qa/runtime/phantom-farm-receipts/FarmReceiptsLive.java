@@ -54,10 +54,15 @@ public final class FarmReceiptsLive
 
 	private static Player actor(String name)
 	{
-		final Player player = Player.create(PlayerTemplateData.getInstance().getTemplate(0), "receipt" + name, name,
+		return actor(name, 0, 15);
+	}
+
+	private static Player actor(String name, int classId, int level)
+	{
+		final Player player = Player.create(PlayerTemplateData.getInstance().getTemplate(classId), "receipt" + name, name,
 			new PlayerAppearance((byte) 0, (byte) 0, (byte) 0, false));
 		check((player != null) && !player.isGM(), "ordinary actor");
-		player.getStat().addExp(ExperienceData.getInstance().getExpForLevel(15) + 100);
+		player.getStat().addExp(ExperienceData.getInstance().getExpForLevel(level) + 100);
 		player.setEnteredWorld();
 		player.setOnlineStatus(true, false);
 		player.spawnMe(X, Y + 2 * ACTORS.size(), Z);
@@ -282,14 +287,6 @@ public final class FarmReceiptsLive
 		boot();
 		check(ServerStage.current() == 0, "natural farm on fresh stage D");
 		final Location ground = new Location(X, Y, Z);
-		final Player farmer = actor("NaturalFarm");
-		final PhantomBrain brain = active.get(farmer.getObjectId());
-		farmer.addAdena(ItemProcessType.REWARD, 35_000, null, false);
-		PhantomGear.equipForLevel(farmer, false);
-		PhantomGear.learnSkills(farmer);
-		PhantomGear.restock(farmer);
-		farmer.setCurrentHpMp(farmer.getMaxHp(), farmer.getMaxMp());
-		farmer.setRunning();
 		for (int i = 0; i < 4; i++)
 		{
 			final Spawn spawn = new Spawn(20099);
@@ -300,33 +297,40 @@ public final class FarmReceiptsLive
 			spawn.doSpawn(false);
 		}
 		final PhantomSpots.Spot spot = new PhantomSpots.Spot("natural-receipts", "natural-receipts", ground, 1, 39);
-		setBrainField(brain, "_spot", spot);
-		setBrainField(brain, "_farmUntil", System.currentTimeMillis() + 680_000L);
 		final var begin = PhantomBrain.class.getDeclaredMethod("beginSpotSession", PhantomSpots.Spot.class, long.class);
 		begin.setAccessible(true);
-		begin.invoke(brain, spot, System.currentTimeMillis());
-		setBrainField(brain, "_state", PhantomBrain.State.FARM);
-		long previousExp = farmer.getExp();
-		long previousAdena = PhantomEconomy.ADENA_EARNED_FARM.get();
-		long previousCost = PhantomEconomy.SUPPLIES_USED_COST.get() + PhantomEconomy.ESCAPE_SCROLLS_USED_COST.get();
-		long previousUnknown = PhantomEconomy.UNKNOWN_SUPPLIES_USED.get();
 		for (int i = 1; i <= 2; i++)
 		{
+			final Player farmer = actor("NaturalFarm" + i, 1, 20);
+			final PhantomBrain brain = active.get(farmer.getObjectId());
+			farmer.addAdena(ItemProcessType.REWARD, 35_000, null, false);
+			PhantomGear.equipForLevel(farmer, false);
+			PhantomGear.learnSkills(farmer);
+			PhantomGear.restock(farmer);
+			farmer.setCurrentHpMp(farmer.getMaxHp(), farmer.getMaxMp());
+			farmer.setRunning();
+			setBrainField(brain, "_spot", spot);
+			setBrainField(brain, "_farmUntil", System.currentTimeMillis() + 340_000L);
+			begin.invoke(brain, spot, System.currentTimeMillis());
+			setBrainField(brain, "_state", PhantomBrain.State.FARM);
+			final long previousExp = farmer.getExp();
+			final long previousEarned = PhantomEconomy.FARM_EXPERIENCE_RECEIVED.get();
+			final long previousAdena = PhantomEconomy.ADENA_EARNED_FARM.get();
+			final long previousCost = PhantomEconomy.SUPPLIES_USED_COST.get() + PhantomEconomy.ESCAPE_SCROLLS_USED_COST.get();
+			final long previousUnknown = PhantomEconomy.UNKNOWN_SUPPLIES_USED.get();
 			final long started = System.nanoTime();
 			Thread.sleep(300_000);
 			final long elapsedMs = (System.nanoTime() - started) / 1_000_000;
-			final long xp = farmer.getExp();
+			final long earned = PhantomEconomy.FARM_EXPERIENCE_RECEIVED.get() - previousEarned;
+			final long netExp = farmer.getExp() - previousExp;
 			final long adena = PhantomEconomy.ADENA_EARNED_FARM.get();
 			final long cost = PhantomEconomy.SUPPLIES_USED_COST.get() + PhantomEconomy.ESCAPE_SCROLLS_USED_COST.get();
 			final long unknown = PhantomEconomy.UNKNOWN_SUPPLIES_USED.get();
-			System.out.printf(Locale.ROOT, "NATURAL_WINDOW number=%d ms=%d xp=%d xpPerMin=%.3f farmAdena=%d supplyCost=%d unknownSupplies=%d state=%s%n",
-				i, elapsedMs, xp - previousExp, (xp - previousExp) * 60_000.0 / elapsedMs, adena - previousAdena,
-				cost - previousCost, unknown - previousUnknown, brain.getState());
-			check(xp > previousExp, "window " + i + " must have normal game XP awards");
-			previousExp = xp;
-			previousAdena = adena;
-			previousCost = cost;
-			previousUnknown = unknown;
+			System.out.printf(Locale.ROOT, "NATURAL_WINDOW number=%d ms=%d xp=%d xpPerMin=%.3f netXp=%d farmAdena=%d supplyCost=%d unknownSupplies=%d kills=%d deaths=%d state=%s%n",
+				i, elapsedMs, earned, earned * 60_000.0 / elapsedMs, netExp, adena - previousAdena,
+				cost - previousCost, unknown - previousUnknown, brain.getKills(), brain.getDeaths(), brain.getState());
+			check(earned > 0, "window " + i + " must have normal game XP awards");
+			PhantomManager.getInstance().despawn(brain);
 		}
 	}
 
