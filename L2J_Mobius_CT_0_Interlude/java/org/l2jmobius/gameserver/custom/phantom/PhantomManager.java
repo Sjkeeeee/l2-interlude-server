@@ -175,6 +175,11 @@ public final class PhantomManager
 		{
 			return;
 		}
+		final long now = System.currentTimeMillis();
+		for (PhantomBrain brain : _active.values())
+		{
+			brain.closeSpotSession(now);
+		}
 		PhantomMemoryPersistence.getInstance().flushIfEnabled();
 	}
 	
@@ -480,6 +485,7 @@ public final class PhantomManager
 	{
 		if ((received > 0) && isPhantom(player))
 		{
+			PhantomEconomy.FARM_EXPERIENCE_RECEIVED.addAndGet(received);
 			final PhantomBrain brain = getInstance().getBrain(player);
 			if (brain != null)
 			{
@@ -492,22 +498,44 @@ public final class PhantomManager
 	{
 		if (isPhantom(player) && (count > 0))
 		{
+			final long referenceValue;
+			if (itemId == PhantomGear.ADENA)
+			{
+				PhantomEconomy.ADENA_EARNED_FARM.addAndGet(count);
+				referenceValue = 0L;
+			}
+			else
+			{
+				referenceValue = (long) PhantomEconomy.basePrice(itemId) * count;
+				PhantomEconomy.RECEIVED_LOOT_REFERENCE_VALUE.addAndGet(referenceValue);
+			}
 			final PhantomBrain brain = getInstance().getBrain(player);
 			if (brain != null)
 			{
-				brain.recordConfirmedFarmReceipt(itemId, count);
+				brain.recordConfirmedFarmReceipt(itemId, count, referenceValue);
 			}
 		}
 	}
 
-	public static void onFarmSupplyConsumed(Player player, int itemId, int count)
+	public static void onFarmSupplyConsumed(Player player, Item item, int count)
 	{
-		if (isPhantom(player) && (count > 0) && PhantomGear.isFarmSupply(itemId))
+		if ((count > 0) && isPhantom(player) && PhantomGear.isFarmSupply(item.getId()))
 		{
+			final int remaining = item.getCount();
+			final PhantomSupplyStock.Cost used = PhantomEconomy.takeSupply(player, item, remaining, count);
+			if (item.getId() == PhantomGear.SOE)
+			{
+				PhantomEconomy.ESCAPE_SCROLLS_USED_COST.addAndGet(used.adena());
+			}
+			else
+			{
+				PhantomEconomy.SUPPLIES_USED_COST.addAndGet(used.adena());
+			}
+			PhantomEconomy.UNKNOWN_SUPPLIES_USED.addAndGet(used.unknownUnits());
 			final PhantomBrain brain = getInstance().getBrain(player);
 			if (brain != null)
 			{
-				brain.recordFarmSupplyConsumed(itemId, count);
+				brain.recordFarmSupplyConsumed(used);
 			}
 		}
 	}
