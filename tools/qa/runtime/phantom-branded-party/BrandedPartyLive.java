@@ -91,6 +91,10 @@ public final class BrandedPartyLive {
         chk((healer.getKnownSkill(1218)!=null)||(healer.getKnownSkill(1217)!=null)||(healer.getKnownSkill(1015)!=null),"native heal known");
         var spawn=new Spawn(31115); spawn.setXYZ(45808,170304,-4979);
         var gate=(DungeonGatekeeper)spawn.doSpawn(false); spawn.stopRespawn();
+        final Spawn exit = new Spawn(31121);
+        exit.setXYZ(46576, 170304, -4977);
+        exit.doSpawn(false);
+        exit.stopRespawn();
         var signs=SevenSigns.getInstance();
         int cabal=signs.getCabalHighestScore();
         if(cabal==SevenSigns.CABAL_NULL)cabal=SevenSigns.CABAL_DAWN;
@@ -189,6 +193,17 @@ public final class BrandedPartyLive {
                 "success requires all native deaths and train credit");
         }
         chk(players.stream().noneMatch(Player::isDead),"all party members alive");
+        final long retreatEnd = System.currentTimeMillis() + 120_000;
+        while (players.stream().anyMatch(Player::isIn7sDungeon) && (System.currentTimeMillis() < retreatEnd))
+        {
+            for (Player member : players)
+            {
+                think.invoke(active.get(member.getObjectId()), System.currentTimeMillis());
+            }
+            Thread.sleep(180);
+        }
+        chk(players.stream().noneMatch(Player::isIn7sDungeon), "whole party took the stock exit: " + players.stream().map(Player::getLocation).toList());
+        System.out.println("BRANDED_PARTY_EXIT all=3/3");
         System.out.println("BRANDED_PARTY_PASS");
     }
     public static void main(String[] args){
