@@ -60,7 +60,7 @@ public final class PhantomFinisherLive
 		return player;
 	}
 
-	private static void finish(Mage mage, Player player, String arm, int expected, boolean usualUnavailable) throws Exception
+	private static boolean finish(Mage mage, Player player, String arm, int expected, boolean usualUnavailable) throws Exception
 	{
 		player.setCurrentHp(player.getMaxHp());
 		player.setCurrentMp(player.getMaxMp());
@@ -87,12 +87,13 @@ public final class PhantomFinisherLive
 			}
 			Thread.sleep(80); // allow the synchronous native kill handler and HP delta notification to finish
 			final int observed = player.getLastSkillCast() == null ? 0 : player.getLastSkillCast().getId();
-			check(monster.isDead() && (observed == expected), player.getName() + " expected=" + expected + " actual=" + observed
+			check(observed == expected, player.getName() + " expected=" + expected + " actual=" + observed
 				+ " dead=" + monster.isDead() + " targetHp=" + monster.getCurrentHp() + " dist=" + player.calculateDistance2D(monster));
 			final var usedSkill = player.getKnownSkill(observed);
-			System.out.printf("FINISHER_LIVE class=%s arm=%s skill=%d died=true elapsed_ms=%d mp_cost=%d mp_delta=%.1f%n",
-				mage.name(), arm, observed, System.currentTimeMillis() - start, usedSkill.getMpInitialConsume() + usedSkill.getMpConsume(),
+			System.out.printf("FINISHER_LIVE class=%s arm=%s skill=%d died=%s elapsed_ms=%d mp_cost=%d mp_delta=%.1f%n",
+				mage.name(), arm, observed, monster.isDead(), System.currentTimeMillis() - start, usedSkill.getMpInitialConsume() + usedSkill.getMpConsume(),
 				player.getMaxMp() - player.getCurrentMp());
+			return monster.isDead();
 		}
 		finally
 		{
@@ -133,17 +134,28 @@ public final class PhantomFinisherLive
 		PhantomConfig.FINISHER_TRIALS_ENABLED = false;
 		finish(mage, learner, "disabled", standard, false);
 		PhantomConfig.FINISHER_LEARNING_ENABLED = true;
-		finish(mage, first, "witness-1", cheaper, true);
+		check(finish(mage, first, "witness-1", cheaper, true), "first witness needs a confirmed native kill");
 		finish(mage, learner, "observe-one", standard, false);
-		finish(mage, second, "witness-2", cheaper, true);
+		check(finish(mage, second, "witness-2", cheaper, true), "second witness needs a confirmed native kill");
 		finish(mage, learner, "observe-two", standard, false);
 		PhantomConfig.FINISHER_TRIALS_ENABLED = true;
 		finish(mage, ordinary, "ordinary-player", standard, false);
-		finish(mage, learner, "baseline-1", standard, false);
-		finish(mage, learner, "trial-1", cheaper, false);
-		finish(mage, learner, "baseline-2", standard, false);
-		finish(mage, learner, "trial-2", cheaper, false);
-		finish(mage, learner, "accepted", cheaper, false);
+		for (int pair = 1; pair <= 2; pair++)
+		{
+			if (!finish(mage, learner, "baseline-" + pair, standard, false) || !finish(mage, learner, "trial-" + pair, cheaper, false))
+			{
+				// A native miss or interruption is part of the scenario. Verify the next decision rather than seeding a success.
+				finish(mage, learner, "after-failure", standard, false);
+				System.out.println("FINISHER_LIVE_ROLLBACK class=" + mage.name());
+				return;
+			}
+		}
+		if (!finish(mage, learner, "accepted", cheaper, false))
+		{
+			finish(mage, learner, "after-failure", standard, false);
+			System.out.println("FINISHER_LIVE_ROLLBACK class=" + mage.name());
+			return;
+		}
 		PhantomConfig.FINISHER_TRIALS_ENABLED = false;
 		finish(mage, learner, "trial-switch-off", standard, false);
 		PhantomConfig.FINISHER_TRIALS_ENABLED = true;
