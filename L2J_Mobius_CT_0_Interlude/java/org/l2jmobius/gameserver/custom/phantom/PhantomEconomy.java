@@ -20,6 +20,9 @@ import org.l2jmobius.gameserver.data.xml.ItemData;
 import org.l2jmobius.gameserver.entity.actor.Player;
 import org.l2jmobius.gameserver.entity.item.ItemTemplate;
 import org.l2jmobius.gameserver.entity.item.enums.ItemProcessType;
+import org.l2jmobius.gameserver.entity.item.instance.Item;
+import org.l2jmobius.gameserver.entity.itemcontainer.ItemContainer;
+import org.l2jmobius.gameserver.mechanics.variables.PlayerVariables;
 
 /**
  * Prices and the adena flow of phantoms.<br>
@@ -52,6 +55,12 @@ public final class PhantomEconomy
 	public static final AtomicLong ADENA_EARNED_NPC = new AtomicLong();
 	public static final AtomicLong ADENA_EARNED_STORES = new AtomicLong();
 	public static final AtomicLong ADENA_SPENT_STORES = new AtomicLong();
+	public static final AtomicLong ADENA_EARNED_FARM = new AtomicLong();
+	public static final AtomicLong FARM_EXPERIENCE_RECEIVED = new AtomicLong();
+	public static final AtomicLong RECEIVED_LOOT_REFERENCE_VALUE = new AtomicLong();
+	public static final AtomicLong SUPPLIES_USED_COST = new AtomicLong();
+	public static final AtomicLong ESCAPE_SCROLLS_USED_COST = new AtomicLong();
+	public static final AtomicLong UNKNOWN_SUPPLIES_USED = new AtomicLong();
 	public static final AtomicLong FLOOR_GRANTS = new AtomicLong();
 	public static final AtomicLong GEAR_DEFERRED = new AtomicLong();
 	
@@ -258,15 +267,14 @@ public final class PhantomEconomy
 	 */
 	public static boolean pay(Player player, long amount)
 	{
-		if (amount <= 0)
+		if (amount == 0)
 		{
 			return true;
 		}
-		if ((amount > Integer.MAX_VALUE) || (player.getAdena() < amount))
+		if ((amount < 0) || (amount > Integer.MAX_VALUE) || !player.reduceAdena(ItemProcessType.BUY, (int) amount, null, false))
 		{
 			return false;
 		}
-		player.reduceAdena(ItemProcessType.BUY, (int) amount, null, false);
 		ADENA_SPENT.addAndGet(amount);
 		return true;
 	}
@@ -281,19 +289,109 @@ public final class PhantomEconomy
 	 */
 	public static int buy(Player player, int itemId, int count, long budget)
 	{
-		if (count <= 0)
+		if ((count <= 0) || (ItemData.getInstance().getTemplate(itemId) == null))
 		{
 			return 0;
 		}
 		final int price = basePrice(itemId);
 		final long canPay = Math.min(budget, player.getAdena());
 		final int n = (int) Math.min(count, canPay / price);
-		if ((n <= 0) || !pay(player, (long) n * price))
+		final int before = count(player, itemId);
+		if ((n <= 0) || ItemContainer.isStackOverflow(itemId, before, n) || !pay(player, (long) n * price))
 		{
 			return 0;
 		}
-		player.getInventory().addItem(ItemProcessType.BUY, itemId, n, player, null);
+		final Item delivered = player.getInventory().addItem(ItemProcessType.BUY, itemId, n, player, null);
+		if (delivered == null)
+		{
+			final int refunded = n * price;
+			player.addAdena(ItemProcessType.REFUND, refunded, null, false);
+			ADENA_SPENT.addAndGet(-refunded);
+			return 0;
+		}
+		recordSupplyAcquired(player, itemId, delivered.getObjectId(), before, n, price);
 		return n;
+	}
+
+	/** Store receipts call this only after confirmation from JDBC. */
+	public static void recordSupplyAcquired(Player player, int itemId, int stackId, int before, int count, int price)
+	{
+		if (!PhantomGear.isFarmSupply(itemId) || (stackId <= 0) || (before < 0) || (count <= 0) || (price < 0) || (count > (Integer.MAX_VALUE - before)))
+		{
+			return;
+		}
+		final PlayerVariables variables = player.getVariables();
+		synchronized (variables)
+		{
+			final Item item = player.getInventory().getItemByObjectId(stackId);
+			if ((item == null) || (item.getId() != itemId) || (item.getCount() != (before + count)))
+			{
+				return;
+			}
+			final String key = supplyKey(itemId);
+			final PhantomSupplyStock stock = PhantomSupplyStock.restore(variables.getString(key, ""), stackId, before);
+			stock.add(count, price);
+			variables.set(key, stock.snapshot());
+		}
+	}
+
+	/** Native consumption and transfer share the same FIFO, but only consumption charges farming. */
+	static PhantomSupplyStock.Cost takeSupply(Player player, Item item, int remaining, int count)
+	{
+		if ((remaining < 0) || (count > (Integer.MAX_VALUE - remaining)))
+		{
+			return new PhantomSupplyStock.Cost(0L, count);
+		}
+		final PlayerVariables variables = player.getVariables();
+		final String key = supplyKey(item.getId());
+		synchronized (variables)
+		{
+			final String saved = variables.getString(key, "");
+			if (saved.isEmpty())
+			{
+				return new PhantomSupplyStock.Cost(0L, count);
+			}
+			final PhantomSupplyStock stock = PhantomSupplyStock.restore(saved, item.getObjectId(), remaining + count);
+			final PhantomSupplyStock.Cost used = stock.remove(count);
+			final String snapshot = stock.snapshot();
+			if (snapshot.isEmpty())
+			{
+				variables.remove(key);
+			}
+			else
+			{
+				variables.set(key, snapshot);
+			}
+			return used;
+		}
+	}
+
+	private static String supplyKey(int itemId)
+	{
+		return "phantom.supplyCost." + itemId;
+	}
+
+	static void creditNpcSale(Player player, int amount)
+	{
+		final int before = player.getAdena();
+		player.addAdena(ItemProcessType.SELL, amount, null, false);
+		ADENA_EARNED_NPC.addAndGet(Math.max(0, player.getAdena() - before));
+	}
+
+	private static boolean grantSupply(Player player, int itemId, int count)
+	{
+		if (count <= 0)
+		{
+			return false;
+		}
+		final int before = count(player, itemId);
+		final Item received = player.getInventory().addItem(ItemProcessType.REWARD, itemId, count, player, null);
+		if (received == null)
+		{
+			return false;
+		}
+		recordSupplyAcquired(player, itemId, received.getObjectId(), before, count, 0);
+		return true;
 	}
 	
 	/** Free minimal kit when the phantom cannot pay for it (it must never be stuck in town). */
@@ -308,8 +406,7 @@ public final class PhantomEconomy
 				final int missing = potions - have;
 				if (buy(player, potionId, missing, Long.MAX_VALUE) < missing)
 				{
-					player.getInventory().addItem(ItemProcessType.REWARD, potionId, potions - count(player, potionId), player, null);
-					granted = true;
+				granted = grantSupply(player, potionId, potions - count(player, potionId));
 				}
 			}
 		}
@@ -317,8 +414,7 @@ public final class PhantomEconomy
 		{
 			if (buy(player, PhantomGear.SOE, soe, Long.MAX_VALUE) < soe)
 			{
-				player.getInventory().addItem(ItemProcessType.REWARD, PhantomGear.SOE, soe - count(player, PhantomGear.SOE), player, null);
-				granted = true;
+				granted |= grantSupply(player, PhantomGear.SOE, soe - count(player, PhantomGear.SOE));
 			}
 		}
 		if (granted)
@@ -335,6 +431,10 @@ public final class PhantomEconomy
 	
 	public static String stats()
 	{
-		return "Economy: spent=" + shortPrice(ADENA_SPENT.get()) + " npcSales=" + shortPrice(ADENA_EARNED_NPC.get()) + " storeSales=" + shortPrice(ADENA_EARNED_STORES.get()) + " storeBuys=" + shortPrice(ADENA_SPENT_STORES.get()) + " floorGrants=" + FLOOR_GRANTS.get() + " gearDeferred=" + GEAR_DEFERRED.get();
+		return "Economy: spent=" + ADENA_SPENT.get() + " npcSales=" + ADENA_EARNED_NPC.get() + " storeSales=" + ADENA_EARNED_STORES.get()
+			+ " storeBuys=" + ADENA_SPENT_STORES.get() + " farmAdena=" + ADENA_EARNED_FARM.get() + " farmXp=" + FARM_EXPERIENCE_RECEIVED.get()
+			+ " receivedLootReferenceValue=" + RECEIVED_LOOT_REFERENCE_VALUE.get()
+			+ " supplyCostUsed=" + SUPPLIES_USED_COST.get() + " escapeScrollCostUsed=" + ESCAPE_SCROLLS_USED_COST.get() + " unknownSupplyUnitsUsed=" + UNKNOWN_SUPPLIES_USED.get()
+			+ " floorGrants=" + FLOOR_GRANTS.get() + " gearDeferred=" + GEAR_DEFERRED.get();
 	}
 }

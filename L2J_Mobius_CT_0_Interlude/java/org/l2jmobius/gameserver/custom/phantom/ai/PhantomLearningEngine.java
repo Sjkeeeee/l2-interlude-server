@@ -169,8 +169,12 @@ public final class PhantomLearningEngine
 	
 	public static final double DISCOUNT_GAMMA = 0.96;
 	
-	public record SpotSnapshot(long visits, double weight, double xp, double adena, double deathRate, long updated)
+	public record SpotSnapshot(long visits, double weight, double xp, double adena, double deathRate, long updated, boolean measuredAdena)
 	{
+		public SpotSnapshot(long visits, double weight, double xp, double adena, double deathRate, long updated)
+		{
+			this(visits, weight, xp, adena, deathRate, updated, true);
+		}
 	}
 
 	public static final class SpotBanditEntry
@@ -179,6 +183,7 @@ public final class PhantomLearningEngine
 		private double _discountedVisits;
 		private double _avgXpPerMin;
 		private double _avgAdenaPerMin;
+		private boolean _measuredAdena;
 		private double _deathRate;
 		private long _lastUpdatedMs;
 		
@@ -193,22 +198,37 @@ public final class PhantomLearningEngine
 
 		public SpotBanditEntry(long visits, double discountedVisits, double avgXpPerMin, double avgAdenaPerMin, double deathRate, long lastUpdatedMs)
 		{
-			_visits = Math.max(0L, visits);
-			_discountedVisits = discountedVisits;
-			_avgXpPerMin = Math.max(0.0, avgXpPerMin);
-			_avgAdenaPerMin = avgAdenaPerMin;
-			_deathRate = clamp(deathRate, 0.0, 1.0);
-			_lastUpdatedMs = lastUpdatedMs;
+			this(new SpotSnapshot(visits, discountedVisits, avgXpPerMin, avgAdenaPerMin, deathRate, lastUpdatedMs));
+		}
+
+		private SpotBanditEntry(SpotSnapshot snapshot)
+		{
+			_visits = Math.max(0L, snapshot.visits());
+			_discountedVisits = snapshot.weight();
+			_avgXpPerMin = Math.max(0.0, snapshot.xp());
+			_measuredAdena = snapshot.measuredAdena();
+			_avgAdenaPerMin = _measuredAdena ? snapshot.adena() : 0.0;
+			_deathRate = clamp(snapshot.deathRate(), 0.0, 1.0);
+			_lastUpdatedMs = snapshot.updated();
 		}
 		
-		public synchronized void record(double xpPerMin, double adenaPerMin, boolean died, long nowMs)
+		public void record(double xpPerMin, double adenaPerMin, boolean died, long nowMs)
+		{
+			record(xpPerMin, adenaPerMin, true, died, nowMs);
+		}
+
+		private synchronized void record(double xpPerMin, double adenaPerMin, boolean measuredAdena, boolean died, long nowMs)
 		{
 			_visits++;
 			// Discounted UCB (Garivier & Moulines): decay prior visit weight by gamma = 0.96 for non-stationary spots.
 			_discountedVisits = (_discountedVisits * DISCOUNT_GAMMA) + 1.0;
 			final double w = (_visits <= 1L) ? 1.0 : Math.max(0.14, 1.0 / _discountedVisits);
 			_avgXpPerMin = _avgXpPerMin + (w * (Math.max(0.0, xpPerMin) - _avgXpPerMin));
-			_avgAdenaPerMin = _avgAdenaPerMin + (w * (adenaPerMin - _avgAdenaPerMin));
+			if (measuredAdena)
+			{
+				_avgAdenaPerMin = _measuredAdena ? _avgAdenaPerMin + (w * (adenaPerMin - _avgAdenaPerMin)) : adenaPerMin;
+				_measuredAdena = true;
+			}
 			_deathRate = clamp(_deathRate + (w * ((died ? 1.0 : 0.0) - _deathRate)), 0.0, 1.0);
 			_lastUpdatedMs = nowMs;
 		}
@@ -229,7 +249,7 @@ public final class PhantomLearningEngine
 		
 		public synchronized SpotSnapshot snapshot()
 		{
-			return new SpotSnapshot(_visits, _discountedVisits, _avgXpPerMin, _avgAdenaPerMin, _deathRate, _lastUpdatedMs);
+			return new SpotSnapshot(_visits, _discountedVisits, _avgXpPerMin, _avgAdenaPerMin, _deathRate, _lastUpdatedMs, _measuredAdena);
 		}
 
 		public synchronized double discountedVisits()
@@ -736,6 +756,11 @@ public final class PhantomLearningEngine
 	
 	public void recordSpotOutcome(String archetype, int levelBracket, String spotId, double xpPerMin, double adenaPerMin, boolean died)
 	{
+		recordSpotOutcome(archetype, levelBracket, spotId, xpPerMin, adenaPerMin, true, died);
+	}
+
+	public void recordSpotOutcome(String archetype, int levelBracket, String spotId, double xpPerMin, double adenaPerMin, boolean measuredAdena, boolean died)
+	{
 		if (!PhantomConfig.LEARNING_ENABLED || (spotId == null) || spotId.isEmpty() || !Double.isFinite(xpPerMin) || !Double.isFinite(adenaPerMin))
 		{
 			return;
@@ -746,7 +771,7 @@ public final class PhantomLearningEngine
 			return;
 		}
 		final long now = System.currentTimeMillis();
-		_spotBandits.computeIfAbsent(key, k -> new SpotBanditEntry()).record(xpPerMin, adenaPerMin, died, now);
+		_spotBandits.computeIfAbsent(key, k -> new SpotBanditEntry()).record(xpPerMin, adenaPerMin, measuredAdena, died, now);
 		spotUpdates.incrementAndGet();
 		totalEpisodes.incrementAndGet();
 	}
@@ -1003,7 +1028,7 @@ public final class PhantomLearningEngine
 		{
 			return false;
 		}
-		_spotBandits.put(key, new SpotBanditEntry(snapshot.visits(), snapshot.weight(), snapshot.xp(), snapshot.adena(), snapshot.deathRate(), snapshot.updated()));
+		_spotBandits.put(key, new SpotBanditEntry(snapshot));
 		return true;
 	}
 

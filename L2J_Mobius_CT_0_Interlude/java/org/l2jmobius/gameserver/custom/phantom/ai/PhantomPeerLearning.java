@@ -157,6 +157,12 @@ public final class PhantomPeerLearning
 		}
 	}
 
+	/** A death ends reliance on this spot even when expenses cannot be priced. */
+	public synchronized void invalidateSpotEvidence(int learner, Context context, String spot)
+	{
+		_evidence.remove(new Key(learner, context, spot));
+	}
+
 	/** Persist stable evidence only, not the current trip or unfinished observations. */
 	public record Snapshot(int learner, Context context, String spot, int windows, double xp, double net, int deaths,
 		long lastVisit, long firstPeer, long secondPeer, double peerXp, boolean peerDeath, long updatedAt)
