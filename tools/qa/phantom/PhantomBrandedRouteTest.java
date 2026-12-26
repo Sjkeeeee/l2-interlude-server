@@ -1,4 +1,5 @@
 import org.l2jmobius.gameserver.custom.phantom.PhantomBrandedRoute;
+import org.l2jmobius.gameserver.custom.phantom.PhantomCatacombRoute;
 import org.l2jmobius.gameserver.custom.phantom.PhantomCatacombTask;
 import org.l2jmobius.gameserver.custom.phantom.social.PhantomPartyRecruiter;
 import org.l2jmobius.gameserver.custom.phantom.social.PhantomPartyRecruiter.PartyRole;
@@ -18,6 +19,11 @@ public final class PhantomBrandedRouteTest
 		check(!PhantomBrandedRoute.isRoom(new Location(45808, 170304, -4979)), "native outside gate is not a combat room");
 		check(!PhantomBrandedRoute.isRoom(new Location(42950, 143934, -5381)), "old Heretic outside point cannot acquire the Branded route");
 		check(!PhantomBrandedRoute.canGather(null) && !PhantomCatacombTask.isLocalRoom(null, room), "missing actor cannot request or trigger entry");
+		final var heretic = PhantomCatacombRoute.forSpot("cata-heretic");
+		check(heretic == PhantomCatacombRoute.HERETIC && PhantomCatacombRoute.forRoom(heretic.room()) == heretic, "Heretic uses its stock interior room");
+		check(PhantomCatacombRoute.forRoom(new Location(42608, 143952, -5379)) == null, "Heretic surface Ziggurat is not a combat room");
+		check(PhantomCatacombRoute.forSpot("cata-apostate") == null, "an unverified stock gate does not opt into automation");
+		check(heretic.approachExit(null, null) == PhantomCatacombRoute.Passage.DENIED, "exit rejects a missing actor");
 
 		final var trip = recruiter.openSession(RecruitmentGoal.CATACOMB_TRAIN, 9101, "Lead", 44, PartyRole.PULLER, "Branded", 44, null, room, 1_000);
 		check(trip.addMemberInternal(9102, PartyRole.HEALER, false), "healer slot");
@@ -32,6 +38,13 @@ public final class PhantomBrandedRouteTest
 		other.addMemberInternal(9202, PartyRole.HEALER, false);
 		other.addMemberInternal(9203, PartyRole.DD, false);
 		check(PhantomPartyRecruiter.evaluateSessionState(other, 2_000) == RecruitmentState.RECRUITING, "unvalidated routes keep the four-member requirement");
+		final var hereticTrip = recruiter.openSession(RecruitmentGoal.CATACOMB_TRAIN, 9301, "OrcRaider", 38, PartyRole.PULLER,
+			"Heretic", 38, null, heretic.room(), 1_000);
+		check(hereticTrip.addMemberInternal(9302, PartyRole.HEALER, false) && hereticTrip.addMemberInternal(9303, PartyRole.DD, false),
+			"Heretic trio registered");
+		check(PhantomPartyRecruiter.evaluateSessionState(hereticTrip, 2_000) == RecruitmentState.RECRUITING, "Heretic still requires four");
+		check(hereticTrip.addMemberInternal(9304, PartyRole.BUFFER, false) && PhantomPartyRecruiter.evaluateSessionState(hereticTrip, 2_000) == RecruitmentState.LAUNCHING,
+			"four-member Heretic party has the required roles");
 		System.out.println("Branded route: " + passed + " passed, 0 failed");
 	}
 

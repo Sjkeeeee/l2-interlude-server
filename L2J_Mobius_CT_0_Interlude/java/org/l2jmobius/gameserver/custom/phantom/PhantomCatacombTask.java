@@ -20,15 +20,18 @@ public final class PhantomCatacombTask extends PhantomTask
 {
 	private static final long APPROACH_TIMEOUT_MS = 180_000L;
 	private static final long READY_TIMEOUT_MS = 40_000L;
+	private static final long RETURN_TIMEOUT_MS = 120_000L;
 	private static final double MAX_START_DISTANCE = 1200.0;
 	private static final int MAX_FLOOR_DELTA = 350;
 	private final Party _party;
 	private final Player _healer;
 	private final Location _room;
+	private final PhantomCatacombRoute _route;
 	private final long _approachDeadline;
 	private long _roomReachedAt;
 	private boolean _begun;
 	private boolean _passedEntry;
+	private volatile long _returnDeadline;
 	private Set<Integer> _initialParticipants = Set.of();
 
 	PhantomCatacombTask(Party party, Player healer, Location room, long now)
@@ -36,14 +39,16 @@ public final class PhantomCatacombTask extends PhantomTask
 		_party = party;
 		_healer = healer;
 		_room = room;
+		_route = PhantomCatacombRoute.forRoom(room);
 		_approachDeadline = now + APPROACH_TIMEOUT_MS;
 	}
 
 	public static boolean isLocalRoom(Player player, Location room)
 	{
-		if (PhantomBrandedRoute.isRoom(room))
+		final PhantomCatacombRoute route = PhantomCatacombRoute.forRoom(room);
+		if (route != null)
 		{
-			return PhantomBrandedRoute.canGather(player);
+			return route.canGather(player);
 		}
 		if ((player == null) || !player.isIn7sDungeon() || (room == null) || (player.getInstanceId() != 0) || (player.calculateDistance2D(room) > Math.min(PhantomConfig.WALK_MAX_DISTANCE, MAX_START_DISTANCE))
 			|| (Math.abs(player.getZ() - room.getZ()) > MAX_FLOOR_DELTA) || (ServerStage.isLocationClosed(room.getX(), room.getY(), room.getZ()) != null))
@@ -56,14 +61,23 @@ public final class PhantomCatacombTask extends PhantomTask
 
 	public static boolean isDriving(Player leader)
 	{
-		final PhantomBrain b = (leader != null) ? PhantomManager.getInstance().getBrain(leader) : null;
-		return (b != null) && (b.getTask() instanceof PhantomCatacombTask);
+		return forLeader(leader) != null;
 	}
 
-	public static boolean isBrandedTrip(Player leader)
+	static PhantomCatacombTask forLeader(Player leader)
 	{
 		final PhantomBrain brain = (leader == null) ? null : PhantomManager.getInstance().getBrain(leader);
-		return (brain != null) && (brain.getTask() instanceof PhantomCatacombTask catacomb) && PhantomBrandedRoute.isRoom(catacomb._room);
+		return ((brain != null) && (brain.getTask() instanceof PhantomCatacombTask catacomb)) ? catacomb : null;
+	}
+
+	PhantomCatacombRoute route()
+	{
+		return _route;
+	}
+
+	boolean returning()
+	{
+		return _returnDeadline != 0L;
 	}
 
 	public static boolean readyForFirstPull(int readyMembers, boolean healerInSight, double healerMpRatio)
@@ -81,24 +95,48 @@ public final class PhantomCatacombTask extends PhantomTask
 	public boolean think(PhantomBrain brain, long now)
 	{
 		final Player leader = brain.getPlayer();
-		if (!PhantomManager.isPhantom(leader) || leader.isDead() || leader.isTeleporting() || (leader.getParty() != _party) || !_party.isLeader(leader)
-			|| (_healer.getParty() != _party) || !_party.containsPlayer(_healer) || !_healer.isOnline() || _healer.isDead()
-			|| (ServerStage.isLocationClosed(_room.getX(), _room.getY(), _room.getZ()) != null))
+		if (!PhantomManager.isPhantom(leader) || leader.isDead() || (leader.getParty() != _party) || !_party.isLeader(leader))
 		{
 			return false;
 		}
-		if (PhantomBrandedRoute.isRoom(_room) && !_passedEntry)
+		if (leader.isTeleporting())
+		{
+			return !returning() || (now < _returnDeadline);
+		}
+		if (returning())
+		{
+			if (now >= _returnDeadline)
+			{
+				return false;
+			}
+			final Monster attacker = brain.attackerMob();
+			if (attacker != null)
+			{
+				brain.survive();
+				brain.fight(attacker);
+				return true;
+			}
+			final PhantomCatacombRoute.Passage exit = _route.approachExit(leader, brain.walker());
+			return (exit == PhantomCatacombRoute.Passage.MOVING) || ((exit == PhantomCatacombRoute.Passage.ARRIVED)
+				&& _party.getMembers().stream().anyMatch(member -> PhantomManager.isPhantom(member) && member.isOnline() && !member.isDead() && member.isIn7sDungeon()));
+		}
+		if ((_healer.getParty() != _party) || !_party.containsPlayer(_healer) || !_healer.isOnline() || _healer.isDead()
+			|| (ServerStage.isLocationClosed(_room.getX(), _room.getY(), _room.getZ()) != null))
+		{
+			return startReturn(brain, now);
+		}
+		if ((_route != null) && !_passedEntry)
 		{
 			if (now >= _approachDeadline)
 			{
 				return false;
 			}
-			final PhantomBrandedRoute.Entry entry = PhantomBrandedRoute.approachEntry(leader, brain.walker());
-			if (entry == PhantomBrandedRoute.Entry.DENIED)
+			final PhantomCatacombRoute.Passage entry = _route.approachEntry(leader, brain.walker());
+			if (entry == PhantomCatacombRoute.Passage.DENIED)
 			{
 				return false;
 			}
-			_passedEntry = entry == PhantomBrandedRoute.Entry.ENTERED;
+			_passedEntry = entry == PhantomCatacombRoute.Passage.ARRIVED;
 			return true;
 		}
 		final PhantomTrainFarmer trains = PhantomTrainFarmer.getInstance();
@@ -110,7 +148,7 @@ public final class PhantomCatacombTask extends PhantomTask
 		{
 			if (now >= _approachDeadline)
 			{
-				return false;
+				return startReturn(brain, now);
 			}
 			final Monster attacker = brain.attackerMob();
 			if (attacker != null)
@@ -125,7 +163,7 @@ public final class PhantomCatacombTask extends PhantomTask
 				{
 					walker.walkTo(_room);
 				}
-				return walker.update() != PhantomWalker.Status.FAILED;
+				return (walker.update() != PhantomWalker.Status.FAILED) || startReturn(brain, now);
 			}
 			brain.walker().clear();
 			_roomReachedAt = now;
@@ -134,7 +172,7 @@ public final class PhantomCatacombTask extends PhantomTask
 		{
 			if (now - _roomReachedAt >= READY_TIMEOUT_MS)
 			{
-				return false;
+				return startReturn(brain, now);
 			}
 			final int near = (int) _party.getMembers().stream().filter(p -> p.isOnline() && !p.isDead() && p.isIn7sDungeon() && (p.getParty() == _party)
 				&& (p.getInstanceId() == leader.getInstanceId()) && (leader.calculateDistance2D(p) <= 850) && (Math.abs(leader.getZ() - p.getZ()) <= 180)).count();
@@ -160,7 +198,7 @@ public final class PhantomCatacombTask extends PhantomTask
 		final PhantomTrainFarmer.TrainSession train = trains.getSession(leader.getObjectId());
 		if (train == null)
 		{
-			return false;
+			return startReturn(brain, now);
 		}
 		final boolean handling = trains.tickTrain(leader, _room, now);
 		if (PhantomConfig.RELATIONSHIP_ENABLED && !handling && (train.getState() == PhantomTrainFarmer.TrainState.LOOT_REST)
@@ -179,7 +217,19 @@ public final class PhantomCatacombTask extends PhantomTask
 				}
 			}
 		}
-		return handling;
+		return handling || startReturn(brain, now);
+	}
+
+	private boolean startReturn(PhantomBrain brain, long now)
+	{
+		if ((_route == null) || !_passedEntry || !brain.getPlayer().isIn7sDungeon())
+		{
+			return false;
+		}
+		PhantomTrainFarmer.getInstance().cancelActiveTrain(brain.getPlayer().getObjectId(), now);
+		brain.walker().clear();
+		_returnDeadline = now + RETURN_TIMEOUT_MS;
+		return true;
 	}
 
 	private boolean witnessedTogether(Player leader, Player candidate)
