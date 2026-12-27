@@ -155,19 +155,22 @@ public final class PeerSpotLive
 			final long trialTurn = Math.floorMod(-player.getObjectId(), 5);
 			hunt(learner, BASE, 1, 20, "baseline-1");
 			hunt(learner, BASE, 1, 20, "baseline-2");
+			require(evidence.snapshot(System.currentTimeMillis()).stream().anyMatch(s -> s.learner() == player.getObjectId()
+				&& s.context().equals(context) && s.spot().equals(BASE.key()) && s.windows() == 2 && s.xp() > 0), "two matched native baseline windows");
 			hunt(first, ALTERNATIVE, 4, 13, "first-peer");
 			require(evidence.compare(player.getObjectId(), context, BASE.key(), ELIGIBLE, trialTurn, System.currentTimeMillis()).kind() == Recommendation.KEEP,
 				"one witness cannot enable an experiment");
 			hunt(second, ALTERNATIVE, 4, 13, "second-peer");
 			final var decision = evidence.compare(player.getObjectId(), context, BASE.key(), ELIGIBLE, trialTurn, System.currentTimeMillis());
 			System.out.println("PEER_SPOT_OBSERVED action=" + decision.kind());
-			if (decision.kind() == Recommendation.PROBE)
-			{
-				hunt(learner, ALTERNATIVE, 4, 13, "trial-1");
-				require(evidence.compare(player.getObjectId(), context, BASE.key(), ELIGIBLE, trialTurn, System.currentTimeMillis()).kind() != Recommendation.ADOPT,
-					"one personal trial does not establish adoption");
-				hunt(learner, ALTERNATIVE, 4, 13, "trial-2");
-			}
+			hunt(learner, ALTERNATIVE, 4, 13, "trial-1");
+			require(evidence.compare(player.getObjectId(), context, BASE.key(), ELIGIBLE, trialTurn, System.currentTimeMillis()).kind() != Recommendation.ADOPT,
+				"one personal trial does not establish adoption");
+			hunt(learner, ALTERNATIVE, 4, 13, "trial-2");
+			final var measured = evidence.snapshot(System.currentTimeMillis()).stream().filter(s -> s.learner() == player.getObjectId()
+				&& s.context().equals(context) && s.spot().equals(ALTERNATIVE.key())).findFirst().orElseThrow();
+			require(measured.windows() == 2 && measured.xp() > 0 && measured.firstPeer() == first.getPlayer().getObjectId()
+				&& measured.secondPeer() == second.getPlayer().getObjectId(), "captured two actual observations and both personal trials");
 			final var result = evidence.compare(player.getObjectId(), context, BASE.key(), ELIGIBLE, trialTurn, System.currentTimeMillis());
 			require(result.kind() != Recommendation.PROBE || decision.kind() != Recommendation.PROBE, "two personal windows settled the probe");
 			ServerStage.set(1, false);
