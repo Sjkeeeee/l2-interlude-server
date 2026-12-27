@@ -433,7 +433,7 @@ public final class PhantomMemoryPersistence
 						{
 							final var goal = new PhantomLifeGoals.Goal(asInt(m.get("item"), 0), asInt(m.get("class"), -1), asInt(m.get("stage"), -1),
 								asLong(m.get("ceiling"), 0L), asLong(m.get("reserve"), 0L), asLong(m.get("started"), 0L),
-								PhantomLifeGoals.Status.valueOf(state), asLong(m.get("paid"), 0L));
+								PhantomLifeGoals.Status.valueOf(state), asLong(m.get("paid"), 0L), asLong(m.get("quotedPrice"), 0L), asLong(m.get("quotedAt"), 0L));
 							PhantomLifeGoals.getInstance().restore(new PhantomLifeGoals.Snapshot(asInt(m.get("actor"), 0), goal), now);
 						}
 						catch (IllegalArgumentException ignored)
@@ -474,7 +474,8 @@ public final class PhantomMemoryPersistence
 			sb.append("{\"actor\":").append(snapshot.actorId()).append(",\"item\":").append(g.itemId())
 				.append(",\"class\":").append(g.classId()).append(",\"stage\":").append(g.stage()).append(",\"ceiling\":").append(g.ceiling())
 				.append(",\"reserve\":").append(g.supplyReserve()).append(",\"started\":").append(g.startedAt())
-				.append(",\"status\":\"").append(g.status().name()).append('"').append(",\"paid\":").append(g.paid()).append('}');
+				.append(",\"status\":\"").append(g.status().name()).append('"').append(",\"paid\":").append(g.paid())
+				.append(",\"quotedPrice\":").append(g.quotedPrice()).append(",\"quotedAt\":").append(g.quotedAt()).append('}');
 		}
 		sb.append("],\n");
 		sb.append("  \"peerFarm\": [");

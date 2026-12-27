@@ -31,6 +31,7 @@ public final class PhantomPhase15LifeGoalsTest
 			check(PhantomMemoryPersistence.getInstance().load(Path.of(args[0])).valid(), "native snapshot loaded in fresh JVM");
 			final var loaded = PhantomLifeGoals.getInstance().get(actor);
 			check(loaded != null && loaded.itemId() == yaksa && loaded.status() == Status.PURCHASED && loaded.paid() == 3600, "paid goal survives restart");
+			check(loaded.quotedPrice() == 3550 && loaded.quotedAt() >= loaded.startedAt(), "observed price survives restart independently of the paid amount");
 			return;
 		}
 		final var model = new PhantomLifeGoals();
@@ -39,8 +40,15 @@ public final class PhantomPhase15LifeGoalsTest
 		check(saving.permits(yaksa, 3600, 4600, 1000) && !saving.permits(yaksa, 3600, 4600, 1200), "respects larger existing reserve");
 		check(!saving.permits(yaksa, 4001, 10000, 0) && !saving.permits(171, 1000, 10000, 0), "refuses overpriced and unrelated offers");
 		check(!model.purchasedAfterCommit(actor, 171, 800) && model.get(actor).active(), "unrelated purchase does not complete weapon goal");
+		model.observePrice(actor, 171, 1400, now + 1000);
+		check(model.get(actor).quotedPrice() == 0, "unrelated listing does not affect the goal");
+		model.observePrice(actor, yaksa, 3900, now + 1000);
+		model.observePrice(actor, yaksa, 3850, now + 1000);
+		model.observePrice(actor, yaksa, 3860, now + 1000);
+		check(model.get(actor).quotedPrice() == 3850 && model.get(actor).paid() == 0, "one scan retains the lowest seen quote without recording a purchase");
+		model.observePrice(actor, yaksa, 3950, now + 1500);
 		final var secondSession = model.update(actor, yaksa, spoiler, 1, 4000, 1000, false, now + 60_000);
-		check(secondSession.startedAt() == now && secondSession.active(), "repeat session keeps the original durable goal");
+		check(secondSession.startedAt() == now && secondSession.active() && secondSession.quotedPrice() == 3950, "repeat session preserves the goal and most recent quote");
 		check(model.purchasedAfterCommit(actor, yaksa, 3600) && !model.purchasedAfterCommit(actor, yaksa, 3600), "paid completion is idempotent");
 		check(model.update(actor, yaksa, spoiler, 1, 4000, 1000, true, now + 300_000).paid() == 3600, "owned-item check keeps actual purchase receipt");
 		check(model.update(1002, yaksa, spoiler, 1, 4000, 1000, true, now).status() == Status.OWNED, "already-owned weapon is not reported as bought");
@@ -50,6 +58,7 @@ public final class PhantomPhase15LifeGoalsTest
 
 		final var live = PhantomLifeGoals.getInstance();
 		live.update(actor, yaksa, spoiler, 1, 4000, 1000, false, now);
+		live.observePrice(actor, yaksa, 3550, now);
 		live.purchasedAfterCommit(actor, yaksa, 3600);
 		final Path file = Files.createTempFile("phantom-weapon-goals", ".json");
 		try
@@ -62,12 +71,12 @@ public final class PhantomPhase15LifeGoalsTest
 			{
 				child.destroyForcibly();
 			}
-			check(ended && child.exitValue() == 0, "two cold-load assertions passed");
+			check(ended && child.exitValue() == 0, "three cold-load assertions passed");
 		}
 		finally
 		{
 			Files.deleteIfExists(file);
 		}
-		System.out.println("Phase 15 life goals: " + (checks + 2) + " passed, 0 failed");
+		System.out.println("Phase 15 life goals: " + (checks + 3) + " passed, 0 failed");
 	}
 }
