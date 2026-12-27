@@ -80,7 +80,6 @@ final class MixedPartyLive
 			test.run(applicant);
 			final int playerId = applicant.getObjectId();
 			applicant.leaveParty();
-			applicant.setOnlineStatus(false, false);
 			applicant.store(true);
 			applicant.deleteMe();
 			applicant = enter(Player.load(playerId), 48);
