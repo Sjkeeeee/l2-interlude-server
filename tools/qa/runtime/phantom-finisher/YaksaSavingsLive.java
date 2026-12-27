@@ -215,7 +215,7 @@ public final class YaksaSavingsLive
 		if (goal.status() == PhantomLifeGoals.Status.PURCHASED)
 		{
 			require((goal.paid() == lowerPrice) && (lowerOffer.getAdena() - lowerSellerCash == lowerPrice)
-				&& (higherOffer.getAdena() == higherSellerCash), "the cheaper offer settles once");
+				&& (higherOffer.getAdena() == higherSellerCash) && (PhantomEconomy.count(buyer, YAKSA) == 1), "the cheaper offer settles once");
 			final long equipmentDeadline = System.currentTimeMillis() + 4000;
 			while ((buyer.getActiveWeaponItem().getId() != YAKSA) && (System.currentTimeMillis() < equipmentDeadline))
 			{
