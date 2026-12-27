@@ -935,8 +935,9 @@ public final class PhantomEndgame
 			{
 				continue;
 			}
-			final PhantomLifeGoals.Goal goal = activeWeaponGoal(buyer);
-			if ((goal != null) != weaponGoal)
+			final PhantomLifeGoals.Goal goal = currentWeaponGoal(buyer);
+			final boolean saving = (goal != null) && goal.active();
+			if ((saving != weaponGoal) || alreadyOwnsGoalItem(buyer, goal, item.getItem().getId()))
 			{
 				continue;
 			}
@@ -944,7 +945,7 @@ public final class PhantomEndgame
 			{
 				PhantomLifeGoals.getInstance().observePrice(buyer.getObjectId(), item.getItem().getId(), item.getPrice(), now);
 			}
-			final int count = wanted(buyer, item, category, goal);
+			final int count = wanted(buyer, item, category, saving ? goal : null);
 			if ((count > 0) && brain.offerTask(new MarketTask(seller, item.getObjectId(), item.getItem().getId(), count, item.getPrice())))
 			{
 				MARKET_TRIED.put(item.getObjectId(), now + 300_000);
@@ -954,10 +955,15 @@ public final class PhantomEndgame
 		return false;
 	}
 
-	private static PhantomLifeGoals.Goal activeWeaponGoal(Player player)
+	private static PhantomLifeGoals.Goal currentWeaponGoal(Player player)
 	{
 		final PhantomLifeGoals.Goal goal = PhantomConfig.LIFE_GOALS_ENABLED ? PhantomLifeGoals.getInstance().get(player.getObjectId()) : null;
-		return (goal != null) && goal.active() && (goal.stage() == ServerStage.current()) && (goal.classId() == player.getPlayerClass().getId()) ? goal : null;
+		return (goal != null) && (goal.stage() == ServerStage.current()) && (goal.classId() == player.getPlayerClass().getId()) ? goal : null;
+	}
+
+	private static boolean alreadyOwnsGoalItem(Player player, PhantomLifeGoals.Goal goal, int itemId)
+	{
+		return (goal != null) && (goal.itemId() == itemId) && (player.getInventory().getItemByItemId(itemId) != null);
 	}
 	
 	/** @return how many the phantom would buy (0 = not interested or cannot afford) */
@@ -1055,8 +1061,9 @@ public final class PhantomEndgame
 				return false;
 			}
 			final PhantomLifeGoals.Goal goal = PhantomConfig.LIFE_GOALS_ENABLED ? PhantomLifeGoals.getInstance().get(p.getObjectId()) : null;
-			if ((goal != null) && goal.active() && ((goal.stage() != ServerStage.current()) || (goal.classId() != p.getPlayerClass().getId())
-				|| !goal.permits(_itemId, (long) _count * _price, p.getAdena(), ((long) p.getAdena() * MARKET_KEEP_ADENA_PERCENT) / 100)))
+			if (alreadyOwnsGoalItem(p, goal, _itemId) || ((goal != null) && goal.active()
+				&& ((goal.stage() != ServerStage.current()) || (goal.classId() != p.getPlayerClass().getId())
+				|| !goal.permits(_itemId, (long) _count * _price, p.getAdena(), ((long) p.getAdena() * MARKET_KEEP_ADENA_PERCENT) / 100))))
 			{
 				return false;
 			}
