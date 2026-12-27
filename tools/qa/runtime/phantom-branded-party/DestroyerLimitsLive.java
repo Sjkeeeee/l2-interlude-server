@@ -1,12 +1,22 @@
 import org.l2jmobius.gameserver.GameServer;
 import org.l2jmobius.gameserver.LoginServerThread;
 import org.l2jmobius.gameserver.custom.phantom.PhantomGear;
+import org.l2jmobius.gameserver.custom.phantom.PhantomConfig;
+import org.l2jmobius.gameserver.custom.phantom.PhantomLodManager.LodTier;
+import org.l2jmobius.gameserver.custom.phantom.PhantomPersona;
+import org.l2jmobius.gameserver.custom.phantom.ai.PhantomSupplyManager;
+import org.l2jmobius.gameserver.custom.phantom.combat.PhantomCombatEngine;
 import org.l2jmobius.gameserver.custom.phantom.combat.PhantomTrainFarmer;
+import org.l2jmobius.gameserver.custom.phantom.combat.PhantomTrainFarmer.TrainState;
 import org.l2jmobius.gameserver.custom.stage.ServerStage;
 import org.l2jmobius.gameserver.data.xml.PlayerTemplateData;
 import org.l2jmobius.gameserver.entity.World;
 import org.l2jmobius.gameserver.entity.actor.Player;
 import org.l2jmobius.gameserver.entity.actor.appearance.PlayerAppearance;
+import org.l2jmobius.gameserver.entity.groups.Party;
+import org.l2jmobius.gameserver.entity.groups.PartyDistributionType;
+import org.l2jmobius.gameserver.entity.item.enums.ItemProcessType;
+import org.l2jmobius.gameserver.entity.spawns.Spawn;
 import org.l2jmobius.gameserver.mechanics.skill.Skill;
 
 /** Native HP-gated effects and the limits selected by the phantom train code. */
@@ -37,6 +47,145 @@ public final class DestroyerLimitsLive
 			Thread.sleep(40);
 		}
 		require(actor.isAffectedBySkill(id) && !actor.isCastingNow(), "native cast did not complete for " + id);
+	}
+
+	private static Player prepare(String name, int classId, int offset)
+	{
+		final Player player = Player.create(PlayerTemplateData.getInstance().getTemplate(classId), "limitfixture", name,
+			new PlayerAppearance((byte) 0, (byte) 0, (byte) 0, false));
+		require((player != null) && !player.isGM(), "ordinary fixture character");
+		player.getStat().setLevel((byte) 58);
+		player.setEnteredWorld();
+		player.setOnlineStatus(true, false);
+		player.spawnMe(70400 + offset, 100300, -3514);
+		PhantomGear.equipForLevel(player, false);
+		PhantomGear.learnSkills(player);
+		final int shots = PhantomSupplyManager.primaryShotFor(player);
+		if (shots > 0)
+		{
+			player.addItem(ItemProcessType.REWARD, shots, 200, null, false);
+			player.addAutoSoulShot(shots);
+		}
+		setResources(player, 100, player.getMaxMp());
+		return player;
+	}
+
+	private static void heal(Player bishop, Player patient, boolean expected, String phase) throws InterruptedException
+	{
+		final var combat = PhantomCombatEngine.getInstance();
+		final long openingCount = combat.healsCast.get();
+		final double openingHp = patient.getCurrentHp();
+		final boolean started = combat.execute(bishop, null, PhantomPersona.of(bishop), LodTier.MICRO, false, System.currentTimeMillis());
+		if (expected)
+		{
+			final long until = System.currentTimeMillis() + 7000;
+			while ((patient.getCurrentHp() < openingHp + 100) && (System.currentTimeMillis() < until))
+			{
+				if ((combat.healsCast.get() == openingCount) && !bishop.isCastingNow())
+				{
+					combat.execute(bishop, null, PhantomPersona.of(bishop), LodTier.MICRO, false, System.currentTimeMillis());
+				}
+				Thread.sleep(120);
+			}
+			require((combat.healsCast.get() > openingCount) && (patient.getCurrentHp() >= openingHp + 100),
+				phase + " applies native party healing, started=" + started + " casts=" + (combat.healsCast.get() - openingCount)
+					+ " skill=" + bishop.getLastSkillCast() + " target=" + bishop.getTarget() + " hp=" + openingHp + "->" + patient.getCurrentHp()
+					+ " los=" + org.l2jmobius.gameserver.geoengine.GeoEngine.getInstance().canSeeTarget(bishop, patient));
+		}
+		else
+		{
+			require(combat.healsCast.get() == openingCount, phase + " withholds party healing");
+		}
+		System.out.printf("DESTROYER_LIMIT_HEAL phase=%s hpBefore=%.1f hpAfter=%.1f casts=%d%n",
+			phase, openingHp, patient.getCurrentHp(), combat.healsCast.get() - openingCount);
+	}
+
+	/** Starts after the route suite has removed its players and temporary NPCs. */
+	static void partyControls() throws Exception
+	{
+		require(World.getPlayers().isEmpty(), "party controls need an empty test world");
+		ServerStage.set(2, false);
+		PhantomConfig.TRAIN_FARMING_ENABLED = true;
+		final var farmer = PhantomTrainFarmer.getInstance();
+		final var routine = PhantomTrainFarmer.class.getDeclaredMethod("tryDestroyerLimits", Player.class);
+		routine.setAccessible(true);
+		final Player interrupted = prepare("LimitInterrupt", 46, 0);
+		final Player destroyer = prepare("LimitFighter", 46, 24);
+		final Player bishop = prepare("LimitHealer", 16, 48);
+		Spawn encounter = null;
+		try
+		{
+			setResources(interrupted, 27, interrupted.getMaxMp());
+			routine.invoke(farmer, interrupted);
+			require(interrupted.isCastingNow() && (interrupted.getLastSkillCast() != null)
+				&& (interrupted.getLastSkillCast().getId() == FRENZY), "native Frenzy cast started");
+			final double castingMp = interrupted.getCurrentMp();
+			routine.invoke(farmer, interrupted);
+			require(interrupted.isCastingNow() && (interrupted.getLastSkillCast().getId() == FRENZY)
+				&& (interrupted.getCurrentMp() == castingMp), "busy caster keeps the original cast");
+			interrupted.abortCast();
+			require(!interrupted.isCastingNow() && !interrupted.isAffectedBySkill(FRENZY), "aborted Frenzy never applies");
+			setResources(interrupted, 27, interrupted.getMaxMp());
+			final boolean reuse = interrupted.isSkillDisabled(interrupted.getKnownSkill(FRENZY));
+			routine.invoke(farmer, interrupted);
+			final int retriedSkill = interrupted.getLastSkillCast().getId();
+			require(!reuse || (retriedSkill != FRENZY), "retry honors native reuse");
+			waitForEffect(interrupted, retriedSkill);
+			System.out.printf("DESTROYER_LIMIT_INTERRUPT busy=true aborted=true reuse=%s retry=%d%n", reuse, retriedSkill);
+
+			final Party party = new Party(destroyer, PartyDistributionType.RANDOM);
+			destroyer.setParty(party);
+			bishop.joinParty(party);
+			final var train = farmer.startSession(destroyer.getObjectId(), destroyer.getPlayerClass(), destroyer.getLocation(), System.currentTimeMillis());
+			train.transition(TrainState.LIMIT_PREP, System.currentTimeMillis());
+			setResources(destroyer, 29, destroyer.getMaxMp());
+			require(farmer.shouldHoldHealForLimitPrep(destroyer), "native HP at 29% holds healing");
+			heal(bishop, destroyer, false, "preparation");
+			setResources(destroyer, 16, destroyer.getMaxMp());
+			require(!farmer.shouldHoldHealForLimitPrep(destroyer), "native HP at 16% releases the heal hold");
+			heal(bishop, destroyer, true, "emergency");
+			final long castEnd = System.currentTimeMillis() + 6500;
+			while (bishop.isCastingNow() && (System.currentTimeMillis() < castEnd))
+			{
+				Thread.sleep(40);
+			}
+
+			setResources(destroyer, 27, destroyer.getMaxMp());
+			routine.invoke(farmer, destroyer);
+			waitForEffect(destroyer, FRENZY);
+			train.observeLimitEffect(destroyer.isAffectedBySkill(FRENZY), destroyer.isAffectedBySkill(GUTS), destroyer.isAffectedBySkill(ZEALOT));
+			require(!farmer.shouldHoldHealForLimitPrep(destroyer), "applied limit releases the heal hold");
+			heal(bishop, destroyer, true, "after-effect");
+
+			encounter = new Spawn(21245);
+			encounter.setXYZ(70400 + 110, 100300, -3514);
+			final var enemy = encounter.doSpawn(false).asMonster();
+			encounter.stopRespawn();
+			require(destroyer.isAffectedBySkill(FRENZY), "Frenzy is active before the stock fight");
+			destroyer.setTarget(enemy);
+			destroyer.getAI().setIntentionAttack(enemy);
+			final long battleEnd = System.currentTimeMillis() + 45_000;
+			while (!enemy.isDead() && !destroyer.isDead() && (System.currentTimeMillis() < battleEnd))
+			{
+				Thread.sleep(100);
+			}
+			require(enemy.isDead() && !destroyer.isDead(), "stock Inquisitor fight finishes");
+			farmer.cancelActiveTrain(destroyer.getObjectId(), System.currentTimeMillis());
+			require(!farmer.shouldHoldHealForLimitPrep(destroyer), "retreat releases the heal hold");
+			System.out.println("DESTROYER_LIMIT_PARTY_PASS");
+		}
+		finally
+		{
+			farmer.cancelActiveTrain(destroyer.getObjectId(), System.currentTimeMillis());
+			if ((encounter != null) && (encounter.getLastSpawn() != null))
+			{
+				encounter.getLastSpawn().deleteMe();
+			}
+			for (Player player : new Player[] { bishop, destroyer, interrupted })
+			{
+				player.deleteMe();
+			}
+		}
 	}
 
 	public static void main(String[] args)

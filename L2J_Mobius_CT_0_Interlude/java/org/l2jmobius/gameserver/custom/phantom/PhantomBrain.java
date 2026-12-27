@@ -1088,6 +1088,15 @@ public class PhantomBrain
 			thinkGatekeeper(now);
 			return;
 		}
+		if (PhantomPartyRecruiter.getInstance().shouldWaitAtCatacomb(_player, now))
+		{
+			if (_walker.isActive())
+			{
+				_walker.clear();
+				_player.stopMove(null);
+			}
+			return;
+		}
 		if (doErrands(now))
 		{
 			return;
@@ -1407,20 +1416,38 @@ public class PhantomBrain
 		}
 		if (!_player.isCastingNow())
 		{
-			final Skill heal = PhantomGear.healSkill(_player);
-			if (heal != null)
+			final boolean healLeader = (leader.getCurrentHp() / leader.getMaxHp()) < 0.72 && !trains.shouldHoldHealForLimitPrep(leader);
+			if (healLeader && !leader.isDead() && (_player.calculateDistance2D(leader) < 900)
+				&& GeoEngine.getInstance().canSeeTarget(_player, leader) && PhantomCombatEngine.getInstance().execute(_player, null, _persona, _lodTier, false, now))
 			{
-				final boolean healLeader = (leader.getCurrentHp() / leader.getMaxHp()) < 0.6 && !trains.shouldHoldHealForLimitPrep(leader);
-				final Player hurt = healLeader ? leader : ((hp < 0.55) && !holdingOwnHeal ? _player : null);
-				if ((hurt != null) && !hurt.isDead() && (_player.calculateDistance2D(hurt) < 900) && ((hurt == _player) || GeoEngine.getInstance().canSeeTarget(_player, hurt)))
+				return;
+			}
+			if ((hp < 0.55) && !holdingOwnHeal)
+			{
+				final Skill heal = PhantomGear.healSkill(_player);
+				if (heal != null)
 				{
-					_player.setTarget(hurt);
-					_player.useMagic(heal, false, false);
-					return;
+					_player.setTarget(_player);
+					if (_player.useMagic(heal, false, false))
+					{
+						return;
+					}
 				}
 			}
 		}
 		
+		final Location gather = (catacomb == null) ? null : catacomb.gatherPoint();
+		if ((gather != null) && (attacker == null) && !_player.isInCombat() && !_player.isCastingNow()
+			&& ((_player.calculateDistance2D(leader) > PhantomCatacombTask.FIRST_PULL_RANGE) || !GeoEngine.getInstance().canSeeTarget(_player, leader)))
+		{
+			if (!_walker.isActive() || !gather.equals(_walker.getDestination()))
+			{
+				_walker.walkTo(gather);
+			}
+			_walker.update();
+			return;
+		}
+
 		final double dist = _player.calculateDistance2D(leader);
 		if (dist > 4000)
 		{

@@ -398,6 +398,10 @@ public final class PhantomConstantPartyManager
 			{
 				continue;
 			}
+			if (PhantomPartyRecruiter.getInstance().shouldWaitAtCatacomb(p, now))
+			{
+				continue;
+			}
 			eligibleBrains.add(b);
 			candidates.add(new MemberCandidate(p.getObjectId(), p.getLevel(), p.getPlayerClass()));
 			byId.put(p.getObjectId(), b);

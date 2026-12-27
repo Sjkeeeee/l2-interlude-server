@@ -18,7 +18,15 @@ public enum PhantomCatacombRoute
 	HERETIC("cata-heretic", 30, 39, 0, 31114, new Location(42608, 143952, -5379),
 		new Location(-53174, -250275, -7911), new Location(-51028, -249533, -7867), 31120, new Location(-52832, -250272, -7905), new Location(42514, 143917, -5385)),
 	BRANDED("cata-branded", 40, 50, 1, 31115, new Location(45808, 170304, -4979),
-		new Location(46217, 170290, -4971), new Location(49040, 170300, -4976), 31121, new Location(46576, 170304, -4977), new Location(45770, 170299, -4985));
+		new Location(46217, 170290, -4971), new Location(49040, 170300, -4976), 31121, new Location(46576, 170304, -4977), new Location(45770, 170299, -4985)),
+	APOSTATE("cata-apostate", 50, 60, 2, 31116, new Location(77312, 78400, -5123),
+		new Location(-20230, -250780, -8168), new Location(-20208, -249052, -8168), 31122, new Location(-20208, -250784, -8161), new Location(77225, 78362, -5119)),
+	WITCH("cata-witch", 60, 70, 3, 31117, new Location(140032, 79680, -5427),
+		new Location(140404, 79678, -5431), new Location(141875, 79688, -5431), 31123, new Location(140784, 79680, -5425), new Location(139965, 79678, -5433)),
+	DARK_OMENS("cata-dark-omens", 70, 78, 4, 31118, new Location(-19888, 13504, -4899),
+		new Location(-19500, 13508, -4905), new Location(-16733, 13822, -4905), 31124, new Location(-19072, 13504, -4897), new Location(-19931, 13502, -4905)),
+	FORBIDDEN_PATH("cata-forbidden-path", 70, 78, 4, 31119, new Location(113552, 84544, -6544),
+		new Location(12521, -248481, -9585), new Location(13680, -247040, -9585), 31125, new Location(12944, -248480, -9577), new Location(113429, 84540, -6545));
 
 	private static final int GATHER_RADIUS = 850;
 	private static final int INTERACTION_RADIUS = 100;
@@ -78,6 +86,15 @@ public enum PhantomCatacombRoute
 	public Location room()
 	{
 		return new Location(_room.getX(), _room.getY(), _room.getZ());
+	}
+
+	public int minimumPartySize()
+	{
+		if (this == BRANDED)
+		{
+			return 3;
+		}
+		return _minStage == 4 ? 5 : 4;
 	}
 
 	public boolean isRoom(Location candidate)

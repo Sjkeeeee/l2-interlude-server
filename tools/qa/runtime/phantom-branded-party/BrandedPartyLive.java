@@ -5,7 +5,7 @@ import java.util.TreeSet;
 import org.l2jmobius.gameserver.GameServer;
 import org.l2jmobius.gameserver.LoginServerThread;
 import org.l2jmobius.gameserver.custom.phantom.*;
-import org.l2jmobius.gameserver.custom.phantom.PhantomLodManager.LodTier;
+import org.l2jmobius.gameserver.custom.phantom.ai.PhantomSupplyManager;
 import org.l2jmobius.gameserver.custom.phantom.combat.*;
 import org.l2jmobius.gameserver.custom.phantom.social.PhantomPartyRecruiter;
 import org.l2jmobius.gameserver.custom.phantom.social.PhantomPartyRecruiter.RecruitmentGoal;
@@ -13,8 +13,10 @@ import org.l2jmobius.gameserver.custom.stage.ServerStage;
 import org.l2jmobius.gameserver.data.xml.PlayerTemplateData;
 import org.l2jmobius.gameserver.entity.Location;
 import org.l2jmobius.gameserver.entity.World;
+import org.l2jmobius.gameserver.entity.actor.Npc;
 import org.l2jmobius.gameserver.entity.actor.Player;
 import org.l2jmobius.gameserver.entity.actor.appearance.PlayerAppearance;
+import org.l2jmobius.gameserver.entity.actor.enums.player.PlayerClass;
 import org.l2jmobius.gameserver.entity.actor.instance.*;
 import org.l2jmobius.gameserver.entity.groups.Party;
 import org.l2jmobius.gameserver.entity.groups.PartyDistributionType;
@@ -25,14 +27,26 @@ import org.l2jmobius.gameserver.geoengine.GeoEngine;
 import org.l2jmobius.gameserver.mechanics.sevensigns.SevenSigns;
 
 public final class BrandedPartyLive {
-    private record Scenario(PhantomCatacombRoute route, int stage, int level, int entryId, Location entry, int exitId, Location exit) {}
+    private record Scenario(PhantomCatacombRoute route, int stage, int level, int entryId, Location entry, int exitId,
+        Location exit, List<Integer> stockMobs) {}
+
     private static final Scenario BRANDED = new Scenario(PhantomCatacombRoute.BRANDED, 1, 44, 31115,
-        new Location(45808, 170304, -4979), 31121, new Location(46576, 170304, -4977));
+        new Location(45808, 170304, -4979), 31121, new Location(46576, 170304, -4977), List.of());
     private static final Scenario HERETIC = new Scenario(PhantomCatacombRoute.HERETIC, 0, 36, 31114,
-        new Location(42608, 143952, -5379), 31120, new Location(-52832, -250272, -7905));
+        new Location(42608, 143952, -5379), 31120, new Location(-52832, -250272, -7905), List.of());
+    private static final List<Scenario> UPPER_ROUTES = List.of(
+        new Scenario(PhantomCatacombRoute.APOSTATE, 2, 54, 31116, new Location(77312, 78400, -5123),
+            31122, new Location(-20208, -250784, -8161), List.of(21244, 21244, 21245)),
+        new Scenario(PhantomCatacombRoute.WITCH, 3, 64, 31117, new Location(140032, 79680, -5427),
+            31123, new Location(140784, 79680, -5425), List.of(21248, 21156, 21179)),
+        new Scenario(PhantomCatacombRoute.DARK_OMENS, 4, 76, 31118, new Location(-19888, 13504, -4899),
+            31124, new Location(-19072, 13504, -4897), List.of(21253, 21162, 21184)),
+        new Scenario(PhantomCatacombRoute.FORBIDDEN_PATH, 4, 78, 31119, new Location(113552, 84544, -6544),
+            31125, new Location(12944, -248480, -9577), List.of(21254, 21163, 21185)));
 
     static final List<Player> players=new ArrayList<>();
     static final List<Monster> mobs=new ArrayList<>();
+    private static final List<Npc> gates = new ArrayList<>();
     static Map<Integer,PhantomBrain> active;
     static void chk(boolean ok,String step){ if(!ok)throw new AssertionError(step); }
     static void equip(Player p, int... items){
@@ -80,20 +94,31 @@ public final class BrandedPartyLive {
         }
     }
     @SuppressWarnings("unchecked")
-    static void run(Scenario scenario) throws Exception {
+    private static void boot() throws Exception {
         chk(Boolean.getBoolean("branded.party.isolated"),"disposable only");
         new GameServer();
         long wait=System.currentTimeMillis()+30_000;
         while(LoginServerThread.getInstance().getServerName()==null&&System.currentTimeMillis()<wait)Thread.sleep(100);
         chk(LoginServerThread.getInstance().getServerName()!=null&&World.getPlayers().isEmpty(),"empty stand");
-        ServerStage.set(scenario.stage(),false);
         var f=PhantomManager.class.getDeclaredField("_active");
         f.setAccessible(true);
         active=(Map<Integer,PhantomBrain>)f.get(PhantomManager.getInstance());
+    }
+
+    private static void run(Scenario scenario) throws Exception {
         chk(active.isEmpty(),"no unrelated phantoms");
+        final var recruiter = PhantomPartyRecruiter.getInstance();
+        final long cleanupDeadline = System.currentTimeMillis() + 12_000;
+        while (recruiter.getOpenCount() > 0 && System.currentTimeMillis() < cleanupDeadline)
+        {
+            Thread.sleep(200);
+        }
+        chk(recruiter.getOpenCount() == 0, "the previous recruitment has ended");
+        ServerStage.set(scenario.stage(), false);
         PhantomConfig.ENABLED=true;
-        final boolean heretic=scenario==HERETIC;
-        if (heretic)
+        final boolean heretic = scenario == HERETIC;
+        final boolean upper = !scenario.stockMobs().isEmpty();
+        if (scenario != BRANDED)
         {
             // Exercise the catacomb recruiter with these four actors in this disposable JVM.
             PhantomConfig.CP_ENABLED = false;
@@ -101,10 +126,36 @@ public final class BrandedPartyLive {
             PhantomConfig.DYNAMIC_LFP_MAX_OPEN = 1;
         }
         final Location room=scenario.route().room();
-        var leader=actor(scenario,heretic?"PackRaider":"PackWarlord",heretic?45:3,0);
-        var healer=actor(scenario,heretic?"PackCleric":"PackBishop",heretic?15:16,-16);
-        var guard=actor(scenario,heretic?"PackWarrior":"PackGladiator",heretic?1:2,16);
-        if (heretic)
+        final String prefix = "Cata" + scenario.route().ordinal();
+        final Player leader = actor(scenario, prefix + "Lead", heretic ? 45 : 3, 0);
+        final Player healer = actor(scenario, prefix + "Heal", heretic ? 15 : 16, -16);
+        final Player guard = actor(scenario, prefix + "Damage", heretic ? 1 : 2, 16);
+        if (upper)
+        {
+            final Player support = actor(scenario, prefix + "Support", PlayerClass.PROPHET.getId(), 32);
+            if (scenario.route().minimumPartySize() == 5)
+            {
+                actor(scenario, prefix + "Mage", PlayerClass.SPELLHOWLER.getId(), -32);
+            }
+            if (scenario.stage() >= 3)
+            {
+                for (Player member : players)
+                {
+                    for (int skillId : new int[] { 1035, 1040, 1045, 1068, 1085, 1086, 1204, 1240, 1242 })
+                    {
+                        final var buff = support.getKnownSkill(skillId);
+                        chk(buff != null, "the support class learned its preparation buff " + skillId);
+                        buff.applyEffects(support, member);
+                    }
+                }
+            }
+            for (Player member : players)
+            {
+                PhantomGear.equipForLevel(member, false);
+                chk(member.getActiveWeaponItem() != null, "stage-legal weapon");
+            }
+        }
+        else if (heretic)
         {
             final Player shaman=actor(scenario,"PackShaman",50,32);
             equip(leader,297,352,2378,2411,2425,2449);
@@ -119,7 +170,7 @@ public final class BrandedPartyLive {
             equip(healer,84,439,471,2430,2454);
         }
         for(Player p:players) {
-            if (!heretic)
+            if (scenario == BRANDED)
             {
                 var skillData=org.l2jmobius.gameserver.data.xml.SkillData.getInstance();
                 for(int[] buff:new int[][]{{1040,3},{1045,4},{1068,3},{1086,2},{1204,2},{1268,2},{1085,3},{1048,4}}){
@@ -128,7 +179,7 @@ public final class BrandedPartyLive {
                 }
             }
             final boolean mystic=p!=leader && p!=guard;
-            final int shot=heretic?(mystic?3948:1463):(mystic?3949:1464);
+            final int shot = upper ? PhantomSupplyManager.primaryShotFor(p) : (heretic ? (mystic ? 3948 : 1463) : (mystic ? 3949 : 1464));
             p.getInventory().addItem(ItemProcessType.REWARD,shot,500,p,null);
             p.addAutoSoulShot(shot);
             full(p);
@@ -145,11 +196,11 @@ public final class BrandedPartyLive {
         chk((healer.getKnownSkill(1218)!=null)||(healer.getKnownSkill(1217)!=null)||(healer.getKnownSkill(1015)!=null),"native heal known");
         var spawn=new Spawn(scenario.entryId());
         spawn.setXYZ(scenario.entry().getX(),scenario.entry().getY(),scenario.entry().getZ());
-        spawn.doSpawn(false);
+        gates.add(spawn.doSpawn(false));
         spawn.stopRespawn();
         final Spawn exit = new Spawn(scenario.exitId());
         exit.setXYZ(scenario.exit().getX(),scenario.exit().getY(),scenario.exit().getZ());
-        exit.doSpawn(false);
+        gates.add(exit.doSpawn(false));
         exit.stopRespawn();
         var signs=SevenSigns.getInstance();
         int cabal=signs.getCabalHighestScore();
@@ -157,7 +208,6 @@ public final class BrandedPartyLive {
         for(var p:players){
             chk(signs.setPlayerInfo(p.getObjectId(),cabal,SevenSigns.SEAL_GNOSIS)==cabal,"normal sign registration API");
         }
-        final var recruiter=PhantomPartyRecruiter.getInstance();
         PhantomConfig.DYNAMIC_LFP_ENABLED=true;
         PhantomConfig.TRAIN_FARMING_ENABLED=true;
         printCandidates(scenario, "before");
@@ -179,12 +229,9 @@ public final class BrandedPartyLive {
         chk(recruited,
             "recruiter must form native Party of "+partySize+", session="+session.getState()+" members="+(party==null?0:party.getMemberCount()));
         System.out.println("BRANDED_PARTY_RECRUIT route="+scenario.route()+" all="+party.getMemberCount()+" state="+session.getState());
-        final var think=PhantomBrain.class.getDeclaredMethod("tick",long.class);
-        think.setAccessible(true);
         long travel=System.currentTimeMillis()+100_000;
         boolean enteredPrinted=false;
         while(System.currentTimeMillis()<travel){
-            for(var p:players)think.invoke(active.get(p.getObjectId()),System.currentTimeMillis());
             if(!enteredPrinted && players.stream().allMatch(p->p.isIn7sDungeon()&&!p.isTeleporting()&&p.isSpawned())){
                 enteredPrinted=true;
                 System.out.println("BRANDED_PARTY_PORT all="+partySize+"/"+partySize+" party="+party.getMemberCount());
@@ -197,7 +244,13 @@ public final class BrandedPartyLive {
             &&p.getParty()==party&&GeoEngine.getInstance().canSeeTarget(leader,p)),"party ready inside, positions="+players.stream().map(Player::getLocation).toList());
         System.out.println("BRANDED_PARTY_WALK all="+partySize+"/"+partySize+" positions="+players.stream().map(Player::getLocation).toList());
         // Positions within each dungeon's stock room polygon, with stock NPC attributes.
-        if (heretic)
+        if (upper)
+        {
+            mob(scenario.stockMobs().get(0), room.getX() + 90, room.getY(), room.getZ());
+            mob(scenario.stockMobs().get(1), room.getX() + 155, room.getY() - 85, room.getZ());
+            mob(scenario.stockMobs().get(2), room.getX() + 185, room.getY() + 85, room.getZ());
+        }
+        else if (heretic)
         {
             mob(21236,-50910,-249520,-7900);
             mob(21236,-50820,-249455,-7900);
@@ -221,10 +274,10 @@ public final class BrandedPartyLive {
         var states=new TreeSet<String>();
         double hpBefore=leader.getCurrentHp(), minHp=hpBefore;
         int confirmedHeal=0, healsStarted=0;
+        final long openingHealCount = combat.healsCast.get();
         long lastHeal=0, battleEnd=System.currentTimeMillis()+110_000;
         String oldState=""; long nextLog=0;
         while(System.currentTimeMillis()<battleEnd&&players.stream().noneMatch(Player::isDead)){
-            for(var p:players)think.invoke(active.get(p.getObjectId()),System.currentTimeMillis());
             var current=trains.getSession(leader.getObjectId());
             if(current!=null){
                 train=current;
@@ -246,7 +299,7 @@ public final class BrandedPartyLive {
             double hp=leader.getCurrentHp();
             if(hp-hpBefore>100&&System.currentTimeMillis()-lastHeal<3000&&healer.getTarget()==leader)confirmedHeal++;
             hpBefore=hp; minHp=Math.min(minHp,hp);
-            long count=combat.healsCast.get();
+            long count=combat.healsCast.get() - openingHealCount;
             if(count>healsStarted){healsStarted=(int)count;lastHeal=System.currentTimeMillis();}
             if (System.currentTimeMillis() > nextLog) {
                 System.out.printf("BRANDED_PARTY_DIAG state=%s leader=%s hp=%.0f wSkill=%s caster=%s att=%s target=%s heal=%s healTarget=%s mobs=%s%n",
@@ -275,22 +328,113 @@ public final class BrandedPartyLive {
         final long retreatEnd = System.currentTimeMillis() + 120_000;
         while (players.stream().anyMatch(Player::isIn7sDungeon) && (System.currentTimeMillis() < retreatEnd))
         {
-            for (Player member : players)
-            {
-                think.invoke(active.get(member.getObjectId()), System.currentTimeMillis());
-            }
             Thread.sleep(180);
         }
         chk(players.stream().noneMatch(Player::isIn7sDungeon), "whole party took the stock exit: " + players.stream().map(Player::getLocation).toList());
         System.out.println("BRANDED_PARTY_EXIT all="+partySize+"/"+partySize);
-        System.out.println("BRANDED_PARTY_PASS");
+        System.out.println("BRANDED_PARTY_PASS route=" + scenario.route());
     }
-    public static void main(String[] args){
-        int status=1;
-        try{run(args.length==1 && "heretic-party".equals(args[0]) ? HERETIC : BRANDED);status=0;}catch(Exception|AssertionError e){e.printStackTrace();}
-        finally{
-            for(var m:mobs)if(m.isSpawned())m.deleteMe();
-            for(var p:players){if(active!=null)active.remove(p.getObjectId());if(p.isSpawned())p.deleteMe();}
+
+    private static void clearTrial()
+    {
+        for (Player player : players)
+        {
+            final var brain = active.remove(player.getObjectId());
+            if (brain != null)
+            {
+                brain.stop();
+            }
+            if (player.isSpawned())
+            {
+                player.deleteMe();
+            }
+        }
+        for (Monster mob : mobs)
+        {
+            if (mob.isSpawned())
+            {
+                mob.deleteMe();
+            }
+        }
+        gates.forEach(Npc::deleteMe);
+        players.clear();
+        mobs.clear();
+        gates.clear();
+    }
+
+    public static void main(String[] args)
+    {
+        int status = 1;
+        try
+        {
+            boot();
+            final String mode = args.length == 0 ? "branded" : args[0];
+            if ("mixed-party".equals(mode))
+            {
+                MixedPartyLive.run();
+                System.exit(0);
+                return;
+            }
+            final List<Scenario> scenarios = switch (mode)
+            {
+                case "branded" -> List.of(BRANDED);
+                case "heretic-party" -> List.of(HERETIC);
+                case "upper-parties" -> UPPER_ROUTES;
+                case "upper-redo" -> UPPER_ROUTES.stream().filter(scenario -> scenario.route() != PhantomCatacombRoute.APOSTATE).toList();
+                case "upper-followup" -> UPPER_ROUTES.stream().filter(scenario -> scenario.route() == PhantomCatacombRoute.WITCH
+                    || scenario.route() == PhantomCatacombRoute.DARK_OMENS).toList();
+                default -> UPPER_ROUTES.stream().filter(scenario -> scenario.route().name().equalsIgnoreCase(mode)).toList();
+            };
+            chk(!scenarios.isEmpty(), "named catacomb scenario");
+            int passed = 0;
+            for (Scenario scenario : scenarios)
+            {
+                try
+                {
+                    run(scenario);
+                    passed++;
+                }
+                catch (Exception | AssertionError problem)
+                {
+                    System.out.printf("BRANDED_PARTY_FAILED route=%s reason=%s%n", scenario.route(), problem.getMessage());
+                    problem.printStackTrace();
+                }
+                finally
+                {
+                    clearTrial();
+                }
+            }
+            System.out.printf("BRANDED_PARTY_BATCH=%d/%d%n", passed, scenarios.size());
+            boolean limitsPassed = true;
+            if ("upper-parties".equals(mode) || "upper-redo".equals(mode) || "upper-followup".equals(mode))
+            {
+                try
+                {
+                    DestroyerLimitsLive.partyControls();
+                }
+                catch (Exception | AssertionError problem)
+                {
+                    limitsPassed = false;
+                    problem.printStackTrace();
+                }
+            }
+            if ("upper-followup".equals(mode))
+            {
+                try
+                {
+                    MixedPartyLive.run();
+                }
+                catch (Exception | AssertionError problem)
+                {
+                    limitsPassed = false;
+                    problem.printStackTrace();
+                }
+            }
+            status = (passed == scenarios.size()) && limitsPassed ? 0 : 1;
+        }
+        catch (Exception | AssertionError problem)
+        {
+            problem.printStackTrace();
         }
         System.exit(status);
     }
