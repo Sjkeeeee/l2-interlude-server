@@ -1,5 +1,10 @@
 # Журнал передачи L2Dex
 
+## 2026-12-27 · Phantom D · Приёмка Windows-кандидата
+
+- Ветка `codex/phantom-windows-acceptance`. Проверен ZIP из исходников `e97512e89734dc4cab701ba4c4e6b2478f52215d` в `codex/phantom-candidate-win`. SHA-256 `3f85cd66367ccb48dc3abb4459111c330bf3790e5dd376032f020f1d2c2fdd2a`. Ant на Java 27 и 22/22 регрессионных набора прошли на точной сборке. [PR №225](https://github.com/Sjkeeeee/l2-interlude-server/pull/225)
+- Чистая установка, автоматическая регистрация, вход клиента 746, сохранение при `stop_all.bat`, `backup_db.bat` и повторный вход после восстановления подтверждены. Пять предметов, экипировка и позиция совпали. В JVM ноль `SEVERE`. Дамп чистого стенда восстановлен с совпадением SHA-256, стенд остановлен. Приёмка поведения с добровольцами остаётся открытой. [Отчёт](qa/phantom-windows-candidate-d.md)
+
 ## 2026-12-18 · Предбета Windows · Остановка
 
 - Ветка codex/windows-stop-mariadb от 056fc927, проверенный коммит 7e64e1c7ca2deb367ee428ca682599a62e837ac7. Оба stop_all скрипта учли отказ обычного Windows ZIP. Добавлены корректный аргумент адреса, проверка владельца слушателя, прерывание отдельной консоли JVM и передача кода выхода BAT. [PR №106](https://github.com/Sjkeeeee/l2-interlude-server/pull/106)
