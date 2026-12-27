@@ -10,9 +10,11 @@ import org.l2jmobius.gameserver.custom.phantom.combat.PhantomTrainFarmer;
 import org.l2jmobius.gameserver.custom.phantom.social.PhantomSocialMemory;
 import org.l2jmobius.gameserver.custom.stage.ServerStage;
 import org.l2jmobius.gameserver.entity.Location;
+import org.l2jmobius.gameserver.entity.World;
 import org.l2jmobius.gameserver.entity.actor.Player;
 import org.l2jmobius.gameserver.entity.actor.instance.Monster;
 import org.l2jmobius.gameserver.entity.groups.Party;
+import org.l2jmobius.gameserver.entity.item.type.WeaponType;
 import org.l2jmobius.gameserver.geoengine.GeoEngine;
 
 /** Bounded party handoff. Only phantoms take the stock gate or walk under AI control. */
@@ -23,6 +25,7 @@ public final class PhantomCatacombTask extends PhantomTask
 	private static final long RETURN_TIMEOUT_MS = 120_000L;
 	private static final double MAX_START_DISTANCE = 1200.0;
 	private static final int MAX_FLOOR_DELTA = 350;
+	static final int FIRST_PULL_RANGE = 360;
 	private final Party _party;
 	private final Player _healer;
 	private final Location _room;
@@ -80,9 +83,20 @@ public final class PhantomCatacombTask extends PhantomTask
 		return _returnDeadline != 0L;
 	}
 
+	Location gatherPoint()
+	{
+		return (_route != null) && (_roomReachedAt > 0) && !_begun && !returning() ? _room : null;
+	}
+
 	public static boolean readyForFirstPull(int readyMembers, boolean healerInSight, double healerMpRatio)
 	{
 		return (readyMembers >= 3) && healerInSight && (healerMpRatio >= 0.35);
+	}
+
+	public static boolean hasStagePolearm(Player player)
+	{
+		final var weapon = player == null ? null : player.getActiveWeaponItem();
+		return (weapon != null) && (weapon.getItemType() == WeaponType.POLE) && !ServerStage.isItemLocked(weapon.getId());
 	}
 
 	@Override
@@ -120,7 +134,7 @@ public final class PhantomCatacombTask extends PhantomTask
 			return (exit == PhantomCatacombRoute.Passage.MOVING) || ((exit == PhantomCatacombRoute.Passage.ARRIVED)
 				&& _party.getMembers().stream().anyMatch(member -> PhantomManager.isPhantom(member) && member.isOnline() && !member.isDead() && member.isIn7sDungeon()));
 		}
-		if ((_healer.getParty() != _party) || !_party.containsPlayer(_healer) || !_healer.isOnline() || _healer.isDead()
+		if (!hasStagePolearm(leader) || (_healer.getParty() != _party) || !_party.containsPlayer(_healer) || !_healer.isOnline() || _healer.isDead()
 			|| (ServerStage.isLocationClosed(_room.getX(), _room.getY(), _room.getZ()) != null))
 		{
 			return startReturn(brain, now);
@@ -175,9 +189,12 @@ public final class PhantomCatacombTask extends PhantomTask
 				return startReturn(brain, now);
 			}
 			final int near = (int) _party.getMembers().stream().filter(p -> p.isOnline() && !p.isDead() && p.isIn7sDungeon() && (p.getParty() == _party)
-				&& (p.getInstanceId() == leader.getInstanceId()) && (leader.calculateDistance2D(p) <= 850) && (Math.abs(leader.getZ() - p.getZ()) <= 180)).count();
-			final boolean healerVisible = _healer.isIn7sDungeon() && (leader.calculateDistance2D(_healer) <= 850) && GeoEngine.getInstance().canSeeTarget(leader, _healer);
-			if (!readyForFirstPull(near, healerVisible, _healer.getCurrentMp() / Math.max(1.0, _healer.getMaxMp())))
+				&& (p.getInstanceId() == leader.getInstanceId()) && (leader.calculateDistance2D(p) <= FIRST_PULL_RANGE) && (Math.abs(leader.getZ() - p.getZ()) <= 180)).count();
+			final boolean healerVisible = _healer.isIn7sDungeon() && (leader.calculateDistance2D(_healer) <= FIRST_PULL_RANGE) && GeoEngine.getInstance().canSeeTarget(leader, _healer);
+			final boolean occupied = World.getVisibleObjectsInRange(leader, Player.class, FIRST_PULL_RANGE).stream()
+				.anyMatch(p -> p.isOnline() && !p.isDead() && p.isIn7sDungeon() && (p.getParty() != _party) && (Math.abs(leader.getZ() - p.getZ()) <= 180));
+			final int minimum = _route == null ? 3 : _route.minimumPartySize();
+			if (occupied || (near < minimum) || !readyForFirstPull(near, healerVisible, _healer.getCurrentMp() / Math.max(1.0, _healer.getMaxMp())))
 			{
 				final Monster attacker = brain.attackerMob();
 				if (attacker != null)

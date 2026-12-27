@@ -22,7 +22,16 @@ public final class PhantomBrandedRouteTest
 		final var heretic = PhantomCatacombRoute.forSpot("cata-heretic");
 		check(heretic == PhantomCatacombRoute.HERETIC && PhantomCatacombRoute.forRoom(heretic.room()) == heretic, "Heretic uses its stock interior room");
 		check(PhantomCatacombRoute.forRoom(new Location(42608, 143952, -5379)) == null, "Heretic surface Ziggurat is not a combat room");
-		check(PhantomCatacombRoute.forSpot("cata-apostate") == null, "an unverified stock gate does not opt into automation");
+		final String[] upperSpots = { "cata-apostate", "cata-witch", "cata-dark-omens", "cata-forbidden-path" };
+		final PhantomCatacombRoute[] upperRoutes = { PhantomCatacombRoute.APOSTATE, PhantomCatacombRoute.WITCH,
+			PhantomCatacombRoute.DARK_OMENS, PhantomCatacombRoute.FORBIDDEN_PATH };
+		for (int index = 0; index < upperSpots.length; index++)
+		{
+			final var route = upperRoutes[index];
+			check(PhantomCatacombRoute.forSpot(upperSpots[index]) == route && PhantomCatacombRoute.forRoom(route.room()) == route,
+				"registered interior room for " + upperSpots[index]);
+		}
+		check(PhantomCatacombRoute.forSpot("necro-ascetic") == null, "an unverified stock gate does not opt into automation");
 		check(heretic.approachExit(null, null) == PhantomCatacombRoute.Passage.DENIED, "exit rejects a missing actor");
 
 		final var trip = recruiter.openSession(RecruitmentGoal.CATACOMB_TRAIN, 9101, "Lead", 44, PartyRole.PULLER, "Branded", 44, null, room, 1_000);
@@ -45,6 +54,15 @@ public final class PhantomBrandedRouteTest
 		check(PhantomPartyRecruiter.evaluateSessionState(hereticTrip, 2_000) == RecruitmentState.RECRUITING, "Heretic still requires four");
 		check(hereticTrip.addMemberInternal(9304, PartyRole.BUFFER, false) && PhantomPartyRecruiter.evaluateSessionState(hereticTrip, 2_000) == RecruitmentState.LAUNCHING,
 			"four-member Heretic party has the required roles");
+		final var darkOmens = recruiter.openSession(RecruitmentGoal.CATACOMB_TRAIN, 9401, "Leader", 76, PartyRole.PULLER,
+			"Dark Omens", 76, null, PhantomCatacombRoute.DARK_OMENS.room(), 1_000);
+		darkOmens.addMemberInternal(9402, PartyRole.HEALER, false);
+		darkOmens.addMemberInternal(9403, PartyRole.BUFFER, false);
+		darkOmens.addMemberInternal(9404, PartyRole.DD, false);
+		check(PhantomPartyRecruiter.evaluateSessionState(darkOmens, 2_000) == RecruitmentState.RECRUITING,
+			"S route holds for the second damage dealer");
+		check(darkOmens.addMemberInternal(9405, PartyRole.DD, false) && PhantomPartyRecruiter.evaluateSessionState(darkOmens, 2_000) == RecruitmentState.LAUNCHING,
+			"the complete S roster can launch");
 		System.out.println("Branded route: " + passed + " passed, 0 failed");
 	}
 

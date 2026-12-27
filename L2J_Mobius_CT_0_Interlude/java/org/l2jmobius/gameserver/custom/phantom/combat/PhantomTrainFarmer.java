@@ -423,7 +423,8 @@ public final class PhantomTrainFarmer
 	 */
 	public boolean shouldHoldHealForLimitPrep(Player target)
 	{
-		if ((target == null) || target.isDead() || (target.getMaxHp() <= 0))
+		if ((target == null) || target.isDead() || (target.getMaxHp() <= 0)
+			|| (target.getCurrentHp() <= target.getMaxHp() * LIMIT_PREP_EMERGENCY_HP_PCT / 100.0))
 		{
 			return false;
 		}
