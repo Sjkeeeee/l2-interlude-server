@@ -10,6 +10,7 @@ import org.l2jmobius.gameserver.custom.phantom.combat.*;
 import org.l2jmobius.gameserver.custom.phantom.social.PhantomPartyRecruiter;
 import org.l2jmobius.gameserver.custom.phantom.social.PhantomPartyRecruiter.RecruitmentGoal;
 import org.l2jmobius.gameserver.custom.stage.ServerStage;
+import org.l2jmobius.gameserver.data.xml.ExperienceData;
 import org.l2jmobius.gameserver.data.xml.PlayerTemplateData;
 import org.l2jmobius.gameserver.entity.Location;
 import org.l2jmobius.gameserver.entity.World;
@@ -60,6 +61,7 @@ public final class BrandedPartyLive {
     static Player actor(Scenario scenario,String name,int cls,int offset) {
         var p=Player.create(PlayerTemplateData.getInstance().getTemplate(cls),"qa"+name,name,new PlayerAppearance((byte)0,(byte)0,(byte)0,false));
         chk(p!=null&&!p.isGM(),"ordinary actor "+name);
+        p.getStat().setExp(ExperienceData.getInstance().getExpForLevel(scenario.level()));
         p.getStat().setLevel((byte)scenario.level());
         p.setEnteredWorld();
         p.setOnlineStatus(true,false);
@@ -335,6 +337,136 @@ public final class BrandedPartyLive {
         System.out.println("BRANDED_PARTY_PASS route=" + scenario.route());
     }
 
+
+    private static void admissionControls() throws Exception
+    {
+        chk(active.isEmpty(), "admission controls need empty stand");
+        final Scenario scenario = UPPER_ROUTES.get(1); // WITCH (stage A)
+        ServerStage.set(scenario.stage(), false);
+        PhantomConfig.ENABLED = true;
+        PhantomConfig.DYNAMIC_LFP_ENABLED = true;
+        PhantomConfig.TRAIN_FARMING_ENABLED = true;
+        final Player leader = actor(scenario, "AdmLead", 3, 0);
+        final Player healer = actor(scenario, "AdmHeal", 16, -16);
+        final Player dd = actor(scenario, "AdmDd", 2, 16);
+        final Player support = actor(scenario, "AdmSup", 17, 32);
+        final Player intruder = actor(scenario, "AdmOther", 2, 64);
+        for (Player p : players)
+        {
+            PhantomGear.equipForLevel(p, false);
+            full(p);
+        }
+        try
+        {
+            // 1. Low MP control (< 35% healer MP blocks first pull)
+            chk(!PhantomCatacombTask.readyForFirstPull(4, true, 0.34), "low healer MP (<35%) blocks first pull");
+            chk(PhantomCatacombTask.readyForFirstPull(4, true, 0.35), "35% healer MP permits first pull");
+
+            // 2. Missing stage-legal polearm control
+            chk(PhantomCatacombTask.hasStagePolearm(leader), "leader starts with stage-legal polearm");
+            final var pole = leader.getActiveWeaponInstance();
+            leader.getInventory().unEquipItemInSlot(pole.getLocationSlot());
+            chk(!PhantomCatacombTask.hasStagePolearm(leader), "unequipped polearm fails admission");
+            // Stage-locked S-grade polearm on stage A must also fail admission
+            final var lockedPole = leader.getInventory().addItem(ItemProcessType.REWARD, 6370, 1, leader, null);
+            leader.getInventory().equipItem(lockedPole);
+            chk(!PhantomCatacombTask.hasStagePolearm(leader), "stage-locked S-grade polearm on stage A fails admission");
+            leader.getInventory().equipItem(pole);
+            chk(PhantomCatacombTask.hasStagePolearm(leader), "restored stage-legal polearm passes admission");
+
+            // 3. Occupied room + 4. Lost route / retreat & regroup
+            final Party party = new Party(leader, PartyDistributionType.RANDOM);
+            leader.setParty(party);
+            healer.joinParty(party);
+            dd.joinParty(party);
+            support.joinParty(party);
+            final Location room = scenario.route().room();
+            for (Player member : party.getMembers())
+            {
+                member.teleToLocation(room.getX(), room.getY(), room.getZ());
+            }
+            intruder.teleToLocation(room.getX() + 80, room.getY(), room.getZ());
+            awaitTeleport(leader, healer, dd, support, intruder);
+            // Direct fixture teleport bypasses the Ziggurat script, so mark the Seven Signs dungeon flag explicitly.
+            for (Player actor : List.of(leader, healer, dd, support, intruder))
+            {
+                actor.setIn7sDungeon(true);
+            }
+            chk(party.getMembers().stream().allMatch(p -> !p.isTeleporting() && p.isIn7sDungeon()) && !intruder.isTeleporting(), "admission actors arrived inside the catacomb");
+            final var ctor = PhantomCatacombTask.class.getDeclaredConstructor(Party.class, Player.class, Location.class, long.class);
+            ctor.setAccessible(true);
+            final long t0 = System.currentTimeMillis();
+            final PhantomCatacombTask task = ctor.newInstance(party, healer, room, t0);
+            final var passedEntryField = PhantomCatacombTask.class.getDeclaredField("_passedEntry");
+            passedEntryField.setAccessible(true);
+            passedEntryField.setBoolean(task, true);
+            final var leaderBrain = active.get(leader.getObjectId());
+            // First tick reaches room; second tick sees occupied room (intruder inside FIRST_PULL_RANGE) -> must NOT start train!
+            task.think(leaderBrain, t0 + 100);
+            task.think(leaderBrain, t0 + 200);
+            chk(PhantomTrainFarmer.getInstance().getSession(leader.getObjectId()) == null, "occupied room blocks first pull");
+            // Timeout waiting on occupied room triggers retreat (returning=true)
+            final var returningMethod = PhantomCatacombTask.class.getDeclaredMethod("returning");
+            returningMethod.setAccessible(true);
+            task.think(leaderBrain, t0 + 45_000L);
+            chk((boolean) returningMethod.invoke(task), "occupied room timeout triggers retreat");
+
+            // Lost route (approach timeout before reaching room) also triggers retreat
+            final PhantomCatacombTask lostTask = ctor.newInstance(party, healer, room, t0);
+            passedEntryField.setBoolean(lostTask, true);
+            leader.teleToLocation(scenario.exit().getX(), scenario.exit().getY(), scenario.exit().getZ());
+            awaitTeleport(leader);
+            leader.setIn7sDungeon(true);
+            lostTask.think(leaderBrain, t0 + 185_000L);
+            final boolean lostReturning = (boolean) returningMethod.invoke(lostTask);
+            System.out.printf("BRANDED_PARTY_ADMISSION_LOST returning=%s leader=%s in7s=%s teleporting=%s party=%s leaderIsLeader=%s phantom=%s healerParty=%s pole=%s%n",
+                lostReturning, leader.getLocation(), leader.isIn7sDungeon(), leader.isTeleporting(), leader.getParty() == party,
+                party.getLeader() == leader, active.containsKey(leader.getObjectId()), healer.getParty() == party, PhantomCatacombTask.hasStagePolearm(leader));
+            chk(lostReturning, "lost route / approach timeout triggers retreat");
+
+            // Clean regroup after retreat: disband & verify recruiter accepts fresh session
+            party.disbandParty();
+            for (Player member : List.of(leader, healer, dd, support))
+            {
+                member.teleToLocation(scenario.entry().getX() + 9, scenario.entry().getY(), scenario.entry().getZ());
+            }
+            awaitTeleport(leader, healer, dd, support);
+            final var regroup = PhantomPartyRecruiter.getInstance().tryOpenCatacombTrainSession();
+            chk(regroup != null && scenario.route().isRoom(regroup.getTargetLocation()), "regroup after retreat opens fresh catacomb session");
+            System.out.println("BRANDED_PARTY_ADMISSION_PASS lowMp=blocked noPolearm=blocked stageLockedPolearm=blocked occupied=retreated lostRoute=retreated regroup=opened");
+        }
+        finally
+        {
+            clearTrial();
+        }
+    }
+
+    private static void awaitTeleport(Player... actors) throws InterruptedException
+    {
+        final long deadline = System.currentTimeMillis() + 15_000;
+        while (System.currentTimeMillis() < deadline)
+        {
+            boolean pending = false;
+            for (Player actor : actors)
+            {
+                pending |= actor.isTeleporting();
+            }
+            if (!pending)
+            {
+                return;
+            }
+            Thread.sleep(100);
+        }
+        // Clientless fixture characters never confirm Appearing; finish the native teleport server-side.
+        for (Player actor : actors)
+        {
+            if (actor.isTeleporting())
+            {
+                actor.onTeleported();
+            }
+        }
+    }
+
     private static void clearTrial()
     {
         for (Player player : players)
@@ -422,6 +554,15 @@ public final class BrandedPartyLive {
             boolean limitsPassed = true;
             if ("upper-parties".equals(mode) || "upper-redo".equals(mode) || "upper-followup".equals(mode))
             {
+                try
+                {
+                    admissionControls();
+                }
+                catch (Exception | AssertionError problem)
+                {
+                    limitsPassed = false;
+                    problem.printStackTrace();
+                }
                 try
                 {
                     DestroyerLimitsLive.partyControls();

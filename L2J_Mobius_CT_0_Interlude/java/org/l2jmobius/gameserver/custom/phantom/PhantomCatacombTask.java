@@ -25,7 +25,7 @@ public final class PhantomCatacombTask extends PhantomTask
 	private static final long RETURN_TIMEOUT_MS = 120_000L;
 	private static final double MAX_START_DISTANCE = 1200.0;
 	private static final int MAX_FLOOR_DELTA = 350;
-	static final int FIRST_PULL_RANGE = 360;
+	static final int FIRST_PULL_RANGE = 550;
 	private final Party _party;
 	private final Player _healer;
 	private final Location _room;
@@ -164,10 +164,32 @@ public final class PhantomCatacombTask extends PhantomTask
 			{
 				return startReturn(brain, now);
 			}
-			final Monster attacker = brain.attackerMob();
-			if (attacker != null)
+			final boolean waitingForEntry = _party.getMembers().stream().anyMatch(p -> (p != leader) && p.isOnline() && !p.isDead() && !p.isIn7sDungeon());
+			if (waitingForEntry)
 			{
-				brain.fight(attacker);
+				if (brain.walker().isActive())
+				{
+					brain.walker().clear();
+					leader.stopMove(null);
+				}
+				return true;
+			}
+			final boolean partyFarBehind = _party.getMembers().stream().anyMatch(p -> (p != leader) && p.isOnline() && !p.isDead()
+				&& ((leader.calculateDistance2D(p) > 700) || (Math.abs(leader.getZ() - p.getZ()) > 180)));
+			if (partyFarBehind)
+			{
+				final Monster attacker = findPartyAttacker(brain, leader);
+				if (attacker != null)
+				{
+					brain.walker().clear();
+					brain.fight(attacker);
+					return true;
+				}
+				if (brain.walker().isActive())
+				{
+					brain.walker().clear();
+					leader.stopMove(null);
+				}
 				return true;
 			}
 			if ((leader.calculateDistance2D(_room) > 160) || (Math.abs(leader.getZ() - _room.getZ()) > 180))
@@ -247,6 +269,29 @@ public final class PhantomCatacombTask extends PhantomTask
 		brain.walker().clear();
 		_returnDeadline = now + RETURN_TIMEOUT_MS;
 		return true;
+	}
+
+	private Monster findPartyAttacker(PhantomBrain brain, Player leader)
+	{
+		final Monster own = brain.attackerMob();
+		if (own != null)
+		{
+			return own;
+		}
+		for (Player member : _party.getMembers())
+		{
+			if ((member == null) || (member == leader) || !member.isOnline() || member.isDead() || !member.isIn7sDungeon())
+			{
+				continue;
+			}
+			final PhantomBrain memberBrain = PhantomManager.getInstance().getBrain(member);
+			final Monster mob = (memberBrain == null) ? null : memberBrain.attackerMob();
+			if ((mob != null) && !mob.isDead() && (leader.calculateDistance2D(mob) <= 1200) && (Math.abs(leader.getZ() - mob.getZ()) <= 180))
+			{
+				return mob;
+			}
+		}
+		return null;
 	}
 
 	private boolean witnessedTogether(Player leader, Player candidate)

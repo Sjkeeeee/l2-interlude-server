@@ -1416,9 +1416,20 @@ public class PhantomBrain
 		}
 		if (!_player.isCastingNow())
 		{
-			final boolean healLeader = (leader.getCurrentHp() / leader.getMaxHp()) < 0.72 && !trains.shouldHoldHealForLimitPrep(leader);
-			if (healLeader && !leader.isDead() && (_player.calculateDistance2D(leader) < 900)
-				&& GeoEngine.getInstance().canSeeTarget(_player, leader) && PhantomCombatEngine.getInstance().execute(_player, null, _persona, _lodTier, false, now))
+			boolean healParty = false;
+			for (Player member : party.getMembers())
+			{
+				if ((member != null) && member.isOnline() && !member.isDead()
+					&& ((member.getCurrentHp() / Math.max(1.0, member.getMaxHp())) < 0.82)
+					&& !trains.shouldHoldHealForLimitPrep(member)
+					&& (_player.calculateDistance2D(member) < 900)
+					&& ((member == _player) || GeoEngine.getInstance().canSeeTarget(_player, member)))
+				{
+					healParty = true;
+					break;
+				}
+			}
+			if (healParty && PhantomCombatEngine.getInstance().execute(_player, null, _persona, _lodTier, false, now))
 			{
 				return;
 			}
@@ -1438,11 +1449,23 @@ public class PhantomBrain
 		
 		final Location gather = (catacomb == null) ? null : catacomb.gatherPoint();
 		if ((gather != null) && (attacker == null) && !_player.isInCombat() && !_player.isCastingNow()
-			&& ((_player.calculateDistance2D(leader) > PhantomCatacombTask.FIRST_PULL_RANGE) || !GeoEngine.getInstance().canSeeTarget(_player, leader)))
+			&& ((_player.calculateDistance2D(leader) > 320) || !GeoEngine.getInstance().canSeeTarget(_player, leader)))
 		{
 			if (!_walker.isActive() || !gather.equals(_walker.getDestination()))
 			{
 				_walker.walkTo(gather);
+			}
+			_walker.update();
+			return;
+		}
+		if ((catacomb != null) && !catacomb.returning() && (gather == null) && (attacker == null) && !_player.isInCombat() && !_player.isCastingNow()
+			&& ((_player.calculateDistance2D(leader) > 220) || !GeoEngine.getInstance().canSeeTarget(_player, leader)))
+		{
+			final Location leaderLoc = new Location(leader.getX(), leader.getY(), leader.getZ());
+			final Location dest = _walker.getDestination();
+			if (!_walker.isActive() || (dest == null) || (Math.hypot(dest.getX() - leaderLoc.getX(), dest.getY() - leaderLoc.getY()) > 180))
+			{
+				_walker.walkTo(leaderLoc);
 			}
 			_walker.update();
 			return;
@@ -1506,7 +1529,8 @@ public class PhantomBrain
 			}
 			releaseTarget();
 		}
-		if (target != null)
+		final boolean partyHealer = "healer".equals(org.l2jmobius.gameserver.custom.phantom.combat.PhantomClassRegistry.strategyFor(_player.getPlayerClass()).archetype());
+		if ((target != null) && !(partyHealer && (_player.isIn7sDungeon() || (trains.getSession(leader.getObjectId()) != null))))
 		{
 			if (target != _target)
 			{
@@ -1817,6 +1841,10 @@ public class PhantomBrain
 		}
 		final long now = System.currentTimeMillis();
 		if (PhantomCombatEngine.getInstance().execute(_player, mob, _persona, _lodTier, mob instanceof Player, now))
+		{
+			return;
+		}
+		if (_player.isInParty() && "healer".equals(org.l2jmobius.gameserver.custom.phantom.combat.PhantomClassRegistry.strategyFor(_player.getPlayerClass()).archetype()))
 		{
 			return;
 		}

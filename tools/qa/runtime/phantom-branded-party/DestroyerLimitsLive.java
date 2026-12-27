@@ -9,6 +9,9 @@ import org.l2jmobius.gameserver.custom.phantom.combat.PhantomCombatEngine;
 import org.l2jmobius.gameserver.custom.phantom.combat.PhantomTrainFarmer;
 import org.l2jmobius.gameserver.custom.phantom.combat.PhantomTrainFarmer.TrainState;
 import org.l2jmobius.gameserver.custom.stage.ServerStage;
+import org.l2jmobius.gameserver.custom.phantom.ai.PhantomLearningEngine;
+import org.l2jmobius.gameserver.custom.phantom.ai.PhantomPsychologyEngine;
+import org.l2jmobius.gameserver.data.xml.ExperienceData;
 import org.l2jmobius.gameserver.data.xml.PlayerTemplateData;
 import org.l2jmobius.gameserver.entity.World;
 import org.l2jmobius.gameserver.entity.actor.Player;
@@ -54,6 +57,7 @@ public final class DestroyerLimitsLive
 		final Player player = Player.create(PlayerTemplateData.getInstance().getTemplate(classId), "limitfixture", name,
 			new PlayerAppearance((byte) 0, (byte) 0, (byte) 0, false));
 		require((player != null) && !player.isGM(), "ordinary fixture character");
+		player.getStat().setExp(ExperienceData.getInstance().getExpForLevel(58));
 		player.getStat().setLevel((byte) 58);
 		player.setEnteredWorld();
 		player.setOnlineStatus(true, false);
@@ -75,6 +79,7 @@ public final class DestroyerLimitsLive
 		final var combat = PhantomCombatEngine.getInstance();
 		final long openingCount = combat.healsCast.get();
 		final double openingHp = patient.getCurrentHp();
+		final double openingMp = bishop.getCurrentMp();
 		final boolean started = combat.execute(bishop, null, PhantomPersona.of(bishop), LodTier.MICRO, false, System.currentTimeMillis());
 		final boolean passed;
 		if (expected)
@@ -88,14 +93,16 @@ public final class DestroyerLimitsLive
 				}
 				Thread.sleep(120);
 			}
-			passed = (combat.healsCast.get() > openingCount) && (patient.getCurrentHp() >= openingHp + 100);
+			passed = (combat.healsCast.get() > openingCount) && (patient.getCurrentHp() >= openingHp + 100) && (bishop.getCurrentMp() < openingMp);
 		}
 		else
 		{
 			passed = combat.healsCast.get() == openingCount;
 		}
-		System.out.printf("DESTROYER_LIMIT_HEAL phase=%s hpBefore=%.1f hpAfter=%.1f accepted=%s casts=%d effect=%s skill=%s%n",
-			phase, openingHp, patient.getCurrentHp(), started, combat.healsCast.get() - openingCount, passed, bishop.getLastSkillCast());
+		final Skill last = bishop.getLastSkillCast();
+		final boolean reuse = (last != null) && bishop.isSkillDisabled(last);
+		System.out.printf("DESTROYER_LIMIT_HEAL phase=%s hpBefore=%.1f hpAfter=%.1f hpDelta=+%.1f healerMpBefore=%.1f healerMpAfter=%.1f reuse=%s accepted=%s casts=%d effect=%s skill=%s%n",
+			phase, openingHp, patient.getCurrentHp(), patient.getCurrentHp() - openingHp, openingMp, bishop.getCurrentMp(), reuse, started, combat.healsCast.get() - openingCount, passed, last);
 		return passed;
 	}
 
@@ -173,7 +180,59 @@ public final class DestroyerLimitsLive
 			System.out.printf("DESTROYER_LIMIT_FIGHT npc=21245 dead=true hp=%.1f mp=%.1f%n", destroyer.getCurrentHp(), destroyer.getCurrentMp());
 			farmer.cancelActiveTrain(destroyer.getObjectId(), System.currentTimeMillis());
 			require(!farmer.shouldHoldHealForLimitPrep(destroyer), "retreat releases the heal hold");
-			require(held && emergency && recovery, "native party healing in preparation, emergency and recovery");
+			// Verify timeout release of LIMIT_PREP resumes normal healing.
+			final long tNow = System.currentTimeMillis();
+			final var timeoutSession = farmer.startSession(destroyer.getObjectId(), destroyer.getPlayerClass(), destroyer.getLocation(), tNow);
+			timeoutSession.transition(TrainState.LIMIT_PREP, tNow);
+			setResources(destroyer, 28, destroyer.getMaxMp());
+			require(farmer.shouldHoldHealForLimitPrep(destroyer), "timeout check starts with heal hold");
+			final TrainState afterTimeout = PhantomTrainFarmer.evaluateNextState(timeoutSession, tNow + PhantomTrainFarmer.LIMIT_PREP_TIMEOUT_MS + 100L, 3, true, 28.0, true);
+			require(afterTimeout == TrainState.AOE_BURN, "LIMIT_PREP timeout transitions to AOE_BURN");
+			timeoutSession.transition(afterTimeout, tNow + PhantomTrainFarmer.LIMIT_PREP_TIMEOUT_MS + 100L);
+			require(!farmer.shouldHoldHealForLimitPrep(destroyer), "timeout releases the heal hold");
+			final boolean afterTimeoutHeal = heal(bishop, destroyer, true, "after-timeout");
+			farmer.cancelActiveTrain(destroyer.getObjectId(), System.currentTimeMillis());
+
+			// Verify single death count and separate failed limit-prep record.
+			final boolean prevPsych = PhantomConfig.PSYCHOLOGY_ENABLED;
+			final boolean prevLearn = PhantomConfig.LEARNING_ENABLED;
+			PhantomConfig.PSYCHOLOGY_ENABLED = true;
+			PhantomConfig.LEARNING_ENABLED = true;
+			try
+			{
+				final var pe = PhantomPsychologyEngine.getInstance();
+				final var le = PhantomLearningEngine.getInstance();
+				final int deathsBefore = pe.getOrCreate(destroyer.getObjectId(), destroyer.getName()).toSnapshot().recentDeaths();
+				final long analyzedBefore = le.deathsAnalyzed.get();
+				final long abortedBefore = farmer.trainsAborted.get();
+				final double retreatBefore = le.getRetreatThresholdRatio("DESTROYER");
+				final var failPrep = farmer.startSession(destroyer.getObjectId(), destroyer.getPlayerClass(), destroyer.getLocation(), System.currentTimeMillis());
+				failPrep.transition(TrainState.LIMIT_PREP, System.currentTimeMillis());
+				// Bind the owner exactly as the live tickTrain path does, so the death is attributed.
+				final var bind = failPrep.getClass().getDeclaredMethod("bind", Player.class);
+				bind.setAccessible(true);
+				bind.invoke(failPrep, destroyer);
+				final boolean wasInLimitPrep = farmer.onPhantomDeath(destroyer);
+				le.recordDeathMistake(destroyer, null, false, 18.0, wasInLimitPrep);
+				final int deathsAfter = pe.getOrCreate(destroyer.getObjectId(), destroyer.getName()).toSnapshot().recentDeaths();
+				final long analyzedAfter = le.deathsAnalyzed.get();
+				final long abortedAfter = farmer.trainsAborted.get();
+				final double retreatAfter = le.getRetreatThresholdRatio("DESTROYER");
+				require(wasInLimitPrep, "failed LIMIT_PREP death flagged separately");
+				require((deathsAfter - deathsBefore) == 1, "single death count in psychology");
+				require((abortedAfter - abortedBefore) == 1, "single train abort recorded");
+				require((analyzedAfter - analyzedBefore) == 1, "learning recorded death analysis");
+				require(Double.compare(retreatAfter, retreatBefore) == 0, "failed limit-prep does not inflate retreat threshold");
+				System.out.printf("DESTROYER_LIMIT_DEATH_RECORD wasInLimitPrep=%s deathDelta=%d abortDelta=%d retreatUnchanged=%s%n",
+					wasInLimitPrep, deathsAfter - deathsBefore, abortedAfter - abortedBefore, Double.compare(retreatAfter, retreatBefore) == 0);
+			}
+			finally
+			{
+				PhantomConfig.PSYCHOLOGY_ENABLED = prevPsych;
+				PhantomConfig.LEARNING_ENABLED = prevLearn;
+			}
+
+			require(held && emergency && recovery && afterTimeoutHeal, "native party healing in preparation, emergency, recovery and timeout");
 			System.out.println("DESTROYER_LIMIT_PARTY_PASS");
 		}
 		finally

@@ -38,7 +38,7 @@ public final class CombatHelpers
 	/** @return true if the player knows the skill, it is not on cooldown, and MP/HP are sufficient. */
 	public static boolean canCast(Player player, int skillId)
 	{
-		if ((player == null) || player.isCastingNow() || player.isDead())
+		if ((player == null) || player.isCastingNow() || player.isDead() || player.isAllSkillsDisabled())
 		{
 			return false;
 		}
@@ -47,13 +47,25 @@ public final class CombatHelpers
 		{
 			return false;
 		}
-		if ((skill.getMpConsume() > 0) && (player.getCurrentMp() < skill.getMpConsume()))
+		if (skill.isMagic() ? player.isMuted() : player.isPhysicalMuted())
+		{
+			return false;
+		}
+		final int totalMp = skill.getMpConsume() + skill.getMpInitialConsume();
+		if ((totalMp > 0) && (player.getCurrentMp() < totalMp))
 		{
 			return false;
 		}
 		if ((skill.getHpConsume() > 0) && (player.getCurrentHp() <= (skill.getHpConsume() + 50)))
 		{
 			return false;
+		}
+		if ((skill.getItemConsumeId() > 0) && (skill.getItemConsumeCount() > 0))
+		{
+			if ((player.getInventory() == null) || (player.getInventory().getInventoryItemCount(skill.getItemConsumeId(), -1) < skill.getItemConsumeCount()))
+			{
+				return false;
+			}
 		}
 		return true;
 	}

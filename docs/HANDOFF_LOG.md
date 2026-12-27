@@ -1,5 +1,10 @@
 # Журнал передачи L2Dex
 
+## 2026-12-28 · Phantom B · B1 старшие катакомбы и B2 лечение Destroyer
+
+- Ветка `codex/phantom-catacomb-acceptance`, [PR №224](https://github.com/Sjkeeeee/l2-interlude-server/pull/224). `BrandedPartyLive upper-redo` на изолированном стенде: `BRANDED_PARTY_PASS` для Ведьм (4/4, dead=3 pulled=3 confirmed=3, minLeaderHp 3163,7), Тёмных Пророчеств (5/5, 3/3/3, minLeaderHp 6210,8) и Запретного Пути (5/5, 3/3/3, minLeaderHp 5147,3), все с выходом через Зиккурат и без таймаута. `BRANDED_PARTY_BATCH=3/3`.
+- Допуск: `BRANDED_PARTY_ADMISSION_PASS lowMp=blocked noPolearm=blocked stageLockedPolearm=blocked occupied=retreated lostRoute=retreated regroup=opened`. B2: `DESTROYER_LIMIT_PARTY_PASS`, экстренный Greater Battle Heal +929,8 HP, после эффекта +929,8, после таймаута LIMIT_PREP +905,7, `deathDelta=1`, неудачная подготовка лимита записана отдельно. SEVERE нет. 20 наборов фантомов: 626 passed, 0 failed. [Отчёт](qa/phantom-catacomb-acceptance-b.md)
+
 ## 2026-12-27 · Phantom B · Старшие катакомбы и приглашения
 
 - Ветка `codex/phantom-catacomb-acceptance`, серверная сборка `00832a60`. Группа ждёт набор у Зиккурата и собирается ближе к входу в комнату. Приглашение доступно от зарегистрированного онлайн-фантома с сохранением обычных проверок Party. [PR №224](https://github.com/Sjkeeeee/l2-interlude-server/pull/224)
