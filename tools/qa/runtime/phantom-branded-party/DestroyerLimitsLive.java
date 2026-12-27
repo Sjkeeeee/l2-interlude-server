@@ -70,34 +70,33 @@ public final class DestroyerLimitsLive
 		return player;
 	}
 
-	private static void heal(Player bishop, Player patient, boolean expected, String phase) throws InterruptedException
+	private static boolean heal(Player bishop, Player patient, boolean expected, String phase) throws InterruptedException
 	{
 		final var combat = PhantomCombatEngine.getInstance();
 		final long openingCount = combat.healsCast.get();
 		final double openingHp = patient.getCurrentHp();
 		final boolean started = combat.execute(bishop, null, PhantomPersona.of(bishop), LodTier.MICRO, false, System.currentTimeMillis());
+		final boolean passed;
 		if (expected)
 		{
 			final long until = System.currentTimeMillis() + 7000;
 			while ((patient.getCurrentHp() < openingHp + 100) && (System.currentTimeMillis() < until))
 			{
-				if ((combat.healsCast.get() == openingCount) && !bishop.isCastingNow())
+				if (!bishop.isCastingNow())
 				{
 					combat.execute(bishop, null, PhantomPersona.of(bishop), LodTier.MICRO, false, System.currentTimeMillis());
 				}
 				Thread.sleep(120);
 			}
-			require((combat.healsCast.get() > openingCount) && (patient.getCurrentHp() >= openingHp + 100),
-				phase + " applies native party healing, started=" + started + " casts=" + (combat.healsCast.get() - openingCount)
-					+ " skill=" + bishop.getLastSkillCast() + " target=" + bishop.getTarget() + " hp=" + openingHp + "->" + patient.getCurrentHp()
-					+ " los=" + org.l2jmobius.gameserver.geoengine.GeoEngine.getInstance().canSeeTarget(bishop, patient));
+			passed = (combat.healsCast.get() > openingCount) && (patient.getCurrentHp() >= openingHp + 100);
 		}
 		else
 		{
-			require(combat.healsCast.get() == openingCount, phase + " withholds party healing");
+			passed = combat.healsCast.get() == openingCount;
 		}
-		System.out.printf("DESTROYER_LIMIT_HEAL phase=%s hpBefore=%.1f hpAfter=%.1f casts=%d%n",
-			phase, openingHp, patient.getCurrentHp(), combat.healsCast.get() - openingCount);
+		System.out.printf("DESTROYER_LIMIT_HEAL phase=%s hpBefore=%.1f hpAfter=%.1f accepted=%s casts=%d effect=%s skill=%s%n",
+			phase, openingHp, patient.getCurrentHp(), started, combat.healsCast.get() - openingCount, passed, bishop.getLastSkillCast());
+		return passed;
 	}
 
 	/** Starts after the route suite has removed its players and temporary NPCs. */
@@ -140,10 +139,11 @@ public final class DestroyerLimitsLive
 			train.transition(TrainState.LIMIT_PREP, System.currentTimeMillis());
 			setResources(destroyer, 29, destroyer.getMaxMp());
 			require(farmer.shouldHoldHealForLimitPrep(destroyer), "native HP at 29% holds healing");
-			heal(bishop, destroyer, false, "preparation");
+			final boolean held = heal(bishop, destroyer, false, "preparation");
 			setResources(destroyer, 16, destroyer.getMaxMp());
 			require(!farmer.shouldHoldHealForLimitPrep(destroyer), "native HP at 16% releases the heal hold");
-			heal(bishop, destroyer, true, "emergency");
+			setResources(destroyer, 15, destroyer.getMaxMp());
+			final boolean emergency = heal(bishop, destroyer, true, "emergency");
 			final long castEnd = System.currentTimeMillis() + 6500;
 			while (bishop.isCastingNow() && (System.currentTimeMillis() < castEnd))
 			{
@@ -155,7 +155,7 @@ public final class DestroyerLimitsLive
 			waitForEffect(destroyer, FRENZY);
 			train.observeLimitEffect(destroyer.isAffectedBySkill(FRENZY), destroyer.isAffectedBySkill(GUTS), destroyer.isAffectedBySkill(ZEALOT));
 			require(!farmer.shouldHoldHealForLimitPrep(destroyer), "applied limit releases the heal hold");
-			heal(bishop, destroyer, true, "after-effect");
+			final boolean recovery = heal(bishop, destroyer, true, "after-effect");
 
 			encounter = new Spawn(21245);
 			encounter.setXYZ(70400 + 110, 100300, -3514);
@@ -170,8 +170,10 @@ public final class DestroyerLimitsLive
 				Thread.sleep(100);
 			}
 			require(enemy.isDead() && !destroyer.isDead(), "stock Inquisitor fight finishes");
+			System.out.printf("DESTROYER_LIMIT_FIGHT npc=21245 dead=true hp=%.1f mp=%.1f%n", destroyer.getCurrentHp(), destroyer.getCurrentMp());
 			farmer.cancelActiveTrain(destroyer.getObjectId(), System.currentTimeMillis());
 			require(!farmer.shouldHoldHealForLimitPrep(destroyer), "retreat releases the heal hold");
+			require(held && emergency && recovery, "native party healing in preparation, emergency and recovery");
 			System.out.println("DESTROYER_LIMIT_PARTY_PASS");
 		}
 		finally

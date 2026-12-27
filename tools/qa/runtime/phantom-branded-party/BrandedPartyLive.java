@@ -375,6 +375,22 @@ public final class BrandedPartyLive {
                 System.exit(0);
                 return;
             }
+            if ("party-controls".equals(mode))
+            {
+                boolean limitsPassed = true;
+                try
+                {
+                    DestroyerLimitsLive.partyControls();
+                }
+                catch (Exception | AssertionError problem)
+                {
+                    limitsPassed = false;
+                    problem.printStackTrace();
+                }
+                MixedPartyLive.run();
+                System.exit(limitsPassed ? 0 : 1);
+                return;
+            }
             final List<Scenario> scenarios = switch (mode)
             {
                 case "branded" -> List.of(BRANDED);
