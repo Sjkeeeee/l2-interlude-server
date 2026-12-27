@@ -891,12 +891,17 @@ public class TradeList
 			}
 			if (org.l2jmobius.gameserver.custom.phantom.PhantomConfig.ENABLED)
 			{
-				final boolean involvesLive = !org.l2jmobius.gameserver.custom.phantom.PhantomManager.isPhantom(player) || !org.l2jmobius.gameserver.custom.phantom.PhantomManager.isPhantom(_owner);
-				org.l2jmobius.gameserver.custom.phantom.economy.PhantomMarketPricing.getInstance().recordExecutedDeal(deliveredItemId, item.getPrice(), involvesLive);
-				if (org.l2jmobius.gameserver.custom.phantom.PhantomManager.isPhantom(_owner))
+				final boolean phantomSeller = PhantomManager.isPhantom(_owner);
+				final boolean involvesLive = !PhantomManager.isPhantom(player) || !phantomSeller;
+				final int unitPrice = item.getPrice();
+				ItemDatabaseTransaction.afterConfirmedCommit(() ->
 				{
-					org.l2jmobius.gameserver.custom.phantom.ai.PhantomLearningEngine.getInstance().recordStoreOutcome(deliveredItemId, true);
-				}
+					org.l2jmobius.gameserver.custom.phantom.economy.PhantomMarketPricing.getInstance().recordExecutedDeal(deliveredItemId, unitPrice, involvesLive);
+					if (phantomSeller)
+					{
+						org.l2jmobius.gameserver.custom.phantom.ai.PhantomLearningEngine.getInstance().recordStoreOutcome(deliveredItemId, true);
+					}
+				});
 			}
 			
 			// Add changes to inventory update packets.
