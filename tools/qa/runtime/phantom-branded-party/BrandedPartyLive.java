@@ -380,9 +380,7 @@ public final class BrandedPartyLive {
                 case "branded" -> List.of(BRANDED);
                 case "heretic-party" -> List.of(HERETIC);
                 case "upper-parties" -> UPPER_ROUTES;
-                case "upper-redo" -> UPPER_ROUTES.stream().filter(scenario -> scenario.route() != PhantomCatacombRoute.APOSTATE).toList();
-                case "upper-followup" -> UPPER_ROUTES.stream().filter(scenario -> scenario.route() == PhantomCatacombRoute.WITCH
-                    || scenario.route() == PhantomCatacombRoute.DARK_OMENS).toList();
+                case "upper-redo", "upper-followup" -> UPPER_ROUTES.stream().filter(scenario -> scenario.route() != PhantomCatacombRoute.APOSTATE).toList();
                 default -> UPPER_ROUTES.stream().filter(scenario -> scenario.route().name().equalsIgnoreCase(mode)).toList();
             };
             chk(!scenarios.isEmpty(), "named catacomb scenario");
