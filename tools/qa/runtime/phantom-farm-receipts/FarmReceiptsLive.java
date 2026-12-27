@@ -19,6 +19,7 @@ import org.l2jmobius.gameserver.custom.phantom.social.PhantomSocialMemory;
 import org.l2jmobius.gameserver.custom.stage.ServerStage;
 import org.l2jmobius.gameserver.data.xml.ExperienceData;
 import org.l2jmobius.gameserver.data.xml.PlayerTemplateData;
+import org.l2jmobius.gameserver.data.xml.SkillData;
 import org.l2jmobius.gameserver.entity.Location;
 import org.l2jmobius.gameserver.entity.World;
 import org.l2jmobius.gameserver.entity.actor.Player;
@@ -227,6 +228,7 @@ public final class FarmReceiptsLive
 		final var partyDrop = second.dropItem(a, 57, 777);
 		a.doPickupItem(partyDrop);
 		check(count(a, "_spotEarnedAdena") + count(b, "_spotEarnedAdena") == 777, "exact ground adena split, no double credit");
+		lootAndCapacity(a, b, second);
 
 		a.getStat().addExp(ExperienceData.getInstance().getExpForLevel(40) - a.getExp() - 1);
 		window(a, "stage-check");
@@ -248,6 +250,55 @@ public final class FarmReceiptsLive
 			nativeXp, partyA, partyB, weight * 0.5);
 		first.deleteMe();
 		second.deleteMe();
+	}
+
+	private static void lootAndCapacity(Player owner, Player member, Monster source) throws Exception
+	{
+		final var manager = PhantomManager.getInstance();
+		final var ownerBrain = active.get(owner.getObjectId());
+		final var memberBrain = active.get(member.getObjectId());
+		final var spot = new PhantomSpots.Spot("capacity-control", "capacity-control", new Location(X, Y, Z), 1, 39);
+		check(manager.joinSpot(ownerBrain, spot, 1), "first reservation accepted");
+		check(!manager.joinSpot(memberBrain, spot, 1), "full spot rejects second reservation");
+		manager.leaveSpot(ownerBrain);
+		check(manager.joinSpot(memberBrain, spot, 1), "capacity released on departure");
+		manager.leaveSpot(memberBrain);
+
+		final Player spoiler = actor("ReceiptSpoiler", 54, 20);
+		window(spoiler, "receipt-sweep");
+		final long outsiderWallet = spoiler.getAdena();
+		final var reserved = source.dropItem(owner, 57, 99);
+		check(reserved != null && reserved.isSpawned() && reserved.getOwnerId() == owner.getObjectId(), "ground loot has an active reservation");
+		spoiler.doPickupItem(reserved);
+		check(reserved.isSpawned() && spoiler.getAdena() == outsiderWallet && count(spoiler, "_spotEarnedAdena") == 0, "refused ground loot produces no receipt");
+		owner.doPickupItem(reserved);
+
+		final var spoil = SkillData.getInstance().getSkill(254, 1);
+		final var sweep = SkillData.getInstance().getSkill(42, 1);
+		for (int attempt = 1; attempt <= 20; attempt++)
+		{
+			final Monster monster = mob();
+			spoil.activateSkill(spoiler, List.of(monster));
+			check(monster.getSpoilerObjectId() == spoiler.getObjectId(), "native Spoil applied");
+			monster.reduceCurrentHp(monster.getCurrentHp() + 1, spoiler, true, false, null);
+			final var loot = monster.getSpoilLootItems();
+			if (!loot.isEmpty())
+			{
+				final int itemId = loot.getFirst().getId();
+				final int before = PhantomEconomy.count(spoiler, itemId);
+				final long cash = count(spoiler, "_spotEarnedAdena");
+				sweep.activateSkill(spoiler, List.of(monster));
+				final int after = PhantomEconomy.count(spoiler, itemId);
+				check(after > before && !monster.isSweepActive(), "actual spoil delivered to native inventory");
+				sweep.activateSkill(spoiler, List.of(monster));
+				check(PhantomEconomy.count(spoiler, itemId) == after && count(spoiler, "_spotEarnedAdena") == cash, "Sweep cannot duplicate or record resources as cash");
+				monster.deleteMe();
+				System.out.printf("FARM_RECEIPT_CONTROLS capacity=1 refusal=true sweepItem=%d quantity=%d%n", itemId, after - before);
+				return;
+			}
+			monster.deleteMe();
+		}
+		throw new AssertionError("no stock spoil roll in 20 mobs");
 	}
 
 	private static void cold() throws Exception
