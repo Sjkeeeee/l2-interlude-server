@@ -288,7 +288,8 @@ public final class PhantomMemoryPersistence
 							if ((schemaVer >= 4) && "observed-v4".equals(asString(spm.get("source")))
 								&& le.restoreSpotBandit(key, new PhantomLearningEngine.SpotSnapshot(asLong(spm.get("v"), 0L),
 									asDouble(spm.get("w"), -1.0), asDouble(spm.get("xp"), -1.0),
-									asDouble(spm.get("adena"), Double.NaN), asDouble(spm.get("dr"), -1.0), asLong(spm.get("ts"), 0L))))
+									asDouble(spm.get("adena"), Double.NaN), asDouble(spm.get("dr"), -1.0), asLong(spm.get("ts"), 0L),
+									Boolean.TRUE.equals(spm.get("measuredAdena")))))
 							{
 								learnLoaded++;
 							}
@@ -623,7 +624,8 @@ public final class PhantomMemoryPersistence
 			final var sp = spe.getValue().snapshot();
 			sb.append("{\"k\":\"").append(escapeJson(spe.getKey())).append("\",\"source\":\"observed-v4\",\"v\":")
 				.append(sp.visits()).append(",\"w\":").append(sp.weight()).append(",\"xp\":").append(sp.xp())
-				.append(",\"adena\":").append(sp.adena()).append(",\"dr\":").append(sp.deathRate()).append(",\"ts\":").append(sp.updated()).append('}');
+				.append(",\"adena\":").append(sp.adena()).append(",\"measuredAdena\":").append(sp.measuredAdena())
+				.append(",\"dr\":").append(sp.deathRate()).append(",\"ts\":").append(sp.updated()).append('}');
 		}
 		sb.append("],\n");
 		

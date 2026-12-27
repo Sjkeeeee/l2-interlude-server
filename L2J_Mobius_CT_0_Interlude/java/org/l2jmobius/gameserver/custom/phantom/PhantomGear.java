@@ -329,11 +329,9 @@ public final class PhantomGear
 				if (item.isEquipable() && !item.isEquipped() && !wanted.contains(item.getId()) && !item.isStackable())
 				{
 					final long gain = item.getReferencePrice() / 2;
-					player.getInventory().destroyItem(ItemProcessType.SELL, item, player, null);
-					if (gain > 0)
+					if ((player.getInventory().destroyItem(ItemProcessType.SELL, item, player, null) != null) && (gain > 0))
 					{
-						player.addAdena(ItemProcessType.SELL, (int) gain, null, false);
-						PhantomEconomy.ADENA_EARNED_NPC.addAndGet(gain);
+						PhantomEconomy.creditNpcSale(player, (int) gain);
 					}
 				}
 			}
@@ -462,15 +460,17 @@ public final class PhantomGear
 			{
 				continue; // store stock: materials and gear
 			}
-			gain += ((long) item.getReferencePrice() * item.getCount() * PhantomConfig.SELL_LOOT_PERCENT) / 200;
-			player.getInventory().destroyItem(ItemProcessType.SELL, item, player, null);
-			sold++;
+			final long price = ((long) item.getReferencePrice() * item.getCount() * PhantomConfig.SELL_LOOT_PERCENT) / 200;
+			if (player.getInventory().destroyItem(ItemProcessType.SELL, item, player, null) != null)
+			{
+				gain += price;
+				sold++;
+			}
 		}
 		if (gain > 0)
 		{
 			final int g = (int) Math.min(gain, 50_000_000);
-			player.getInventory().addItem(ItemProcessType.SELL, ADENA, g, player, null);
-			PhantomEconomy.ADENA_EARNED_NPC.addAndGet(g);
+			PhantomEconomy.creditNpcSale(player, g);
 		}
 		return sold;
 	}

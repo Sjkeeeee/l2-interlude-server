@@ -3526,7 +3526,7 @@ public class Player extends Playable
 		
 		if (process == ItemProcessType.NONE)
 		{
-			PhantomManager.onFarmSupplyConsumed(this, item.getId(), count);
+			PhantomManager.onFarmSupplyConsumed(this, destoyedItem, count);
 		}
 
 		// Send inventory update packet.
@@ -3623,7 +3623,8 @@ public class Player extends Playable
 		
 		final int itemCount = item.isStackable() ? item.getCount() : _inventory.getInventoryItemCount(itemId, -1);
 		final int removeCount = count < 0 ? itemCount : count;
-		if ((removeCount <= 0) || (itemCount < removeCount) || (_inventory.destroyItemByItemId(process, itemId, removeCount, this, reference) == null))
+		final Item destroyed = ((removeCount > 0) && (itemCount >= removeCount)) ? _inventory.destroyItemByItemId(process, itemId, removeCount, this, reference) : null;
+		if (destroyed == null)
 		{
 			if (sendMessage)
 			{
@@ -3635,7 +3636,7 @@ public class Player extends Playable
 		
 		if (process == ItemProcessType.NONE)
 		{
-			PhantomManager.onFarmSupplyConsumed(this, itemId, removeCount);
+			PhantomManager.onFarmSupplyConsumed(this, destroyed, removeCount);
 		}
 
 		// Send inventory update packet.
@@ -6343,7 +6344,7 @@ public class Player extends Playable
 			// Destroy entire item and save to database.
 			if (_inventory.destroyItem(ItemProcessType.NONE, arrows, this, null) != null)
 			{
-				PhantomManager.onFarmSupplyConsumed(this, arrows.getId(), 1);
+				PhantomManager.onFarmSupplyConsumed(this, arrows, 1);
 			}
 			_inventory.unEquipItemInSlot(Inventory.PAPERDOLL_LHAND);
 			_arrowItem = null;
@@ -6352,7 +6353,7 @@ public class Player extends Playable
 		}
 		
 		final InventoryUpdate iu = new InventoryUpdate();
-		PhantomManager.onFarmSupplyConsumed(this, arrows.getId(), 1);
+		PhantomManager.onFarmSupplyConsumed(this, arrows, 1);
 		iu.addModifiedItem(arrows);
 		sendInventoryUpdate(iu);
 	}

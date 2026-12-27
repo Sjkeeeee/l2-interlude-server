@@ -156,6 +156,7 @@ public class PhantomBrain
 	private int _spotSessionKills;
 	private long _spotSpentAdena;
 	private long _spotLootValueAdena;
+	private boolean _spotUnknownSupplyCost;
 	private long _peerVisit;
 	private PhantomPeerLearning.Context _peerFarmContext;
 	private java.util.Set<Integer> _peerWitnesses = java.util.Set.of();
@@ -188,7 +189,7 @@ public class PhantomBrain
 	}
 
 	/** Called only after an inventory receipt, on the actual recipient (including Party distribution). */
-	synchronized void recordConfirmedFarmReceipt(int itemId, int count)
+	synchronized void recordConfirmedFarmReceipt(int itemId, int count, long referenceValue)
 	{
 		if (!PhantomConfig.LEARNING_ENABLED || (_spotSessionKey == null) || (count <= 0))
 		{
@@ -200,16 +201,17 @@ public class PhantomBrain
 		}
 		else
 		{
-			_spotLootValueAdena += (long) Math.max(0, PhantomEconomy.basePrice(itemId)) * count;
+			_spotLootValueAdena += referenceValue;
 		}
 	}
 
 	/** Charge supplies when consumed, never when bought; restocking cannot double-debit a sample. */
-	synchronized void recordFarmSupplyConsumed(int itemId, int count)
+	synchronized void recordFarmSupplyConsumed(PhantomSupplyStock.Cost used)
 	{
-		if (PhantomConfig.LEARNING_ENABLED && (_spotSessionKey != null) && (count > 0) && PhantomGear.isFarmSupply(itemId))
+		if (PhantomConfig.LEARNING_ENABLED && (_spotSessionKey != null))
 		{
-			_spotSpentAdena += (long) Math.max(0, PhantomEconomy.basePrice(itemId)) * count;
+			_spotSpentAdena += used.adena();
+			_spotUnknownSupplyCost |= used.unknownUnits() > 0;
 		}
 	}
 
@@ -228,6 +230,7 @@ public class PhantomBrain
 		_spotSessionKills = 0;
 		_spotSpentAdena = 0L;
 		_spotLootValueAdena = 0L;
+		_spotUnknownSupplyCost = false;
 		_peerFarmContext = null;
 		_peerWitnesses = java.util.Set.of();
 		if (PhantomConfig.PEER_LEARNING_OBSERVATIONS_ENABLED)
@@ -271,25 +274,41 @@ public class PhantomBrain
 
 	private void recordPeerWindow(SpotProfitabilitySample sample, long elapsed, boolean died, long now)
 	{
-		if (!PhantomConfig.PEER_LEARNING_OBSERVATIONS_ENABLED || (_peerFarmContext == null) || (!died && !_peerFarmContext.equals(peerContext(_player))))
+		if (!PhantomConfig.PEER_LEARNING_OBSERVATIONS_ENABLED || (_peerFarmContext == null) || (_spotUnknownSupplyCost && !died)
+			|| (!died && !_peerFarmContext.equals(peerContext(_player))))
 		{
 			return;
 		}
 		final PhantomPeerLearning learner = PhantomPeerLearning.getInstance();
 		final int playerId = _player.getObjectId();
-		final var window = new PhantomPeerLearning.Window(_peerVisit, elapsed, sample.xpPerMin(), sample.netAdenaPerMin(), died);
-		learner.recordOwn(playerId, _peerFarmContext, _spotSessionKey, window, now);
+		final var window = _spotUnknownSupplyCost ? null : new PhantomPeerLearning.Window(_peerVisit, elapsed, sample.xpPerMin(), sample.netAdenaPerMin(), died);
+		if (window == null)
+		{
+			learner.invalidateSpotEvidence(playerId, _peerFarmContext, _spotSessionKey);
+		}
+		else
+		{
+			learner.recordOwn(playerId, _peerFarmContext, _spotSessionKey, window, now);
+		}
 		for (int observerId : _peerWitnesses)
 		{
 			final Player observer = World.getPlayer(observerId);
 			if (PhantomManager.isPhantom(observer) && (_player.calculateDistance2D(observer) <= 850) && GeoEngine.getInstance().canSeeTarget(observer, _player))
 			{
-				learner.observePeer(observerId, playerId, peerContext(observer), _peerFarmContext, _spotSessionKey, window, now);
+				final var observerContext = peerContext(observer);
+				if (window != null)
+				{
+					learner.observePeer(observerId, playerId, observerContext, _peerFarmContext, _spotSessionKey, window, now);
+				}
+				else if (_peerFarmContext.equals(observerContext))
+				{
+					learner.invalidateSpotEvidence(observerId, observerContext, _spotSessionKey);
+				}
 			}
 		}
 	}
 
-	private synchronized void closeSpotSession(long now)
+	synchronized void closeSpotSession(long now)
 	{
 		flushSpotSession(now, false);
 		_spotSessionKey = null;
@@ -305,7 +324,7 @@ public class PhantomBrain
 		final long elapsedMs = Math.max(1_000L, now - _spotSessionStartMs);
 		final long deltaExp = _spotEarnedExp;
 		final long deltaAdena = _spotEarnedAdena;
-		if (!died && (_spotSessionKills <= 0) && (deltaExp <= 0L) && (deltaAdena <= 0L) && (_spotLootValueAdena <= 0L) && (_spotSpentAdena <= 0L))
+		if (!died && (_spotSessionKills <= 0) && (deltaExp <= 0L) && (deltaAdena <= 0L) && (_spotLootValueAdena <= 0L) && (_spotSpentAdena <= 0L) && !_spotUnknownSupplyCost)
 		{
 			return;
 		}
@@ -315,8 +334,8 @@ public class PhantomBrain
 		final PhantomLearningEngine le = PhantomLearningEngine.getInstance();
 		final String arch = PhantomLearningEngine.resolveArchetype(_player);
 		final int bracket = PhantomLearningEngine.levelBracket(_player.getLevel());
-		le.recordSpotOutcome(arch, bracket, _spotSessionKey, sample.xpPerMin(), sample.netAdenaPerMin(), died);
-		le.recordSpotOutcome("ANY", bracket, _spotSessionKey, sample.xpPerMin(), sample.netAdenaPerMin(), died);
+		le.recordSpotOutcome(arch, bracket, _spotSessionKey, sample.xpPerMin(), sample.netAdenaPerMin(), !_spotUnknownSupplyCost, died);
+		le.recordSpotOutcome("ANY", bracket, _spotSessionKey, sample.xpPerMin(), sample.netAdenaPerMin(), !_spotUnknownSupplyCost, died);
 		// Reset window for continued farming on the same spot.
 		_spotSessionStartMs = now;
 		_spotEarnedExp = 0L;
@@ -324,6 +343,7 @@ public class PhantomBrain
 		_spotSessionKills = 0;
 		_spotSpentAdena = 0L;
 		_spotLootValueAdena = 0L;
+		_spotUnknownSupplyCost = false;
 	}
 	
 	/**
@@ -645,6 +665,7 @@ public class PhantomBrain
 	public synchronized void stop()
 	{
 		_running = false;
+		closeSpotSession(System.currentTimeMillis());
 		PhantomTrainFarmer.getInstance().cancelActiveTrain(_player.getObjectId(), System.currentTimeMillis());
 		_pendingTask = null;
 		final PhantomTask task = _task;
@@ -1301,22 +1322,14 @@ public class PhantomBrain
 		return sell + buy;
 	}
 	
-	/** Count what live players bought from / sold to the store (adena change). */
+	/** React to shop activity. Settled sales are counted where the transaction commits. */
 	private void trackShop()
 	{
 		final long adena = _player.getAdena();
-		final long diff = adena - _shopAdena;
-		if (diff > 0)
-		{
-			PhantomEconomy.ADENA_EARNED_STORES.addAndGet(diff);
-		}
-		else if (diff < 0)
-		{
-			PhantomEconomy.ADENA_SPENT_STORES.addAndGet(-diff);
-		}
+		final boolean paid = adena != _shopAdena;
 		_shopAdena = adena;
 		final int st = stacks();
-		if ((diff != 0) || (st != _shopStacks))
+		if (paid || (st != _shopStacks))
 		{
 			ambient("store_done", "store_done", 50);
 		}
@@ -2186,7 +2199,7 @@ public class PhantomBrain
 		{
 			if (_player.getInventory().destroyItem(org.l2jmobius.gameserver.entity.item.enums.ItemProcessType.NONE, soe, 1, _player, null) != null)
 			{
-				recordFarmSupplyConsumed(soe.getId(), 1);
+				PhantomManager.onFarmSupplyConsumed(_player, soe, 1);
 			}
 		}
 		// Scroll of Escape animation; the teleport itself is done server-side (no client to confirm it).

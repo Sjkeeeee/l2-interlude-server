@@ -82,6 +82,11 @@ public final class PhantomPhase14PeerLearningTest
 		{
 			Files.deleteIfExists(file);
 		}
+		persistent.invalidateSpotEvidence(learner, fit, "peer");
+		check(persistent.compare(learner, fit, "baseline", spots, 2, now).kind() == Recommendation.KEEP,
+			"a death with unpriced supplies abandons the learned alternative");
+		check(model.compare(learner, fit, "baseline", spots, 2, now).kind() == Recommendation.ADOPT,
+			"invalidation only affects the history that received the death");
 		final var negative = new PhantomPeerLearning();
 		negative.observePeer(learner, 20, fit, fit, "peer", new Window(1, 60_000, 1800, 700, false), now);
 		negative.observePeer(learner, 21, fit, fit, "peer", new Window(2, 60_000, 2400, 700, false), now);

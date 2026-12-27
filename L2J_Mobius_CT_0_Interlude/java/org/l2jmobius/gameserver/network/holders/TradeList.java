@@ -30,6 +30,7 @@ import org.l2jmobius.gameserver.data.xml.ItemData;
 import org.l2jmobius.gameserver.entity.World;
 import org.l2jmobius.gameserver.entity.WorldObject;
 import org.l2jmobius.gameserver.custom.phantom.PhantomConfig;
+import org.l2jmobius.gameserver.custom.phantom.PhantomEconomy;
 import org.l2jmobius.gameserver.custom.phantom.PhantomLifeGoals;
 import org.l2jmobius.gameserver.custom.phantom.PhantomManager;
 import org.l2jmobius.gameserver.custom.phantom.social.PhantomSocialMemory;
@@ -846,6 +847,7 @@ public class TradeList
 		// ownerIU.addItem(ownerInventory.getAdenaInstance());
 		boolean ok = true;
 		int delivered = 0; // Price of the items really transferred, used to refund the buyer on a failure.
+		final List<StoreSupplyReceipt> receipts = PhantomManager.isPhantom(player) ? new ArrayList<>() : null;
 		final PhantomLifeGoals.Goal sought = (PhantomConfig.LIFE_GOALS_ENABLED && PhantomManager.isPhantom(player))
 			? PhantomLifeGoals.getInstance().get(player.getObjectId()) : null;
 		long goalPaid = 0L;
@@ -878,6 +880,10 @@ public class TradeList
 			
 			removeItem(item.getObjectId(), -1, item.getCount());
 			delivered += item.getCount() * item.getPrice();
+			if (receipts != null)
+			{
+				receipts.add(new StoreSupplyReceipt(newItem, item.getCount(), item.getPrice()));
+			}
 			if ((sought != null) && sought.active() && (sought.itemId() == item.getItemId()) && (item.getCount() == 1) && (item.getPrice() > 0))
 			{
 				goalPaid = item.getPrice();
@@ -940,15 +946,19 @@ public class TradeList
 		}
 		
 		// The buyer paid for everything before the transfer: give back the price of what was not delivered.
+		boolean settled = creditedSeller;
 		if (!ok && (totalPrice > delivered))
 		{
 			final int refund = totalPrice - delivered;
 			if (ownerInventory.reduceAdena(ItemProcessType.REFUND, refund, _owner, player))
 			{
+				final int beforeRefund = playerInventory.getAdena();
 				playerInventory.addAdena(ItemProcessType.REFUND, refund, player, _owner);
+				settled &= (long) playerInventory.getAdena() - beforeRefund == refund;
 			}
 			else
 			{
+				settled = false;
 				LOGGER.warning("TradeList: could not refund " + refund + " adena from " + _owner + " to " + player);
 			}
 		}
@@ -956,6 +966,10 @@ public class TradeList
 		// Send inventory update packet.
 		_owner.sendInventoryUpdate(ownerIU);
 		player.sendInventoryUpdate(playerIU);
+		if (settled && (delivered > 0))
+		{
+			observeStoreSettlement(player, _owner, delivered, receipts);
+		}
 		if (ok && (delivered > 0) && creditedSeller)
 		{
 			observeTradeAfterCommit(_owner, player);
@@ -994,6 +1008,7 @@ public class TradeList
 		
 		final PlayerInventory ownerInventory = _owner.getInventory();
 		final PlayerInventory playerInventory = player.getInventory();
+		final List<StoreSupplyReceipt> receipts = PhantomManager.isPhantom(_owner) ? new ArrayList<>() : null;
 		
 		// Prepare inventory update packet.
 		final InventoryUpdate ownerIU = new InventoryUpdate();
@@ -1098,6 +1113,10 @@ public class TradeList
 			
 			removeItem(-1, item.getItemId(), item.getCount());
 			ok = true;
+			if (receipts != null)
+			{
+				receipts.add(new StoreSupplyReceipt(newItem, item.getCount(), item.getPrice()));
+			}
 			
 			// Increase total price only after successful transaction.
 			totalPrice = _totalPrice;
@@ -1186,9 +1205,42 @@ public class TradeList
 		
 		if (ok && paidSeller)
 		{
+			observeStoreSettlement(_owner, player, totalPrice, receipts);
 			observeTradeAfterCommit(_owner, player);
 		}
 		return ok;
+	}
+
+	private record StoreSupplyReceipt(int itemId, int stackId, int before, int count, int unitPrice)
+	{
+		StoreSupplyReceipt(Item item, int count, int unitPrice)
+		{
+			this(item.getId(), item.getObjectId(), item.getCount() - count, count, unitPrice);
+		}
+	}
+
+	private static void observeStoreSettlement(Player buyer, Player seller, int amount, List<StoreSupplyReceipt> receipts)
+	{
+		final boolean phantomSeller = PhantomManager.isPhantom(seller);
+		if ((receipts == null) && !phantomSeller)
+		{
+			return;
+		}
+		ItemDatabaseTransaction.afterConfirmedCommit(() ->
+		{
+			if (phantomSeller)
+			{
+				PhantomEconomy.ADENA_EARNED_STORES.addAndGet(amount);
+			}
+			if (receipts != null)
+			{
+				PhantomEconomy.ADENA_SPENT_STORES.addAndGet(amount);
+				for (StoreSupplyReceipt receipt : receipts)
+				{
+					PhantomEconomy.recordSupplyAcquired(buyer, receipt.itemId(), receipt.stackId(), receipt.before(), receipt.count(), receipt.unitPrice());
+				}
+			}
+		});
 	}
 
 	private static void observeTradeAfterCommit(Player first, Player second)
