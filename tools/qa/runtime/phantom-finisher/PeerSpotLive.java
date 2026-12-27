@@ -59,6 +59,12 @@ public final class PeerSpotLive
 		player.addAdena(ItemProcessType.REWARD, 35_000, null, false);
 		PhantomGear.equipForLevel(player, false);
 		PhantomGear.learnSkills(player);
+		// War Cry lasts one minute and would move this controlled comparison between buff contexts.
+		final var warCry = player.getKnownSkill(78);
+		if (warCry != null)
+		{
+			player.disableSkill(warCry, 600_000);
+		}
 		PhantomGear.restock(player);
 		player.setCurrentHpMp(player.getMaxHp(), player.getMaxMp());
 		final PhantomBrain brain = new PhantomBrain(player, "dion", false, false);
@@ -86,8 +92,11 @@ public final class PeerSpotLive
 		{
 			final var begin = PhantomBrain.class.getDeclaredMethod("beginSpotSession", PhantomSpots.Spot.class, long.class);
 			final var close = PhantomBrain.class.getDeclaredMethod("closeSpotSession", long.class);
+			final var context = PhantomBrain.class.getDeclaredMethod("peerContext", Player.class);
 			begin.setAccessible(true);
 			close.setAccessible(true);
+			context.setAccessible(true);
+			final var startingContext = (PhantomPeerLearning.Context) context.invoke(null, player);
 			final long started = System.currentTimeMillis();
 			final long xp = player.getExp();
 			final long adena = player.getAdena();
@@ -112,16 +121,28 @@ public final class PeerSpotLive
 				player.abortCast();
 				player.getAI().setIntentionIdle();
 			}
-			System.out.printf("PEER_SPOT_WINDOW arm=%s elapsed=%d xp=%d adena=%d state=%s died=%s%n", arm,
-				System.currentTimeMillis() - started, player.getExp() - xp, player.getAdena() - adena, brain.getState(), player.isDead());
-			require(!player.isDead() && (player.getExp() > xp), "native farm awards XP in " + arm);
+			final var endingContext = (PhantomPeerLearning.Context) context.invoke(null, player);
+			final boolean sameContext = startingContext != null && startingContext.equals(endingContext);
+			System.out.printf("PEER_SPOT_WINDOW arm=%s elapsed=%d xp=%d adena=%d state=%s died=%s matched=%s%n", arm,
+				System.currentTimeMillis() - started, player.getExp() - xp, player.getAdena() - adena, brain.getState(), player.isDead(), sameContext);
+			if (!sameContext && startingContext != null && endingContext != null)
+			{
+				System.out.printf("PEER_SPOT_CONTEXT stage=%d/%d class=%d/%d level=%d/%d gearChanged=%s buffsChanged=%s%n", startingContext.stage(),
+					endingContext.stage(), startingContext.classId(), endingContext.classId(), startingContext.level(), endingContext.level(),
+					startingContext.gear() != endingContext.gear(), startingContext.buffs() != endingContext.buffs());
+			}
+			require(!player.isDead() && (player.getExp() > xp) && sameContext, "native farm awards XP in a matched context in " + arm);
 		}
 		finally
 		{
 			for (Spawn spawn : spawns)
 			{
 				spawn.stopRespawn();
-				spawn.getLastSpawn().deleteMe();
+				final var npc = spawn.getLastSpawn();
+				if (npc != null && npc.isSpawned())
+				{
+					npc.deleteMe();
+				}
 			}
 		}
 	}
