@@ -115,7 +115,7 @@ public final class PhantomLodManager
 		{
 			return LodTier.MICRO;
 		}
-		final boolean forceMicro = inPvp || (phantom.getPvpFlag() > 0) || phantom.isInOlympiadMode() || phantom.isInSiege() || hasRealPartyMember(phantom);
+		final boolean forceMicro = inPvp || (phantom.getPvpFlag() > 0) || phantom.isInOlympiadMode() || phantom.isInSiege() || hasRealPartyMember(phantom) || (phantom.isIn7sDungeon() && phantom.isInParty());
 		return evaluateTier(phantom.getX(), phantom.getY(), phantom.getInstanceId(), forceMicro, _realPlayers.get(), PhantomConfig.LOD_MICRO_RADIUS, PhantomConfig.LOD_MESO_RADIUS);
 	}
 	

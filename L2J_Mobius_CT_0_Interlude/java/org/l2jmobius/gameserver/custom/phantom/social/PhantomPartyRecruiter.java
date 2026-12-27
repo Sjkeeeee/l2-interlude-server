@@ -18,7 +18,7 @@ import java.util.concurrent.atomic.AtomicLong;
 import org.l2jmobius.commons.util.Rnd;
 import org.l2jmobius.gameserver.custom.phantom.PhantomBrain;
 import org.l2jmobius.gameserver.custom.phantom.PhantomCatacombTask;
-import org.l2jmobius.gameserver.custom.phantom.PhantomBrandedRoute;
+import org.l2jmobius.gameserver.custom.phantom.PhantomCatacombRoute;
 import org.l2jmobius.gameserver.custom.phantom.PhantomConfig;
 import org.l2jmobius.gameserver.custom.phantom.PhantomManager;
 import org.l2jmobius.gameserver.custom.phantom.PhantomTuringGuard;
@@ -371,9 +371,12 @@ public final class PhantomPartyRecruiter
 				return (_memberIds.size() >= MIN_VIABLE_PARTY_SIZE) && hasTank && hasHealer;
 			}
 			final boolean hasPuller = _filledRoles.getOrDefault(PartyRole.PULLER, 0) >= 1;
-			final boolean branded = PhantomBrandedRoute.isRoom(_targetLocation);
-			return (_memberIds.size() >= (branded ? 3 : MIN_VIABLE_PARTY_SIZE)) && hasPuller && hasHealer
-				&& (!branded || (_filledRoles.getOrDefault(PartyRole.DD, 0) >= 1));
+			final PhantomCatacombRoute route = PhantomCatacombRoute.forRoom(_targetLocation);
+			final int minimum = route == null ? MIN_VIABLE_PARTY_SIZE : route.minimumPartySize();
+			final int damage = _filledRoles.getOrDefault(PartyRole.DD, 0);
+			return (_memberIds.size() >= minimum) && hasPuller && hasHealer
+				&& ((route != PhantomCatacombRoute.BRANDED) || (damage >= 1))
+				&& ((minimum < 5) || ((damage >= 2) && (_filledRoles.getOrDefault(PartyRole.BUFFER, 0) >= 1)));
 		}
 		
 		public synchronized boolean isFullForGoal()
@@ -868,7 +871,8 @@ public final class PhantomPartyRecruiter
 		for (PhantomBrain b : PhantomManager.getInstance().getActive())
 		{
 			final Player p = b.getPlayer();
-			if ((p == null) || !b.isFree() || !p.isOnline() || (p.getLevel() < 20) || !PhantomTrainFarmer.isTrainEligible(p.getPlayerClass()))
+			if ((p == null) || !b.isFree() || !p.isOnline() || (p.getLevel() < 20) || !PhantomTrainFarmer.isTrainEligible(p.getPlayerClass())
+				|| !PhantomCatacombTask.hasStagePolearm(p))
 			{
 				continue;
 			}
@@ -876,7 +880,7 @@ public final class PhantomPartyRecruiter
 			{
 				continue;
 			}
-			// Branded is the validated native-gate route; other spots still require a local interior party.
+			// Routes with a stock-gate definition can also gather on the surface.
 			final List<CataSpot> catas = PhantomSevenSignsManor.eligibleCatacombs(p.getLevel(), maxGrade).stream()
 				.filter(spot -> PhantomCatacombTask.isLocalRoom(p, catacombTarget(spot)))
 				.toList();
@@ -895,7 +899,8 @@ public final class PhantomPartyRecruiter
 	
 	private static Location catacombTarget(CataSpot spot)
 	{
-		return "cata-branded".equals(spot.key()) ? PhantomBrandedRoute.room() : spot.location();
+		final PhantomCatacombRoute route = PhantomCatacombRoute.forSpot(spot.key());
+		return route != null ? route.room() : spot.location();
 	}
 
 	/**
@@ -1070,6 +1075,38 @@ public final class PhantomPartyRecruiter
 		{
 			if ((session.getLeaderId() == leaderId) && (session.getGoal() == RecruitmentGoal.CATACOMB_TRAIN)
 				&& ((session.getState() == RecruitmentState.RECRUITING) || (session.getState() == RecruitmentState.LAUNCHING)))
+			{
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** Keeps eligible phantoms at a stock entrance while its local party forms. */
+	public boolean shouldWaitAtCatacomb(Player player, long now)
+	{
+		if (!PhantomConfig.DYNAMIC_LFP_ENABLED || !PhantomManager.isPhantom(player))
+		{
+			return false;
+		}
+		final Party party = player.getParty();
+		final Player partyLeader = party == null ? null : party.getLeader();
+		for (RecruitmentSession session : _sessions.values())
+		{
+			if ((session.getGoal() != RecruitmentGoal.CATACOMB_TRAIN) || (session.getState() != RecruitmentState.RECRUITING)
+				|| (now - session.getCreatedMs() >= RECRUIT_TIMEOUT_MS)
+				|| !isLevelCompatible(player.getLevel(), session.getLeaderLevel(), session.getTargetLevel()))
+			{
+				continue;
+			}
+			final boolean member = (session.getLeaderId() == player.getObjectId())
+				|| ((partyLeader != null) && (partyLeader.getObjectId() == session.getLeaderId()));
+			if (!member && ((party != null) || !session.needsRole(classifyRole(player.getPlayerClass(), RecruitmentGoal.CATACOMB_TRAIN))))
+			{
+				continue;
+			}
+			final PhantomCatacombRoute route = PhantomCatacombRoute.forRoom(session.getTargetLocation());
+			if ((route != null) && route.canGather(player))
 			{
 				return true;
 			}
