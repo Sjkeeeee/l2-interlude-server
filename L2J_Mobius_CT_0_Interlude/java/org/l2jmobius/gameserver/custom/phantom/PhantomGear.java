@@ -449,6 +449,8 @@ public final class PhantomGear
 		}
 		keep.add(SOE);
 		keep.add(ADENA);
+		keep.add(PhantomSupplyManager.CP_POTION_LOW);
+		keep.add(PhantomSupplyManager.CP_POTION_HIGH);
 		final PhantomLifeGoals.Goal goal = PhantomConfig.LIFE_GOALS_ENABLED ? PhantomLifeGoals.getInstance().get(player.getObjectId()) : null;
 		if ((goal != null) && (goal.status() != PhantomLifeGoals.Status.EXPIRED) && (goal.classId() == player.getPlayerClass().getId()))
 		{

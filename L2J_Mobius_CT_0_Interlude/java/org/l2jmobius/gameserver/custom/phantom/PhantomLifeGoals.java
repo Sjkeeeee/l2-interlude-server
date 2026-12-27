@@ -26,8 +26,14 @@ public final class PhantomLifeGoals
 		SAVING, PURCHASED, OWNED, EXPIRED
 	}
 
-	public record Goal(int itemId, int classId, int stage, long ceiling, long supplyReserve, long startedAt, Status status, long paid)
+	public record Goal(int itemId, int classId, int stage, long ceiling, long supplyReserve, long startedAt, Status status, long paid,
+		long quotedPrice, long quotedAt)
 	{
+		public Goal(int itemId, int classId, int stage, long ceiling, long supplyReserve, long startedAt, Status status, long paid)
+		{
+			this(itemId, classId, stage, ceiling, supplyReserve, startedAt, status, paid, 0, 0);
+		}
+
 		public boolean active()
 		{
 			return status == Status.SAVING;
@@ -80,13 +86,24 @@ public final class PhantomLifeGoals
 				return old;
 			}
 			final Status status = owns ? Status.OWNED : ((now - old.startedAt() >= WAIT_MS) ? Status.EXPIRED : Status.SAVING);
-			final Goal refreshed = new Goal(itemId, classId, stage, ceiling, reserve, old.startedAt(), status, 0);
+			final Goal refreshed = new Goal(itemId, classId, stage, ceiling, reserve, old.startedAt(), status, 0, old.quotedPrice(), old.quotedAt());
 			put(actorId, refreshed);
 			return refreshed;
 		}
 		final Goal newGoal = new Goal(itemId, classId, stage, ceiling, reserve, now, owns ? Status.OWNED : Status.SAVING, 0);
 		put(actorId, newGoal);
 		return newGoal;
+	}
+
+	public synchronized void observePrice(int actorId, int itemId, long price, long now)
+	{
+		final Goal g = _goals.get(actorId);
+		if ((g == null) || !g.active() || (g.itemId() != itemId) || (price <= 0) || (now < g.startedAt())
+			|| (now < g.quotedAt()) || ((now == g.quotedAt()) && (price >= g.quotedPrice())))
+		{
+			return;
+		}
+		put(actorId, new Goal(itemId, g.classId(), g.stage(), g.ceiling(), g.supplyReserve(), g.startedAt(), g.status(), g.paid(), price, now));
 	}
 
 	public synchronized boolean purchasedAfterCommit(int actorId, int itemId, long paid)
@@ -96,7 +113,7 @@ public final class PhantomLifeGoals
 		{
 			return false;
 		}
-		put(actorId, new Goal(g.itemId(), g.classId(), g.stage(), g.ceiling(), g.supplyReserve(), g.startedAt(), Status.PURCHASED, paid));
+		put(actorId, new Goal(g.itemId(), g.classId(), g.stage(), g.ceiling(), g.supplyReserve(), g.startedAt(), Status.PURCHASED, paid, g.quotedPrice(), g.quotedAt()));
 		return true;
 	}
 
@@ -143,10 +160,11 @@ public final class PhantomLifeGoals
 		{
 			return;
 		}
+		final boolean validQuote = (g.quotedPrice() > 0) && (g.quotedAt() >= g.startedAt()) && (g.quotedAt() <= now);
 		final Goal existing = _goals.get(entry.actorId());
 		if ((existing == null) || (g.startedAt() > existing.startedAt()))
 		{
-			put(entry.actorId(), g);
+			put(entry.actorId(), validQuote ? g : new Goal(g.itemId(), g.classId(), g.stage(), g.ceiling(), g.supplyReserve(), g.startedAt(), g.status(), g.paid()));
 		}
 	}
 }
