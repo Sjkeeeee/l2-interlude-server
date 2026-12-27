@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Set;
 
 import org.l2jmobius.commons.util.Rnd;
+import org.l2jmobius.gameserver.custom.phantom.ai.PhantomSupplyManager;
 import org.l2jmobius.gameserver.entity.actor.Creature;
 import org.l2jmobius.gameserver.entity.actor.Player;
 import org.l2jmobius.gameserver.entity.actor.enums.player.PlayerClass;
@@ -449,6 +450,8 @@ public final class PhantomGear
 		}
 		keep.add(SOE);
 		keep.add(ADENA);
+		keep.add(PhantomSupplyManager.CP_POTION_LOW);
+		keep.add(PhantomSupplyManager.CP_POTION_HIGH);
 		final PhantomLifeGoals.Goal goal = PhantomConfig.LIFE_GOALS_ENABLED ? PhantomLifeGoals.getInstance().get(player.getObjectId()) : null;
 		if ((goal != null) && (goal.status() != PhantomLifeGoals.Status.EXPIRED) && (goal.classId() == player.getPlayerClass().getId()))
 		{

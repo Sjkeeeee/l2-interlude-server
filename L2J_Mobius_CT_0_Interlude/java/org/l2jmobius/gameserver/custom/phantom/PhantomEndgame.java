@@ -5,6 +5,7 @@ package org.l2jmobius.gameserver.custom.phantom;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -844,6 +845,10 @@ public final class PhantomEndgame
 	}
 	
 	// ================================================================== market: phantoms buy from live players' stores
+
+	private record MarketListing(Player seller, TradeItem item, PhantomEconomy.Category category)
+	{
+	}
 	
 	/**
 	 * @param force GM test: every store, no chance roll
@@ -857,6 +862,8 @@ public final class PhantomEndgame
 		}
 		final long now = System.currentTimeMillis();
 		MARKET_TRIED.values().removeIf(t -> t < now);
+		final boolean compareWeaponOffers = PhantomConfig.LIFE_GOALS_ENABLED;
+		final List<MarketListing> weaponOffers = compareWeaponOffers ? new ArrayList<>() : List.of();
 		int offers = 0;
 		for (Player store : World.getPlayers())
 		{
@@ -894,36 +901,75 @@ public final class PhantomEndgame
 					MARKET_TRIED.put(ti.getObjectId(), now + 600_000);
 					continue;
 				}
-				for (PhantomBrain b : PhantomManager.getInstance().getActive())
+				if (offerMarketListing(store, ti, cat, false, now))
 				{
-					final Player p = b.getPlayer();
-					if (!b.isFree() || (b.getState() != PhantomBrain.State.TOWN) || (p.calculateDistance2D(store) > 4000))
-					{
-						continue;
-					}
-					final int count = wanted(p, ti, cat);
-					if (count <= 0)
-					{
-						continue;
-					}
-					if (b.offerTask(new MarketTask(store, ti.getObjectId(), itemId, count, ti.getPrice())))
-					{
-						MARKET_TRIED.put(ti.getObjectId(), now + 300_000);
-						offers++;
-						break;
-					}
+					offers++;
+				}
+				else if (compareWeaponOffers && (cat == PhantomEconomy.Category.GEAR))
+				{
+					weaponOffers.add(new MarketListing(store, ti, cat));
+				}
+			}
+		}
+		if (!weaponOffers.isEmpty())
+		{
+			weaponOffers.sort(Comparator.comparingInt(listing -> listing.item().getPrice()));
+			for (MarketListing listing : weaponOffers)
+			{
+				if (offerMarketListing(listing.seller(), listing.item(), listing.category(), true, now))
+				{
+					offers++;
 				}
 			}
 		}
 		return "market offers " + offers;
 	}
+
+	private static boolean offerMarketListing(Player seller, TradeItem item, PhantomEconomy.Category category, boolean weaponGoal, long now)
+	{
+		for (PhantomBrain brain : PhantomManager.getInstance().getActive())
+		{
+			final Player buyer = brain.getPlayer();
+			if (!brain.isFree() || (brain.getState() != PhantomBrain.State.TOWN) || (buyer.getInstanceId() != seller.getInstanceId())
+				|| (buyer.calculateDistance2D(seller) > 4000))
+			{
+				continue;
+			}
+			final PhantomLifeGoals.Goal goal = currentWeaponGoal(buyer);
+			final boolean saving = (goal != null) && goal.active();
+			if ((saving != weaponGoal) || alreadyOwnsGoalItem(buyer, goal, item.getItem().getId()))
+			{
+				continue;
+			}
+			if (weaponGoal)
+			{
+				PhantomLifeGoals.getInstance().observePrice(buyer.getObjectId(), item.getItem().getId(), item.getPrice(), now);
+			}
+			final int count = wanted(buyer, item, category, saving ? goal : null);
+			if ((count > 0) && brain.offerTask(new MarketTask(seller, item.getObjectId(), item.getItem().getId(), count, item.getPrice())))
+			{
+				MARKET_TRIED.put(item.getObjectId(), now + 300_000);
+				return true;
+			}
+		}
+		return false;
+	}
+
+	private static PhantomLifeGoals.Goal currentWeaponGoal(Player player)
+	{
+		final PhantomLifeGoals.Goal goal = PhantomConfig.LIFE_GOALS_ENABLED ? PhantomLifeGoals.getInstance().get(player.getObjectId()) : null;
+		return (goal != null) && (goal.stage() == ServerStage.current()) && (goal.classId() == player.getPlayerClass().getId()) ? goal : null;
+	}
+
+	private static boolean alreadyOwnsGoalItem(Player player, PhantomLifeGoals.Goal goal, int itemId)
+	{
+		return (goal != null) && (goal.itemId() == itemId) && (player.getInventory().getItemByItemId(itemId) != null);
+	}
 	
 	/** @return how many the phantom would buy (0 = not interested or cannot afford) */
-	private static int wanted(Player p, TradeItem ti, PhantomEconomy.Category cat)
+	private static int wanted(Player p, TradeItem ti, PhantomEconomy.Category cat, PhantomLifeGoals.Goal goal)
 	{
-		final PhantomLifeGoals.Goal goal = PhantomConfig.LIFE_GOALS_ENABLED ? PhantomLifeGoals.getInstance().get(p.getObjectId()) : null;
-		final boolean goalCurrent = (goal != null) && goal.active() && (goal.stage() == ServerStage.current()) && (goal.classId() == p.getPlayerClass().getId());
-		if (goalCurrent)
+		if (goal != null)
 		{
 			return goal.permits(ti.getItem().getId(), ti.getPrice(), p.getAdena(), ((long) p.getAdena() * MARKET_KEEP_ADENA_PERCENT) / 100) ? 1 : 0;
 		}
@@ -1015,8 +1061,9 @@ public final class PhantomEndgame
 				return false;
 			}
 			final PhantomLifeGoals.Goal goal = PhantomConfig.LIFE_GOALS_ENABLED ? PhantomLifeGoals.getInstance().get(p.getObjectId()) : null;
-			if ((goal != null) && goal.active() && ((goal.stage() != ServerStage.current()) || (goal.classId() != p.getPlayerClass().getId())
-				|| !goal.permits(_itemId, (long) _count * _price, p.getAdena(), ((long) p.getAdena() * MARKET_KEEP_ADENA_PERCENT) / 100)))
+			if (alreadyOwnsGoalItem(p, goal, _itemId) || ((goal != null) && goal.active()
+				&& ((goal.stage() != ServerStage.current()) || (goal.classId() != p.getPlayerClass().getId())
+				|| !goal.permits(_itemId, (long) _count * _price, p.getAdena(), ((long) p.getAdena() * MARKET_KEEP_ADENA_PERCENT) / 100))))
 			{
 				return false;
 			}
@@ -1025,6 +1072,14 @@ public final class PhantomEndgame
 			final int res = list.privateStoreBuy(p, req);
 			if (res == 0)
 			{
+				if ((goal != null) && goal.active() && (goal.itemId() == _itemId))
+				{
+					final PhantomLifeGoals.Goal purchased = PhantomLifeGoals.getInstance().get(p.getObjectId());
+					if ((purchased != null) && (purchased.status() == PhantomLifeGoals.Status.PURCHASED))
+					{
+						PhantomGear.equipOwnedGoalWeapon(p, purchased);
+					}
+				}
 				MARKET_BUYS.incrementAndGet();
 				PhantomEconomy.ADENA_SPENT_STORES.addAndGet((long) _count * _price);
 				LOGGER.info("Phantoms: " + p.getName() + " bought " + _count + " x " + PhantomEconomy.name(_itemId, false) + " (" + _itemId + ")" + " for " + _price + " from player store " + _store.getName());

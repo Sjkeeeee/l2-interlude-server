@@ -878,18 +878,24 @@ public class TradeList
 			
 			removeItem(item.getObjectId(), -1, item.getCount());
 			delivered += item.getCount() * item.getPrice();
-			if ((sought != null) && sought.active() && (sought.itemId() == item.getItemId()) && (item.getCount() == 1) && (item.getPrice() > 0))
+			final int deliveredItemId = newItem.getId();
+			if ((sought != null) && sought.active() && (sought.itemId() == deliveredItemId) && (item.getCount() == 1) && (item.getPrice() > 0))
 			{
 				goalPaid = item.getPrice();
 			}
 			if (org.l2jmobius.gameserver.custom.phantom.PhantomConfig.ENABLED)
 			{
-				final boolean involvesLive = !org.l2jmobius.gameserver.custom.phantom.PhantomManager.isPhantom(player) || !org.l2jmobius.gameserver.custom.phantom.PhantomManager.isPhantom(_owner);
-				org.l2jmobius.gameserver.custom.phantom.economy.PhantomMarketPricing.getInstance().recordExecutedDeal(item.getItemId(), item.getPrice(), involvesLive);
-				if (org.l2jmobius.gameserver.custom.phantom.PhantomManager.isPhantom(_owner))
+				final boolean phantomSeller = PhantomManager.isPhantom(_owner);
+				final boolean involvesLive = !PhantomManager.isPhantom(player) || !phantomSeller;
+				final int unitPrice = item.getPrice();
+				ItemDatabaseTransaction.afterConfirmedCommit(() ->
 				{
-					org.l2jmobius.gameserver.custom.phantom.ai.PhantomLearningEngine.getInstance().recordStoreOutcome(item.getItemId(), true);
-				}
+					org.l2jmobius.gameserver.custom.phantom.economy.PhantomMarketPricing.getInstance().recordExecutedDeal(deliveredItemId, unitPrice, involvesLive);
+					if (phantomSeller)
+					{
+						org.l2jmobius.gameserver.custom.phantom.ai.PhantomLearningEngine.getInstance().recordStoreOutcome(deliveredItemId, true);
+					}
+				});
 			}
 			
 			// Add changes to inventory update packets.
