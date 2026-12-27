@@ -120,6 +120,7 @@ final class MixedPartyLive
 			final var one = _recruiter.openHealerSupportSession(_first.getObjectId(), _first.getName(), 44, "First camp", GROUND, now);
 			final var two = _recruiter.openHealerSupportSession(_second.getObjectId(), _second.getName(), 44, "Second camp", GROUND, now);
 			BrandedPartyLive.chk(one != null && two != null && one != two && one.needsRole(PartyRole.HEALER) && two.needsRole(PartyRole.HEALER), "parallel healer slots");
+			final int openingHealerSlots = one.missingCountFor(PartyRole.HEALER);
 			BrandedPartyLive.chk(!_recruiter.onLivePlayerChat(applicant, ChatType.SHOUT, "+healer"), "ambiguous public application");
 			BrandedPartyLive.chk(_recruiter.onLivePlayerChat(applicant, ChatType.WHISPER, "+healer", _first.getObjectId()), "addressed native invite");
 			final var pair = new PhantomSocialMemory.Pair(_first.getObjectId(), applicant.getObjectId());
@@ -136,8 +137,10 @@ final class MixedPartyLive
 			answer.answer(true);
 			answer.answer(true);
 			final Party party = applicant.getParty();
-			BrandedPartyLive.chk(party != null && party.isLeader(_first) && party.getMemberCount() == 2 && one.hasMember(applicant.getObjectId()) && !one.needsRole(PartyRole.HEALER)
-				&& _memory.hasPartyPlan(pair, System.currentTimeMillis()), "one confirmed native membership and healer role");
+			BrandedPartyLive.chk(party != null && party.isLeader(_first) && party.getMemberCount() == 2, "native answer added a single member");
+			BrandedPartyLive.chk(one.hasMember(applicant.getObjectId()) && one.missingCountFor(PartyRole.HEALER) == openingHealerSlots - 1,
+				"confirmed membership occupies exactly one healer slot");
+			BrandedPartyLive.chk(_memory.hasPartyPlan(pair, System.currentTimeMillis()), "confirmed membership created a party plan");
 			final var constructor = PhantomCatacombTask.class.getDeclaredConstructor(Party.class, Player.class, Location.class, long.class);
 			constructor.setAccessible(true);
 			final PhantomCatacombTask task = constructor.newInstance(party, applicant, GROUND, System.currentTimeMillis());
