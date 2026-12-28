@@ -38,6 +38,7 @@ import org.l2jmobius.gameserver.entity.actor.enums.player.PlayerClass;
 import org.l2jmobius.gameserver.entity.actor.instance.Monster;
 import org.l2jmobius.gameserver.entity.item.Weapon;
 import org.l2jmobius.gameserver.entity.item.instance.Item;
+import org.l2jmobius.gameserver.entity.item.enums.ItemProcessType;
 import org.l2jmobius.gameserver.entity.item.type.WeaponType;
 import org.l2jmobius.gameserver.managers.ScriptManager;
 import org.l2jmobius.gameserver.mechanics.script.Quest;
@@ -63,7 +64,7 @@ public final class PhantomClassQuestEngine
 	public static final String TARGET_CLASS_VAR = "PHANTOM_CLASS_TARGET";
 	private static final int NPC_INTERACT_DIST = 180;
 	private static final int MOB_ENGAGE_DIST = 1600;
-	private static final int MAX_KILLS_PER_MOB_WITHOUT_PROGRESS = 5;
+	private static final int MAX_KILLS_PER_MOB_WITHOUT_PROGRESS = 12;
 	private static final int CLASS_UP_SKILL_VISUAL = 5103;
 	private static final long WALK_STUCK_MS = 25_000L;
 	
@@ -356,27 +357,52 @@ public final class PhantomClassQuestEngine
 		return best;
 	}
 	
-	private static Monster findClosestAliveMonster(Player player, int[] mobIds, int preferredMobId, int maxRange)
+	private static Monster findClosestAliveMonster(Player player, int[] mobIds, int preferredMobId, int maxRange, Set<Integer> exhaustedMobIds)
 	{
-		// 1. Check nearby visible monsters first (catches script-spawned quest monsters immediately!).
 		final List<Monster> nearby = World.getVisibleObjectsInRange(player, Monster.class, maxRange);
+		// 1. Check nearby visible mobs for preferredMobId first (if not exhausted).
+		if ((preferredMobId > 0) && !exhaustedMobIds.contains(preferredMobId))
+		{
+			Monster bestPrefNear = null;
+			double bestPrefDist = Double.MAX_VALUE;
+			for (Monster m : nearby)
+			{
+				if ((m == null) || m.isDead() || !m.isSpawned() || (m.getId() != preferredMobId))
+				{
+					continue;
+				}
+				final double d = player.calculateDistance2D(m);
+				if (d < bestPrefDist)
+				{
+					bestPrefDist = d;
+					bestPrefNear = m;
+				}
+			}
+			if (bestPrefNear != null)
+			{
+				return bestPrefNear;
+			}
+		}
+		// 2. Check nearby visible non-exhausted quest mobs (e.g. script-spawned mobs or sibling mob 20042 right next to 20035).
+		// Only when the preferred mob type is not alive anywhere: otherwise a phantom passing other quest mobs of the same
+		// quest (e.g. Trackers on the way back to Poison Spiders after dying) gets diverted and farms the wrong stage mobs.
+		final boolean preferredAvailable = (preferredMobId > 0) && !exhaustedMobIds.contains(preferredMobId) && (findSpawnedMonsterById(player, preferredMobId) != null);
 		Monster bestNear = null;
+		if (preferredAvailable)
+		{
+			return findSpawnedMonsterById(player, preferredMobId);
+		}
 		double bestNearDist = Double.MAX_VALUE;
 		for (Monster m : nearby)
 		{
-			if ((m == null) || m.isDead() || !m.isSpawned())
-			{
-				continue;
-			}
-			if (!contains(mobIds, m.getId()))
+			if ((m == null) || m.isDead() || !m.isSpawned() || !contains(mobIds, m.getId()) || exhaustedMobIds.contains(m.getId()))
 			{
 				continue;
 			}
 			final double d = player.calculateDistance2D(m);
-			final double weight = (preferredMobId > 0) && (m.getId() == preferredMobId) ? d * 0.5 : d;
-			if (weight < bestNearDist)
+			if (d < bestNearDist)
 			{
-				bestNearDist = weight;
+				bestNearDist = d;
 				bestNear = m;
 			}
 		}
@@ -384,20 +410,24 @@ public final class PhantomClassQuestEngine
 		{
 			return bestNear;
 		}
-		
-		// 2. Search SpawnTable for preferred mobId first, then any mobId in list.
-		if (preferredMobId > 0)
+		// 3. Search SpawnTable for preferredMobId (even if far away -> Gatekeeper teleports us straight there!).
+		if ((preferredMobId > 0) && !exhaustedMobIds.contains(preferredMobId))
 		{
-			final Monster m = findSpawnedMonsterById(player, preferredMobId);
-			if (m != null)
+			final Monster prefSpawn = findSpawnedMonsterById(player, preferredMobId);
+			if (prefSpawn != null)
 			{
-				return m;
+				return prefSpawn;
 			}
 		}
+		// 4. Fallback: closest alive non-exhausted spawn in SpawnTable across mobIds.
 		Monster best = null;
 		double bestDist = Double.MAX_VALUE;
 		for (int id : mobIds)
 		{
+			if (exhaustedMobIds.contains(id))
+			{
+				continue;
+			}
 			final Monster m = findSpawnedMonsterById(player, id);
 			if (m != null)
 			{
@@ -518,6 +548,7 @@ public final class PhantomClassQuestEngine
 		private final Set<String> _clickedEventsForState = new HashSet<>();
 		private final Map<Integer, Integer> _killsPerMobInState = new HashMap<>();
 		private int _lockedMobId;
+		private String _lockKey = "";
 		private int _mobRotationIndex;
 		private Monster _currentTarget;
 		private int _savedWeaponObjectId;
@@ -617,6 +648,22 @@ public final class PhantomClassQuestEngine
 			final String stateKey = computeStateKey(player, quest);
 			if ((_activeQuestId != def.questId()) || !condKey.equals(_lastCondKey))
 			{
+				if ((_activeQuestId == def.questId()) && (_lockedMobId > 0) && (def.killMobIds().length > 1))
+				{
+					final int[] km = def.killMobIds();
+					for (int i = 0; i < km.length; i++)
+					{
+						if (km[i] == _lockedMobId)
+						{
+							_mobRotationIndex = (i + 1) % km.length;
+							break;
+						}
+					}
+				}
+				else if (_activeQuestId != def.questId())
+				{
+					_mobRotationIndex = 0;
+				}
 				_activeQuestId = def.questId();
 				_lastCondKey = condKey;
 				_lastStateKey = stateKey;
@@ -625,6 +672,13 @@ public final class PhantomClassQuestEngine
 				_clickedEventsForState.clear();
 				_killsPerMobInState.clear();
 				_lastProgressMs = now;
+				// Resume (e.g. after death or relog) keeps the mob type that already dropped this stage's quest item.
+				_lockKey = "PHANTOM_QUEST_MOB_" + def.questId() + "_" + condKey.replace(':', '_');
+				final int savedLock = player.getVariables().getInt(_lockKey, 0);
+				if ((savedLock > 0) && contains(def.killMobIds(), savedLock))
+				{
+					_lockedMobId = savedLock;
+				}
 			}
 			else if (!stateKey.equals(_lastStateKey))
 			{
@@ -648,6 +702,18 @@ public final class PhantomClassQuestEngine
 				final String afterKillKey = computeStateKey(player, quest);
 				if (!afterCondKey.equals(_lastCondKey))
 				{
+					if (def.killMobIds().length > 1)
+					{
+						final int[] km = def.killMobIds();
+						for (int i = 0; i < km.length; i++)
+						{
+							if (km[i] == deadId)
+							{
+								_mobRotationIndex = (i + 1) % km.length;
+								break;
+							}
+						}
+					}
 					_lastCondKey = afterCondKey;
 					_lastStateKey = afterKillKey;
 					_lockedMobId = 0;
@@ -665,6 +731,10 @@ public final class PhantomClassQuestEngine
 				{
 					// Quest item dropped! Lock onto this mob type and keep hunting!
 					_lockedMobId = deadId;
+					if (!_lockKey.isEmpty())
+					{
+						player.getVariables().set(_lockKey, deadId);
+					}
 					_lastStateKey = afterKillKey;
 					_killsPerMobInState.clear();
 					_lastProgressMs = now;
@@ -677,15 +747,18 @@ public final class PhantomClassQuestEngine
 			// If quest is started and a quest mob is right next to us (e.g. script-spawned!), fight it immediately
 			if (started && (def.killMobIds().length > 0))
 			{
-				final Monster nearbyQuestMob = findClosestAliveMonster(player, def.killMobIds(), _lockedMobId, 900);
-				if ((nearbyQuestMob != null) && (_triedNpcsForState.size() >= def.talkNpcIds().length || _currentTarget != null))
+				final int pref = (_lockedMobId > 0) ? _lockedMobId : pickHuntMobId(def);
+				final Monster nearbyQuestMob = findClosestAliveMonster(player, def.killMobIds(), pref, 900, exhaustedMobIds());
+				if ((nearbyQuestMob != null)
+					&& ((_killsPerMobInState.getOrDefault(nearbyQuestMob.getId(), 0) < MAX_KILLS_PER_MOB_WITHOUT_PROGRESS) || (nearbyQuestMob.getId() == _lockedMobId))
+					&& ((_triedNpcsForState.size() >= def.talkNpcIds().length) || (_currentTarget != null)))
 				{
 					return huntQuestMob(player, def, nearbyQuestMob, now);
 				}
 			}
 			
 			// Sub-phase A: Talk to start NPC (if not started) or next untried talk NPC for this state
-			final int nextTalkNpcId = pickNextTalkNpc(def, started);
+			final int nextTalkNpcId = pickNextTalkNpc(player, def, started);
 			if (nextTalkNpcId > 0)
 			{
 				final Npc npc = findClosestSpawnedNpc(player, nextTalkNpcId);
@@ -726,7 +799,7 @@ public final class PhantomClassQuestEngine
 				{
 					preferredMob = pickHuntMobId(def);
 				}
-				else if (_killsPerMobInState.getOrDefault(preferredMob, 0) >= MAX_KILLS_PER_MOB_WITHOUT_PROGRESS)
+				else if ((_killsPerMobInState.getOrDefault(preferredMob, 0) >= MAX_KILLS_PER_MOB_WITHOUT_PROGRESS) && (player.getVariables().getInt(_lockKey, 0) != preferredMob))
 				{
 					_lockedMobId = 0;
 					_mobRotationIndex = (_mobRotationIndex + 1) % def.killMobIds().length;
@@ -734,7 +807,7 @@ public final class PhantomClassQuestEngine
 				}
 				final Monster mob = ((_currentTarget != null) && !_currentTarget.isDead() && _currentTarget.isSpawned())
 					? _currentTarget
-					: findClosestAliveMonster(player, def.killMobIds(), preferredMob, MOB_ENGAGE_DIST);
+					: findClosestAliveMonster(player, def.killMobIds(), preferredMob, MOB_ENGAGE_DIST, exhaustedMobIds());
 				if (mob != null)
 				{
 					return huntQuestMob(player, def, mob, now);
@@ -752,20 +825,48 @@ public final class PhantomClassQuestEngine
 			return true;
 		}
 		
-		private int pickNextTalkNpc(QuestDef def, boolean started)
+		private int pickNextTalkNpc(Player player, QuestDef def, boolean started)
 		{
 			if (!started)
 			{
 				return _triedNpcsForState.contains(def.startNpcId()) ? 0 : def.startNpcId();
 			}
+			int bestId = 0;
+			double bestDist = Double.MAX_VALUE;
 			for (int npcId : def.talkNpcIds())
 			{
-				if (!_triedNpcsForState.contains(npcId))
+				if (_triedNpcsForState.contains(npcId))
 				{
-					return npcId;
+					continue;
+				}
+				final Npc npc = findClosestSpawnedNpc(player, npcId);
+				if (npc == null)
+				{
+					_triedNpcsForState.add(npcId);
+					continue;
+				}
+				final double d = player.calculateDistance2D(npc);
+				if (d < bestDist)
+				{
+					bestDist = d;
+					bestId = npcId;
 				}
 			}
-			return 0;
+			return bestId;
+		}
+		
+		private Set<Integer> exhaustedMobIds()
+		{
+			final Set<Integer> ex = new HashSet<>();
+			for (Map.Entry<Integer, Integer> e : _killsPerMobInState.entrySet())
+			{
+				// The mob type that already dropped this stage's quest item is never "exhausted" by bad luck.
+				if ((e.getValue() >= MAX_KILLS_PER_MOB_WITHOUT_PROGRESS) && (e.getKey() != _lockedMobId))
+				{
+					ex.add(e.getKey());
+				}
+			}
+			return ex;
 		}
 		
 		private int pickHuntMobId(QuestDef def)
@@ -822,7 +923,7 @@ public final class PhantomClassQuestEngine
 		
 		private boolean huntQuestMob(Player player, QuestDef def, Monster mob, long now)
 		{
-			ensureQuestWeaponEquipped(player, def);
+			ensureQuestWeaponEquipped(player, def, mob);
 			_currentTarget = mob;
 			final double dist = player.calculateDistance2D(mob);
 			if (dist > 800)
@@ -835,8 +936,12 @@ public final class PhantomClassQuestEngine
 			{
 				return true;
 			}
+			if (!player.getAutoSoulShot().isEmpty())
+			{
+				player.rechargeShots(true, true);
+			}
 			final Skill skill = PhantomGear.attackSkill(player);
-			if (skill != null)
+			if ((skill != null) && (dist <= Math.max(120, skill.getCastRange())))
 			{
 				player.useMagic(skill, false, false);
 			}
@@ -847,7 +952,7 @@ public final class PhantomClassQuestEngine
 			return true;
 		}
 		
-		private void ensureQuestWeaponEquipped(Player player, QuestDef def)
+		private void ensureQuestWeaponEquipped(Player player, QuestDef def, Monster mob)
 		{
 			if (def.requiresFistOrUnarmed())
 			{
@@ -867,18 +972,39 @@ public final class PhantomClassQuestEngine
 				}
 				return;
 			}
+			if (def.questWeaponIds().length == 0)
+			{
+				return;
+			}
 			for (int qWepId : def.questWeaponIds())
 			{
 				final Item qWep = player.getInventory().getItemByItemId(qWepId);
-				if ((qWep != null) && qWep.isEquipable() && !qWep.isEquipped())
+				if ((qWep != null) && qWep.isEquipable())
 				{
-					final Item cur = player.getActiveWeaponInstance();
-					if ((cur != null) && (_savedWeaponObjectId == 0))
+					if (!qWep.isEquipped())
 					{
-						_savedWeaponObjectId = cur.getObjectId();
+						final Item cur = player.getActiveWeaponInstance();
+						if ((cur != null) && (_savedWeaponObjectId == 0))
+						{
+							_savedWeaponObjectId = cur.getObjectId();
+						}
+						player.getInventory().equipItem(qWep);
+						player.broadcastUserInfo();
 					}
-					player.getInventory().equipItem(qWep);
-					player.broadcastUserInfo();
+					// If quest weapon is No-Grade (e.g. Rusted Bronze Sword), buy & enable real NG Soulshots (#1835) with player's own adena so combat stays authentic and brisk.
+					if (qWep.getTemplate().getCrystalType().name().equals("NONE"))
+					{
+						final Item ngSs = player.getInventory().getItemByItemId(1835);
+						if (((ngSs == null) || (ngSs.getCount() < 50)) && player.reduceAdena(ItemProcessType.BUY, 1400, null, false))
+						{
+							player.getInventory().addItem(ItemProcessType.BUY, 1835, 200, player, null);
+						}
+						if (player.getInventory().getItemByItemId(1835) != null)
+						{
+							player.addAutoSoulShot(1835);
+							player.rechargeShots(true, false);
+						}
+					}
 					return;
 				}
 			}

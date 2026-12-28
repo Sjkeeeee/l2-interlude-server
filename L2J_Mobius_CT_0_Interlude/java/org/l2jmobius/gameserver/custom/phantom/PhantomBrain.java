@@ -733,7 +733,8 @@ public class PhantomBrain
 		{
 			delay *= 2;
 		}
-		if (!_walker.isActive())
+		final boolean activeTimedTask = (_state == State.TASK) && (_task != null) && (_task.thinkDelayMs() > 0);
+		if (!_walker.isActive() && !activeTimedTask)
 		{
 			if (PhantomConfig.PSYCHOLOGY_ENABLED)
 			{
