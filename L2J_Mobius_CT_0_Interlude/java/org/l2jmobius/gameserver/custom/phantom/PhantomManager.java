@@ -175,6 +175,7 @@ public final class PhantomManager
 		{
 			return;
 		}
+		despawn(-1);
 		PhantomMemoryPersistence.getInstance().flushIfEnabled();
 	}
 	
@@ -847,8 +848,8 @@ public final class PhantomManager
 			}
 			else
 			{
-				PhantomGear.changeClassIfDue(player);
-				PhantomGear.changeClassIfDue(player);
+				PhantomGear.changeClassForBootstrap(player);
+				PhantomGear.changeClassForBootstrap(player);
 			}
 			PhantomGear.learnSkills(player);
 			PhantomGear.equipForLevel(player, false);
@@ -938,6 +939,7 @@ public final class PhantomManager
 		player.setRunning();
 		player.standUp();
 		player.spawnMe(player.getX(), player.getY(), player.getZ());
+		org.l2jmobius.gameserver.mechanics.script.Quest.playerEnter(player);
 		player.setOnlineStatus(true, true);
 		// Like EnterWorld.notifyClanMembers: the clan sees the member online (leader actions, online lists, clan chat).
 		final org.l2jmobius.gameserver.entity.clan.Clan clan = player.getClan();

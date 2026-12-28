@@ -382,7 +382,7 @@ public final class PhantomPhase6CognitiveAiTest
 		check("Invariant: Phantom.ini ChatBrain = template", phantomIni.contains("ChatBrain = template"));
 		check("Invariant: Phantom.ini GrokApiKey empty", phantomIni.contains("GrokApiKey =\n") || phantomIni.contains("GrokApiKey = \n") || phantomIni.contains("GrokApiKey =\r\n"));
 		check("Invariant: Phantom.ini PoliticsAllowWarOnLiveClans = False", phantomIni.contains("PoliticsAllowWarOnLiveClans = False"));
-		check("Invariant: Phantom.ini PopulationPreset = stage_living", phantomIni.contains("PopulationPreset = stage_living"));
+		check("Invariant: Phantom.ini PopulationPreset = starter", phantomIni.contains("PopulationPreset = starter"));
 		check("Invariant: FakePlayers.ini EnableFakePlayers = False", fakeIni.contains("EnableFakePlayers = False"));
 		check("Invariant: ServerStage.ini StartStage = D", stageIni.contains("StartStage = D"));
 	}

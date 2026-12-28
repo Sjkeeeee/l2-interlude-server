@@ -769,7 +769,7 @@ public class PhantomBrain
 				ambient("levelup", "amb_levelup", PhantomConfig.CHAT_EVENT_PERCENT);
 				final int[] oldBand = PhantomConfig.gearFor(PhantomGear.kind(_player), _lastLevel);
 				final int[] newBand = PhantomConfig.gearFor(PhantomGear.kind(_player), level);
-				if ((oldBand != newBand) || (level == PhantomConfig.CLASS_CHANGE_SECOND_LEVEL) || (level == PhantomConfig.CLASS_CHANGE_THIRD_LEVEL))
+				if ((oldBand != newBand) || (level == PhantomConfig.CLASS_CHANGE_SECOND_LEVEL) || (level == PhantomConfig.CLASS_CHANGE_THIRD_LEVEL) || (PhantomConfig.REAL_CLASS_QUESTS_ENABLED && org.l2jmobius.gameserver.custom.phantom.world.PhantomClassQuestEngine.getInstance().needsClassQuest(_player)))
 				{
 					_wantTown = true;
 				}
@@ -987,7 +987,14 @@ public class PhantomBrain
 	{
 		_prepared = true;
 		PhantomGear.sellLoot(_player, _merchant);
-		if (PhantomConfig.PROGRESSION_CEREMONY_ENABLED)
+		if (PhantomConfig.REAL_CLASS_QUESTS_ENABLED)
+		{
+			if (org.l2jmobius.gameserver.custom.phantom.world.PhantomClassQuestEngine.getInstance().needsClassQuest(_player))
+			{
+				org.l2jmobius.gameserver.custom.phantom.world.PhantomClassQuestEngine.getInstance().startOrResume(this);
+			}
+		}
+		else if (PhantomConfig.PROGRESSION_CEREMONY_ENABLED)
 		{
 			org.l2jmobius.gameserver.custom.phantom.world.PhantomProgressionEngine.getInstance().scheduleOrAdvance(_player, _homeTown);
 		}
@@ -1170,6 +1177,13 @@ public class PhantomBrain
 	
 	private boolean goFarm(long now)
 	{
+		if (PhantomConfig.REAL_CLASS_QUESTS_ENABLED && org.l2jmobius.gameserver.custom.phantom.world.PhantomClassQuestEngine.getInstance().needsClassQuest(_player))
+		{
+			if (org.l2jmobius.gameserver.custom.phantom.world.PhantomClassQuestEngine.getInstance().startOrResume(this))
+			{
+				return true;
+			}
+		}
 		final String archetype = PhantomGear.archetype(_player);
 		final int level = _player.getLevel();
 		PhantomSpots.Spot spot = null;

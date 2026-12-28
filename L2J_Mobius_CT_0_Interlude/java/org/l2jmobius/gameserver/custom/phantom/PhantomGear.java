@@ -209,8 +209,18 @@ public final class PhantomGear
 		return "warrior";
 	}
 	
-	/** Pick a random next class (1st profession at 20, 2nd at 40), like a player who did the class quests. */
+	/** Pick a random next class (1st profession at 20, 2nd at 40). Refuses to shortcut when RealClassQuestsEnabled is True. */
 	public static boolean changeClassIfDue(Player player)
+	{
+		if (PhantomConfig.REAL_CLASS_QUESTS_ENABLED)
+		{
+			return false;
+		}
+		return changeClassForBootstrap(player);
+	}
+	
+	/** Internal helper for optional stage_living / GM leveled test spawns only. */
+	static boolean changeClassForBootstrap(Player player)
 	{
 		final int level = player.getLevel();
 		final PlayerClass pc = player.getPlayerClass();

@@ -223,7 +223,8 @@ public final class PhantomConfig
 	public static int UTILITY_COMMITMENT_SEC = 90;
 	public static boolean TACTICAL_PVP_FOCUS_ENABLED = true;
 	public static boolean SPOT_INTELLIGENCE_ENABLED = true;
-	public static String POPULATION_PRESET = "stage_living";
+	public static String POPULATION_PRESET = "starter";
+	public static boolean REAL_CLASS_QUESTS_ENABLED = true;
 	
 	// Phase 7: Action-driven chat, live /trade negotiation & 3D spatial choreography.
 	public static boolean CHAT_ACTIONS_ENABLED = true;
@@ -547,7 +548,8 @@ public final class PhantomConfig
 		UTILITY_COMMITMENT_SEC = Math.max(15, c.getInt("UtilityCommitmentSec", 90));
 		TACTICAL_PVP_FOCUS_ENABLED = c.getBoolean("TacticalPvpFocusEnabled", true);
 		SPOT_INTELLIGENCE_ENABLED = c.getBoolean("SpotIntelligenceEnabled", true);
-		POPULATION_PRESET = c.getString("PopulationPreset", "stage_living").trim().toLowerCase();
+		POPULATION_PRESET = c.getString("PopulationPreset", "starter").trim().toLowerCase();
+		REAL_CLASS_QUESTS_ENABLED = c.getBoolean("RealClassQuestsEnabled", true);
 		CHAT_ACTIONS_ENABLED = c.getBoolean("ChatActionsEnabled", true);
 		TRADE_NEGOTIATOR_ENABLED = c.getBoolean("TradeNegotiatorEnabled", true);
 		TRADE_NEGOTIATOR_MAX_ADENA_PER_DEAL = Math.max(1_000L, c.getLong("TradeNegotiatorMaxAdenaPerDeal", 500_000L));
