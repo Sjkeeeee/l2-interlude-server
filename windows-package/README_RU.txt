@@ -215,12 +215,12 @@ Lineage 2 Interlude (протокол 746) либо наш будущий Unity-
 Фантомы - серверные "игроки" без клиента: они качаются, ходят в пати и кланы,
 водят парики Дестром/ВЛом, собирают рандом-пати на РБ в шаут, торгуют в лавках,
 самообучаются на реальном опыте и отвечают в чат. По умолчанию ВКЛЮЧЕНЫ
-(Enabled = True, AutoSpawnCount = 60, PopulationPreset = stage_living, StrictX1Economy = True).
+(Enabled = True, AutoSpawnCount = 60, PopulationPreset = starter, RealClassQuestsEnabled = True, StrictX1Economy = True).
 
 * Выключить (если нужен пустой сервер): game\config\Custom\Phantom.ini -> Enabled = False,
   перезапустить GameServer.
 * Старт: по умолчанию при запуске сервера через 30 сек автоматически заходят 60 фантомов
-  (пресет stage_living под текущую стадию D..S, ~75% волной за первые 5 минут, остальные
+  (пресет starter (честный старт с 1 уровня без халявного шмота и адены + реальные квесты на 1-ю и 2-ю профу), ~75% волной за первые 5 минут, остальные
   в течение 40 минут через OpeningRamp*; доп. GM-команды: //phantom telemetry,
   //phantom inspect <имя>, //phantom learning).
   Качаются у своей деревни, потом идут по зонам по уровню (маршруты в
