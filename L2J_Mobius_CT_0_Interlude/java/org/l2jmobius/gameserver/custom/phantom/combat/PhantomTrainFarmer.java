@@ -71,7 +71,7 @@ public final class PhantomTrainFarmer
 	public static final long PULL_TIMEOUT_MS = 12_000L;
 	public static final long CORNER_TIMEOUT_MS = 6_000L;
 	public static final long LIMIT_PREP_TIMEOUT_MS = 10_000L;
-	public static final long AOE_BURN_TIMEOUT_MS = 35_000L;
+	public static final long AOE_BURN_TIMEOUT_MS = 90_000L;
 	public static final long LOOT_REST_DURATION_MS = 4_000L;
 	private static final long DEATH_EVENT_SETTLE_MS = 500L;
 	
@@ -356,6 +356,10 @@ public final class PhantomTrainFarmer
 				{
 					yield TrainState.CORNERING;
 				}
+				if ((alivePulledCount >= MIN_TRAIN_PULL_SIZE) && ((hpPercent < 65.0) || (elapsed >= 4_000L)))
+				{
+					yield TrainState.CORNERING;
+				}
 				if (elapsed >= PULL_TIMEOUT_MS)
 				{
 					yield (alivePulledCount >= 2) ? TrainState.CORNERING : null;
@@ -423,7 +427,8 @@ public final class PhantomTrainFarmer
 	 */
 	public boolean shouldHoldHealForLimitPrep(Player target)
 	{
-		if ((target == null) || target.isDead() || (target.getMaxHp() <= 0))
+		if ((target == null) || target.isDead() || (target.getMaxHp() <= 0)
+			|| (target.getCurrentHp() <= target.getMaxHp() * LIMIT_PREP_EMERGENCY_HP_PCT / 100.0))
 		{
 			return false;
 		}
@@ -463,6 +468,10 @@ public final class PhantomTrainFarmer
 			{
 				targetSize += PhantomPsychologyEngine.computePsychPullSizeModifier(psych);
 			}
+		}
+		if ((actor != null) && actor.isIn7sDungeon())
+		{
+			targetSize = Math.min(targetSize, (actor.getLevel() >= 60) ? MIN_TRAIN_PULL_SIZE : 4);
 		}
 		targetSize = Math.max(MIN_TRAIN_PULL_SIZE, Math.min(MAX_TRAIN_PULL_SIZE_CAP, targetSize));
 		final TrainSession session = new TrainSession(phantomId, arch, isDestroyerClass(cls), targetSize, cornerAnchor, nowMs);
@@ -688,8 +697,9 @@ public final class PhantomTrainFarmer
 		}
 		if (!session.isDestroyer())
 		{
+			final List<Monster> provokeRangeMobs = scanEligibleMobs(phantom, 950);
 			final Skill provoke = phantom.getKnownSkill(SKILL_PROVOKE);
-			if ((provoke != null) && !phantom.isSkillDisabled(provoke) && !candidates.isEmpty())
+			if ((provoke != null) && !phantom.isSkillDisabled(provoke) && !candidates.isEmpty() && (provokeRangeMobs.size() <= session.getTargetPullSize()))
 			{
 				final Monster first = candidates.stream().filter(m -> !session._evidence.watched(m.getObjectId())).findFirst().orElse(null);
 				if (first != null)
@@ -698,12 +708,9 @@ public final class PhantomTrainFarmer
 					if (phantom.useMagic(provoke, false, false))
 					{
 						session.watch(first);
-						for (Monster mob : candidates)
+						for (Monster mob : provokeRangeMobs)
 						{
-							if (phantom.calculateDistance2D(mob) <= 600)
-							{
-								session.watch(mob);
-							}
+							session.watch(mob);
 						}
 						return;
 					}
@@ -715,6 +722,15 @@ public final class PhantomTrainFarmer
 			if (!session._evidence.watched(mob.getObjectId()))
 			{
 				session.watch(mob);
+				phantom.setTarget(mob);
+				phantom.getAI().setIntentionAttack(mob);
+				return;
+			}
+		}
+		for (Monster mob : candidates)
+		{
+			if (!session.isParticipant(asPlayer(mob.getMostHated())))
+			{
 				phantom.setTarget(mob);
 				phantom.getAI().setIntentionAttack(mob);
 				return;
@@ -849,17 +865,56 @@ public final class PhantomTrainFarmer
 				return;
 			}
 		}
-		// Pick closest alive mob in the stacked train.
-		Monster nearest = alivePulled.get(0);
-		double bestDist = phantom.calculateDistance2D(nearest);
-		for (int i = 1; i < alivePulled.size(); i++)
+		// Warlord peel: if any pulled or nearby mob turned onto another party member (e.g. healer), watch and peel it back without over-pulling extra room mobs.
+		Monster peelTarget = null;
+		if (!session.isDestroyer())
 		{
-			final Monster m = alivePulled.get(i);
-			final double d = phantom.calculateDistance2D(m);
-			if (d < bestDist)
+			for (Monster m : scanEligibleMobs(phantom, 650))
 			{
-				bestDist = d;
-				nearest = m;
+				final Player hated = asPlayer(m.getMostHated());
+				final Player targetPlayer = asPlayer((m.getTarget() instanceof Creature c) ? c : null);
+				final Player victim = ((hated != null) && (hated != phantom) && session.isParticipant(hated)) ? hated
+					: (((targetPlayer != null) && (targetPlayer != phantom) && session.isParticipant(targetPlayer)) ? targetPlayer : null);
+				if (victim != null)
+				{
+					session.watch(m);
+					observeAggro(session, m);
+					if ((peelTarget == null) || "healer".equals(PhantomClassRegistry.strategyFor(victim.getPlayerClass()).archetype()))
+					{
+						peelTarget = m;
+					}
+				}
+			}
+			if ((peelTarget != null) && !phantom.isCastingNow() && CombatHelpers.canCast(phantom, SKILL_PROVOKE))
+			{
+				final boolean safeProvoke = scanEligibleMobs(phantom, 950).stream()
+					.allMatch(m -> session._evidence.watched(m.getObjectId()));
+				if (safeProvoke && CombatHelpers.castOnTarget(phantom, peelTarget, SKILL_PROVOKE))
+				{
+					return;
+				}
+			}
+		}
+		// Pick focus target: peeled mob first, otherwise lowest-HP mob in melee/cleave reach so the party burns mobs down sequentially.
+		Monster nearest = peelTarget;
+		if (nearest == null)
+		{
+			nearest = alivePulled.get(0);
+			double bestHp = nearest.getCurrentHp();
+			double bestDist = phantom.calculateDistance2D(nearest);
+			for (int i = 1; i < alivePulled.size(); i++)
+			{
+				final Monster m = alivePulled.get(i);
+				final double d = phantom.calculateDistance2D(m);
+				final double hp = m.getCurrentHp();
+				final boolean mClose = d <= 200.0;
+				final boolean bestClose = bestDist <= 200.0;
+				if ((mClose && !bestClose) || ((mClose == bestClose) && ((hp < bestHp) || ((hp == bestHp) && (d < bestDist)))))
+				{
+					bestHp = hp;
+					bestDist = d;
+					nearest = m;
+				}
 			}
 		}
 		phantom.setTarget(nearest);
@@ -875,13 +930,19 @@ public final class PhantomTrainFarmer
 			}
 			else
 			{
-				if (CombatHelpers.castFirstOnTarget(phantom, nearest, SKILL_WHIRLWIND, SKILL_THUNDER_STORM, SKILL_SHOCK_BLAST))
+				if (CombatHelpers.castFirstOnTarget(phantom, nearest, SKILL_THUNDER_STORM, SKILL_SHOCK_BLAST, SKILL_WHIRLWIND))
 				{
 					return;
 				}
 			}
 		}
 		phantom.getAI().setIntentionAttack(nearest);
+		// Chase a pulled mob that fled or drifted out of melee reach instead of standing idle while it regenerates.
+		if (!phantom.isCastingNow() && !phantom.isAttackingNow() && !phantom.isMoving() && (phantom.calculateDistance2D(nearest) > 150)
+			&& !nearest.isDead() && nearest.isSpawned())
+		{
+			phantom.getAI().setIntentionMoveTo(new Location(nearest.getX(), nearest.getY(), nearest.getZ()));
+		}
 	}
 	
 	private void executeLootRest(Player phantom)
@@ -927,6 +988,7 @@ public final class PhantomTrainFarmer
 				out.add(mob);
 			}
 		}
+		out.sort((a, b) -> Double.compare(phantom.calculateDistance2D(a), phantom.calculateDistance2D(b)));
 		return out;
 	}
 	
@@ -970,6 +1032,10 @@ public final class PhantomTrainFarmer
 	private static Location computeCornerAnchor(Player phantom, Location spotAnchor)
 	{
 		final Location base = (spotAnchor != null) ? spotAnchor : phantom.getLocation();
+		if ((phantom != null) && phantom.isIn7sDungeon() && phantom.isInParty())
+		{
+			return base;
+		}
 		// Pick an offset point 220..360 units from center so pulled mobs stack in a tight front arc.
 		for (int attempt = 0; attempt < 6; attempt++)
 		{
