@@ -6,6 +6,7 @@ package org.l2jmobius.gameserver.custom.phantom;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.logging.Logger;
@@ -1176,6 +1177,20 @@ public final class PhantomBuffEngine
 				_clientOf.remove(e.getValue());
 			}
 		}
+		if (PhantomConfig.BUFFER_ALTS_ENABLED)
+		{
+			for (PhantomBrain fb : active)
+			{
+				try
+				{
+					tickEarlyCompanion(fb, active, now);
+				}
+				catch (Exception e)
+				{
+					LOGGER.warning("Phantoms: companion tick error: " + e);
+				}
+			}
+		}
 		for (PhantomBrain fb : active)
 		{
 			final Player f = fb.getPlayer();
@@ -1302,7 +1317,7 @@ public final class PhantomBuffEngine
 
 	public static final AtomicLong ALTS_CREATED = new AtomicLong();
 	public static final AtomicLong ALTS_RESTORED = new AtomicLong();
-	public static final AtomicLong LFP_PARTIES = new AtomicLong();
+	public static final AtomicLong LFP_SESSIONS = new AtomicLong();
 	private final Map<Integer, Long> _nextLfpShoutAt = new ConcurrentHashMap<>();
 
 	/** @return true if this phantom is somebody's buffer companion. */
@@ -1400,69 +1415,14 @@ public final class PhantomBuffEngine
 				}
 			}
 		}
-		// LFP: gather a party with a buffer (and fitting classes) through shout chat.
-		if (PhantomConfig.BUFFER_LFP_ENABLED && PhantomConfig.DYNAMIC_LFP_ENABLED)
+		// LFP: open a levelling recruitment session in the shared PhantomPartyRecruiter (DynamicLfp); its tick recruits and launches.
+		if (PhantomConfig.BUFFER_LFP_ENABLED && PhantomConfig.DYNAMIC_LFP_ENABLED && fb.isFree())
 		{
-			tryLfpGather(fb, active, now);
-		}
-	}
-
-	private void tryLfpGather(PhantomBrain fb, List<PhantomBrain> active, long now)
-	{
-		final Player f = fb.getPlayer();
-		final Long next = _nextLfpShoutAt.get(f.getObjectId());
-		if ((next != null) && (now < next))
-		{
-			return;
-		}
-		_nextLfpShoutAt.put(f.getObjectId(), now + 30_000L);
-		final List<PhantomBrain> buffers = new ArrayList<>();
-		final List<PhantomBrain> others = new ArrayList<>();
-		for (PhantomBrain b : active)
-		{
-			final Player p = b.getPlayer();
-			if ((p == null) || (p == f) || !b.isFree() || p.isInParty() || (Math.abs(p.getLevel() - f.getLevel()) > 9) || isCompanion(p))
+			if (org.l2jmobius.gameserver.custom.phantom.social.PhantomPartyRecruiter.getInstance().openLevelingSession(f, now) != null)
 			{
-				continue;
-			}
-			if (isBufferClass(p.getPlayerClass()) && (p.getLevel() >= 20))
-			{
-				buffers.add(b);
-			}
-			else if (!_clientOf.containsKey(p.getObjectId()))
-			{
-				others.add(b);
+				LFP_SESSIONS.incrementAndGet();
 			}
 		}
-		if (buffers.isEmpty())
-		{
-			return;
-		}
-		PhantomChat.shout(f, ChatType.SHOUT, "LFP " + f.getLevel() + "+ кач, нужен баф (ПП/ЕЕ/ШЕ), танк, дд");
-		buffers.sort((x, y) -> Integer.compare(y.getPlayer().getLevel(), x.getPlayer().getLevel()));
-		final PhantomBrain buffer = buffers.get(0);
-		joinAsFollower(fb, buffer);
-		_bufferOf.put(f.getObjectId(), buffer.getPlayer().getObjectId());
-		_clientOf.put(buffer.getPlayer().getObjectId(), f.getObjectId());
-		int size = 2;
-		// Bigger parties at higher levels: add DD/tank, then BD/SWS/WC.
-		for (PhantomBrain o : others)
-		{
-			if (size >= 5)
-			{
-				break;
-			}
-			final BufferKind k = bufferKind(o.getPlayer().getPlayerClass());
-			final boolean bard = (k == BufferKind.BLADEDANCER) || (k == BufferKind.SWORDSINGER) || (k == BufferKind.WARCRYER) || (k == BufferKind.OVERLORD);
-			if (bard && !wantsBard(f.getLevel(), size))
-			{
-				continue;
-			}
-			joinAsFollower(fb, o);
-			size++;
-		}
-		LFP_PARTIES.incrementAndGet();
-		LOGGER.info("Phantoms: " + f.getName() + " gathered an LFP levelling party of " + size + " with buffer " + buffer.getPlayer().getName() + ".");
 	}
 
 	/** While waiting for a buffer: useful town activity instead of AFK (sell loot). @return true if something was done */
@@ -1484,5 +1444,196 @@ public final class PhantomBuffEngine
 	public boolean waitingForBuffer(Player p)
 	{
 		return PhantomConfig.BUFF_SYSTEM_ENABLED && PhantomConfig.NEVER_FIGHT_UNBUFFED && (p != null) && (sourceOf(p) == BuffSource.MISSING);
+	}
+
+	// ------------------------------------------------------------------ early companions, level gap, safe fallback
+
+	/** Party XP cutoff on this server (Player.ini PartyXpCutoffMethod = level, PartyXpCutoffLevel = 20): a member more than 20 levels below the top gets no party XP. */
+	public static final int PARTY_XP_MAX_LEVEL_GAP = 20;
+	public static final int COMPANION_CATCHUP_GAP = 5;
+
+	/**
+	 * When to create a companion: a fresh lv1 main right away (if a slot allows), otherwise a solo main from BufferAltCreateLevel.
+	 */
+	public static boolean shouldCreateCompanion(int mainLevel, boolean freshMain, int createLevel, boolean slotAvailable)
+	{
+		if (!slotAvailable)
+		{
+			return false;
+		}
+		return freshMain || (mainLevel >= createLevel);
+	}
+
+	/** Companion shares party XP while it is at most the cutoff gap below the main. */
+	public static boolean sharesPartyXp(int mainLevel, int altLevel, int cutoffGap)
+	{
+		return (mainLevel - altLevel) <= cutoffGap;
+	}
+
+	/** Companion should leave the party and solo-catch-up near the main when it fell behind by more than the catch-up gap. */
+	public static boolean companionNeedsCatchUp(int mainLevel, int altLevel, int catchUpGap)
+	{
+		return (mainLevel - altLevel) > catchUpGap;
+	}
+
+	public enum WaitFallback
+	{
+		SAFE_FARM,
+		SELL,
+		CRAFT,
+		GUIDE
+	}
+
+	/** Pure fallback choice while waiting for a buffer. */
+	public static WaitFallback waitFallback(boolean selfBuffsAndPotionsOk, boolean hasLoot, boolean dwarf)
+	{
+		if (selfBuffsAndPotionsOk)
+		{
+			return WaitFallback.SAFE_FARM;
+		}
+		if (hasLoot)
+		{
+			return WaitFallback.SELL;
+		}
+		if (dwarf)
+		{
+			return WaitFallback.CRAFT;
+		}
+		return WaitFallback.GUIDE;
+	}
+
+	/** Self-buffs known by the phantom are all active, and potions are stocked (or it cannot afford them). */
+	public boolean selfBuffsAndPotionsOk(Player p)
+	{
+		for (Skill s : p.getAllSkills())
+		{
+			if ((s != null) && (s.getTargetType() == org.l2jmobius.gameserver.mechanics.skill.targets.TargetType.SELF) && s.isContinuous() && !s.isDebuff() && !s.isDamage() && !s.isToggle() && !s.isPassive() && (s.getAbnormalTime() >= 60) && (s.getReuseDelay() <= 60_000) && !p.isAffectedBySkill(s.getId()))
+			{
+				return false;
+			}
+		}
+		maintainSelfBuffs(p);
+		return potionsOk(p) || !canAffordSupplies(p);
+	}
+
+	private final Set<Integer> _safeFallback = ConcurrentHashMap.newKeySet();
+
+	public boolean isSafeFallback(Player p)
+	{
+		return (p != null) && _safeFallback.contains(p.getObjectId()) && waitingForBuffer(p);
+	}
+
+	/** Decide and record the waiting fallback for this phantom. */
+	public WaitFallback chooseWaitFallback(Player p)
+	{
+		final boolean dwarf = p.getRace() == org.l2jmobius.gameserver.entity.actor.enums.creature.Race.DWARF;
+		final WaitFallback f = waitFallback(selfBuffsAndPotionsOk(p), hasSellableLoot(p), dwarf);
+		if (f == WaitFallback.SAFE_FARM)
+		{
+			_safeFallback.add(p.getObjectId());
+		}
+		else
+		{
+			_safeFallback.remove(p.getObjectId());
+		}
+		return f;
+	}
+
+	/** Safe fallback mob: at least 5 levels below the phantom. */
+	public static boolean safeFallbackMob(int mobLevel, int playerLevel)
+	{
+		return mobLevel <= (playerLevel - 5);
+	}
+
+	/**
+	 * Early companion: a solo main gets its buffer companion at lv1 (fresh) or from BufferAltCreateLevel, and they level together in one party.
+	 * If the companion falls behind by more than COMPANION_CATCHUP_GAP it leaves and solo-catches up near the main, then rejoins.
+	 */
+	private void tickEarlyCompanion(PhantomBrain fb, List<PhantomBrain> active, long now)
+	{
+		final Player f = fb.getPlayer();
+		if ((f == null) || f.isDead() || isCompanion(f) || isBufferClass(f.getPlayerClass()) || fb.isMerchant())
+		{
+			return;
+		}
+		PhantomBrain alt = companionOf(f);
+		if (alt == null)
+		{
+			final int storedAlt = f.getVariables().getInt(VAR_BUFFER_ALT, 0);
+			if ((storedAlt > 0) && PhantomManager.getInstance().isStoredPhantom(storedAlt))
+			{
+				return; // restored on a later tick
+			}
+			if (storedAlt > 0)
+			{
+				return; // companion exists but is offline for another reason
+			}
+			// Solo-oriented: not in a party with other players/phantoms.
+			if (f.isInParty())
+			{
+				return;
+			}
+			final boolean slot = altAllowedByPopulation(PhantomManager.getInstance().getActive().size(), PhantomConfig.AUTO_SPAWN_COUNT, PhantomConfig.MAX_COUNT, PhantomConfig.BUFFER_ALTS_COUNT_TOWARD_POPULATION);
+			if (!shouldCreateCompanion(f.getLevel(), f.getLevel() <= 1, PhantomConfig.BUFFER_ALT_CREATE_LEVEL, slot))
+			{
+				return;
+			}
+			alt = PhantomManager.getInstance().createBufferCompanion(bufferAltBaseClass(f.getPlayerClass()));
+			if (alt == null)
+			{
+				return;
+			}
+			linkCompanion(f, alt.getPlayer());
+			ALTS_CREATED.incrementAndGet();
+		}
+		final Player a = alt.getPlayer();
+		if ((a == null) || a.isDead() || f.isInStoreMode())
+		{
+			return;
+		}
+		if (a.getVariables().getInt(VAR_BUFFER_MAIN, 0) != f.getObjectId())
+		{
+			linkCompanion(f, a);
+		}
+		// Companion doing its own class quest: leave it alone until done.
+		if (PhantomConfig.REAL_CLASS_QUESTS_ENABLED && org.l2jmobius.gameserver.custom.phantom.world.PhantomClassQuestEngine.getInstance().needsClassQuest(a) && (a.getLevel() >= 20))
+		{
+			if (alt.isFollowing())
+			{
+				alt.stopFollowingKeepParty();
+			}
+			return;
+		}
+		if (companionNeedsCatchUp(f.getLevel(), a.getLevel(), COMPANION_CATCHUP_GAP))
+			{
+			if ((a.getParty() != null) && (a.getParty() == f.getParty()))
+			{
+				PhantomParty.leave(a, false);
+			}
+			if (alt.isFollowing())
+			{
+				alt.stopFollowingKeepParty();
+			}
+			// Stay near the main so it can rejoin soon.
+			if (a.calculateDistance2D(f) > 3000)
+			{
+				alt.teleportNear(f);
+			}
+			return;
+		}
+		if (f.isInParty() && (f.getParty() != a.getParty()))
+			{
+			return;
+		}
+		if (a.isInParty() && (a.getParty() != f.getParty()))
+			{
+			return;
+		}
+		if ((f.getParty() == null) || (a.getParty() != f.getParty()) || !alt.isFollowing())
+		{
+			joinAsFollower(fb, alt);
+			_bufferOf.put(f.getObjectId(), a.getObjectId());
+			_clientOf.put(a.getObjectId(), f.getObjectId());
+		}
 	}
 }

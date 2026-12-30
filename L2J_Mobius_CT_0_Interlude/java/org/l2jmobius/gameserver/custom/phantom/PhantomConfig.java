@@ -56,6 +56,7 @@ public final class PhantomConfig
 	public static boolean BUFFER_ALTS_ENABLED = true;
 	public static boolean BUFFER_ALTS_COUNT_TOWARD_POPULATION = true;
 	public static boolean BUFFER_LFP_ENABLED = true;
+	public static int BUFFER_ALT_CREATE_LEVEL = 15;
 	public static int MAIN_TOWN_LEVEL;
 	public static int WALK_MAX_DISTANCE;
 	public static int NEWBIE_SPOT_MAX_PHANTOMS;
@@ -334,6 +335,7 @@ public final class PhantomConfig
 		BUFFER_ALTS_ENABLED = c.getBoolean("BufferAltsEnabled", true);
 		BUFFER_ALTS_COUNT_TOWARD_POPULATION = c.getBoolean("BufferAltsCountTowardPopulation", true);
 		BUFFER_LFP_ENABLED = c.getBoolean("BufferLfpEnabled", true);
+		BUFFER_ALT_CREATE_LEVEL = c.getInt("BufferAltCreateLevel", 15);
 		MAIN_TOWN_LEVEL = c.getInt("MainTownLevel", 20);
 		WALK_MAX_DISTANCE = c.getInt("WalkMaxDistance", 9000);
 		NEWBIE_SPOT_MAX_PHANTOMS = c.getInt("NewbieSpotMaxPhantoms", 10);

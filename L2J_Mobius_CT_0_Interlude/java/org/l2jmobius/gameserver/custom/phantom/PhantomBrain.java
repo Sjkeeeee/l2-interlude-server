@@ -608,6 +608,17 @@ public class PhantomBrain
 	}
 	
 	/** Gatekeeper-style teleport next to another player. */
+	/** Stop following the party leader but stay in the party (buffer companion doing its own class quest or catching up). */
+	public void stopFollowingKeepParty()
+	{
+		_leader = null;
+		releaseTarget();
+		_walker.clear();
+		_prepared = false;
+		_state = State.TOWN;
+		_stateUntil = System.currentTimeMillis() + 3000L;
+	}
+
 	public void teleportNear(Player target)
 	{
 		_player.broadcastPacket(new MagicSkillUse(_player, _player, 2036, 1, 0, 0));
@@ -1206,9 +1217,22 @@ public class PhantomBrain
 				_player.standUp();
 			}
 			_townAfkUntil = 0;
-			if (PhantomBuffEngine.getInstance().doWaitingTownActivity(_player))
+			final PhantomBuffEngine.WaitFallback fb = PhantomBuffEngine.getInstance().chooseWaitFallback(_player);
+			if (fb == PhantomBuffEngine.WaitFallback.SAFE_FARM)
+			{
+				// Short safe activity: farm mobs 5+ levels below with own self-buffs and potions while the buffer is found.
+				if (goFarm(now))
+				{
+					return;
+				}
+			}
+			else if ((fb == PhantomBuffEngine.WaitFallback.SELL) && PhantomBuffEngine.getInstance().doWaitingTownActivity(_player))
 			{
 				_stateUntil = now + 5_000L;
+				return;
+			}
+			else if ((fb == PhantomBuffEngine.WaitFallback.CRAFT) && openLivingShop(now))
+			{
 				return;
 			}
 		}
@@ -1487,6 +1511,17 @@ public class PhantomBrain
 		if (PhantomConfig.BUFF_SYSTEM_ENABLED && !_player.isCastingNow())
 		{
 			PhantomBuffEngine.getInstance().tickPartyBuffs(_player, now);
+			// Followers (e.g. a young buffer companion) take the Newbie Helper buffs too while a guide is close.
+			final PhantomBuffEngine nb = PhantomBuffEngine.getInstance();
+			if (nb.needsNewbieBuff(_player) && !_player.isInCombat())
+			{
+				final org.l2jmobius.gameserver.entity.actor.Npc guide = nb.findNearbyGuide(_player, 300);
+				if (guide != null)
+				{
+					nb.requestNewbieSupport(_player, guide);
+				}
+			}
+			nb.maintainSelfBuffs(_player);
 		}
 		final Player leader = _leader;
 		final org.l2jmobius.gameserver.entity.groups.Party party = _player.getParty();
@@ -1868,7 +1903,7 @@ public class PhantomBrain
 						{
 							startReturn(now);
 						}
-						else if (!_player.isInParty())
+						else if (!_player.isInParty() && !buffs.isSafeFallback(_player))
 						{
 							// No buffer source: wait in town for a buffer partner (pairing) instead of hunting unbuffed.
 							startReturn(now);
@@ -1933,7 +1968,7 @@ public class PhantomBrain
 	private void attack(org.l2jmobius.gameserver.entity.actor.Creature mob, boolean mystic)
 	{
 		// Pre-pull gate: never start a fight unbuffed / without shots or potions (defending against an attacker is allowed).
-		if ((mob instanceof Monster gateMob) && !gateMob.isAttackingNow() && (gateMob.getTarget() != _player) && !_player.isInCombat() && (PhantomBuffEngine.getInstance().checkBeforePull(_player) != PhantomBuffEngine.PullBlock.NONE))
+		if ((mob instanceof Monster gateMob) && !gateMob.isAttackingNow() && (gateMob.getTarget() != _player) && !_player.isInCombat() && !safeFallbackPullAllowed(gateMob))
 		{
 			releaseTarget();
 			return;
@@ -2129,6 +2164,7 @@ public class PhantomBrain
 		double bestDist = Double.MAX_VALUE;
 		// Broke and without shots/potions: farm cheaper (not above own level) mobs until supplies can be bought.
 		final boolean careful = PhantomConfig.BUFF_SYSTEM_ENABLED && PhantomConfig.NEVER_FIGHT_UNBUFFED && (!PhantomBuffEngine.shotsOk(_player) || !PhantomBuffEngine.potionsOk(_player));
+		final boolean safeFallback = PhantomBuffEngine.getInstance().isSafeFallback(_player);
 		for (Monster mob : World.getVisibleObjectsInRange(_player, Monster.class, radius))
 		{
 			if (mob.isDead() || mob.isRaid() || mob.isRaidMinion() || !mob.isTargetable() || !mob.isAutoAttackable(_player) || _ignore.containsKey(mob.getObjectId()))
@@ -2136,6 +2172,10 @@ public class PhantomBrain
 				continue;
 			}
 			final int ml = mob.getLevel();
+			if (safeFallback && !PhantomBuffEngine.safeFallbackMob(ml, level))
+			{
+				continue;
+			}
 			if (careful && (ml > level))
 			{
 				continue;
@@ -2340,6 +2380,19 @@ public class PhantomBrain
 	
 	// ------------------------------------------------------------------ return / death
 	
+	/** Pre-pull gate, with the waiting safe fallback: low mobs (5+ levels below) when self-buffs and potions are up. */
+	private boolean safeFallbackPullAllowed(Monster mob)
+	{
+		final PhantomBuffEngine buffs = PhantomBuffEngine.getInstance();
+		final PhantomBuffEngine.PullBlock block = buffs.checkBeforePull(_player);
+		if (block == PhantomBuffEngine.PullBlock.NONE)
+		{
+			return true;
+		}
+		return ((block == PhantomBuffEngine.PullBlock.BUFFS) || (block == PhantomBuffEngine.PullBlock.NO_BUFFER)) && buffs.isSafeFallback(_player)
+			&& PhantomBuffEngine.safeFallbackMob(mob.getLevel(), _player.getLevel()) && buffs.selfBuffsAndPotionsOk(_player);
+	}
+
 	private void startReturn(long now)
 	{
 		releaseTarget();
