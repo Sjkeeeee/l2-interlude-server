@@ -568,17 +568,30 @@ public final class PhantomManager
 			}
 		}
 		player.setCurrentHpMp(player.getMaxHp(), player.getMaxMp());
+		player.getVariables().set(GEN_VAR, 2);
 		_created.incrementAndGet();
-		final String home = PhantomWorld.nearestTown(player.getRace(), player.getLevel(), player.getX(), player.getY());
-		enterWorld(player, home, true);
-		LOGGER.info("Phantoms: buffer companion " + player.getName() + " (" + base + ", lv1) created.");
-		return getBrain(player);
+		// Same as create(): the character is in the world after Player.create/addObject, so store it, leave the world and
+		// log in again from the database; otherwise enterWorld's spawnMe adds it a second time and World disconnects both copies.
+		final int objectId = player.getObjectId();
+		player.setOnlineStatus(true, false);
+		Disconnection.of(player).storeAndDelete();
+		final Player loaded = Player.load(objectId);
+		if (loaded == null)
+		{
+			return null;
+		}
+		final String home = PhantomWorld.nearestTown(loaded.getRace(), loaded.getLevel(), loaded.getX(), loaded.getY());
+		enterWorld(loaded, home, true);
+		LOGGER.info("Phantoms: buffer companion " + loaded.getName() + " (" + base + ", lv1) created.");
+		return getBrain(loaded);
 	}
 
 	/**
 	 * Brings a stored phantom character back into the world (used to restore a buffer companion after a restart).
 	 * @return its brain, or null
 	 */
+	private final Set<Integer> _restoring = ConcurrentHashMap.newKeySet();
+	
 	public PhantomBrain restoreStoredPhantom(int objectId)
 	{
 		final PhantomBrain online = _active.get(objectId);
@@ -590,6 +603,17 @@ public final class PhantomManager
 		{
 			return null;
 		}
+		// Already in the world (e.g. spawned by the normal stored-phantom resume): never load it a second time,
+		// otherwise World disconnects both copies ("Duplicate character") and the phantom disappears.
+		final Player alreadyOnline = org.l2jmobius.gameserver.entity.World.getPlayer(objectId);
+		if (alreadyOnline != null)
+		{
+			synchronized (_stored)
+			{
+				_stored.remove(Integer.valueOf(objectId));
+			}
+			return getBrain(alreadyOnline);
+		}
 		boolean stored;
 		synchronized (_stored)
 		{
@@ -599,14 +623,31 @@ public final class PhantomManager
 		{
 			return null;
 		}
-		final Player player = Player.load(objectId);
-		if (player == null)
+		if (!_restoring.add(objectId))
 		{
-			return null;
+			return null; // another thread is already loading this character
 		}
-		_restored.incrementAndGet();
-		final String home = PhantomWorld.nearestTown(player.getRace(), player.getLevel(), player.getX(), player.getY());
-		enterWorld(player, home, false);
+		final Player player;
+		try
+		{
+			final Player nowOnline = World.getPlayer(objectId);
+			if (nowOnline != null)
+			{
+				return getBrain(nowOnline);
+			}
+			player = Player.load(objectId);
+			if (player == null)
+			{
+				return null;
+			}
+			_restored.incrementAndGet();
+			final String home = PhantomWorld.nearestTown(player.getRace(), player.getLevel(), player.getX(), player.getY());
+			enterWorld(player, home, false);
+		}
+		finally
+		{
+			_restoring.remove(objectId);
+		}
 		return getBrain(player);
 	}
 
@@ -803,10 +844,21 @@ public final class PhantomManager
 		boolean fresh = false;
 		if (storedId != null)
 		{
-			player = Player.load(storedId);
-			if (player != null)
+			if (_restoring.add(storedId))
 			{
-				_restored.incrementAndGet();
+				player = (World.getPlayer(storedId) == null) ? Player.load(storedId) : null;
+				if (player != null)
+				{
+					_restored.incrementAndGet();
+				}
+				else
+				{
+					_restoring.remove(storedId);
+				}
+			}
+			if ((player == null) && (World.getPlayer(storedId) != null))
+			{
+				return; // restored concurrently as a buffer companion
 			}
 		}
 		if (player == null)
@@ -822,7 +874,17 @@ public final class PhantomManager
 		}
 		// Logs in where the character is (a new one at its race start point), home is the nearest town it may use.
 		final String home = PhantomWorld.nearestTown(player.getRace(), player.getLevel(), player.getX(), player.getY());
-		enterWorld(player, home, fresh);
+		try
+		{
+			enterWorld(player, home, fresh);
+		}
+		finally
+		{
+			if (storedId != null)
+			{
+				_restoring.remove(storedId);
+			}
+		}
 	}
 	
 	private static String randomTown()

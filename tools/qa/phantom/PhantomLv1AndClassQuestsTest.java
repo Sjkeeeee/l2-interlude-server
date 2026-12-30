@@ -211,6 +211,49 @@ public final class PhantomLv1AndClassQuestsTest
 		final PhantomClassQuestData.QuestStep q401c2 = PhantomClassQuestData.stepFor(401, 2);
 		check("Q00401 cond 2 hunts Trackers (20035/20042)", (q401c2 != null) && !q401c2.talk() && (q401c2.targetId() == 20035) && (q401c2.altTargetId() == 20042));
 		
+		// 8. Every class quest has scripted steps covering every cond its real script uses (startQuest => cond 1, plus every setCond(N)).
+		int scriptedQuests = 0;
+		boolean allCondsCovered = true;
+		for (QuestDef q : PhantomClassQuestData.allQuests().values())
+		{
+			final int qid = q.questId();
+			if (!PhantomClassQuestData.hasScriptedSteps(qid))
+			{
+				allCondsCovered = false;
+				System.err.println("Quest " + qid + " has no scripted steps");
+				continue;
+			}
+			scriptedQuests++;
+			final String src = Files.readString(questsDir.resolve(q.questName()).resolve(q.questName() + ".java"), StandardCharsets.UTF_8);
+			final Set<Integer> conds = new HashSet<>();
+			conds.add(1);
+			final java.util.regex.Matcher m = java.util.regex.Pattern.compile("setCond[\\s]*[\\(]?(\\d+)").matcher(src);
+			while (m.find())
+			{
+				conds.add(Integer.parseInt(m.group(1)));
+			}
+			final Set<Integer> covered = new HashSet<>();
+			for (PhantomClassQuestData.QuestStep st : PhantomClassQuestData.stepsOf(qid))
+			{
+				covered.add(st.cond());
+				if (st.targetIds().length == 0)
+				{
+					allCondsCovered = false;
+					System.err.println("Quest " + qid + " has a step without a target");
+				}
+			}
+			for (int c : conds)
+			{
+				if (!covered.contains(c))
+				{
+					allCondsCovered = false;
+					System.err.println("Quest " + qid + " has no step for cond " + c);
+				}
+			}
+		}
+		check("All 41 class quests have scripted per-stage steps", scriptedQuests == 41);
+		check("Scripted steps cover every cond used by each real quest script (incl. cond 1)", allCondsCovered);
+		
 		System.out.println("=== Lv1 & Class Quests Summary: " + _passed + " passed, " + _failed + " failed ===");
 		if (_failed > 0)
 		{

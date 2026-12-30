@@ -745,14 +745,19 @@ public final class PhantomClassQuestEngine
 			final QuestState st = player.getQuestState(quest.getName());
 			final boolean started = (st != null) && st.isStarted();
 			
-			// Scripted multi-stage quests (e.g. Q00211): do exactly the real step for the current cond.
+			// Scripted multi-stage quests: do exactly the real step for the current cond (and quest items).
 			if (started && PhantomClassQuestData.hasScriptedSteps(def.questId()))
 			{
-				final QuestStep step = PhantomClassQuestData.stepFor(def.questId(), st.getCond());
+				final QuestStep step = PhantomClassQuestData.stepFor(player, def.questId(), st.getCond());
 				if (step != null)
 				{
 					return advanceScriptedStep(player, quest, def, step, now);
 				}
+				warnMissingStep(def.questId(), st.getCond(), "no step matches this cond/items");
+			}
+			else if (started)
+			{
+				warnMissingStep(def.questId(), st.getCond(), "quest has no scripted steps");
 			}
 			
 			// If quest is started and a quest mob is right next to us (e.g. script-spawned!), fight it immediately
@@ -836,31 +841,51 @@ public final class PhantomClassQuestEngine
 			return true;
 		}
 		
+		private static final Set<String> MISSING_STEP_WARNED = ConcurrentHashMap.newKeySet();
+		
+		private static void warnMissingStep(int questId, int cond, String why)
+		{
+			if (MISSING_STEP_WARNED.add(questId + ":" + cond + ":" + why))
+			{
+				LOGGER.warning("Phantoms: class quest " + questId + " cond " + cond + ": " + why + "; falling back to the generic talk/hunt flow.");
+			}
+		}
+		
 		private boolean advanceScriptedStep(Player player, Quest quest, QuestDef def, QuestStep step, long now)
 		{
 			if (!step.talk())
 			{
-				Monster mob = ((_currentTarget != null) && ((_currentTarget.getId() == step.targetId()) || ((step.altTargetId() > 0) && (_currentTarget.getId() == step.altTargetId()))) && !_currentTarget.isDead() && _currentTarget.isSpawned())
-					? _currentTarget
-					: findStepMonster(player, step.targetId());
-				if ((mob == null) && (step.altTargetId() > 0))
+				final int[] ids = step.targetIds();
+				Monster mob = null;
+				if ((_currentTarget != null) && !_currentTarget.isDead() && _currentTarget.isSpawned() && contains(ids, _currentTarget.getId()))
 				{
-					mob = findStepMonster(player, step.altTargetId());
+					mob = _currentTarget;
 				}
-				else if ((step.altTargetId() > 0) && (mob.getId() != step.altTargetId()))
+				for (int id : ids)
 				{
-					// Prefer whichever of the two stage mob types is closer.
-					final Monster alt = findStepMonster(player, step.altTargetId());
-					if ((alt != null) && (player.calculateDistance2D(alt) < player.calculateDistance2D(mob)))
+					if (mob != null)
 					{
-						mob = alt;
+						break;
+					}
+					final Monster m = findStepMonster(player, id);
+					if ((m != null) && ((mob == null) || (player.calculateDistance2D(m) < player.calculateDistance2D(mob))))
+					{
+						mob = m;
 					}
 				}
 				if (mob != null)
 				{
 					return huntQuestMob(player, def, mob, now);
 				}
-				// Target dead and waiting for respawn: stay near its spawn instead of wandering off.
+				// Script-spawned target not present: go to where it appears and wait for it.
+				if ((step.spawnX() != 0) || (step.spawnY() != 0))
+				{
+					final Location at = new Location(step.spawnX(), step.spawnY(), step.spawnZ());
+					if (player.calculateDistance3D(at) > 600)
+					{
+						return travelTo(player, at, true, now);
+					}
+				}
 				return true;
 			}
 			

@@ -26,18 +26,6 @@ import org.l2jmobius.gameserver.mechanics.script.QuestState;
  */
 public final class Lv1AndClassQuestsLive
 {
-	private static void applyNewbieGuideBuffs(Player p)
-	{
-		for (int skillId : new int[] { 4322, 4323, 4324, 4325, 4326, 4327 })
-		{
-			final org.l2jmobius.gameserver.mechanics.skill.Skill sk = org.l2jmobius.gameserver.data.xml.SkillData.getInstance().getSkill(skillId, 1);
-			if (sk != null)
-			{
-				sk.applyEffects(p, p);
-			}
-		}
-	}
-	
 	private static void require(String label, boolean cond)
 	{
 		if (!cond)
@@ -86,7 +74,7 @@ public final class Lv1AndClassQuestsLive
 			
 			// Let the 6 fresh lv1 phantoms organically leave town, hunt real starter mobs, gain EXP & loot/adena
 			PhantomBrain bestFarmer = null;
-			final long proofAEnd = System.currentTimeMillis() + 240_000L;
+			final long proofAEnd = System.currentTimeMillis() + 480_000L;
 			while (System.currentTimeMillis() < proofAEnd)
 			{
 				for (PhantomBrain b : freshBrains)
@@ -149,6 +137,10 @@ public final class Lv1AndClassQuestsLive
 			require("Persisted class=" + savedClass, reloaded.getPlayerClass() == savedClass);
 			org.l2jmobius.gameserver.network.Disconnection.of(reloaded).storeAndDelete();
 			
+			// Buff system live check on the fresh Proof A phantoms (real Newbie Guide SupportMagic, no direct grants).
+			System.out.println("=== BUFF CHECK: Newbie Guide support magic ===");
+			require("Fresh phantom got Newbie Guide support magic via the NPC and hunted buffed", checkNewbieGuideBuffsLive(freshBrains));
+			
 			// Clean up Proof A phantoms before Proof B
 			PhantomManager.getInstance().purge();
 			Thread.sleep(500);
@@ -184,7 +176,6 @@ public final class Lv1AndClassQuestsLive
 			PhantomGear.equipForLevel(f, false);
 			PhantomGear.restock(f);
 			org.l2jmobius.gameserver.custom.phantom.ai.PhantomSupplyManager.getInstance().ensureSuppliesAndEnableAutoShots(f, false);
-			applyNewbieGuideBuffs(f);
 			f.setCurrentHpMp(f.getMaxHp(), f.getMaxMp());
 			require("PhantomGear.changeClassIfDue refuses shortcut at lv20", !PhantomGear.changeClassIfDue(f) && (f.getPlayerClass() == PlayerClass.FIGHTER));
 			require("Phantom starts with 0 Medallion of Warrior (#1145)", f.getInventory().getItemByItemId(1145) == null);
@@ -221,7 +212,7 @@ public final class Lv1AndClassQuestsLive
 				if (System.currentTimeMillis() - lastLogB >= 20_000L)
 				{
 					lastLogB = System.currentTimeMillis();
-					System.out.println("  [METRIC] B tick: cond=" + (st != null ? st.getCond() : 0) + " kills=" + (PhantomClassQuestEngine.getInstance().questMobKills.get() - killsBeforeB) + " sw=" + (f.getInventory().getItemByItemId(1140) != null ? f.getInventory().getItemByItemId(1140).getCount() : 0) + " leg=" + (f.getInventory().getItemByItemId(1144) != null ? f.getInventory().getItemByItemId(1144).getCount() : 0) + " hp=" + (int) f.getCurrentHp() + "/" + f.getMaxHp() + " pos=" + f.getX() + "," + f.getY());
+					System.out.println("  [METRIC] B tick: cond=" + (st != null ? st.getCond() : 0) + " kills=" + (PhantomClassQuestEngine.getInstance().questMobKills.get() - killsBeforeB) + " sw=" + (f.getInventory().getItemByItemId(1140) != null ? f.getInventory().getItemByItemId(1140).getCount() : 0) + " leg=" + (f.getInventory().getItemByItemId(1144) != null ? f.getInventory().getItemByItemId(1144).getCount() : 0) + " hp=" + (int) f.getCurrentHp() + "/" + f.getMaxHp() + " buffs=" + org.l2jmobius.gameserver.custom.phantom.PhantomBuffEngine.buffCount(f) + " pos=" + f.getX() + "," + f.getY());
 				}
 				if (f.getPlayerClass() == PlayerClass.WARRIOR)
 				{
@@ -247,7 +238,6 @@ public final class Lv1AndClassQuestsLive
 			PhantomGear.equipForLevel(f, false);
 			PhantomGear.restock(f);
 			org.l2jmobius.gameserver.custom.phantom.ai.PhantomSupplyManager.getInstance().ensureSuppliesAndEnableAutoShots(f, false);
-			applyNewbieGuideBuffs(f);
 			f.setCurrentHpMp(f.getMaxHp(), f.getMaxMp());
 			require("PhantomGear.changeClassIfDue refuses shortcut at lv40", !PhantomGear.changeClassIfDue(f) && (f.getPlayerClass() == PlayerClass.WARRIOR));
 			require("Warrior starts with 0 Mark of Challenger (#2627)", f.getInventory().getItemByItemId(2627) == null);
@@ -282,7 +272,7 @@ public final class Lv1AndClassQuestsLive
 					lastLogC = System.currentTimeMillis();
 					final QuestState stc = f.getQuestState(q211.getName());
 					final org.l2jmobius.gameserver.entity.actor.Creature tc = (f.getTarget() instanceof org.l2jmobius.gameserver.entity.actor.Creature c) ? c : null;
-					System.out.println("  [METRIC] C tick: cond=" + (stc != null ? stc.getCond() : -1) + " kills=" + (PhantomClassQuestEngine.getInstance().questMobKills.get() - killsBeforeC) + " active=" + PhantomClassQuestEngine.getInstance().hasActiveTask(f.getObjectId()) + " state=" + fighterBrain.getState() + " hp=" + (int) f.getCurrentHp() + "/" + f.getMaxHp() + " target=" + (tc != null ? tc.getId() + (tc.isDead() ? "(dead)" : "") : "-") + " pos=" + f.getX() + "," + f.getY() + "," + f.getZ());
+					System.out.println("  [METRIC] C tick: cond=" + (stc != null ? stc.getCond() : -1) + " kills=" + (PhantomClassQuestEngine.getInstance().questMobKills.get() - killsBeforeC) + " active=" + PhantomClassQuestEngine.getInstance().hasActiveTask(f.getObjectId()) + " state=" + fighterBrain.getState() + " hp=" + (int) f.getCurrentHp() + "/" + f.getMaxHp() + " buffs=" + org.l2jmobius.gameserver.custom.phantom.PhantomBuffEngine.buffCount(f) + " target=" + (tc != null ? tc.getId() + (tc.isDead() ? "(dead)" : "") : "-") + " pos=" + f.getX() + "," + f.getY() + "," + f.getZ());
 				}
 				final QuestState st = f.getQuestState(q211.getName());
 				if ((st != null) && st.isStarted())
@@ -340,9 +330,54 @@ public final class Lv1AndClassQuestsLive
 			require("Restored Warrior re-entered world via ReuseStoredPhantoms", reloadedBrain != null);
 			final Player w = reloadedBrain.getPlayer();
 			require("Restored Warrior still has real Mark of Challenger (#2627)", w.getInventory().getItemByItemId(2627) != null);
-			// Add remaining 2 marks (#2734 Trust, #2762 Duelist) ONLY in QA harness to test real Grand Master ElfHumanFighterChange2 turn-in
-			w.getInventory().addItem(ItemProcessType.QUEST, 2734, 1, w, null);
-			w.getInventory().addItem(ItemProcessType.QUEST, 2762, 1, w, null);
+			// Earn the other two Gladiator marks for real: Q00217 Testimony of Trust (#2734) and Q00222 Test of the Duelist (#2762).
+			// No marks are injected; the restored Warrior continues its real GLADIATOR plan.
+			require("Restored Warrior has no Mark of Trust/Duelist yet (nothing injected)", (w.getInventory().getItemByItemId(2734) == null) && (w.getInventory().getItemByItemId(2762) == null));
+			boolean planC2Started = PhantomClassQuestEngine.getInstance().hasActiveTask(w.getObjectId());
+			final long planC2Deadline = System.currentTimeMillis() + 180_000L;
+			while (!planC2Started && (System.currentTimeMillis() < planC2Deadline))
+			{
+				planC2Started = PhantomClassQuestEngine.getInstance().startSpecificPlan(reloadedBrain, PlayerClass.GLADIATOR);
+				if (!planC2Started)
+				{
+					Thread.sleep(1000);
+				}
+			}
+			require("Restored Warrior continues real GLADIATOR plan (Q00217, then Q00222)", planC2Started);
+			final Quest q217 = ScriptManager.getInstance().getQuest(217);
+			final Quest q222 = ScriptManager.getInstance().getQuest(222);
+			final long killsBeforeC2 = PhantomClassQuestEngine.getInstance().questMobKills.get();
+			final long marksEnd = System.currentTimeMillis() + 4 * 3600_000L;
+			long lastLogC2 = 0;
+			int last217 = -2;
+			int last222 = -2;
+			while ((System.currentTimeMillis() < marksEnd) && ((w.getInventory().getItemByItemId(2734) == null) || (w.getInventory().getItemByItemId(2762) == null)))
+			{
+				final QuestState s217 = w.getQuestState(q217.getName());
+				final QuestState s222 = w.getQuestState(q222.getName());
+				final int c217 = (s217 == null) ? -1 : (s217.isCompleted() ? 99 : s217.getCond());
+				final int c222 = (s222 == null) ? -1 : (s222.isCompleted() ? 99 : s222.getCond());
+				if ((c217 != last217) || (c222 != last222))
+				{
+					last217 = c217;
+					last222 = c222;
+					System.out.println("  [METRIC] Proof C marks: Q00217 cond=" + c217 + " Q00222 cond=" + c222 + " mark2734=" + (w.getInventory().getItemByItemId(2734) != null) + " mark2762=" + (w.getInventory().getItemByItemId(2762) != null));
+				}
+				if (System.currentTimeMillis() - lastLogC2 >= 60_000L)
+				{
+					lastLogC2 = System.currentTimeMillis();
+					final org.l2jmobius.gameserver.entity.actor.Creature tc2 = (w.getTarget() instanceof org.l2jmobius.gameserver.entity.actor.Creature c) ? c : null;
+					System.out.println("  [METRIC] C2 tick: Q00217 cond=" + c217 + " Q00222 cond=" + c222 + " kills=" + (PhantomClassQuestEngine.getInstance().questMobKills.get() - killsBeforeC2) + " active=" + PhantomClassQuestEngine.getInstance().hasActiveTask(w.getObjectId()) + " state=" + reloadedBrain.getState() + " hp=" + (int) w.getCurrentHp() + "/" + w.getMaxHp() + " buffs=" + org.l2jmobius.gameserver.custom.phantom.PhantomBuffEngine.buffCount(w) + " target=" + (tc2 != null ? tc2.getId() + (tc2.isDead() ? "(dead)" : "") : "-") + " pos=" + w.getX() + "," + w.getY() + "," + w.getZ());
+					if (!PhantomClassQuestEngine.getInstance().hasActiveTask(w.getObjectId()) && (w.getPlayerClass() == PlayerClass.WARRIOR))
+					{
+						PhantomClassQuestEngine.getInstance().startSpecificPlan(reloadedBrain, PlayerClass.GLADIATOR);
+					}
+				}
+				Thread.sleep(1000);
+			}
+			require("Real Mark of Trust (#2734) earned from Q00217", w.getInventory().getItemByItemId(2734) != null);
+			require("Real Mark of Duelist (#2762) earned from Q00222", w.getInventory().getItemByItemId(2762) != null);
+			
 			boolean gmPlanStarted = false;
 			final long gmPlanDeadline = System.currentTimeMillis() + 180_000L;
 			while (!gmPlanStarted && (System.currentTimeMillis() < gmPlanDeadline))

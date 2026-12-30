@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Map;
 
 import org.l2jmobius.gameserver.entity.actor.Player;
+import org.l2jmobius.gameserver.entity.item.instance.Item;
 import org.l2jmobius.gameserver.entity.actor.enums.player.PlayerClass;
 
 /**
@@ -181,73 +182,537 @@ public final class PhantomClassQuestData
 	}
 	
 	/**
-	 * One real step of a multi-stage class quest whose stages alternate between specific NPCs and specific quest monsters.
+	 * One real step of a multi-stage class quest: at a given cond (optionally narrowed by quest items held / not held),
+	 * either talk to a specific NPC (running the real dialog/events) or kill specific quest monsters.
 	 * @param cond quest cond this step applies to
-	 * @param talk true = talk to NPC {@code targetId} (running the real dialog/events); false = kill monster {@code targetId}
-	 * @param targetId NPC or monster id for this step
-	 * @param respawnMobId for script-spawned NPCs that despawn (e.g. Raldo): the monster whose death spawns that NPC again, 0 if permanent
-	 * @param spawnX/spawnY/spawnZ where {@code respawnMobId} lives, used to walk back there when it is dead and waiting to respawn
+	 * @param talk true = talk to NPC {@code targetIds[0]}; false = kill one of {@code targetIds}
+	 * @param targetIds NPC id, or the monster ids that advance this stage
+	 * @param respawnMobId for script-spawned NPCs/monsters: the monster whose death (or the NPC interaction) spawns the target again, 0 if permanent
+	 * @param spawnX/spawnY/spawnZ where the script-spawned target / respawnMobId lives, used to walk back there when it is not spawned
+	 * @param hasItems quest items the player must hold for this step to apply (item-driven quests that never change cond)
+	 * @param lacksItems quest items the player must not hold for this step to apply
+	 * @param countItem quest item whose count gates this step (0 = none)
+	 * @param countMin minimum count of countItem
+	 * @param countMax maximum count of countItem (Integer.MAX_VALUE = no upper bound)
 	 */
-	public record QuestStep(int cond, boolean talk, int targetId, int respawnMobId, int spawnX, int spawnY, int spawnZ, int altTargetId)
+	public record QuestStep(int cond, boolean talk, int[] targetIds, int respawnMobId, int spawnX, int spawnY, int spawnZ, int[] hasItems, int[] lacksItems, int countItem, int countMin, int countMax)
 	{
+		public int targetId()
+		{
+			return targetIds[0];
+		}
+		
+		public int altTargetId()
+		{
+			return (targetIds.length > 1) ? targetIds[1] : 0;
+		}
+		
+		public boolean matches(Player player)
+		{
+			for (int id : hasItems)
+			{
+				if (player.getInventory().getItemByItemId(id) == null)
+				{
+					return false;
+				}
+			}
+			for (int id : lacksItems)
+			{
+				if (player.getInventory().getItemByItemId(id) != null)
+				{
+					return false;
+				}
+			}
+			if (countItem > 0)
+			{
+				final Item it = player.getInventory().getItemByItemId(countItem);
+				final long c = (it == null) ? 0 : it.getCount();
+				if ((c < countMin) || (c > countMax))
+				{
+					return false;
+				}
+			}
+			return true;
+		}
+	}
+	
+	private static final int[] NONE = new int[0];
+	private static final int MAXC = Integer.MAX_VALUE;
+	
+	/** Kill one of {@code mobs} at this cond. */
+	private static QuestStep K(int cond, int... mobs)
+	{
+		return new QuestStep(cond, false, mobs, 0, 0, 0, 0, NONE, NONE, 0, 0, MAXC);
+	}
+	
+	/** Kill a script-spawned monster at this cond; if it is not spawned, go to (x,y,z) and wait for it. */
+	private static QuestStep KS(int cond, int mob, int x, int y, int z)
+	{
+		return new QuestStep(cond, false, new int[] { mob }, 0, x, y, z, NONE, NONE, 0, 0, MAXC);
+	}
+	
+	/** Talk to {@code npc} at this cond. */
+	private static QuestStep T(int cond, int npc)
+	{
+		return new QuestStep(cond, true, new int[] { npc }, 0, 0, 0, 0, NONE, NONE, 0, 0, MAXC);
+	}
+	
+	/** Talk to a script-spawned NPC; if it despawned, kill {@code respawnMob} (living at x,y,z) to spawn it again. */
+	private static QuestStep TS(int cond, int npc, int respawnMob, int x, int y, int z)
+	{
+		return new QuestStep(cond, true, new int[] { npc }, respawnMob, x, y, z, NONE, NONE, 0, 0, MAXC);
+	}
+	
+	/** Same step, only while the player holds all {@code has} and none of {@code lacks}. */
+	private static QuestStep when(QuestStep s, int[] has, int[] lacks)
+	{
+		return new QuestStep(s.cond(), s.talk(), s.targetIds(), s.respawnMobId(), s.spawnX(), s.spawnY(), s.spawnZ(), has, lacks, s.countItem(), s.countMin(), s.countMax());
+	}
+	
+	/** Same step, only while count(item) is within [min, max]. */
+	private static QuestStep count(QuestStep s, int item, int min, int max)
+	{
+		return new QuestStep(s.cond(), s.talk(), s.targetIds(), s.respawnMobId(), s.spawnX(), s.spawnY(), s.spawnZ(), s.hasItems(), s.lacksItems(), item, min, max);
 	}
 	
 	private static final Map<Integer, QuestStep[]> STEPS = new HashMap<>();
 	
 	static
 	{
-		// Q00211_TrialOfTheChallenger (real script flow):
-		// 1 kill Shyslassys -> 2 talk Kash -> 3 talk Martien (30645-02) -> 4 kill Gorr -> 5 talk Martien -> 6 kill Baraham
-		// -> 7 talk Raldo (spawned by Baraham's death, 100 s) -> 8 talk Filaur -> 9 kill Succubus Queen
-		// -> 10 talk Raldo (spawned by Succubus Queen's death) -> Mark of Challenger.
-		STEPS.put(211, new QuestStep[]
-		{
-			new QuestStep(1, false, 27110, 0, 0, 0, 0, 0),
-			new QuestStep(2, true, 30644, 0, 0, 0, 0, 0),
-			new QuestStep(3, true, 30645, 0, 0, 0, 0, 0),
-			new QuestStep(4, false, 27112, 0, 0, 0, 0, 0),
-			new QuestStep(5, true, 30645, 0, 0, 0, 0, 0),
-			new QuestStep(6, false, 27113, 0, 0, 0, 0, 0),
-			new QuestStep(7, true, 30646, 27113, 20898, 184689, -3358, 0),
-			new QuestStep(8, true, 30535, 0, 0, 0, 0, 0),
-			new QuestStep(9, false, 27114, 0, 0, 0, 0, 0),
-			new QuestStep(10, true, 30646, 27114, 176532, -185904, -3752, 0),
-		});
-		// Q00401_PathOfTheWarrior (real script flow):
-		// 1 talk Simplon -> 2 kill Trackers (20035/20042) for 10 Rusted Bronze Swords -> 3 talk Simplon -> 4 talk Auron
-		// -> 5 kill Poison Spiders / Arachnid Trackers (20038/20043) with Rusted Bronze Sword 3 for 20 legs -> 6 talk Auron -> Medallion.
-		STEPS.put(401, new QuestStep[]
-		{
-			new QuestStep(1, true, 30253, 0, 0, 0, 0, 0),
-			new QuestStep(2, false, 20035, 0, 0, 0, 0, 20042),
-			new QuestStep(3, true, 30253, 0, 0, 0, 0, 0),
-			new QuestStep(4, true, 30010, 0, 0, 0, 0, 0),
-			new QuestStep(5, false, 20038, 0, 0, 0, 0, 20043),
-			new QuestStep(6, true, 30010, 0, 0, 0, 0, 0),
-		});
+		registerSteps();
 	}
-	
-	/** @return the scripted step for {@code cond} of quest {@code questId}, or null when the quest has no scripted steps / cond. */
-	public static QuestStep stepFor(int questId, int cond)
+
+	private static void registerSteps()
 	{
-		final QuestStep[] steps = STEPS.get(questId);
-		if (steps == null)
-		{
-			return null;
-		}
-		for (QuestStep s : steps)
-		{
-			if (s.cond() == cond)
-			{
-				return s;
-			}
-		}
-		return null;
-	}
-	
-	public static boolean hasScriptedSteps(int questId)
-	{
-		return STEPS.containsKey(questId);
+		// Q00211 Trial of the Challenger
+		STEPS.put(211, new QuestStep[] {
+			K(1, 27110), T(2, 30644), T(3, 30645), K(4, 27112), T(5, 30645), K(6, 27113),
+			TS(7, 30646, 27113, 20898, 184689, -3358), T(8, 30535), K(9, 27114),
+			TS(10, 30646, 27114, 176532, -185904, -3752),
+		});
+		// Q00212 Trial of Duty (cond 2 needs the Old Knight Sword equipped)
+		STEPS.put(212, new QuestStep[] {
+			T(1, 30653), K(2, 20190, 20191, 27119), T(3, 30653), T(4, 30654), K(5, 20200), T(6, 30654),
+			K(7, 20144), TS(8, 30656, 20144, 0, 0, 0), T(9, 30654), T(10, 30655), K(11, 20582), T(12, 30655),
+			T(13, 30116), K(14, 20270), T(15, 30116), T(16, 30311), T(17, 30116), T(18, 30109),
+		});
+		// Q00213 Trial of the Seeker
+		STEPS.put(213, new QuestStep[] {
+			T(1, 30064), K(2, 20198), T(3, 30064), K(4, 20080, 20211, 20249, 20495), T(5, 30064), T(6, 30684),
+			T(7, 30064), T(8, 30684), K(9, 20158), T(10, 30684), T(11, 30715), T(12, 30526), T(13, 30715),
+			T(14, 30064), K(15, 20234, 20270, 20088, 20580), K(16, 20234, 20270, 20088, 20580), T(17, 30064),
+		});
+		// Q00214 Trial of the Scholar
+		STEPS.put(214, new QuestStep[] {
+			T(1, 30070), T(2, 30608), T(3, 30071), T(4, 30608), T(5, 30609), T(6, 30608), T(7, 30609),
+			T(8, 30608), T(9, 30071), T(10, 30608), K(11, 20580), T(12, 30608), T(13, 30070), T(14, 30461),
+			T(15, 30115),
+			count(K(16, 20235, 20279), 2697, 0, 1), count(K(16, 20068), 2695, 0, 4), count(K(16, 20269), 2696, 0, 4),
+			T(16, 30115),
+			T(17, 30115), T(18, 30461), T(19, 30610), T(20, 30111), T(21, 30609), T(22, 30111), T(23, 30230),
+			T(24, 30316), T(25, 30611),
+			when(T(26, 30103), new int[] { 2705 }, new int[] { 2707, 2710, 2714 }),
+			when(T(27, 30103), new int[] { 2705 }, new int[] { 2707, 2710, 2714 }),
+			when(T(26, 30458), new int[] { 2705 }, new int[] { 2711 }),
+			when(T(27, 30458), new int[] { 2705 }, new int[] { 2711 }),
+			when(K(26, 20554), new int[] { 2705 }, new int[] { 2708 }),
+			when(K(27, 20554), new int[] { 2705 }, new int[] { 2708 }),
+			when(T(26, 30608), new int[] { 2710 }, new int[] { 2714 }),
+			when(T(27, 30608), new int[] { 2710 }, new int[] { 2714 }),
+			T(26, 30612), T(27, 30612),
+			count(K(28, 20201), 2716, 0, 9), count(K(28, 20158), 2717, 0, 11), count(K(28, 20552), 2718, 0, 4),
+			count(K(28, 20567), 2719, 0, 4),
+			T(28, 30612), T(29, 30612), T(30, 30610), T(31, 30461),
+		});
+		// Q00215 Trial of the Pilgrim
+		STEPS.put(215, new QuestStep[] {
+			T(1, 30571), T(2, 30649), K(3, 27116), T(4, 30649), T(5, 30571), T(6, 30550),
+			when(T(7, 30650), NONE, new int[] { 2726 }), T(7, 30651),
+			when(T(8, 30650), new int[] { 2726 }, NONE), T(8, 30117),
+			T(9, 30036), K(10, 27117), T(11, 30036), T(12, 30362), K(13, 27118), T(14, 30652), T(15, 30362),
+			T(16, 30612), T(17, 30648),
+		});
+		// Q00216 Trial of the Guildsman (crafting of the Journeyman Ring / beads is required at cond 5)
+		STEPS.put(216, new QuestStep[] {
+			T(1, 30283), T(2, 30103), K(3, 20154, 20155, 20156), T(4, 30283),
+			when(T(5, 30210), new int[] { 3123 }, NONE),
+			when(T(5, 30688), new int[] { 3126 }, NONE),
+			when(count(K(5, 20079, 20080), 3128, 0, 29), new int[] { 3127 }, NONE),
+			when(T(5, 30210), new int[] { 3127 }, NONE),
+			when(T(5, 30210), new int[] { 3126 }, NONE),
+			when(count(K(5, 20168), 3130, 0, 69), new int[] { 3129 }, NONE),
+			when(count(K(5, 20083), 3131, 0, 69), new int[] { 3129 }, NONE),
+			when(count(K(5, 20200, 20201, 20202), 3132, 0, 69), new int[] { 3129 }, NONE),
+			when(count(K(5, 20267, 20268, 20269, 20270, 20271), 3133, 0, 69), new int[] { 3129 }, NONE),
+			when(T(5, 30210), new int[] { 3129 }, NONE),
+			when(T(5, 30298), new int[] { 3124 }, NONE),
+			when(count(K(5, 20080), 3136, 0, 69), new int[] { 3135 }, NONE),
+			when(T(5, 30298), new int[] { 3135 }, NONE),
+			T(5, 30103), T(6, 30103),
+		});
+		// Q00217 Testimony of Trust
+		STEPS.put(217, new QuestStep[] {
+			T(1, 30154),
+			when(K(2, 20019, 27121), NONE, new int[] { 2747 }),
+			when(K(2, 20044, 27120), NONE, new int[] { 2746 }),
+			T(3, 30154), T(4, 30358), T(5, 30464),
+			when(K(6, 20234), NONE, new int[] { 2742 }),
+			when(K(6, 20088), NONE, new int[] { 2741 }),
+			when(K(6, 20550), NONE, new int[] { 2740 }),
+			T(7, 30464), T(8, 30358), T(9, 30191), T(10, 30657), T(11, 30657),
+			when(T(12, 30565), new int[] { 2752 }, NONE),
+			when(T(12, 30531), new int[] { 2751 }, NONE),
+			T(13, 30515), K(14, 20553), T(15, 30515), T(16, 30565), T(17, 30531), T(18, 30621), K(19, 20213),
+			T(20, 30621), T(21, 30531), T(22, 30191), T(23, 30031),
+		});
+		// Q00218 Testimony of Life (cond 18 needs Talin's Spear equipped to kill the Unicorn of Eva)
+		STEPS.put(218, new QuestStep[] {
+			T(1, 30154), T(2, 30371), T(3, 30300),
+			count(K(4, 20550), 3161, 0, 9), count(K(4, 20176), 3163, 0, 19), count(K(4, 20082, 20084, 20086, 20087, 20088), 3162, 0, 19),
+			T(5, 30300), T(6, 30371), T(7, 30419), T(8, 30375),
+			count(K(9, 20233), 3164, 0, 19), count(K(9, 20145), 3165, 0, 19),
+			T(10, 30375), T(11, 30419), T(12, 30371), T(13, 30371), T(14, 30655), K(15, 20581, 20582), T(16, 30655),
+			T(17, 30371), K(18, 27077), T(19, 30371), T(20, 30154), T(21, 30460),
+		});
+		// Q00219 Testimony of Fate
+		STEPS.put(219, new QuestStep[] {
+			T(1, 30614), K(2, 20144), T(3, 30614), T(4, 30614), T(5, 30463),
+			count(K(6, 20202), 3180, 0, 9), count(K(6, 20192, 20193), 3181, 0, 9), count(K(6, 20158), 3178, 0, 9),
+			count(K(6, 20157, 20230, 20232, 20234), 3182, 0, 9), count(K(6, 20233), 3179, 0, 9),
+			T(7, 30463), T(8, 30614), T(9, 30476), TS(10, 30613, 0, 0, 0, 0), T(11, 30114), T(12, 30210), T(13, 30476),
+			T(14, 30476), T(15, 30358), T(16, 30419),
+			when(T(17, 31845), NONE, new int[] { 3193, 3198 }),
+			when(count(K(17, 20554), 3194, 0, 9), new int[] { 3193 }, NONE),
+			when(count(K(17, 20582), 3197, 0, 9), new int[] { 3193 }, NONE),
+			when(count(K(17, 20270), 3196, 0, 9), new int[] { 3193 }, NONE),
+			when(count(K(17, 20600), 3195, 0, 9), new int[] { 3193 }, NONE),
+			when(T(17, 31845), new int[] { 3193 }, NONE),
+			when(T(17, 31850), NONE, new int[] { 3199, 3201 }),
+			when(K(17, 27079), new int[] { 3199 }, NONE),
+			when(T(17, 31850), new int[] { 3199 }, NONE),
+			T(17, 30419), T(18, 30358),
+		});
+		// Q00220 Testimony of Glory
+		STEPS.put(220, new QuestStep[] {
+			count(K(1, 20192), 3206, 0, 9), count(K(1, 20550), 3207, 0, 9), count(K(1, 20563), 3205, 0, 9),
+			T(2, 30514), T(3, 30642),
+			when(T(4, 30515), NONE, new int[] { 3211, 3228, 3223, 3221 }),
+			when(T(4, 30615), new int[] { 3228 }, NONE),
+			when(K(4, 27080), new int[] { 3223 }, NONE),
+			when(K(4, 27081), new int[] { 3223 }, NONE),
+			when(T(4, 30615), new int[] { 3221, 3222 }, NONE),
+			when(T(4, 30615), new int[] { 3223 }, NONE),
+			when(T(4, 30515), new int[] { 3211 }, new int[] { 3212, 3229, 3225 }),
+			when(T(4, 30616), new int[] { 3229 }, NONE),
+			when(count(K(4, 27082), 3224, 0, 3), new int[] { 3225 }, NONE),
+			when(T(4, 30616), new int[] { 3225 }, NONE),
+			when(T(4, 30501), NONE, new int[] { 3214, 3230, 3233, 3213 }),
+			when(T(4, 30619), new int[] { 3230 }, NONE),
+			when(count(K(4, 20234), 3234, 0, 29), new int[] { 3233 }, NONE),
+			when(T(4, 30619), new int[] { 3233 }, NONE),
+			when(T(4, 30501), new int[] { 3213 }, new int[] { 3214, 3231, 3227 }),
+			when(T(4, 30617), new int[] { 3231 }, NONE),
+			when(count(K(4, 27083), 3226, 0, 1), new int[] { 3227 }, NONE),
+			when(T(4, 30617), new int[] { 3227 }, NONE),
+			when(T(4, 30501), new int[] { 3214 }, new int[] { 3215 }),
+			when(T(4, 30618), new int[] { 3232 }, NONE),
+			T(4, 30501),
+			T(5, 30642),
+			count(K(6, 20583, 20584, 20585, 20586, 20587, 20588), 3219, 0, 19),
+			count(K(6, 20601, 20602), 3218, 0, 19),
+			T(7, 30642), T(8, 30571), K(9, 20778, 20779, 27086), T(10, 30571), T(11, 30565),
+		});
+		// Q00221 Testimony of Prosperity (cond 1 contributions, cond 7 craft the Key of Titan)
+		STEPS.put(221, new QuestStep[] {
+			when(T(1, 30531), NONE, new int[] { 3246 }),
+			when(T(1, 30517), new int[] { 3247 }, NONE),
+			when(T(1, 30532), new int[] { 3252 }, NONE),
+			when(T(1, 30519), new int[] { 3248 }, NONE),
+			when(T(1, 30533), new int[] { 3253 }, NONE),
+			when(T(1, 30553), new int[] { 3249 }, NONE),
+			when(T(1, 30533), new int[] { 3254 }, NONE),
+			when(T(1, 30554), new int[] { 3250 }, NONE),
+			when(T(1, 30534), new int[] { 3257 }, NONE),
+			when(T(1, 30556), new int[] { 3251 }, NONE),
+			when(T(1, 30535), new int[] { 3256 }, NONE),
+			when(T(1, 30531), new int[] { 3258, 3259, 3260, 3261, 3262 }, NONE),
+			when(T(1, 30466), NONE, new int[] { 3264, 3267 }),
+			when(count(K(1, 20223, 20154, 20155, 20156), 3265, 0, 19), new int[] { 3264 }, NONE),
+			when(count(K(1, 20228), 3266, 0, 9), new int[] { 3264 }, NONE),
+			when(T(1, 30466), new int[] { 3264 }, NONE),
+			when(T(1, 30555), NONE, new int[] { 3263 }),
+			when(T(1, 30368), NONE, new int[] { 3244 }),
+			when(T(1, 30597), NONE, new int[] { 3242 }),
+			when(T(1, 30620), NONE, new int[] { 3243 }),
+			T(1, 30536),
+			T(2, 30104), T(3, 30104), T(4, 30621), T(5, 30622), T(6, 30621),
+			count(K(7, 20157, 20230, 20232, 20234), 3273, 0, 19), count(K(7, 20231), 3274, 0, 9), count(K(7, 20233), 3275, 0, 9),
+			T(7, 30622), T(8, 30622), T(9, 30104),
+		});
+		// Q00222 Test of the Duelist
+		STEPS.put(222, new QuestStep[] {
+			T(1, 30623),
+			count(K(2, 20085), 2768, 0, 9), count(K(2, 20090), 2769, 0, 9), count(K(2, 20234), 2770, 0, 9),
+			count(K(2, 20202), 2771, 0, 9), count(K(2, 20270), 2772, 0, 9), count(K(2, 20552), 2773, 0, 9),
+			count(K(2, 20582), 2774, 0, 9), count(K(2, 20564), 2775, 0, 9), count(K(2, 20601), 2776, 0, 9),
+			count(K(2, 20602), 2777, 0, 9),
+			T(3, 30623),
+			count(K(4, 20214), 2779, 0, 2), count(K(4, 20217), 2780, 0, 2), count(K(4, 20604), 2783, 0, 2),
+			count(K(4, 20554), 2781, 0, 2), count(K(4, 20588), 2782, 0, 2),
+			T(5, 30623),
+		});
+		// Q00223 Test of the Champion
+		STEPS.put(223, new QuestStep[] {
+			T(1, 30625), K(2, 20780), T(3, 30625), T(4, 30624), T(5, 30093),
+			count(K(6, 20145, 27088), 3287, 0, 29), count(K(6, 20158), 3288, 0, 29), count(K(6, 20553), 3289, 0, 29),
+			T(7, 30093), T(8, 30624), T(9, 30196), K(10, 20551, 27089), T(11, 30196),
+			K(12, 20577, 20578, 20579, 20580, 20581, 20582), T(13, 30196), T(14, 30624),
+		});
+		// Q00224 Test of Sagittarius
+		STEPS.put(224, new QuestStep[] {
+			T(1, 30626), T(2, 30653), K(3, 20090), T(4, 30626), T(5, 30514), K(6, 20270), T(7, 30514), T(8, 30626),
+			T(9, 30717),
+			when(K(10, 20234), NONE, new int[] { 3303 }), when(K(10, 20233), NONE, new int[] { 3304 }),
+			when(K(10, 20551), NONE, new int[] { 3302 }), when(K(10, 20563), NONE, new int[] { 3305 }),
+			T(11, 30717), T(12, 30626), K(13, 20577, 20578, 20579, 20580, 20581, 20582, 27090), T(14, 30626),
+		});
+		// Q00225 Test of the Searcher
+		STEPS.put(225, new QuestStep[] {
+			T(1, 30291), T(2, 30728), K(3, 20781), T(4, 30728), K(5, 27092, 27093), T(6, 30728), T(7, 30291),
+			T(8, 30420), T(9, 30420), K(10, 20555), T(11, 30420), T(12, 30729), T(13, 30730),
+			K(14, 20144, 20551), T(15, 30729), T(16, 30627), TS(17, 30628, 0, 10098, 157287, -2406), T(18, 30291), T(19, 30690),
+		});
+		// Q00226 Test of the Healer
+		STEPS.put(226, new QuestStep[] {
+			T(1, 30428), KS(2, 27134, -93254, 147559, -2679), T(3, 30428), T(4, 30424), T(5, 30659),
+			when(T(6, 30660), NONE, new int[] { 2812 }),
+			T(6, 30658), T(7, 30660), T(8, 30659), T(9, 30327), T(10, 30674),
+			KS(11, 27123, -97441, 106585, -3405), T(12, 30674),
+			T(13, 30662), K(13, 27124), K(14, 27124),
+			T(15, 30663), K(15, 27125), K(16, 27125),
+			T(17, 30664), K(17, 27126, 27127), K(18, 27126, 27127),
+			T(19, 30674), T(20, 30674), T(21, 30665), T(22, 30473), T(23, 30473),
+		});
+		// Q00227 Test of the Reformer
+		STEPS.put(227, new QuestStep[] {
+			K(1, 27099), K(2, 27128), T(3, 30118), T(4, 30666), T(5, 30668), K(6, 27129), T(7, 30668),
+			K(8, 27130), T(9, 30668), T(10, 30666), T(11, 30667), KS(12, 27131, -9382, -89852, -2333),
+			T(13, 30669), T(14, 30670), KS(15, 27132, 126019, -179983, -1781), T(16, 30670), T(17, 30667),
+			K(18, 20022, 20100, 20102, 20104, 20404), T(19, 30667), T(20, 30118),
+		});
+		// Q00228 Test of the Magus
+		STEPS.put(228, new QuestStep[] {
+			T(1, 30391), T(2, 30612), K(3, 27095, 27096, 27097), T(4, 30629),
+			when(T(5, 30411), NONE, new int[] { 2860, 2857 }),
+			when(count(K(5, 27098), 2849, 0, 4), new int[] { 2860 }, NONE),
+			when(T(5, 30411), new int[] { 2860 }, NONE),
+			when(T(5, 30413), NONE, new int[] { 2862, 2856 }),
+			when(count(K(5, 20157, 20230, 20231, 20232, 20234), 2848, 0, 19), new int[] { 2862 }, NONE),
+			when(T(5, 30413), new int[] { 2862 }, NONE),
+			when(T(5, 30412), NONE, new int[] { 2861, 2858 }),
+			when(K(5, 20145), new int[] { 2861 }, NONE),
+			when(T(5, 30412), new int[] { 2861 }, NONE),
+			when(T(5, 30409), NONE, new int[] { 2863, 2859 }),
+			when(K(5, 20564, 20565, 20566), new int[] { 2863 }, NONE),
+			when(T(5, 30409), new int[] { 2863 }, NONE),
+			T(5, 30629), T(6, 30629),
+		});
+		// Q00229 Test of Witchcraft
+		STEPS.put(229, new QuestStep[] {
+			T(1, 30098),
+			when(T(2, 30110), NONE, new int[] { 3310 }),
+			when(count(K(2, 20557), 3311, 0, 19), new int[] { 3310 }, NONE),
+			when(count(K(2, 20565), 3313, 0, 19), new int[] { 3310 }, NONE),
+			when(count(K(2, 20577, 20578, 20579, 20580, 20581, 20582), 3312, 0, 19), new int[] { 3310 }, NONE),
+			when(T(2, 30110), new int[] { 3310 }, NONE),
+			when(T(2, 30063), NONE, new int[] { 3314, 3319 }),
+			when(K(2, 27099), new int[] { 3314 }, NONE),
+			when(T(2, 30314), NONE, new int[] { 3315 }),
+			when(K(2, 27100), new int[] { 3315 }, NONE),
+			when(T(2, 30435), NONE, new int[] { 3316 }),
+			when(T(2, 30476), new int[] { 3316 }, NONE),
+			T(2, 30110),
+			T(3, 30630), KS(4, 27101, 70381, 109638, -3726), T(5, 30630),
+			when(T(6, 30417), NONE, new int[] { 3327 }),
+			when(T(6, 30188), new int[] { 3327 }, NONE),
+			when(count(K(6, 20601, 20602), 3329, 0, 19), new int[] { 3328 }, NONE),
+			when(T(6, 30188), new int[] { 3328 }, NONE),
+			when(T(6, 30631), new int[] { 3330 }, NONE),
+			T(6, 30110), T(7, 30632), T(8, 30633), KS(9, 27101, 13395, 169807, -3708), T(10, 30630),
+		});
+		// Q00230 Test of the Summoner (six servitor duels; crystals are exchanged at the summoner NPCs)
+		STEPS.put(230, new QuestStep[] {
+			T(1, 30063),
+			T(2, 30635), T(2, 30636), T(2, 30637), T(2, 30638), T(2, 30639), T(2, 30640),
+			K(2, 27102, 27103, 27104, 27105, 27106, 27107),
+			T(3, 30635), T(4, 30634),
+		});
+		// Q00231 Test of the Maestro
+		STEPS.put(231, new QuestStep[] {
+			when(T(1, 30533), NONE, new int[] { 2864, 2868, 2869, 2870 }),
+			when(T(1, 30556), new int[] { 2868 }, NONE),
+			when(T(1, 30671), NONE, new int[] { 2869, 2870 }),
+			when(K(1, 27133), new int[] { 2869 }, NONE),
+			when(T(1, 30533), new int[] { 2870 }, NONE),
+			when(T(1, 30536), NONE, new int[] { 2866, 2871, 2872, 2916 }),
+			when(T(1, 30672), NONE, new int[] { 2872, 2916 }),
+			when(T(1, 30536), new int[] { 2872 }, NONE),
+			when(T(1, 30535), NONE, new int[] { 2865, 2873, 2874 }),
+			when(T(1, 30673), new int[] { 2873 }, NONE),
+			when(T(1, 30535), new int[] { 2874 }, NONE),
+			T(1, 30533), T(2, 30531),
+		});
+		// Q00232 Test of the Lord
+		STEPS.put(232, new QuestStep[] {
+			T(1, 30566), T(1, 30567), T(1, 30568), T(1, 30641), T(1, 30642), T(1, 30558), T(1, 30564), T(1, 30515),
+			T(2, 30565), T(3, 30649), K(4, 20778), T(5, 30649), T(6, 30643), T(7, 30565),
+		});
+		// Q00233 Test of the War Spirit
+		STEPS.put(233, new QuestStep[] {
+			when(T(1, 30630), NONE, new int[] { 2883 }),
+			when(T(1, 30507), new int[] { 2883 }, NONE),
+			when(K(1, 20213, 20214, 20215), new int[] { 2902 }, NONE),
+			when(T(1, 30507), new int[] { 2902 }, NONE),
+			when(T(1, 30030), NONE, new int[] { 2903, 2904 }),
+			when(T(1, 30682), new int[] { 2903 }, NONE),
+			when(K(1, 20089, 20090), new int[] { 2888 }, NONE),
+			when(T(1, 30682), new int[] { 2888 }, NONE),
+			when(T(1, 30515), NONE, new int[] { 2895 }),
+			when(K(1, 27108), new int[] { 2895 }, NONE),
+			when(T(1, 30515), new int[] { 2895 }, NONE),
+			T(1, 30436), T(2, 30649), K(3, 20601, 20602), T(4, 30649), T(5, 30649),
+		});
+		// Q00401 Path of the Warrior
+		STEPS.put(401, new QuestStep[] {
+			T(1, 30253), K(2, 20035, 20042), T(3, 30253), T(4, 30010), K(5, 20038, 20043), T(6, 30010),
+		});
+		// Q00402 Path of the Human Knight (item-driven, cond stays 1)
+		STEPS.put(402, new QuestStep[] {
+			when(T(1, 30332), NONE, new int[] { 1162, 1168 }),
+			when(count(K(1, 20775), 1169, 0, 9), new int[] { 1168 }, NONE),
+			when(count(T(1, 30332), 1169, 10, MAXC), new int[] { 1168 }, NONE),
+			when(T(1, 30289), NONE, new int[] { 1163, 1170 }),
+			when(count(K(1, 27024), 1171, 0, 11), new int[] { 1170 }, NONE),
+			when(count(T(1, 30289), 1171, 12, MAXC), new int[] { 1170 }, NONE),
+			when(T(1, 30379), NONE, new int[] { 1164, 1172 }),
+			when(count(K(1, 20038, 20043, 20050), 1173, 0, 19), new int[] { 1172 }, NONE),
+			when(count(T(1, 30379), 1173, 20, MAXC), new int[] { 1172 }, NONE),
+			when(T(1, 30037), NONE, new int[] { 1165, 1174 }),
+			when(count(K(1, 20030, 20027, 20024), 1175, 0, 19), new int[] { 1174 }, NONE),
+			when(count(T(1, 30037), 1175, 20, MAXC), new int[] { 1174 }, NONE),
+			when(T(1, 30039), NONE, new int[] { 1166, 1176 }),
+			when(count(K(1, 20103, 20106, 20108), 1177, 0, 19), new int[] { 1176 }, NONE),
+			when(count(T(1, 30039), 1177, 20, MAXC), new int[] { 1176 }, NONE),
+			when(T(1, 30031), NONE, new int[] { 1167, 1178 }),
+			when(count(K(1, 20404), 1179, 0, 9), new int[] { 1178 }, NONE),
+			when(count(T(1, 30031), 1179, 10, MAXC), new int[] { 1178 }, NONE),
+			when(T(1, 30417), new int[] { 1162, 1163, 1164 }, NONE),
+		});
+		// Q00403 Path of the Rogue
+		STEPS.put(403, new QuestStep[] {
+			T(1, 30425), K(2, 20051, 20042, 20060), T(3, 30425), T(4, 30379), K(5, 27038), T(6, 30379),
+		});
+		// Q00404 Path of the Human Wizard
+		STEPS.put(404, new QuestStep[] {
+			T(1, 30411), K(2, 20359), T(3, 30411), T(4, 30412), T(5, 30410), T(6, 30412), T(7, 30413),
+			K(8, 27030), T(9, 30413), T(10, 30409), K(11, 20021), T(12, 30409), T(13, 30391),
+		});
+		// Q00405 Path of the Human Cleric
+		STEPS.put(405, new QuestStep[] {
+			when(T(1, 30253), NONE, new int[] { 1195 }),
+			when(T(1, 30333), new int[] { 1195 }, new int[] { 1196, 1199 }),
+			when(K(1, 20029, 20026), new int[] { 1199 }, NONE),
+			when(T(1, 30333), new int[] { 1198 }, NONE),
+			when(T(1, 30030), new int[] { 1195 }, new int[] { 1194 }),
+			T(1, 30333), T(1, 30030),
+			T(2, 30022), T(3, 30408), T(4, 30017), T(5, 30408), T(6, 30022),
+		});
+		// Q00406 Path of the Elven Knight
+		STEPS.put(406, new QuestStep[] {
+			K(1, 20060), T(2, 30327), T(3, 30317), K(4, 20782), T(5, 30317), T(6, 30327),
+		});
+		// Q00407 Path of the Elven Scout
+		STEPS.put(407, new QuestStep[] {
+			T(1, 30337), K(2, 20053, 27031), T(3, 30337), T(4, 30426), K(5, 20053, 27031), T(6, 30426),
+			T(7, 30337), T(8, 30328),
+		});
+		// Q00408 Path of the Elven Wizard (item-driven)
+		STEPS.put(408, new QuestStep[] {
+			when(T(1, 30414), NONE, new int[] { 1220, 1218, 1272 }),
+			when(T(1, 30157), new int[] { 1218 }, NONE),
+			when(count(K(1, 20466), 1219, 0, 4), new int[] { 1272 }, NONE),
+			when(count(T(1, 30157), 1219, 5, MAXC), new int[] { 1272 }, NONE),
+			when(T(1, 30414), new int[] { 1220 }, new int[] { 1221, 1222, 1273 }),
+			when(T(1, 30371), new int[] { 1222 }, NONE),
+			when(count(K(1, 20019), 1223, 0, 4), new int[] { 1273 }, NONE),
+			when(count(T(1, 30371), 1223, 5, MAXC), new int[] { 1273 }, NONE),
+			when(T(1, 30414), new int[] { 1220, 1221 }, new int[] { 1226, 1224, 1274 }),
+			when(T(1, 30423), new int[] { 1224 }, NONE),
+			when(count(K(1, 20047), 1225, 0, 1), new int[] { 1274 }, NONE),
+			when(count(T(1, 30423), 1225, 2, MAXC), new int[] { 1274 }, NONE),
+			when(T(1, 30414), new int[] { 1220, 1221, 1226 }, NONE),
+		});
+		// Q00409 Path of the Elven Oracle
+		STEPS.put(409, new QuestStep[] {
+			T(1, 30293), KS(2, 27032, -92319, 154235, -3284), KS(2, 27033, -92361, 154190, -3284), KS(2, 27034, -92375, 154278, -3278),
+			T(3, 30424), T(4, 30428), KS(4, 27035, -93194, 147587, -2672), T(5, 30428), T(6, 30424), T(7, 30293),
+		});
+		// Q00410 Path of the Palus Knight
+		STEPS.put(410, new QuestStep[] {
+			K(1, 20049), T(2, 30329), T(3, 30422), K(4, 20043, 20038), T(5, 30422), T(6, 30329),
+		});
+		// Q00411 Path of the Assassin
+		STEPS.put(411, new QuestStep[] {
+			T(1, 30419), T(2, 30382), K(3, 20369), T(4, 30382), K(5, 20369), T(6, 30419), T(7, 30416),
+		});
+		// Q00412 Path of the Dark Wizard (item-driven)
+		STEPS.put(412, new QuestStep[] {
+			when(T(1, 30415), NONE, new int[] { 1253, 1277 }),
+			when(count(K(1, 20015), 1257, 0, 2), new int[] { 1277 }, NONE),
+			when(count(T(1, 30415), 1257, 3, MAXC), new int[] { 1277 }, NONE),
+			when(T(1, 30418), NONE, new int[] { 1255, 1278 }),
+			when(count(K(1, 20022, 20517, 20518), 1259, 0, 1), new int[] { 1278 }, NONE),
+			when(count(T(1, 30418), 1259, 2, MAXC), new int[] { 1278 }, NONE),
+			when(T(1, 30419), NONE, new int[] { 1256, 1279 }),
+			when(count(K(1, 20045), 1260, 0, 2), new int[] { 1279 }, NONE),
+			when(count(T(1, 30419), 1260, 3, MAXC), new int[] { 1279 }, NONE),
+			when(T(1, 30421), new int[] { 1253, 1255, 1256 }, NONE),
+		});
+		// Q00413 Path of the Shillien Oracle
+		STEPS.put(413, new QuestStep[] {
+			T(1, 30377), K(2, 20776), T(3, 30377), T(4, 30375), K(5, 20457, 20458, 20514, 20515), T(6, 30375), T(7, 30330),
+		});
+		// Q00414 Path of the Orc Raider
+		STEPS.put(414, new QuestStep[] {
+			K(1, 20320, 27045), T(2, 30570), K(3, 27054), T(4, 30501), T(5, 31978), K(6, 27320), T(7, 31978),
+		});
+		// Q00415 Path of the Orc Monk
+		STEPS.put(415, new QuestStep[] {
+			T(1, 30590), K(2, 20479), T(3, 30590), K(4, 20478), T(5, 30590), K(6, 20415), T(7, 30590), T(8, 30587),
+			T(9, 30501), T(10, 30591), K(11, 20014, 20017, 20024, 20359), T(12, 30591), T(13, 30501),
+			T(14, 32056), K(15, 20478, 20476), T(16, 32056), K(17, 21118), T(18, 32056), T(19, 32056), T(20, 31979),
+		});
+		// Q00416 Path of the Orc Shaman
+		STEPS.put(416, new QuestStep[] {
+			K(1, 20479, 20478, 20415), T(2, 30585), T(3, 30592), T(4, 30585),
+			T(5, 30502), K(6, 20335), T(7, 30502), T(8, 30593), K(9, 20038, 20043, 27056), T(10, 30593), T(11, 30502),
+			T(12, 31979), T(13, 32057), K(14, 27319), T(15, 32090), K(16, 27319), T(17, 32090), K(18, 27319),
+			T(19, 32090), T(20, 32057), T(21, 31979),
+		});
+		// Q00417 Path of the Scavenger (honey jars / beads need spoil)
+		STEPS.put(417, new QuestStep[] {
+			T(1, 30519),
+			when(T(2, 30517), new int[] { 1648 }, NONE),
+			when(T(2, 30525), new int[] { 1647 }, NONE),
+			when(T(2, 30538), new int[] { 1649 }, NONE),
+			T(3, 30519), T(4, 30556), K(5, 20777, 27058), T(6, 30556), K(7, 20403, 20508), T(8, 30556),
+			T(9, 30316), T(10, 30557), T(11, 30316), T(12, 31958),
+		});
+		// Q00418 Path of the Artisan
+		STEPS.put(418, new QuestStep[] {
+			K(1, 20389, 20390), T(2, 30527), T(3, 30317), T(4, 30298), K(5, 20017), T(6, 30298), T(7, 30317),
+			T(8, 32052), T(9, 31963), T(10, 31963), T(11, 31963), T(12, 31956),
+		});
 	}
 	
 	private PhantomClassQuestData()
@@ -382,5 +847,53 @@ public final class PhantomClassQuestData
 			}
 		}
 		return null;
+	}
+
+	/** @return true when the quest has scripted per-cond steps. */
+	public static boolean hasScriptedSteps(int questId)
+	{
+		return STEPS.containsKey(questId);
+	}
+
+	/** @return the first scripted step for {@code cond} of quest {@code questId}, or null. */
+	public static QuestStep stepFor(int questId, int cond)
+	{
+		final QuestStep[] steps = STEPS.get(questId);
+		if (steps == null)
+		{
+			return null;
+		}
+		for (QuestStep s : steps)
+		{
+			if (s.cond() == cond)
+			{
+				return s;
+			}
+		}
+		return null;
+	}
+
+	/** @return the scripted step for the player's current cond and quest items, or null. */
+	public static QuestStep stepFor(Player player, int questId, int cond)
+	{
+		final QuestStep[] steps = STEPS.get(questId);
+		if ((steps == null) || (player == null))
+		{
+			return null;
+		}
+		for (QuestStep s : steps)
+		{
+			if ((s.cond() == cond) && s.matches(player))
+			{
+				return s;
+			}
+		}
+		return null;
+	}
+
+	public static QuestStep[] stepsOf(int questId)
+	{
+		final QuestStep[] steps = STEPS.get(questId);
+		return (steps == null) ? new QuestStep[0] : steps.clone();
 	}
 }
