@@ -1,0 +1,1294 @@
+{
+  "version": 1,
+  "bands": [
+    {
+      "band": "20-39",
+      "minLevel": 20,
+      "maxLevel": 39,
+      "partyTypes": {
+        "WARRIOR_PARTY": [
+          {
+            "skillId": 1204,
+            "skillLevel": 2,
+            "minCharLevel": 30,
+            "casterClass": "Cleric",
+            "priority": 100,
+            "name": "Wind Walk"
+          },
+          {
+            "skillId": 1068,
+            "skillLevel": 2,
+            "minCharLevel": 20,
+            "casterClass": "Cleric",
+            "priority": 95,
+            "name": "Might"
+          },
+          {
+            "skillId": 1040,
+            "skillLevel": 2,
+            "minCharLevel": 25,
+            "casterClass": "Cleric",
+            "priority": 92,
+            "name": "Shield"
+          },
+          {
+            "skillId": 1077,
+            "skillLevel": 1,
+            "minCharLevel": 25,
+            "casterClass": "Cleric",
+            "priority": 90,
+            "name": "Focus"
+          },
+          {
+            "skillId": 1035,
+            "skillLevel": 1,
+            "minCharLevel": 25,
+            "casterClass": "Cleric",
+            "priority": 85,
+            "name": "Mental Shield"
+          },
+          {
+            "skillId": 1268,
+            "skillLevel": 1,
+            "minCharLevel": 30,
+            "casterClass": "ShillienOracle",
+            "priority": 88,
+            "name": "Vampiric Rage"
+          }
+        ],
+        "MAGE_PARTY": [
+          {
+            "skillId": 1204,
+            "skillLevel": 2,
+            "minCharLevel": 30,
+            "casterClass": "Cleric",
+            "priority": 100,
+            "name": "Wind Walk"
+          },
+          {
+            "skillId": 1085,
+            "skillLevel": 2,
+            "minCharLevel": 35,
+            "casterClass": "Cleric",
+            "priority": 98,
+            "name": "Acumen"
+          },
+          {
+            "skillId": 1059,
+            "skillLevel": 1,
+            "minCharLevel": 25,
+            "casterClass": "ShillienOracle",
+            "priority": 96,
+            "name": "Empower"
+          },
+          {
+            "skillId": 1040,
+            "skillLevel": 2,
+            "minCharLevel": 25,
+            "casterClass": "Cleric",
+            "priority": 90,
+            "name": "Shield"
+          },
+          {
+            "skillId": 1078,
+            "skillLevel": 2,
+            "minCharLevel": 30,
+            "casterClass": "Cleric",
+            "priority": 88,
+            "name": "Concentration"
+          },
+          {
+            "skillId": 1013,
+            "skillLevel": 4,
+            "minCharLevel": 35,
+            "casterClass": "ShillienOracle",
+            "priority": 84,
+            "name": "Recharge"
+          }
+        ],
+        "DESTROYER_TRAIN": [
+          {
+            "skillId": 1204,
+            "skillLevel": 2,
+            "minCharLevel": 30,
+            "casterClass": "Cleric",
+            "priority": 100,
+            "name": "Wind Walk"
+          },
+          {
+            "skillId": 1068,
+            "skillLevel": 2,
+            "minCharLevel": 20,
+            "casterClass": "Cleric",
+            "priority": 96,
+            "name": "Might"
+          },
+          {
+            "skillId": 1040,
+            "skillLevel": 2,
+            "minCharLevel": 25,
+            "casterClass": "Cleric",
+            "priority": 95,
+            "name": "Shield"
+          },
+          {
+            "skillId": 1268,
+            "skillLevel": 1,
+            "minCharLevel": 30,
+            "casterClass": "ShillienOracle",
+            "priority": 94,
+            "name": "Vampiric Rage"
+          },
+          {
+            "skillId": 1035,
+            "skillLevel": 1,
+            "minCharLevel": 25,
+            "casterClass": "Cleric",
+            "priority": 90,
+            "name": "Mental Shield"
+          }
+        ]
+      }
+    },
+    {
+      "band": "40-51",
+      "minLevel": 40,
+      "maxLevel": 51,
+      "partyTypes": {
+        "WARRIOR_PARTY": [
+          {
+            "skillId": 1204,
+            "skillLevel": 2,
+            "minCharLevel": 30,
+            "casterClass": "Prophet",
+            "priority": 100,
+            "name": "Wind Walk"
+          },
+          {
+            "skillId": 1086,
+            "skillLevel": 1,
+            "minCharLevel": 44,
+            "casterClass": "Prophet",
+            "priority": 98,
+            "name": "Haste"
+          },
+          {
+            "skillId": 1068,
+            "skillLevel": 3,
+            "minCharLevel": 40,
+            "casterClass": "Prophet",
+            "priority": 95,
+            "name": "Might"
+          },
+          {
+            "skillId": 1040,
+            "skillLevel": 3,
+            "minCharLevel": 44,
+            "casterClass": "Prophet",
+            "priority": 94,
+            "name": "Shield"
+          },
+          {
+            "skillId": 1077,
+            "skillLevel": 2,
+            "minCharLevel": 44,
+            "casterClass": "Prophet",
+            "priority": 92,
+            "name": "Focus"
+          },
+          {
+            "skillId": 1242,
+            "skillLevel": 2,
+            "minCharLevel": 48,
+            "casterClass": "Prophet",
+            "priority": 91,
+            "name": "Death Whisper"
+          },
+          {
+            "skillId": 1240,
+            "skillLevel": 2,
+            "minCharLevel": 48,
+            "casterClass": "Prophet",
+            "priority": 88,
+            "name": "Guidance"
+          },
+          {
+            "skillId": 1268,
+            "skillLevel": 2,
+            "minCharLevel": 44,
+            "casterClass": "ShillienElder",
+            "priority": 90,
+            "name": "Vampiric Rage"
+          },
+          {
+            "skillId": 274,
+            "skillLevel": 1,
+            "minCharLevel": 40,
+            "casterClass": "Bladedancer",
+            "priority": 86,
+            "name": "Dance of Fire"
+          },
+          {
+            "skillId": 272,
+            "skillLevel": 1,
+            "minCharLevel": 46,
+            "casterClass": "Bladedancer",
+            "priority": 82,
+            "name": "Dance of Inspiration"
+          },
+          {
+            "skillId": 268,
+            "skillLevel": 1,
+            "minCharLevel": 46,
+            "casterClass": "Swordsinger",
+            "priority": 85,
+            "name": "Song of Wind"
+          },
+          {
+            "skillId": 269,
+            "skillLevel": 1,
+            "minCharLevel": 49,
+            "casterClass": "Swordsinger",
+            "priority": 84,
+            "name": "Song of Hunter"
+          },
+          {
+            "skillId": 267,
+            "skillLevel": 1,
+            "minCharLevel": 40,
+            "casterClass": "Swordsinger",
+            "priority": 80,
+            "name": "Song of Warding"
+          }
+        ],
+        "MAGE_PARTY": [
+          {
+            "skillId": 1204,
+            "skillLevel": 2,
+            "minCharLevel": 30,
+            "casterClass": "Prophet",
+            "priority": 100,
+            "name": "Wind Walk"
+          },
+          {
+            "skillId": 1085,
+            "skillLevel": 3,
+            "minCharLevel": 48,
+            "casterClass": "Prophet",
+            "priority": 99,
+            "name": "Acumen"
+          },
+          {
+            "skillId": 1059,
+            "skillLevel": 2,
+            "minCharLevel": 44,
+            "casterClass": "ShillienElder",
+            "priority": 98,
+            "name": "Empower"
+          },
+          {
+            "skillId": 1040,
+            "skillLevel": 3,
+            "minCharLevel": 44,
+            "casterClass": "Prophet",
+            "priority": 92,
+            "name": "Shield"
+          },
+          {
+            "skillId": 1078,
+            "skillLevel": 3,
+            "minCharLevel": 44,
+            "casterClass": "Prophet",
+            "priority": 91,
+            "name": "Concentration"
+          },
+          {
+            "skillId": 1036,
+            "skillLevel": 1,
+            "minCharLevel": 44,
+            "casterClass": "Prophet",
+            "priority": 87,
+            "name": "Magic Barrier"
+          },
+          {
+            "skillId": 273,
+            "skillLevel": 1,
+            "minCharLevel": 49,
+            "casterClass": "Bladedancer",
+            "priority": 89,
+            "name": "Dance of the Mystic"
+          },
+          {
+            "skillId": 267,
+            "skillLevel": 1,
+            "minCharLevel": 40,
+            "casterClass": "Swordsinger",
+            "priority": 85,
+            "name": "Song of Warding"
+          },
+          {
+            "skillId": 268,
+            "skillLevel": 1,
+            "minCharLevel": 46,
+            "casterClass": "Swordsinger",
+            "priority": 84,
+            "name": "Song of Wind"
+          },
+          {
+            "skillId": 1013,
+            "skillLevel": 10,
+            "minCharLevel": 48,
+            "casterClass": "ElvenElder",
+            "priority": 83,
+            "name": "Recharge"
+          }
+        ],
+        "DESTROYER_TRAIN": [
+          {
+            "skillId": 1204,
+            "skillLevel": 2,
+            "minCharLevel": 30,
+            "casterClass": "Prophet",
+            "priority": 100,
+            "name": "Wind Walk"
+          },
+          {
+            "skillId": 1086,
+            "skillLevel": 1,
+            "minCharLevel": 44,
+            "casterClass": "Prophet",
+            "priority": 99,
+            "name": "Haste"
+          },
+          {
+            "skillId": 1068,
+            "skillLevel": 3,
+            "minCharLevel": 40,
+            "casterClass": "Prophet",
+            "priority": 96,
+            "name": "Might"
+          },
+          {
+            "skillId": 1040,
+            "skillLevel": 3,
+            "minCharLevel": 44,
+            "casterClass": "Prophet",
+            "priority": 95,
+            "name": "Shield"
+          },
+          {
+            "skillId": 1077,
+            "skillLevel": 2,
+            "minCharLevel": 44,
+            "casterClass": "Prophet",
+            "priority": 94,
+            "name": "Focus"
+          },
+          {
+            "skillId": 1242,
+            "skillLevel": 2,
+            "minCharLevel": 48,
+            "casterClass": "Prophet",
+            "priority": 93,
+            "name": "Death Whisper"
+          },
+          {
+            "skillId": 1268,
+            "skillLevel": 2,
+            "minCharLevel": 44,
+            "casterClass": "ShillienElder",
+            "priority": 97,
+            "name": "Vampiric Rage"
+          },
+          {
+            "skillId": 1310,
+            "skillLevel": 1,
+            "minCharLevel": 44,
+            "casterClass": "Warcryer",
+            "priority": 92,
+            "name": "Chant of Vampire"
+          },
+          {
+            "skillId": 1251,
+            "skillLevel": 1,
+            "minCharLevel": 48,
+            "casterClass": "Warcryer",
+            "priority": 91,
+            "name": "Chant of Fury"
+          },
+          {
+            "skillId": 274,
+            "skillLevel": 1,
+            "minCharLevel": 40,
+            "casterClass": "Bladedancer",
+            "priority": 88,
+            "name": "Dance of Fire"
+          },
+          {
+            "skillId": 269,
+            "skillLevel": 1,
+            "minCharLevel": 49,
+            "casterClass": "Swordsinger",
+            "priority": 86,
+            "name": "Song of Hunter"
+          }
+        ]
+      }
+    },
+    {
+      "band": "52-60",
+      "minLevel": 52,
+      "maxLevel": 60,
+      "partyTypes": {
+        "WARRIOR_PARTY": [
+          {
+            "skillId": 1204,
+            "skillLevel": 2,
+            "minCharLevel": 30,
+            "casterClass": "Prophet",
+            "priority": 100,
+            "name": "Wind Walk"
+          },
+          {
+            "skillId": 1086,
+            "skillLevel": 2,
+            "minCharLevel": 52,
+            "casterClass": "Prophet",
+            "priority": 98,
+            "name": "Haste"
+          },
+          {
+            "skillId": 1388,
+            "skillLevel": 1,
+            "minCharLevel": 58,
+            "casterClass": "Prophet",
+            "priority": 96,
+            "name": "Greater Might"
+          },
+          {
+            "skillId": 1040,
+            "skillLevel": 3,
+            "minCharLevel": 44,
+            "casterClass": "Prophet",
+            "priority": 94,
+            "name": "Shield"
+          },
+          {
+            "skillId": 1077,
+            "skillLevel": 3,
+            "minCharLevel": 52,
+            "casterClass": "Prophet",
+            "priority": 93,
+            "name": "Focus"
+          },
+          {
+            "skillId": 1242,
+            "skillLevel": 3,
+            "minCharLevel": 56,
+            "casterClass": "Prophet",
+            "priority": 92,
+            "name": "Death Whisper"
+          },
+          {
+            "skillId": 1062,
+            "skillLevel": 2,
+            "minCharLevel": 52,
+            "casterClass": "Prophet",
+            "priority": 88,
+            "name": "Berserker Spirit"
+          },
+          {
+            "skillId": 274,
+            "skillLevel": 1,
+            "minCharLevel": 40,
+            "casterClass": "Bladedancer",
+            "priority": 91,
+            "name": "Dance of Fire"
+          },
+          {
+            "skillId": 271,
+            "skillLevel": 1,
+            "minCharLevel": 55,
+            "casterClass": "Bladedancer",
+            "priority": 90,
+            "name": "Dance of the Warrior"
+          },
+          {
+            "skillId": 275,
+            "skillLevel": 1,
+            "minCharLevel": 58,
+            "casterClass": "Bladedancer",
+            "priority": 89,
+            "name": "Dance of Fury"
+          },
+          {
+            "skillId": 269,
+            "skillLevel": 1,
+            "minCharLevel": 49,
+            "casterClass": "Swordsinger",
+            "priority": 87,
+            "name": "Song of Hunter"
+          },
+          {
+            "skillId": 264,
+            "skillLevel": 1,
+            "minCharLevel": 55,
+            "casterClass": "Swordsinger",
+            "priority": 86,
+            "name": "Song of Earth"
+          },
+          {
+            "skillId": 268,
+            "skillLevel": 1,
+            "minCharLevel": 46,
+            "casterClass": "Swordsinger",
+            "priority": 85,
+            "name": "Song of Wind"
+          }
+        ],
+        "MAGE_PARTY": [
+          {
+            "skillId": 1204,
+            "skillLevel": 2,
+            "minCharLevel": 30,
+            "casterClass": "Prophet",
+            "priority": 100,
+            "name": "Wind Walk"
+          },
+          {
+            "skillId": 1085,
+            "skillLevel": 3,
+            "minCharLevel": 48,
+            "casterClass": "Prophet",
+            "priority": 99,
+            "name": "Acumen"
+          },
+          {
+            "skillId": 1059,
+            "skillLevel": 3,
+            "minCharLevel": 52,
+            "casterClass": "ShillienElder",
+            "priority": 98,
+            "name": "Greater Empower"
+          },
+          {
+            "skillId": 1062,
+            "skillLevel": 2,
+            "minCharLevel": 52,
+            "casterClass": "Prophet",
+            "priority": 94,
+            "name": "Berserker Spirit"
+          },
+          {
+            "skillId": 1397,
+            "skillLevel": 1,
+            "minCharLevel": 58,
+            "casterClass": "ElvenElder",
+            "priority": 95,
+            "name": "Clarity"
+          },
+          {
+            "skillId": 273,
+            "skillLevel": 1,
+            "minCharLevel": 49,
+            "casterClass": "Bladedancer",
+            "priority": 93,
+            "name": "Dance of the Mystic"
+          },
+          {
+            "skillId": 276,
+            "skillLevel": 1,
+            "minCharLevel": 52,
+            "casterClass": "Bladedancer",
+            "priority": 92,
+            "name": "Dance of Concentration"
+          },
+          {
+            "skillId": 264,
+            "skillLevel": 1,
+            "minCharLevel": 55,
+            "casterClass": "Swordsinger",
+            "priority": 88,
+            "name": "Song of Earth"
+          },
+          {
+            "skillId": 267,
+            "skillLevel": 1,
+            "minCharLevel": 40,
+            "casterClass": "Swordsinger",
+            "priority": 87,
+            "name": "Song of Warding"
+          }
+        ],
+        "DESTROYER_TRAIN": [
+          {
+            "skillId": 1204,
+            "skillLevel": 2,
+            "minCharLevel": 30,
+            "casterClass": "Prophet",
+            "priority": 100,
+            "name": "Wind Walk"
+          },
+          {
+            "skillId": 1086,
+            "skillLevel": 2,
+            "minCharLevel": 52,
+            "casterClass": "Prophet",
+            "priority": 99,
+            "name": "Haste"
+          },
+          {
+            "skillId": 1268,
+            "skillLevel": 3,
+            "minCharLevel": 58,
+            "casterClass": "ShillienElder",
+            "priority": 98,
+            "name": "Vampiric Rage"
+          },
+          {
+            "skillId": 1388,
+            "skillLevel": 1,
+            "minCharLevel": 58,
+            "casterClass": "Prophet",
+            "priority": 96,
+            "name": "Greater Might"
+          },
+          {
+            "skillId": 1040,
+            "skillLevel": 3,
+            "minCharLevel": 44,
+            "casterClass": "Prophet",
+            "priority": 95,
+            "name": "Shield"
+          },
+          {
+            "skillId": 1077,
+            "skillLevel": 3,
+            "minCharLevel": 52,
+            "casterClass": "Prophet",
+            "priority": 94,
+            "name": "Focus"
+          },
+          {
+            "skillId": 1242,
+            "skillLevel": 3,
+            "minCharLevel": 56,
+            "casterClass": "Prophet",
+            "priority": 93,
+            "name": "Death Whisper"
+          },
+          {
+            "skillId": 274,
+            "skillLevel": 1,
+            "minCharLevel": 40,
+            "casterClass": "Bladedancer",
+            "priority": 92,
+            "name": "Dance of Fire"
+          },
+          {
+            "skillId": 271,
+            "skillLevel": 1,
+            "minCharLevel": 55,
+            "casterClass": "Bladedancer",
+            "priority": 91,
+            "name": "Dance of the Warrior"
+          },
+          {
+            "skillId": 275,
+            "skillLevel": 1,
+            "minCharLevel": 58,
+            "casterClass": "Bladedancer",
+            "priority": 90,
+            "name": "Dance of Fury"
+          },
+          {
+            "skillId": 264,
+            "skillLevel": 1,
+            "minCharLevel": 55,
+            "casterClass": "Swordsinger",
+            "priority": 89,
+            "name": "Song of Earth"
+          },
+          {
+            "skillId": 269,
+            "skillLevel": 1,
+            "minCharLevel": 49,
+            "casterClass": "Swordsinger",
+            "priority": 88,
+            "name": "Song of Hunter"
+          },
+          {
+            "skillId": 1310,
+            "skillLevel": 2,
+            "minCharLevel": 58,
+            "casterClass": "Warcryer",
+            "priority": 87,
+            "name": "Chant of Vampire"
+          }
+        ]
+      }
+    },
+    {
+      "band": "61-75",
+      "minLevel": 61,
+      "maxLevel": 75,
+      "partyTypes": {
+        "WARRIOR_PARTY": [
+          {
+            "skillId": 1204,
+            "skillLevel": 2,
+            "minCharLevel": 30,
+            "casterClass": "Prophet",
+            "priority": 100,
+            "name": "Wind Walk"
+          },
+          {
+            "skillId": 1086,
+            "skillLevel": 2,
+            "minCharLevel": 52,
+            "casterClass": "Prophet",
+            "priority": 98,
+            "name": "Haste"
+          },
+          {
+            "skillId": 1388,
+            "skillLevel": 3,
+            "minCharLevel": 74,
+            "casterClass": "Prophet",
+            "priority": 96,
+            "name": "Greater Might"
+          },
+          {
+            "skillId": 1040,
+            "skillLevel": 3,
+            "minCharLevel": 44,
+            "casterClass": "Prophet",
+            "priority": 95,
+            "name": "Shield"
+          },
+          {
+            "skillId": 1077,
+            "skillLevel": 3,
+            "minCharLevel": 52,
+            "casterClass": "Prophet",
+            "priority": 94,
+            "name": "Focus"
+          },
+          {
+            "skillId": 1242,
+            "skillLevel": 3,
+            "minCharLevel": 56,
+            "casterClass": "Prophet",
+            "priority": 93,
+            "name": "Death Whisper"
+          },
+          {
+            "skillId": 274,
+            "skillLevel": 1,
+            "minCharLevel": 40,
+            "casterClass": "Bladedancer",
+            "priority": 92,
+            "name": "Dance of Fire"
+          },
+          {
+            "skillId": 271,
+            "skillLevel": 1,
+            "minCharLevel": 55,
+            "casterClass": "Bladedancer",
+            "priority": 91,
+            "name": "Dance of the Warrior"
+          },
+          {
+            "skillId": 275,
+            "skillLevel": 1,
+            "minCharLevel": 58,
+            "casterClass": "Bladedancer",
+            "priority": 90,
+            "name": "Dance of Fury"
+          },
+          {
+            "skillId": 310,
+            "skillLevel": 1,
+            "minCharLevel": 74,
+            "casterClass": "Bladedancer",
+            "priority": 89,
+            "name": "Dance of the Vampire"
+          },
+          {
+            "skillId": 269,
+            "skillLevel": 1,
+            "minCharLevel": 49,
+            "casterClass": "Swordsinger",
+            "priority": 88,
+            "name": "Song of Hunter"
+          },
+          {
+            "skillId": 264,
+            "skillLevel": 1,
+            "minCharLevel": 55,
+            "casterClass": "Swordsinger",
+            "priority": 87,
+            "name": "Song of Earth"
+          },
+          {
+            "skillId": 304,
+            "skillLevel": 1,
+            "minCharLevel": 66,
+            "casterClass": "Swordsinger",
+            "priority": 86,
+            "name": "Song of Vitality"
+          }
+        ],
+        "MAGE_PARTY": [
+          {
+            "skillId": 1204,
+            "skillLevel": 2,
+            "minCharLevel": 30,
+            "casterClass": "Prophet",
+            "priority": 100,
+            "name": "Wind Walk"
+          },
+          {
+            "skillId": 1085,
+            "skillLevel": 3,
+            "minCharLevel": 48,
+            "casterClass": "Prophet",
+            "priority": 99,
+            "name": "Acumen"
+          },
+          {
+            "skillId": 1059,
+            "skillLevel": 3,
+            "minCharLevel": 52,
+            "casterClass": "ShillienElder",
+            "priority": 98,
+            "name": "Greater Empower"
+          },
+          {
+            "skillId": 1303,
+            "skillLevel": 2,
+            "minCharLevel": 70,
+            "casterClass": "ElvenElder",
+            "priority": 97,
+            "name": "Wild Magic"
+          },
+          {
+            "skillId": 1397,
+            "skillLevel": 3,
+            "minCharLevel": 74,
+            "casterClass": "ElvenElder",
+            "priority": 96,
+            "name": "Clarity"
+          },
+          {
+            "skillId": 273,
+            "skillLevel": 1,
+            "minCharLevel": 49,
+            "casterClass": "Bladedancer",
+            "priority": 94,
+            "name": "Dance of the Mystic"
+          },
+          {
+            "skillId": 276,
+            "skillLevel": 1,
+            "minCharLevel": 52,
+            "casterClass": "Bladedancer",
+            "priority": 93,
+            "name": "Dance of Concentration"
+          },
+          {
+            "skillId": 264,
+            "skillLevel": 1,
+            "minCharLevel": 55,
+            "casterClass": "Swordsinger",
+            "priority": 90,
+            "name": "Song of Earth"
+          },
+          {
+            "skillId": 304,
+            "skillLevel": 1,
+            "minCharLevel": 66,
+            "casterClass": "Swordsinger",
+            "priority": 89,
+            "name": "Song of Vitality"
+          },
+          {
+            "skillId": 267,
+            "skillLevel": 1,
+            "minCharLevel": 40,
+            "casterClass": "Swordsinger",
+            "priority": 88,
+            "name": "Song of Warding"
+          }
+        ],
+        "DESTROYER_TRAIN": [
+          {
+            "skillId": 1204,
+            "skillLevel": 2,
+            "minCharLevel": 30,
+            "casterClass": "Prophet",
+            "priority": 100,
+            "name": "Wind Walk"
+          },
+          {
+            "skillId": 1086,
+            "skillLevel": 2,
+            "minCharLevel": 52,
+            "casterClass": "Prophet",
+            "priority": 99,
+            "name": "Haste"
+          },
+          {
+            "skillId": 310,
+            "skillLevel": 1,
+            "minCharLevel": 74,
+            "casterClass": "Bladedancer",
+            "priority": 98,
+            "name": "Dance of the Vampire"
+          },
+          {
+            "skillId": 1268,
+            "skillLevel": 4,
+            "minCharLevel": 72,
+            "casterClass": "ShillienElder",
+            "priority": 97,
+            "name": "Vampiric Rage"
+          },
+          {
+            "skillId": 1388,
+            "skillLevel": 3,
+            "minCharLevel": 74,
+            "casterClass": "Prophet",
+            "priority": 96,
+            "name": "Greater Might"
+          },
+          {
+            "skillId": 1040,
+            "skillLevel": 3,
+            "minCharLevel": 44,
+            "casterClass": "Prophet",
+            "priority": 95,
+            "name": "Shield"
+          },
+          {
+            "skillId": 1077,
+            "skillLevel": 3,
+            "minCharLevel": 52,
+            "casterClass": "Prophet",
+            "priority": 94,
+            "name": "Focus"
+          },
+          {
+            "skillId": 1242,
+            "skillLevel": 3,
+            "minCharLevel": 56,
+            "casterClass": "Prophet",
+            "priority": 93,
+            "name": "Death Whisper"
+          },
+          {
+            "skillId": 274,
+            "skillLevel": 1,
+            "minCharLevel": 40,
+            "casterClass": "Bladedancer",
+            "priority": 92,
+            "name": "Dance of Fire"
+          },
+          {
+            "skillId": 271,
+            "skillLevel": 1,
+            "minCharLevel": 55,
+            "casterClass": "Bladedancer",
+            "priority": 91,
+            "name": "Dance of the Warrior"
+          },
+          {
+            "skillId": 275,
+            "skillLevel": 1,
+            "minCharLevel": 58,
+            "casterClass": "Bladedancer",
+            "priority": 90,
+            "name": "Dance of Fury"
+          },
+          {
+            "skillId": 264,
+            "skillLevel": 1,
+            "minCharLevel": 55,
+            "casterClass": "Swordsinger",
+            "priority": 89,
+            "name": "Song of Earth"
+          },
+          {
+            "skillId": 304,
+            "skillLevel": 1,
+            "minCharLevel": 66,
+            "casterClass": "Swordsinger",
+            "priority": 88,
+            "name": "Song of Vitality"
+          }
+        ]
+      }
+    },
+    {
+      "band": "76-80",
+      "minLevel": 76,
+      "maxLevel": 80,
+      "partyTypes": {
+        "WARRIOR_PARTY": [
+          {
+            "skillId": 1356,
+            "skillLevel": 1,
+            "minCharLevel": 78,
+            "casterClass": "Hierophant",
+            "priority": 100,
+            "name": "Prophecy of Fire"
+          },
+          {
+            "skillId": 1086,
+            "skillLevel": 2,
+            "minCharLevel": 52,
+            "casterClass": "Hierophant",
+            "priority": 98,
+            "name": "Haste"
+          },
+          {
+            "skillId": 1388,
+            "skillLevel": 3,
+            "minCharLevel": 74,
+            "casterClass": "Hierophant",
+            "priority": 96,
+            "name": "Greater Might"
+          },
+          {
+            "skillId": 1077,
+            "skillLevel": 3,
+            "minCharLevel": 52,
+            "casterClass": "Hierophant",
+            "priority": 94,
+            "name": "Focus"
+          },
+          {
+            "skillId": 1242,
+            "skillLevel": 3,
+            "minCharLevel": 56,
+            "casterClass": "Hierophant",
+            "priority": 93,
+            "name": "Death Whisper"
+          },
+          {
+            "skillId": 274,
+            "skillLevel": 1,
+            "minCharLevel": 40,
+            "casterClass": "SpectralDancer",
+            "priority": 92,
+            "name": "Dance of Fire"
+          },
+          {
+            "skillId": 271,
+            "skillLevel": 1,
+            "minCharLevel": 55,
+            "casterClass": "SpectralDancer",
+            "priority": 91,
+            "name": "Dance of the Warrior"
+          },
+          {
+            "skillId": 275,
+            "skillLevel": 1,
+            "minCharLevel": 58,
+            "casterClass": "SpectralDancer",
+            "priority": 90,
+            "name": "Dance of Fury"
+          },
+          {
+            "skillId": 310,
+            "skillLevel": 1,
+            "minCharLevel": 74,
+            "casterClass": "SpectralDancer",
+            "priority": 89,
+            "name": "Dance of the Vampire"
+          },
+          {
+            "skillId": 269,
+            "skillLevel": 1,
+            "minCharLevel": 49,
+            "casterClass": "Swordmuse",
+            "priority": 88,
+            "name": "Song of Hunter"
+          },
+          {
+            "skillId": 264,
+            "skillLevel": 1,
+            "minCharLevel": 55,
+            "casterClass": "Swordmuse",
+            "priority": 87,
+            "name": "Song of Earth"
+          },
+          {
+            "skillId": 304,
+            "skillLevel": 1,
+            "minCharLevel": 66,
+            "casterClass": "Swordmuse",
+            "priority": 86,
+            "name": "Song of Vitality"
+          }
+        ],
+        "MAGE_PARTY": [
+          {
+            "skillId": 1085,
+            "skillLevel": 3,
+            "minCharLevel": 48,
+            "casterClass": "Hierophant",
+            "priority": 100,
+            "name": "Acumen"
+          },
+          {
+            "skillId": 1059,
+            "skillLevel": 3,
+            "minCharLevel": 52,
+            "casterClass": "ShillienSaint",
+            "priority": 99,
+            "name": "Greater Empower"
+          },
+          {
+            "skillId": 1303,
+            "skillLevel": 2,
+            "minCharLevel": 70,
+            "casterClass": "Eva'sSaint",
+            "priority": 98,
+            "name": "Wild Magic"
+          },
+          {
+            "skillId": 1397,
+            "skillLevel": 3,
+            "minCharLevel": 74,
+            "casterClass": "Eva'sSaint",
+            "priority": 97,
+            "name": "Clarity"
+          },
+          {
+            "skillId": 273,
+            "skillLevel": 1,
+            "minCharLevel": 49,
+            "casterClass": "SpectralDancer",
+            "priority": 95,
+            "name": "Dance of the Mystic"
+          },
+          {
+            "skillId": 276,
+            "skillLevel": 1,
+            "minCharLevel": 52,
+            "casterClass": "SpectralDancer",
+            "priority": 94,
+            "name": "Dance of Concentration"
+          },
+          {
+            "skillId": 264,
+            "skillLevel": 1,
+            "minCharLevel": 55,
+            "casterClass": "Swordmuse",
+            "priority": 91,
+            "name": "Song of Earth"
+          },
+          {
+            "skillId": 304,
+            "skillLevel": 1,
+            "minCharLevel": 66,
+            "casterClass": "Swordmuse",
+            "priority": 90,
+            "name": "Song of Vitality"
+          },
+          {
+            "skillId": 267,
+            "skillLevel": 1,
+            "minCharLevel": 40,
+            "casterClass": "Swordmuse",
+            "priority": 89,
+            "name": "Song of Warding"
+          }
+        ],
+        "DESTROYER_TRAIN": [
+          {
+            "skillId": 1356,
+            "skillLevel": 1,
+            "minCharLevel": 78,
+            "casterClass": "Hierophant",
+            "priority": 100,
+            "name": "Prophecy of Fire"
+          },
+          {
+            "skillId": 1086,
+            "skillLevel": 2,
+            "minCharLevel": 52,
+            "casterClass": "Hierophant",
+            "priority": 99,
+            "name": "Haste"
+          },
+          {
+            "skillId": 310,
+            "skillLevel": 1,
+            "minCharLevel": 74,
+            "casterClass": "SpectralDancer",
+            "priority": 98,
+            "name": "Dance of the Vampire"
+          },
+          {
+            "skillId": 1268,
+            "skillLevel": 4,
+            "minCharLevel": 72,
+            "casterClass": "ShillienSaint",
+            "priority": 97,
+            "name": "Vampiric Rage"
+          },
+          {
+            "skillId": 1388,
+            "skillLevel": 3,
+            "minCharLevel": 74,
+            "casterClass": "Hierophant",
+            "priority": 96,
+            "name": "Greater Might"
+          },
+          {
+            "skillId": 274,
+            "skillLevel": 1,
+            "minCharLevel": 40,
+            "casterClass": "SpectralDancer",
+            "priority": 94,
+            "name": "Dance of Fire"
+          },
+          {
+            "skillId": 271,
+            "skillLevel": 1,
+            "minCharLevel": 55,
+            "casterClass": "SpectralDancer",
+            "priority": 93,
+            "name": "Dance of the Warrior"
+          },
+          {
+            "skillId": 275,
+            "skillLevel": 1,
+            "minCharLevel": 58,
+            "casterClass": "SpectralDancer",
+            "priority": 92,
+            "name": "Dance of Fury"
+          },
+          {
+            "skillId": 264,
+            "skillLevel": 1,
+            "minCharLevel": 55,
+            "casterClass": "Swordmuse",
+            "priority": 90,
+            "name": "Song of Earth"
+          },
+          {
+            "skillId": 304,
+            "skillLevel": 1,
+            "minCharLevel": 66,
+            "casterClass": "Swordmuse",
+            "priority": 89,
+            "name": "Song of Vitality"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -195,6 +195,7 @@ public final class PhantomManager
 		}
 		_initialized = true;
 		PhantomSpots.load();
+		org.l2jmobius.gameserver.custom.phantom.combat.PhantomCombatMeta.getInstance().load();
 		PhantomChat.load();
 		PhantomEconomy.load();
 		loadStored();
