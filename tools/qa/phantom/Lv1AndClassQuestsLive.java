@@ -484,7 +484,8 @@ public final class Lv1AndClassQuestsLive
 		if (altId > 0)
 		{
 			final Player a = org.l2jmobius.gameserver.entity.World.getPlayer(altId);
-			sb.append(a == null ? "(offline)" : "(lv" + a.getLevel() + " " + a.getPlayerClass() + " party=" + (a.getParty() == p.getParty()) + ")");
+			final var ab = a == null ? null : org.l2jmobius.gameserver.custom.phantom.PhantomManager.getInstance().getBrain(a);
+			sb.append(a == null ? "(offline)" : "(lv" + a.getLevel() + " " + a.getPlayerClass() + " party=" + (a.getParty() == p.getParty()) + " state=" + (ab == null ? "nobrain" : ab.getState().toString()) + " pos=" + a.getX() + "," + a.getY() + " dead=" + a.isDead() + " sit=" + a.isSitting() + ")");
 		}
 		return sb.toString();
 	}
