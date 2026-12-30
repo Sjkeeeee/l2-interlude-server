@@ -273,7 +273,7 @@ final class PanelDatabase
 	{
 		execute(root, List.of(root.resolve("runtime/mariadb/bin/mariadb.exe").toString(), "--no-defaults",
 			"--protocol=tcp", "--host=127.0.0.1", "--port=" + port(), "--user=" + user, "--binary-mode",
-			"--local-infile=0", "--default-character-set=utf8mb4", schema), file, 1800, Map.of("MYSQL_PWD", password));
+			"--local-infile=0", "--default-character-set=utf8mb4", schema), file, 1800, Map.of("MYSQL_PWD", password), true);
 	}
 
 	private Path dump(String name) throws IOException
@@ -330,16 +330,21 @@ final class PanelDatabase
 
 	static String execute(Path root, List<String> command, Path input, int timeoutSeconds) throws Exception
 	{
-		return execute(root, command, input, timeoutSeconds, Map.of());
+		return execute(root, command, input, timeoutSeconds, Map.of(), true);
 	}
 
-	private static String execute(Path root, List<String> command, Path input, int timeoutSeconds, Map<String, String> environment) throws Exception
+	static void executeDetached(Path root, List<String> command, int timeoutSeconds) throws Exception
 	{
-		final Path output = Files.createTempFile(root.resolve(ControlPanelFiles.DIRECTORY), "process-", ".tmp");
+		execute(root, command, null, timeoutSeconds, Map.of(), false);
+	}
+
+	private static String execute(Path root, List<String> command, Path input, int timeoutSeconds, Map<String, String> environment, boolean capture) throws Exception
+	{
+		final Path output = capture ? Files.createTempFile(root.resolve(ControlPanelFiles.DIRECTORY), "process-", ".tmp") : null;
 		try
 		{
 			final ProcessBuilder builder = new ProcessBuilder(command).directory(root.toFile())
-				.redirectErrorStream(true).redirectOutput(output.toFile());
+				.redirectErrorStream(true).redirectOutput(capture ? ProcessBuilder.Redirect.to(output.toFile()) : ProcessBuilder.Redirect.DISCARD);
 			if (input != null)
 			{
 				builder.redirectInput(input.toFile());
@@ -366,14 +371,21 @@ final class PanelDatabase
 					process.destroyForcibly();
 				}
 			}
-			try (var stream = Files.newInputStream(output))
+			if (capture)
 			{
-				return new String(stream.readNBytes(64 * 1024), StandardCharsets.UTF_8);
+				try (var stream = Files.newInputStream(output))
+				{
+					return new String(stream.readNBytes(64 * 1024), StandardCharsets.UTF_8);
+				}
 			}
+			return "";
 		}
 		finally
 		{
-			Files.deleteIfExists(output);
+			if (capture)
+			{
+				Files.deleteIfExists(output);
+			}
 		}
 	}
 }
