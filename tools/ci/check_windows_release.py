@@ -1,13 +1,18 @@
 #!/usr/bin/env python3
 """Read-only release gate for an already assembled Interlude Windows archive."""
+import argparse
 from decimal import Decimal
 from hashlib import file_digest
 from pathlib import Path, PurePosixPath
 import re
-import sys
 import zipfile
 
-archive = Path(sys.argv[1])
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("archive", type=Path)
+parser.add_argument("--source-commit")
+parser.add_argument("--release-tag")
+args = parser.parse_args()
+archive = args.archive
 def require(condition, label):
     if not condition:
         raise SystemExit("FAIL: " + label)
@@ -50,6 +55,12 @@ with zipfile.ZipFile(archive) as z:
         require(doc.startswith(b"\xef\xbb\xbf") and b"\r\n" in doc
                 and not re.search(rb"(?<!\r)\n|\r(?!\n)", doc), f"{name} must use BOM + CRLF")
         doc.decode("utf-8-sig")
+    versions = ini("VERSIONS.txt").splitlines()
+    if args.source_commit:
+        require(versions.count(f"Source commit : {args.source_commit}") == 1, "source commit in VERSIONS.txt")
+    if args.release_tag:
+        require(versions.count(f"Server        : fork Sjkeeeee/l2-interlude-server, {args.release_tag}") == 1,
+                "release tag in VERSIONS.txt")
     for n in ("libs/GameServer.jar", "libs/LoginServer.jar", "db_installer/DatabaseInstaller.jar", "install.bat", "stop_all.bat", "VERSIONS.txt"):
         require(z.getinfo(n).file_size > 0, "missing required payload: " + n)
 print("PASS: file list, CRC, defaults x1/D/phantom on (60), empty gameservers seed, README/VERSIONS encoding and credential-pattern scan")
