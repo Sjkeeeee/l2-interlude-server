@@ -322,15 +322,19 @@ public final class Lv1AndClassQuestsLive
 			org.l2jmobius.gameserver.network.Disconnection.of(fReloaded).storeAndDelete();
 			
 			// Verify real Grand Master 2nd-class transfer (ElfHumanFighterChange2) refuses with 1 mark, then succeeds & consumes all 3 marks
-			PhantomManager.getInstance().spawn(1, null, 0);
-			Thread.sleep(1000);
+			// Stored phantoms re-enter in stored order, so bring back every stored phantom and pick the Warrior by objectId.
+			PhantomManager.getInstance().spawn(40, null, 0);
 			PhantomBrain reloadedBrain = null;
-			for (PhantomBrain b : PhantomManager.getInstance().getActive())
+			for (int t = 0; (t < 60) && (reloadedBrain == null); t++)
 			{
-				if (b.getPlayer().getObjectId() == fObjId)
+				Thread.sleep(500);
+				for (PhantomBrain b : PhantomManager.getInstance().getActive())
 				{
-					reloadedBrain = b;
-					break;
+					if (b.getPlayer().getObjectId() == fObjId)
+					{
+						reloadedBrain = b;
+						break;
+					}
 				}
 			}
 			require("Restored Warrior re-entered world via ReuseStoredPhantoms", reloadedBrain != null);

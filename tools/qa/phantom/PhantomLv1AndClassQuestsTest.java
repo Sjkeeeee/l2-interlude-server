@@ -187,6 +187,30 @@ public final class PhantomLv1AndClassQuestsTest
 		check("PhantomGear.changeClassIfDue refuses shortcut when RealClassQuestsEnabled=True", !PhantomGear.changeClassIfDue(null));
 		check("PhantomProgressionEngine.scheduleOrAdvance refuses shortcut when RealClassQuestsEnabled=True", !PhantomProgressionEngine.getInstance().scheduleOrAdvance(null, "giran"));
 		
+		// 7. Q00211_TrialOfTheChallenger scripted steps follow the real script (cond 6 -> kill Baraham ... cond 10 -> Raldo gives the mark)
+		check("Q00211 has scripted steps", PhantomClassQuestData.hasScriptedSteps(211));
+		final int[][] q211 = { {1, 0, 27110}, {2, 1, 30644}, {3, 1, 30645}, {4, 0, 27112}, {5, 1, 30645}, {6, 0, 27113}, {7, 1, 30646}, {8, 1, 30535}, {9, 0, 27114}, {10, 1, 30646} };
+		boolean q211Ok = true;
+		for (int[] e : q211)
+		{
+			final PhantomClassQuestData.QuestStep st = PhantomClassQuestData.stepFor(211, e[0]);
+			if ((st == null) || (st.talk() != (e[1] == 1)) || (st.targetId() != e[2]))
+			{
+				q211Ok = false;
+			}
+		}
+		check("Q00211 cond 1..10 map to the real NPC/boss of each stage", q211Ok);
+		final PhantomClassQuestData.QuestStep s7 = PhantomClassQuestData.stepFor(211, 7);
+		final PhantomClassQuestData.QuestStep s10 = PhantomClassQuestData.stepFor(211, 10);
+		check("Q00211 cond 7 re-summons Raldo via Baraham (27113)", (s7 != null) && (s7.respawnMobId() == 27113));
+		check("Q00211 cond 10 re-summons Raldo via Succubus Queen (27114)", (s10 != null) && (s10.respawnMobId() == 27114));
+		check("Q00211 has no step for cond 0/11", (PhantomClassQuestData.stepFor(211, 0) == null) && (PhantomClassQuestData.stepFor(211, 11) == null));
+		check("Q00401 has scripted steps", PhantomClassQuestData.hasScriptedSteps(401));
+		final PhantomClassQuestData.QuestStep q401c5 = PhantomClassQuestData.stepFor(401, 5);
+		check("Q00401 cond 5 hunts Poison Spiders/Arachnid Trackers (20038/20043), not sword Trackers", (q401c5 != null) && !q401c5.talk() && (q401c5.targetId() == 20038) && (q401c5.altTargetId() == 20043));
+		final PhantomClassQuestData.QuestStep q401c2 = PhantomClassQuestData.stepFor(401, 2);
+		check("Q00401 cond 2 hunts Trackers (20035/20042)", (q401c2 != null) && !q401c2.talk() && (q401c2.targetId() == 20035) && (q401c2.altTargetId() == 20042));
+		
 		System.out.println("=== Lv1 & Class Quests Summary: " + _passed + " passed, " + _failed + " failed ===");
 		if (_failed > 0)
 		{

@@ -180,6 +180,76 @@ public final class PhantomClassQuestData
 		registerPlan2(PlayerClass.ARTISAN, PlayerClass.WARSMITH, 216, 221, 231, "DwarfBlacksmithChange2", "57", VM_DWARF_BS_2);
 	}
 	
+	/**
+	 * One real step of a multi-stage class quest whose stages alternate between specific NPCs and specific quest monsters.
+	 * @param cond quest cond this step applies to
+	 * @param talk true = talk to NPC {@code targetId} (running the real dialog/events); false = kill monster {@code targetId}
+	 * @param targetId NPC or monster id for this step
+	 * @param respawnMobId for script-spawned NPCs that despawn (e.g. Raldo): the monster whose death spawns that NPC again, 0 if permanent
+	 * @param spawnX/spawnY/spawnZ where {@code respawnMobId} lives, used to walk back there when it is dead and waiting to respawn
+	 */
+	public record QuestStep(int cond, boolean talk, int targetId, int respawnMobId, int spawnX, int spawnY, int spawnZ, int altTargetId)
+	{
+	}
+	
+	private static final Map<Integer, QuestStep[]> STEPS = new HashMap<>();
+	
+	static
+	{
+		// Q00211_TrialOfTheChallenger (real script flow):
+		// 1 kill Shyslassys -> 2 talk Kash -> 3 talk Martien (30645-02) -> 4 kill Gorr -> 5 talk Martien -> 6 kill Baraham
+		// -> 7 talk Raldo (spawned by Baraham's death, 100 s) -> 8 talk Filaur -> 9 kill Succubus Queen
+		// -> 10 talk Raldo (spawned by Succubus Queen's death) -> Mark of Challenger.
+		STEPS.put(211, new QuestStep[]
+		{
+			new QuestStep(1, false, 27110, 0, 0, 0, 0, 0),
+			new QuestStep(2, true, 30644, 0, 0, 0, 0, 0),
+			new QuestStep(3, true, 30645, 0, 0, 0, 0, 0),
+			new QuestStep(4, false, 27112, 0, 0, 0, 0, 0),
+			new QuestStep(5, true, 30645, 0, 0, 0, 0, 0),
+			new QuestStep(6, false, 27113, 0, 0, 0, 0, 0),
+			new QuestStep(7, true, 30646, 27113, 20898, 184689, -3358, 0),
+			new QuestStep(8, true, 30535, 0, 0, 0, 0, 0),
+			new QuestStep(9, false, 27114, 0, 0, 0, 0, 0),
+			new QuestStep(10, true, 30646, 27114, 176532, -185904, -3752, 0),
+		});
+		// Q00401_PathOfTheWarrior (real script flow):
+		// 1 talk Simplon -> 2 kill Trackers (20035/20042) for 10 Rusted Bronze Swords -> 3 talk Simplon -> 4 talk Auron
+		// -> 5 kill Poison Spiders / Arachnid Trackers (20038/20043) with Rusted Bronze Sword 3 for 20 legs -> 6 talk Auron -> Medallion.
+		STEPS.put(401, new QuestStep[]
+		{
+			new QuestStep(1, true, 30253, 0, 0, 0, 0, 0),
+			new QuestStep(2, false, 20035, 0, 0, 0, 0, 20042),
+			new QuestStep(3, true, 30253, 0, 0, 0, 0, 0),
+			new QuestStep(4, true, 30010, 0, 0, 0, 0, 0),
+			new QuestStep(5, false, 20038, 0, 0, 0, 0, 20043),
+			new QuestStep(6, true, 30010, 0, 0, 0, 0, 0),
+		});
+	}
+	
+	/** @return the scripted step for {@code cond} of quest {@code questId}, or null when the quest has no scripted steps / cond. */
+	public static QuestStep stepFor(int questId, int cond)
+	{
+		final QuestStep[] steps = STEPS.get(questId);
+		if (steps == null)
+		{
+			return null;
+		}
+		for (QuestStep s : steps)
+		{
+			if (s.cond() == cond)
+			{
+				return s;
+			}
+		}
+		return null;
+	}
+	
+	public static boolean hasScriptedSteps(int questId)
+	{
+		return STEPS.containsKey(questId);
+	}
+	
 	private PhantomClassQuestData()
 	{
 	}

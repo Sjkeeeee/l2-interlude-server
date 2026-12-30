@@ -27,6 +27,7 @@ import org.l2jmobius.gameserver.custom.phantom.PhantomWalker;
 import org.l2jmobius.gameserver.custom.phantom.PhantomWorld;
 import org.l2jmobius.gameserver.custom.phantom.combat.PhantomClassRegistry;
 import org.l2jmobius.gameserver.custom.phantom.world.PhantomClassQuestData.QuestDef;
+import org.l2jmobius.gameserver.custom.phantom.world.PhantomClassQuestData.QuestStep;
 import org.l2jmobius.gameserver.custom.phantom.world.PhantomClassQuestData.TransferPlan;
 import org.l2jmobius.gameserver.data.SpawnTable;
 import org.l2jmobius.gameserver.entity.Location;
@@ -744,6 +745,16 @@ public final class PhantomClassQuestEngine
 			final QuestState st = player.getQuestState(quest.getName());
 			final boolean started = (st != null) && st.isStarted();
 			
+			// Scripted multi-stage quests (e.g. Q00211): do exactly the real step for the current cond.
+			if (started && PhantomClassQuestData.hasScriptedSteps(def.questId()))
+			{
+				final QuestStep step = PhantomClassQuestData.stepFor(def.questId(), st.getCond());
+				if (step != null)
+				{
+					return advanceScriptedStep(player, quest, def, step, now);
+				}
+			}
+			
 			// If quest is started and a quest mob is right next to us (e.g. script-spawned!), fight it immediately
 			if (started && (def.killMobIds().length > 0))
 			{
@@ -823,6 +834,90 @@ public final class PhantomClassQuestEngine
 				return false;
 			}
 			return true;
+		}
+		
+		private boolean advanceScriptedStep(Player player, Quest quest, QuestDef def, QuestStep step, long now)
+		{
+			if (!step.talk())
+			{
+				Monster mob = ((_currentTarget != null) && ((_currentTarget.getId() == step.targetId()) || ((step.altTargetId() > 0) && (_currentTarget.getId() == step.altTargetId()))) && !_currentTarget.isDead() && _currentTarget.isSpawned())
+					? _currentTarget
+					: findStepMonster(player, step.targetId());
+				if ((mob == null) && (step.altTargetId() > 0))
+				{
+					mob = findStepMonster(player, step.altTargetId());
+				}
+				else if ((step.altTargetId() > 0) && (mob.getId() != step.altTargetId()))
+				{
+					// Prefer whichever of the two stage mob types is closer.
+					final Monster alt = findStepMonster(player, step.altTargetId());
+					if ((alt != null) && (player.calculateDistance2D(alt) < player.calculateDistance2D(mob)))
+					{
+						mob = alt;
+					}
+				}
+				if (mob != null)
+				{
+					return huntQuestMob(player, def, mob, now);
+				}
+				// Target dead and waiting for respawn: stay near its spawn instead of wandering off.
+				return true;
+			}
+			
+			Npc npc = findClosestSpawnedNpc(player, step.targetId());
+			if ((npc == null) && (step.respawnMobId() > 0))
+			{
+				// Script-spawned NPC (Raldo) despawned: the real way to bring it back is to kill the boss that spawns it again.
+				final Monster boss = findStepMonster(player, step.respawnMobId());
+				if (boss != null)
+				{
+					return huntQuestMob(player, def, boss, now);
+				}
+				final Location at = new Location(step.spawnX(), step.spawnY(), step.spawnZ());
+				if (player.calculateDistance3D(at) > 600)
+				{
+					return travelTo(player, at, true, now);
+				}
+				return true;
+			}
+			if (npc == null)
+			{
+				return true;
+			}
+			if (player.calculateDistance2D(npc) > NPC_INTERACT_DIST)
+			{
+				return travelTo(player, PhantomWorld.standNear(npc.getLocation()), false, now);
+			}
+			_walker.clear();
+			face(player, npc);
+			interactWithQuestNpc(player, quest, def, npc);
+			if (player.getInventory().getItemByItemId(def.markItemId()) != null)
+			{
+				questsCompleted.incrementAndGet();
+				LOGGER.info("Phantoms: " + player.getName() + " earned real mark #" + def.markItemId() + " from " + def.questName() + ".");
+			}
+			return true;
+		}
+		
+		/** Alive monster of this id: nearby script-spawned ones first, then the permanent SpawnTable spawn. */
+		private static Monster findStepMonster(Player player, int mobId)
+		{
+			Monster best = null;
+			double bestDist = Double.MAX_VALUE;
+			for (Monster m : World.getVisibleObjectsInRange(player, Monster.class, 3000))
+			{
+				if ((m == null) || m.isDead() || !m.isSpawned() || (m.getId() != mobId))
+				{
+					continue;
+				}
+				final double d = player.calculateDistance2D(m);
+				if (d < bestDist)
+				{
+					bestDist = d;
+					best = m;
+				}
+			}
+			return (best != null) ? best : findSpawnedMonsterById(player, mobId);
 		}
 		
 		private int pickNextTalkNpc(Player player, QuestDef def, boolean started)
