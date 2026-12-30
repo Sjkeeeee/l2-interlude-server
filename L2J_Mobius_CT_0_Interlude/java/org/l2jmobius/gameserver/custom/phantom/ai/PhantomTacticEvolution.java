@@ -223,7 +223,14 @@ public final class PhantomTacticEvolution
 	{
 	}
 	
+	/** Strong prior injected by an applied {@link PhantomImitationRecorder.ImitationProfile}, decaying as own episodes accumulate. */
+	public record ImitationPrior(String archetype, int levelBand, DecisionDimension dimension, String optionKey, double priorReward, double priorWeight, String profileId, int version)
+	{
+	}
+	
 	private final Map<String, BanditArm> _arms = new ConcurrentHashMap<>();
+	/** Key: "archetype|levelBand|dimension" -> active imitation prior. */
+	private final Map<String, ImitationPrior> _imitationPriors = new ConcurrentHashMap<>();
 	/** Key: "phantomId:spot:<spotKey>", "SHARED:spot:<spotKey>", or "SHARED:mob:<mobId>". */
 	private final Map<String, DeathAvoidance> _avoidances = new ConcurrentHashMap<>();
 	/** Last selected rotation profile per phantomId so episodes know which profile was active. */
@@ -272,6 +279,56 @@ public final class PhantomTacticEvolution
 		final double base = Math.max(MIN_EXPLORATION_FLOOR, baseExplore);
 		final double decayed = base / (1.0 + (0.06 * Math.sqrt(Math.max(0L, totalPulls))));
 		return Math.max(MIN_EXPLORATION_FLOOR, decayed);
+	}
+	
+	/** Computes the effective imitation prior weight after exponential decay as phantoms accumulate their own episodes. */
+	public static double effectivePriorWeight(double baseWeight, long ownEpisodes, int halfLifeEpisodes)
+	{
+		if (baseWeight <= 0.0)
+		{
+			return 0.0;
+		}
+		final int hl = Math.max(1, halfLifeEpisodes);
+		return baseWeight * Math.pow(0.5, Math.max(0L, ownEpisodes) / (double) hl);
+	}
+	
+	public void setImitationPrior(String archetype, int levelBand, DecisionDimension dimension, String optionKey, double priorReward, double priorWeight, String profileId, int version)
+	{
+		if ((archetype == null) || (dimension == null) || (optionKey == null) || optionKey.isBlank())
+		{
+			return;
+		}
+		final String arch = archetype.toUpperCase(Locale.ROOT);
+		final String key = priorKey(arch, Math.max(1, levelBand), dimension);
+		_imitationPriors.put(key, new ImitationPrior(arch, Math.max(1, levelBand), dimension, optionKey, priorReward, Math.max(0.0, priorWeight), profileId == null ? "" : profileId, version));
+	}
+	
+	public ImitationPrior getImitationPrior(String archetype, int levelBand, DecisionDimension dimension)
+	{
+		if ((archetype == null) || (dimension == null))
+		{
+			return null;
+		}
+		return _imitationPriors.get(priorKey(archetype.toUpperCase(Locale.ROOT), Math.max(1, levelBand), dimension));
+	}
+	
+	public void clearImitationPriorsForProfile(String profileId)
+	{
+		if (profileId == null)
+		{
+			return;
+		}
+		_imitationPriors.entrySet().removeIf(e -> profileId.equals(e.getValue().profileId()));
+	}
+	
+	public int imitationPriorCount()
+	{
+		return _imitationPriors.size();
+	}
+	
+	private static String priorKey(String archetype, int levelBand, DecisionDimension dimension)
+	{
+		return archetype + "|" + levelBand + "|" + dimension.name();
 	}
 	
 	/** Restores bandit arms from persisted {@link PhantomEpisodeJournal.EpisodeAggregate} snapshots. */
@@ -464,18 +521,33 @@ public final class PhantomTacticEvolution
 	private double scoreOption(int phantomId, String arch, int levelBand, String ctx, DecisionDimension dimension, String optionKey, double exploreC, double logTotal, PhantomPersona persona, long nowMs)
 	{
 		final BanditArm arm = findArm(arch, levelBand, ctx, dimension, optionKey);
+		final ImitationPrior prior = PhantomConfig.IMITATION_LEARNING_ENABLED ? getImitationPrior(arch, levelBand, dimension) : null;
+		final boolean priorMatches = (prior != null) && prior.optionKey().equals(optionKey);
+		final long dimPulls = priorMatches ? countDimensionPulls(arch, levelBand, dimension) : 0L;
+		final double decayedW = priorMatches ? effectivePriorWeight(prior.priorWeight(), dimPulls, PhantomConfig.IMITATION_DECAY_HALF_LIFE_EPISODES) : 0.0;
 		double base;
 		if ((arm == null) || (arm.pulls() == 0L))
 		{
-			// Unexplored option receives optimism proportional to current exploration rate.
-			base = 0.55 * exploreC;
+			if (decayedW > 0.05)
+			{
+				// Strong prior from owner's applied ImitationProfile, boosted proportionally to decayed weight.
+				base = prior.priorReward() + (0.35 * exploreC) + Math.min(0.65, decayedW * 0.05);
+			}
+			else
+			{
+				// Unexplored option receives optimism proportional to current exploration rate.
+				base = 0.55 * exploreC;
+			}
 		}
 		else
 		{
-			final double ucb = exploreC * Math.sqrt(logTotal / arm.pulls());
+			final double effPulls = arm.pulls() + decayedW;
+			final double priorContrib = ((prior != null) && (decayedW > 0.0)) ? (decayedW * prior.priorReward()) : 0.0;
+			final double blendedMean = ((arm.pulls() * arm.meanReward()) + priorContrib) / Math.max(1.0, effPulls);
+			final double ucb = exploreC * Math.sqrt(logTotal / Math.max(1.0, effPulls));
 			// Incorporate variance-aware Thompson-like optimism scaled down with pulls.
-			final double varianceBonus = (arm.stdDev() / Math.sqrt(arm.pulls() + 1.0)) * 0.25;
-			base = arm.meanReward() + ucb + varianceBonus;
+			final double varianceBonus = (arm.stdDev() / Math.sqrt(effPulls + 1.0)) * 0.25;
+			base = blendedMean + ucb + varianceBonus;
 		}
 		base += computePersonalityNoise(phantomId, dimension, optionKey, persona);
 		if (dimension == DecisionDimension.SPOT_CHOICE)
@@ -797,6 +869,7 @@ public final class PhantomTacticEvolution
 	public void clear()
 	{
 		_arms.clear();
+		_imitationPriors.clear();
 		_avoidances.clear();
 		_activeRotation.clear();
 		_activeRoute.clear();

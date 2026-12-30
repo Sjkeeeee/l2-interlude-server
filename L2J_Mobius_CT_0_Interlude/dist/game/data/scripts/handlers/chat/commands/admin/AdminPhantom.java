@@ -13,6 +13,7 @@ import org.l2jmobius.gameserver.custom.phantom.PhantomManager;
 import org.l2jmobius.gameserver.network.serverpackets.NpcHtmlMessage;
 import org.l2jmobius.gameserver.custom.phantom.PhantomStage;
 import org.l2jmobius.gameserver.custom.phantom.ai.PhantomEpisodeJournal;
+import org.l2jmobius.gameserver.custom.phantom.ai.PhantomImitationRecorder;
 import org.l2jmobius.gameserver.custom.phantom.ai.PhantomTacticEvolution;
 import org.l2jmobius.gameserver.custom.phantom.chat.PhantomChat;
 import org.l2jmobius.gameserver.entity.World;
@@ -39,6 +40,7 @@ public class AdminPhantom implements IAdminCommandHandler
 		"admin_phantom_inspect",
 		"admin_phantom_learning",
 		"admin_phantom_learn",
+		"admin_phantom_record",
 		"admin_phantom_mind",
 		"admin_phantom_psychology",
 		"admin_phantom_spawn",
@@ -94,6 +96,10 @@ public class AdminPhantom implements IAdminCommandHandler
 				{
 					handleLearnCommand(activeChar, st);
 				}
+				else if ("record".equals(sub))
+				{
+					handleRecordCommand(activeChar, st);
+				}
 				else if ("mind".equals(sub) || "psychology".equals(sub))
 				{
 					final Player target = st.hasMoreTokens() ? World.getPlayer(st.nextToken()) : null;
@@ -118,6 +124,11 @@ public class AdminPhantom implements IAdminCommandHandler
 			case "admin_phantom_learn":
 			{
 				handleLearnCommand(activeChar, st);
+				break;
+			}
+			case "admin_phantom_record":
+			{
+				handleRecordCommand(activeChar, st);
 				break;
 			}
 			case "admin_phantom_mind":
@@ -327,6 +338,132 @@ public class AdminPhantom implements IAdminCommandHandler
 			default:
 			{
 				activeChar.sendSysMessage("Usage: //phantom learn stats | reset | export");
+				break;
+			}
+		}
+	}
+	
+	private static void handleRecordCommand(Player activeChar, StringTokenizer st)
+	{
+		if (!PhantomConfig.IMITATION_LEARNING_ENABLED)
+		{
+			activeChar.sendSysMessage("Imitation learning is disabled (Phantom.ini: ImitationLearningEnabled = False).");
+			return;
+		}
+		final PhantomImitationRecorder rec = PhantomImitationRecorder.getInstance();
+		final String action = st.hasMoreTokens() ? st.nextToken().toLowerCase() : "status";
+		switch (action)
+		{
+			case "on":
+			{
+				if (rec.startRecording(activeChar))
+				{
+					activeChar.sendSysMessage("Phantom recording STARTED for " + activeChar.getName() + ". Play normally; GM commands, invis/invul, and AFK are excluded.");
+				}
+				else
+				{
+					activeChar.sendSysMessage("Recording is already active for " + activeChar.getName() + ".");
+				}
+				break;
+			}
+			case "off":
+			{
+				final PhantomImitationRecorder.ImitationProfile p = rec.stopRecording(activeChar);
+				if (p == null)
+				{
+					activeChar.sendSysMessage("No active recording for " + activeChar.getName() + ".");
+				}
+				else
+				{
+					activeChar.sendSysMessage("Recording saved as " + p.profileId() + " v" + p.version() + " (waypoints=" + p.waypoints().size() + ", mobs=" + p.targetMobIds().size() + ", route=" + p.preferredRouteKey() + ", rot=" + p.preferredRotationProfile() + "). Use //phantom record apply " + p.profileId());
+				}
+				break;
+			}
+			case "status":
+			{
+				final PhantomImitationRecorder.RecordingSession s = rec.getSession(activeChar.getObjectId());
+				if (s == null)
+				{
+					activeChar.sendSysMessage("Phantom record status: IDLE. " + rec.stats());
+				}
+				else
+				{
+					final long sec = Math.max(0L, (System.currentTimeMillis() - s.startedAtMs()) / 1000L);
+					activeChar.sendSysMessage("Phantom record status: RECORDING (" + sec + "s, events=" + s.eventCount() + ", gmExcluded=" + s.gmExcludedLive() + ", arch=" + s.archetype() + " L" + s.levelBand() + ").");
+				}
+				break;
+			}
+			case "list":
+			{
+				final var profiles = rec.listLatestProfiles();
+				if (profiles.isEmpty())
+				{
+					activeChar.sendSysMessage("No imitation profiles recorded yet.");
+				}
+				else
+				{
+					activeChar.sendSysMessage("Imitation profiles (" + profiles.size() + "):");
+					for (var p : profiles)
+					{
+						activeChar.sendSysMessage("  " + p.profileId() + " v" + p.version() + (p.active() ? " [ACTIVE]" : "") + " wp=" + p.waypoints().size() + " spot=" + p.preferredSpotKey() + " rot=" + p.preferredRotationProfile());
+					}
+				}
+				break;
+			}
+			case "apply":
+			{
+				if (!st.hasMoreTokens())
+				{
+					activeChar.sendSysMessage("Usage: //phantom record apply <profileId>");
+					return;
+				}
+				final String pid = st.nextToken();
+				final var applied = rec.applyProfile(pid);
+				if (applied == null)
+				{
+					activeChar.sendSysMessage("Profile not found: " + pid);
+				}
+				else
+				{
+					activeChar.sendSysMessage("Applied imitation profile " + applied.profileId() + " v" + applied.version() + " as decaying prior & template.");
+				}
+				break;
+			}
+			case "discard":
+			{
+				if (!st.hasMoreTokens())
+				{
+					activeChar.sendSysMessage("Usage: //phantom record discard <profileId>");
+					return;
+				}
+				final String pid = st.nextToken();
+				if (rec.discardProfile(pid))
+				{
+					activeChar.sendSysMessage("Discarded imitation profile " + pid + " and cleared its priors.");
+				}
+				else
+				{
+					activeChar.sendSysMessage("Profile not found: " + pid);
+				}
+				break;
+			}
+			case "rollback":
+			{
+				final String pid = st.hasMoreTokens() ? st.nextToken() : null;
+				final var rolled = rec.rollbackProfile(pid);
+				if (rolled == null)
+				{
+					activeChar.sendSysMessage("Cannot rollback: no previous version found.");
+				}
+				else
+				{
+					activeChar.sendSysMessage("Rolled back " + rolled.profileId() + " to v" + rolled.version() + " [ACTIVE].");
+				}
+				break;
+			}
+			default:
+			{
+				activeChar.sendSysMessage("Usage: //phantom record on|off|status|list|apply <profile>|discard <profile>|rollback [profile]");
 				break;
 			}
 		}

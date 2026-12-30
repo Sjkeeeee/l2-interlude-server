@@ -44,6 +44,7 @@ import org.l2jmobius.gameserver.custom.phantom.social.PhantomRelationshipMemory;
 import org.l2jmobius.gameserver.custom.phantom.world.PhantomEventDirector;
 import org.l2jmobius.gameserver.custom.phantom.world.PhantomProgressionEngine;
 import org.l2jmobius.gameserver.custom.phantom.ai.PhantomEpisodeJournal;
+import org.l2jmobius.gameserver.custom.phantom.ai.PhantomImitationRecorder;
 import org.l2jmobius.gameserver.custom.phantom.ai.PhantomLearningEngine;
 import org.l2jmobius.gameserver.custom.phantom.ai.PhantomTacticEvolution;
 import org.l2jmobius.gameserver.custom.phantom.ai.PhantomPsychologyEngine;
@@ -215,6 +216,10 @@ public final class PhantomManager
 		if (PhantomConfig.EPISODE_LEARNING_ENABLED)
 		{
 			PhantomEpisodeJournal.getInstance().init();
+			if (PhantomConfig.IMITATION_LEARNING_ENABLED)
+			{
+				PhantomImitationRecorder.getInstance().init();
+			}
 			final long epFlushMs = Math.max(5, PhantomConfig.EPISODE_FLUSH_INTERVAL_SEC) * 1000L;
 			ThreadPool.scheduleAtFixedRate(PhantomEpisodeJournal.getInstance()::flush, epFlushMs, epFlushMs);
 		}
