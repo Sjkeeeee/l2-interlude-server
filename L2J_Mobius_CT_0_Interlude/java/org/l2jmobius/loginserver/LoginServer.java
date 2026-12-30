@@ -97,6 +97,12 @@ public class LoginServer
 		initializeSecurityAndBans();
 		configureScheduledRestart();
 		initializeNetworkListeners();
+		ThreadPool.scheduleAtFixedRate(org.l2jmobius.commons.util.ControlPanelFiles.bridge("login", () ->
+		{
+			final var status = new java.util.Properties();
+			status.setProperty("ready", "true");
+			return status;
+		}, () -> shutdown(false)), 1000, 2000);
 	}
 	
 	/**
