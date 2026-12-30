@@ -1614,11 +1614,9 @@ public final class PhantomBuffEngine
 			{
 				alt.stopFollowingKeepParty();
 			}
-			// Stay near the main so it can rejoin soon.
-			if (a.calculateDistance2D(f) > 3000)
-			{
-				alt.teleportNear(f);
-			}
+			// Do not pull the companion back to the main: a main that jumped ahead (or quests far away) would keep
+			// yanking the lv-low companion out of its own level-appropriate hunting spot, so it never gains EXP and
+			// never becomes the buffer. It catches up by farming on its own and rejoins once the gap is small.
 			return;
 		}
 		if (f.isInParty() && (f.getParty() != a.getParty()))
