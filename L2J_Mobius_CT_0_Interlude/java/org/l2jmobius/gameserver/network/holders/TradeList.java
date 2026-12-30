@@ -23,6 +23,8 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.BooleanSupplier;
+import java.util.logging.Level;
 import java.util.logging.Logger;
 
 import org.l2jmobius.gameserver.config.GeneralConfig;
@@ -60,8 +62,8 @@ public class TradeList
 	private String _title;
 	private boolean _packaged;
 	
-	private boolean _confirmed = false;
-	private boolean _locked = false;
+	private volatile boolean _confirmed = false;
+	private volatile boolean _locked = false;
 	
 	public TradeList(Player owner)
 	{
@@ -379,64 +381,90 @@ public class TradeList
 	 */
 	public boolean confirm()
 	{
-		if (_confirmed)
+		final Player partner = _partner;
+		if (partner == null)
 		{
-			return true; // Already confirmed
+			return false;
 		}
-		
-		// If Partner has already confirmed this trade, proceed exchange.
-		if (_partner != null)
+		final TradeList partnerList = partner.getActiveTradeList();
+		if (partnerList == null)
 		{
-			final TradeList partnerList = _partner.getActiveTradeList();
-			if (partnerList == null)
+			return false;
+		}
+		return underTradeLocks(partnerList, () ->
+		{
+			if (!isActivePair(partnerList) || _locked || partnerList._locked)
 			{
-				LOGGER.warning(_partner.getName() + ": Trading partner (" + _partner.getName() + ") is invalid in this trade!");
 				return false;
 			}
-			
-			// Synchronization order to avoid deadlock.
-			TradeList sync1;
-			TradeList sync2;
-			if (getOwner().getObjectId() > partnerList.getOwner().getObjectId())
+			if (_confirmed)
 			{
-				sync1 = partnerList;
-				sync2 = this;
+				return true;
+			}
+			_confirmed = true;
+			if (partnerList._confirmed)
+			{
+				_locked = true;
+				partnerList._locked = true;
+				if (!partnerList.validate() || !validate())
+				{
+					partner.onTradeFinish(partnerList, false);
+					_owner.onTradeFinish(this, false);
+					return false;
+				}
+				doExchange(partnerList);
 			}
 			else
 			{
-				sync1 = this;
-				sync2 = partnerList;
+				partner.onTradeConfirm(_owner);
 			}
-			
-			synchronized (sync1)
-			{
-				synchronized (sync2)
-				{
-					_confirmed = true;
-					if (partnerList.isConfirmed())
-					{
-						partnerList.lock();
-						lock();
-						if (!partnerList.validate() || !validate())
-						{
-							return false;
-						}
-						
-						doExchange(partnerList);
-					}
-					else
-					{
-						_partner.onTradeConfirm(_owner);
-					}
-				}
-			}
-		}
-		else
+			return true;
+		});
+	}
+
+	public void cancel()
+	{
+		final Player partner = _partner;
+		final TradeList partnerList = partner == null ? null : partner.getActiveTradeList();
+		underTradeLocks(partnerList, () ->
 		{
-			_confirmed = true;
+			if (_owner.getActiveTradeList() != this)
+			{
+				return false;
+			}
+			if ((partnerList != null) && isActivePair(partnerList))
+			{
+				partner.onTradeCancel(partnerList, _owner);
+			}
+			_owner.onTradeCancel(this, _owner);
+			return true;
+		});
+	}
+
+	private boolean isActivePair(TradeList other)
+	{
+		return (_partner == other._owner) && (other._partner == _owner)
+			&& (_owner.getActiveTradeList() == this) && (other._owner.getActiveTradeList() == other);
+	}
+
+	private boolean underTradeLocks(TradeList other, BooleanSupplier operation)
+	{
+		if ((other == null) || (other == this))
+		{
+			synchronized (this)
+			{
+				return operation.getAsBoolean();
+			}
 		}
-		
-		return _confirmed;
+		final TradeList first = _owner.getObjectId() < other._owner.getObjectId() ? this : other;
+		final TradeList second = first == this ? other : this;
+		synchronized (first)
+		{
+			synchronized (second)
+			{
+				return operation.getAsBoolean();
+			}
+		}
 	}
 	
 	/**
@@ -481,7 +509,7 @@ public class TradeList
 	 * @param partnerIU
 	 * @return
 	 */
-	private boolean TransferItems(Player partner, InventoryUpdate ownerIU, InventoryUpdate partnerIU)
+	private boolean transferItems(Player partner, InventoryUpdate ownerIU, InventoryUpdate partnerIU, TradeRollback rollback)
 	{
 		for (TradeItem titem : _items)
 		{
@@ -491,11 +519,14 @@ public class TradeList
 				return false;
 			}
 			
-			final Item newItem = _owner.getInventory().transferItem(ItemProcessType.TRANSFER, titem.getObjectId(), titem.getCount(), partner.getInventory(), _owner, _partner);
+			final int count = titem.getCount();
+			final Item newItem = _owner.getInventory().transferItemExact(ItemProcessType.TRANSFER, titem.getObjectId(), count, partner.getInventory(), _owner, _partner);
 			if (newItem == null)
 			{
 				return false;
 			}
+			rollback.record(() -> partner.getInventory().transferItemExact(ItemProcessType.TRANSFER,
+				newItem.getObjectId(), count, _owner.getInventory(), partner, _owner) != null);
 			
 			// Add changes to inventory update packets.
 			if (ownerIU != null)
@@ -623,6 +654,13 @@ public class TradeList
 	 */
 	private void exchange(TradeList partnerList)
 	{
+		if (!isActivePair(partnerList) || !_owner.getAccessLevel().allowTransaction()
+			|| !partnerList.getOwner().getAccessLevel().allowTransaction())
+		{
+			partnerList.getOwner().onTradeFinish(partnerList, false);
+			_owner.onTradeFinish(this, false);
+			return;
+		}
 		boolean success = false;
 		
 		// Check weight and slots.
@@ -649,14 +687,32 @@ public class TradeList
 			
 			// Transfer items
 			final boolean hasTwoSides = (getItemCount() > 0) && (partnerList.getItemCount() > 0);
-			final boolean received = partnerList.TransferItems(_owner, partnerIU, ownerIU);
-			final boolean delivered = TransferItems(partnerList.getOwner(), ownerIU, partnerIU);
-			if (hasTwoSides && received && delivered)
+			final TradeRollback rollback = new TradeRollback();
+			try
 			{
-				observeTradeAfterCommit(_owner, partnerList.getOwner());
+				success = partnerList.transferItems(_owner, partnerIU, ownerIU, rollback)
+					&& transferItems(partnerList.getOwner(), ownerIU, partnerIU, rollback);
 			}
-			_owner.sendInventoryUpdate(ownerIU);
-			_partner.sendInventoryUpdate(partnerIU);
+			catch (RuntimeException e)
+			{
+				LOGGER.log(Level.WARNING, "Trade was interrupted before both sides finished.", e);
+			}
+			finally
+			{
+				if (!success && !rollback.restore())
+				{
+					LOGGER.severe("Could not restore all recorded transfers after a trade was refused.");
+				}
+			}
+			if (success)
+			{
+				if (hasTwoSides)
+				{
+					observeTradeAfterCommit(_owner, partnerList.getOwner());
+				}
+				_owner.sendInventoryUpdate(ownerIU);
+				_partner.sendInventoryUpdate(partnerIU);
+			}
 			
 			// The client drops part of the update when the trade window closes, so the full list is sent as well.
 			_owner.sendItemList(false);
@@ -670,12 +726,11 @@ public class TradeList
 			playerSU.addAttribute(StatusUpdate.CUR_LOAD, _partner.getCurrentLoad());
 			_partner.sendPacket(playerSU);
 			
-			success = true;
 		}
 		
 		// Finish the trade
-		partnerList.getOwner().onTradeFinish(success);
-		_owner.onTradeFinish(success);
+		partnerList.getOwner().onTradeFinish(partnerList, success);
+		_owner.onTradeFinish(this, success);
 	}
 	
 	/**

@@ -138,6 +138,13 @@ public class RequestEnchantItem extends ClientPacket
 			}
 
 			player.setActiveEnchantItemId(Player.ID_NONE);
+			final EnchantResultType resultType = scrollTemplate.calculateSuccess(player, item);
+			if (!hasEnchantOutcome(resultType))
+			{
+				player.sendPacket(new EnchantResult(0));
+				player.sendPacket(SystemMessageId.INAPPROPRIATE_ENCHANT_CONDITIONS);
+				return;
+			}
 			final Item destroyedScrollItem = player.getInventory().destroyItem(ItemProcessType.FEE, scroll.getObjectId(), 1, player, item);
 			if (destroyedScrollItem == null)
 			{
@@ -151,16 +158,8 @@ public class RequestEnchantItem extends ClientPacket
 				iu.addModifiedItem(destroyedScrollItem);
 			}
 			
-			final EnchantResultType resultType = scrollTemplate.calculateSuccess(player, item);
 			switch (resultType)
 			{
-				case ERROR:
-				{
-					player.setActiveEnchantItemId(Player.ID_NONE);
-					player.sendPacket(new EnchantResult(0));
-					player.sendPacket(SystemMessageId.INAPPROPRIATE_ENCHANT_CONDITIONS);
-					break;
-				}
 				case SUCCESS:
 				{
 					if (item.getEnchantLevel() == 0)
@@ -407,5 +406,10 @@ public class RequestEnchantItem extends ClientPacket
 			player.broadcastUserInfo();
 			player.setActiveEnchantItemId(Player.ID_NONE);
 		}
+	}
+
+	static boolean hasEnchantOutcome(EnchantResultType outcome)
+	{
+		return (outcome == EnchantResultType.SUCCESS) || (outcome == EnchantResultType.FAILURE);
 	}
 }

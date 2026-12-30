@@ -48,7 +48,7 @@ public class SendBypassBuildCmd extends ClientPacket
 	protected void runImpl()
 	{
 		final Player player = getPlayer();
-		if (player == null)
+		if ((player == null) || !player.isGM() || !getClient().getFloodProtectors().canUseServerBypass())
 		{
 			return;
 		}

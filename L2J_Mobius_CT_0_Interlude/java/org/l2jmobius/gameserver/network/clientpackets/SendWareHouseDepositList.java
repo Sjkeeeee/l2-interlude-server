@@ -255,35 +255,40 @@ public class SendWareHouseDepositList extends ClientPacket
 		
 		// Proceed to the transfer.
 		final InventoryUpdate playerIU = new InventoryUpdate();
-		for (ItemHolder itemHolder : accepted)
+		int transferred = 0;
+		try
 		{
-			// Check validity of requested item.
-			final Item oldItem = player.checkItemManipulation(itemHolder.getId(), itemHolder.getCount(), "deposit");
-			if (oldItem == null)
+			for (ItemHolder itemHolder : accepted)
 			{
-				PacketLogger.warning("Error depositing a warehouse object for char " + player.getName() + " (olditem == null)");
-				return;
+				final Item oldItem = player.checkItemManipulation(itemHolder.getId(), itemHolder.getCount(), "deposit");
+				if ((oldItem == null) || !oldItem.isDepositable(isPrivate) || !oldItem.isAvailable(player, true, isPrivate))
+				{
+					continue;
+				}
+
+				final Item newItem = player.getInventory().transferItemExact(ItemProcessType.TRANSFER, itemHolder.getId(), itemHolder.getCount(), warehouse, player, manager);
+				if (newItem == null)
+				{
+					PacketLogger.warning("Error depositing a warehouse object for char " + player.getName() + " (newitem == null)");
+					continue;
+				}
+				transferred++;
+				if ((oldItem.getCount() > 0) && (oldItem != newItem))
+				{
+					playerIU.addModifiedItem(oldItem);
+				}
+				else
+				{
+					playerIU.addRemovedItem(oldItem);
+				}
 			}
-			
-			if (!oldItem.isDepositable(isPrivate) || !oldItem.isAvailable(player, true, isPrivate))
+		}
+		finally
+		{
+			final int refund = unusedFee((int) fee, feePerItem, transferred);
+			if (refund > 0)
 			{
-				continue;
-			}
-			
-			final Item newItem = player.getInventory().transferItem(ItemProcessType.TRANSFER, itemHolder.getId(), itemHolder.getCount(), warehouse, player, manager);
-			if (newItem == null)
-			{
-				PacketLogger.warning("Error depositing a warehouse object for char " + player.getName() + " (newitem == null)");
-				continue;
-			}
-			
-			if ((oldItem.getCount() > 0) && (oldItem != newItem))
-			{
-				playerIU.addModifiedItem(oldItem);
-			}
-			else
-			{
-				playerIU.addRemovedItem(oldItem);
+				player.addAdena(ItemProcessType.REFUND, refund, manager, false);
 			}
 		}
 		
@@ -294,5 +299,10 @@ public class SendWareHouseDepositList extends ClientPacket
 		final StatusUpdate su = new StatusUpdate(player);
 		su.addAttribute(StatusUpdate.CUR_LOAD, player.getCurrentLoad());
 		player.sendPacket(su);
+	}
+
+	static int unusedFee(int reserved, int feePerItem, int transferred)
+	{
+		return reserved - (feePerItem * transferred);
 	}
 }

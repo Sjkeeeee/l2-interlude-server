@@ -55,6 +55,7 @@ import org.l2jmobius.gameserver.entity.item.instance.Item;
 import org.l2jmobius.gameserver.entity.itemcontainer.Inventory;
 import org.l2jmobius.gameserver.managers.CastleManager;
 import org.l2jmobius.gameserver.mechanics.siege.Castle;
+import org.l2jmobius.gameserver.network.ClientCommandInput;
 import org.l2jmobius.gameserver.network.serverpackets.InventoryUpdate;
 import org.l2jmobius.gameserver.network.serverpackets.NpcHtmlMessage;
 import org.l2jmobius.gameserver.network.serverpackets.SocialAction;
@@ -437,6 +438,11 @@ public class Hero
 		final List<StatSet> mainList = HERO_DIARY.get(charid);
 		if (mainList != null)
 		{
+			final int start = ClientCommandInput.historyPageStart(page, perpage, mainList.size());
+			if (start < 0)
+			{
+				return;
+			}
 			final NpcHtmlMessage diaryReply = new NpcHtmlMessage();
 			final String htmContent = HtmCache.getInstance().getHtm(player, "data/html/olympiad/herodiary.htm");
 			final String heroMessage = HERO_MESSAGE.get(charid);
@@ -445,7 +451,7 @@ public class Hero
 				diaryReply.setHtml(htmContent);
 				diaryReply.replace("%heroname%", CharInfoTable.getInstance().getNameById(charid));
 				// Typed by the hero and shown to others: tags and links went into the page as written.
-				diaryReply.replace("%message%", heroMessage.replaceAll("<.*?>", "").replace("<", "&lt;").replace(">", "&gt;"));
+				diaryReply.replace("%message%", heroMessage.replaceAll("<.*?>", "").replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;"));
 				diaryReply.disableValidation();
 				
 				if (!mainList.isEmpty())
@@ -457,7 +463,7 @@ public class Hero
 					final StringBuilder fList = new StringBuilder(500);
 					int counter = 0;
 					int breakat = 0;
-					for (int i = (page - 1) * perpage; i < list.size(); i++)
+					for (int i = start; i < list.size(); i++)
 					{
 						breakat = i;
 						final StatSet diaryEntry = list.get(i);
@@ -524,6 +530,11 @@ public class Hero
 		final List<StatSet> heroFights = HERO_FIGHTS.get(charid);
 		if (heroFights != null)
 		{
+			final int start = ClientCommandInput.historyPageStart(page, perpage, heroFights.size());
+			if (start < 0)
+			{
+				return;
+			}
 			final NpcHtmlMessage fightReply = new NpcHtmlMessage();
 			final String htmContent = HtmCache.getInstance().getHtm(player, "data/html/olympiad/herohistory.htm");
 			if (htmContent != null)
@@ -544,7 +555,7 @@ public class Hero
 					final StringBuilder fList = new StringBuilder(500);
 					int counter = 0;
 					int breakat = 0;
-					for (int i = (page - 1) * perpage; i < heroFights.size(); i++)
+					for (int i = start; i < heroFights.size(); i++)
 					{
 						breakat = i;
 						final StatSet fight = heroFights.get(i);

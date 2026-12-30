@@ -303,6 +303,7 @@ public abstract class Client<T extends Connection<?>>
 		}
 		
 		_closing.set(true);
+		_packetQueue.close();
 		
 		writeFairPacket();
 	}
@@ -340,6 +341,7 @@ public abstract class Client<T extends Connection<?>>
 	{
 		if (_disconnecting.compareAndSet(false, true))
 		{
+			_packetQueue.close();
 			try
 			{
 				onDisconnection();

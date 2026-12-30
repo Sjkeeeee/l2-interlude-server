@@ -25,7 +25,6 @@ package org.l2jmobius.gameserver.entity.actor.enums.player;
  */
 public enum PlayerAction
 {
-	ADMIN_COMMAND,
 	ADMIN_SAVE_ZONE,
 	ADMIN_SHOW_TERRITORY,
 	USER_ENGAGE,

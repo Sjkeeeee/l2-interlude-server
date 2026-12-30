@@ -20,7 +20,6 @@
  */
 package org.l2jmobius.gameserver.network.clientpackets;
 
-import java.util.StringTokenizer;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -43,6 +42,7 @@ import org.l2jmobius.gameserver.mechanics.events.holders.actor.npc.OnNpcManorByp
 import org.l2jmobius.gameserver.mechanics.events.holders.actor.player.OnPlayerBypass;
 import org.l2jmobius.gameserver.mechanics.olympiad.Hero;
 import org.l2jmobius.gameserver.mechanics.olympiad.Olympiad;
+import org.l2jmobius.gameserver.network.ClientCommandInput;
 import org.l2jmobius.gameserver.network.ClientDialog;
 import org.l2jmobius.gameserver.network.Disconnection;
 import org.l2jmobius.gameserver.network.PacketLogger;
@@ -83,7 +83,7 @@ public class RequestBypassToServer extends ClientPacket
 	protected void runImpl()
 	{
 		final Player player = getPlayer();
-		if (player == null)
+		if ((player == null) || !getClient().getFloodProtectors().canUseServerBypass())
 		{
 			return;
 		}
@@ -92,6 +92,10 @@ public class RequestBypassToServer extends ClientPacket
 		{
 			PacketLogger.warning(player + " sent empty bypass!");
 			Disconnection.of(getClient(), player).storeAndDeleteWith(LeaveWorld.STATIC_PACKET);
+			return;
+		}
+		if (!ClientCommandInput.isValid(_command))
+		{
 			return;
 		}
 		
@@ -119,11 +123,6 @@ public class RequestBypassToServer extends ClientPacket
 				// No logging here, this could be a common case where the player has the html still open and run too far away and then clicks a html action.
 				return;
 			}
-		}
-		
-		if (!getClient().getFloodProtectors().canUseServerBypass())
-		{
-			return;
 		}
 		
 		try
@@ -195,28 +194,24 @@ public class RequestBypassToServer extends ClientPacket
 					PacketLogger.warning("NFE for command [" + _command + "] " + nfe.getMessage());
 				}
 			}
-			else if (_command.startsWith("_match"))
+			else if (_command.startsWith("_match") || _command.startsWith("_diary"))
 			{
-				final String params = _command.substring(_command.indexOf('?') + 1);
-				final StringTokenizer st = new StringTokenizer(params, "&");
-				final int heroclass = Integer.parseInt(st.nextToken().split("=")[1]);
-				final int heropage = Integer.parseInt(st.nextToken().split("=")[1]);
-				final int heroid = Hero.getInstance().getHeroByClass(heroclass);
-				if (heroid > 0)
+				final var request = ClientCommandInput.heroHistory(_command);
+				if (request == null)
 				{
-					Hero.getInstance().showHeroFights(player, heroclass, heroid, heropage);
+					return;
 				}
-			}
-			else if (_command.startsWith("_diary"))
-			{
-				final String params = _command.substring(_command.indexOf('?') + 1);
-				final StringTokenizer st = new StringTokenizer(params, "&");
-				final int heroclass = Integer.parseInt(st.nextToken().split("=")[1]);
-				final int heropage = Integer.parseInt(st.nextToken().split("=")[1]);
-				final int heroid = Hero.getInstance().getHeroByClass(heroclass);
+				final int heroid = Hero.getInstance().getHeroByClass(request.classId());
 				if (heroid > 0)
 				{
-					Hero.getInstance().showHeroDiary(player, heroclass, heroid, heropage);
+					if (request.fights())
+					{
+						Hero.getInstance().showHeroFights(player, request.classId(), heroid, request.page());
+					}
+					else
+					{
+						Hero.getInstance().showHeroDiary(player, request.classId(), heroid, request.page());
+					}
 				}
 			}
 			else if (_command.startsWith("OlympiadArenaChange"))
