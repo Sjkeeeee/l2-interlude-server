@@ -997,6 +997,7 @@ public final class PhantomManager
 		PhantomSpatialChoreography.getInstance().forget(p.getObjectId());
 		PhantomLodManager.getInstance().remove(p.getObjectId());
 		PhantomCombatEngine.getInstance().remove(p.getObjectId());
+		PhantomBuffEngine.getInstance().remove(p.getObjectId());
 		PhantomUtilityPlanner.getInstance().forget(p.getObjectId());
 		PhantomThreatAssessor.getInstance().forget(p.getObjectId());
 		try

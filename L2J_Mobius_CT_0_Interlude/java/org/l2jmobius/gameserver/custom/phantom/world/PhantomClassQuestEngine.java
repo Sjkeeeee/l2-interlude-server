@@ -1018,6 +1018,40 @@ public final class PhantomClassQuestEngine
 		
 		private boolean huntQuestMob(Player player, QuestDef def, Monster mob, long now)
 		{
+			// Pre-pull gate: quest mobs are fought buffed, with shots and potions, like any other hunt.
+			if (!mob.isAttackingNow() && (mob.getTarget() != player) && !player.isInCombat())
+			{
+				final org.l2jmobius.gameserver.custom.phantom.PhantomBuffEngine buffs = org.l2jmobius.gameserver.custom.phantom.PhantomBuffEngine.getInstance();
+				final org.l2jmobius.gameserver.custom.phantom.PhantomBuffEngine.PullBlock block = buffs.checkBeforePull(player);
+				if (block != org.l2jmobius.gameserver.custom.phantom.PhantomBuffEngine.PullBlock.NONE)
+				{
+					if (buffs.maintainSelfBuffs(player))
+					{
+						return true;
+					}
+					if (buffs.needsNewbieBuff(player))
+					{
+						final Npc guide = buffs.findNearbyGuide(player, 3000);
+						if (guide != null)
+						{
+							if (player.calculateDistance2D(guide) > 200)
+							{
+								return travelTo(player, org.l2jmobius.gameserver.custom.phantom.PhantomWorld.standNear(guide.getLocation()), false, now);
+							}
+							buffs.requestNewbieSupport(player, guide);
+							return true;
+						}
+					}
+					if ((block == org.l2jmobius.gameserver.custom.phantom.PhantomBuffEngine.PullBlock.SHOTS) || (block == org.l2jmobius.gameserver.custom.phantom.PhantomBuffEngine.PullBlock.POTIONS))
+					{
+						org.l2jmobius.gameserver.custom.phantom.ai.PhantomSupplyManager.getInstance().ensureSuppliesAndEnableAutoShots(player, false);
+					}
+					if (buffs.checkBeforePull(player) != org.l2jmobius.gameserver.custom.phantom.PhantomBuffEngine.PullBlock.NONE)
+					{
+						return true; // wait: no pull without buffs/supplies
+					}
+				}
+			}
 			ensureQuestWeaponEquipped(player, def, mob);
 			_currentTarget = mob;
 			final double dist = player.calculateDistance2D(mob);

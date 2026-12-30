@@ -376,4 +376,59 @@ public final class Lv1AndClassQuestsLive
 			System.exit(1);
 		}
 	}
+
+	/**
+	 * Live check for the buff system (call from main after Proof A spawn, before purging Proof A phantoms):
+	 * a fresh phantom is levelled to 15 (QA only), must walk to its village Newbie Guide and receive support magic through the real
+	 * SupportMagic bypass (NPC casts), then hunt with a non-empty effects list. Never grants buffs directly.
+	 * @return true if the phantom got the Newbie Guide buffs and hunted buffed
+	 */
+	static boolean checkNewbieGuideBuffsLive(List<PhantomBrain> brains) throws InterruptedException
+	{
+		PhantomBrain target = null;
+		for (PhantomBrain b : brains)
+		{
+			if ((b != null) && (b.getPlayer() != null) && !b.getPlayer().isDead() && (b.getPlayer().getLevel() < 20))
+			{
+				target = b;
+				break;
+			}
+		}
+		if (target == null)
+		{
+			System.out.println("  [LIVE FAIL] Buff check: no fresh phantom available");
+			return false;
+		}
+		final Player p = target.getPlayer();
+		if (p.getLevel() < 15)
+		{
+			p.addExpAndSp(ExperienceData.getInstance().getExpForLevel(15) - p.getExp(), 0);
+			PhantomGear.learnSkills(p);
+		}
+		final org.l2jmobius.gameserver.custom.phantom.PhantomBuffEngine buffs = org.l2jmobius.gameserver.custom.phantom.PhantomBuffEngine.getInstance();
+		final int before = buffs.countExpectedNewbieBuffs(p);
+		final long requestsBefore = org.l2jmobius.gameserver.custom.phantom.PhantomBuffEngine.NEWBIE_BUFF_REQUESTS.get();
+		System.out.println("  [METRIC] Buff check start: " + p.getName() + " lv" + p.getLevel() + " beginnerBuffs=" + before + " effects=" + org.l2jmobius.gameserver.custom.phantom.PhantomBuffEngine.buffCount(p));
+		boolean gotBuff = false;
+		boolean huntedBuffed = false;
+		final long end = System.currentTimeMillis() + 300_000L;
+		while (System.currentTimeMillis() < end)
+		{
+			final int now = buffs.countExpectedNewbieBuffs(p);
+			if (!gotBuff && (now > before))
+			{
+				gotBuff = true;
+				System.out.println("  [METRIC] Buff check: " + p.getName() + " got Newbie Guide buffs " + before + " -> " + now + " requests=" + (org.l2jmobius.gameserver.custom.phantom.PhantomBuffEngine.NEWBIE_BUFF_REQUESTS.get() - requestsBefore));
+			}
+			if (gotBuff && (target.getState() == PhantomBrain.State.FARM) && (p.getTarget() instanceof org.l2jmobius.gameserver.entity.actor.instance.Monster) && (org.l2jmobius.gameserver.custom.phantom.PhantomBuffEngine.buffCount(p) > 0))
+			{
+				huntedBuffed = true;
+				break;
+			}
+			Thread.sleep(1000);
+		}
+		System.out.println("  [METRIC] Buff check end: gotBuff=" + gotBuff + " huntedBuffed=" + huntedBuffed + " effects=" + org.l2jmobius.gameserver.custom.phantom.PhantomBuffEngine.buffCount(p) + " state=" + target.getState() + " " + org.l2jmobius.gameserver.custom.phantom.PhantomBuffEngine.stats());
+		System.out.println(gotBuff && huntedBuffed ? "  [LIVE PASS] Fresh phantom got Newbie Guide support magic via the NPC and hunted buffed" : "  [LIVE FAIL] Newbie Guide buff check");
+		return gotBuff && huntedBuffed;
+	}
 }

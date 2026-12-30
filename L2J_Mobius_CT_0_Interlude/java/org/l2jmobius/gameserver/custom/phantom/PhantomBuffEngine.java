@@ -1,0 +1,1230 @@
+/*
+ * Phantom players for L2J Mobius CT_0 Interlude (buff system).
+ */
+package org.l2jmobius.gameserver.custom.phantom;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicLong;
+import java.util.logging.Logger;
+
+import org.l2jmobius.gameserver.custom.phantom.combat.CombatHelpers;
+import org.l2jmobius.gameserver.data.enums.CategoryType;
+import org.l2jmobius.gameserver.data.xml.CategoryData;
+import org.l2jmobius.gameserver.entity.actor.Npc;
+import org.l2jmobius.gameserver.entity.actor.Player;
+import org.l2jmobius.gameserver.entity.actor.enums.player.PlayerClass;
+import org.l2jmobius.gameserver.entity.actor.holders.creature.EffectList;
+import org.l2jmobius.gameserver.entity.item.instance.Item;
+import org.l2jmobius.gameserver.entity.zone.ZoneId;
+import org.l2jmobius.gameserver.handler.BypassHandler;
+import org.l2jmobius.gameserver.handler.IBypassHandler;
+import org.l2jmobius.gameserver.handler.IItemHandler;
+import org.l2jmobius.gameserver.handler.ItemHandler;
+import org.l2jmobius.gameserver.mechanics.skill.BuffInfo;
+import org.l2jmobius.gameserver.mechanics.skill.Skill;
+import org.l2jmobius.gameserver.entity.World;
+
+/**
+ * Buffs for phantoms, done the way a real player gets them:<br>
+ * - Newbie Helper (Newbie Guide) support magic: the phantom walks to the guide and the server runs the same dialog bypass a player's click sends
+ *   ({@code npc_<id>_SupportMagic}, handlers.bypass.npc.SupportMagic), so the NPC itself casts its level-dependent buffs.
+ * - Own learned self-buffs, kept up before pulling a mob.
+ * - Party buffers (Prophet, Elders, Bladedancer, Swordsinger, Warcryer, Overlord and their 3rd classes) buff party members with the warrior or
+ *   mage set and keep songs/dances/chants up, re-buffing before expiry.
+ * - Buff potions (Haste Potion, Potion of Alacrity, Magic Haste Potion) bought with the phantom's own adena in town and drunk through the normal
+ *   item handler.
+ */
+public final class PhantomBuffEngine
+{
+	private static final Logger LOGGER = Logger.getLogger(PhantomBuffEngine.class.getName());
+
+	/** Newbie Guide NPCs whose dialog offers "support magic" (30598-30602 in the race villages, 31076/31077). */
+	public static final int[] NEWBIE_GUIDES =
+	{
+		30598,
+		30599,
+		30600,
+		30601,
+		30602,
+		31076,
+		31077
+	};
+
+	// SupportMagic handler limits (dist/game/data/scripts/handlers/bypass/npc/SupportMagic.java).
+	public static final int NEWBIE_BUFF_MIN_LEVEL = 8;
+	public static final int NEWBIE_BUFF_MAX_LEVEL = 25;
+
+	// Beginner buffs cast by the Newbie Guide.
+	public static final int NB_WIND_WALK = 4322;
+	public static final int NB_SHIELD = 4323;
+	public static final int NB_BLESS_BODY = 4324;
+	public static final int NB_VAMPIRIC = 4325;
+	public static final int NB_REGEN = 4326;
+	public static final int NB_HASTE = 4327;
+	public static final int NB_BLESS_SOUL = 4328;
+	public static final int NB_ACUMEN = 4329;
+	public static final int NB_CONCENTRATION = 4330;
+	public static final int NB_EMPOWER = 4331;
+
+	// Buff potions sold by grocers.
+	public static final int HASTE_POTION = 734; // movement speed, skill 2011 SPEED_UP
+	public static final int POTION_OF_ALACRITY = 735; // attack speed, skill 2012 ATTACK_TIME_DOWN
+	public static final int MAGIC_HASTE_POTION = 6035; // casting speed, skill 2169 CASTING_TIME_DOWN
+
+	public enum HuntDecision
+	{
+		/** Key buffs are up (or cannot be had): hunt normally. */
+		HUNT,
+		/** Key buffs missing and the phantom is in or near town: go to the Newbie Guide first. */
+		REBUFF_FIRST,
+		/** Key buffs missing but far from town: keep hunting, prefer safer mobs. */
+		HUNT_CAREFUL,
+		/** Key buffs missing: do not pull; go and get buffs (Newbie Guide, buffer partner, party). */
+		GET_BUFFS
+	}
+
+	// Counters for logs / QA.
+	public static final AtomicLong NEWBIE_BUFF_REQUESTS = new AtomicLong();
+	public static final AtomicLong NEWBIE_BUFF_RECEIVED = new AtomicLong();
+	public static final AtomicLong SELF_BUFFS_CAST = new AtomicLong();
+	public static final AtomicLong PARTY_BUFFS_CAST = new AtomicLong();
+	public static final AtomicLong BUFF_POTIONS_BOUGHT = new AtomicLong();
+	public static final AtomicLong BUFF_POTIONS_USED = new AtomicLong();
+
+	private final Map<Integer, Long> _nextPartyBuffAt = new ConcurrentHashMap<>();
+	private final Map<Integer, Long> _nextPotionAt = new ConcurrentHashMap<>();
+	private final Map<Integer, Long> _guideRetryAfter = new ConcurrentHashMap<>();
+
+	private PhantomBuffEngine()
+	{
+	}
+
+	private static final class Holder
+	{
+		static final PhantomBuffEngine INSTANCE = new PhantomBuffEngine();
+	}
+
+	public static PhantomBuffEngine getInstance()
+	{
+		return Holder.INSTANCE;
+	}
+
+	// ------------------------------------------------------------------ pure rules (unit tested)
+
+	public static boolean isNewbieGuide(int npcId)
+	{
+		for (int id : NEWBIE_GUIDES)
+		{
+			if (id == npcId)
+			{
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** @return true when the Newbie Guide's SupportMagic would buff a character of this level and class tier (classTier 3 = 3rd class). */
+	public static boolean newbieBuffEligible(int level, int classTier)
+	{
+		return (level >= NEWBIE_BUFF_MIN_LEVEL) && (level <= NEWBIE_BUFF_MAX_LEVEL) && (classTier != 3);
+	}
+
+	/**
+	 * The buffs the Newbie Guide casts at this level, exactly as SupportMagic decides them.
+	 * @param level character level
+	 * @param beginnerMage in category BEGINNER_MAGE (human/elf/dark elf mystics; orc mystics get the fighter set)
+	 * @return skill ids
+	 */
+	public static int[] expectedNewbieBuffs(int level, boolean beginnerMage)
+	{
+		if ((level < NEWBIE_BUFF_MIN_LEVEL) || (level > NEWBIE_BUFF_MAX_LEVEL))
+		{
+			return new int[0];
+		}
+		final List<Integer> out = new ArrayList<>();
+		if ((level >= 8) && (level <= 24))
+		{
+			out.add(NB_WIND_WALK);
+		}
+		if ((level >= 11) && (level <= 23))
+		{
+			out.add(NB_SHIELD);
+		}
+		if (beginnerMage)
+		{
+			if ((level >= 12) && (level <= 22))
+			{
+				out.add(NB_BLESS_SOUL);
+			}
+			if ((level >= 13) && (level <= 21))
+			{
+				out.add(NB_ACUMEN);
+			}
+			if ((level >= 14) && (level <= 20))
+			{
+				out.add(NB_CONCENTRATION);
+			}
+			if ((level >= 15) && (level <= 19))
+			{
+				out.add(NB_EMPOWER);
+			}
+		}
+		else
+		{
+			if ((level >= 12) && (level <= 22))
+			{
+				out.add(NB_BLESS_BODY);
+			}
+			if ((level >= 13) && (level <= 21))
+			{
+				out.add(NB_VAMPIRIC);
+			}
+			if ((level >= 14) && (level <= 20))
+			{
+				out.add(NB_REGEN);
+			}
+			if ((level >= 15) && (level <= 19))
+			{
+				out.add(NB_HASTE);
+			}
+		}
+		final int[] arr = new int[out.size()];
+		for (int i = 0; i < arr.length; i++)
+		{
+			arr[i] = out.get(i);
+		}
+		return arr;
+	}
+
+	/** @return true if a buff with this remaining time (seconds, &lt;= 0 when absent) is missing or about to expire. */
+	public static boolean missingOrExpiring(int remainingSeconds, int refreshSeconds)
+	{
+		return remainingSeconds <= Math.max(0, refreshSeconds);
+	}
+
+	/**
+	 * Hunting decision before a pull.
+	 * @param keyBuffsMissing the key buffs this phantom could get (Newbie Guide / party buffer) are missing
+	 * @param buffSourceReachable a guide or buffer that can give them is in or near the current town
+	 * @param inOrNearTown the phantom is in or near town
+	 */
+	public static HuntDecision decideHunt(boolean keyBuffsMissing, boolean buffSourceReachable, boolean inOrNearTown)
+	{
+		if (!keyBuffsMissing)
+		{
+			return HuntDecision.HUNT;
+		}
+		if (inOrNearTown && buffSourceReachable)
+		{
+			return HuntDecision.REBUFF_FIRST;
+		}
+		// Never hunt unbuffed, even far from town.
+		return HuntDecision.GET_BUFFS;
+	}
+
+	/**
+	 * Whether a buff potion is worth buying: affordable and leaving the reserve for shots, healing potions and scrolls.
+	 * @param adena the phantom's adena
+	 * @param price potion price
+	 * @param reserve adena kept for essentials
+	 */
+	public static boolean canAffordBuffPotion(long adena, long price, long reserve)
+	{
+		return (price > 0) && (adena >= (price + Math.max(0, reserve)));
+	}
+
+	public enum BufferKind
+	{
+		NONE,
+		/** Single-target buffers: Prophet, Elven Elder, Shillien Elder (+ 3rd classes). */
+		PROPHET,
+		/** Dances. */
+		BLADEDANCER,
+		/** Songs. */
+		SWORDSINGER,
+		/** Orc mystic chants. */
+		WARCRYER,
+		/** Orc overlord Pa'agrio buffs. */
+		OVERLORD
+	}
+
+	public static BufferKind bufferKind(PlayerClass pc)
+	{
+		if (pc == null)
+		{
+			return BufferKind.NONE;
+		}
+		return switch (pc)
+		{
+			case CLERIC, PROPHET, HIEROPHANT, ORACLE, ELDER, EVA_SAINT, SHILLIEN_ORACLE, SHILLIEN_ELDER, SHILLIEN_SAINT -> BufferKind.PROPHET;
+			case BLADEDANCER, SPECTRAL_DANCER -> BufferKind.BLADEDANCER;
+			case SWORDSINGER, SWORD_MUSE -> BufferKind.SWORDSINGER;
+			case ORC_MAGE, ORC_SHAMAN, WARCRYER, DOOMCRYER -> BufferKind.WARCRYER;
+			case OVERLORD, DOMINATOR -> BufferKind.OVERLORD;
+			default -> BufferKind.NONE;
+		};
+	}
+
+	// Prophet-type single target buffs, in priority order.
+	static final int[] PROPHET_WARRIOR_SET =
+	{
+		1204, // Wind Walk
+		1068, // Might
+		1040, // Shield
+		1086, // Haste
+		1240, // Guidance
+		1077, // Focus
+		1242, // Death Whisper
+		1045, // Blessed Body
+		1268, // Vampiric Rage
+		1036, // Magic Barrier
+		1388, // Greater Might
+		1389 // Greater Shield
+	};
+	static final int[] PROPHET_MAGE_SET =
+	{
+		1204, // Wind Walk
+		1040, // Shield
+		1059, // Empower
+		1085, // Acumen
+		1078, // Concentration
+		1303, // Wild Magic
+		1048, // Blessed Soul
+		1036, // Magic Barrier
+		1035 // Mental Shield
+	};
+	static final int[] BLADEDANCER_DANCES =
+	{
+		271, // Dance of the Warrior
+		275, // Dance of Fury
+		274, // Dance of Fire
+		310, // Dance of the Vampire
+		272, // Dance of Inspiration
+		276, // Dance of Concentration
+		273, // Dance of the Mystic
+		277, // Dance of Light
+		311, // Dance of Protection
+		365 // Siren's Dance
+	};
+	static final int[] SWORDSINGER_SONGS =
+	{
+		269, // Song of Hunter
+		264, // Song of Earth
+		268, // Song of Wind
+		267, // Song of Warding
+		304, // Song of Vitality
+		349, // Song of Renewal
+		270, // Song of Invocation
+		265, // Song of Life
+		364, // Song of Champion
+		363 // Song of Meditation
+	};
+	static final int[] WARCRYER_CHANTS =
+	{
+		1007, // Chant of Battle
+		1009, // Chant of Shielding
+		1251, // Chant of Fury
+		1310, // Chant of Vampire
+		1006, // Chant of Fire
+		1252, // Chant of Evasion
+		1309, // Chant of Eagle
+		1308, // Chant of Predator
+		1253, // Chant of Rage
+		1362 // Chant of Spirit
+	};
+	static final int[] OVERLORD_BUFFS =
+	{
+		1007, // Chant of Battle
+		1009, // Chant of Shielding
+		1251, // Chant of Fury
+		1310, // Chant of Vampire
+		1252 // Chant of Evasion
+	};
+
+	/** @return the buff set a buffer of this kind gives a member (warrior or mage set for Prophet-type buffers). */
+	public static int[] partyBuffSet(BufferKind kind, boolean memberIsMage)
+	{
+		return switch (kind)
+		{
+			case PROPHET -> memberIsMage ? PROPHET_MAGE_SET : PROPHET_WARRIOR_SET;
+			case BLADEDANCER -> BLADEDANCER_DANCES;
+			case SWORDSINGER -> SWORDSINGER_SONGS;
+			case WARCRYER -> WARCRYER_CHANTS;
+			case OVERLORD -> OVERLORD_BUFFS;
+			default -> new int[0];
+		};
+	}
+
+	/** Buff potions a phantom of this kind wants, in priority order. */
+	public static int[] wantedBuffPotions(boolean mage)
+	{
+		return mage ? new int[]
+		{
+			MAGIC_HASTE_POTION,
+			HASTE_POTION
+		} : new int[]
+		{
+			POTION_OF_ALACRITY,
+			HASTE_POTION
+		};
+	}
+
+	/** Skill (effect) given by a buff potion. */
+	public static int buffPotionSkill(int itemId)
+	{
+		return switch (itemId)
+		{
+			case HASTE_POTION -> 2011;
+			case POTION_OF_ALACRITY -> 2012;
+			case MAGIC_HASTE_POTION -> 2169;
+			default -> 0;
+		};
+	}
+
+	// ------------------------------------------------------------------ helpers
+
+	/** Remaining seconds of a buff on the player, 0 if absent. */
+	public static int remainingSeconds(Player player, int skillId)
+	{
+		if ((player == null) || (player.getEffectList() == null))
+		{
+			return 0;
+		}
+		final BuffInfo info = player.getEffectList().getBuffInfoBySkillId(skillId);
+		return info == null ? 0 : Math.max(0, info.getTime());
+	}
+
+	/** @return true if the player has any buff with the same abnormal type (e.g. Wind Walk or a Haste Potion, both SPEED_UP). */
+	public static boolean hasAbnormalLike(Player player, int skillId)
+	{
+		final Skill skill = org.l2jmobius.gameserver.data.xml.SkillData.getInstance().getSkill(skillId, 1);
+		if ((skill == null) || (player.getEffectList() == null))
+		{
+			return player.isAffectedBySkill(skillId);
+		}
+		final EffectList list = player.getEffectList();
+		for (BuffInfo info : list.getBuffs())
+		{
+			if ((info != null) && (info.getSkill() != null) && (info.getSkill().getAbnormalType() == skill.getAbnormalType()))
+			{
+				return true;
+			}
+		}
+		return false;
+	}
+
+	public static boolean isBeginnerMage(Player player)
+	{
+		return CategoryData.getInstance().isInCategory(CategoryType.BEGINNER_MAGE, player.getPlayerClass().getId());
+	}
+
+	/** Number of active buffs on the player. */
+	public static int buffCount(Player player)
+	{
+		return (player.getEffectList() == null) ? 0 : player.getEffectList().getBuffs().size();
+	}
+
+	// ------------------------------------------------------------------ Newbie Helper
+
+	/** @return true if this phantom is in the Newbie Guide buff range and misses (or is about to lose) a buff the guide gives at its level. */
+	public boolean needsNewbieBuff(Player player)
+	{
+		if (!PhantomConfig.BUFF_SYSTEM_ENABLED || !PhantomConfig.NEWBIE_HELPER_BUFFS_ENABLED || (player == null) || player.isDead())
+		{
+			return false;
+		}
+		final int level = player.getLevel();
+		if (!newbieBuffEligible(level, player.getPlayerClass().level()))
+		{
+			return false;
+		}
+		final Long retry = _guideRetryAfter.get(player.getObjectId());
+		if ((retry != null) && (System.currentTimeMillis() < retry))
+		{
+			return false;
+		}
+		for (int id : expectedNewbieBuffs(level, isBeginnerMage(player)))
+		{
+			if (missingOrExpiring(remainingSeconds(player, id), PhantomConfig.BUFF_REFRESH_SECONDS))
+			{
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** Nearest spawned Newbie Guide around the player within radius, or null. */
+	public Npc findNearbyGuide(Player player, int radius)
+	{
+		Npc best = null;
+		double bestDist = Double.MAX_VALUE;
+		for (Npc npc : World.getVisibleObjectsInRange(player, Npc.class, radius))
+		{
+			if ((npc == null) || npc.isDead() || !npc.isSpawned() || !isNewbieGuide(npc.getId()))
+			{
+				continue;
+			}
+			final double d = player.calculateDistance2D(npc);
+			if (d < bestDist)
+			{
+				bestDist = d;
+				best = npc;
+			}
+		}
+		return best;
+	}
+
+	/**
+	 * Standing in front of a Newbie Guide: ask for support magic exactly like a player's clicks (talk, "Receive help from beneficial magic",
+	 * "Receive supplemental magic"). The server's SupportMagic bypass handler makes the NPC cast its buffs.
+	 * @return true if the request was sent to the handler
+	 */
+	public boolean requestNewbieSupport(Player player, Npc guide)
+	{
+		if ((player == null) || (guide == null) || !isNewbieGuide(guide.getId()) || player.isDead())
+		{
+			return false;
+		}
+		if (player.isSitting())
+		{
+			player.standUp();
+		}
+		if (!guide.canInteract(player))
+		{
+			return false;
+		}
+		player.setTarget(guide);
+		player.setLastFolkNPC(guide);
+		// Talking to the guide (first talk / chat window), as a client does before the dialog links.
+		guide.onAction(player, false);
+		ensureNoviceCharacter(player);
+		final IBypassHandler link = BypassHandler.getInstance().getHandler("Link");
+		if (link != null)
+		{
+			link.onCommand("Link default/SupportMagic.htm", player, guide);
+		}
+		final IBypassHandler support = BypassHandler.getInstance().getHandler("SupportMagic");
+		if (support == null)
+		{
+			LOGGER.warning("Phantoms: SupportMagic bypass handler is not loaded; " + player.getName() + " cannot get Newbie Guide buffs.");
+			return false;
+		}
+		NEWBIE_BUFF_REQUESTS.incrementAndGet();
+		final int before = countExpectedNewbieBuffs(player);
+		support.onCommand("SupportMagic", player, guide);
+		final int after = countExpectedNewbieBuffs(player);
+		if (after > before)
+		{
+			NEWBIE_BUFF_RECEIVED.incrementAndGet();
+			LOGGER.info("Phantoms: " + player.getName() + " (lv" + player.getLevel() + ") got Newbie Guide support magic at NPC " + guide.getId() + " (" + before + " -> " + after + " beginner buffs).");
+		}
+		else
+		{
+			// The NPC casts with a cast time; count it shortly after, and do not loop on a guide that refused.
+			_guideRetryAfter.put(player.getObjectId(), System.currentTimeMillis() + 60_000L);
+		}
+		return true;
+	}
+
+	/** Counts the beginner buffs the guide gives at this level that are currently on the player. */
+	public int countExpectedNewbieBuffs(Player player)
+	{
+		int n = 0;
+		for (int id : expectedNewbieBuffs(player.getLevel(), isBeginnerMage(player)))
+		{
+			if (player.isAffectedBySkill(id))
+			{
+				n++;
+			}
+		}
+		return n;
+	}
+
+	/**
+	 * Retail rule: support magic is for the "novice character", the first character of an account. All phantoms share the service account
+	 * {@code #phantoms}, so only the very first phantom ever created would be flagged novice. Each phantom stands for a separate player, so a
+	 * phantom that is not flagged gets the flag its own first character would have. Nothing else is changed and no buff is granted here.
+	 */
+	private static void ensureNoviceCharacter(Player player)
+	{
+		if (PhantomConfig.NEWBIE_HELPER_TREAT_PHANTOMS_AS_NOVICES && PhantomManager.isPhantom(player) && !player.isNewbie())
+		{
+			player.setNewbie(true);
+		}
+	}
+
+	/** Called after a guide visit: if the buffs arrived, clear the retry timer. */
+	public void noteGuideResult(Player player)
+	{
+		if (countExpectedNewbieBuffs(player) > 0)
+		{
+			_guideRetryAfter.remove(player.getObjectId());
+		}
+	}
+
+	// ------------------------------------------------------------------ self buffs
+
+	/**
+	 * Keeps the phantom's own learned self-buffs up (before a pull). Casts one missing or expiring self-buff per call through useMagic.
+	 * @return true if a buff was cast (the phantom is busy casting)
+	 */
+	public boolean maintainSelfBuffs(Player player)
+	{
+		if (!PhantomConfig.BUFF_SYSTEM_ENABLED || !PhantomConfig.SELF_BUFFS_ENABLED || (player == null) || player.isDead() || player.isCastingNow())
+		{
+			return false;
+		}
+		for (Skill s : player.getAllSkills())
+		{
+			if (!isSelfBuff(player, s))
+			{
+				continue;
+			}
+			final int remaining = remainingSeconds(player, s.getId());
+			if (!missingOrExpiring(remaining, Math.min(PhantomConfig.BUFF_REFRESH_SECONDS, Math.max(10, s.getAbnormalTime() / 10))))
+			{
+				continue;
+			}
+			if (CombatHelpers.castOnSelf(player, s.getId()))
+			{
+				SELF_BUFFS_CAST.incrementAndGet();
+				return true;
+			}
+		}
+		return false;
+	}
+
+	private static boolean isSelfBuff(Player player, Skill s)
+	{
+		return (s != null) && CombatHelpers.canCast(player, s.getId()) && (s.getTargetType() == org.l2jmobius.gameserver.mechanics.skill.targets.TargetType.SELF) && s.isContinuous() && !s.isDebuff() && !s.isDamage() && !s.isToggle() && (s.getReuseDelay() <= 60_000) && (s.getAbnormalTime() >= 60);
+	}
+
+	// ------------------------------------------------------------------ party buffers
+
+	/**
+	 * A buffer phantom in a party buffs its members (warrior or mage set), songs/dances/chants for the party, re-buffing before expiry.
+	 * One cast per call.
+	 * @return true if a buff was cast
+	 */
+	public boolean tickPartyBuffs(Player player, long now)
+	{
+		if (!PhantomConfig.BUFF_SYSTEM_ENABLED || !PhantomConfig.PARTY_BUFFS_ENABLED || (player == null) || player.isDead() || player.isCastingNow() || !player.isInParty() || (player.getParty() == null))
+		{
+			return false;
+		}
+		final BufferKind kind = bufferKind(player.getPlayerClass());
+		if (kind == BufferKind.NONE)
+		{
+			return false;
+		}
+		final Long next = _nextPartyBuffAt.get(player.getObjectId());
+		if ((next != null) && (now < next))
+		{
+			return false;
+		}
+		final List<Player> members = player.getParty().getMembers();
+		final int refresh = PhantomConfig.BUFF_REFRESH_SECONDS;
+		if (kind == BufferKind.PROPHET)
+		{
+			// Members missing the most important buffs first: scan by buff priority, then by member.
+			for (int pass = 0; pass < 2; pass++)
+			{
+				final int[] order = pass == 0 ? PROPHET_WARRIOR_SET : PROPHET_MAGE_SET;
+				for (int skillId : order)
+				{
+					if (player.getKnownSkill(skillId) == null)
+					{
+						continue;
+					}
+					for (Player m : members)
+					{
+						if ((m == null) || m.isDead() || (player.calculateDistance2D(m) > 900))
+						{
+							continue;
+						}
+						final int[] set = partyBuffSet(kind, m.isMageClass());
+						if (!contains(set, skillId))
+						{
+							continue;
+						}
+						if (missingOrExpiring(remainingSeconds(m, skillId), refresh) && !hasStrongerSameType(m, skillId))
+						{
+							if (CombatHelpers.castOnTarget(player, m, skillId))
+							{
+								PARTY_BUFFS_CAST.incrementAndGet();
+								_nextPartyBuffAt.put(player.getObjectId(), now + 1500L);
+								return true;
+							}
+						}
+					}
+				}
+			}
+		}
+		else
+		{
+			// Songs, dances and chants are party-wide: keep them on the buffer itself (they cover the party).
+			for (int skillId : partyBuffSet(kind, false))
+			{
+				if (player.getKnownSkill(skillId) == null)
+				{
+					continue;
+				}
+				final Skill s = player.getKnownSkill(skillId);
+				final int songRefresh = Math.min(refresh, Math.max(10, s.getAbnormalTime() / 6));
+				if (missingOrExpiring(remainingSeconds(player, skillId), songRefresh) && CombatHelpers.castOnSelf(player, skillId))
+				{
+					PARTY_BUFFS_CAST.incrementAndGet();
+					_nextPartyBuffAt.put(player.getObjectId(), now + 1500L);
+					return true;
+				}
+			}
+		}
+		_nextPartyBuffAt.put(player.getObjectId(), now + 5000L);
+		return false;
+	}
+
+	private static boolean contains(int[] arr, int v)
+	{
+		for (int a : arr)
+		{
+			if (a == v)
+			{
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** A buff of the same abnormal type from another source (e.g. Newbie Guide Wind Walk) is already on the member. */
+	private static boolean hasStrongerSameType(Player m, int skillId)
+	{
+		return !m.isAffectedBySkill(skillId) && hasAbnormalLike(m, skillId);
+	}
+
+	// ------------------------------------------------------------------ buff potions
+
+	/** In town: buy buff potions with own adena when affordable (never free, keeps a reserve for essentials). */
+	public void buyBuffPotions(Player player)
+	{
+		if (!PhantomConfig.BUFF_SYSTEM_ENABLED || !PhantomConfig.BUFF_POTIONS_ENABLED || (player == null))
+		{
+			return;
+		}
+		for (int itemId : wantedBuffPotions(player.getPlayerClass().isMage()))
+		{
+			final int have = PhantomEconomy.count(player, itemId);
+			if (have >= PhantomConfig.BUFF_POTION_STOCK)
+			{
+				continue;
+			}
+			final int price = PhantomEconomy.basePrice(itemId);
+			final int want = PhantomConfig.BUFF_POTION_STOCK - have;
+			int bought = 0;
+			for (int i = 0; i < want; i++)
+			{
+				if (!canAffordBuffPotion(player.getAdena(), price, PhantomConfig.BUFF_POTION_RESERVE_ADENA))
+				{
+					break;
+				}
+				if (PhantomEconomy.buy(player, itemId, 1, price) <= 0)
+				{
+					break;
+				}
+				bought++;
+			}
+			if (bought > 0)
+			{
+				BUFF_POTIONS_BOUGHT.addAndGet(bought);
+			}
+		}
+	}
+
+	/** Before a pull: drink a buff potion if its effect (same abnormal type) is not already on the phantom. */
+	public boolean useBuffPotionIfUseful(Player player, long now)
+	{
+		if (!PhantomConfig.BUFF_SYSTEM_ENABLED || !PhantomConfig.BUFF_POTIONS_ENABLED || (player == null) || player.isDead() || player.isCastingNow())
+		{
+			return false;
+		}
+		final Long next = _nextPotionAt.get(player.getObjectId());
+		if ((next != null) && (now < next))
+		{
+			return false;
+		}
+		_nextPotionAt.put(player.getObjectId(), now + 10_000L);
+		for (int itemId : wantedBuffPotions(player.getPlayerClass().isMage()))
+		{
+			final Item item = player.getInventory().getItemByItemId(itemId);
+			if (item == null)
+			{
+				continue;
+			}
+			final int skillId = buffPotionSkill(itemId);
+			if ((skillId <= 0) || hasAbnormalLike(player, skillId))
+			{
+				continue;
+			}
+			final int reuse = item.getReuseDelay();
+			if ((reuse > 0) && (player.getItemRemainingReuseTime(item.getObjectId()) > 0))
+			{
+				continue;
+			}
+			final IItemHandler handler = ItemHandler.getInstance().getHandler(item.getEtcItem());
+			if ((handler != null) && handler.onItemUse(player, item, false))
+			{
+				if (reuse > 0)
+				{
+					player.addTimeStampItem(item, reuse);
+				}
+				BUFF_POTIONS_USED.incrementAndGet();
+				return true;
+			}
+		}
+		return false;
+	}
+
+	// ------------------------------------------------------------------ hunting
+
+	/** @return true if the phantom stands in a town (peace zone) or within BuffTownRadius of its home town centre. */
+	public boolean inOrNearTown(Player player, String homeTown)
+	{
+		if (player.isInsideZone(ZoneId.PEACE))
+		{
+			return true;
+		}
+		final org.l2jmobius.gameserver.entity.Location town = homeTown == null ? null : PhantomConfig.TOWNS.get(homeTown);
+		return (town != null) && (player.calculateDistance2D(town) <= PhantomConfig.BUFF_TOWN_RADIUS);
+	}
+
+	/** Hunting decision for this phantom right now. */
+	public HuntDecision huntDecision(Player player, String homeTown)
+	{
+		if (!PhantomConfig.BUFF_SYSTEM_ENABLED || (player == null))
+		{
+			return HuntDecision.HUNT;
+		}
+		final boolean needs = needsNewbieBuff(player);
+		final boolean reachable = needs && (findNearbyGuide(player, PhantomConfig.BUFF_TOWN_RADIUS * 2) != null);
+		return decideHunt(needs, reachable, inOrNearTown(player, homeTown));
+	}
+
+	public void remove(int objectId)
+	{
+		_nextPartyBuffAt.remove(objectId);
+		_nextPotionAt.remove(objectId);
+		_guideRetryAfter.remove(objectId);
+	}
+
+	public static String stats()
+	{
+		return "Buffs: newbieRequests=" + NEWBIE_BUFF_REQUESTS.get() + " newbieReceived=" + NEWBIE_BUFF_RECEIVED.get() + " selfBuffs=" + SELF_BUFFS_CAST.get() + " partyBuffs=" + PARTY_BUFFS_CAST.get() + " potionsBought=" + BUFF_POTIONS_BOUGHT.get() + " potionsUsed=" + BUFF_POTIONS_USED.get();
+	}
+
+	// ------------------------------------------------------------------ buffer sources & pre-pull gate
+
+	public enum BuffSource
+	{
+		/** Below the Newbie Guide range and no buffs exist for the character yet. */
+		NONE_AVAILABLE_YET,
+		NEWBIE_GUIDE,
+		/** The phantom is itself a buffer class and buffs itself. */
+		SELF_BUFFER,
+		PARTY_BUFFER,
+		/** No buffer: must get one before hunting. */
+		MISSING
+	}
+
+	/** Level from which the Newbie Guide no longer buffs (26). */
+	public static final int BUFFER_REQUIRED_FROM_LEVEL = NEWBIE_BUFF_MAX_LEVEL + 1;
+
+	public static boolean isBufferClass(PlayerClass pc)
+	{
+		return bufferKind(pc) != BufferKind.NONE;
+	}
+
+	/** Preferred buffer classes for a member: Prophet line for fighters/orcs/dwarves, Elder lines for elf/dark elf mystics. */
+	public static boolean preferredBufferFor(PlayerClass member, PlayerClass buffer)
+	{
+		final BufferKind bk = bufferKind(buffer);
+		if (bk == BufferKind.NONE)
+		{
+			return false;
+		}
+		if (member == null)
+		{
+			return true;
+		}
+		final boolean elfMystic = switch (member)
+		{
+			case ELVEN_MAGE, ELVEN_WIZARD, SPELLSINGER, MYSTIC_MUSE, ELEMENTAL_SUMMONER, ELEMENTAL_MASTER, ORACLE, ELDER, EVA_SAINT -> true;
+			default -> false;
+		};
+		final boolean darkMystic = switch (member)
+		{
+			case DARK_MAGE, DARK_WIZARD, SPELLHOWLER, STORM_SCREAMER, PHANTOM_SUMMONER, SPECTRAL_MASTER, SHILLIEN_ORACLE, SHILLIEN_ELDER, SHILLIEN_SAINT -> true;
+			default -> false;
+		};
+		if (elfMystic)
+		{
+			return (buffer == PlayerClass.ORACLE) || (buffer == PlayerClass.ELDER) || (buffer == PlayerClass.EVA_SAINT) || (bk == BufferKind.PROPHET);
+		}
+		if (darkMystic)
+		{
+			return (buffer == PlayerClass.SHILLIEN_ORACLE) || (buffer == PlayerClass.SHILLIEN_ELDER) || (buffer == PlayerClass.SHILLIEN_SAINT) || (bk == BufferKind.PROPHET);
+		}
+		return true;
+	}
+
+	/**
+	 * Pure rule: which buff source a phantom of this level must have.
+	 * @param level phantom level
+	 * @param selfBuffer the phantom is a buffer class
+	 * @param partyHasBuffer a buffer is in the phantom's party
+	 */
+	public static BuffSource requiredSource(int level, int classTier, boolean selfBuffer, boolean partyHasBuffer)
+	{
+		if (selfBuffer && (level >= 7))
+		{
+			return BuffSource.SELF_BUFFER;
+		}
+		if (partyHasBuffer && (level >= BUFFER_REQUIRED_FROM_LEVEL))
+		{
+			return BuffSource.PARTY_BUFFER;
+		}
+		if (newbieBuffEligible(level, classTier))
+		{
+			return partyHasBuffer ? BuffSource.PARTY_BUFFER : BuffSource.NEWBIE_GUIDE;
+		}
+		if (level < NEWBIE_BUFF_MIN_LEVEL)
+		{
+			return partyHasBuffer ? BuffSource.PARTY_BUFFER : BuffSource.NONE_AVAILABLE_YET;
+		}
+		if (partyHasBuffer)
+		{
+			return BuffSource.PARTY_BUFFER;
+		}
+		return BuffSource.MISSING;
+	}
+
+	/** Core buffs (by abnormal type group) a level 26+ phantom must have before pulling. */
+	public static int[] coreBuffsFor(boolean mage)
+	{
+		return mage ? new int[]
+		{
+			1204, // Wind Walk
+			1040, // Shield
+			1059, // Empower
+			1085 // Acumen
+		} : new int[]
+		{
+			1204, // Wind Walk
+			1068, // Might
+			1040, // Shield
+			1086 // Haste
+		};
+	}
+
+	/** Minimum core buffs that must be active for a lv26+ phantom (of the core set). */
+	public static final int CORE_BUFFS_REQUIRED = 2;
+
+	public static boolean coreBuffsSatisfied(int activeCoreBuffs, int required)
+	{
+		return activeCoreBuffs >= required;
+	}
+
+	/** Shot grade index for a weapon crystal grade: 0 NG, 1 D, 2 C, 3 B, 4 A, 5 S. */
+	public static int shotGradeIndex(String crystalType)
+	{
+		if (crystalType == null)
+		{
+			return 0;
+		}
+		return switch (crystalType)
+		{
+			case "D" -> 1;
+			case "C" -> 2;
+			case "B" -> 3;
+			case "A" -> 4;
+			case "S", "S80", "S84" -> 5;
+			default -> 0;
+		};
+	}
+
+	static final int[] SOULSHOT_BY_GRADE = { 1835, 1463, 1464, 1465, 1466, 1467 };
+	static final int[] BLESSED_SPIRITSHOT_BY_GRADE = { 3947, 3948, 3949, 3950, 3951, 3952 };
+
+	public static int shotForGrade(int gradeIndex, boolean mage)
+	{
+		final int[] t = mage ? BLESSED_SPIRITSHOT_BY_GRADE : SOULSHOT_BY_GRADE;
+		return t[Math.max(0, Math.min(t.length - 1, gradeIndex))];
+	}
+
+	public enum PullBlock
+	{
+		NONE,
+		BUFFS,
+		NO_BUFFER,
+		SHOTS,
+		POTIONS
+	}
+
+	/**
+	 * Pure pre-pull gate.
+	 * @param buffsOk required buff set active with enough remaining time
+	 * @param bufferMissing level 26+ and no buffer source
+	 * @param shotsOk correct-grade shots in inventory and auto-shot enabled
+	 * @param potionsOk healing potions (and SoE) stocked
+	 * @param canAffordSupplies the phantom can afford the missing supplies (otherwise it may farm cheap mobs to earn adena)
+	 */
+	public static PullBlock prePullGate(boolean buffsOk, boolean bufferMissing, boolean shotsOk, boolean potionsOk, boolean canAffordSupplies)
+	{
+		if (bufferMissing)
+		{
+			return PullBlock.NO_BUFFER;
+		}
+		if (!buffsOk)
+		{
+			return PullBlock.BUFFS;
+		}
+		if (!shotsOk && canAffordSupplies)
+		{
+			return PullBlock.SHOTS;
+		}
+		if (!potionsOk && canAffordSupplies)
+		{
+			return PullBlock.POTIONS;
+		}
+		return PullBlock.NONE;
+	}
+
+	private final Map<Integer, Integer> _bufferOf = new ConcurrentHashMap<>(); // farmer -> buffer
+	private final Map<Integer, Integer> _clientOf = new ConcurrentHashMap<>(); // buffer -> farmer
+	public static final AtomicLong BUFFER_PAIRS = new AtomicLong();
+	public static final AtomicLong PULLS_BLOCKED = new AtomicLong();
+
+	public boolean partyHasBuffer(Player p)
+	{
+		if (!p.isInParty() || (p.getParty() == null))
+		{
+			return false;
+		}
+		for (Player m : p.getParty().getMembers())
+		{
+			if ((m != null) && (m != p) && m.isOnline() && !m.isDead() && isBufferClass(m.getPlayerClass()) && (Math.abs(m.getLevel() - p.getLevel()) <= 9))
+			{
+				return true;
+			}
+		}
+		return false;
+	}
+
+	public BuffSource sourceOf(Player p)
+	{
+		return requiredSource(p.getLevel(), p.getPlayerClass().level(), isBufferClass(p.getPlayerClass()), partyHasBuffer(p));
+	}
+
+	/** Count of core buffs active with more than the refresh threshold left (same abnormal type counts, e.g. buff potions / beginner buffs). */
+	public int activeCoreBuffs(Player p)
+	{
+		int n = 0;
+		for (int id : coreBuffsFor(p.getPlayerClass().isMage()))
+		{
+			if (p.isAffectedBySkill(id) ? !missingOrExpiring(remainingSeconds(p, id), PhantomConfig.BUFF_REFRESH_SECONDS) : hasAbnormalLike(p, id))
+			{
+				n++;
+			}
+		}
+		return n;
+	}
+
+	/** Expected shot id for the equipped weapon grade. */
+	public static int expectedShot(Player p)
+	{
+		final var w = p.getActiveWeaponItem();
+		final int grade = (w == null) ? 0 : shotGradeIndex(w.getCrystalType().name());
+		return shotForGrade(grade, p.getPlayerClass().isMage());
+	}
+
+	public static boolean shotsOk(Player p)
+	{
+		if (!PhantomConfig.USE_SHOTS)
+		{
+			return true;
+		}
+		final int shot = expectedShot(p);
+		return (PhantomEconomy.count(p, shot) > 0) && p.getAutoSoulShot().contains(shot);
+	}
+
+	public static boolean potionsOk(Player p)
+	{
+		final int hp = PhantomGear.potionFor(p);
+		return (PhantomEconomy.count(p, hp) > 0) && (PhantomEconomy.count(p, PhantomGear.SOE) > 0);
+	}
+
+	static boolean canAffordSupplies(Player p)
+	{
+		final int shot = expectedShot(p);
+		final long need = ((long) PhantomEconomy.basePrice(shot) * 50) + ((long) PhantomEconomy.basePrice(PhantomGear.potionFor(p)) * 5) + PhantomEconomy.basePrice(PhantomGear.SOE);
+		return p.getAdena() >= need;
+	}
+
+	/** True if the phantom carries loot that can be sold to an NPC for adena. */
+	static boolean hasSellableLoot(Player p)
+	{
+		for (Item item : p.getInventory().getItems())
+		{
+			if ((item != null) && item.isSellable() && !item.isEquipped() && (item.getId() != PhantomGear.ADENA) && (item.getReferencePrice() > 0) && !item.isQuestItem() && !PhantomGear.isFarmSupply(item.getId()) && (item.getEtcItem() != null))
+			{
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** Required buff set check for the phantom's source. */
+	public boolean buffsOk(Player p)
+	{
+		final BuffSource src = sourceOf(p);
+		switch (src)
+		{
+			case NONE_AVAILABLE_YET ->
+			{
+				return true;
+			}
+			case NEWBIE_GUIDE ->
+			{
+				for (int id : expectedNewbieBuffs(p.getLevel(), isBeginnerMage(p)))
+				{
+					if (missingOrExpiring(remainingSeconds(p, id), PhantomConfig.BUFF_REFRESH_SECONDS))
+					{
+						return false;
+					}
+				}
+				return true;
+			}
+			default ->
+			{
+				return coreBuffsSatisfied(activeCoreBuffs(p), CORE_BUFFS_REQUIRED);
+			}
+		}
+	}
+
+	/**
+	 * Pre-pull gate for a phantom. Also fixes what can be fixed on the spot: enables auto-shot, buys supplies is done in town.
+	 */
+	public PullBlock checkBeforePull(Player p)
+	{
+		if (!PhantomConfig.BUFF_SYSTEM_ENABLED || !PhantomConfig.NEVER_FIGHT_UNBUFFED || (p == null))
+		{
+			return PullBlock.NONE;
+		}
+		final BuffSource src = sourceOf(p);
+		final boolean bufferMissing = src == BuffSource.MISSING;
+		final boolean shots = shotsOk(p);
+		final boolean pots = potionsOk(p);
+		final boolean afford = canAffordSupplies(p) || hasSellableLoot(p);
+		final PullBlock block = prePullGate(bufferMissing || buffsOk(p), bufferMissing, shots, pots, afford);
+		if (block != PullBlock.NONE)
+		{
+			PULLS_BLOCKED.incrementAndGet();
+		}
+		return block;
+	}
+
+	/** Raid/epic: every party member must have its core buffs before engaging. */
+	public boolean raidBuffsReady(Player p)
+	{
+		if (!PhantomConfig.BUFF_SYSTEM_ENABLED || !PhantomConfig.NEVER_FIGHT_UNBUFFED)
+		{
+			return true;
+		}
+		final List<Player> members = (p.isInParty() && (p.getParty() != null)) ? p.getParty().getMembers() : List.of(p);
+		for (Player m : members)
+		{
+			if ((m != null) && !m.isDead() && (m.getLevel() >= NEWBIE_BUFF_MIN_LEVEL) && !coreBuffsSatisfied(activeCoreBuffs(m), CORE_BUFFS_REQUIRED))
+			{
+				return false;
+			}
+		}
+		return true;
+	}
+
+	/**
+	 * Buffer pairing: every lv26+ non-buffer phantom without a buffer gets a free buffer phantom of suitable level as a party partner
+	 * ("second window" buffer) that follows and buffs it. Buffers cast their own real skills; nothing is granted.
+	 */
+	public void assignBuffers(long now)
+	{
+		if (!PhantomConfig.BUFF_SYSTEM_ENABLED || !PhantomConfig.BUFFER_PAIRING_ENABLED)
+		{
+			return;
+		}
+		final List<PhantomBrain> active = new ArrayList<>(PhantomManager.getInstance().getActive());
+		// Drop stale pairs.
+		for (Map.Entry<Integer, Integer> e : new ArrayList<>(_bufferOf.entrySet()))
+		{
+			final PhantomBrain f = PhantomManager.getInstance().getBrain(org.l2jmobius.gameserver.entity.World.getPlayer(e.getKey()));
+			final PhantomBrain b = PhantomManager.getInstance().getBrain(org.l2jmobius.gameserver.entity.World.getPlayer(e.getValue()));
+			if ((f == null) || (b == null) || (f.getPlayer().getParty() == null) || (f.getPlayer().getParty() != b.getPlayer().getParty()))
+			{
+				_bufferOf.remove(e.getKey());
+				_clientOf.remove(e.getValue());
+			}
+		}
+		for (PhantomBrain fb : active)
+		{
+			final Player f = fb.getPlayer();
+			if ((f == null) || f.isDead() || (f.getLevel() < BUFFER_REQUIRED_FROM_LEVEL) || isBufferClass(f.getPlayerClass()) || partyHasBuffer(f) || f.isInParty() || f.isInStoreMode())
+			{
+				continue;
+			}
+			PhantomBrain best = null;
+		int bestScore = Integer.MIN_VALUE;
+			for (PhantomBrain bb : active)
+			{
+				final Player b = bb.getPlayer();
+				if ((b == null) || (b == f) || b.isDead() || b.isInParty() || b.isInStoreMode() || !isBufferClass(b.getPlayerClass()) || _clientOf.containsKey(b.getObjectId()))
+				{
+					continue;
+				}
+				final int gap = f.getLevel() - b.getLevel();
+				if ((gap > 9) || (gap < -9) || (b.getLevel() < 20))
+				{
+					continue;
+				}
+				int score = b.getLevel() - (Math.abs(gap) * 2);
+				if (preferredBufferFor(f.getPlayerClass(), b.getPlayerClass()))
+				{
+					score += 5;
+				}
+				if (score > bestScore)
+				{
+					bestScore = score;
+					best = bb;
+				}
+			}
+			if (best == null)
+			{
+				continue;
+			}
+			final Player b = best.getPlayer();
+			final org.l2jmobius.gameserver.entity.groups.Party party = new org.l2jmobius.gameserver.entity.groups.Party(f, org.l2jmobius.gameserver.entity.groups.PartyDistributionType.FINDERS_KEEPERS);
+			f.setParty(party);
+			b.joinParty(party);
+			fb.setGroupLeader(true);
+			best.followLeader(f, Long.MAX_VALUE);
+			_bufferOf.put(f.getObjectId(), b.getObjectId());
+			_clientOf.put(b.getObjectId(), f.getObjectId());
+			BUFFER_PAIRS.incrementAndGet();
+			LOGGER.info("Phantoms: buffer " + b.getName() + " (" + b.getPlayerClass() + " lv" + b.getLevel() + ") paired with " + f.getName() + " (" + f.getPlayerClass() + " lv" + f.getLevel() + ").");
+		}
+	}
+
+	public Integer assignedBuffer(int farmerId)
+	{
+		return _bufferOf.get(farmerId);
+	}
+}

@@ -40,6 +40,19 @@ public final class PhantomConfig
 	public static final Map<org.l2jmobius.gameserver.entity.actor.enums.creature.Race, Integer> RACE_WEIGHTS = new LinkedHashMap<>();
 	public static int MYSTIC_PERCENT;
 	public static int GUIDE_VISIT_PERCENT;
+	// Buff system.
+	public static boolean BUFF_SYSTEM_ENABLED = true;
+	public static boolean NEWBIE_HELPER_BUFFS_ENABLED = true;
+	public static boolean NEWBIE_HELPER_TREAT_PHANTOMS_AS_NOVICES = true;
+	public static boolean SELF_BUFFS_ENABLED = true;
+	public static boolean PARTY_BUFFS_ENABLED = true;
+	public static boolean BUFF_POTIONS_ENABLED = true;
+	public static int BUFF_REFRESH_SECONDS = 120;
+	public static int BUFF_TOWN_RADIUS = 3000;
+	public static int BUFF_POTION_STOCK = 3;
+	public static long BUFF_POTION_RESERVE_ADENA = 2000;
+	public static boolean NEVER_FIGHT_UNBUFFED = true;
+	public static boolean BUFFER_PAIRING_ENABLED = true;
 	public static int MAIN_TOWN_LEVEL;
 	public static int WALK_MAX_DISTANCE;
 	public static int NEWBIE_SPOT_MAX_PHANTOMS;
@@ -303,6 +316,18 @@ public final class PhantomConfig
 		}
 		MYSTIC_PERCENT = c.getInt("MysticPercent", 40);
 		GUIDE_VISIT_PERCENT = c.getInt("NewbieGuidePercent", 35);
+		BUFF_SYSTEM_ENABLED = c.getBoolean("BuffSystemEnabled", true);
+		NEWBIE_HELPER_BUFFS_ENABLED = c.getBoolean("NewbieHelperBuffsEnabled", true);
+		NEWBIE_HELPER_TREAT_PHANTOMS_AS_NOVICES = c.getBoolean("NewbieHelperTreatPhantomsAsNovices", true);
+		SELF_BUFFS_ENABLED = c.getBoolean("SelfBuffsEnabled", true);
+		PARTY_BUFFS_ENABLED = c.getBoolean("PartyBuffsEnabled", true);
+		BUFF_POTIONS_ENABLED = c.getBoolean("BuffPotionsEnabled", true);
+		BUFF_REFRESH_SECONDS = c.getInt("BuffRefreshSeconds", 120);
+		BUFF_TOWN_RADIUS = c.getInt("BuffTownRadius", 3000);
+		BUFF_POTION_STOCK = c.getInt("BuffPotionStock", 3);
+		BUFF_POTION_RESERVE_ADENA = c.getLong("BuffPotionReserveAdena", 2000);
+		NEVER_FIGHT_UNBUFFED = c.getBoolean("NeverFightUnbuffed", true);
+		BUFFER_PAIRING_ENABLED = c.getBoolean("BufferPairingEnabled", true);
 		MAIN_TOWN_LEVEL = c.getInt("MainTownLevel", 20);
 		WALK_MAX_DISTANCE = c.getInt("WalkMaxDistance", 9000);
 		NEWBIE_SPOT_MAX_PHANTOMS = c.getInt("NewbieSpotMaxPhantoms", 10);
