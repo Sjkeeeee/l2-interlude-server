@@ -3,36 +3,104 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Регистрация L2Dex</title>
+  <meta name="description" content="L2Dex, сервер Lineage II Interlude с рейтами x1">
+  <title>L2Dex — Interlude x1</title>
   <link rel="stylesheet" href="/style.css">
+  <script src="/site.js" defer></script>
+  {{captcha-script}}
 </head>
 <body>
-  <main>
-    <section class="panel" aria-labelledby="title">
-      <header>
-        <p class="brand">L2Dex</p>
-        <h1 id="title">Создать аккаунт</h1>
-        <p>Эти данные понадобятся для входа в Lineage II Interlude.</p>
-      </header>
-      {{notice}}
-      <form method="post" action="/" accept-charset="UTF-8">
-        <input type="hidden" name="csrf" value="{{csrf}}">
-        <div class="field">
+  <header class="topbar">
+    <div class="frame topbar-inner">
+      <a class="wordmark" href="/" aria-label="L2Dex, главная">L2<span>Dex</span></a>
+      <nav aria-label="Разделы сайта">
+        <a href="/news">Новости</a><a href="/rankings">Рейтинги</a><a href="/downloads">Скачать</a><a href="/rules">Правила</a>
+      </nav>
+      <a class="button small" href="/#registration">Регистрация</a>
+    </div>
+  </header>
+  <main class="frame">
+    <section class="hero" data-page="/">
+      <div class="hero-copy">
+        <p class="eyebrow">Lineage II · Interlude x1</p>
+        <h1>Мир L2Dex</h1>
+        <p>Начните с первого уровня. Соберите группу, развивайте клан и вступайте в борьбу за замки.</p>
+        <div class="hero-actions"><a class="button" href="#registration">Создать аккаунт</a><a class="secondary" href="/downloads">Скачать клиент</a></div>
+      </div>
+      <aside class="status" aria-labelledby="status-title">
+        <h2 id="status-title">Состояние сервера</h2>
+        <dl>
+          <div><dt>Сервер входа</dt><dd id="login-status">Загрузка…</dd></div>
+          <div><dt>Игровой мир</dt><dd id="game-status">Загрузка…</dd></div>
+          <div><dt>Игроков онлайн</dt><dd class="online" id="online">—</dd></div>
+        </dl>
+      </aside>
+    </section>
+
+    <section id="registration" class="content registration" data-page="/">
+      <div><h2>Регистрация</h2><p>Используйте эти данные для входа в клиент Interlude.</p></div>
+      <div class="form-card">
+        {{notice}}
+        <form method="post" action="/#registration" accept-charset="UTF-8">
+          <input type="hidden" name="csrf" value="{{csrf}}">
           <label for="login">Логин</label>
           <input id="login" name="login" type="text" autocomplete="username" autocapitalize="none"
-                 spellcheck="false" minlength="3" maxlength="14" pattern="[A-Za-z0-9]{3,14}"
-                 aria-describedby="login-hint" required>
-          <p class="hint" id="login-hint">От 3 до 14 латинских букв или цифр.</p>
-        </div>
-        <div class="field">
+                 spellcheck="false" minlength="3" maxlength="14" pattern="[A-Za-z0-9]{3,14}" aria-describedby="login-hint" required>
+          <small id="login-hint">3–14 латинских букв или цифр</small>
           <label for="password">Пароль</label>
           <input id="password" name="password" type="password" autocomplete="new-password"
                  minlength="8" maxlength="16" aria-describedby="password-hint" required>
-          <p class="hint" id="password-hint">От 8 до 16 латинских букв, цифр или знаков без пробелов.</p>
-        </div>
-        <button type="submit">Зарегистрироваться</button>
-      </form>
+          <small id="password-hint">8–16 печатных символов ASCII без пробелов</small>
+          <label for="email">Электронная почта <span>· необязательно</span></label>
+          <input id="email" name="email" type="email" autocomplete="email" maxlength="254">
+          <label class="checkbox"{{notify-hidden}}><input name="announce" type="checkbox" value="yes">
+            Разрешить анонимное уведомление о регистрации в Discord
+          </label>
+          <div class="cf-turnstile" data-sitekey="{{site-key}}" data-action="registration" data-theme="dark" data-language="ru"></div>
+          {{captcha-message}}
+          <button class="button" type="submit"{{registration-disabled}}>Зарегистрироваться</button>
+        </form>
+      </div>
+    </section>
+
+    <section class="content page" data-page="/news" id="news">
+      <h2>Новости</h2>
+      <article class="box"><h3>Регистрация на L2Dex</h3>
+        <p>Создайте игровой аккаунт и войдите с ним в клиент Interlude. Состояние мира доступно на главной странице.</p>
+      </article>
+    </section>
+
+    <section class="content page" data-page="/rankings" id="rankings">
+      <h2>Рейтинги</h2>
+      <label for="ranking-type">Рейтинг</label>
+      <select id="ranking-type">
+        <option value="level">Уровень</option><option value="pvp">PvP</option><option value="pk">PK</option>
+        <option value="clans">Кланы</option><option value="castles">Замки</option><option value="heroes">Герои Олимпиады</option>
+      </select>
+      <p id="ranking-message" role="status"></p>
+      <div class="table-wrap"><table><thead><tr><th>Место</th><th id="rank-name">Персонаж</th><th id="rank-value">Уровень</th><th id="rank-detail" hidden>Сведения</th></tr>
+      </thead><tbody id="ranking-rows"></tbody></table></div>
+    </section>
+
+    <section class="content page" data-page="/downloads" id="downloads">
+      <h2>Клиент и патч</h2>
+      <div class="tiles">
+        <article class="box"><h3>Клиент Interlude</h3><p>Для входа нужен клиент с протоколом 746.</p>{{client-download}}</article>
+        <article class="box"><h3>Патч L2Dex</h3><p>Патч настраивает подключение к L2Dex. Сохраните копию клиента перед обновлением.</p>{{patch-download}}</article>
+      </div>
+      <p><a href="/#registration">Создать аккаунт для входа</a></p>
+    </section>
+
+    <section class="content page" data-page="/rules" id="rules">
+      <h2>Правила</h2>
+      <article class="box"><ul>
+        <li>Уважайте других игроков. Запрещены угрозы, травля и спам.</li>
+        <li>Запрещено использовать сторонние программы автоматизации и ошибки игры для получения преимущества.</li>
+        <li>Об ошибках сообщайте администрации приватно. Берегите логин и пароль своего аккаунта.</li>
+        <li>При нарушении правил администрация может ограничить доступ к аккаунту.</li>
+      </ul></article>
     </section>
   </main>
+  <footer class="frame footer"><span>L2Dex · Lineage II Interlude</span><a href="/rules">Правила сервера</a></footer>
 </body>
 </html>

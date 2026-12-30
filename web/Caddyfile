@@ -1,0 +1,5 @@
+{$SITE_DOMAIN} {
+    reverse_proxy site:8080 {
+        header_up X-Real-IP {http.request.remote.host}
+    }
+}
