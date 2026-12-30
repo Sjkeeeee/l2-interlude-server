@@ -1,0 +1,49 @@
+services:
+  site:
+    build:
+      context: ..
+      dockerfile: web/Dockerfile
+    env_file: .env
+    environment:
+      REGISTRATION_BIND: 0.0.0.0
+      REGISTRATION_PORT: "8080"
+      REGISTRATION_ORIGIN: https://${SITE_DOMAIN:?Укажите SITE_DOMAIN}
+      REGISTRATION_TRUSTED_PROXY: 172.30.90.2
+    extra_hosts:
+      - host.docker.internal:host-gateway
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    volumes:
+      - account_events:/app/events
+    networks:
+      - site
+  proxy:
+    image: caddy:2-alpine
+    environment:
+      SITE_DOMAIN: ${SITE_DOMAIN:?Укажите SITE_DOMAIN}
+    ports:
+      - "80:80"
+      - "443:443"
+    restart: unless-stopped
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - certificates:/data
+      - proxy_config:/config
+    networks:
+      site:
+        ipv4_address: 172.30.90.2
+
+networks:
+  site:
+    ipam:
+      config:
+        - subnet: 172.30.90.0/28
+volumes:
+  certificates:
+  proxy_config:
+  account_events:
+    name: l2dex_account_events
