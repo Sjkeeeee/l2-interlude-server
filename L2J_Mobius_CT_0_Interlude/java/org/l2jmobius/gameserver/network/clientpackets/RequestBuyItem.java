@@ -284,6 +284,7 @@ public class RequestBuyItem extends ClientPacket
 			else
 			{
 				player.getInventory().addItem(ItemProcessType.BUY, i.getId(), i.getCount(), player, merchant);
+				org.l2jmobius.gameserver.custom.phantom.ai.PhantomImitationRecorder.getInstance().onPlayerShopBuy(player, merchant != null ? merchant.getId() : 0, merchant != null ? merchant.getName() : "SHOP", i.getId(), i.getCount());
 			}
 		}
 		

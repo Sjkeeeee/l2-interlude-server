@@ -15,6 +15,7 @@ import org.l2jmobius.gameserver.custom.phantom.PhantomConfig;
 import org.l2jmobius.gameserver.custom.phantom.PhantomManager;
 import org.l2jmobius.gameserver.custom.phantom.PhantomPersona;
 import org.l2jmobius.gameserver.custom.phantom.ai.PhantomLearningEngine;
+import org.l2jmobius.gameserver.custom.phantom.ai.PhantomImitationRecorder;
 import org.l2jmobius.gameserver.custom.phantom.ai.PhantomTacticEvolution;
 import org.l2jmobius.gameserver.custom.phantom.ai.PhantomTacticalBrain;
 import org.l2jmobius.gameserver.custom.phantom.endgame.PhantomEpicTactics;
@@ -84,7 +85,7 @@ public final class PhantomCombatEngine
 		final String archetype = PhantomLearningEngine.resolveArchetype(phantom);
 		final String matchupBucket = isPvp ? "PVP" : ((effectiveTarget != null && PhantomEpicTactics.isEpicBoss(effectiveTarget.getId())) ? "EPIC" : "PVE");
 		final String rotationProfile = PhantomConfig.EPISODE_LEARNING_ENABLED ? PhantomTacticEvolution.getInstance().chooseRotationProfile(phantom.getObjectId(), archetype, phantom.getLevel(), isPvp ? "PVP" : (phantom.isInParty() ? "PARTY" : "SOLO"), persona, now) : "BALANCED";
-		final List<CombatRule> combined = combineRules(strategy, archetype, matchupBucket, rotationProfile, ctx.mpPercent);
+		final List<CombatRule> combined = combineRules(strategy, archetype, matchupBucket, rotationProfile, ctx.mpPercent, phantom.getLevel());
 		for (CombatRule rule : combined)
 		{
 			if (!isEligible(rule, ctx, cdMap))
@@ -162,21 +163,23 @@ public final class PhantomCombatEngine
 	
 	private static List<CombatRule> combineRules(CombatStrategy strategy)
 	{
-		return combineRules(strategy, null, null, "BALANCED", 100.0);
+		return combineRules(strategy, null, null, "BALANCED", 100.0, 1);
 	}
 	
-	private static List<CombatRule> combineRules(CombatStrategy strategy, String archetype, String matchupBucket, String rotationProfile, double mpPercent)
+	private static List<CombatRule> combineRules(CombatStrategy strategy, String archetype, String matchupBucket, String rotationProfile, double mpPercent, int phantomLevel)
 	{
 		final List<CombatRule> all = new ArrayList<>(CommonSurvivalStrategy.INSTANCE.rules().size() + strategy.rules().size());
 		all.addAll(CommonSurvivalStrategy.INSTANCE.rules());
 		all.addAll(strategy.rules());
-		if ((PhantomConfig.LEARNING_ENABLED || PhantomConfig.EPISODE_LEARNING_ENABLED) && (archetype != null) && (matchupBucket != null))
+		if ((PhantomConfig.LEARNING_ENABLED || PhantomConfig.EPISODE_LEARNING_ENABLED || PhantomConfig.IMITATION_LEARNING_ENABLED) && (archetype != null) && (matchupBucket != null))
 		{
 			final PhantomLearningEngine le = PhantomLearningEngine.getInstance();
+			final PhantomImitationRecorder im = PhantomImitationRecorder.getInstance();
+			final String tt = "PVP".equals(matchupBucket) ? "PVP" : ("EPIC".equals(matchupBucket) ? "RAID" : "NORMAL");
 			all.sort((a, b) ->
 			{
-				final int pa = a.priority() + (PhantomConfig.LEARNING_ENABLED ? le.getRulePriorityBonus(archetype, a.name(), matchupBucket) : 0) + (PhantomConfig.EPISODE_LEARNING_ENABLED ? PhantomTacticEvolution.rotationProfilePriorityDelta(rotationProfile, a.name(), mpPercent) : 0);
-				final int pb = b.priority() + (PhantomConfig.LEARNING_ENABLED ? le.getRulePriorityBonus(archetype, b.name(), matchupBucket) : 0) + (PhantomConfig.EPISODE_LEARNING_ENABLED ? PhantomTacticEvolution.rotationProfilePriorityDelta(rotationProfile, b.name(), mpPercent) : 0);
+				final int pa = a.priority() + (PhantomConfig.LEARNING_ENABLED ? le.getRulePriorityBonus(archetype, a.name(), matchupBucket) : 0) + (PhantomConfig.EPISODE_LEARNING_ENABLED ? PhantomTacticEvolution.rotationProfilePriorityDelta(rotationProfile, a.name(), mpPercent) : 0) + (PhantomConfig.IMITATION_LEARNING_ENABLED ? im.getTemplateSkillPriorityBonus(archetype, phantomLevel, a.referencedSkillIds(), tt) : 0);
+				final int pb = b.priority() + (PhantomConfig.LEARNING_ENABLED ? le.getRulePriorityBonus(archetype, b.name(), matchupBucket) : 0) + (PhantomConfig.EPISODE_LEARNING_ENABLED ? PhantomTacticEvolution.rotationProfilePriorityDelta(rotationProfile, b.name(), mpPercent) : 0) + (PhantomConfig.IMITATION_LEARNING_ENABLED ? im.getTemplateSkillPriorityBonus(archetype, phantomLevel, b.referencedSkillIds(), tt) : 0);
 				return Integer.compare(pb, pa);
 			});
 		}

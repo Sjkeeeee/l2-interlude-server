@@ -274,6 +274,12 @@ public final class PhantomConfig
 	public static int EPISODE_JOURNAL_MAX_SIZE = 4096;
 	public static int EPISODE_FLUSH_BATCH_SIZE = 64;
 	public static int EPISODE_FLUSH_INTERVAL_SEC = 30;
+	// Stage 2, Part 2: Imitation Learning (//phantom record).
+	public static boolean IMITATION_LEARNING_ENABLED = true;
+	public static int IMITATION_AFK_TIMEOUT_SEC = 45;
+	public static double IMITATION_DOUGLAS_PEUCKER_EPSILON = 120.0;
+	public static double IMITATION_PRIOR_WEIGHT = 12.0;
+	public static int IMITATION_DECAY_HALF_LIFE_EPISODES = 40;
 	
 	// Server stages (Erica style).
 	public static boolean STAGE_ENABLED;
@@ -616,6 +622,11 @@ public final class PhantomConfig
 		EPISODE_JOURNAL_MAX_SIZE = Math.max(64, Math.min(65536, c.getInt("EpisodeJournalMaxSize", 4096)));
 		EPISODE_FLUSH_BATCH_SIZE = Math.max(1, Math.min(512, c.getInt("EpisodeFlushBatchSize", 64)));
 		EPISODE_FLUSH_INTERVAL_SEC = Math.max(5, Math.min(600, c.getInt("EpisodeFlushIntervalSec", 30)));
+		IMITATION_LEARNING_ENABLED = c.getBoolean("ImitationLearningEnabled", true);
+		IMITATION_AFK_TIMEOUT_SEC = Math.max(5, Math.min(600, c.getInt("ImitationAfkTimeoutSec", 45)));
+		IMITATION_DOUGLAS_PEUCKER_EPSILON = Math.max(10.0, Math.min(1000.0, c.getDouble("ImitationDouglasPeuckerEpsilon", 120.0)));
+		IMITATION_PRIOR_WEIGHT = Math.max(0.5, Math.min(100.0, c.getDouble("ImitationPriorWeight", 12.0)));
+		IMITATION_DECAY_HALF_LIFE_EPISODES = Math.max(5, Math.min(1000, c.getInt("ImitationDecayHalfLifeEpisodes", 40)));
 		
 				PhantomEndgame.load(c);
 	}
