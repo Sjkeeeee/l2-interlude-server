@@ -34,6 +34,8 @@ ROOT_SCRIPTS = (
     "install_geodata.ps1",
     "geodata-manifest.txt",
     "start_all.bat",
+    "control_panel.bat",
+    "control_panel_process.ps1",
     "start_db.bat",
     "start_login.bat",
     "start_game.bat",
@@ -111,6 +113,7 @@ def main() -> int:
     jars = {
         "libs/GameServer.jar": BUILD_DIST / "libs" / "GameServer.jar",
         "libs/LoginServer.jar": BUILD_DIST / "libs" / "LoginServer.jar",
+        "libs/ControlPanel.jar": BUILD_DIST / "libs" / "ControlPanel.jar",
         "db_installer/DatabaseInstaller.jar": BUILD_DIST / "db_installer" / "DatabaseInstaller.jar",
     }
     missing = [str(p) for p in jars.values() if not p.is_file()]

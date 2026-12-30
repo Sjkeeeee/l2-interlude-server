@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Панель управления L2Dex</title>
+  <link rel="stylesheet" href="/panel.css">
+  <script src="/panel.js" defer></script>
+</head>
+<body>
+  <header>
+    <div><p class="brand">L2Dex · Interlude</p><h1>Панель управления</h1></div>
+    <span class="badge">Локальная установка</span>
+  </header>
+  <nav aria-label="Разделы панели">
+    <button data-tab="overview" aria-current="page">Серверы</button>
+    <button data-tab="logs">Журналы</button>
+    <button data-tab="ini">Настройки</button>
+    <button data-tab="backups">Резервные копии</button>
+    <button data-tab="accounts">Аккаунты</button>
+    <button data-tab="phantom">Фантомы</button>
+  </nav>
+  <main>
+    <p id="feedback" role="status" hidden></p>
+    <section id="overview" class="cards">
+      <article>
+        <h2>Сервер входа</h2>
+        <p id="login-state" class="metric">—</p>
+        <div class="actions" data-server="login">
+          <button data-process="start">Запустить</button><button data-process="stop">Остановить</button>
+          <button data-process="restart">Перезапустить</button>
+        </div>
+      </article>
+      <article>
+        <h2>Игровой сервер</h2>
+        <p id="game-state" class="metric">—</p>
+        <div class="actions" data-server="game">
+          <button data-process="start">Запустить</button><button data-process="stop">Остановить</button>
+          <button data-process="restart">Перезапустить</button>
+        </div>
+      </article>
+      <article>
+        <h2>Игроков в мире</h2>
+        <p id="online" class="metric number">—</p><p id="stage" class="muted"></p>
+      </article>
+    </section>
+    <section id="logs" hidden>
+      <h2>Журналы</h2>
+      <div class="actions">
+        <label>Сервер <select id="log-role"><option value="game">Игровой</option><option value="login">Входа</option></select></label>
+        <label>Уровень <select id="log-level"><option value="all">Все записи</option><option value="WARNING">Предупреждения · WARNING</option><option value="SEVERE">Ошибки · SEVERE</option></select></label>
+        <label class="check"><input type="checkbox" id="log-follow" checked> Следовать за журналом</label>
+      </div>
+      <pre id="log-text" tabindex="0">Журнал ещё не загружен.</pre>
+    </section>
+    <section id="ini" hidden>
+      <h2>Настройки</h2>
+      <div class="actions">
+        <label>Конфигурация <select id="ini-file">
+          <option value="rates">Рейты · Rates.ini</option><option value="game">Игровой сервер · Server.ini</option>
+          <option value="login">Сервер входа · Server.ini</option><option value="phantom">Фантомы · Phantom.ini</option>
+        </select></label>
+        <label>Поиск <input type="search" id="ini-search" placeholder="Название параметра"></label>
+      </div>
+      <p class="muted">При сохранении рядом с файлом появится копия .bak. Чтобы применить изменения, перезапустите соответствующий сервер.</p>
+      <form id="ini-form"><div id="ini-fields"></div><button type="submit" class="primary">Сохранить изменения</button></form>
+    </section>
+    <section id="backups" hidden>
+      <h2>Резервные копии MariaDB</h2>
+      <div class="actions">
+        <button id="backup-create" data-job class="primary">Создать копию</button>
+        <form id="schedule-form" class="actions">
+          <label>Ежедневно по местному времени <input type="time" id="schedule-time"></label>
+          <button type="submit">Сохранить расписание</button>
+        </form>
+      </div>
+      <p class="muted">Расписание действует, пока панель запущена. Очистите поле времени, чтобы отключить его.</p>
+      <p id="backup-last" class="muted"></p>
+      <div class="table-wrap"><table><thead><tr><th>Файл</th><th>Дата</th><th>Размер</th><th>Действие</th></tr></thead><tbody id="backup-rows"></tbody></table></div>
+    </section>
+    <section id="accounts" hidden>
+      <h2>Аккаунты</h2>
+      <form id="create-account" class="actions">
+        <label>Логин <input name="login" required minlength="3" maxlength="14" autocomplete="off"></label>
+        <label>Пароль <input name="password" type="password" required minlength="8" maxlength="16" autocomplete="new-password"></label>
+        <button type="submit" data-job class="primary">Создать аккаунт</button>
+      </form>
+      <form id="find-accounts" class="actions">
+        <label>Начало логина <input id="account-prefix" type="search" maxlength="14"></label>
+        <button type="submit">Найти</button>
+      </form>
+      <p class="muted">Блокировка и права доступа вступают в силу при следующем входе.</p>
+      <div class="table-wrap"><table><thead><tr><th>Аккаунт</th><th>Уровень доступа</th><th>Действия</th></tr></thead><tbody id="account-rows"></tbody></table></div>
+    </section>
+    <section id="phantom" hidden>
+      <h2>Фантомы в мире</h2>
+      <p id="phantom-count" class="metric number">—</p>
+      <div class="cards distribution">
+        <article><h3>По уровню</h3><table><thead><tr><th>Уровень</th><th>Активно</th></tr></thead><tbody id="levels"></tbody></table></article>
+        <article><h3>По классу</h3><table><thead><tr><th>Класс</th><th>Активно</th></tr></thead><tbody id="classes"></tbody></table></article>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

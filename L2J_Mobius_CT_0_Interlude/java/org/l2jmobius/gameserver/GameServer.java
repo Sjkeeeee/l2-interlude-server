@@ -460,6 +460,8 @@ public class GameServer
 		_connections = new ConnectionManager<>(gameAddress, GameClient::new, new GamePacketHandler());
 		
 		LoginServerThread.getInstance().start();
+		ThreadPool.scheduleAtFixedRate(org.l2jmobius.commons.util.ControlPanelFiles.bridge("game",
+			org.l2jmobius.gameserver.util.ControlPanelSnapshot::capture, () -> Shutdown.getInstance().startShutdown(null, 0, false)), 1000, 2000);
 		
 		Toolkit.getDefaultToolkit().beep();
 	}
