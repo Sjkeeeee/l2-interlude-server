@@ -500,10 +500,11 @@ public final class PhantomRaidBossCoordinator
 				_raidsSucceeded.incrementAndGet();
 				postVictoryRemark(exp, now);
 				PhantomEventDirector.getInstance().notifyRaidBossKilled(exp.getBoss().name(), now);
-				if (PhantomConfig.EPISODE_LEARNING_ENABLED)
+				if (PhantomConfig.EPISODE_LEARNING_ENABLED && (exp.getBoss() != null))
 				{
 					final int lvl = exp.getBoss().level();
-					final PhantomEpisodeJournal.EpisodeContext rc = new PhantomEpisodeJournal.EpisodeContext(lvl, PhantomLearningEngine.levelBracket(lvl), 0, "PARTY", "C", 8, true, "CP_RAID", Math.max(2, members.size()), "CP_RAID", "RB_" + exp.getBoss().bossId(), exp.getBoss().name(), String.valueOf(exp.getBoss().bossId()), "DIRECT", "RAID", "DAY", members.size());
+					final int memberCount = (members != null) ? members.size() : 0;
+					final PhantomEpisodeJournal.EpisodeContext rc = new PhantomEpisodeJournal.EpisodeContext(lvl, PhantomLearningEngine.levelBracket(lvl), 0, "PARTY", "C", 8, true, "CP_RAID", Math.max(2, memberCount), "CP_RAID", "RB_" + exp.getBoss().bossId(), exp.getBoss().name(), String.valueOf(exp.getBoss().bossId()), "DIRECT", "RAID", "DAY", memberCount);
 					final PhantomEpisodeJournal.EpisodeOutcome ro = new PhantomEpisodeJournal.EpisodeOutcome(lvl * 3000.0, lvl * 900.0, 0, 0, 0, Math.max(1000L, now - exp.getStateEnteredMs()), true, "");
 					PhantomEpisodeJournal.getInstance().record(0, PhantomEpisodeJournal.EpisodeType.RAID_ATTEMPT, rc, ro, now);
 				}
@@ -511,10 +512,11 @@ public final class PhantomRaidBossCoordinator
 			else if ((before != RaidState.DISPERSING) && (exp.getDisperseReason() != DisperseReason.BOSS_KILLED))
 			{
 				_raidsAborted.incrementAndGet();
-				if (PhantomConfig.EPISODE_LEARNING_ENABLED)
+				if (PhantomConfig.EPISODE_LEARNING_ENABLED && (exp.getBoss() != null))
 				{
 					final int lvl = exp.getBoss().level();
-					final PhantomEpisodeJournal.EpisodeContext rc = new PhantomEpisodeJournal.EpisodeContext(lvl, PhantomLearningEngine.levelBracket(lvl), 0, "PARTY", "C", 6, true, "CP_RAID", Math.max(2, members.size()), "CP_RAID", "RB_" + exp.getBoss().bossId(), exp.getBoss().name(), String.valueOf(exp.getBoss().bossId()), "DIRECT", "RAID", "DAY", members.size());
+					final int memberCount = (members != null) ? members.size() : 0;
+					final PhantomEpisodeJournal.EpisodeContext rc = new PhantomEpisodeJournal.EpisodeContext(lvl, PhantomLearningEngine.levelBracket(lvl), 0, "PARTY", "C", 6, true, "CP_RAID", Math.max(2, memberCount), "CP_RAID", "RB_" + exp.getBoss().bossId(), exp.getBoss().name(), String.valueOf(exp.getBoss().bossId()), "DIRECT", "RAID", "DAY", memberCount);
 					final PhantomEpisodeJournal.EpisodeOutcome ro = new PhantomEpisodeJournal.EpisodeOutcome(0.0, 0.0, 1, 0, 0, Math.max(1000L, now - exp.getStateEnteredMs()), false, "MOB:" + exp.getBoss().bossId());
 					PhantomEpisodeJournal.getInstance().record(0, PhantomEpisodeJournal.EpisodeType.RAID_ATTEMPT, rc, ro, now);
 				}

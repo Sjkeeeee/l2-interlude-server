@@ -1261,10 +1261,10 @@ public final class PhantomPartyRecruiter
 			}
 		}
 		s.transition(RecruitmentState.ACTIVE, now);
-		if (PhantomConfig.EPISODE_LEARNING_ENABLED && (leader != null))
+		if (PhantomConfig.EPISODE_LEARNING_ENABLED && (leader != null) && (leader.getPlayerClass() != null))
 		{
 			final int lvl = leader.getLevel();
-			final int pSize = Math.max(2, s.getMemberIds().size());
+			final int pSize = Math.max(2, s.getMemberIds() != null ? s.getMemberIds().size() : 2);
 			final PhantomEpisodeJournal.EpisodeContext pc = new PhantomEpisodeJournal.EpisodeContext(lvl, PhantomLearningEngine.levelBracket(lvl), leader.getPlayerClass().getId(), PhantomLearningEngine.resolveArchetype(leader), "NG", leader.getBuffCount(), true, "PARTY_LFP", pSize, s.getGoal().name(), s.getTargetName(), s.getTargetName(), "", "DIRECT", "BALANCED", "DAY", pSize);
 			final PhantomEpisodeJournal.EpisodeOutcome po = new PhantomEpisodeJournal.EpisodeOutcome(lvl * 1800.0, lvl * 350.0, 0, 0, 0, Math.max(1000L, now - s.getCreatedMs()), true, "");
 			PhantomEpisodeJournal.getInstance().record(leader.getObjectId(), PhantomEpisodeJournal.EpisodeType.PARTY_SESSION, pc, po, now);

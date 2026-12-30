@@ -367,33 +367,40 @@ public class PhantomBrain
 		final String grade = (w != null && w.getCrystalType() != null) ? w.getCrystalType().name() : "NG";
 		final int buffCount = _player.getBuffCount();
 		final var party = _player.getParty();
-		final int partySize = party != null ? party.getMemberCount() : 1;
+		final var members = (party != null) ? party.getMembers() : null;
+		final int partySize = (party != null) ? Math.max(1, party.getMemberCount()) : 1;
 		boolean bufferPresent = false;
 		final StringBuilder comp = new StringBuilder();
-		if (party != null)
+		if ((members != null) && !members.isEmpty())
 		{
-			for (Player m : party.getMembers())
+			for (Player m : members)
 			{
+				if (m == null)
+				{
+					continue;
+				}
 				if (comp.length() > 0)
 				{
 					comp.append('+');
 				}
 				comp.append(PhantomLearningEngine.resolveArchetype(m));
-				if (PhantomBuffEngine.isBufferClass(m.getPlayerClass()))
+				if ((m.getPlayerClass() != null) && PhantomBuffEngine.isBufferClass(m.getPlayerClass()))
 				{
 					bufferPresent = true;
 				}
 			}
 		}
-		else
+		if (comp.length() == 0)
 		{
 			comp.append("SOLO");
-			bufferPresent = PhantomBuffEngine.isBufferClass(_player.getPlayerClass());
+			bufferPresent = (_player.getPlayerClass() != null) && PhantomBuffEngine.isBufferClass(_player.getPlayerClass());
 		}
 		final int hour = java.time.LocalTime.now().getHour();
 		final String tod = (hour >= 18 && hour <= 23) ? "PRIME" : (hour < 6 ? "NIGHT" : (hour < 12 ? "MORNING" : "DAY"));
-		final int nearby = World.getVisibleObjectsInRange(_player, Player.class, 1200).size();
-		return new PhantomEpisodeJournal.EpisodeContext(lvl, bracket, _player.getPlayerClass().getId(), arch, grade, buffCount, bufferPresent, "buffs=" + buffCount, partySize, comp.toString(), spotKey == null ? "" : spotKey, zoneName == null ? "" : zoneName, mobIds == null ? "" : mobIds, routeKey == null ? "DIRECT" : routeKey, tacticProfile == null ? "BALANCED" : tacticProfile, tod, nearby);
+		final var visible = World.getVisibleObjectsInRange(_player, Player.class, 1200);
+		final int nearby = visible != null ? visible.size() : 0;
+		final int classId = _player.getPlayerClass() != null ? _player.getPlayerClass().getId() : 0;
+		return new PhantomEpisodeJournal.EpisodeContext(lvl, bracket, classId, arch, grade, buffCount, bufferPresent, "buffs=" + buffCount, partySize, comp.toString(), spotKey == null ? "" : spotKey, zoneName == null ? "" : zoneName, mobIds == null ? "" : mobIds, routeKey == null ? "DIRECT" : routeKey, tacticProfile == null ? "BALANCED" : tacticProfile, tod, nearby);
 	}
 	
 	private String resolveDeathCause()

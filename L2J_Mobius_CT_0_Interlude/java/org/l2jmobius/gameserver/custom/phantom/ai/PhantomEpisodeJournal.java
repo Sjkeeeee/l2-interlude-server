@@ -26,6 +26,7 @@ import java.util.concurrent.atomic.AtomicLong;
 import java.util.logging.Logger;
 
 import org.l2jmobius.commons.database.DatabaseFactory;
+import org.l2jmobius.commons.threads.ThreadPool;
 import org.l2jmobius.gameserver.custom.phantom.PhantomConfig;
 
 /**
@@ -762,6 +763,7 @@ public final class PhantomEpisodeJournal
 	private final Map<String, EpisodeAggregate> _aggregates = new ConcurrentHashMap<>();
 	private final Map<String, Boolean> _dirtyAggregates = new ConcurrentHashMap<>();
 	private final AtomicBoolean _initialized = new AtomicBoolean(false);
+	private final AtomicBoolean _flushScheduled = new AtomicBoolean(false);
 	
 	private volatile EpisodeDao _dao = new JdbcEpisodeDao();
 	private volatile int _maxSizeOverride = -1;
@@ -882,7 +884,7 @@ public final class PhantomEpisodeJournal
 		_pendingEpisodes.add(ep);
 		if (_pendingEpisodes.size() >= flushBatchSize())
 		{
-			flush();
+			scheduleFlush();
 		}
 		return ep;
 	}
@@ -958,6 +960,30 @@ public final class PhantomEpisodeJournal
 		return raw.length() <= 191 ? raw : raw.substring(0, 191);
 	}
 	
+	/** Schedules a batch flush off the game thread when using JDBC, or flushes synchronously for in-memory test DAOs. */
+	public void scheduleFlush()
+	{
+		if (!(_dao instanceof JdbcEpisodeDao))
+		{
+			flush();
+			return;
+		}
+		if (_flushScheduled.compareAndSet(false, true))
+		{
+			ThreadPool.execute(() ->
+			{
+				try
+				{
+					flush();
+				}
+				finally
+				{
+					_flushScheduled.set(false);
+				}
+			});
+		}
+	}
+	
 	/** Flushes pending episodes and dirty rolled-up aggregates in batches to the active DAO, and prunes excess DB rows. */
 	public synchronized int flush()
 	{
@@ -1010,7 +1036,15 @@ public final class PhantomEpisodeJournal
 		PhantomTacticEvolution.getInstance().clear();
 		if (clearDb)
 		{
-			_dao.clearAll();
+			if (_dao instanceof JdbcEpisodeDao)
+			{
+				final EpisodeDao daoRef = _dao;
+				ThreadPool.execute(daoRef::clearAll);
+			}
+			else
+			{
+				_dao.clearAll();
+			}
 		}
 	}
 	
