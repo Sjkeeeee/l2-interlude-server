@@ -200,6 +200,34 @@ public final class PhantomBuffSystemTest
 		final String tm = Files.readString(root.resolve("java/org/l2jmobius/gameserver/custom/phantom/PhantomTaskManager.java"), StandardCharsets.UTF_8);
 		check("Buffer pairing runs on the phantom tick", tm.contains("assignBuffers(now)"));
 
+		// 9. Own buffer companion, LFP, population, preference order
+		check("Phantom.ini BufferAltsEnabled = True", phantomIni.contains("BufferAltsEnabled = True"));
+		check("Phantom.ini BufferAltsCountTowardPopulation = True", phantomIni.contains("BufferAltsCountTowardPopulation = True"));
+		check("Phantom.ini BufferLfpEnabled = True", phantomIni.contains("BufferLfpEnabled = True"));
+		check("Fighter gets a Prophet-line companion (Human Mystic)", PhantomBuffEngine.bufferAltBaseClass(PlayerClass.WARRIOR) == PlayerClass.MAGE);
+		check("Elf mystic gets an EE-line companion (Elven Mystic)", PhantomBuffEngine.bufferAltBaseClass(PlayerClass.SPELLSINGER) == PlayerClass.ELVEN_MAGE);
+		check("Dark mystic gets an SE-line companion (Dark Mystic)", PhantomBuffEngine.bufferAltBaseClass(PlayerClass.SPELLHOWLER) == PlayerClass.DARK_MAGE);
+		check("Companion at lv1 cannot buff yet", !PhantomBuffEngine.companionCanBuff(1, false, 30));
+		check("Companion Cleric lv20 can buff a lv26 main", PhantomBuffEngine.companionCanBuff(20, true, 26));
+		check("Companion too far in level cannot buff (party range 9)", !PhantomBuffEngine.companionCanBuff(20, true, 35));
+		check("Alt allowed under population cap", PhantomBuffEngine.altAllowedByPopulation(50, 60, 500, true));
+		check("Alt refused at AutoSpawnCount when counted", !PhantomBuffEngine.altAllowedByPopulation(60, 60, 500, true));
+		check("Alt allowed past AutoSpawnCount when not counted", PhantomBuffEngine.altAllowedByPopulation(60, 60, 500, false));
+		check("Alt refused at MaxCount", !PhantomBuffEngine.altAllowedByPopulation(500, 0, 500, false));
+		check("Plan: party buffer first", PhantomBuffEngine.planBufferSource(true, true, true, true, true) == PhantomBuffEngine.BufferPlan.PARTY_BUFFER);
+		check("Plan: own alt before LFP", PhantomBuffEngine.planBufferSource(false, true, true, true, true) == PhantomBuffEngine.BufferPlan.OWN_ALT);
+		check("Plan: LFP when no alt possible", PhantomBuffEngine.planBufferSource(false, true, false, true, true) == PhantomBuffEngine.BufferPlan.LFP);
+		check("Plan: town activity when nothing available", PhantomBuffEngine.planBufferSource(false, false, false, true, false) == PhantomBuffEngine.BufferPlan.WAIT_IN_TOWN);
+		check("BD/SWS join bigger parties from lv40", PhantomBuffEngine.wantsBard(40, 3) && !PhantomBuffEngine.wantsBard(30, 3) && !PhantomBuffEngine.wantsBard(45, 2));
+		final String engine2 = Files.readString(root.resolve("java/org/l2jmobius/gameserver/custom/phantom/PhantomBuffEngine.java"), StandardCharsets.UTF_8);
+		check("Pairing persists main-alt link in character variables (DB)", engine2.contains("VAR_BUFFER_ALT") && engine2.contains("getVariables().set(VAR_BUFFER_ALT"));
+		check("Pairing falls back to own alt / LFP when no free buffer", engine2.contains("ensureBufferSource(fb, active, now)"));
+		check("Highest-level buffer preferred", engine2.contains("best buff quality: the highest-level buffer wins"));
+		final String mgr = Files.readString(root.resolve("java/org/l2jmobius/gameserver/custom/phantom/PhantomManager.java"), StandardCharsets.UTF_8);
+		check("Companion is created as a level 1 character", mgr.contains("public PhantomBrain createBufferCompanion(PlayerClass base)") && !mgr.contains("createBufferCompanion(PlayerClass base, int"));
+		final String brain3 = Files.readString(root.resolve("java/org/l2jmobius/gameserver/custom/phantom/PhantomBrain.java"), StandardCharsets.UTF_8);
+		check("Waiting phantom does town activity instead of AFK", brain3.contains("waitingForBuffer(_player)") && brain3.contains("doWaitingTownActivity(_player)"));
+
 		System.out.println("Passed: " + _passed + ", Failed: " + _failed);
 		if (_failed > 0)
 		{

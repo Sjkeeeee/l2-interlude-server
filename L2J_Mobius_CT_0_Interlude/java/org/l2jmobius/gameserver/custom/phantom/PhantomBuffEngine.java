@@ -10,7 +10,9 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.logging.Logger;
 
+import org.l2jmobius.gameserver.custom.phantom.chat.PhantomChat;
 import org.l2jmobius.gameserver.custom.phantom.combat.CombatHelpers;
+import org.l2jmobius.gameserver.network.enums.ChatType;
 import org.l2jmobius.gameserver.data.enums.CategoryType;
 import org.l2jmobius.gameserver.data.xml.CategoryData;
 import org.l2jmobius.gameserver.entity.actor.Npc;
@@ -1186,7 +1188,7 @@ public final class PhantomBuffEngine
 			for (PhantomBrain bb : active)
 			{
 				final Player b = bb.getPlayer();
-				if ((b == null) || (b == f) || b.isDead() || b.isInParty() || b.isInStoreMode() || !isBufferClass(b.getPlayerClass()) || _clientOf.containsKey(b.getObjectId()))
+				if ((b == null) || (b == f) || b.isDead() || b.isInParty() || b.isInStoreMode() || !isBufferClass(b.getPlayerClass()) || _clientOf.containsKey(b.getObjectId()) || isCompanion(b))
 				{
 					continue;
 				}
@@ -1195,7 +1197,7 @@ public final class PhantomBuffEngine
 				{
 					continue;
 				}
-				int score = b.getLevel() - (Math.abs(gap) * 2);
+				int score = (b.getLevel() * 10) - Math.abs(gap); // best buff quality: the highest-level buffer wins
 				if (preferredBufferFor(f.getPlayerClass(), b.getPlayerClass()))
 				{
 					score += 5;
@@ -1208,6 +1210,7 @@ public final class PhantomBuffEngine
 			}
 			if (best == null)
 			{
+				ensureBufferSource(fb, active, now);
 				continue;
 			}
 			final Player b = best.getPlayer();
@@ -1226,5 +1229,260 @@ public final class PhantomBuffEngine
 	public Integer assignedBuffer(int farmerId)
 	{
 		return _bufferOf.get(farmerId);
+	}
+
+	// ------------------------------------------------------------------ own buffer companion ("second window") & LFP
+
+	public static final String VAR_BUFFER_ALT = "PHANTOM_BUFFER_ALT";
+	public static final String VAR_BUFFER_MAIN = "PHANTOM_BUFFER_MAIN";
+
+	public enum BufferPlan
+	{
+		NONE_NEEDED,
+		PARTY_BUFFER,
+		OWN_ALT,
+		LFP,
+		WAIT_IN_TOWN
+	}
+
+	/** Pure preference order: party buffer, then own alt, then LFP, else useful town activities. */
+	public static BufferPlan planBufferSource(boolean hasPartyBuffer, boolean altEnabled, boolean altPossible, boolean lfpEnabled, boolean lfpCandidates)
+	{
+		if (hasPartyBuffer)
+		{
+			return BufferPlan.PARTY_BUFFER;
+		}
+		if (altEnabled && altPossible)
+		{
+			return BufferPlan.OWN_ALT;
+		}
+		if (lfpEnabled && lfpCandidates)
+		{
+			return BufferPlan.LFP;
+		}
+		return BufferPlan.WAIT_IN_TOWN;
+	}
+
+	/** Base class of the buffer companion for a main: EE line for elf mystics, SE line for dark elf mystics, Prophet line otherwise. */
+	public static PlayerClass bufferAltBaseClass(PlayerClass main)
+	{
+		if (main == null)
+		{
+			return PlayerClass.MAGE;
+		}
+		return switch (main)
+		{
+			case ELVEN_MAGE, ELVEN_WIZARD, SPELLSINGER, MYSTIC_MUSE, ELEMENTAL_SUMMONER, ELEMENTAL_MASTER, ORACLE, ELDER, EVA_SAINT -> PlayerClass.ELVEN_MAGE;
+			case DARK_MAGE, DARK_WIZARD, SPELLHOWLER, STORM_SCREAMER, PHANTOM_SUMMONER, SPECTRAL_MASTER, SHILLIEN_ORACLE, SHILLIEN_ELDER, SHILLIEN_SAINT -> PlayerClass.DARK_MAGE;
+			default -> PlayerClass.MAGE;
+		};
+	}
+
+	/** A companion can serve as the buffer once it is a buffer class (1st class at 20: Cleric / Oracle / Shillien Oracle) and within party range. */
+	public static boolean companionCanBuff(int altLevel, boolean altIsBufferClass, int mainLevel)
+	{
+		return altIsBufferClass && (altLevel >= 20) && (Math.abs(mainLevel - altLevel) <= 9);
+	}
+
+	/** Population room for a new companion. */
+	public static boolean altAllowedByPopulation(int active, int autoSpawnCount, int maxCount, boolean countTowardCap)
+	{
+		if (active >= maxCount)
+		{
+			return false;
+		}
+		return !countTowardCap || (autoSpawnCount <= 0) || (active < autoSpawnCount);
+	}
+
+	/** Extra roles wanted in a levelling LFP party: bigger parties at higher levels add BD/SWS (and WC for orcs). */
+	public static boolean wantsBard(int leaderLevel, int partySize)
+	{
+		return (leaderLevel >= 40) && (partySize >= 3);
+	}
+
+	public static final AtomicLong ALTS_CREATED = new AtomicLong();
+	public static final AtomicLong ALTS_RESTORED = new AtomicLong();
+	public static final AtomicLong LFP_PARTIES = new AtomicLong();
+	private final Map<Integer, Long> _nextLfpShoutAt = new ConcurrentHashMap<>();
+
+	/** @return true if this phantom is somebody's buffer companion. */
+	public static boolean isCompanion(Player p)
+	{
+		return (p != null) && (p.getVariables().getInt(VAR_BUFFER_MAIN, 0) > 0);
+	}
+
+	private PhantomBrain companionOf(Player main)
+	{
+		final int altId = main.getVariables().getInt(VAR_BUFFER_ALT, 0);
+		if (altId <= 0)
+		{
+			return null;
+		}
+		PhantomBrain b = PhantomManager.getInstance().getBrain(org.l2jmobius.gameserver.entity.World.getPlayer(altId));
+		if (b == null)
+		{
+			b = PhantomManager.getInstance().restoreStoredPhantom(altId);
+			if (b != null)
+			{
+				ALTS_RESTORED.incrementAndGet();
+			}
+		}
+		return b;
+	}
+
+	private void linkCompanion(Player main, Player alt)
+	{
+		main.getVariables().set(VAR_BUFFER_ALT, alt.getObjectId());
+		alt.getVariables().set(VAR_BUFFER_MAIN, main.getObjectId());
+	}
+
+	private static void joinAsFollower(PhantomBrain leaderBrain, PhantomBrain memberBrain)
+	{
+		final Player leader = leaderBrain.getPlayer();
+		final Player member = memberBrain.getPlayer();
+		org.l2jmobius.gameserver.entity.groups.Party party = leader.getParty();
+		if (party == null)
+		{
+			party = new org.l2jmobius.gameserver.entity.groups.Party(leader, org.l2jmobius.gameserver.entity.groups.PartyDistributionType.FINDERS_KEEPERS);
+			leader.setParty(party);
+			leaderBrain.setGroupLeader(true);
+		}
+		if (member.getParty() != party)
+		{
+			member.joinParty(party);
+		}
+		memberBrain.followLeader(leader, Long.MAX_VALUE);
+	}
+
+	/**
+	 * For a lv26+ phantom without a buffer: own companion first (restored from DB, or created at lv1), then LFP gathering.
+	 */
+	private void ensureBufferSource(PhantomBrain fb, List<PhantomBrain> active, long now)
+	{
+		final Player f = fb.getPlayer();
+		if (f.isInParty() || isCompanion(f))
+		{
+			return;
+		}
+		boolean altPossible = false;
+		if (PhantomConfig.BUFFER_ALTS_ENABLED)
+		{
+			PhantomBrain alt = companionOf(f);
+			if (alt == null)
+			{
+				final int storedAlt = f.getVariables().getInt(VAR_BUFFER_ALT, 0);
+				final boolean waitingForStored = (storedAlt > 0) && PhantomManager.getInstance().isStoredPhantom(storedAlt);
+				if (!waitingForStored && altAllowedByPopulation(active.size(), PhantomConfig.AUTO_SPAWN_COUNT, PhantomConfig.MAX_COUNT, PhantomConfig.BUFFER_ALTS_COUNT_TOWARD_POPULATION))
+				{
+					alt = PhantomManager.getInstance().createBufferCompanion(bufferAltBaseClass(f.getPlayerClass()));
+					if (alt != null)
+					{
+						linkCompanion(f, alt.getPlayer());
+						ALTS_CREATED.incrementAndGet();
+					}
+				}
+			}
+			if (alt != null)
+			{
+				altPossible = true;
+				final Player a = alt.getPlayer();
+				if (a.getVariables().getInt(VAR_BUFFER_MAIN, 0) != f.getObjectId())
+				{
+					linkCompanion(f, a);
+				}
+				if (!a.isDead() && !a.isInStoreMode() && (!a.isInParty() || (a.getParty() == f.getParty())) && companionCanBuff(a.getLevel(), isBufferClass(a.getPlayerClass()), f.getLevel()))
+				{
+					joinAsFollower(fb, alt);
+					_bufferOf.put(f.getObjectId(), a.getObjectId());
+					_clientOf.put(a.getObjectId(), f.getObjectId());
+					LOGGER.info("Phantoms: " + f.getName() + " takes its buffer companion " + a.getName() + " (" + a.getPlayerClass() + " lv" + a.getLevel() + ") into the party.");
+					return;
+				}
+			}
+		}
+		// LFP: gather a party with a buffer (and fitting classes) through shout chat.
+		if (PhantomConfig.BUFFER_LFP_ENABLED && PhantomConfig.DYNAMIC_LFP_ENABLED)
+		{
+			tryLfpGather(fb, active, now);
+		}
+	}
+
+	private void tryLfpGather(PhantomBrain fb, List<PhantomBrain> active, long now)
+	{
+		final Player f = fb.getPlayer();
+		final Long next = _nextLfpShoutAt.get(f.getObjectId());
+		if ((next != null) && (now < next))
+		{
+			return;
+		}
+		_nextLfpShoutAt.put(f.getObjectId(), now + 30_000L);
+		final List<PhantomBrain> buffers = new ArrayList<>();
+		final List<PhantomBrain> others = new ArrayList<>();
+		for (PhantomBrain b : active)
+		{
+			final Player p = b.getPlayer();
+			if ((p == null) || (p == f) || !b.isFree() || p.isInParty() || (Math.abs(p.getLevel() - f.getLevel()) > 9) || isCompanion(p))
+			{
+				continue;
+			}
+			if (isBufferClass(p.getPlayerClass()) && (p.getLevel() >= 20))
+			{
+				buffers.add(b);
+			}
+			else if (!_clientOf.containsKey(p.getObjectId()))
+			{
+				others.add(b);
+			}
+		}
+		if (buffers.isEmpty())
+		{
+			return;
+		}
+		PhantomChat.shout(f, ChatType.SHOUT, "LFP " + f.getLevel() + "+ кач, нужен баф (ПП/ЕЕ/ШЕ), танк, дд");
+		buffers.sort((x, y) -> Integer.compare(y.getPlayer().getLevel(), x.getPlayer().getLevel()));
+		final PhantomBrain buffer = buffers.get(0);
+		joinAsFollower(fb, buffer);
+		_bufferOf.put(f.getObjectId(), buffer.getPlayer().getObjectId());
+		_clientOf.put(buffer.getPlayer().getObjectId(), f.getObjectId());
+		int size = 2;
+		// Bigger parties at higher levels: add DD/tank, then BD/SWS/WC.
+		for (PhantomBrain o : others)
+		{
+			if (size >= 5)
+			{
+				break;
+			}
+			final BufferKind k = bufferKind(o.getPlayer().getPlayerClass());
+			final boolean bard = (k == BufferKind.BLADEDANCER) || (k == BufferKind.SWORDSINGER) || (k == BufferKind.WARCRYER) || (k == BufferKind.OVERLORD);
+			if (bard && !wantsBard(f.getLevel(), size))
+			{
+				continue;
+			}
+			joinAsFollower(fb, o);
+			size++;
+		}
+		LFP_PARTIES.incrementAndGet();
+		LOGGER.info("Phantoms: " + f.getName() + " gathered an LFP levelling party of " + size + " with buffer " + buffer.getPlayer().getName() + ".");
+	}
+
+	/** While waiting for a buffer: useful town activity instead of AFK (sell loot). @return true if something was done */
+	public boolean doWaitingTownActivity(Player p)
+	{
+		if ((p == null) || p.isDead() || !p.isInsideZone(org.l2jmobius.gameserver.entity.zone.ZoneId.PEACE))
+		{
+			return false;
+		}
+		if (hasSellableLoot(p))
+		{
+			PhantomGear.sellLoot(p, false);
+			return true;
+		}
+		return false;
+	}
+
+	/** @return true if the phantom is lv26+ and still has no buffer source (waiting). */
+	public boolean waitingForBuffer(Player p)
+	{
+		return PhantomConfig.BUFF_SYSTEM_ENABLED && PhantomConfig.NEVER_FIGHT_UNBUFFED && (p != null) && (sourceOf(p) == BuffSource.MISSING);
 	}
 }

@@ -513,6 +513,111 @@ public final class PhantomManager
 		}
 	}
 
+	/**
+	 * Buffer companion ("second window"): a new level 1 character of the given mystic base class on the phantom account, made exactly like a
+	 * fresh player character (no level, gear or adena boosts). It levels by itself and through real class quests.
+	 * @return the brain of the new companion, or null
+	 */
+	public PhantomBrain createBufferCompanion(PlayerClass base)
+	{
+		if (_active.size() >= PhantomConfig.MAX_COUNT)
+		{
+			return null;
+		}
+		final PlayerTemplate template = PlayerTemplateData.getInstance().getTemplate(base);
+		if (template == null)
+		{
+			return null;
+		}
+		final String name = generateName();
+		if (name == null)
+		{
+			return null;
+		}
+		final boolean female = Rnd.nextBoolean();
+		final PlayerAppearance app = new PlayerAppearance((byte) Rnd.get(3), (byte) Rnd.get(4), (byte) Rnd.get(female ? 7 : 5), female);
+		final Player player;
+		synchronized (CharInfoTable.getInstance())
+		{
+			if (CharInfoTable.getInstance().doesCharNameExist(name))
+			{
+				return null;
+			}
+			player = Player.create(template, PhantomConfig.ACCOUNT, name, app);
+		}
+		if (player == null)
+		{
+			return null;
+		}
+		World.addObject(player);
+		final Location creation = template.getCreationPoint();
+		player.setXYZInvisible(creation.getX(), creation.getY(), creation.getZ());
+		final Collection<InitialEquipment> equipment = InitialEquipmentData.getInstance().getClassEquipment(player.getPlayerClass());
+		if (equipment != null)
+		{
+			for (InitialEquipment eq : equipment)
+			{
+				if (eq.getCount() > 0)
+				{
+					final Item item = player.getInventory().addItem(ItemProcessType.REWARD, eq.getId(), eq.getCount(), player, null);
+					if ((item != null) && item.isEquipable() && eq.isEquipped())
+					{
+						player.getInventory().equipItem(item);
+					}
+				}
+			}
+		}
+		player.setCurrentHpMp(player.getMaxHp(), player.getMaxMp());
+		_created.incrementAndGet();
+		final String home = PhantomWorld.nearestTown(player.getRace(), player.getLevel(), player.getX(), player.getY());
+		enterWorld(player, home, true);
+		LOGGER.info("Phantoms: buffer companion " + player.getName() + " (" + base + ", lv1) created.");
+		return getBrain(player);
+	}
+
+	/**
+	 * Brings a stored phantom character back into the world (used to restore a buffer companion after a restart).
+	 * @return its brain, or null
+	 */
+	public PhantomBrain restoreStoredPhantom(int objectId)
+	{
+		final PhantomBrain online = _active.get(objectId);
+		if (online != null)
+		{
+			return online;
+		}
+		if (!PhantomConfig.RESUME_STORED || (_active.size() >= PhantomConfig.MAX_COUNT))
+		{
+			return null;
+		}
+		boolean stored;
+		synchronized (_stored)
+		{
+			stored = _stored.remove(Integer.valueOf(objectId));
+		}
+		if (!stored)
+		{
+			return null;
+		}
+		final Player player = Player.load(objectId);
+		if (player == null)
+		{
+			return null;
+		}
+		_restored.incrementAndGet();
+		final String home = PhantomWorld.nearestTown(player.getRace(), player.getLevel(), player.getX(), player.getY());
+		enterWorld(player, home, false);
+		return getBrain(player);
+	}
+
+	public boolean isStoredPhantom(int objectId)
+	{
+		synchronized (_stored)
+		{
+			return _stored.contains(objectId);
+		}
+	}
+
 	public PhantomBrain getBrain(Player player)
 	{
 		return player == null ? null : _active.get(player.getObjectId());

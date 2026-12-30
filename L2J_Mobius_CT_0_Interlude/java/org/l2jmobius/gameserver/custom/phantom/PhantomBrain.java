@@ -1198,6 +1198,20 @@ public class PhantomBrain
 		{
 			return;
 		}
+		// Waiting for a buffer source: do something useful in town (sell loot) instead of sitting AFK for long.
+		if (PhantomBuffEngine.getInstance().waitingForBuffer(_player) && !_player.isInCombat())
+		{
+			if (_player.isSitting())
+			{
+				_player.standUp();
+			}
+			_townAfkUntil = 0;
+			if (PhantomBuffEngine.getInstance().doWaitingTownActivity(_player))
+			{
+				_stateUntil = now + 5_000L;
+				return;
+			}
+		}
 		if (now > _stateUntil)
 		{
 			if (canShop() && (Rnd.get(100) < (_farmer ? 40 : 85)) && PhantomStores.open(this))
