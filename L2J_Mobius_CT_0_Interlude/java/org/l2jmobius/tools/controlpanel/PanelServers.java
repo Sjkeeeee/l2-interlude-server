@@ -163,7 +163,7 @@ final class PanelServers
 		{
 			throw new IllegalArgumentException("Сначала запустите LoginServer.");
 		}
-		final String launcher = script("start", role);
+		final String launcher = launch(role);
 		final Properties properties = new Properties();
 		properties.setProperty("pid", launcher.strip());
 		ControlPanelFiles.write(state.resolve(role + ".supervisor"), properties);
@@ -248,13 +248,35 @@ final class PanelServers
 
 	private List<String> discover(String role) throws Exception
 	{
-		return script("list", role).lines().map(String::strip).filter(line -> !line.isEmpty()).toList();
+		return PanelDatabase.execute(root, script("list", role), null, 20).lines().map(String::strip).filter(line -> !line.isEmpty()).toList();
 	}
 
-	private String script(String mode, String role) throws Exception
+	private String launch(String role) throws Exception
 	{
-		return PanelDatabase.execute(root, List.of("powershell.exe", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass",
-			"-File", root.resolve("control_panel_process.ps1").toString(), mode, role), null, 120);
+		final Path result = Files.createTempFile(state, "launch-", ".pid");
+		try
+		{
+			final List<String> command = new ArrayList<>(script("start", role));
+			command.add(result.toString());
+			// The long-running Windows children can inherit stdout. They must not hold a temporary output file open.
+			PanelDatabase.executeDetached(root, command, 120);
+			final String pid = Files.readString(result).strip();
+			if (!pid.matches("[1-9]\\d*"))
+			{
+				throw new IOException("Автозапуск не сообщил PID.");
+			}
+			return pid;
+		}
+		finally
+		{
+			Files.deleteIfExists(result);
+		}
+	}
+
+	private List<String> script(String mode, String role)
+	{
+		return List.of("powershell.exe", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass",
+			"-File", root.resolve("control_panel_process.ps1").toString(), mode, role);
 	}
 
 	private void restartEvent(String role) throws IOException

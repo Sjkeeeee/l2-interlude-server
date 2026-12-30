@@ -1,6 +1,7 @@
 param(
     [Parameter(Mandatory=$true, Position=0)][ValidateSet('list','start')][string]$Action,
-    [Parameter(Mandatory=$true, Position=1)][ValidateSet('login','game')][string]$Role
+    [Parameter(Mandatory=$true, Position=1)][ValidateSet('login','game')][string]$Role,
+    [Parameter(Position=2)][string]$Result
 )
 $ErrorActionPreference = 'Stop'
 $jar = if ($Role -eq 'login') { 'LoginServer.jar' } else { 'GameServer.jar' }
@@ -18,10 +19,14 @@ if ($Action -eq 'list') {
 if (-not (Test-Path -LiteralPath $java -PathType Leaf)) {
     exit 1
 }
+$resultDir = Join-Path $PSScriptRoot 'runtime\control-panel'
+if (-not $Result -or (Split-Path -Parent $Result) -ne $resultDir -or (Split-Path -Leaf $Result) -notmatch '^launch-\d+\.pid$') {
+    exit 1
+}
 $db = Start-Process -FilePath $env:ComSpec -WorkingDirectory $PSScriptRoot -ArgumentList '/d /c start_db.bat' -WindowStyle Hidden -PassThru -Wait
 if ($db.ExitCode -ne 0) {
     exit $db.ExitCode
 }
 $arguments = '/d /s /c ""' + $launcher + '""'
 $server = Start-Process -FilePath $env:ComSpec -WorkingDirectory $PSScriptRoot -ArgumentList $arguments -WindowStyle Hidden -PassThru
-$server.Id
+[IO.File]::WriteAllText($Result, [string]$server.Id, [Text.Encoding]::ASCII)
