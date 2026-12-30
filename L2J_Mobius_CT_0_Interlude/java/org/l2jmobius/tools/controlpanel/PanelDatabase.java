@@ -14,12 +14,12 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Base64;
 import java.util.Comparator;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Properties;
 import java.util.Set;
+import java.util.TreeSet;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 import java.util.regex.Pattern;
@@ -149,7 +149,8 @@ final class PanelDatabase
 			"-File", root.resolve("backup_db.ps1").toString()), null, 1800);
 		final String prefix = "Backup saved to ";
 		final String name = output.lines().filter(line -> line.startsWith(prefix))
-			.map(line -> Path.of(line.substring(prefix.length()).strip()).getFileName().toString()).findFirst().orElse("");
+			.map(line -> line.substring(Math.max(line.lastIndexOf('/'), line.lastIndexOf('\\')) + 1).strip())
+			.findFirst().orElse("");
 		return dump(name);
 	}
 
@@ -167,9 +168,10 @@ final class PanelDatabase
 			Files.copy(selected, incoming);
 			final String suffix = UUID.randomUUID().toString().replace("-", "").substring(0, 16);
 			final String staging = "panel_stage_" + suffix;
+			final String previous = "panel_previous_" + suffix;
 			final String user = "panel_" + suffix;
 			final String password = UUID.randomUUID().toString();
-			try (Connection connection = connection("", true); Statement sql = connection.createStatement())
+			try (Connection connection = connection("", true, 300000); Statement sql = connection.createStatement())
 			{
 				final Set<String> original = tables(connection, SCHEMA);
 				try
@@ -186,11 +188,13 @@ final class PanelDatabase
 					Files.copy(backup(), recovery);
 					servers.requireStopped();
 					verifyLocal();
+					createSchema(sql, previous);
+					sql.executeUpdate("SET SESSION lock_wait_timeout = 30");
 					keepRecovery = true;
 					try
 					{
-						replace(sql, user, password, incoming);
-						if (!tables(connection, SCHEMA).equals(validated))
+						sql.executeUpdate(rename(original, validated, previous, staging));
+						if (!tables(connection, SCHEMA).equals(validated) || !tables(connection, previous).equals(original))
 						{
 							throw new IOException("В восстановленной базе отличается набор таблиц.");
 						}
@@ -198,27 +202,13 @@ final class PanelDatabase
 					}
 					catch (Exception failure)
 					{
-						try
-						{
-							replace(sql, user, password, recovery);
-							if (!tables(connection, SCHEMA).equals(original))
-							{
-								throw new IOException("Проверка таблиц после отката не прошла.");
-							}
-							keepRecovery = false;
-						}
-						catch (Exception rollback)
-						{
-							failure.addSuppressed(rollback);
-							throw new IOException("Откат требует ручного восстановления. Копия сохранена в " + root.relativize(recovery), failure);
-						}
-						throw new IOException("Импорт не завершился. Исходная база восстановлена из страховочной копии.", failure);
+						throw new IOException("Замена таблиц не подтверждена. Схемы " + previous + " и " + staging
+							+ " сохранены. Страховочная копия находится в " + root.relativize(recovery), failure);
 					}
 				}
 				finally
 				{
-					sql.executeUpdate("DROP USER IF EXISTS '" + user + "'@'127.0.0.1'");
-					sql.executeUpdate("DROP DATABASE IF EXISTS `" + staging + "`");
+					cleanRestore(user, staging, previous, keepRecovery);
 				}
 			}
 		}
@@ -233,12 +223,44 @@ final class PanelDatabase
 		}
 	}
 
-	private void replace(Statement sql, String user, String password, Path file) throws Exception
+	static String rename(Set<String> original, Set<String> validated, String previous, String staging)
 	{
-		sql.executeUpdate("DROP DATABASE IF EXISTS `" + SCHEMA + "`");
-		createSchema(sql, SCHEMA);
-		grant(sql, SCHEMA, user);
-		importDump(SCHEMA, user, password, file);
+		final List<String> moves = new ArrayList<>();
+		for (String table : original)
+		{
+			moves.add(qualified(SCHEMA, table) + " TO " + qualified(previous, table));
+		}
+		for (String table : validated)
+		{
+			moves.add(qualified(staging, table) + " TO " + qualified(SCHEMA, table));
+		}
+		return "RENAME TABLE " + String.join(", ", moves);
+	}
+
+	private static String qualified(String schema, String table)
+	{
+		if (!schema.matches("[A-Za-z0-9_]{1,64}") || !table.matches("[A-Za-z0-9_]{1,64}"))
+		{
+			throw new IllegalArgumentException("Неизвестный формат имени таблицы или схемы.");
+		}
+		return "`" + schema + "`.`" + table + "`";
+	}
+
+	private void cleanRestore(String user, String staging, String previous, boolean keepRecovery) throws Exception
+	{
+		try (Connection connection = connection("", true, 300000); Statement sql = connection.createStatement())
+		{
+			sql.executeUpdate("DROP USER IF EXISTS '" + user + "'@'127.0.0.1'");
+			if (!keepRecovery)
+			{
+				sql.executeUpdate("DROP DATABASE IF EXISTS `" + staging + "`");
+				sql.executeUpdate("DROP DATABASE IF EXISTS `" + previous + "`");
+			}
+		}
+		catch (SQLException cleanup)
+		{
+			System.err.println("Не удалось очистить временные данные восстановления. Код MariaDB: " + cleanup.getErrorCode());
+		}
 	}
 
 	private static void createSchema(Statement sql, String schema) throws SQLException
@@ -254,15 +276,35 @@ final class PanelDatabase
 
 	private static Set<String> tables(Connection connection, String schema) throws SQLException
 	{
-		final Set<String> tables = new HashSet<>();
-		try (var statement = connection.prepareStatement("SELECT table_name FROM information_schema.tables WHERE table_schema = ? AND table_type = 'BASE TABLE'"))
+		final Set<String> tables = new TreeSet<>();
+		try (var statement = connection.prepareStatement("SELECT table_name, table_type, engine FROM information_schema.tables WHERE table_schema = ?"))
 		{
 			statement.setString(1, schema);
 			try (var rows = statement.executeQuery())
 			{
 				while (rows.next())
 				{
+					if (!"BASE TABLE".equals(rows.getString(2)) || !"InnoDB".equalsIgnoreCase(rows.getString(3)))
+					{
+						throw new IllegalArgumentException("Для восстановления панели нужны обычные таблицы InnoDB.");
+					}
 					tables.add(rows.getString(1));
+				}
+			}
+		}
+		try (var statement = connection.prepareStatement("""
+			SELECT 1 FROM information_schema.REFERENTIAL_CONSTRAINTS WHERE CONSTRAINT_SCHEMA = ? OR UNIQUE_CONSTRAINT_SCHEMA = ?
+			UNION ALL SELECT 1 FROM information_schema.TRIGGERS WHERE TRIGGER_SCHEMA = ? LIMIT 1
+			"""))
+		{
+			statement.setString(1, schema);
+			statement.setString(2, schema);
+			statement.setString(3, schema);
+			try (var rows = statement.executeQuery())
+			{
+				if (rows.next())
+				{
+					throw new IllegalArgumentException("Восстановление схемы с триггерами или внешними ключами требует ручного переноса.");
 				}
 			}
 		}
@@ -304,12 +346,17 @@ final class PanelDatabase
 
 	private Connection connection(String schema, boolean rootUser) throws Exception
 	{
+		return connection(schema, rootUser, 10000);
+	}
+
+	private Connection connection(String schema, boolean rootUser, int timeoutMillis) throws Exception
+	{
 		final Properties options = new Properties();
 		final Properties config = rootUser ? new Properties() : ControlPanelFiles.read(root.resolve("login/config/Database.ini"));
 		options.setProperty("user", rootUser ? "root" : config.getProperty("Login", ""));
 		options.setProperty("password", rootUser ? "" : config.getProperty("Password", ""));
 		options.setProperty("connectTimeout", "3000");
-		options.setProperty("socketTimeout", "10000");
+		options.setProperty("socketTimeout", Integer.toString(timeoutMillis));
 		options.setProperty("sslMode", "DISABLED");
 		options.setProperty("allowPublicKeyRetrieval", "true");
 		return DriverManager.getConnection("jdbc:mysql://127.0.0.1:" + port() + "/" + schema, options);
