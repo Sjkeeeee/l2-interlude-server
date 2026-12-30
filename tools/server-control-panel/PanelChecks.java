@@ -36,6 +36,9 @@ public final class PanelChecks
 			check(PanelServers.filterLog(log, true, "SEVERE").equals(List.of("[03] SEVERE: ошибка")), "Фильтр SEVERE");
 			check(PanelJson.encode(Map.of("test", "\"\n")).equals("{\"test\":\"\\\"\\u000a\"}"), "Экранирование JSON");
 			check(PanelDatabase.passwordHash("abc").equals("qZk+NkcGgWq6PiVxeFDCbJzQ2J0="), "Хеш совместим с LoginServer");
+			check(PanelDatabase.rename(java.util.Set.of("accounts"), java.util.Set.of("accounts"), "old_data", "stage").equals(
+				"RENAME TABLE `l2jmobiusinterlude`.`accounts` TO `old_data`.`accounts`, `stage`.`accounts` TO `l2jmobiusinterlude`.`accounts`"),
+				"Восстановление меняет штатные и подготовленные таблицы одной командой");
 			System.out.println("Проверки панели пройдены.");
 		}
 		finally
