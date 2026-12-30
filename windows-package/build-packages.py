@@ -97,12 +97,14 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", type=Path, default=DEFAULT_OUT, help="Directory for the zip")
     ap.add_argument("--source-commit", help="Full checkout SHA recorded in the packaged VERSIONS.txt")
-    ap.add_argument("--release-tag", choices=("v-stage9.5-rc1", "v-final-etalon", "v-final-etalon-r2"), help="Release tag to record")
+    ap.add_argument("--release-tag", help="Release tag to record")
     args = ap.parse_args()
     if args.source_commit and not re.fullmatch(r"[a-f0-9]{40}", args.source_commit):
         ap.error("--source-commit must be a full lowercase Git SHA")
     if args.release_tag and not args.source_commit:
         ap.error("--release-tag requires --source-commit")
+    if args.release_tag is not None and (not args.release_tag or not args.release_tag.isprintable()):
+        ap.error("--release-tag must be a printable single-line value")
     out_dir = args.out.expanduser().resolve()
     out_dir.mkdir(parents=True, exist_ok=True)
 
