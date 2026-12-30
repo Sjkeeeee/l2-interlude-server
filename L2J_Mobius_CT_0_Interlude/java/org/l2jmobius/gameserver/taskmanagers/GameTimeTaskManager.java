@@ -35,6 +35,7 @@ import org.l2jmobius.gameserver.mechanics.skill.Skill;
 import org.l2jmobius.gameserver.mechanics.skill.enums.SkillFinishType;
 import org.l2jmobius.gameserver.network.SystemMessageId;
 import org.l2jmobius.gameserver.network.serverpackets.SystemMessage;
+import org.l2jmobius.gameserver.util.LoadProfiling;
 
 /**
  * GameTime task manager class.
@@ -74,8 +75,16 @@ public class GameTimeTaskManager extends Thread
 	@Override
 	public void run()
 	{
+		long previousTick = 0;
 		while (!isInterrupted())
 		{
+			LoadProfiling.Tick tick = null;
+			if (LoadProfiling.ENABLED)
+			{
+				final long now = System.nanoTime();
+				tick = LoadProfiling.begin(previousTick == 0 ? 0 : now - previousTick);
+				previousTick = now;
+			}
 			_gameTicks = (int) ((System.currentTimeMillis() - _referenceTime) / MILLIS_IN_TICK);
 			_gameTime = (_gameTicks % TICKS_PER_IG_DAY) / MILLIS_IN_TICK;
 			_gameHour = _gameTime / 60;
@@ -116,6 +125,10 @@ public class GameTimeTaskManager extends Thread
 				}
 			}
 			
+			if (tick != null)
+			{
+				LoadProfiling.end(tick);
+			}
 			try
 			{
 				Thread.sleep(MILLIS_IN_TICK);
