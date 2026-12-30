@@ -27,7 +27,9 @@ import org.l2jmobius.gameserver.custom.phantom.ai.PhantomTacticEvolution;
 import org.l2jmobius.gameserver.custom.phantom.PhantomManager;
 import org.l2jmobius.gameserver.custom.phantom.PhantomTuringGuard;
 import org.l2jmobius.gameserver.custom.phantom.chat.PhantomChat;
+import org.l2jmobius.gameserver.custom.phantom.combat.PhantomCombatMeta;
 import org.l2jmobius.gameserver.custom.phantom.combat.PhantomTrainFarmer;
+import org.l2jmobius.gameserver.custom.phantom.world.PhantomInterludeAtlas;
 import org.l2jmobius.gameserver.custom.phantom.endgame.PhantomSevenSignsManor;
 import org.l2jmobius.gameserver.custom.phantom.endgame.PhantomSevenSignsManor.CataSpot;
 import org.l2jmobius.gameserver.custom.phantom.PhantomStage;
@@ -1272,6 +1274,18 @@ public final class PhantomPartyRecruiter
 	}
 	
 	/** Returns true when evolution favors forming/joining a party over solo farming for this phantom. */
+	/** Assembles an Interlude meta party (WARRIOR_PARTY, MAGE_PARTY, DESTROYER_TRAIN, LEVELING_DUO, LEVELING_TRIO) from a mixed candidate pool. */
+	public static PhantomCombatMeta.AssembledParty assembleMetaParty(String templateId, List<PhantomCombatMeta.PartyCandidate> pool, int targetLevel)
+	{
+		return PhantomCombatMeta.getInstance().assembleParty(templateId, pool, targetLevel, MAX_PARTY_LEVEL_GAP);
+	}
+	
+	/** Picks an optimal hunting spot fitting the assembled meta party type, bounded by server stage and tuned by PhantomTacticEvolution. */
+	public static PhantomInterludeAtlas.AtlasSpot pickSpotForMetaParty(int leaderId, String templateId, int avgLevel, String stageName, long nowMs)
+	{
+		return PhantomCombatMeta.getInstance().selectOptimalSpotForParty(leaderId, templateId, avgLevel, stageName, nowMs);
+	}
+	
 	public static boolean prefersPartyOverSolo(int phantomId, String archetype, int level, long nowMs)
 	{
 		if (!PhantomConfig.EPISODE_LEARNING_ENABLED)

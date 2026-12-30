@@ -1,0 +1,412 @@
+{
+  "version": 1,
+  "spots": [
+    {
+      "spotId": "gludin_abandoned",
+      "grade": "D",
+      "minLevel": 20,
+      "maxLevel": 28,
+      "partyTypes": [
+        "SOLO",
+        "LEVELING_DUO",
+        "LEVELING_TRIO"
+      ]
+    },
+    {
+      "spotId": "dion_plains_dion",
+      "grade": "D",
+      "minLevel": 22,
+      "maxLevel": 30,
+      "partyTypes": [
+        "SOLO",
+        "LEVELING_DUO",
+        "LEVELING_TRIO"
+      ]
+    },
+    {
+      "spotId": "gludin_orc_barracks",
+      "grade": "D",
+      "minLevel": 24,
+      "maxLevel": 32,
+      "partyTypes": [
+        "SOLO",
+        "LEVELING_DUO",
+        "LEVELING_TRIO",
+        "WARRIOR_PARTY"
+      ]
+    },
+    {
+      "spotId": "dion_execution_grounds",
+      "grade": "D",
+      "minLevel": 26,
+      "maxLevel": 35,
+      "partyTypes": [
+        "SOLO",
+        "LEVELING_DUO",
+        "LEVELING_TRIO",
+        "MAGE_PARTY"
+      ]
+    },
+    {
+      "spotId": "gludio_wasteland",
+      "grade": "D",
+      "minLevel": 28,
+      "maxLevel": 36,
+      "partyTypes": [
+        "SOLO",
+        "LEVELING_DUO",
+        "WARRIOR_PARTY"
+      ]
+    },
+    {
+      "spotId": "gludio_ant_nest",
+      "grade": "D",
+      "minLevel": 30,
+      "maxLevel": 39,
+      "partyTypes": [
+        "LEVELING_TRIO",
+        "WARRIOR_PARTY",
+        "DESTROYER_TRAIN"
+      ]
+    },
+    {
+      "spotId": "dion_cruma_marsh",
+      "grade": "D",
+      "minLevel": 32,
+      "maxLevel": 39,
+      "partyTypes": [
+        "SOLO",
+        "LEVELING_DUO",
+        "MAGE_PARTY"
+      ]
+    },
+    {
+      "spotId": "cata_heretics",
+      "grade": "D",
+      "minLevel": 30,
+      "maxLevel": 39,
+      "partyTypes": [
+        "WARRIOR_PARTY",
+        "DESTROYER_TRAIN",
+        "LEVELING_TRIO"
+      ]
+    },
+    {
+      "spotId": "dion_cruma_tower_1f",
+      "grade": "C",
+      "minLevel": 40,
+      "maxLevel": 48,
+      "partyTypes": [
+        "MAGE_PARTY",
+        "WARRIOR_PARTY"
+      ]
+    },
+    {
+      "spotId": "giran_breka",
+      "grade": "C",
+      "minLevel": 35,
+      "maxLevel": 44,
+      "partyTypes": [
+        "SOLO",
+        "LEVELING_DUO",
+        "WARRIOR_PARTY"
+      ]
+    },
+    {
+      "spotId": "giran_death_pass",
+      "grade": "C",
+      "minLevel": 40,
+      "maxLevel": 48,
+      "partyTypes": [
+        "SOLO",
+        "LEVELING_DUO",
+        "WARRIOR_PARTY"
+      ]
+    },
+    {
+      "spotId": "giran_dragon_valley_entry",
+      "grade": "C",
+      "minLevel": 44,
+      "maxLevel": 51,
+      "partyTypes": [
+        "WARRIOR_PARTY",
+        "MAGE_PARTY"
+      ]
+    },
+    {
+      "spotId": "oren_sea_of_spores",
+      "grade": "C",
+      "minLevel": 40,
+      "maxLevel": 48,
+      "partyTypes": [
+        "SOLO",
+        "LEVELING_DUO",
+        "MAGE_PARTY"
+      ]
+    },
+    {
+      "spotId": "oren_ivory_crater",
+      "grade": "C",
+      "minLevel": 42,
+      "maxLevel": 50,
+      "partyTypes": [
+        "SOLO",
+        "MAGE_PARTY"
+      ]
+    },
+    {
+      "spotId": "heine_alligator_island",
+      "grade": "C",
+      "minLevel": 40,
+      "maxLevel": 46,
+      "partyTypes": [
+        "SOLO",
+        "LEVELING_DUO",
+        "DESTROYER_TRAIN"
+      ]
+    },
+    {
+      "spotId": "cata_branded",
+      "grade": "C",
+      "minLevel": 40,
+      "maxLevel": 50,
+      "partyTypes": [
+        "DESTROYER_TRAIN",
+        "WARRIOR_PARTY",
+        "LEVELING_TRIO"
+      ]
+    },
+    {
+      "spotId": "necro_worshipers",
+      "grade": "C",
+      "minLevel": 40,
+      "maxLevel": 50,
+      "partyTypes": [
+        "DESTROYER_TRAIN",
+        "WARRIOR_PARTY"
+      ]
+    },
+    {
+      "spotId": "oren_enchanted_valley_low",
+      "grade": "B",
+      "minLevel": 48,
+      "maxLevel": 56,
+      "partyTypes": [
+        "MAGE_PARTY",
+        "LEVELING_DUO"
+      ]
+    },
+    {
+      "spotId": "oren_enchanted_valley_high",
+      "grade": "B",
+      "minLevel": 52,
+      "maxLevel": 60,
+      "partyTypes": [
+        "MAGE_PARTY",
+        "WARRIOR_PARTY"
+      ]
+    },
+    {
+      "spotId": "aden_forsaken_plains",
+      "grade": "B",
+      "minLevel": 52,
+      "maxLevel": 58,
+      "partyTypes": [
+        "SOLO",
+        "LEVELING_DUO",
+        "WARRIOR_PARTY"
+      ]
+    },
+    {
+      "spotId": "aden_cemetary",
+      "grade": "B",
+      "minLevel": 52,
+      "maxLevel": 59,
+      "partyTypes": [
+        "WARRIOR_PARTY",
+        "LEVELING_TRIO"
+      ]
+    },
+    {
+      "spotId": "giran_loa_entrance",
+      "grade": "B",
+      "minLevel": 55,
+      "maxLevel": 60,
+      "partyTypes": [
+        "WARRIOR_PARTY",
+        "MAGE_PARTY",
+        "DESTROYER_TRAIN"
+      ]
+    },
+    {
+      "spotId": "cata_apostate",
+      "grade": "B",
+      "minLevel": 50,
+      "maxLevel": 60,
+      "partyTypes": [
+        "DESTROYER_TRAIN",
+        "WARRIOR_PARTY"
+      ]
+    },
+    {
+      "spotId": "necro_patriots",
+      "grade": "B",
+      "minLevel": 50,
+      "maxLevel": 60,
+      "partyTypes": [
+        "DESTROYER_TRAIN",
+        "WARRIOR_PARTY"
+      ]
+    },
+    {
+      "spotId": "aden_toi_low",
+      "grade": "A",
+      "minLevel": 61,
+      "maxLevel": 69,
+      "partyTypes": [
+        "MAGE_PARTY",
+        "WARRIOR_PARTY"
+      ]
+    },
+    {
+      "spotId": "aden_toi_high",
+      "grade": "A",
+      "minLevel": 68,
+      "maxLevel": 75,
+      "partyTypes": [
+        "WARRIOR_PARTY",
+        "MAGE_PARTY"
+      ]
+    },
+    {
+      "spotId": "aden_silent_valley",
+      "grade": "A",
+      "minLevel": 61,
+      "maxLevel": 68,
+      "partyTypes": [
+        "MAGE_PARTY",
+        "LEVELING_DUO"
+      ]
+    },
+    {
+      "spotId": "aden_blazing_swamp",
+      "grade": "A",
+      "minLevel": 65,
+      "maxLevel": 74,
+      "partyTypes": [
+        "MAGE_PARTY",
+        "DESTROYER_TRAIN"
+      ]
+    },
+    {
+      "spotId": "rune_forest_dead",
+      "grade": "A",
+      "minLevel": 62,
+      "maxLevel": 70,
+      "partyTypes": [
+        "MAGE_PARTY",
+        "LEVELING_DUO"
+      ]
+    },
+    {
+      "spotId": "goddard_wall_argos",
+      "grade": "A",
+      "minLevel": 68,
+      "maxLevel": 75,
+      "partyTypes": [
+        "WARRIOR_PARTY",
+        "MAGE_PARTY"
+      ]
+    },
+    {
+      "spotId": "goddard_hot_springs",
+      "grade": "A",
+      "minLevel": 70,
+      "maxLevel": 75,
+      "partyTypes": [
+        "MAGE_PARTY",
+        "WARRIOR_PARTY"
+      ]
+    },
+    {
+      "spotId": "cata_dark_omens",
+      "grade": "A",
+      "minLevel": 65,
+      "maxLevel": 75,
+      "partyTypes": [
+        "DESTROYER_TRAIN",
+        "WARRIOR_PARTY"
+      ]
+    },
+    {
+      "spotId": "necro_saints",
+      "grade": "A",
+      "minLevel": 65,
+      "maxLevel": 75,
+      "partyTypes": [
+        "DESTROYER_TRAIN",
+        "WARRIOR_PARTY"
+      ]
+    },
+    {
+      "spotId": "goddard_varka",
+      "grade": "S",
+      "minLevel": 76,
+      "maxLevel": 80,
+      "partyTypes": [
+        "WARRIOR_PARTY",
+        "MAGE_PARTY"
+      ]
+    },
+    {
+      "spotId": "goddard_ketra",
+      "grade": "S",
+      "minLevel": 76,
+      "maxLevel": 80,
+      "partyTypes": [
+        "MAGE_PARTY",
+        "WARRIOR_PARTY"
+      ]
+    },
+    {
+      "spotId": "goddard_imperial_tomb",
+      "grade": "S",
+      "minLevel": 76,
+      "maxLevel": 80,
+      "partyTypes": [
+        "WARRIOR_PARTY",
+        "DESTROYER_TRAIN"
+      ]
+    },
+    {
+      "spotId": "goddard_fog",
+      "grade": "S",
+      "minLevel": 76,
+      "maxLevel": 80,
+      "partyTypes": [
+        "DESTROYER_TRAIN",
+        "MAGE_PARTY"
+      ]
+    },
+    {
+      "spotId": "rune_mos",
+      "grade": "S",
+      "minLevel": 76,
+      "maxLevel": 80,
+      "partyTypes": [
+        "WARRIOR_PARTY",
+        "DESTROYER_TRAIN"
+      ]
+    },
+    {
+      "spotId": "rune_pagan_temple",
+      "grade": "S",
+      "minLevel": 76,
+      "maxLevel": 80,
+      "partyTypes": [
+        "MAGE_PARTY",
+        "DESTROYER_TRAIN"
+      ]
+    }
+  ]
+}

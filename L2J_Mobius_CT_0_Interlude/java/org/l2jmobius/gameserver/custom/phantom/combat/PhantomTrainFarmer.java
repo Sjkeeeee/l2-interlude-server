@@ -77,6 +77,17 @@ public final class PhantomTrainFarmer
 	public static final long LOOT_REST_DURATION_MS = 4_000L;
 	private static final long DEATH_EVENT_SETTLE_MS = 500L;
 	
+	/** Authentic Interlude HP threshold (<= 30% HP) required to activate Frenzy, Guts, or Zealot. */
+	public static final double LIMIT_SKILL_MAX_HP_PCT = 30.0;
+	
+	public enum HealerTrainAction
+	{
+		HOLD_FOR_LIMITS,
+		EMERGENCY_HEAL,
+		MAINTAIN_BAND,
+		NORMAL_HEAL
+	}
+	
 	public enum TrainState
 	{
 		PULLING,
@@ -423,6 +434,78 @@ public final class PhantomTrainFarmer
 	 * to activate {@code Frenzy} / {@code Zealot} / {@code Guts}, so party healers do NOT sabotage limits with premature heals.
 	 * Always returns {@code false} if HP drops to or below {@link #LIMIT_PREP_EMERGENCY_HP_PCT} (16%) so healers save the Destroyer!
 	 */
+	/**
+	 * Authentic Interlude skill condition check: Frenzy (176), Guts (139), and Zealot (420) may only be
+	 * activated by a Destroyer/Titan when current HP is at or below 30%.
+	 */
+	public static boolean canActivateLimitSkill(int skillId, double hpPercent, boolean isDestroyer)
+	{
+		if (!isDestroyer)
+		{
+			return false;
+		}
+		if ((skillId == SKILL_FRENZY) || (skillId == SKILL_GUTS) || (skillId == SKILL_ZEALOT))
+		{
+			return hpPercent <= LIMIT_SKILL_MAX_HP_PCT;
+		}
+		return true;
+	}
+	
+	/** Pure healer HP-band decision for keeping a Destroyer safely in the low-HP limit band. */
+	public static HealerTrainAction evaluateHealerBand(TrainState state, double hpPercent, boolean limitsPopped)
+	{
+		if (hpPercent <= LIMIT_PREP_EMERGENCY_HP_PCT)
+		{
+			return HealerTrainAction.EMERGENCY_HEAL;
+		}
+		if ((state == TrainState.LIMIT_PREP) && !limitsPopped)
+		{
+			return HealerTrainAction.HOLD_FOR_LIMITS;
+		}
+		if ((state == TrainState.AOE_BURN) && limitsPopped && (hpPercent < 55.0))
+		{
+			return HealerTrainAction.MAINTAIN_BAND;
+		}
+		return HealerTrainAction.NORMAL_HEAL;
+	}
+	
+	/** Returns true when active adds exceed train capacity or healer is lost under heavy pressure. */
+	public static boolean shouldRetreatFromExcessAdds(int activeAdds, int targetPullSize, double hpPercent, boolean healerAlive)
+	{
+		final int safeCap = Math.max(MIN_TRAIN_PULL_SIZE, targetPullSize) + 3;
+		if (activeAdds > safeCap)
+		{
+			return true;
+		}
+		return !healerAlive && (activeAdds >= 3) && (hpPercent < 45.0);
+	}
+	
+	/**
+	 * Fair x1 polearm swap: if the Destroyer/Warlord owns a polearm in its real inventory and is not
+	 * currently wielding one, equips it for AoE burn. Never creates or grants items.
+	 */
+	public static boolean equipOwnedPolearmForAoe(Player phantom)
+	{
+		if ((phantom == null) || (phantom.getInventory() == null))
+		{
+			return false;
+		}
+		final var active = phantom.getActiveWeaponItem();
+		if ((active != null) && (active.getItemType() == org.l2jmobius.gameserver.entity.item.type.WeaponType.POLE))
+		{
+			return true;
+		}
+		for (org.l2jmobius.gameserver.entity.item.instance.Item item : phantom.getInventory().getItems())
+		{
+			if ((item != null) && (item.getTemplate() instanceof org.l2jmobius.gameserver.entity.item.Weapon w) && (w.getItemType() == org.l2jmobius.gameserver.entity.item.type.WeaponType.POLE))
+			{
+				phantom.useEquippableItem(item, true);
+				return true;
+			}
+		}
+		return false;
+	}
+	
 	public boolean shouldHoldHealForLimitPrep(Player target)
 	{
 		if ((target == null) || target.isDead() || (target.getMaxHp() <= 0))
