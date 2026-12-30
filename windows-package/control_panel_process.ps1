@@ -23,7 +23,10 @@ $resultDir = Join-Path $PSScriptRoot 'runtime\control-panel'
 if (-not $Result -or (Split-Path -Parent $Result) -ne $resultDir -or (Split-Path -Leaf $Result) -notmatch '^launch-\d+\.pid$') {
     exit 1
 }
-$db = Start-Process -FilePath $env:ComSpec -WorkingDirectory $PSScriptRoot -ArgumentList '/d /c start_db.bat' -WindowStyle Hidden -PassThru -Wait
+$db = Start-Process -FilePath $env:ComSpec -WorkingDirectory $PSScriptRoot -ArgumentList '/d /c start_db.bat' -WindowStyle Hidden -PassThru
+if (-not $db.WaitForExit(105000)) {
+    exit 1
+}
 if ($db.ExitCode -ne 0) {
     exit $db.ExitCode
 }
