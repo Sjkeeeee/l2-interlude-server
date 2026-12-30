@@ -43,7 +43,9 @@ import org.l2jmobius.gameserver.custom.phantom.social.PhantomMemoryPersistence;
 import org.l2jmobius.gameserver.custom.phantom.social.PhantomRelationshipMemory;
 import org.l2jmobius.gameserver.custom.phantom.world.PhantomEventDirector;
 import org.l2jmobius.gameserver.custom.phantom.world.PhantomProgressionEngine;
+import org.l2jmobius.gameserver.custom.phantom.ai.PhantomEpisodeJournal;
 import org.l2jmobius.gameserver.custom.phantom.ai.PhantomLearningEngine;
+import org.l2jmobius.gameserver.custom.phantom.ai.PhantomTacticEvolution;
 import org.l2jmobius.gameserver.custom.phantom.ai.PhantomPsychologyEngine;
 import org.l2jmobius.gameserver.custom.phantom.ai.PhantomSpotIntelligence;
 import org.l2jmobius.gameserver.custom.phantom.endgame.PhantomEpicTactics;
@@ -177,6 +179,10 @@ public final class PhantomManager
 		}
 		despawn(-1);
 		PhantomMemoryPersistence.getInstance().flushIfEnabled();
+		if (PhantomConfig.EPISODE_LEARNING_ENABLED)
+		{
+			PhantomEpisodeJournal.getInstance().flush();
+		}
 	}
 	
 	/** Called once at server start when Enabled = True. */
@@ -206,6 +212,12 @@ public final class PhantomManager
 		ThreadPool.scheduleAtFixedRate(PhantomPoliticsEngine.getInstance()::tick, 45_000L, 90_000L);
 		ThreadPool.scheduleAtFixedRate(PhantomSevenSignsManor.getInstance()::tick, 40_000L, 120_000L);
 		PhantomMemoryPersistence.getInstance().loadIfEnabled();
+		if (PhantomConfig.EPISODE_LEARNING_ENABLED)
+		{
+			PhantomEpisodeJournal.getInstance().init();
+			final long epFlushMs = Math.max(5, PhantomConfig.EPISODE_FLUSH_INTERVAL_SEC) * 1000L;
+			ThreadPool.scheduleAtFixedRate(PhantomEpisodeJournal.getInstance()::flush, epFlushMs, epFlushMs);
+		}
 		if (PhantomConfig.LEARNING_ENABLED)
 		{
 			// Restore history first, then discount it once on an actual stage change.

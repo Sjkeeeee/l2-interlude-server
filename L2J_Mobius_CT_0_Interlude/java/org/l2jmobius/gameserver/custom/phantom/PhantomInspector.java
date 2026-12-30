@@ -9,7 +9,9 @@ import java.util.Locale;
 import java.util.Map;
 
 import org.l2jmobius.gameserver.custom.phantom.ai.PhantomSpotIntelligence;
+import org.l2jmobius.gameserver.custom.phantom.ai.PhantomEpisodeJournal;
 import org.l2jmobius.gameserver.custom.phantom.ai.PhantomLearningEngine;
+import org.l2jmobius.gameserver.custom.phantom.ai.PhantomTacticEvolution;
 import org.l2jmobius.gameserver.custom.phantom.ai.PhantomPsychologyEngine;
 import org.l2jmobius.gameserver.custom.phantom.ai.PhantomSupplyManager;
 import org.l2jmobius.gameserver.custom.phantom.endgame.PhantomEpicTactics;
@@ -313,6 +315,48 @@ public final class PhantomInspector
 				}
 				final var p = e.getValue();
 				sb.append(escapeHtml(e.getKey())).append(" heal=").append(String.format(Locale.ROOT, "%.0f%%", p.healThresholdPct())).append(" retreat=").append(String.format(Locale.ROOT, "%.0f%%", p.retreatThresholdPct())).append(" agg=").append(String.format(Locale.ROOT, "%+.2f", p.aggressionBias())).append("<br1>");
+			}
+		}
+		final PhantomEpisodeJournal ej = PhantomEpisodeJournal.getInstance();
+		final PhantomTacticEvolution te = PhantomTacticEvolution.getInstance();
+		sb.append("<br><font color=\"LEVEL\">Episode Journal &amp; Tactic Evolution (Stage 2):</font><br1>");
+		sb.append("Recorded=").append(ej.totalRecorded.get()).append(" mem=").append(ej.recentEpisodeCount()).append("/").append(ej.maxJournalSize()).append(" rolledUp=").append(ej.totalRolledUp.get()).append(" aggs=").append(ej.aggregateCount()).append("<br1>");
+		sb.append("Arms=").append(te.armCount()).append(" decisions=").append(te.decisionsMade.get()).append(" avoidances=").append(te.activeAvoidanceCount(System.currentTimeMillis())).append("<br1>");
+		final List<PhantomTacticEvolution.RankedOption> topOpts = te.topOptions(null, 5);
+		for (PhantomTacticEvolution.RankedOption o : topOpts)
+		{
+			sb.append(escapeHtml(o.dimension())).append(" ").append(escapeHtml(o.archetype())).append("@").append(o.levelBand()).append(" ").append(escapeHtml(o.optionKey())).append(" r=").append(String.format(Locale.ROOT, "%.2f", o.meanReward())).append(" n=").append(o.pulls()).append("<br1>");
+		}
+		sb.append("</body></html>");
+		return sb.toString();
+	}
+	
+	/** Builds HTML stats for //phantom learn stats. */
+	public static String buildEpisodeLearnStatsHtml()
+	{
+		final PhantomEpisodeJournal ej = PhantomEpisodeJournal.getInstance();
+		final PhantomTacticEvolution te = PhantomTacticEvolution.getInstance();
+		final StringBuilder sb = new StringBuilder(2048);
+		sb.append("<html><body><title>Phantom Episode Learning</title>");
+		sb.append("<center><font color=\"LEVEL\">Phantom Episode Journal &amp; Evolution</font></center><br>");
+		sb.append("<table width=290>");
+		sb.append("<tr><td>Enabled:</td><td>").append(PhantomConfig.EPISODE_LEARNING_ENABLED).append("</td></tr>");
+		sb.append("<tr><td>Recorded / Persisted:</td><td>").append(ej.totalRecorded.get()).append(" / ").append(ej.totalPersisted.get()).append("</td></tr>");
+		sb.append("<tr><td>In-Memory / Max:</td><td>").append(ej.recentEpisodeCount()).append(" / ").append(ej.maxJournalSize()).append("</td></tr>");
+		sb.append("<tr><td>Rolled Up / Aggregates:</td><td>").append(ej.totalRolledUp.get()).append(" / ").append(ej.aggregateCount()).append("</td></tr>");
+		sb.append("<tr><td>Bandit Arms / Decisions:</td><td>").append(te.armCount()).append(" / ").append(te.decisionsMade.get()).append("</td></tr>");
+		sb.append("<tr><td>Active Avoidances:</td><td>").append(te.activeAvoidanceCount(System.currentTimeMillis())).append(" (hits=").append(te.avoidanceHits.get()).append(")</td></tr>");
+		sb.append("</table><br><font color=\"LEVEL\">Top Learned Options:</font><br1>");
+		final List<PhantomTacticEvolution.RankedOption> top = te.topOptions(null, 10);
+		if (top.isEmpty())
+		{
+			sb.append("No episodes recorded yet.<br>");
+		}
+		else
+		{
+			for (PhantomTacticEvolution.RankedOption o : top)
+			{
+				sb.append(escapeHtml(o.dimension())).append(" [").append(escapeHtml(o.archetype())).append(" L").append(o.levelBand()).append("] ").append(escapeHtml(o.optionKey())).append(" reward=").append(String.format(Locale.ROOT, "%.2f", o.meanReward())).append(" n=").append(o.pulls()).append(" death=").append(String.format(Locale.ROOT, "%.0f%%", o.deathRate() * 100.0)).append("<br1>");
 			}
 		}
 		sb.append("</body></html>");
