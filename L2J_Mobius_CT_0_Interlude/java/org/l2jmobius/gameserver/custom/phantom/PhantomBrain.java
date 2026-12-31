@@ -1656,6 +1656,12 @@ public class PhantomBrain
 		{
 			return false;
 		}
+		// A main that owns a buffer companion leads its own pair; it must not start following another leader.
+		final int ownAlt = _player.getVariables().getInt(PhantomBuffEngine.VAR_BUFFER_ALT, 0);
+		if ((ownAlt > 0) && party.containsPlayer(org.l2jmobius.gameserver.entity.World.getPlayer(ownAlt)) && !PhantomBuffEngine.isCompanion(_player))
+		{
+			return false;
+		}
 		final boolean bufferParty = PhantomBuffEngine.getInstance().partyHasBuffer(_player) || PhantomBuffEngine.isBufferClass(_player.getPlayerClass());
 		if (!PhantomConfig.BUFF_SYSTEM_ENABLED || !bufferParty)
 		{
@@ -1667,6 +1673,19 @@ public class PhantomBrain
 
 	private void thinkFollow(long now)
 	{
+		// A main that owns a buffer companion in the same party leads its own pair instead of following another leader.
+		if ((_leader != null) && (_player.getParty() != null) && !PhantomBuffEngine.isCompanion(_player))
+		{
+			final int ownAlt = _player.getVariables().getInt(PhantomBuffEngine.VAR_BUFFER_ALT, 0);
+			final Player alt = ownAlt > 0 ? org.l2jmobius.gameserver.entity.World.getPlayer(ownAlt) : null;
+			if ((alt != null) && (_leader != alt) && _player.getParty().containsPlayer(alt) && !_player.isInCombat())
+			{
+				_leader = null;
+				_walker.clear();
+				_state = State.FARM;
+				return;
+			}
+		}
 		// A follower in town restocks its own supplies (e.g. a buffer companion that spent its Scroll of Escape);
 		// otherwise its supply gate stays closed and the pair stands in town.
 		if (PhantomConfig.BUFF_SYSTEM_ENABLED && !_player.isDead() && !_player.isInCombat() && _player.isInsideZone(org.l2jmobius.gameserver.entity.zone.ZoneId.PEACE)

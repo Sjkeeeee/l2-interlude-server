@@ -61,6 +61,10 @@ public final class PhantomBuffGateRegressionTest
 		check("follower restocks supplies in town", brain.contains("A follower in town restocks its own supplies"));
 		check("phantom buffer party member does not drop follow when leader is far", brain.contains("stay in the party and travel to the leader's town"));
 
+		final String brain2 = read(base + "PhantomBrain.java");
+		check("main with own companion in party does not resume following another leader", brain2.contains("A main that owns a buffer companion leads its own pair"));
+		check("main already following another leader returns to leading its pair", brain2.contains("leads its own pair instead of following another leader"));
+
 		System.out.println("PhantomBuffGateRegressionTest: passed=" + passed + " failed=" + failed);
 		System.exit(failed == 0 ? 0 : 1);
 	}
