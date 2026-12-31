@@ -735,6 +735,7 @@ public class PhantomBrain
 	/** Called by the shared tick. */
 	synchronized void tick(long now)
 	{
+		watchStuck(now);
 		if (!_running)
 		{
 			return;
@@ -2982,4 +2983,64 @@ public class PhantomBrain
 			_player.onTeleported();
 		}
 	}
+
+	// ------------------------------------------------------------------ stuck watchdog
+	private int _watchX;
+	private int _watchY;
+	private long _watchSince;
+	private long _watchWarnedAt;
+	public static final java.util.concurrent.atomic.AtomicLong STUCK_WARNINGS = new java.util.concurrent.atomic.AtomicLong();
+	
+	/**
+	 * A phantom that is not resting/AFK must not stand still for long. Pure rule for tests.
+	 */
+	public static boolean stuckCandidate(State state, boolean moving, boolean sitting, boolean dead, boolean inCombat, boolean casting)
+	{
+		if (moving || sitting || dead || inCombat || casting)
+		{
+			return false;
+		}
+		return (state == State.FARM) || (state == State.TRAVEL) || (state == State.RETURN) || (state == State.TASK) || (state == State.FOLLOW);
+	}
+	
+	private void watchStuck(long now)
+	{
+		final int x = _player.getX();
+		final int y = _player.getY();
+		final boolean candidate = stuckCandidate(_state, _player.isMoving(), _player.isSitting(), _player.isDead(), _player.isInCombat(), _player.isCastingNow())
+			&& (Math.abs(x - _watchX) < 30) && (Math.abs(y - _watchY) < 30);
+		if (!candidate)
+		{
+			_watchX = x;
+			_watchY = y;
+			_watchSince = now;
+			return;
+		}
+		if (_watchSince == 0)
+		{
+			_watchSince = now;
+			return;
+		}
+		final long still = now - _watchSince;
+		if ((still >= 120_000L) && ((now - _watchWarnedAt) >= 120_000L))
+		{
+			_watchWarnedAt = now;
+			STUCK_WARNINGS.incrementAndGet();
+			final PhantomBuffEngine buffs = PhantomBuffEngine.getInstance();
+			LOGGER.warning("Phantoms: " + _player.getName() + " stuck " + (still / 1000) + "s state=" + _state + " lv" + _player.getLevel()
+				+ " gate=" + buffs.checkBeforePull(_player) + " src=" + buffs.sourceOf(_player) + " teleporting=" + _player.isTeleporting()
+				+ " walker=" + _walker.isActive() + " target=" + (_target == null ? -1 : _target.getId()) + " leader=" + (_leader != null)
+				+ " task=" + (_task != null) + " party=" + _player.isInParty() + " pos=" + x + "," + y + "," + _player.getZ());
+		}
+		// Recovery: standing still for over 60s outside rest/AFK: drop the target and head back to town, where the normal flow restarts.
+		if ((still >= 60_000L) && (_state == State.FARM))
+		{
+			releaseTarget();
+			_walker.clear();
+			startReturn(now);
+			_watchSince = now;
+		}
+	}
+	
+
 }

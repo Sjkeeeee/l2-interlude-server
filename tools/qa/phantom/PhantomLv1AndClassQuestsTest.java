@@ -254,6 +254,15 @@ public final class PhantomLv1AndClassQuestsTest
 		check("All 41 class quests have scripted per-stage steps", scriptedQuests == 41);
 		check("Scripted steps cover every cond used by each real quest script (incl. cond 1)", allCondsCovered);
 		
+		final var B = org.l2jmobius.gameserver.custom.phantom.PhantomBrain.class;
+		final var S = org.l2jmobius.gameserver.custom.phantom.PhantomBrain.State.class;
+		check("stuck watchdog: standing still in FARM is a stuck candidate", org.l2jmobius.gameserver.custom.phantom.PhantomBrain.stuckCandidate(org.l2jmobius.gameserver.custom.phantom.PhantomBrain.State.FARM, false, false, false, false, false));
+		check("stuck watchdog: standing still in TASK/TRAVEL/RETURN is a stuck candidate", org.l2jmobius.gameserver.custom.phantom.PhantomBrain.stuckCandidate(org.l2jmobius.gameserver.custom.phantom.PhantomBrain.State.TASK, false, false, false, false, false) && org.l2jmobius.gameserver.custom.phantom.PhantomBrain.stuckCandidate(org.l2jmobius.gameserver.custom.phantom.PhantomBrain.State.TRAVEL, false, false, false, false, false) && org.l2jmobius.gameserver.custom.phantom.PhantomBrain.stuckCandidate(org.l2jmobius.gameserver.custom.phantom.PhantomBrain.State.RETURN, false, false, false, false, false));
+		check("stuck watchdog: moving phantom is not stuck", !org.l2jmobius.gameserver.custom.phantom.PhantomBrain.stuckCandidate(org.l2jmobius.gameserver.custom.phantom.PhantomBrain.State.FARM, true, false, false, false, false));
+		check("stuck watchdog: sitting (rest/AFK) is not stuck", !org.l2jmobius.gameserver.custom.phantom.PhantomBrain.stuckCandidate(org.l2jmobius.gameserver.custom.phantom.PhantomBrain.State.FARM, false, true, false, false, false));
+		check("stuck watchdog: fighting or casting is not stuck", !org.l2jmobius.gameserver.custom.phantom.PhantomBrain.stuckCandidate(org.l2jmobius.gameserver.custom.phantom.PhantomBrain.State.FARM, false, false, false, true, false) && !org.l2jmobius.gameserver.custom.phantom.PhantomBrain.stuckCandidate(org.l2jmobius.gameserver.custom.phantom.PhantomBrain.State.FARM, false, false, false, false, true));
+		check("stuck watchdog: TOWN/REST/SHOP idle is allowed", !org.l2jmobius.gameserver.custom.phantom.PhantomBrain.stuckCandidate(org.l2jmobius.gameserver.custom.phantom.PhantomBrain.State.TOWN, false, false, false, false, false) && !org.l2jmobius.gameserver.custom.phantom.PhantomBrain.stuckCandidate(org.l2jmobius.gameserver.custom.phantom.PhantomBrain.State.REST, false, false, false, false, false) && !org.l2jmobius.gameserver.custom.phantom.PhantomBrain.stuckCandidate(org.l2jmobius.gameserver.custom.phantom.PhantomBrain.State.SHOP, false, false, false, false, false));
+
 		System.out.println("=== Lv1 & Class Quests Summary: " + _passed + " passed, " + _failed + " failed ===");
 		if (_failed > 0)
 		{
