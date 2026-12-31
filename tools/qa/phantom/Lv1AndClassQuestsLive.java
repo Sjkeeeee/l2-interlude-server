@@ -350,6 +350,9 @@ public final class Lv1AndClassQuestsLive
 				}
 			}
 			require("Restored Warrior continues real GLADIATOR plan (Q00217, then Q00222)", planC2Started);
+			// SETUP after despawn/reload: the companion may be stored or left far away; restore it, re-apply the matching
+			// level/class setup and place it next to the main so it can party and buff (gate not bypassed).
+			setupMatchingBuffer(w, 40, PlayerClass.PROPHET);
 			final Quest q217 = ScriptManager.getInstance().getQuest(217);
 			final Quest q222 = ScriptManager.getInstance().getQuest(222);
 			final long killsBeforeC2 = PhantomClassQuestEngine.getInstance().questMobKills.get();
@@ -604,6 +607,11 @@ public final class Lv1AndClassQuestsLive
 		PhantomGear.equipForLevel(a, false);
 		PhantomGear.restock(a);
 		a.setCurrentHpMp(a.getMaxHp(), a.getMaxMp());
+		if (a.calculateDistance2D(main) > 1000)
+		{
+			a.teleToLocation(main.getX() + 60, main.getY() + 60, main.getZ(), false);
+			if (a.isTeleporting()) a.onTeleported();
+		}
 		System.out.println("  [METRIC] Setup buffer companion " + a.getName() + " -> lv" + a.getLevel() + " " + a.getPlayerClass() + " for " + main.getName() + " lv" + main.getLevel() + " (test setup, gate not bypassed)");
 	}
 
