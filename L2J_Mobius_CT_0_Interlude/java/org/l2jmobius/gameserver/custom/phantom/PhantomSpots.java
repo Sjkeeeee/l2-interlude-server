@@ -309,7 +309,7 @@ public final class PhantomSpots
 		for (int i = Math.min(attempt, radii.length - 1); i < radii.length; i++)
 		{
 			final List<PhantomWorld.Mob> mobs = PhantomWorld.mobsNear(x, y, z, radii[i], minLv, maxLv);
-			mobs.removeIf(m -> PhantomWorld.isBad(m.x(), m.y()));
+			mobs.removeIf(m -> PhantomWorld.isBad(m.x(), m.y()) || org.l2jmobius.gameserver.managers.ZoneManager.getInstance().getZones(m.x(), m.y(), m.z()).stream().anyMatch(zo -> zo instanceof org.l2jmobius.gameserver.entity.zone.type.PeaceZone));
 			if (mobs.size() < 4)
 			{
 				continue;

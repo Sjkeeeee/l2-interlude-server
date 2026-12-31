@@ -191,7 +191,11 @@ public final class PhantomLiveMonitor
 		{
 			return o.peace ? Bucket.TOWN : Bucket.TRAVEL;
 		}
-		if ("FARM".equals(st) || "TASK".equals(st))
+		if ("FARM".equals(st))
+		{
+			return (o.peace && !o.fighting) ? Bucket.TOWN : Bucket.FARM;
+		}
+		if ("TASK".equals(st))
 		{
 			return o.peace ? Bucket.TOWN : Bucket.FARM;
 		}

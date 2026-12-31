@@ -1095,7 +1095,7 @@ public class PhantomBrain
 						_spot = nextSpot;
 						startTravel(now);
 					}
-					else
+					else if (level > (_spot.maxLevel() + 2))
 					{
 						_wantTown = true;
 					}
