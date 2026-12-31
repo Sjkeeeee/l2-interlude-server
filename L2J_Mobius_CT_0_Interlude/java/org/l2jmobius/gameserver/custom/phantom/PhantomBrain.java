@@ -1495,12 +1495,13 @@ public class PhantomBrain
 		}
 		warehouse = warehouse && (hasSell || (_player.getAdena() >= 5000));
 		final java.util.List<Integer> wanted = canBuy ? PhantomGearProgression.plannedPurchases(_player) : java.util.List.of();
-		final java.util.List<PhantomTownRoute.Stop> stops = PhantomTownRoute.plan(_player, wanted, 3, 6000);
+		final int maxShops = ((_player.getAdena() + lootVal) < 2000) ? 1 : 3;
+		final java.util.List<PhantomTownRoute.Stop> stops = PhantomTownRoute.plan(_player, wanted, maxShops, 6000);
 		if (!canTrain)
 		{
 			stops.removeIf(s -> s.action() == PhantomTownRoute.TRAIN);
 		}
-		if (!hasSell && !canBuy)
+		if (!hasSell)
 		{
 			stops.removeIf(s -> s.action() == PhantomTownRoute.SELL);
 		}
@@ -1893,7 +1894,7 @@ public class PhantomBrain
 		{
 			_townTripSince = now;
 		}
-		final boolean tripCapped = (now - _townTripSince) >= (PhantomConfig.TOWN_TRIP_MAX_SEC * 1000L);
+		final boolean tripCapped = (now - _townTripSince) >= (Math.min(PhantomConfig.TOWN_TRIP_MAX_SEC, 95) * 1000L);
 		if (_teleportTo != null)
 		{
 			thinkGatekeeper(now);

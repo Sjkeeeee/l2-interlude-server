@@ -130,6 +130,9 @@ public final class PhantomBuffGateRegressionTest
 		check("lv1-9 mystics melee instead of sitting in REST on low MP", read(base + "PhantomBrain.java").contains("mystic && (_player.getLevel() >= 10)"));
 		check("diurnal despawn only targets TOWN phantoms, never field REST", read(base + "PhantomManager.java").contains("if ((st == PhantomBrain.State.TOWN) && !b.getPlayer().isInCombat()"));
 
+		check("queueShoppingRoute skips SELL when no sellable loot and caps low-adena stops to 1 shop", read(base + "PhantomBrain.java").contains("final int maxShops = ((_player.getAdena() + lootVal) < 2000) ? 1 : 3;"));
+		check("thinkTown caps non-merchant errands at <=95s so town trips never hit 120s watchdog", read(base + "PhantomBrain.java").contains("Math.min(PhantomConfig.TOWN_TRIP_MAX_SEC, 95)"));
+
 		System.out.println("PhantomBuffGateRegressionTest: passed=" + passed + " failed=" + failed);
 		System.exit(failed == 0 ? 0 : 1);
 	}
