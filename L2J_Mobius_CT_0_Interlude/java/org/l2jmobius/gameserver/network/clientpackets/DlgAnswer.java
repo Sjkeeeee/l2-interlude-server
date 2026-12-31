@@ -26,6 +26,7 @@ import org.l2jmobius.gameserver.entity.actor.holders.creature.DoorRequestHolder;
 import org.l2jmobius.gameserver.entity.actor.holders.player.SummonRequestHolder;
 import org.l2jmobius.gameserver.entity.zone.ZoneId;
 import org.l2jmobius.gameserver.handler.AdminCommandHandler;
+import org.l2jmobius.gameserver.handler.AdminConfirmation;
 import org.l2jmobius.gameserver.managers.ZoneBuildManager;
 import org.l2jmobius.gameserver.mechanics.events.EventDispatcher;
 import org.l2jmobius.gameserver.mechanics.events.EventType;
@@ -60,6 +61,12 @@ public class DlgAnswer extends ClientPacket
 		final Player player = getPlayer();
 		if (player == null)
 		{
+			return;
+		}
+
+		if ((_messageId == SystemMessageId.S1_3.getId()) && AdminConfirmation.isRequestId(_requesterId))
+		{
+			AdminCommandHandler.getInstance().onConfirmation(player, _requesterId, _answer);
 			return;
 		}
 		
@@ -164,7 +171,7 @@ public class DlgAnswer extends ClientPacket
 			
 			if (player.removeAction(PlayerAction.ADMIN_SAVE_ZONE))
 			{
-				if (_answer == 0)
+				if ((_answer != 1) || !AdminCommandHandler.getInstance().hasCurrentAccess(player, "admin_zone_build_save"))
 				{
 					return;
 				}
@@ -173,18 +180,6 @@ public class DlgAnswer extends ClientPacket
 				return;
 			}
 			
-			if (player.removeAction(PlayerAction.ADMIN_COMMAND))
-			{
-				final String cmd = player.getAdminConfirmCmd();
-				player.setAdminConfirmCmd(null);
-				if (_answer == 0)
-				{
-					return;
-				}
-				
-				// The 'useConfirm' must be disabled here, as we don't want to repeat that process.
-				AdminCommandHandler.getInstance().onCommand(player, cmd, false);
-			}
 		}
 		else if (_messageId == SystemMessageId.S1_IS_MAKING_AN_ATTEMPT_AT_RESURRECTION_DO_YOU_WANT_TO_CONTINUE_WITH_THIS_RESURRECTION.getId())
 		{

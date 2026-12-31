@@ -83,6 +83,10 @@ public class PacketExecutor<T extends Client<Connection<T>>>
 		final ClientPacketQueue queue = client.getPacketQueue();
 		if (!queue.offer(packet, _queueLimit))
 		{
+			if (queue.isClosed())
+			{
+				return;
+			}
 			// Same reaction as aCis on a queue overflow: the packet is dropped.
 			final int overflows = queue.getOverflows();
 			if ((overflows == 1) || ((overflows % 100) == 0))
@@ -178,7 +182,7 @@ public class PacketExecutor<T extends Client<Connection<T>>>
 			int processed = 0;
 			while (true)
 			{
-				if (_executor.isShutdown())
+				if (_executor.isShutdown() || _queue.isClosed())
 				{
 					_queue.clear();
 					_queue.release();
@@ -198,7 +202,10 @@ public class PacketExecutor<T extends Client<Connection<T>>>
 					continue;
 				}
 				
-				runPacket(packet);
+				if (!_queue.isClosed())
+				{
+					runPacket(packet);
+				}
 				
 				// Fairness: after a batch the task goes to the end of the pool queue, still claimed, so the order of this client is kept.
 				if (++processed >= _packetsPerRun)

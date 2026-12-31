@@ -233,14 +233,14 @@ public class SendWareHouseWithDrawList extends ClientPacket
 			if ((oldItem == null) || (oldItem.getCount() < i.getCount()))
 			{
 				PacketLogger.warning("Error withdrawing a warehouse object for char " + player.getName() + " (olditem == null)");
-				return;
+				continue;
 			}
 			
-			final Item newItem = warehouse.transferItem(ItemProcessType.TRANSFER, i.getId(), i.getCount(), player.getInventory(), player, manager);
+			final Item newItem = warehouse.transferItemExact(ItemProcessType.TRANSFER, i.getId(), i.getCount(), player.getInventory(), player, manager);
 			if (newItem == null)
 			{
 				PacketLogger.warning("Error withdrawing a warehouse object for char " + player.getName() + " (newitem == null)");
-				return;
+				continue;
 			}
 			
 			if (newItem.isStackable() && !player.getInventory().getAllItemsByItemId(newItem.getId()).isEmpty())

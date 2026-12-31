@@ -45,6 +45,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.concurrent.atomic.AtomicReferenceFieldUpdater;
 import java.util.concurrent.locks.ReentrantLock;
 import java.util.logging.Level;
 
@@ -199,6 +200,7 @@ import org.l2jmobius.gameserver.entity.zone.ZoneType;
 import org.l2jmobius.gameserver.entity.zone.type.BossZone;
 import org.l2jmobius.gameserver.entity.zone.type.WaterZone;
 import org.l2jmobius.gameserver.geoengine.GeoEngine;
+import org.l2jmobius.gameserver.handler.AdminConfirmation;
 import org.l2jmobius.gameserver.handler.IItemHandler;
 import org.l2jmobius.gameserver.handler.ItemHandler;
 import org.l2jmobius.gameserver.interfaces.ILocational;
@@ -567,7 +569,8 @@ public class Player extends Playable
 	
 	private PrivateStoreType _privateStoreType = PrivateStoreType.NONE;
 	
-	private TradeList _activeTradeList;
+	private volatile TradeList _activeTradeList;
+	private static final AtomicReferenceFieldUpdater<Player, TradeList> ACTIVE_TRADE = AtomicReferenceFieldUpdater.newUpdater(Player.class, TradeList.class, "_activeTradeList");
 	private ItemContainer _activeWarehouse;
 	private Map<Integer, ManufactureItem> _manufactureItems;
 	private String _storeName = "";
@@ -809,7 +812,7 @@ public class Player extends Playable
 	private int _multiSocialTarget = 0;
 	private int _multiSociaAction = 0;
 	
-	private String _adminConfirmCmd = null;
+	private final AdminConfirmation _adminConfirmation = new AdminConfirmation();
 	
 	private volatile long _lastItemAuctionInfoRequest = 0;
 	
@@ -6096,8 +6099,9 @@ public class Player extends Playable
 	
 	public void onTradeStart(Player partner)
 	{
-		_activeTradeList = new TradeList(this);
-		_activeTradeList.setPartner(partner);
+		final TradeList trade = new TradeList(this);
+		trade.setPartner(partner);
+		_activeTradeList = trade;
 		
 		final SystemMessage msg = new SystemMessage(SystemMessageId.YOU_BEGIN_TRADING_WITH_S1);
 		msg.addPcName(partner);
@@ -6113,26 +6117,28 @@ public class Player extends Playable
 		sendPacket(TradeOtherDone.STATIC_PACKET);
 	}
 	
-	public void onTradeCancel(Player partner)
+	public void onTradeCancel(TradeList expected, Player partner)
 	{
-		if (_activeTradeList == null)
+		if (!ACTIVE_TRADE.compareAndSet(this, expected, null))
 		{
 			return;
 		}
 		
-		_activeTradeList.lock();
-		_activeTradeList = null;
+		expected.lock();
 		sendPacket(new TradeDone(0));
 		final SystemMessage msg = new SystemMessage(SystemMessageId.S1_HAS_CANCELED_THE_TRADE);
 		msg.addPcName(partner);
 		sendPacket(msg);
 	}
 	
-	public void onTradeFinish(boolean successfull)
+	public void onTradeFinish(TradeList expected, boolean successful)
 	{
-		_activeTradeList = null;
-		sendPacket(new TradeDone(successfull ? 1 : 0));
-		if (successfull)
+		if (!ACTIVE_TRADE.compareAndSet(this, expected, null))
+		{
+			return;
+		}
+		sendPacket(new TradeDone(successful ? 1 : 0));
+		if (successful)
 		{
 			sendPacket(SystemMessageId.YOUR_TRADE_IS_SUCCESSFUL);
 		}
@@ -6146,18 +6152,11 @@ public class Player extends Playable
 	
 	public void cancelActiveTrade()
 	{
-		if (_activeTradeList == null)
+		final TradeList trade = _activeTradeList;
+		if (trade != null)
 		{
-			return;
+			trade.cancel();
 		}
-		
-		final Player partner = _activeTradeList.getPartner();
-		if (partner != null)
-		{
-			partner.onTradeCancel(this);
-		}
-		
-		onTradeCancel(this);
 	}
 	
 	public boolean hasManufactureShop()
@@ -13891,14 +13890,9 @@ public class Player extends Playable
 		}
 	}
 	
-	public String getAdminConfirmCmd()
+	public AdminConfirmation getAdminConfirmation()
 	{
-		return _adminConfirmCmd;
-	}
-	
-	public void setAdminConfirmCmd(String adminConfirmCmd)
-	{
-		_adminConfirmCmd = adminConfirmCmd;
+		return _adminConfirmation;
 	}
 	
 	public void setPremiumStatus(boolean premiumStatus)

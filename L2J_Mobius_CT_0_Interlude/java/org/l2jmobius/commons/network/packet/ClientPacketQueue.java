@@ -36,6 +36,7 @@ public class ClientPacketQueue
 	private final ConcurrentLinkedQueue<ReadablePacket<?>> _queue = new ConcurrentLinkedQueue<>();
 	private final AtomicInteger _size = new AtomicInteger();
 	private final AtomicBoolean _scheduled = new AtomicBoolean();
+	private final AtomicBoolean _closed = new AtomicBoolean();
 	private final AtomicInteger _overflows = new AtomicInteger();
 	
 	/**
@@ -46,6 +47,11 @@ public class ClientPacketQueue
 	 */
 	public boolean offer(ReadablePacket<?> packet, int limit)
 	{
+		if (isClosed())
+		{
+			return false;
+		}
+
 		if ((_size.incrementAndGet() > limit) && (limit > 0))
 		{
 			_size.decrementAndGet();
@@ -54,7 +60,23 @@ public class ClientPacketQueue
 		}
 		
 		_queue.offer(packet);
+		if (isClosed())
+		{
+			clear();
+			return false;
+		}
 		return true;
+	}
+
+	public boolean isClosed()
+	{
+		return _closed.get();
+	}
+
+	public void close()
+	{
+		_closed.set(true);
+		clear();
 	}
 	
 	/**

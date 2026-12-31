@@ -337,11 +337,22 @@ public abstract class ItemContainer
 	 */
 	public Item transferItem(ItemProcessType process, int objectId, int countValue, ItemContainer target, Player actor, Object reference)
 	{
+		return transferItem(process, objectId, countValue, target, actor, reference, false);
+	}
+
+	/** Transfers the entire agreed quantity or refuses before changing either stack. */
+	public Item transferItemExact(ItemProcessType process, int objectId, int countValue, ItemContainer target, Player actor, Object reference)
+	{
+		return transferItem(process, objectId, countValue, target, actor, reference, true);
+	}
+
+	private Item transferItem(ItemProcessType process, int objectId, int countValue, ItemContainer target, Player actor, Object reference, boolean exact)
+	{
 		if ((this instanceof PlayerWarehouse) || (target instanceof PlayerWarehouse) || (this instanceof ClanWarehouse) || (target instanceof ClanWarehouse))
 		{
-			return withStorageMutation(this, target, () -> transferInMutation(process, objectId, countValue, target, actor, reference));
+			return withStorageMutation(this, target, () -> transferInMutation(process, objectId, countValue, target, actor, reference, exact));
 		}
-		return transferInMutation(process, objectId, countValue, target, actor, reference);
+		return transferInMutation(process, objectId, countValue, target, actor, reference, exact);
 	}
 
 	// Personal owner monitors first, then clan warehouse gates, then item monitors.
@@ -350,7 +361,7 @@ public abstract class ItemContainer
 		return PlayerWarehouse.withMutation(source, target, () -> ClanWarehouse.withMutation(source, target, action));
 	}
 
-	private Item transferInMutation(ItemProcessType process, int objectId, int countValue, ItemContainer target, Player actor, Object reference)
+	private Item transferInMutation(ItemProcessType process, int objectId, int countValue, ItemContainer target, Player actor, Object reference, boolean exact)
 	{
 		if (target == null)
 		{
@@ -384,7 +395,7 @@ public abstract class ItemContainer
 					final Item current = sourceitem.isStackable() ? target.getItemByItemId(sourceitem.getId()) : null;
 					if (current == expected)
 					{
-						return transferLocked(process, countValue, target, actor, reference, sourceitem, expected);
+						return transferLocked(process, transferCount(countValue, sourceitem.getCount(), exact), target, actor, reference, sourceitem, expected);
 					}
 				}
 			}
@@ -392,11 +403,20 @@ public abstract class ItemContainer
 		
 		return null;
 	}
+
+	static int transferCount(int requested, int available, boolean exact)
+	{
+		if ((requested <= 0) || (available <= 0) || (exact && (requested > available)))
+		{
+			return 0;
+		}
+		return Math.min(requested, available);
+	}
 	
 	/**
 	 * Transfer part of {@link #transferItem}, called with the source item and the target stack locked.
 	 * @param process the process type
-	 * @param countValue the requested count
+	 * @param count the quantity checked under both item locks
 	 * @param target the target container
 	 * @param actor the player
 	 * @param reference the reference object
@@ -404,16 +424,9 @@ public abstract class ItemContainer
 	 * @param targetStack the stack of the same item id in the target, or null
 	 * @return the target item or null
 	 */
-	private Item transferLocked(ItemProcessType process, int countValue, ItemContainer target, Player actor, Object reference, Item sourceitem, Item targetStack)
+	private Item transferLocked(ItemProcessType process, int count, ItemContainer target, Player actor, Object reference, Item sourceitem, Item targetStack)
 	{
 		Item targetitem = targetStack;
-		
-		// Check if requested quantity is available.
-		int count = countValue;
-		if (count > sourceitem.getCount())
-		{
-			count = sourceitem.getCount();
-		}
 		
 		// A zero or negative count created empty items or, through changeCount(-count), increased the source stack.
 		if (count < 1)

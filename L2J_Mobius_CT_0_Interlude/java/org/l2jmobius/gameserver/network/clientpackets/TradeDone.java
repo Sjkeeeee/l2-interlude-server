@@ -109,8 +109,7 @@ public class TradeDone extends ClientPacket
 				return;
 			}
 			
-			trade.confirm();
-			if (PhantomConfig.ENABLED && PhantomManager.isPhantom(partner))
+			if (trade.confirm() && PhantomConfig.ENABLED && PhantomManager.isPhantom(partner))
 			{
 				PhantomTradeNegotiator.getInstance().onLivePlayerConfirmed(player, partner);
 			}

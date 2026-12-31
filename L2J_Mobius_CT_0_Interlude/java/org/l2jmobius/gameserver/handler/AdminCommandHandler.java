@@ -31,8 +31,8 @@ import org.l2jmobius.gameserver.config.GeneralConfig;
 import org.l2jmobius.gameserver.data.xml.AdminData;
 import org.l2jmobius.gameserver.entity.WorldObject;
 import org.l2jmobius.gameserver.entity.actor.Player;
-import org.l2jmobius.gameserver.entity.actor.enums.player.PlayerAction;
 import org.l2jmobius.gameserver.network.SystemMessageId;
+import org.l2jmobius.gameserver.network.ClientCommandInput;
 import org.l2jmobius.gameserver.network.serverpackets.ConfirmDlg;
 import org.l2jmobius.gameserver.util.GMAudit;
 
@@ -87,7 +87,11 @@ public class AdminCommandHandler implements IHandler<IAdminCommandHandler, Strin
 			return;
 		}
 		
-		final String command = fullCommand.split(" ")[0];
+		final String command = ClientCommandInput.adminName(fullCommand);
+		if (command == null)
+		{
+			return;
+		}
 		final String commandNoPrefix = command.substring(6);
 		final IAdminCommandHandler handler = getHandler(command);
 		if (handler == null)
@@ -97,7 +101,7 @@ public class AdminCommandHandler implements IHandler<IAdminCommandHandler, Strin
 			return;
 		}
 		
-		if (!AdminData.getInstance().hasAccess(command, player.getAccessLevel()))
+		if (!hasCurrentAccess(player, command))
 		{
 			player.sendMessage("You don't have the access rights to use this command!");
 			LOGGER.warning(player + " tried to use admin command '" + command + "', without proper access level!");
@@ -106,17 +110,21 @@ public class AdminCommandHandler implements IHandler<IAdminCommandHandler, Strin
 		
 		if (useConfirm && AdminData.getInstance().requireConfirm(command))
 		{
-			player.setAdminConfirmCmd(fullCommand);
-			final ConfirmDlg dlg = new ConfirmDlg(SystemMessageId.S1_3);
+			final int requestId = player.getAdminConfirmation().request(fullCommand, System.nanoTime());
+			final ConfirmDlg dlg = new ConfirmDlg(SystemMessageId.S1_3).addRequesterId(requestId).addTime(AdminConfirmation.TIMEOUT_MILLIS);
 			dlg.getSystemMessage().addString("Are you sure you want execute command '" + commandNoPrefix + "' ?");
-			player.addAction(PlayerAction.ADMIN_COMMAND);
 			player.sendPacket(dlg);
 		}
 		else
 		{
+			final var commandClient = player.getClient();
 			// Admin Commands must run through a long running task, otherwise a command that takes too much time will freeze the server, this way you'll feel only a minor spike.
 			ThreadPool.execute(() ->
 			{
+				if ((player.getClient() != commandClient) || !hasCurrentAccess(player, command))
+				{
+					return;
+				}
 				final long begin = System.currentTimeMillis();
 				try
 				{
@@ -142,6 +150,22 @@ public class AdminCommandHandler implements IHandler<IAdminCommandHandler, Strin
 					}
 				}
 			});
+		}
+	}
+
+	public boolean hasCurrentAccess(Player player, String command)
+	{
+		final var client = player.getClient();
+		return player.isOnline() && (client != null) && client.isConnected() && !client.getPacketQueue().isClosed() && player.isGM()
+			&& AdminData.getInstance().hasAccess(command, player.getAccessLevel());
+	}
+
+	public void onConfirmation(Player player, int requestId, int answer)
+	{
+		final String command = player.getAdminConfirmation().answer(requestId, answer, System.nanoTime());
+		if (command != null)
+		{
+			onCommand(player, command, false);
 		}
 	}
 	

@@ -18,6 +18,7 @@ package org.l2jmobius.gameserver.network.clientpackets;
 
 import org.l2jmobius.gameserver.entity.World;
 import org.l2jmobius.gameserver.entity.actor.Player;
+import org.l2jmobius.gameserver.network.ClientCommandInput;
 import org.l2jmobius.gameserver.network.ClientDialog;
 import org.l2jmobius.gameserver.network.PacketLogger;
 import org.l2jmobius.gameserver.network.serverpackets.NpcHtmlMessage;
@@ -39,14 +40,8 @@ public class RequestLinkHtml extends ClientPacket
 	protected void runImpl()
 	{
 		final Player player = getPlayer();
-		if (player == null)
+		if ((player == null) || !getClient().getFloodProtectors().canUseServerBypass() || !ClientCommandInput.isValid(_link))
 		{
-			return;
-		}
-		
-		if (_link.isEmpty())
-		{
-			PacketLogger.warning(player + " sent empty html link!");
 			return;
 		}
 		

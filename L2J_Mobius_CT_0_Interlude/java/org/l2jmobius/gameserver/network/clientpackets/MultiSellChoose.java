@@ -77,6 +77,11 @@ public class MultiSellChoose extends ClientPacket
 	{
 		return (a < 0) || (b < 0) || (a > (Integer.MAX_VALUE - b));
 	}
+
+	static boolean hasAllIngredients(int requested, int available)
+	{
+		return (requested > 0) && (available >= requested);
+	}
 	
 	@Override
 	protected void readImpl()
@@ -322,8 +327,14 @@ public class MultiSellChoose extends ClientPacket
 								{
 									// loop through this list and remove (one by one) each item until the required amount is taken.
 									final Collection<Item> inventoryContents = inv.getAllItemsByItemId(e.getItemId(), e.getEnchantLevel(), false);
+								final int required = e.getItemCount() * _amount;
+								if (!hasAllIngredients(required, inventoryContents.size()))
+								{
+									player.setMultiSell(null);
+									return;
+								}
 									final Iterator<Item> it = inventoryContents.iterator();
-									for (int i = 0; (i < (e.getItemCount() * _amount)) && it.hasNext(); i++)
+								for (int i = 0; i < required; i++)
 									{
 										final Item current = it.next();
 										if (current.isAugmented())
@@ -379,6 +390,11 @@ public class MultiSellChoose extends ClientPacket
 									for (int i = 1; i <= (e.getItemCount() * _amount); i++)
 									{
 										final Collection<Item> inventoryContents = inv.getAllItemsByItemId(e.getItemId(), false);
+									if (inventoryContents.isEmpty())
+									{
+										player.setMultiSell(null);
+										return;
+									}
 										itemToTake = inventoryContents.iterator().next();
 										
 										// get item with the LOWEST enchantment level from the inventory...
