@@ -1,0 +1,296 @@
+Эпик,Раздел / фаза,Условия / событие,Действия / правило,Роли / состав,Ошибки / контрмеры,Статус,Источники,source_urls
+Все эпики,Командный канал,Перед походом,"Собрать CC: лидер командует, лидеры пати подтверждают готовность/численность; Clan Imperium либо Strategy Guide (Aden, Rune, Schuttgart).","Лидер CC, лидеры пати, резервный командир","CC не равен пропуску босса, проверять допуск.",C6 patch + тактика,"1. lineage2wiki.org: patch-notes
+2. l2.info: epic-raid-bosses","https://lineage2wiki.org/interlude/patch-notes/
+https://l2.info/en/guides/interlude/epic-raid-bosses/"
+Все эпики,Право лута C6,Первый удар подходящего CC,"Патчноут: для обычных РБ >18 участников CC, для AQ/Zaken и др. >36; для Antharas >225 в логове для первого приоритета. Общий лут после 5 мин от боя.","Лидер CC, лут-мастер","Это условия приоритета, не минимальное число для победы. Правила L2Dex ?.",Первичный C6 patch,1. lineage2wiki.org: patch-notes,https://lineage2wiki.org/interlude/patch-notes/
+Все эпики,Штраф уровня,Уровень выше босса,"Не вести 76+ на AQ/Zaken: L2Dex raid curse включён, для разницы >8 риск паралича/сайленса; проверять охрану.",Каждому проверить уровень/уровень слуги,Не жертвовать лутом ради одного сильного DD; точная формула штрафа дропа ?.,Конфиг/код,"1. L2Dex: NPC.ini
+2. l2interlude.com: epic-boss-quests
+3. L2Dex: QueenAnt.java#L430","https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/config/NPC.ini
+https://l2interlude.com/en/guides/epic-boss-quests/
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/data/scripts/ai/bosses/QueenAnt/QueenAnt.java#L430"
+Все эпики,Резерв/вайп,HP/MP падают у нескольких союзников,"Прекратить лишний пул; резервные хилы/заливки, прикрыть упавшего саппорта; рез в безопасном окне; если восстановление невозможно, штатный выход.","Bishop/EE/SE, танк, лидер",Не рассчитывать на баги геодаты/GM-рес. Порог HP/MP ?.,Совет C6,"1. l2.info: epic-raid-bosses
+2. interlude.wiki: t-165401-zaken-what-size-of-raid-party-is-n…","https://l2.info/en/guides/interlude/epic-raid-bosses/
+https://interlude.wiki/retail/t-165401-zaken-what-size-of-raid-party-is-needed.html"
+Все эпики,Квесты/отключение,До входа,"Проверить пропуска, реальный статус, расходники и контрольные точки. C5: релог при ряде эпиков возвращает в город, исключение при падении сервера и входе до 30 мин.","Лидеры пати, владелец каждого пропуска",Релог не является способом спасения/входа; поведение L2Dex ?.,C5→C6 / рекомендация,"1. la2wiki.com: changes-c5
+2. l2interlude.com: epic-boss-quests","https://la2wiki.com/interlude/guide/changes-c5
+https://l2interlude.com/en/guides/epic-boss-quests/"
+Антарас,Локация / ID,ALIVE/WAITING,"Antharas' Lair (через Dragon Valley), Heart of Warding 13001; Antharas 29019/29066–29068, lvl79.",Рейд 76–80,"Длинные коридоры, социальные мобы; не разъединяться.",L2Dex XML/Java + C6,"1. L2Dex: Antharas.java
+2. L2Dex: 29000-29099.xml
+3. la2wiki.com: antharas-lair","https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/data/scripts/ai/bosses/Antharas/Antharas.java
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/data/stats/npcs/29000-29099.xml
+https://la2wiki.com/interlude/location/antharas-lair"
+Антарас,Пропуск,Audience with the Land Dragon 50+,"Gabrielle, 4 Mark of Watchman; Moke/Helton, Abyssal Jewels; Gilmore, третий Jewel; Theodric выдаёт Portal Stone 3865. Камень у каждого.",Каждый сам проходит квест,"Не считать, что камень переносит всю пати; повторить квест при новой попытке.",L2Dex / C6 guide,"1. L2Dex: Antharas.java#L289
+2. l2interlude.com: epic-boss-quests
+3. l2hub.info: 337-audience-with-the-land-dragon","https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/data/scripts/ai/bosses/Antharas/Antharas.java#L289
+https://l2interlude.com/en/guides/epic-boss-quests/
+https://l2hub.info/il/quests/337-audience-with-the-land-dragon"
+Антарас,Вход / респ,Первый вошёл / смерть,"L2Dex расход 3865, 30 мин до боя; вход при FIGHTING закрыт. Респ 264±72 ч (192–336). Другой C6 датапак 20 мин, ±8 ч.",Лидеры подтверждают вход всех пати,Retail random ?; ориентироваться на текущую конфигурацию.,Расхождение IL данных,"1. L2Dex: Antharas.java#L289
+2. L2Dex: GrandBoss.ini
+3. l2interlude.com: epic-boss-quests","https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/data/scripts/ai/bosses/Antharas/Antharas.java#L289
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/config/GrandBoss.ini
+https://l2interlude.com/en/guides/epic-boss-quests/"
+Антарас,Состав,Вход,"Выделенные танк/резерв, несколько устойчивых DD-пати с Bishop/EE/SE, BD/SWS, PP/WC; маги подходящей стихии, физ DD по ассисту; BSS/SS, резисты, резы.",Рейд-лидер; 76–80; минимум ?,Не обещать победу 1 пати; лут-право >225 не равно входу.,Совет C6,"1. l2.info: epic-raid-bosses
+2. lineage2wiki.org: patch-notes
+3. maxcheaters.com: 8446-looking-for-antharas-raid-strategy","https://l2.info/en/guides/interlude/epic-raid-bosses/
+https://lineage2wiki.org/interlude/patch-notes/
+https://www.maxcheaters.com/topic/8446-looking-for-antharas-raid-strategy/"
+Антарас,Порог сложности,Пробуждение,"C6 меняет сложность/награду от численности. L2Dex ≤90 — 29066 (6,1M HP), 91–135 — 29067 (6,8M), >135 — 29068 (7,5M).",Контроль числа вошедших,Retail точные пороги ?; не набирать лишних ради числа.,C6 + XML/Java,"1. lineage2wiki.org: patch-notes
+2. L2Dex: Antharas.java#L333
+3. L2Dex: 29000-29099.xml","https://lineage2wiki.org/interlude/patch-notes/
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/data/scripts/ai/bosses/Antharas/Antharas.java#L333
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/data/stats/npcs/29000-29099.xml"
+Антарас,Позиция,"Дыхание/хвост/прыжок, Terror/Fossilization",Танк держит направление; DD и хилы не кучкуются и не стоят в конусе пасти/хвоста; разойтись до продолжения DPS.,"Танк, ассист DD, EE/Bishop",Спина не безопасна; native 4106/4107/4108/4110/4111. Не переносить Meteor поздних хроник.,L2Dex AI + совет,"1. L2Dex: Antharas.java#L1129
+2. la2wiki.com: antharas","https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/data/scripts/ai/bosses/Antharas/Antharas.java#L1129
+https://la2wiki.com/interlude/npc/antharas"
+Антарас,Стихия,Магическая атака,"Пассив Antharas 4122 даёт уязвимость к wind, устойчивость к earth. Устойчивый урон.","SH/Storm Screamer, SE empower, EE recharge, BD/SWS",Высокая устойчивость к дебафам; точный DPS ?.,XML + C6,"1. L2Dex: 29000-29099.xml
+2. lineage2wiki.org: antharas","https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/data/stats/npcs/29000-29099.xml
+https://lineage2wiki.org/interlude/skill/4122/antharas/"
+Антарас,HP 75/50/25%,Пороги,Проверка регенерации каждую минуту; уровни эффекта 4125/4239/4240/4241 по HP. Ниже 25% ИИ чаще выбирает дыхание пастью.,"DD устойчивый урон, хилы берегут MP","Не истратить MP до финала, тайминг боя не фиксирован.",L2Dex AI,"1. L2Dex: Antharas.java#L442
+2. L2Dex: Antharas.java#L1132","https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/data/scripts/ai/bosses/Antharas/Antharas.java#L442
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/data/scripts/ai/bosses/Antharas/Antharas.java#L1132"
+Антарас,Миньон,HP<50% и проверка,"Native Behemoth Dragon 29069, один призыв; переактивация 240 мин; проверка каждые 2 мин. C6 ввёл миньонов с предметом восстановления.",Резервный танк / назначенные DD,Не переносить поздние волны Dragon Bomber; предмет/шанс retail ?.,C6 patch + native,"1. L2Dex: Antharas.java#L546
+2. lineage2wiki.org: patch-notes
+3. L2Dex: 29000-29099.xml","https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/data/scripts/ai/bosses/Antharas/Antharas.java#L546
+https://lineage2wiki.org/interlude/patch-notes/
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/data/stats/npcs/29000-29099.xml"
+Антарас,Вайп / награда,15 мин без атаки / смерть,"Native inactivity 900000 мс, куб выхода 15 мин. Earring of Antharas 6656 S, XML группа 100%; получаемый хил, stun/bleed/silence resist, расход MP.","Резерв, лут-мастер",Не тянуть паузу с мёртвым рейдом. XML 100% ≠ личный лут; фактическое распределение ?.,L2Dex + item guide,"1. L2Dex: Antharas.java
+2. L2Dex: 29000-29099.xml
+3. la2wiki.com: epic-jewelry","https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/data/scripts/ai/bosses/Antharas/Antharas.java
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/data/stats/npcs/29000-29099.xml
+https://la2wiki.com/interlude/guide/epic-jewelry"
+Валакас,Локация / ID,ALIVE/WAITING,"Valakas 29028 lvl85, 7,5M HP по XML. Goddard → FoG → Klein → Hall of Flames → Heart of Volcano.",Рейд 76–80,Мобы и мини-РБ/двери; беречь ресурсы до большого боя.,L2Dex + C6,"1. L2Dex: 29000-29099.xml
+2. L2Dex: ValakasTeleporters.java
+3. la2wiki.com: hall-of-flames","https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/data/stats/npcs/29000-29099.xml
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/data/scripts/ai/others/ValakasTeleporters/ValakasTeleporters.java
+https://la2wiki.com/interlude/location/hall-of-flames"
+Валакас,Пропуск,Into the Flame 60+,"Klein, Hilda (Goddard), собрать 50 Vacualite Ore; гайд указывает Kookaburra, Bandersnatch, Grendel. Floating Stone 7267; Klein расходует камень и помечает вход.",У каждого личный камень,Вероятность руды в L2Dex ?; не потерять право прохода к Heart.,C6 guide + native,"1. l2interlude.com: epic-boss-quests
+2. L2Dex: ValakasTeleporters.java
+3. l2hub.info: 618-into-the-flame","https://l2interlude.com/en/guides/epic-boss-quests/
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/data/scripts/ai/others/ValakasTeleporters/ValakasTeleporters.java
+https://l2hub.info/il/quests/618-into-the-flame"
+Валакас,Окно входа / респ,Первый вход / смерть,Heart of Volcano ≤200; 20 мин до боя от первого входа. Респ 264±72 ч; другой IL датапак ±8 ч.,"CC, лидеры пати",Не считать таймер от Klein; вход подтвердить у Heart.,L2Dex + конфликт,"1. L2Dex: ValakasTeleporters.java
+2. L2Dex: GrandBoss.ini
+3. l2interlude.com: epic-boss-quests","https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/data/scripts/ai/others/ValakasTeleporters/ValakasTeleporters.java
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/config/GrandBoss.ini
+https://l2interlude.com/en/guides/epic-boss-quests/"
+Валакас,Состав и баф,Подготовка,"Несколько DD-пати с резервными танками, Bishop+EE/SE, BD/SWS, PP/WC; стабильный физ урон, проверенные маг резисты, Resist Fire, Song Flame Guard, M.Def/HP.",Баланс маг/физ; саппорт раздельно,Минимум ?; танк не гарантированный владелец агра.,Совет + native hate,"1. L2Dex: Valakas.java#L695
+2. l2.info: epic-raid-bosses","https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/data/scripts/ai/bosses/Valakas/Valakas.java#L695
+https://l2.info/en/guides/interlude/epic-raid-bosses/"
+Валакас,Свитки,Hall of Flames,Мини-РБ: Protection of Valakas против атак лапами; Flames of Valakas снимает эффект огненного дыхания. Подготовить по наличию.,"Танки, хилы, DD",Не заменять основной хил; шанс дропа/эффект L2Dex ?.,C6 guide,"1. la2wiki.com: hall-of-flames
+2. l2-hub.com: 6652
+3. l2spawn.com: 6654-scroll-flames-of-valakas","https://la2wiki.com/interlude/location/hall-of-flames
+https://www.l2-hub.com/item/6652
+https://l2spawn.com/en/guide/interlude/item/6654-scroll-flames-of-valakas/"
+Валакас,Бой: зоны,"Breath, Meteor, Fear, хвост","Стоять разреженно, не всем перед пастью и не всем за хвостом. Задний урон может вызвать удар хвостом; цели высоко тоже получают Breath/Meteor.",Танк управляет направлением; DD сбоку; хилы в радиусе,Не считать высоту/застревание безопасностью.,Native AI + совет,"1. L2Dex: Valakas.java#L695
+2. L2Dex: Valakas.java#L1273","https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/data/scripts/ai/bosses/Valakas/Valakas.java#L695
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/data/scripts/ai/bosses/Valakas/Valakas.java#L1273"
+Валакас,Агро хилов,HP<75/50/25%,"Native повышает вес hate для cleric при снижении HP, цель меняется. Хилы раздельно; резерв перехватывает/прикрывает.","Cardinal, EE/SE, резерв",Не лечить в упор без необходимости; не преследовать одиночками.,Native AI + совет,"1. L2Dex: Valakas.java#L732
+2. L2Dex: Valakas.java#L1273","https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/data/scripts/ai/bosses/Valakas/Valakas.java#L732
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/data/scripts/ai/bosses/Valakas/Valakas.java#L1273"
+Валакас,Пороги / миньоны,HP и урон с высоты,"Регены 4691 уровней1–4 по 75/50/25%; при отдельных условиях босс отходит и Power Up, появляются Lavasaurus.","Устойчивый DPS, выделенный контроль",Не гнаться через опасные зоны; респ миньонов в живом рейде ?.,Native AI,"1. L2Dex: Valakas.java#L695
+2. L2Dex: Valakas.java#L776
+3. L2Dex: Valakas.java#L992
+4. L2Dex: Valakas.java#L1305","https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/data/scripts/ai/bosses/Valakas/Valakas.java#L695
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/data/scripts/ai/bosses/Valakas/Valakas.java#L776
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/data/scripts/ai/bosses/Valakas/Valakas.java#L992
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/data/scripts/ai/bosses/Valakas/Valakas.java#L1305"
+Валакас,Вайп / награда,15 мин без атаки / смерть,"Native inactivity 15 мин, кубы выхода 15 мин. Necklace of Valakas 6657 S, группа XML 100%; HP/MP, resist sleep/fire, reuse, атаки.","Лидер, лут-мастер; резерв хилов",Не истратить MP до последней четверти HP; личный лут ?.,L2Dex + C6 item,"1. L2Dex: Valakas.java
+2. L2Dex: 29000-29099.xml
+3. la2wiki.com: epic-jewelry","https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/data/scripts/ai/bosses/Valakas/Valakas.java
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/data/stats/npcs/29000-29099.xml
+https://la2wiki.com/interlude/guide/epic-jewelry"
+Баюм,Локация / ID,Статуя ALIVE,"Baium 29020, lvl75, 1,7094M HP XML; TOI, Angelic Vortex 31862, статуя 29025.",75–80; согласовать квестовиков,"TOI агрессивные мобы, конкуренты; не входить без команды.",Native + C6,"1. L2Dex: Baium.java
+2. L2Dex: 29000-29099.xml
+3. la2wiki.com: baium","https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/data/scripts/ai/bosses/Baium/Baium.java
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/data/stats/npcs/29000-29099.xml
+https://la2wiki.com/interlude/npc/baium"
+Баюм,Пропуск,An Arrogant Search 60+,"Hanellin, артефакты и White Fabric; окрашивание/получение Blooded Fabric 4295; Vortex расходует ткань на каждого.","Каждый с тканью, часть за subclass",Гайд спорит о числе ударов/оружии; проверять квест.,C6 / native,"1. L2Dex: Baium.java#L260
+2. l2interlude.com: epic-boss-quests
+3. l2hub.info: 348-an-arrogant-search","https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/data/scripts/ai/bosses/Baium/Baium.java#L260
+https://l2interlude.com/en/guides/epic-boss-quests/
+https://l2hub.info/il/quests/348-an-arrogant-search"
+Баюм,Вход / респ,До пробуждения / смерть,После Wake Baium вход закрыт. Native 168±48 ч (120–216); другой IL ±8 ч.,"Лидер проверяет вход, один пробуждает",Не активировать статую ради любопытства; retail random ?.,Конфиг / конфликт,"1. L2Dex: Baium.java#L260
+2. L2Dex: GrandBoss.ini
+3. l2interlude.com: epic-boss-quests","https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/data/scripts/ai/bosses/Baium/Baium.java#L260
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/config/GrandBoss.ini
+https://l2interlude.com/en/guides/epic-boss-quests/"
+Баюм,Состав,Перед Wake Baium,"Танк, резерв на Archangels; физ DD/лучники или маги, Bishop/EE/SE, BD/SWS/PP/WC, число пати по устойчивому DPS.","75–80, минимум ?",Не обещать 1-пати победу; все должны успеть в логово.,Совет,"1. l2.info: epic-raid-bosses
+2. l2interlude.com: epic-boss-quests","https://l2.info/en/guides/interlude/epic-raid-bosses/
+https://l2interlude.com/en/guides/epic-boss-quests/"
+Баюм,Пробуждение,Кино/Baium’s Gift,"Пробудивший (или случайный игрок при отсутствии) телепортируется к боссу, получает опасный удар 4136. Готовить штатный рез и резерв.","Доброволец, Bishop/EE, резерв танка","Не жертвовать всем рейдом; Gift не обязательно one-shot, формула ?.",C6 patch + native,"1. lineage2wiki.org: patch-notes
+2. L2Dex: Baium.java#L325
+3. l2interlude.com: epic-boss-quests","https://lineage2wiki.org/interlude/patch-notes/
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/data/scripts/ai/bosses/Baium/Baium.java#L325
+https://l2interlude.com/en/guides/epic-boss-quests/"
+Баюм,Фазы и атаки,"HP>75%, ≤75/50/25%","Wind of Force/землетрясение; ниже75% добавлен групповой stun, ниже50% Thunderbolt. Разнести саппортов, поддерживать резисты, ассист.","Танк/резерв, DD, хилы",Не кучковаться; шанс попадания ?.,Native AI + совет,1. L2Dex: Baium.java#L888,https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/data/scripts/ai/bosses/Baium/Baium.java#L888
+Баюм,Архангелы,После пробуждения,"5 Archangel 29021 lvl74; меняют цели, копьё, самолечение при низком HP. Выделить контроль/перехват.","Резервный танк, DD по ассисту",Sleep/стан/агро не гарантированы; XML резисты.,Native AI/NPC C6,"1. L2Dex: Baium.java#L373
+2. L2Dex: Baium.java#L640
+3. L2Dex: 29000-29099.xml
+4. l2interlude.com: epic-boss-quests","https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/data/scripts/ai/bosses/Baium/Baium.java#L373
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/data/scripts/ai/bosses/Baium/Baium.java#L640
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/data/stats/npcs/29000-29099.xml
+https://l2interlude.com/en/guides/epic-boss-quests/"
+Баюм,Subclass / награда,Fate’s Whisper / kill,"Обычный разрешённый удар по живому Baium с Pipette Knife → Red Pipette Knife; Ring of Baium 6658 (S, группа XML100%), физ/маг скорость и крит. урон.",Квестовик согласовывает момент с CC; лут-мастер,Не бить сквозь двери; не мешать рейду; личный лут ?.,C6 quest / native,"1. la2wiki.com: fates-whisper
+2. L2Dex: 29000-29099.xml
+3. la2wiki.com: epic-jewelry","https://la2wiki.com/interlude/quest/fates-whisper
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/data/stats/npcs/29000-29099.xml
+https://la2wiki.com/interlude/guide/epic-jewelry"
+Баюм,Вайп,Долгое отсутствие атаки,"Native 5 мин без атак при HP<75% босс может хилиться; после 30 мин очищает логово, возвращает статую. Восстановление либо выход.","Лидер, резерв хилов",Не держать безнадёжный рейд часами.,Native + совет,1. L2Dex: Baium.java#L460,https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/data/scripts/ai/bosses/Baium/Baium.java#L460
+Закен,Локация / ID,ALIVE,"Zaken 29022 lvl60, 360722 HP в XML. Devil's Isle, заброшенный корабль, лабиринт этажей.",60–62 как осторожный ориентир,"Узкие подходы, агрессивные мобы, конкуренты; не разбегаться по этажам.",Native + C6,"1. L2Dex: Zaken.java
+2. L2Dex: 29000-29099.xml
+3. la2wiki.com: devils-isle
+4. la2wiki.com: zaken","https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/data/scripts/ai/bosses/Zaken/Zaken.java
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/data/stats/npcs/29000-29099.xml
+https://la2wiki.com/interlude/location/devils-isle
+https://la2wiki.com/interlude/guide/zaken"
+Закен,"Вход, дверь и респ",Игровая полночь / смерть,Предмет не требуется. Дверь 21240006 открывается на 00:00 на 5 реальных мин. L2Dex респ 60±20 ч (40–80); другой IL ±8 ч.,Собрать всех ДО ночи,Не путать 5 реальных мин с игровыми часами; не обходить дверь.,L2Dex + конфликт,"1. L2Dex: ZakenDoor.java
+2. L2Dex: GrandBoss.ini
+3. l2interlude.com: epic-boss-quests","https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/data/scripts/ai/bosses/Zaken/ZakenDoor.java
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/config/GrandBoss.ini
+https://l2interlude.com/en/guides/epic-boss-quests/"
+Закен,Ночная регенерация,00:00–04:59 игрового времени,"Native NIGHT_END_HOUR=5; ночью Regen Night, после 05:00 отмена 4242. Гайд C6 утверждает ×20 HP regen ночью; реальный коэффициент L2Dex ?.","Вход и ожидание дневного окна, законный перехват мобов",Не тратить ману на основной бой ночью; длительность игровых часов проверить.,Native AI + C6 guide,"1. L2Dex: Zaken.java#L274
+2. L2Dex: Zaken.java#L515
+3. l2interlude.com: epic-boss-quests","https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/data/scripts/ai/bosses/Zaken/Zaken.java#L274
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/data/scripts/ai/bosses/Zaken/Zaken.java#L515
+https://l2interlude.com/en/guides/epic-boss-quests/"
+Закен,Состав,Вход,"Пример 2+ устойчивых пати, танк и резерв, DD, Bishop/EE/SE, BD/SWS/PP/WC доступных уровней. Распределять этажи полными пати.",60–62 до проверки уровней охраны; минимум ?,После закрытия двери нельзя собрать рейд заново обычным входом; не брать героев 76+.,Архив C5/2006–07 + C6 совет,"1. interlude.wiki: t-165401-zaken-what-size-of-raid-party-is-n…
+2. l2.info: epic-raid-bosses
+3. la2wiki.com: zaken","https://interlude.wiki/retail/t-165401-zaken-what-size-of-raid-party-is-needed.html
+https://l2.info/en/guides/interlude/epic-raid-bosses/
+https://la2wiki.com/interlude/guide/zaken"
+Закен,Телепорт босса,Днём HP<75/50/25% и случайный teleport,"15 возможных точек; после пропажи сообщить этаж/комнату, найти полными группами, восстановить ассист.","Поисковые группы с хилом/танком, единый CC",Не разбегаться; после 50% телепорты продолжаются.,Native + историческая тактика,"1. L2Dex: Zaken.java#L96
+2. L2Dex: Zaken.java#L521
+3. L2Dex: Zaken.java#L1009
+4. interlude.wiki: t-165401-zaken-what-size-of-raid-party-is-n…","https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/data/scripts/ai/bosses/Zaken/Zaken.java#L96
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/data/scripts/ai/bosses/Zaken/Zaken.java#L521
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/data/scripts/ai/bosses/Zaken/Zaken.java#L1009
+https://interlude.wiki/retail/t-165401-zaken-what-size-of-raid-party-is-needed.html"
+Закен,Телепорт игроков,Умения 4216/4217,"Одиночный/групповой; native учитывает близких до 250 ед. и этаж по Z. Разнести саппортов, сообщить позицию, безопасно воссоединиться.","Основной/резервный танк, хилы, разведчик",Не бежать по компасу сквозь стену/этаж; не оставлять танка/хила без поддержки.,Native + старые рейды,"1. L2Dex: Zaken.java#L95
+2. interlude.wiki: t-165401-zaken-what-size-of-raid-party-is-n…","https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/data/scripts/ai/bosses/Zaken/Zaken.java#L95
+https://interlude.wiki/retail/t-165401-zaken-what-size-of-raid-party-is-needed.html"
+Закен,HP/MP и охрана,Drain и корабельные мобы,"Резерв MP; зачистить мешающих мобов. Native Doll Blader B 29023, Vale Master B 29024, Pirate Zombie Captain B 29026 и Pirate Zombie B 29027.","Резервный танк, DD охраны",Не основывать план на 77+ танцах/скиллах.,C6 + native,"1. L2Dex: Zaken.java
+2. L2Dex: 29000-29099.xml
+3. la2wiki.com: zaken
+4. interlude.wiki: t-165401-zaken-what-size-of-raid-party-is-n…","https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/data/scripts/ai/bosses/Zaken/Zaken.java
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/data/stats/npcs/29000-29099.xml
+https://la2wiki.com/interlude/guide/zaken
+https://interlude.wiki/retail/t-165401-zaken-what-size-of-raid-party-is-needed.html"
+Закен,Награда / выход,Kill или вайп,"Zaken's Earring 6659 S, XML group100%; Vampiric Rage, усиление получаемого хила, bleed/stun/mental resist. Назначить лут-мастера, при провале штатный выход.","Лидер, лут-мастер, резерв хилов","Личный лут ?, продолжительность рейда ?.",Native XML + C6,"1. L2Dex: 29000-29099.xml
+2. la2wiki.com: epic-jewelry
+3. la2wiki.com: zaken","https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/data/stats/npcs/29000-29099.xml
+https://la2wiki.com/interlude/guide/epic-jewelry
+https://la2wiki.com/interlude/guide/zaken"
+Королева муравьёв,Локация / ID,ALIVE,"Queen Ant 29001 lvl40, 96596 HP. Ant Nest/Wasteland возле Gludio, (-21610,181594,-5734). Пропуск не нужен.",Около 40–43,"Социальные мобы, узкий подход, конкуренты; не тянуть всё гнездо.",Native + C6,"1. L2Dex: QueenAnt.java
+2. L2Dex: 29000-29099.xml
+3. l2interlude.com: epic-boss-quests
+4. la2wiki.com: the-ant-nest","https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/data/scripts/ai/bosses/QueenAnt/QueenAnt.java
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/data/stats/npcs/29000-29099.xml
+https://l2interlude.com/en/guides/epic-boss-quests/
+https://la2wiki.com/interlude/location/the-ant-nest"
+Королева муравьёв,Респ,После убийства,L2Dex 36±17 ч (19–53); другой C6 36±8 ч. Проверять естественный ALIVE.,Лидер,Точное время появления зависит от сервера; retail random ?.,Конфиг / конфликт,"1. L2Dex: GrandBoss.ini
+2. L2Dex: QueenAnt.java#L560
+3. l2interlude.com: epic-boss-quests","https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/config/GrandBoss.ini
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/data/scripts/ai/bosses/QueenAnt/QueenAnt.java#L560
+https://l2interlude.com/en/guides/epic-boss-quests/"
+Королева муравьёв,Raid curse,Разница уровня NPC и персонажа >8,"Матка40, Larva38, Nurse35, Guard37, Royal Guard39. Проверка по конкретному NPC: магам silence, остальным paralyze.",Лидеры проверяют уровни игроков/слуг; безопаснее 40–43,"48 допустим относительно матки, но >43 риск при Nurse35; не применять высокого танка как обход.",Native,"1. L2Dex: QueenAnt.java#L430
+2. L2Dex: 29000-29099.xml
+3. L2Dex: NPC.ini","https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/data/scripts/ai/bosses/QueenAnt/QueenAnt.java#L430
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/data/stats/npcs/29000-29099.xml
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/config/NPC.ini"
+Королева муравьёв,Состав/бафы,Перед рейдом,"Танк и резерв, несколько Sorcerer (Prominence, BSS) и SE/EE/Bishop/PP уровня40–43; DD на охрану/nurses.",Минимум пати и экипировка ?,Не требовать CoV/Siren/WC высокоуровневых бафов; проверить доступные умения.,Исторический опыт + совет,"1. interlude.wiki: t-155089-looking-for-ant-queen-info.html
+2. l2.info: epic-raid-bosses
+3. la2wiki.com: queen-ant","https://interlude.wiki/retail/t-155089-looking-for-ant-queen-info.html
+https://l2.info/en/guides/interlude/epic-raid-bosses/
+https://la2wiki.com/interlude/npc/queen-ant"
+Королева муравьёв,Стихия/дистанция,Основной DPS,"C6 уязвимость к Fire, сопротивление Archery; огненные DD, сравнить DPS. Native Strike/Sprinkle/Brandish.","Маги и контроль опасной охраны, хилы дистанционно",Не кучковаться в зоне Sprinkle/Brandish; огонь не гарантирует безопасность.,C6 + native,"1. L2Dex: QueenAnt.java#L479
+2. la2wiki.com: queen-ant","https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/data/scripts/ai/bosses/QueenAnt/QueenAnt.java#L479
+https://la2wiki.com/interlude/npc/queen-ant"
+Королева муравьёв,Nurse/Larva — конфликт,Матка и личинка ранены,"Native nurses 29003 сначала лечат матку, затем личинку 29002 (неубиваемая). Историческое отвлечение nurses атакой личинки в нашем AI не работает при раненой матке.",Ассист на nurses/охрану вместо непрерывного боя с larva,Не делать личинку обязательной; отслеживать реальные касты и HP матки.,Native AI + исторический конфликт,"1. L2Dex: QueenAnt.java#L241
+2. L2Dex: QueenAnt.java#L343
+3. interlude.wiki: t-155089-looking-for-ant-queen-info.html","https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/data/scripts/ai/bosses/QueenAnt/QueenAnt.java#L241
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/data/scripts/ai/bosses/QueenAnt/QueenAnt.java#L343
+https://interlude.wiki/retail/t-155089-looking-for-ant-queen-info.html"
+Королева муравьёв,Окно DPS и охрана,Nurse умерла / добавки вернулись,"Проверка хила nurses каждую секунду; nurse respawn10 с, Royal 280–320 с. Отдельные DD на nurses/охрану, основной ассист по матке по окну.","Танк охраны, nurses DD, fire DD, хилы","Длительное окно не гарантировано, DPS должен превышать восстановление; HP/мин ?.",Native + совет,"1. L2Dex: QueenAnt.java#L243
+2. L2Dex: QueenAnt.java#L587
+3. L2Dex: 29000-29099.xml","https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/data/scripts/ai/bosses/QueenAnt/QueenAnt.java#L243
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/data/scripts/ai/bosses/QueenAnt/QueenAnt.java#L587
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/data/stats/npcs/29000-29099.xml"
+Королева муравьёв,Сброс и вайп,Матка уведена,"AI возвращается к гнезду при выходе из зоны; держать бой внутри штатной зоны. Если хил погиб и контроль сорван, законный выход и пересбор.","Лидер, резерв танка и хила",Не атаковать сквозь стену; потери EXP/дропа x1 учитывать.,Native + совет,"1. L2Dex: QueenAnt.java#L315
+2. l2.info: epic-raid-bosses","https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/data/scripts/ai/bosses/QueenAnt/QueenAnt.java#L315
+https://l2.info/en/guides/interlude/epic-raid-bosses/"
+Королева муравьёв,Награда,Kill,"Ring of Queen Ant 6660 B; группа30%, item100% внутри = база30% x1 до штрафов. Точность, крит. урон, poison/root resist.",Лут-мастер,"Кольцо не гарантировано, уровень охраны учитывать.",Native XML + C6,"1. L2Dex: 29000-29099.xml
+2. la2wiki.com: epic-jewelry
+3. la2wiki.com: queen-ant","https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/data/stats/npcs/29000-29099.xml
+https://la2wiki.com/interlude/guide/epic-jewelry
+https://la2wiki.com/interlude/npc/queen-ant"
+Frintezza,Локация / ID,DORMANT,"Last Imperial Tomb, под Imperial Tomb/Four Sepulchers. Frintezza 29045 (90), Scarlet 29046/29047 (85); бой против Scarlet, музыкант играет, HP музыканта восстанавливается. Guide 32011.",Рейд76–80,"Не фокусить музыканта, доступ за барьером.",Native + C6,"1. L2Dex: Frintezza.java
+2. L2Dex: 29000-29099.xml
+3. la2wiki.com: frintezza-raid","https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/data/scripts/ai/bosses/Frintezza/Frintezza.java
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/data/stats/npcs/29000-29099.xml
+https://la2wiki.com/interlude/guide/frintezza-raid"
+Frintezza,Лидерский квест,74+ по C6 quest guide,"Nameless Spirit: Four Goblets, Last Imperial Prince, Journey to a Settlement (Antelope Skin у Wall of Argos) → Magic Force Field Removal Scroll 8073. В L2Dex один у лидера CC, списывается.","Назначенный лидер, группа Four Sepulchers",В отдельных гайдах «scroll у каждого party leader»; native требует один у CC.,C6 / native конфликт,"1. L2Dex: Frintezza.java#L1452
+2. la2wiki.com: frintezza
+3. la2wiki.com: frintezza-raid","https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/data/scripts/ai/bosses/Frintezza/Frintezza.java#L1452
+https://la2wiki.com/interlude/guide/frintezza
+https://la2wiki.com/interlude/guide/frintezza-raid"
+Frintezza,Регистрация / респ,DORMANT / смерть,"Native CC 4–5 пати, глава у Guide, все рядом (ALT_PARTY_RANGE); 36–45 при полной пати по9. Уровень каждого в AI не проверен, 74+ для quest; респ48±24 ч (24–72, другой IL ±8).","CC lead, лидеры 4–5 пати","Не путать 74+ квест с входом; другой C6 guide 74+, radius700; retail ?.",Native / конфликт,"1. L2Dex: Frintezza.java#L1452
+2. L2Dex: GrandBoss.ini
+3. l2interlude.com: epic-boss-quests","https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/data/scripts/ai/bosses/Frintezza/Frintezza.java#L1452
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/config/GrandBoss.ini
+https://l2interlude.com/en/guides/epic-boss-quests/"
+Frintezza,Состав,До входа,"4–5 работоспособных пати, не формальные пустые. Группы комнат: танк/резерв, WL/AoE DD, melee DD на цели; Bishop/EE/SE, BD/SWS/PP/WC; закрепить лучников для стрел.","Хил/заливка, танки, DD, AoE, прерыватели, лут-мастер",Не оставлять алтарь/центр без хила; лучший состав x1 ?.,C6 совет,"1. la2wiki.com: frintezza-raid
+2. l2.info: epic-raid-bosses","https://la2wiki.com/interlude/guide/frintezza-raid
+https://l2.info/en/guides/interlude/epic-raid-bosses/"
+Frintezza,Первая комната: алтари,Пати разделены,"Снести алтари/столбы коридора: открыть проход и прекратить поток мобов, объединиться, добить под контролем танка/WL.","Алтари — физ DD; центр — танк, хил/AoE",Не бить бесконечных мобов при живых алтарях; 35 мин на проход Native; HP алтаря ?.,C6 / native,"1. la2wiki.com: frintezza-raid
+2. L2Dex: Frintezza.java#L1474
+3. L2Dex: Frintezza.java#L1328","https://la2wiki.com/interlude/guide/frintezza-raid
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/data/scripts/ai/bosses/Frintezza/Frintezza.java#L1474
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/data/scripts/ai/bosses/Frintezza/Frintezza.java#L1328"
+Frintezza,Вторая комната: барабанщики,После атаки центральных скелетов/открытия боковых,"Dark Choir Captain (8 по гайду) → Breaking Arrow 8192; назначенные прерыватели собирают. XML group100%, 10–20 стрел у барабанщика.","Танк боковых мобов, AoE DD, фокус капитанов, лучники",Стрелы и Dewdrop прошлой попытки удаляются на входе; не рассчитывать на перепередачу.,C6 / native,"1. la2wiki.com: frintezza-raid
+2. L2Dex: 18300-18399.xml
+3. L2Dex: Frintezza.java#L1500
+4. L2Dex: 08100-08199.xml","https://la2wiki.com/interlude/guide/frintezza-raid
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/data/stats/npcs/18300-18399.xml
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/data/scripts/ai/bosses/Frintezza/Frintezza.java#L1500
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/data/stats/items/08100-08199.xml"
+Frintezza,Музыка / прерывание,Мелодия музыканта,"Breaking Arrow, Disrupting Arrow 2234: BOW, range900, cast2с, reuse30с, 1 стрела. Приоритет Hypnotic (массовая потеря контроля) и сильный хил Scarlet по гайду; музыка5008 пять уровней native.",Два лучника чередуют по готовности; хилы следят за песней,Фактическое прерывание songs_effect в L2Dex ? отдельный таймер. Не стрелять каждый тик.,"C6 guide + native, эффект ?","1. la2wiki.com: frintezza-raid
+2. L2Dex: 02200-02299.xml
+3. L2Dex: 05000-05099.xml
+4. L2Dex: Frintezza.java#L1058
+5. L2Dex: 08100-08199.xml","https://la2wiki.com/interlude/guide/frintezza-raid
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/data/stats/skills/02200-02299.xml
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/data/stats/skills/05000-05099.xml
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/data/scripts/ai/bosses/Frintezza/Frintezza.java#L1058
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/data/stats/items/08100-08199.xml"
+Frintezza,Портреты / миньоны,Зал открыт,"Зачистить 4 источника призыва на стенах (29048/29049), затем демонов и Scarlet; AI spawn_minion на живых портретах. Dewdrop 8556 описан как предмет удаления портрета.","Группы портретов, ядро держит босса",Не бить только демонов при живом источнике; Dewdrop фактический эффект ?.,C6 / native,"1. la2wiki.com: frintezza-raid
+2. L2Dex: Frintezza.java#L778
+3. L2Dex: 08500-08599.xml
+4. L2Dex: 02200-02299.xml","https://la2wiki.com/interlude/guide/frintezza-raid
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/data/scripts/ai/bosses/Frintezza/Frintezza.java#L778
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/data/stats/items/08500-08599.xml
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/data/stats/skills/02200-02299.xml"
+Frintezza,Scarlet I/II,29046 HP<75%,"Стабильный DPS, ниже 75% morph-сцена и остановка действий. Вторая форма опасные рывки/immobilize по гайду. Восстановить позиции после сцены.","Танк в основной группе, хилы берегут MP",Не принимать блокировку сцены за зависание; музыкант не цель.,Native + C6,"1. L2Dex: Frintezza.java#L1539
+2. la2wiki.com: frintezza-raid
+3. L2Dex: 05000-05099.xml","https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/data/scripts/ai/bosses/Frintezza/Frintezza.java#L1539
+https://la2wiki.com/interlude/guide/frintezza-raid
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/data/stats/skills/05000-05099.xml"
+Frintezza,Scarlet III,"29046 HP<50%, переход 29047","Финальная тяжёлая форма; AoE field/drain XML700/1000, гайд ~1200 (версии). Разойтись по сигналу до безопасной дистанции, после каста вернуться.","Танк/резерв, разнесённые хилы, DD ассист",Не класть весь саппорт одним ударом; точный клиентский сигнал/радиус ?.,"Native + C6, визуал ?","1. L2Dex: Frintezza.java#L1548
+2. L2Dex: 05000-05099.xml
+3. la2wiki.com: frintezza-raid","https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/data/scripts/ai/bosses/Frintezza/Frintezza.java#L1548
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/data/stats/skills/05000-05099.xml
+https://la2wiki.com/interlude/guide/frintezza-raid"
+Frintezza,Таймер / вайп,Вход или отсутствие действия,"room_final 2100000 мс (35 мин) до финальной комнаты; превышение выбрасывает и сбрасывает статус. Inactivity 900000 мс. Лидер отслеживает комнаты, выход при провале.","CC lead, лидеры пати, резерв хила/res",35 мин не лимит всей битвы; не ресать в опасной зоне; повторный вход с тем же scroll ?.,Native AI + совет,"1. L2Dex: Frintezza.java#L1474
+2. L2Dex: Frintezza.java#L1328","https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/data/scripts/ai/bosses/Frintezza/Frintezza.java#L1474
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/data/scripts/ai/bosses/Frintezza/Frintezza.java#L1328"
+Frintezza,Награда,Смерть последней Scarlet 29047,"Frintezza’s Necklace 8191 A, группа100% XML; sleep/poison/bleed/paralysis/shock/dark resist, reuse, Reflect Damage. Дополнительный A/S лут по NPC, куб выхода.","Лут-мастер, CC",Не считать музыканта целью добычи; личный лут ?.,Native XML/AI + C6 item,"1. L2Dex: 29000-29099.xml
+2. L2Dex: Frintezza.java
+3. la2wiki.com: epic-jewelry
+4. la2wiki.com: scarlet-van-halisha","https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/data/stats/npcs/29000-29099.xml
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/data/scripts/ai/bosses/Frintezza/Frintezza.java
+https://la2wiki.com/interlude/guide/epic-jewelry
+https://la2wiki.com/interlude/npc/scarlet-van-halisha"
+ИИ,План рейда и обучение,Перед входом и после боя,"Проверять настоящие пропуска, доступ, живой состав, откаты, ресурсы, реальный HP босса/миньонов, мёртвых союзников. Сохранить результат kill/вайп/выход, MVP по фактическому вкладу.",CC и лидеры пати; роль по классу,Не записывать исчезнувшего босса или reset как победу; не придумывать гарантированный шанс/время.,"Рекомендация, не доказанный живой прогон","1. L2Dex: PhantomEpicTactics.java
+2. l2.info: epic-raid-bosses
+3. lineage2wiki.org: patch-notes","https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/java/org/l2jmobius/gameserver/custom/phantom/endgame/PhantomEpicTactics.java
+https://l2.info/en/guides/interlude/epic-raid-bosses/
+https://lineage2wiki.org/interlude/patch-notes/"

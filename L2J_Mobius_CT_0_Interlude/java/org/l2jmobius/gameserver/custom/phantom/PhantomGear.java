@@ -469,6 +469,18 @@ public final class PhantomGear
 		}
 		keep.add(SOE);
 		keep.add(ADENA);
+		if (PhantomConfig.ENDGAME_KB_ENABLED && PhantomConfig.ENDGAME_KB_SEVEN_SIGNS_ENABLED && PhantomConfig.ENDGAME_KB_CURRENCY_ENABLED)
+		{
+			final PhantomEndgameKb kb = PhantomEndgameKb.getInstance();
+			kb.ensureLoaded();
+			for (int id : new int[] { 6360, 6361, 6362, 5575 })
+			{
+				if (kb.isSevenSignsCurrency(id))
+				{
+					keep.add(id);
+				}
+			}
+		}
 		final PhantomLifeGoals.Goal goal = PhantomConfig.LIFE_GOALS_ENABLED ? PhantomLifeGoals.getInstance().get(player.getObjectId()) : null;
 		if ((goal != null) && (goal.status() != PhantomLifeGoals.Status.EXPIRED) && (goal.classId() == player.getPlayerClass().getId()))
 		{
@@ -495,6 +507,17 @@ public final class PhantomGear
 		return sold;
 	}
 	
+	static boolean keepEndgameCurrency(int id)
+	{
+		if (!PhantomConfig.ENDGAME_KB_ENABLED || !PhantomConfig.ENDGAME_KB_CURRENCY_ENABLED
+			|| ((id != 6360) && (id != 6361) && (id != 6362) && (id != 5575)))
+		{
+			return false;
+		}
+		PhantomEndgameKb.getInstance().ensureLoaded();
+		return PhantomEndgameKb.getInstance().isSevenSignsCurrency(id);
+	}
+
 	static void equipOwnedGoalWeapon(Player player, PhantomLifeGoals.Goal goal)
 	{
 		if ((goal == null) || (goal.status() == PhantomLifeGoals.Status.EXPIRED)

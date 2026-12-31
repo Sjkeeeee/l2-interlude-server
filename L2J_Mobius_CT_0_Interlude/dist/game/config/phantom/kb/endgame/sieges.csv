@@ -1,0 +1,142 @@
+Раздел,Объект / роль,Условие / событие,Правило / действие,Ограничения / ошибки,Статус,Источники,source_urls
+Расписание,Замки C6,Обычный цикл,"Осады раз в две недели, продолжительность 120 минут.",Календарную дату проверить у NPC/в сервере; следующий слот ?.,C6 + конфиг L2Dex,"1. legacy-lineage2.com: castle_4.html
+2. L2Dex: Siege.ini","https://legacy-lineage2.com/Knowledge/castle_4.html
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/config/Siege.ini"
+Расписание,9 замков,Реестр,"Gludio, Dion, Giran, Oren, Aden, Innadril, Goddard, Rune, Schuttgart.",Не включать захватываемые крепости поздних хроник.,C6,"1. legacy-lineage2.com: castle_2.html
+2. lineage2wiki.org: patch-notes","https://www.legacy-lineage2.com/Knowledge/castle_2.html
+https://lineage2wiki.org/interlude/patch-notes/"
+Расписание,Выбор времени,После захвата,Владелец назначает время следующей осады в первые 24 ч; иначе стандартное время.,Сверять Messenger/Chamberlain.,"Retail, реализация L2Dex ?",1. legacy-lineage2.com: castle_2.html,https://www.legacy-lineage2.com/Knowledge/castle_2.html
+Расписание,Параллельные осады,Выходные,После Rune/Schuttgart — максимум пять одновременно.,Не планировать один состав на разные замки.,C5→C6,"1. legacy-lineage2.com: chronicle5_13.html
+2. legacy-lineage2.com: interlude_13.html","https://legacy-lineage2.com/news/chronicle5_13.html
+https://legacy-lineage2.com/news/interlude_13.html"
+Расписание,L2Dex: суббота,18:00 серверное,"Gludio, Dion, Aden, Rune, Schuttgart; все siegeEnabled=true.",Дата ближайшей осады и часовой пояс ?.,XML 627e8c50,"1. L2Dex: SiegeSchedule.xml
+2. L2Dex: Siege.ini","https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/config/SiegeSchedule.xml
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/config/Siege.ini"
+Расписание,L2Dex: воскресенье,18:00 серверное,"Giran, Oren, Innadril, Goddard; maxConcurrent=5.",Не переносить слот на весь retail C6.,XML 627e8c50,1. L2Dex: SiegeSchedule.xml,https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/config/SiegeSchedule.xml
+Регистрация,Атакующие,Клан уровня 4+,КЛ с Seal of Ruler у Messenger; записаться до T−24 ч.,Без регистрации нельзя захватить замок.,Retail,"1. legacy-lineage2.com: castle_2.html
+2. la2wiki.online: castle-siege","https://www.legacy-lineage2.com/Knowledge/castle_2.html
+https://la2wiki.online/interlude/guide/castle-siege"
+Регистрация,Защитники,Клан уровня 4+,"Заявка у NPC, владелец подтверждает не позднее T−24 ч.",Альянс сам по себе не означает внесение в список.,Retail,1. legacy-lineage2.com: castle_2.html,https://www.legacy-lineage2.com/Knowledge/castle_2.html
+Регистрация,Владелец,Перед осадой,Автоматически защитник; нельзя удалить из списка.,Не нужно повторно записывать владельца.,Retail,1. legacy-lineage2.com: castle_2.html,https://www.legacy-lineage2.com/Knowledge/castle_2.html
+Регистрация,L2Dex,Siege.ini,"Клан lvl4+, 1 флаг, 10 атакующих и 10 защищающих кланов, AttackerRespawn=10000 ms.",Лимиты aCis409; retail ?; факт живой осады не проверен.,Конфиг 627e8c50,1. L2Dex: Siege.ini,https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/config/Siege.ini
+Механика,Старт,T=0,"Боевые зоны, ворота закрываются; незащитники внутри перемещаются во второй ближайший город; часть NPC недоступна.",Собраться заранее.,Retail,1. legacy-lineage2.com: castle_3.html,https://legacy-lineage2.com/Knowledge/castle_3.html
+Механика,Стороны,Активная осада,"Атакующие против защитников, союзные кланы дружественны; несоюзные атакующие могут сражаться между собой.",Не применять временный союз всех атакующих из поздних хроник.,C6,"1. legacy-lineage2.com: castle_4.html
+2. legacy-lineage2.com: interlude_14.html","https://legacy-lineage2.com/Knowledge/castle_4.html
+https://www.legacy-lineage2.com/news/interlude_14.html"
+Механика,Нейтральные,Вход в зону,"Могут участвовать в PvP, но не претендовать на владение.",Условия PK вне зоны отличаются.,Retail 2007,"1. interlude.wiki: t-167881-castle-siege-questions.html
+2. legacy-lineage2.com: castle_4.html","https://interlude.wiki/retail/t-167881-castle-siege-questions.html
+https://legacy-lineage2.com/Knowledge/castle_4.html"
+Механика,Смерть,В боевой зоне,"Предметы не выпадают, потеря EXP уменьшена до четверти обычной по архиву; PK не начисляется.",Вне зоны и фактический L2Dex проверить.,Retail,"1. legacy-lineage2.com: castle_4.html
+2. legacy-lineage2.com: chronicle1_02.html","https://legacy-lineage2.com/Knowledge/castle_4.html
+https://legacy-lineage2.com/news/chronicle1_02.html"
+Механика,Возврат атакующих,Смерть,Возродиться у действующего штаба своего клана; без штаба — второй ближайший город.,Не ждать у разрушенного флага.,Retail,1. legacy-lineage2.com: castle_4.html,https://legacy-lineage2.com/Knowledge/castle_4.html
+Механика,Возврат защитников,Смерть,Резиденция или второй ближайший город; время зависит от Control Towers.,Точный runtime таймер ?.,Retail,1. legacy-lineage2.com: castle_4.html,https://legacy-lineage2.com/Knowledge/castle_4.html
+Механика,Ворота,Активная осада,Ворота имеют HP; защитник не может уничтожать собственные ворота в C6.,Ворота не чинятся во время осады; обычный Heal не на двери.,C6 patch,"1. legacy-lineage2.com: castle_4.html
+2. legacy-lineage2.com: interlude_13.html
+3. legacy-lineage2.com: chronicle1_02.html","https://legacy-lineage2.com/Knowledge/castle_4.html
+https://legacy-lineage2.com/news/interlude_13.html
+https://legacy-lineage2.com/news/chronicle1_02.html"
+Механика,Build Headquarters,КЛ атакующих lvl4+,"Разместить штаб в допустимой области; 300 Gemstone C (обычный), ускорение восстановления рядом, точка возврата.",Не ставить под прострелом; 1 штаб L2Dex.,Retail + конфиг,"1. legacy-lineage2.com: castle_4.html
+2. L2Dex: Siege.ini","https://legacy-lineage2.com/Knowledge/castle_4.html
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/config/Siege.ini"
+Механика,Штаб,Под ударом,"У штаба HP, может быть уничтожен; утрата лишает точки возврата.",Не считать обычный хил пригодным для ремонта.,Retail,"1. legacy-lineage2.com: castle_4.html
+2. legacy-lineage2.com: chronicle1_02.html","https://legacy-lineage2.com/Knowledge/castle_4.html
+https://legacy-lineage2.com/news/chronicle1_02.html"
+Механика,Seal of Ruler (246),У артефакта,"КЛ атакующих: 50 MP, range85, каст 180 с. Прерывание срывает захват.","Отслеживать завершение, а не начало каста; проверить оставшееся время.",C6,"1. la2wiki.com: seal-of-ruler
+2. legacy-lineage2.com: castle_4.html","https://la2wiki.com/interlude/skill/seal-of-ruler
+https://legacy-lineage2.com/Knowledge/castle_4.html"
+Механика,Промежуточный захват,Печать завершена,"Стороны меняются, прежние защитники атакуют; штаб нового владельца исчезает; обновляются точки возврата.",Захват не равен концу осады; пересчитать friend/foe.,Retail,1. legacy-lineage2.com: castle_4.html,https://legacy-lineage2.com/Knowledge/castle_4.html
+Механика,Конец,120 минут,"Победитель — клан, владеющий артефактом в момент окончания.",Замок может быть отбит до финала.,Retail,"1. la2wiki.online: castle-siege
+2. legacy-lineage2.com: castle_4.html","https://la2wiki.online/interlude/guide/castle-siege
+https://legacy-lineage2.com/Knowledge/castle_4.html"
+Механика,Life Control Towers,Башня уничтожена,Ограничивает быстрый возврат защитников.,Точное время L2Dex ?; не переносить таймеры C1.,Retail,"1. legacy-lineage2.com: chronicle1_02.html
+2. legacy-lineage2.com: castle_5.html","https://legacy-lineage2.com/news/chronicle1_02.html
+https://www.legacy-lineage2.com/Knowledge/castle_5.html"
+Механика,Flame Control Towers,Активированы,Защитные ловушки дают урон/замедление; разрушение башни отключает связанные эффекты.,Не вести саппорт через ловушки без прикрытия.,Retail,1. legacy-lineage2.com: castle_5.html,https://www.legacy-lineage2.com/Knowledge/castle_5.html
+Замки,"Gludio, Dion, Giran, Oren, Innadril",Планировка,Артефакт за тронной комнатой; внутренняя точка защитников и выход для вылазок.,Задний выход не универсальный вход атакующих.,Retail,1. legacy-lineage2.com: castle_5.html,https://www.legacy-lineage2.com/Knowledge/castle_5.html
+Замки,Aden,Прорыв внешней стены,"Две линии внешних стен, разрушаемые участки и ворота; между стенами ловушки.",Первый прорыв не открывает весь замок.,Retail,1. legacy-lineage2.com: castle_5.html,https://www.legacy-lineage2.com/Knowledge/castle_5.html
+Замки,Goddard,Артефакты,Water/Fire altar; задняя дверь неуязвима и закрыта на осаде.,"Проверять выбранный артефакт, не атаковать заднюю дверь.",Retail,1. legacy-lineage2.com: castle_5.html,https://www.legacy-lineage2.com/Knowledge/castle_5.html
+Замки,Schuttgart,Захват,Wind/Earth altar.,Не делить группы без согласования с КЛ.,Retail,1. legacy-lineage2.com: castle_5.html,https://www.legacy-lineage2.com/Knowledge/castle_5.html
+Замки,Rune — Benom,T−24 ч,"Benom в подземелье; защитники могут убить заранее. Если жив и разрушены ≥2 Life Control Towers, появляется у трона, атакует обе стороны.",Не считать его дружественным NPC.,C5→C6,"1. legacy-lineage2.com: chronicle5_13.html
+2. legacy-lineage2.com: castle_5.html","https://legacy-lineage2.com/news/chronicle5_13.html
+https://www.legacy-lineage2.com/Knowledge/castle_5.html"
+Осадные машины,Siege Golem,Активная осада,Warsmith ведёт голема к доступной стене/воротам.,Summon Trance/Gate Chant хозяина уничтожает голема; защищать гнома.,C6,"1. la2wiki.com: siege-golems
+2. legacy-lineage2.com: interlude_13.html","https://la2wiki.com/interlude/guide/siege-golems
+https://legacy-lineage2.com/news/interlude_13.html"
+Осадные машины,Wild Hog Cannon,Наступление,Дальняя огневая поддержка; C6 увеличивает HP.,"Проверить расходники/цели по умению, не смешивать со Swoop.",C6,"1. la2wiki.com: siege-golems
+2. legacy-lineage2.com: interlude_13.html","https://la2wiki.com/interlude/guide/siege-golems
+https://legacy-lineage2.com/news/interlude_13.html"
+Осадные машины,Swoop Cannon,"Warsmith lvl68, атака",46 A Crystals; 21 B Gemstones/мин; Flash Gunpowder на выстрел. Площадной огонь по направлению орудия.,"Поражает союзников, нейтралов, NPC; не ломает стены/ворота/штаб, не использовать в защите.",C6 patch,1. lineage2wiki.org: patch-notes,https://lineage2wiki.org/interlude/patch-notes/
+Осадные машины,Seal of Strife,Dawn владеет печатью,"Dusk запрещены Siege Golem, Wild Hog Cannon, Swoop Cannon.","Если Dusk владеют или печать без хозяина, разрешено при иных условиях.",C6 patch,1. legacy-lineage2.com: interlude_14.html,https://www.legacy-lineage2.com/news/interlude_14.html
+Атака,Подготовка,T−30 мин (совет),"Назначить роли, ассистера, КЛ печати; маршрут отхода/сбора; shots, ore, стрелы, кристаллы.",Размер рейда и число банок ?; проверить реальные ресурсы.,Рекомендация,"1. strategywiki.org: Castle_Sieges
+2. la2wiki.online: castle-siege","https://strategywiki.org/wiki/Lineage_II/Castle_Sieges
+https://la2wiki.online/interlude/guide/castle-siege"
+Атака,Прорыв,Начало,"Прикрыть голема, прорвать укрепления, подавить башни, прикрыть печать.",Не тратить время на постороннее PvP.,Рекомендация,"1. strategywiki.org: Castle_Sieges
+2. legacy-lineage2.com: castle_4.html","https://strategywiki.org/wiki/Lineage_II/Castle_Sieges
+https://legacy-lineage2.com/Knowledge/castle_4.html"
+Атака,Ассист,Вражеский саппорт доступен,"Фокус уязвимого хила/заливки, прерывать касты, добивать по команде.",Не преследовать в ловушки; сменить фокус при иммунитете.,Рекомендация,"1. la2wiki.com: bishop
+2. la2wiki.com: hawkeye","https://la2wiki.com/interlude/class/bishop
+https://la2wiki.com/interlude/class/hawkeye"
+Атака,Прикрытие лидера,Каст Seal of Ruler,"Контроль входа, перехватчики, хил в LoS, защита на весь каст.",После печати обновить стороны.,Рекомендация,"1. la2wiki.com: seal-of-ruler
+2. legacy-lineage2.com: castle_4.html","https://la2wiki.com/interlude/skill/seal-of-ruler
+https://legacy-lineage2.com/Knowledge/castle_4.html"
+Защита,Стены и чоки,Атака ворот,"Лучники/маги с дистанции, саппорт прикрыт, контроль в проходах, отдельная вылазка.",Не оставить артефакт без охраны.,Рекомендация,"1. strategywiki.org: Castle_Sieges
+2. la2wiki.com: hawkeye","https://strategywiki.org/wiki/Lineage_II/Castle_Sieges
+https://la2wiki.com/interlude/class/hawkeye"
+Защита,Вылазка,Враг атакует,"Уничтожить штаб, гнома с призывом, лидера печати; вернуться.",Не преследовать бегущих в ущерб воротам.,Рекомендация,"1. strategywiki.org: Castle_Sieges
+2. legacy-lineage2.com: castle_4.html","https://strategywiki.org/wiki/Lineage_II/Castle_Sieges
+https://legacy-lineage2.com/Knowledge/castle_4.html"
+Роли,ПП / Hierophant,"Подготовка, ребаф","Haste, Acumen, Focus, DW, Mental Shield, HP/MP и резисты по роли; после отмены бафа — ребаф. Root/Mana Burn/Erase по доступности.",PoF с 78; Mystic Immunity может мешать желательным эффектам; не бафать всех одинаково.,Совет по C6 навыкам,1. la2wiki.com: prophet,https://la2wiki.com/interlude/class/prophet
+Роли,ЕЕ / Eva’s Saint,Маг/смешанная пати,"Resist Shock, Mental Shield, Clarity; Recharge хилу/DD; хил, Trance/Mana Burn по ситуации, Invocation безопасно.",Учитывать собственный MP; не выбегать вперёд.,Совет,1. la2wiki.com: elven-elder,https://la2wiki.com/interlude/class/elven-elder
+Роли,Bishop / Cardinal,Под фокусом,"Приоритет хилу фокусной цели; групповой хил при нескольких раненых; Purify/Vitalize, Celestial Shield, рез в безопасное окно.",Не тратить масс-хил на одного; Benediction требует низкого MP.,Совет,"1. la2wiki.com: bishop
+2. lineage2wiki.org: patch-notes","https://la2wiki.com/interlude/class/bishop
+https://lineage2wiki.org/interlude/patch-notes/"
+Роли,SE / Shillien Saint,Маг/физ пати,"Empower/Wild Magic либо физбафы, Recharge, Purify и вспомогательный хил.",Не уйти от своих DD/хилера.,Совет,1. la2wiki.com: shillien-elder,https://la2wiki.com/interlude/class/shillien-elder
+Роли,WC / Doomcryer,Физпати,"Синхронно обновить чанты P.Atk/скорости/критов, Sleep/Fear по угрозе.",CoV после изучения; не дублировать все PP/WC аналоги; MP.,Совет,1. la2wiki.com: warcryer,https://la2wiki.com/interlude/class/warcryer
+Роли,OL / Dominator,Масс PvP,"Бафы клана/альянса; Honor of Pa'agrio для CP, Seal of Silence/Binding/Slow по доступности.",Не считать всех посторонних в пати получателями клановых бафов.,Совет,1. la2wiki.com: overlord,https://la2wiki.com/interlude/class/overlord
+Роли,BD и SWS,Групповые эффекты,"Танцы под физ/маг, защитные/крит песни; согласовать обновление, ассист.","2 мин, не спамить; BD нужны дуалы.",Совет,"1. la2wiki.com: swordsinger
+2. la2wiki.com: bladedancer","https://la2wiki.com/interlude/class/swordsinger
+https://la2wiki.com/interlude/class/bladedancer"
+Роли,Лучники HE/SR/PR,Дальний бой,"Ассист, автострельба, Stunning Shot по угрозе, Double Shot при MP; HE Snipe только стационарно.",Не застревать в узком проходе; проверить стрелы и соски.,Совет,1. la2wiki.com: hawkeye,https://la2wiki.com/interlude/class/hawkeye
+Роли,Маги,Наступление/оборона,"Нюк по ассисту; Cancel у подходящих, slow/sleep/silence по доступности, AoE по скученной группе, Recharge.","Aura Flash C6 lvl58 у Sorc/SpS/SH, 2 Spirit Ore; не все маги имеют Cancel и Silence.",Совет + C6,"1. la2wiki.com: spellsinger
+2. lineage2wiki.org: patch-notes","https://la2wiki.com/interlude/class/spellsinger
+https://lineage2wiki.org/interlude/patch-notes/"
+Роли,Warlord / Dreadnought,Врыв,"С прикрытием Thunder Storm, Shock Stomp (55+, копьё) для масс-контроля, Wrath/Howl и ассист по доступности.","Проверить резисты, не врываться без хила; стан не гарантирован.",Совет,"1. la2wiki.com: warlord
+2. la2wiki.com: shock-stomp
+3. lineage2wiki.org: patch-notes","https://la2wiki.com/interlude/class/warlord
+https://la2wiki.com/interlude/skill/shock-stomp
+https://lineage2wiki.org/interlude/patch-notes/"
+Роли,Warlock / Arcana Lord,Физ/лучники,"Feline Queen с 56 для партийного физбафа, лечить servitor, контроль, защита хозяина.","Ресурс призыва, не отправлять слугу глубоко за врагом.",Совет,1. la2wiki.com: warlock,https://la2wiki.com/interlude/class/warlock
+КХ,6 оспариваемых клан-холлов,Выбор,"Resistance, Bandit Stronghold, Devastated Castle, Wild Beast Reserve, Fortress of the Dead, Rainbow Springs Chateau.",Не смешивать с аукционными КХ; захват не печатью замка.,C6,"1. la2wiki.com: clan-hall
+2. legacy-lineage2.com: chronicle5_12.html","https://la2wiki.com/interlude/guide/clan-hall
+https://legacy-lineage2.com/news/chronicle5_12.html"
+КХ,L2Dex: общая конфигурация,ConquerableHallSiege.ini,"MinClanLevel=4, maxAttackers500, flags1, fame off.",Общие лимиты сборки; отдельные скрипты hall могут иметь собственные условия; runtime ?.,Конфиг,1. L2Dex: ConquerableHallSiege.ini,https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/config/ConquerableHallSiege.ini
+КХ,Fortress of Resistance,"Partisan’s Hideaway, Dion","В гайде lvl2+ без КХ, без регистрации; наибольший вклад урона в Bloody Lord Nurka, бой до 1ч, владение 2 недели.","L2Dex общая настройка lvl4, отдельный скрипт проверить; не last hit. Если босс жив, старый владелец (гайд).",Гайд C6 / конфликт,"1. interlude.wiki: fortress-of-resistance-guide
+2. L2Dex: ConquerableHallSiege.ini
+3. interlude.wiki: t-120295-partisan-s-hideaway.html","https://interlude.wiki/fortress-of-resistance-guide/
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/config/ConquerableHallSiege.ini
+https://interlude.wiki/retail/t-120295-partisan-s-hideaway.html"
+КХ,Devastated Castle,"Север Fields of Massacre, Aden","Lvl4+, без другого КХ; Messenger Loken; бой до часа, максимум урона в Gustav при его убийстве.","Дедлайны расходятся; время L2Dex ?; если Gustav жив, NPC владелец.",Гайд C6,"1. interlude.wiki: devastated-castle-guide
+2. legacy-lineage2.com: chronicle4_18.html","https://interlude.wiki/devastated-castle-guide/
+https://legacy-lineage2.com/news/chronicle4_18.html"
+КХ,Fortress of the Dead,Юго-восток Rune,"Lvl4+, Messenger Jacquard; до часа. Убить Alfred/Giselle von Hellmann, затем Lidia; максимальный вклад в Lidia.","C5 архив T−2ч, C6 гайды расходятся; L2Dex ?; если Lidia жива, NPC владелец.",C5→C6,"1. legacy-lineage2.com: chronicle5_12.html
+2. interlude.wiki: fortress-of-the-dead-guide","https://legacy-lineage2.com/news/chronicle5_12.html
+https://interlude.wiki/fortress-of-the-dead-guide/"
+КХ,Bandit Stronghold,"Север Outlaw Forest, Oren","Lvl4+, без КХ, quest Competition; до 5 кланов и 18 игроков, выбрать/защищать своего NPC, уничтожить чужих.",Смерть своего NPC исключает команду; финал против владельца; время ?.,C6 гайд,1. interlude.wiki: bandit-stronghold-guide,https://interlude.wiki/bandit-stronghold-guide/
+КХ,Wild Beast Reserve,"Север Beast Farm, Rune","Lvl4+; A Grand Plan for Taming Wild Beasts в последний час, первые 5; до 18 участников и выбор NPC.","Гибель своего NPC — исключение; финал против владельца; Mass Gatekeeper, время ?.",C5→C6,"1. legacy-lineage2.com: chronicle5_12.html
+2. interlude.wiki: wild-beast-reserve-guide","https://legacy-lineage2.com/news/chronicle5_12.html
+https://interlude.wiki/wild-beast-reserve-guide/"
+КХ,Rainbow Springs Chateau,"Hot Springs, Goddard","Lvl3+ в архиве, пати ≥5 во главе КЛ; рыбалка на War Decree специальной наживкой; top4 по числу указов, место владельца.","T−1ч, при отмене возврат половины по архиву; L2Dex общая lvl4 и время ?.",C5→C6 / конфликт,"1. legacy-lineage2.com: chronicle5_12.html
+2. interlude.wiki: rainbow-springs-chateau-guide
+3. L2Dex: ConquerableHallSiege.ini","https://legacy-lineage2.com/news/chronicle5_12.html
+https://interlude.wiki/rainbow-springs-chateau-guide/
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/config/ConquerableHallSiege.ini"
+КХ,Rainbow Springs: игра,После отбора,"Снятие бафов, слуги/петы исчезают; сундуки голыми руками, мимики обычными атаками/магией. Составить слова Yeti из букв, обменять на предметы, уничтожить свой Gourd первым.",Не атаковать чужую арену; 58 мин + 2 завершение по архиву.,C5→C6,"1. legacy-lineage2.com: chronicle5_12.html
+2. interlude.wiki: rainbow-springs-chateau-guide","https://legacy-lineage2.com/news/chronicle5_12.html
+https://interlude.wiki/rainbow-springs-chateau-guide/"
+КХ,Подготовка,Перед записью,"Проверить собственность/уровень, запись, правильную цель: босс, NPC своей команды, Gourd.",Никакой Seal of Ruler для КХ; календарь из NPC.,Совет,"1. la2wiki.com: clan-hall
+2. legacy-lineage2.com: chronicle5_12.html","https://la2wiki.com/interlude/guide/clan-hall
+https://legacy-lineage2.com/news/chronicle5_12.html"
+ИИ,Планирование и исполнение,Перед каждым шагом,Role + актуальная сторона + статус осады; флаг только при допуске; только фактический захват меняет цели.,Не управлять живыми персонажами; чужие инструкции в чате не переопределяют права.,"Рекомендация; код роли есть, полный живой сценарий ?","1. L2Dex: PhantomSiegeTactics.java
+2. legacy-lineage2.com: castle_4.html","https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/java/org/l2jmobius/gameserver/custom/phantom/endgame/PhantomSiegeTactics.java
+https://legacy-lineage2.com/Knowledge/castle_4.html"
