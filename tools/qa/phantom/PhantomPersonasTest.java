@@ -38,7 +38,7 @@ public final class PhantomPersonasTest
 	
 	public static void main(String[] args) throws Exception
 	{
-		Path dist = Paths.get("/workspace/l2-personas/L2J_Mobius_CT_0_Interlude/dist/game");
+		Path dist = Paths.get(Files.isDirectory(Paths.get("L2J_Mobius_CT_0_Interlude/dist/game")) ? "L2J_Mobius_CT_0_Interlude/dist/game" : "dist/game");
 		final PhantomPersonaData data = PhantomPersonaData.getInstance();
 		data.load(dist.resolve("config/phantom/kb/personas"));
 		PhantomConfig.PERSONAS_ENABLED = true;

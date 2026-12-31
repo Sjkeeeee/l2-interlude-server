@@ -1,8 +1,8 @@
 ﻿L2Mobius-Interlude-Server package - pinned versions
 ===================================================
-Server        : fork Sjkeeeee/l2-interlude-server, v-phantom-etalon-r7
+Server        : fork Sjkeeeee/l2-interlude-server, v-phantom-full-r1
                 https://github.com/Sjkeeeee/l2-interlude-server
-Source commit : written into the packaged VERSIONS.txt by the release build
+Source commit : see the v-phantom-full-r1 tag on GitHub
                 L2J_Mobius CT_0_Interlude with phantom players, server stages, rate presets,
                 quest and siege fixes, headless startup, auto-restart and DB backups
                 Master Toma QA & fixes: Stages 15-18 (PRs #185-#196) + Research Closure CL-01..CL-12 (PRs #197-#198)
@@ -26,3 +26,21 @@ Libs          : HikariCP 7.0.2, mysql-connector-j 9.5.0, slf4j 2.0.17
 Geodata       : separate download, 163 region files x_y.l2j (x 16..26, y 10..25), 838 MB unpacked
   source      : https://github.com/Zyno/L2J_Geodata_Hi5 commit 2e1fd8d8c0e2db4d4a7d81786aa97d1c717198ea (GPL-3.0, L2J geodata project)
   checksums   : geodata-manifest.txt (SHA256 of every file), checked by install_geodata.bat
+
+Что входит в v-phantom-full-r1 (предварительная сборка)
+========================================================
+- Старт фантомов с 1-го уровня и настоящие квесты на 1-ю и 2-ю профессию.
+- Система бафов и баферы-компаньоны; фантомы продают лут и докупают расходники.
+- Обучение на эпизодах и имитация записанной игры командой //phantom record.
+- Боевая мета: бафы, составы групп, ротации навыков и паровозы Destroyer.
+- База знаний Dot: запасные места для охоты, сценарии групп и реплики.
+- Характеры фантомов (28 архетипов) и чат по реальным игровым событиям.
+- План прокачки с 1-го по 80-й уровень для всех классов.
+- Квесты на соски и спириты на 6-м и примерно 10-м уровнях.
+- Квесты на адену с 21-го уровня: Q164 Blood Fiend и Q170 Dangerous Seduction.
+- Купоны на оружие для новичков и теневое оружие за смену профессии.
+- Катакомбы и некрополи Seven Signs для групп; исправления катакомб.
+
+Проверено вживую ранее: старт с 1-го уровня, бафы у Newbie Guide, первая профессия
+Warrior через настоящий квест, Mark of Challenger и Q00217 до 17-го шага (cond 17).
+Всё остальное и объединённая сборка целиком вживую ещё не проверялись.
