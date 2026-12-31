@@ -679,6 +679,7 @@ public final class PhantomLootRoutine
 		{
 			return;
 		}
+		final Path measuredFile = measuredFile();
 		synchronized (MEASURED)
 		{
 			if (_measuredLoaded)
@@ -723,6 +724,17 @@ public final class PhantomLootRoutine
 	 * Live measurement from the harness or learning: net adena per hour observed on a spot. Measured data overrides the Dot scenario prior.
 	 * Appended to {@link #MEASURED_PATH} so later runs keep it.
 	 */
+	/** Measured income file: under ./data on the game server, under dist/game/data when run from the repository root. */
+	static Path measuredFile()
+	{
+		final Path dist = Paths.get("L2J_Mobius_CT_0_Interlude/dist/game");
+		if (!Files.isDirectory(Paths.get("data/buylists")) && Files.isDirectory(dist.resolve("data")))
+		{
+			return dist.resolve(MEASURED_PATH);
+		}
+		return Paths.get(MEASURED_PATH);
+	}
+	
 	public static void recordMeasuredIncome(String spotKey, double netPerHour)
 	{
 		if (spotKey == null)
@@ -749,7 +761,7 @@ public final class PhantomLootRoutine
 		});
 		try
 		{
-			final Path f = Paths.get(MEASURED_PATH);
+			final Path f = measuredFile();
 			if (f.getParent() != null)
 			{
 				Files.createDirectories(f.getParent());

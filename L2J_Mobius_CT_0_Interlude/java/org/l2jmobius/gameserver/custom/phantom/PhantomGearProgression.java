@@ -160,25 +160,63 @@ public final class PhantomGearProgression
 	 * Buy count items from an NPC shop with the phantom's own adena, keeping reserve adena untouched.
 	 * @return how many were bought
 	 */
-	static int buyFromNpc(Player player, int itemId, int count, long reserve)
+	/** The merchant the phantom is currently trading with (set by the town-trip errand while standing next to it). */
+	private static final ThreadLocal<org.l2jmobius.gameserver.entity.actor.instance.Merchant> CURRENT_MERCHANT = new ThreadLocal<>();
+	
+	public static void setCurrentMerchant(org.l2jmobius.gameserver.entity.actor.instance.Merchant m)
 	{
-		if ((count <= 0) || !soldByNpc(itemId) || ServerStage.isItemLocked(itemId))
+		if (m == null)
+		{
+			CURRENT_MERCHANT.remove();
+		}
+		else
+		{
+			CURRENT_MERCHANT.set(m);
+		}
+	}
+	
+	/**
+	 * Buy only at a real merchant next to the phantom that sells the item (no remote charging).
+	 * When the town-trip errand set a merchant, that merchant is used; otherwise any nearby merchant that sells the item.
+	 */
+	public static int buyFromNpc(Player player, int itemId, int count, long reserve)
+	{
+		if ((count <= 0) || !PhantomNpcShops.soldByAnyNpc(itemId) || ServerStage.isItemLocked(itemId))
 		{
 			return 0;
 		}
-		final int price = price(itemId);
-		final long budget = player.getAdena() - Math.max(0, reserve);
-		if (budget < price)
+		org.l2jmobius.gameserver.entity.actor.instance.Merchant m = CURRENT_MERCHANT.get();
+		if ((m != null) && !PhantomNpcShops.npcSells(m.getId(), itemId))
 		{
 			return 0;
 		}
-		final int n = (int) Math.min(count, budget / price);
-		if ((n <= 0) || !PhantomEconomy.pay(player, (long) n * price))
+		if (m == null)
+		{
+			for (org.l2jmobius.gameserver.entity.actor.Npc npc : org.l2jmobius.gameserver.entity.World.getVisibleObjectsInRange(player, org.l2jmobius.gameserver.entity.actor.Npc.class, PhantomNpcShops.INTERACT_RANGE))
+			{
+				if ((npc instanceof org.l2jmobius.gameserver.entity.actor.instance.Merchant mm) && PhantomNpcShops.npcSells(npc.getId(), itemId) && (player.calculateDistance3D(npc) <= PhantomNpcShops.INTERACT_RANGE))
+				{
+					m = mm;
+					break;
+				}
+			}
+		}
+		if (m == null)
 		{
 			return 0;
 		}
-		player.getInventory().addItem(ItemProcessType.BUY, itemId, n, player, null);
-		return n;
+		return PhantomNpcShops.buy(player, m, itemId, count, reserve);
+	}
+	
+	/** Merchant the errand is trading with, or any merchant next to the player. */
+	static org.l2jmobius.gameserver.entity.actor.instance.Merchant nearbyMerchant(Player player)
+	{
+		final org.l2jmobius.gameserver.entity.actor.instance.Merchant m = CURRENT_MERCHANT.get();
+		if ((m != null) && (player.calculateDistance3D(m) <= PhantomNpcShops.INTERACT_RANGE))
+		{
+			return m;
+		}
+		return PhantomNpcShops.liveAnyMerchant(player);
 	}
 	
 	// ------------------------------------------------------------------ archetypes
@@ -261,6 +299,11 @@ public final class PhantomGearProgression
 			return 0;
 		}
 		player.giveAvailableAutoGetSkills();
+		// Trainer skills are learned only next to a class trainer of this class (like a player).
+		if (PhantomConfig.GEAR_NPC_TRADE_ENABLED && (PhantomNpcShops.liveTrainer(player, player.getPlayerClass().getId()) == null))
+		{
+			return 0;
+		}
 		final PlayerClass pc = player.getPlayerClass();
 		final PhantomGearKb kb = PhantomGearKb.getInstance();
 		int learned = 0;
@@ -388,6 +431,11 @@ public final class PhantomGearProgression
 	}
 	
 	// ------------------------------------------------------------------ gear
+	
+	public static boolean gearProgressionOn()
+	{
+		return PhantomConfig.GEAR_PROGRESSION_ENABLED;
+	}
 	
 	public static boolean gearEnabled()
 	{
@@ -645,8 +693,9 @@ public final class PhantomGearProgression
 				}
 			}
 		}
-		// Sell replaced gear.
-		for (Item item : new ArrayList<>(player.getInventory().getItems()))
+		// Sell replaced gear, only at a merchant next to the phantom.
+		final org.l2jmobius.gameserver.entity.actor.instance.Merchant sellNpc = nearbyMerchant(player);
+		for (Item item : (sellNpc == null ? new ArrayList<Item>() : new ArrayList<>(player.getInventory().getItems())))
 			{
 			if (!item.isEquipable() || item.isEquipped() || item.isQuestItem() || item.isShadowItem() || keep.contains(item.getId()) || item.isStackable())
 			{
@@ -656,14 +705,10 @@ public final class PhantomGearProgression
 			{
 				continue;
 			}
-			final long gain = (item.getReferencePrice() / 2) * Math.max(1, item.getCount());
-			player.getInventory().destroyItem(ItemProcessType.SELL, item, player, null);
-			if (gain > 0)
+			if (PhantomNpcShops.sell(player, sellNpc, item, item.getCount()))
 			{
-				player.addAdena(ItemProcessType.SELL, (int) Math.min(gain, Integer.MAX_VALUE), null, false);
-				PhantomEconomy.ADENA_EARNED_NPC.addAndGet(gain);
+				GEAR_SOLD.incrementAndGet();
 			}
-			GEAR_SOLD.incrementAndGet();
 		}
 		if (changed)
 		{
@@ -993,6 +1038,155 @@ public final class PhantomGearProgression
 			// Buff potions first; elixirs only if still affordable.
 			buyFromNpc(player, id, 5 - PhantomEconomy.count(player, id), reserve + (t.isElixir() ? reserve : 0));
 		}
+	}
+	
+	// ------------------------------------------------------------------ town shopping plan
+	
+	/**
+	 * Items the phantom would buy on this town visit (consumables below target, missing target gear pieces, missing skill books,
+	 * solo buff items and buff potions), so the town trip can walk to the NPCs that sell them.
+	 */
+	public static List<Integer> plannedPurchases(Player player)
+	{
+		final LinkedHashSet<Integer> out = new LinkedHashSet<>();
+		if (player == null)
+		{
+			return new ArrayList<>(out);
+		}
+		if (consumablesEnabled())
+		{
+			final int pot = PhantomGear.potionFor(player);
+			if (PhantomEconomy.count(player, pot) < targetStock(player, pot, 6))
+			{
+				out.add(pot);
+			}
+			if (PhantomEconomy.count(player, PhantomGear.SOE) < 2)
+			{
+				out.add(PhantomGear.SOE);
+			}
+			if (PhantomConfig.USE_SHOTS)
+			{
+				final int shot = shotFor(player);
+				if (PhantomEconomy.count(player, shot) < targetStock(player, shot, 600))
+			{
+					out.add(shot);
+				}
+			}
+			final Weapon w = player.getActiveWeaponItem();
+			if ((w != null) && (w.getItemType() == WeaponType.BOW))
+			{
+				int idx = PhantomGear.gradeOf(w.getCrystalType());
+				while ((idx > 0) && ServerStage.isItemLocked(ARROWS[idx]))
+				{
+					idx--;
+				}
+				if (PhantomEconomy.count(player, ARROWS[idx]) < targetStock(player, ARROWS[idx], 300))
+				{
+					out.add(ARROWS[idx]);
+				}
+			}
+		}
+		if (gearEnabled())
+		{
+			final PhantomGearKb.GearSet set = targetSet(player);
+			if (set != null)
+			{
+				final Map<Integer, Integer> need = new HashMap<>();
+				int weapon = set.weapon();
+				final ItemTemplate wt = weapon > 0 ? ItemData.getInstance().getTemplate(weapon) : null;
+				if ((wt == null) || !weaponFits(player, wt))
+				{
+					weapon = legacyWeapon(player);
+				}
+				if (weapon > 0)
+				{
+					need.merge(weapon, 1, Integer::sum);
+				}
+				for (int id : set.armor())
+				{
+					need.merge(id, 1, Integer::sum);
+				}
+				for (int[] j : set.jewels())
+				{
+					need.merge(j[0], j[1], Integer::sum);
+				}
+				for (Map.Entry<Integer, Integer> e : need.entrySet())
+				{
+					if ((player.getInventory().getInventoryItemCount(e.getKey(), -1) < e.getValue()) && PhantomNpcShops.soldByAnyNpc(e.getKey()))
+					{
+						out.add(e.getKey());
+					}
+				}
+			}
+		}
+		if (PhantomConfig.GEAR_PROGRESSION_ENABLED && PhantomConfig.GEAR_SKILL_LEARNING_ENABLED)
+		{
+			final PlayerClass pc = player.getPlayerClass();
+			for (SkillLearn sl : SkillTreeData.getInstance().getAvailableSkills(player, pc, false, false))
+			{
+				if (sl.isAutoGet() || !sl.isLearnedByNpc() || (sl.getGetLevel() > player.getLevel()))
+				{
+					continue;
+				}
+				for (ItemHolder req : sl.getRequiredItems())
+				{
+					if ((player.getInventory().getInventoryItemCount(req.getId(), -1) < req.getCount()) && PhantomNpcShops.soldByAnyNpc(req.getId()))
+					{
+						out.add(req.getId());
+					}
+				}
+			}
+		}
+		if (buffDataEnabled() && (player.getLevel() > PhantomBuffEngine.NEWBIE_BUFF_MAX_LEVEL))
+		{
+			for (int id : soloBuffItems())
+			{
+				if (PhantomEconomy.count(player, id) < 5)
+				{
+					out.add(id);
+				}
+			}
+		}
+		if (PhantomConfig.BUFF_SYSTEM_ENABLED && PhantomConfig.BUFF_POTIONS_ENABLED)
+		{
+			for (int id : PhantomBuffEngine.wantedBuffPotions(player.getPlayerClass().isMage()))
+			{
+				if (PhantomEconomy.count(player, id) < PhantomConfig.BUFF_POTION_STOCK)
+				{
+					out.add(id);
+				}
+			}
+		}
+		return new ArrayList<>(out);
+	}
+	
+	/** Buy the missing books of skills this phantom can learn now, at the merchant it is standing at (if that merchant sells them). */
+	public static int buyMissingBooks(Player player)
+	{
+		if ((player == null) || !PhantomConfig.GEAR_PROGRESSION_ENABLED || !PhantomConfig.GEAR_SKILL_LEARNING_ENABLED)
+		{
+			return 0;
+		}
+		final PlayerClass pc = player.getPlayerClass();
+		int bought = 0;
+		for (SkillLearn sl : SkillTreeData.getInstance().getAvailableSkills(player, pc, false, false))
+		{
+			if (sl.isAutoGet() || !sl.isLearnedByNpc() || (sl.getGetLevel() > player.getLevel()))
+			{
+				continue;
+			}
+			for (ItemHolder req : sl.getRequiredItems())
+			{
+				final long have = player.getInventory().getInventoryItemCount(req.getId(), -1);
+				if (have < req.getCount())
+				{
+					final int n = buyFromNpc(player, req.getId(), (int) (req.getCount() - have), PhantomConfig.GEAR_BOOK_RESERVE_ADENA);
+					BOOKS_BOUGHT.addAndGet(n);
+					bought += n;
+				}
+			}
+		}
+		return bought;
 	}
 	
 	// ------------------------------------------------------------------ minimum kit gate

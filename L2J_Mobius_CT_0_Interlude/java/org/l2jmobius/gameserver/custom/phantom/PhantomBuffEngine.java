@@ -732,7 +732,9 @@ public final class PhantomBuffEngine
 				{
 					break;
 				}
-				if (PhantomEconomy.buy(player, itemId, 1, price) <= 0)
+				// Live-player-like: buff potions are bought only at a shop NPC next to the phantom.
+				final int got = (PhantomConfig.GEAR_NPC_TRADE_ENABLED && PhantomConfig.GEAR_PROGRESSION_ENABLED) ? PhantomGearProgression.buyFromNpc(player, itemId, 1, PhantomConfig.BUFF_POTION_RESERVE_ADENA) : PhantomEconomy.buy(player, itemId, 1, price);
+				if (got <= 0)
 				{
 					break;
 				}

@@ -455,16 +455,40 @@ public final class PhantomGear
 	 * @param keepMaterials true to keep materials (store keepers)
 	 * @return how many stacks were sold
 	 */
+	/**
+	 * Sell loot like a player: only to a merchant next to the phantom (GearNpcTradeEnabled), at the NPC sell price.
+	 * @return how many stacks were sold
+	 */
 	public static int sellLoot(Player player, boolean keepMaterials)
+	{
+		return sellLootTo(player, keepMaterials, null);
+	}
+	
+	private static int sellLootTo(Player player, boolean keepMaterials, org.l2jmobius.gameserver.entity.actor.instance.Merchant merchant)
 	{
 		if ((player != null) && PhantomLootRoutine.decisionsEnabled())
 		{
 			// Dot loot decisions: sell NPC loot, keep craft/quest/store items, discard worthless junk when overloaded.
+			// With NPC trade on, the sale goes through the merchant next to the phantom.
+			if (PhantomConfig.GEAR_NPC_TRADE_ENABLED && PhantomGearProgression.gearProgressionOn())
+			{
+				final org.l2jmobius.gameserver.entity.actor.instance.Merchant near = PhantomGearProgression.nearbyMerchant(player);
+				if (near == null)
+				{
+					return 0;
+				}
+				merchant = near;
+			}
+			final org.l2jmobius.gameserver.entity.actor.instance.Merchant shop = merchant;
 			return PhantomLootRoutine.sellDecided(player, keepMaterials, item ->
 			{
 				if (!item.isSellable())
 				{
 					return false;
+				}
+				if (shop != null)
+				{
+					return PhantomNpcShops.sell(player, shop, item, item.getCount());
 				}
 				final long gain = ((long) item.getReferencePrice() * item.getCount() * PhantomConfig.SELL_LOOT_PERCENT) / 200;
 				if (player.getInventory().destroyItem(ItemProcessType.SELL, item, player, null) == null)
@@ -520,6 +544,14 @@ public final class PhantomGear
 			if (item.isEquipped() || keep.contains(item.getId()) || item.isQuestItem() || PhantomCrafting.keepMaterial(player, item.getId()) || (keepMaterials && (PhantomEconomy.category(item.getId()) != PhantomEconomy.Category.OTHER)))
 			{
 				continue; // store stock: materials and gear
+			}
+			if (merchant != null)
+			{
+				if (PhantomNpcShops.sell(player, merchant, item, item.getCount()))
+				{
+					sold++;
+				}
+				continue;
 			}
 			gain += ((long) item.getReferencePrice() * item.getCount() * PhantomConfig.SELL_LOOT_PERCENT) / 200;
 			player.getInventory().destroyItem(ItemProcessType.SELL, item, player, null);

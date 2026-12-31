@@ -68,6 +68,7 @@ public final class PhantomConfig
 	public static boolean LOOT_ENCHANT_ENABLED = true;
 	public static boolean LOOT_SPOT_INCOME_ENABLED = true;
 	public static int LOOT_TOWN_WEIGHT_PERCENT = 50;
+	public static boolean GEAR_NPC_TRADE_ENABLED = true;
 	public static boolean GEAR_SKILL_LEARNING_ENABLED = true;
 	public static boolean GEAR_LEARN_SKIP_SKILLS = false;
 	public static boolean GEAR_PROGRESSION_SETS_ENABLED = true;
@@ -420,6 +421,7 @@ public final class PhantomConfig
 		LOOT_ENCHANT_ENABLED = c.getBoolean("LootEnchantEnabled", true);
 		LOOT_SPOT_INCOME_ENABLED = c.getBoolean("LootSpotIncomeEnabled", true);
 		LOOT_TOWN_WEIGHT_PERCENT = Math.max(20, Math.min(90, c.getInt("LootTownWeightPercent", 50)));
+		GEAR_NPC_TRADE_ENABLED = c.getBoolean("GearNpcTradeEnabled", true);
 		GEAR_SKILL_LEARNING_ENABLED = c.getBoolean("GearSkillLearningEnabled", true);
 		GEAR_LEARN_SKIP_SKILLS = c.getBoolean("GearLearnSkipSkills", false);
 		GEAR_PROGRESSION_SETS_ENABLED = c.getBoolean("GearProgressionSetsEnabled", true);
