@@ -892,7 +892,28 @@ public final class PhantomClassQuestEngine
 			{
 				final int[] ids = step.targetIds();
 				Monster mob = null;
-				if ((_currentTarget != null) && !_currentTarget.isDead() && _currentTarget.isSpawned() && contains(ids, _currentTarget.getId()))
+				// Script-spawned quest mobs (e.g. Actea 27121 / Luell 27120 in Q00217 cond 2, listed after the base mob) come first
+				// while alive nearby: they despawn after a few minutes and drop the step item.
+				for (int i = 1; (i < ids.length) && (mob == null); i++)
+				{
+					Monster bestSpawned = null;
+					double bestSpawnedDist = Double.MAX_VALUE;
+					for (Monster m : World.getVisibleObjectsInRange(player, Monster.class, 3000))
+					{
+						if ((m == null) || m.isDead() || !m.isSpawned() || (m.getId() != ids[i]))
+						{
+							continue;
+						}
+						final double d = player.calculateDistance2D(m);
+						if (d < bestSpawnedDist)
+						{
+							bestSpawnedDist = d;
+							bestSpawned = m;
+						}
+					}
+					mob = bestSpawned;
+				}
+				if ((mob == null) && (_currentTarget != null) && !_currentTarget.isDead() && _currentTarget.isSpawned() && contains(ids, _currentTarget.getId()))
 				{
 					mob = _currentTarget;
 				}
