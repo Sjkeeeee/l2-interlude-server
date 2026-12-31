@@ -343,6 +343,35 @@ public final class PhantomCombatMeta
 		return (avgNukerMpPct < 22.0) && (rechargerMpPct < 30.0);
 	}
 	
+	/**
+	 * Dot KB party/buff scenarios usable as data for the meta templates: validated rows whose skill ids all exist in the
+	 * combat meta buff sets. Data only; party assembly is unchanged.
+	 */
+	public List<org.l2jmobius.gameserver.custom.phantom.PhantomKnowledgeBase.PartyBuffScenario> getKnowledgeBasePartyBuffScenarios()
+	{
+		ensureLoaded();
+		final java.util.Set<Integer> metaSkills = new java.util.HashSet<>();
+		for (BuffBand band : _buffBands)
+		{
+			for (List<BuffSpec> specs : band.partyTypes().values())
+			{
+				for (BuffSpec b : specs)
+				{
+					metaSkills.add(b.skillId());
+				}
+			}
+		}
+		final List<org.l2jmobius.gameserver.custom.phantom.PhantomKnowledgeBase.PartyBuffScenario> out = new ArrayList<>();
+		for (org.l2jmobius.gameserver.custom.phantom.PhantomKnowledgeBase.PartyBuffScenario sc : org.l2jmobius.gameserver.custom.phantom.PhantomKnowledgeBase.getInstance().getPartyBuffScenarios())
+		{
+			if (!sc.skillIds().isEmpty() && metaSkills.containsAll(sc.skillIds()))
+			{
+				out.add(sc);
+			}
+		}
+		return out;
+	}
+	
 	public List<SpotMeta> getAllSpotsMeta()
 	{
 		ensureLoaded();
