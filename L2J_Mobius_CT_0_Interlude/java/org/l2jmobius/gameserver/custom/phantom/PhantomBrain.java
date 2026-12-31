@@ -900,6 +900,10 @@ public class PhantomBrain
 			}
 		}
 		
+		if (resumePartyFollow())
+		{
+			// handled below as FOLLOW
+		}
 		switch (_state)
 		{
 			case TASK -> thinkTask(now);
@@ -1631,8 +1635,47 @@ public class PhantomBrain
 		}
 	}
 	
+	/**
+	 * A non-leader member of a phantom party that is not following (dropped follow, revived, restocked in town)
+	 * goes back to following the party leader instead of farming on its own away from the buffer.
+	 * @return true if following was resumed
+	 */
+	private boolean resumePartyFollow()
+	{
+		if ((_state == State.FOLLOW) || (_state == State.TASK) || (_leader != null) || (_task != null) || (_pendingTask != null) || _player.isDead() || _player.isInStoreMode())
+		{
+			return false;
+		}
+		final org.l2jmobius.gameserver.entity.groups.Party party = _player.getParty();
+		if ((party == null) || party.isLeader(_player))
+		{
+			return false;
+		}
+		final Player leader = party.getLeader();
+		if ((leader == null) || (leader == _player) || !leader.isOnline() || !PhantomManager.isPhantom(leader))
+		{
+			return false;
+		}
+		final boolean bufferParty = PhantomBuffEngine.getInstance().partyHasBuffer(_player) || PhantomBuffEngine.isBufferClass(_player.getPlayerClass());
+		if (!PhantomConfig.BUFF_SYSTEM_ENABLED || !bufferParty)
+		{
+			return false;
+		}
+		followLeader(leader, Long.MAX_VALUE);
+		return true;
+	}
+
 	private void thinkFollow(long now)
 	{
+		// A follower in town restocks its own supplies (e.g. a buffer companion that spent its Scroll of Escape);
+		// otherwise its supply gate stays closed and the pair stands in town.
+		if (PhantomConfig.BUFF_SYSTEM_ENABLED && !_player.isDead() && !_player.isInCombat() && _player.isInsideZone(org.l2jmobius.gameserver.entity.zone.ZoneId.PEACE)
+			&& (!PhantomBuffEngine.shotsOk(_player) || !PhantomBuffEngine.potionsOk(_player)))
+		{
+			PhantomGear.sellLoot(_player, false);
+			PhantomGear.restock(_player);
+			org.l2jmobius.gameserver.custom.phantom.ai.PhantomSupplyManager.getInstance().ensureSuppliesAndEnableAutoShots(_player, false);
+		}
 		if (PhantomConfig.BUFF_SYSTEM_ENABLED && !_player.isCastingNow())
 		{
 			PhantomBuffEngine.getInstance().tickPartyBuffs(_player, now);
@@ -1720,6 +1763,23 @@ public class PhantomBrain
 						_walker.walkTo(leaderLoc);
 					}
 					_walker.update();
+				}
+				else if (_player.getParty() != null && _player.getParty().getLeader() == leader && PhantomManager.isPhantom(leader))
+				{
+					// Phantom party (buffer party / LFP): stay in the party and travel to the leader's town instead of
+					// dropping out and farming alone, unbuffed, away from the buffer.
+					final String leaderTown = PhantomWorld.nearestTown(leader.getRace(), leader.getLevel(), leader.getX(), leader.getY());
+					final Location townLoc = PhantomConfig.TOWNS.get(leaderTown);
+					if ((townLoc != null) && (_player.calculateDistance2D(townLoc) > 3000) && !_player.isTeleporting())
+					{
+						_player.teleToLocation(townLoc.getX() + 60, townLoc.getY() + 60, townLoc.getZ(), false);
+					}
+					else
+					{
+						final Location leaderLoc = new Location(leader.getX(), leader.getY(), leader.getZ());
+						_walker.walkTo(leaderLoc);
+						_walker.update();
+					}
 				}
 				else
 				{
@@ -2123,7 +2183,9 @@ public class PhantomBrain
 	private void attack(org.l2jmobius.gameserver.entity.actor.Creature mob, boolean mystic)
 	{
 		// Pre-pull gate: never start a fight unbuffed / without shots or potions (defending against an attacker is allowed).
-		if ((mob instanceof Monster gateMob) && !gateMob.isAttackingNow() && (gateMob.getTarget() != _player) && !_player.isInCombat() && !safeFallbackPullAllowed(gateMob))
+		// The combat flag stays set for seconds after a kill, so it must not exempt the next pull: only a mob that is
+		// attacking this phantom (defence) may be fought while the gate is closed.
+		if ((mob instanceof Monster gateMob) && PhantomBuffEngine.gateAppliesToAttack(gateMob.getTarget() == _player, gateMob.isAttackingNow()) && !safeFallbackPullAllowed(gateMob))
 		{
 			releaseTarget();
 			return;

@@ -1156,10 +1156,15 @@ public final class PhantomClassQuestEngine
 		private boolean huntQuestMob(Player player, QuestDef def, Monster mob, long now)
 		{
 			// Pre-pull gate: quest mobs are fought buffed, with shots and potions, like any other hunt.
-			if (!mob.isAttackingNow() && (mob.getTarget() != player) && !player.isInCombat())
+			// Combat flag stays set between kills; only defence against a mob attacking us skips the gate.
+			if (org.l2jmobius.gameserver.custom.phantom.PhantomBuffEngine.gateAppliesToAttack(mob.getTarget() == player, mob.isAttackingNow()))
 			{
 				final org.l2jmobius.gameserver.custom.phantom.PhantomBuffEngine buffs = org.l2jmobius.gameserver.custom.phantom.PhantomBuffEngine.getInstance();
-				final org.l2jmobius.gameserver.custom.phantom.PhantomBuffEngine.PullBlock block = buffs.checkBeforePull(player);
+				org.l2jmobius.gameserver.custom.phantom.PhantomBuffEngine.PullBlock block = buffs.checkBeforePull(player);
+				if ((block == org.l2jmobius.gameserver.custom.phantom.PhantomBuffEngine.PullBlock.SHOTS) && !org.l2jmobius.gameserver.custom.phantom.PhantomBuffEngine.shotsRequired(player.getActiveWeaponItem() != null, def.requiresFistOrUnarmed()))
+				{
+					block = org.l2jmobius.gameserver.custom.phantom.PhantomBuffEngine.PullBlock.NONE; // unarmed (Orc Monk path): soulshots cannot be used
+				}
 				if (block != org.l2jmobius.gameserver.custom.phantom.PhantomBuffEngine.PullBlock.NONE)
 				{
 					if (buffs.maintainSelfBuffs(player))
@@ -1190,7 +1195,9 @@ public final class PhantomClassQuestEngine
 							org.l2jmobius.gameserver.custom.phantom.ai.PhantomSupplyManager.getInstance().ensureSuppliesAndEnableAutoShots(player, false);
 						}
 					}
-					if (buffs.checkBeforePull(player) != org.l2jmobius.gameserver.custom.phantom.PhantomBuffEngine.PullBlock.NONE)
+					final org.l2jmobius.gameserver.custom.phantom.PhantomBuffEngine.PullBlock again = buffs.checkBeforePull(player);
+					final boolean unarmedOk = (again == org.l2jmobius.gameserver.custom.phantom.PhantomBuffEngine.PullBlock.SHOTS) && !org.l2jmobius.gameserver.custom.phantom.PhantomBuffEngine.shotsRequired(player.getActiveWeaponItem() != null, def.requiresFistOrUnarmed());
+					if ((again != org.l2jmobius.gameserver.custom.phantom.PhantomBuffEngine.PullBlock.NONE) && !unarmedOk)
 					{
 						return true; // wait: no pull without buffs/supplies
 					}

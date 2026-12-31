@@ -880,7 +880,8 @@ public final class PhantomSideQuestEngine
 				return true;
 			}
 			// Same pre-pull gate as class quests and normal hunts: buffs, shots and potions; restock (sell loot) when broke.
-			if (!mob.isAttackingNow() && (mob.getTarget() != player) && !player.isInCombat())
+			// Combat flag stays set between kills; only defence against a mob attacking us skips the gate.
+			if (org.l2jmobius.gameserver.custom.phantom.PhantomBuffEngine.gateAppliesToAttack(mob.getTarget() == player, mob.isAttackingNow()))
 			{
 				final org.l2jmobius.gameserver.custom.phantom.PhantomBuffEngine buffs = org.l2jmobius.gameserver.custom.phantom.PhantomBuffEngine.getInstance();
 				if (buffs.checkBeforePull(player) != org.l2jmobius.gameserver.custom.phantom.PhantomBuffEngine.PullBlock.NONE)

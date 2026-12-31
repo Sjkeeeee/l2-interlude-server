@@ -1217,6 +1217,27 @@ public final class PhantomBuffEngine
 	/**
 	 * Pre-pull gate for a phantom. Also fixes what can be fixed on the spot: enables auto-shot, buys supplies is done in town.
 	 */
+	/**
+	 * Whether the pre-pull gate must be evaluated before attacking this mob. Only defence is exempt: the mob targets this
+	 * phantom and is attacking. The player's combat flag stays set for seconds after a kill and must not exempt the next pull.
+	 */
+	public static boolean gateAppliesToAttack(boolean mobTargetsSelf, boolean mobAttackingNow)
+	{
+		return !(mobTargetsSelf && mobAttackingNow);
+	}
+
+	/** Soulshots cannot be used unarmed; the Orc Monk path quest requires fighting unarmed, so SHOTS does not block there. */
+	public static boolean shotsRequired(boolean weaponEquipped, boolean questRequiresUnarmed)
+	{
+		return weaponEquipped || !questRequiresUnarmed;
+	}
+
+	/** A non-leader member of a phantom buffer party that is not following should go back to following the leader. */
+	public static boolean shouldResumePartyFollow(boolean inParty, boolean partyLeader, boolean following, boolean hasOwnTask, boolean leaderIsPhantom, boolean bufferParty)
+	{
+		return inParty && !partyLeader && !following && !hasOwnTask && leaderIsPhantom && bufferParty;
+	}
+
 	public PullBlock checkBeforePull(Player p)
 	{
 		if (!PhantomConfig.BUFF_SYSTEM_ENABLED || !PhantomConfig.NEVER_FIGHT_UNBUFFED || (p == null))
