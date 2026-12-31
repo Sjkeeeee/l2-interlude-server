@@ -32,6 +32,8 @@ import java.util.logging.Logger;
 
 import org.l2jmobius.commons.config.InterfaceConfig;
 import org.l2jmobius.commons.database.DatabaseFactory;
+import org.l2jmobius.commons.monitoring.Monitoring;
+import org.l2jmobius.gameserver.monitoring.GameMetrics;
 import org.l2jmobius.commons.network.ConnectionManager;
 import org.l2jmobius.commons.threads.ThreadPool;
 import org.l2jmobius.commons.time.TimeUtil;
@@ -460,6 +462,7 @@ public class GameServer
 		_connections = new ConnectionManager<>(gameAddress, GameClient::new, new GamePacketHandler());
 		
 		LoginServerThread.getInstance().start();
+		Monitoring.start(9401, GameMetrics::append);
 		
 		Toolkit.getDefaultToolkit().beep();
 	}

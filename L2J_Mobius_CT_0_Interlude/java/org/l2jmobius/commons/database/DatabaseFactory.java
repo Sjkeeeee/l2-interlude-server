@@ -31,6 +31,8 @@ import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
 
 import org.l2jmobius.commons.config.DatabaseConfig;
+import org.l2jmobius.commons.monitoring.Monitoring;
+import org.l2jmobius.commons.monitoring.PrometheusMetrics;
 
 /**
  * DatabaseFactory class using HikariCP for connection pooling.<br>
@@ -258,7 +260,7 @@ public class DatabaseFactory
 	 */
 	public static void discardConnection(Connection connection)
 	{
-		DATABASE_POOL.evictConnection(connection);
+		DATABASE_POOL.evictConnection(JdbcTiming.original(connection));
 	}
 
 	/**
@@ -275,12 +277,28 @@ public class DatabaseFactory
 
 		try
 		{
-			return pool.getConnection();
+			final Connection connection = pool.getConnection();
+			return Monitoring.isEnabled() ? JdbcTiming.wrap(connection) : connection;
 		}
 		catch (SQLException e)
 		{
 			LOGGER.log(Level.SEVERE, "Database: Could not get a connection.", e);
 			throw new RuntimeException("Unable to obtain a database connection.", e);
+		}
+	}
+
+	public static void appendMetrics(PrometheusMetrics metrics)
+	{
+		final HikariDataSource pool = DATABASE_POOL;
+		final var stats = (pool == null) || pool.isClosed() ? null : pool.getHikariPoolMXBean();
+		if (stats != null)
+		{
+			final String name = "l2dex_db_pool_connections";
+			metrics.type(name, "gauge");
+			metrics.sample(name, "{state=\"active\"}", stats.getActiveConnections());
+			metrics.sample(name, "{state=\"idle\"}", stats.getIdleConnections());
+			metrics.sample(name, "{state=\"total\"}", stats.getTotalConnections());
+			metrics.gauge("l2dex_db_pool_waiting_threads", stats.getThreadsAwaitingConnection());
 		}
 	}
 

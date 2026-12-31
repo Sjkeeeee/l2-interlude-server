@@ -36,6 +36,7 @@ import org.l2jmobius.commons.config.DatabaseConfig;
 import org.l2jmobius.commons.config.InterfaceConfig;
 import org.l2jmobius.commons.database.DatabaseBackup;
 import org.l2jmobius.commons.database.DatabaseFactory;
+import org.l2jmobius.commons.monitoring.Monitoring;
 import org.l2jmobius.commons.network.ConnectionManager;
 import org.l2jmobius.commons.threads.ThreadPool;
 import org.l2jmobius.loginserver.config.LoginConfig;
@@ -97,6 +98,7 @@ public class LoginServer
 		initializeSecurityAndBans();
 		configureScheduledRestart();
 		initializeNetworkListeners();
+		Monitoring.start(9402, metrics -> metrics.gauge("l2dex_login_authenticated_clients", LoginController.getInstance().getAuthenticatedClientCount()));
 	}
 	
 	/**

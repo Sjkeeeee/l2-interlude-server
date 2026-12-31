@@ -31,6 +31,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.logging.Logger;
 
 import org.l2jmobius.commons.config.ThreadConfig;
+import org.l2jmobius.commons.monitoring.PrometheusMetrics;
 import org.l2jmobius.commons.util.StringUtil;
 import org.l2jmobius.commons.util.TraceUtil;
 
@@ -215,6 +216,25 @@ public class ThreadPool
 		return delay;
 	}
 	
+	public static void appendMetrics(PrometheusMetrics metrics)
+	{
+		metrics.type("l2dex_thread_pool_threads", "gauge");
+		metrics.type("l2dex_thread_pool_queued_tasks", "gauge");
+		appendPool(metrics, "scheduled_high", HIGH_PRIORITY_SCHEDULED_POOL);
+		appendPool(metrics, "scheduled", SCHEDULED_POOL);
+		appendPool(metrics, "instant", INSTANT_POOL);
+	}
+
+	private static void appendPool(PrometheusMetrics metrics, String id, ThreadPoolExecutor executor)
+	{
+		if (executor != null)
+		{
+			metrics.sample("l2dex_thread_pool_threads", "{pool=\"" + id + "\",state=\"active\"}", executor.getActiveCount());
+			metrics.sample("l2dex_thread_pool_threads", "{pool=\"" + id + "\",state=\"total\"}", executor.getPoolSize());
+			metrics.sample("l2dex_thread_pool_queued_tasks", "{pool=\"" + id + "\"}", executor.getQueue().size());
+		}
+	}
+
 	/**
 	 * Shutdown thread pooling system correctly.
 	 */
