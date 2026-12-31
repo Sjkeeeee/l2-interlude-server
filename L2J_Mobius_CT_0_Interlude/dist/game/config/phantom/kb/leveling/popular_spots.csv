@@ -1,0 +1,918 @@
+Уровни (ориентир),Локация / спот,"Цели (имя, lv, ID)",Координаты примера,EXP за цель (XML),Роль/доступ,"Людность x1 (оценка, не замер)",Основание оценки,Опасности,RB рядом / зона,Город / путь,Данные и версия,Источники
+1–5,Talking Island Monsters / Окрестности Talking Island Village,Elpy (ур. 1; ID 20432; ANIMAL; агр Нет); Bearded Keltir (ур. 1; ID 20481; ANIMAL; агр Нет); Elder Keltir (ур. 3; ID 20544; ANIMAL; агр Нет),Граница X Y -80564 243886; Z -3821…-3371; gludio32_1725_02,35,Стартовый соло; квесты; точный класс ?,Высокая на свежем старте?,"Гипотеза: стартовые зоны привязаны к расе, гайды советуют оставаться до 15–19. Без замера конкретного сервера.",Агр цели: Нет; PK-частота ?; не атаковать чужую цель.,? (нет фиксированного РБ в 3k от примера; остальная зона не проверена),Talking Island Village (ближайший по карте; ТП ?),"XML: spawns/TalkingIsland/TalkingIslandMonsters.xml / gludio32_1725_02; граница полигона, не маршрут и не гарантированный XYZ","1. L2Dex: 20400-20499.xml
+2. L2Dex: TalkingIslandMonsters.xml
+3. L2Dex: 20500-20599.xml
+4. l2place.com: elpy
+5. la2wiki.com: 1-9
+6. l2.info: leveling
+7. l2interlude.com: leveling-guide
+8. l2.muplatas2.com: leveling-guide-interlude
+9. L2Dex: NpcTemplate.java
+10. L2Dex: raidboss_spawnlist.sql"
+1–5,Dark Elf Starting / Shilen's Garden,Young Brown Keltir (ур. 1; ID 20529; ANIMAL; агр Нет); Elder Brown Keltir (ур. 3; ID 20536; ANIMAL; агр Нет),Граница X Y 25541 11582; Z -3841…-3341; oren23_2018_03,35,Стартовый соло (воин/маг — общий маршрут); оптимальный класс ?,Высокая на свежем старте?,"Гипотеза: стартовые зоны привязаны к расе, гайды советуют оставаться до 15–19. Без замера конкретного сервера.",Агр цели: Нет; PK-частота ?; не атаковать чужую цель.,? (нет фиксированного РБ в 3k от примера; остальная зона не проверена),Dark Elf Village (ближайший по карте; ТП ?),"XML: spawns/DarkElfTerritory/DarkElfStarting.xml / oren23_2018_03; граница полигона, не маршрут и не гарантированный XYZ","1. L2Dex: 20500-20599.xml
+2. L2Dex: DarkElfStarting.xml
+3. l2place.com: young-brown-keltir
+4. la2wiki.com: 1-9
+5. l2.info: leveling
+6. l2interlude.com: leveling-guide
+7. l2.muplatas2.com: leveling-guide-interlude
+8. L2Dex: NpcTemplate.java
+9. L2Dex: raidboss_spawnlist.sql"
+1–5,Elven Starting / Shadow of the Mother Tree,Young Red Keltir (ур. 1; ID 20530; ANIMAL; агр Нет); Red Keltir (ур. 2; ID 20534; ANIMAL; агр Нет); Elder Red Keltir (ур. 3; ID 20537; ANIMAL; агр Нет),Граница X Y 54168 40008; Z -3740…-3440; oren02_2119_02,35,Стартовый соло (воин/маг — общий маршрут); оптимальный класс ?,Высокая на свежем старте?,"Гипотеза: стартовые зоны привязаны к расе, гайды советуют оставаться до 15–19. Без замера конкретного сервера.",Агр цели: Нет; PK-частота ?; не атаковать чужую цель.,? (нет фиксированного РБ в 3k от примера; остальная зона не проверена),Elven Village (ближайший по карте; ТП ?),"XML: spawns/ElvenTerritory/ElvenStarting.xml / oren02_2119_02; граница полигона, не маршрут и не гарантированный XYZ","1. L2Dex: 20500-20599.xml
+2. L2Dex: ElvenStarting.xml
+3. l2place.com: young-red-keltir
+4. la2wiki.com: 1-9
+5. l2.info: leveling
+6. l2interlude.com: leveling-guide
+7. l2.muplatas2.com: leveling-guide-interlude
+8. L2Dex: NpcTemplate.java
+9. L2Dex: raidboss_spawnlist.sql"
+1–5,Orc Starting / Окрестности Orc Village,Young Prairie Keltir (ур. 1; ID 20531; ANIMAL; агр Нет); Prairie Keltir (ур. 2; ID 20535; ANIMAL; агр Нет); Elder Prairie Keltir (ур. 3; ID 20538; ANIMAL; агр Нет),Граница X Y -51344 -113300; Z -388…-88; lyonn07_18_14_01,35,Стартовый соло (воин/маг — общий маршрут); оптимальный класс ?,Высокая на свежем старте?,"Гипотеза: стартовые зоны привязаны к расе, гайды советуют оставаться до 15–19. Без замера конкретного сервера.",Агр цели: Нет; PK-частота ?; не атаковать чужую цель.,? (нет фиксированного РБ в 3k от примера; остальная зона не проверена),Orc Village (ближайший по карте; ТП ?),"XML: spawns/OrcTerritory/OrcStarting.xml / lyonn07_18_14_01; граница полигона, не маршрут и не гарантированный XYZ","1. L2Dex: 20500-20599.xml
+2. L2Dex: OrcStarting.xml
+3. l2place.com: young-prairie-keltir
+4. la2wiki.com: 1-9
+5. l2.info: leveling
+6. l2interlude.com: leveling-guide
+7. l2.muplatas2.com: leveling-guide-interlude
+8. L2Dex: NpcTemplate.java
+9. L2Dex: raidboss_spawnlist.sql"
+1–5,Dwarven Starting / Mining Zone Passage,Longtail Keltir (ур. 2; ID 20533; ANIMAL; агр Нет); Elder Longtail Keltir (ур. 3; ID 20539; ANIMAL; агр Нет),Граница X Y 115448 -176280; Z -1064…-464; schttgart07_2312_06,70,Стартовый соло (воин/маг — общий маршрут); оптимальный класс ?,Высокая на свежем старте?,"Гипотеза: стартовые зоны привязаны к расе, гайды советуют оставаться до 15–19. Без замера конкретного сервера.",Агр цели: Нет; PK-частота ?; не атаковать чужую цель.,? (нет фиксированного РБ в 3k от примера; остальная зона не проверена),Dwarven Village (ближайший по карте; ТП ?),"XML: spawns/DwarvenTerritory/DwarvenStarting.xml / schttgart07_2312_06; граница полигона, не маршрут и не гарантированный XYZ","1. L2Dex: 20500-20599.xml
+2. L2Dex: DwarvenStarting.xml
+3. l2place.com: longtail-keltir
+4. la2wiki.com: 1-9
+5. l2.info: leveling
+6. l2interlude.com: leveling-guide
+7. l2.muplatas2.com: leveling-guide-interlude
+8. L2Dex: NpcTemplate.java
+9. L2Dex: raidboss_spawnlist.sql"
+6–10,Talking Island Monsters / Eastern Territory,Orc Grunt (ур. 7; ID 20131; HUMANOID; агр Нет); Orc Archer (ур. 8; ID 20006; HUMANOID; агр Нет); Goblin Scout (ур. 8; ID 20326; HUMANOID; агр Нет); Werewolf (ур. 9; ID 20132; HUMANOID; агр Нет),Граница X Y -95068 233416; Z -3780…-3280; gludio31_1725_25,249,Стартовый соло; квесты; точный класс ?,Высокая на свежем старте?,"Гипотеза: стартовые зоны привязаны к расе, гайды советуют оставаться до 15–19. Без замера конкретного сервера.",Агр цели: Нет; PK-частота ?; не атаковать чужую цель.,? (нет фиксированного РБ в 3k от примера; остальная зона не проверена),Talking Island Village (ближайший по карте; ТП ?),"XML: spawns/TalkingIsland/TalkingIslandMonsters.xml / gludio31_1725_25; граница полигона, не маршрут и не гарантированный XYZ","1. L2Dex: 20100-20199.xml
+2. L2Dex: TalkingIslandMonsters.xml
+3. L2Dex: 20000-20099.xml
+4. L2Dex: 20300-20399.xml
+5. l2place.com: orc-grunt
+6. la2wiki.com: 1-9
+7. l2.info: leveling
+8. l2interlude.com: leveling-guide
+9. l2.muplatas2.com: leveling-guide-interlude
+10. L2Dex: NpcTemplate.java
+11. L2Dex: raidboss_spawnlist.sql"
+6–10,Dark Elf Starting / Shilen Temple,Imp Elder (ур. 7; ID 20005; FAIRY; агр Нет); Goblin (ур. 5; ID 20003; HUMANOID; агр Нет); Imp (ур. 6; ID 20004; FAIRY; агр Нет),Граница X Y 27578 4375; Z -3813…-3313; oren23_2018_07,249,Соло маг (пониженная M.Def. по гайду),Высокая на свежем старте?,"Гипотеза: стартовые зоны привязаны к расе, гайды советуют оставаться до 15–19. Без замера конкретного сервера.",Агр цели: Нет; PK-частота ?; не атаковать чужую цель.,? (нет фиксированного РБ в 3k от примера; остальная зона не проверена),Dark Elf Village (ближайший по карте; ТП ?),"XML: spawns/DarkElfTerritory/DarkElfStarting.xml / oren23_2018_07; граница полигона, не маршрут и не гарантированный XYZ","1. L2Dex: 20000-20099.xml
+2. L2Dex: DarkElfStarting.xml
+3. l2place.com: imp-elder
+4. la2wiki.com: 1-9
+5. l2.info: leveling
+6. wiki.lineage2.ms: leveling
+7. l2interlude.com: leveling-guide
+8. l2.muplatas2.com: leveling-guide-interlude
+9. L2Dex: NpcTemplate.java
+10. L2Dex: raidboss_spawnlist.sql"
+6–10,Elven Starting / Окрестности Elven Village,Kaboo Orc Grunt (ур. 7; ID 20470; HUMANOID; агр Нет); Green Dryad (ур. 8; ID 20336; FAIRY; агр Нет); Kaboo Orc Archer (ур. 8; ID 20469; HUMANOID; агр Нет),Граница X Y 42372 59392; Z -3788…-3488; oren04_2119_22,249,Стартовый соло (воин/маг — общий маршрут); оптимальный класс ?,Высокая на свежем старте?,"Гипотеза: стартовые зоны привязаны к расе, гайды советуют оставаться до 15–19. Без замера конкретного сервера.",Агр цели: Нет; PK-частота ?; не атаковать чужую цель.,? (нет фиксированного РБ в 3k от примера; остальная зона не проверена),Elven Village (ближайший по карте; ТП ?),"XML: spawns/ElvenTerritory/ElvenStarting.xml / oren04_2119_22; граница полигона, не маршрут и не гарантированный XYZ","1. L2Dex: 20400-20499.xml
+2. L2Dex: ElvenStarting.xml
+3. L2Dex: 20300-20399.xml
+4. l2place.com: kaboo-orc-grunt
+5. la2wiki.com: 1-9
+6. l2.info: leveling
+7. l2interlude.com: leveling-guide
+8. l2.muplatas2.com: leveling-guide-interlude
+9. L2Dex: NpcTemplate.java
+10. L2Dex: raidboss_spawnlist.sql"
+6–10,Orc Starting / Valley of Heroes,Rakeclaw Imp Hunter (ур. 7; ID 20312; FAIRY; агр Нет); Mountain Fungus (ур. 8; ID 20365; PLANT; агр Нет),Граница X Y -29420 -125668; Z -2592…-1842; lyonn08_1914_03,249,Стартовый соло (воин/маг — общий маршрут); оптимальный класс ?,Высокая на свежем старте?,"Гипотеза: стартовые зоны привязаны к расе, гайды советуют оставаться до 15–19. Без замера конкретного сервера.",Агр цели: Нет; PK-частота ?; не атаковать чужую цель.,? (нет фиксированного РБ в 3k от примера; остальная зона не проверена),Orc Village (ближайший по карте; ТП ?),"XML: spawns/OrcTerritory/OrcStarting.xml / lyonn08_1914_03; граница полигона, не маршрут и не гарантированный XYZ","1. L2Dex: 20300-20399.xml
+2. L2Dex: OrcStarting.xml
+3. l2place.com: rakeclaw-imp-hunter
+4. la2wiki.com: 1-9
+5. l2.info: leveling
+6. l2interlude.com: leveling-guide
+7. l2.muplatas2.com: leveling-guide-interlude
+8. L2Dex: NpcTemplate.java
+9. L2Dex: raidboss_spawnlist.sql"
+6–10,Dwarven Starting / Окрестности Dwarven Village,Utuku Orc Grunt (ур. 7; ID 20448; HUMANOID; агр Нет); Black Timber Wolf (ур. 6; ID 20318; ANIMAL; агр Нет),Граница X Y 124844 -180344; Z -1620…-1020; schttgart07_2312_21,249,Стартовый соло (воин/маг — общий маршрут); оптимальный класс ?,Высокая на свежем старте?,"Гипотеза: стартовые зоны привязаны к расе, гайды советуют оставаться до 15–19. Без замера конкретного сервера.",Агр цели: Нет; PK-частота ?; не атаковать чужую цель.,? (нет фиксированного РБ в 3k от примера; остальная зона не проверена),Dwarven Village (ближайший по карте; ТП ?),"XML: spawns/DwarvenTerritory/DwarvenStarting.xml / schttgart07_2312_21; граница полигона, не маршрут и не гарантированный XYZ","1. L2Dex: 20400-20499.xml
+2. L2Dex: DwarvenStarting.xml
+3. L2Dex: 20300-20399.xml
+4. l2place.com: utuku-orc-grunt
+5. la2wiki.com: 1-9
+6. l2.info: leveling
+7. l2interlude.com: leveling-guide
+8. l2.muplatas2.com: leveling-guide-interlude
+9. L2Dex: NpcTemplate.java
+10. L2Dex: raidboss_spawnlist.sql"
+11–15,Near Dwarven Town / Abandoned Coal Mines,Darkstone Golem (ур. 13; ID 20346; CONSTRUCT; агр Нет); Mineshaft Bat (ур. 11; ID 20330; ANIMAL; агр Нет); Monster Eye Tracker (ур. 10; ID 20331; CONSTRUCT; агр Нет); Akaste Bone Archer (ур. 14; ID 20423; UNDEAD; агр Нет),Фикс.: 136384 -174269 -1777; 24_12,545,Стартовый соло (воин/маг — общий маршрут); оптимальный класс ?,Высокая на свежем старте?,"Гипотеза: стартовые зоны привязаны к расе, гайды советуют оставаться до 15–19. Без замера конкретного сервера.",Агр цели: Нет; PK-частота ?; не атаковать чужую цель.,? (нет фиксированного РБ в 3k от примера; остальная зона не проверена),Dwarven Village (ближайший по карте; ТП ?),XML: spawns/Others/24_12.xml / 24_12; принадлежность названной подзоне ? (общий геотайл),"1. L2Dex: 20300-20399.xml
+2. L2Dex: 24_12.xml
+3. L2Dex: 20400-20499.xml
+4. l2place.com: darkstone-golem
+5. la2wiki.com: 10-19
+6. l2.info: leveling
+7. l2interlude.com: leveling-guide
+8. l2.muplatas2.com: leveling-guide-interlude
+9. L2Dex: NpcTemplate.java
+10. L2Dex: raidboss_spawnlist.sql"
+11–15,Elven Starting / Elven Forest,Dryad Elder (ур. 14; ID 20019; FAIRY; агр Нет); Crimson Spider (ур. 15; ID 20460; BUG; агр Да); Hook Spider (ур. 16; ID 20308; BUG; агр Нет),Граница X Y 6464 49776; Z -3776…-3376; oren04_2019_15,498,Стартовый соло (воин/маг — общий маршрут); оптимальный класс ?,Высокая на свежем старте?,"Гипотеза: стартовые зоны привязаны к расе, гайды советуют оставаться до 15–19. Без замера конкретного сервера.",Агр цели: Нет; PK-частота ?; не атаковать чужую цель.,? (нет фиксированного РБ в 3k от примера; остальная зона не проверена),Elven Village (ближайший по карте; ТП ?),"XML: spawns/ElvenTerritory/ElvenStarting.xml / oren04_2019_15; граница полигона, не маршрут и не гарантированный XYZ","1. L2Dex: 20000-20099.xml
+2. L2Dex: ElvenStarting.xml
+3. L2Dex: 20400-20499.xml
+4. L2Dex: 20300-20399.xml
+5. l2place.com: dryad-elder
+6. la2wiki.com: 10-19
+7. l2.info: leveling
+8. l2interlude.com: leveling-guide
+9. l2.muplatas2.com: leveling-guide-interlude
+10. L2Dex: NpcTemplate.java
+11. L2Dex: raidboss_spawnlist.sql"
+11–15,Talking Island Monsters / Western Territory,Stone Golem (ур. 13; ID 20016; CONSTRUCT; агр Нет); Crasher (ур. 14; ID 20101; CONSTRUCT; агр Нет),Граница X Y -100147 212767; Z -3435…-2835; gludio31_1624_03,654,Стартовый соло (воин/маг — общий маршрут); оптимальный класс ?,Высокая на свежем старте?,"Гипотеза: стартовые зоны привязаны к расе, гайды советуют оставаться до 15–19. Без замера конкретного сервера.",Агр цели: Нет; PK-частота ?; не атаковать чужую цель.,? (нет фиксированного РБ в 3k от примера; остальная зона не проверена),Talking Island Village (ближайший по карте; ТП ?),"XML: spawns/TalkingIsland/TalkingIslandMonsters.xml / gludio31_1624_03; граница полигона, не маршрут и не гарантированный XYZ","1. L2Dex: 20000-20099.xml
+2. L2Dex: TalkingIslandMonsters.xml
+3. L2Dex: 20100-20199.xml
+4. l2place.com: stone-golem
+5. la2wiki.com: 10-19
+6. l2.info: leveling
+7. l2interlude.com: leveling-guide
+8. l2.muplatas2.com: leveling-guide-interlude
+9. L2Dex: NpcTemplate.java
+10. L2Dex: raidboss_spawnlist.sql"
+11–15,Near Darkelven Town / School of Dark Arts,Skeleton Hunter Archer (ур. 13; ID 20518; UNDEAD; агр Нет); Misery Skeleton (ур. 14; ID 20022; UNDEAD; агр Да); Cave Spider (ур. 15; ID 20348; BUG; агр Нет); Cave Bat (ур. 13; ID 20349; ANIMAL; агр Нет),Фикс.: -50632 53187 -4888; 18_19,397,Стартовый соло (воин/маг — общий маршрут); оптимальный класс ?,Высокая на свежем старте?,"Гипотеза: стартовые зоны привязаны к расе, гайды советуют оставаться до 15–19. Без замера конкретного сервера.",Агр цели: Нет; PK-частота ?; не атаковать чужую цель.,? (нет фиксированного РБ в 3k от примера; остальная зона не проверена),Dark Elf Village (ближайший по карте; ТП ?),XML: spawns/Others/18_19.xml / 18_19; принадлежность названной подзоне ? (общий геотайл),"1. L2Dex: 20500-20599.xml
+2. L2Dex: 18_19.xml
+3. L2Dex: 20000-20099.xml
+4. L2Dex: 20300-20399.xml
+5. l2place.com: skeleton-hunter-archer
+6. la2wiki.com: 10-19
+7. l2.info: leveling
+8. l2interlude.com: leveling-guide
+9. l2.muplatas2.com: leveling-guide-interlude
+10. L2Dex: NpcTemplate.java
+11. L2Dex: raidboss_spawnlist.sql"
+11–15,Near Orc Town / Cave of Trials,Grave Keeper (ур. 13; ID 20368; CONSTRUCT; агр Нет); Slave Skeleton (ур. 12; ID 20340; UNDEAD; агр Да); Evil Eye Watcher (ур. 10; ID 20427; CONSTRUCT; агр Нет); Crypt Horror (ур. 15; ID 20491; UNDEAD; агр Да),Фикс.: 12962 -110450 -3481; 20_14,545,Стартовый соло (воин/маг — общий маршрут); оптимальный класс ?,Высокая на свежем старте?,"Гипотеза: стартовые зоны привязаны к расе, гайды советуют оставаться до 15–19. Без замера конкретного сервера.",Агр цели: Нет; PK-частота ?; не атаковать чужую цель.,? (нет фиксированного РБ в 3k от примера; остальная зона не проверена),Orc Village (ближайший по карте; ТП ?),XML: spawns/Others/20_14.xml / 20_14; принадлежность названной подзоне ? (общий геотайл),"1. L2Dex: 20300-20399.xml
+2. L2Dex: 20_14.xml
+3. L2Dex: 20400-20499.xml
+4. l2place.com: grave-keeper
+5. la2wiki.com: 10-19
+6. l2.info: leveling
+7. l2interlude.com: leveling-guide
+8. l2.muplatas2.com: leveling-guide-interlude
+9. L2Dex: NpcTemplate.java
+10. L2Dex: raidboss_spawnlist.sql"
+16–20,Near Gludin Castle Town / Abandoned Camp,Ol Mahum Novice (ур. 17; ID 20782; HUMANOID; агр Да),Фикс.: -50145 151922 -2790; 18_22,618,Соло/квесты до 1-й профы; класс ?,Высокая на свежем старте?,"Гипотеза: стартовые зоны привязаны к расе, гайды советуют оставаться до 15–19. Без замера конкретного сервера.",Агр цели: Да (дефолт true; радиус 1000); лагерь Ol Mahum; не цеплять группу; PK-частота ?; не атаковать чужую цель.,? (нет фиксированного РБ в 3k от примера; остальная зона не проверена),Gludin Village (ближайший по карте; ТП ?),XML: spawns/Others/18_22.xml / 18_22; принадлежность названной подзоне ? (общий геотайл),"1. L2Dex: 20700-20799.xml
+2. L2Dex: 18_22.xml
+3. l2place.com: ol-mahum-novice
+4. la2wiki.com: 10-19
+5. l2.info: leveling
+6. l2interlude.com: leveling-guide
+7. l2.muplatas2.com: leveling-guide-interlude
+8. L2Dex: NpcTemplate.java
+9. L2Dex: raidboss_spawnlist.sql"
+16–20,Near Gludin Castle Town / Fellmere Harvesting Grounds,Felim Lizardman Warrior (ур. 17; ID 20014; HUMANOID; агр Нет); Arachnid Tracker (ур. 19; ID 20043; BUG; агр Да); Ratman Hunter (ур. 18; ID 20358; HUMANOID; агр Нет),Фикс.: -70370 105549 -3856; 17_21,605,Соло/квесты до 1-й профы; класс ?,Высокая на свежем старте?,"Гипотеза: стартовые зоны привязаны к расе, гайды советуют оставаться до 15–19. Без замера конкретного сервера.",Агр цели: Нет; PK-частота ?; не атаковать чужую цель.,? (нет фиксированного РБ в 3k от примера; остальная зона не проверена),Gludin Village (ближайший по карте; ТП ?),XML: spawns/Others/17_21.xml / 17_21; принадлежность названной подзоне ? (общий геотайл),"1. L2Dex: 20000-20099.xml
+2. L2Dex: 17_21.xml
+3. L2Dex: 20300-20399.xml
+4. l2place.com: felim-lizardman-warrior
+5. la2wiki.com: 10-19
+6. l2.info: leveling
+7. l2interlude.com: leveling-guide
+8. l2.muplatas2.com: leveling-guide-interlude
+9. L2Dex: NpcTemplate.java
+10. L2Dex: raidboss_spawnlist.sql"
+16–20,Near Gludio Castle Town / Ruins of Agony,Tracker Skeleton Leader (ур. 18; ID 20042; UNDEAD; агр Да); Ruin Zombie Leader (ур. 16; ID 20029; UNDEAD; агр Нет); Tracker Skeleton (ур. 17; ID 20035; UNDEAD; агр Нет); Skeleton Scout (ур. 19; ID 20045; UNDEAD; агр Нет),Фикс.: -58851 117350 -3352; 18_21,652,Соло/квесты до 1-й профы; класс ?,Высокая на свежем старте?,"Гипотеза: стартовые зоны привязаны к расе, гайды советуют оставаться до 15–19. Без замера конкретного сервера.",Агр цели: Да (дефолт true; радиус 1000); PK-частота ?; не атаковать чужую цель.,? (нет фиксированного РБ в 3k от примера; остальная зона не проверена),Town of Gludio (ближайший по карте; ТП ?),XML: spawns/Others/18_21.xml / 18_21; принадлежность названной подзоне ? (общий геотайл),"1. L2Dex: 20000-20099.xml
+2. L2Dex: 18_21.xml
+3. l2place.com: tracker-skeleton-leader
+4. la2wiki.com: 10-19
+5. l2.info: leveling
+6. l2interlude.com: leveling-guide
+7. l2.muplatas2.com: leveling-guide-interlude
+8. L2Dex: NpcTemplate.java
+9. L2Dex: raidboss_spawnlist.sql"
+16–20,Near Dwarven Town / Abandoned Coal Mines,Boogle Ratman Leader (ур. 18; ID 20390; HUMANOID; агр Нет); Corpse Candle (ур. 17; ID 20483; CONSTRUCT; агр Нет); Pitchstone Golem (ур. 19; ID 20511; CONSTRUCT; агр Нет); Ore Bat (ур. 17; ID 20541; ANIMAL; агр Нет),Фикс.: 142089 -176678 336; 24_12,533,Соло/квесты до 1-й профы; класс ?,Высокая на свежем старте?,"Гипотеза: стартовые зоны привязаны к расе, гайды советуют оставаться до 15–19. Без замера конкретного сервера.",Агр цели: Нет; PK-частота ?; не атаковать чужую цель.,? (нет фиксированного РБ в 3k от примера; остальная зона не проверена),Dwarven Village (ближайший по карте; ТП ?),XML: spawns/Others/24_12.xml / 24_12; принадлежность названной подзоне ? (общий геотайл),"1. L2Dex: 20300-20399.xml
+2. L2Dex: 24_12.xml
+3. L2Dex: 20400-20499.xml
+4. L2Dex: 20500-20599.xml
+5. l2place.com: boogle-ratman-leader
+6. la2wiki.com: 10-19
+7. l2.info: leveling
+8. l2interlude.com: leveling-guide
+9. l2.muplatas2.com: leveling-guide-interlude
+10. L2Dex: NpcTemplate.java
+11. L2Dex: raidboss_spawnlist.sql"
+16–19,Talking Island Monsters / Пауки,Blade Spider (ур. 17; ID 20108; BUG; агр Да); Talon Spider (ур. 16; ID 20106; BUG; агр Нет),Граница X Y -113649 247332; Z -3325…-2825; gludio31_1625_14,618,Кандидат,Высокая на свежем старте?,"Гипотеза: стартовые зоны привязаны к расе, гайды советуют оставаться до 15–19. Без замера конкретного сервера.",Агр цели: Да (дефолт true; радиус 1000); PK-частота ?; не атаковать чужую цель.,? (нет фиксированного РБ в 3k от примера; остальная зона не проверена),Talking Island Village,"XML: spawns/TalkingIsland/TalkingIslandMonsters.xml / gludio31_1625_14; граница полигона, не маршрут и не гарантированный XYZ","1. L2Dex: 20100-20199.xml
+2. L2Dex: TalkingIslandMonsters.xml
+3. linedia.ru: gde-kachatsya-1-19
+4. l2interlude.com: leveling-guide
+5. l2.muplatas2.com: leveling-guide-interlude
+6. L2Dex: NpcTemplate.java
+7. L2Dex: raidboss_spawnlist.sql"
+16–19,Elven Starting / Elven Forest,Lirein (ур. 18; ID 20036; ELEMENTAL; агр Да); Pincer Spider (ур. 17; ID 20466; BUG; агр Да); Hook Spider (ур. 16; ID 20308; BUG; агр Нет),Граница X Y 6352 55148; Z -3792…-3192; oren04_2019_14,652,Кандидат,Высокая на свежем старте?,"Гипотеза: стартовые зоны привязаны к расе, гайды советуют оставаться до 15–19. Без замера конкретного сервера.",Агр цели: Да (дефолт true; радиус 1000); PK-частота ?; не атаковать чужую цель.,? (нет фиксированного РБ в 3k от примера; остальная зона не проверена),Elven Village,"XML: spawns/ElvenTerritory/ElvenStarting.xml / oren04_2019_14; граница полигона, не маршрут и не гарантированный XYZ","1. L2Dex: 20000-20099.xml
+2. L2Dex: ElvenStarting.xml
+3. L2Dex: 20400-20499.xml
+4. L2Dex: 20300-20399.xml
+5. linedia.ru: gde-kachatsya-1-19
+6. l2interlude.com: leveling-guide
+7. l2.muplatas2.com: leveling-guide-interlude
+8. L2Dex: NpcTemplate.java
+9. L2Dex: raidboss_spawnlist.sql"
+16–19,Orc Starting / Окрестности Orc Village,Kasha Blade Spider (ур. 17; ID 20478; BUG; агр Нет); Kasha Bear (ур. 15; ID 20479; ANIMAL; агр Да); Kasha Fang Spider (ур. 16; ID 20476; BUG; агр Нет),Граница X Y 25712 -128236; Z -956…-406; lyonn08_2014_10,666,Кандидат,Высокая на свежем старте?,"Гипотеза: стартовые зоны привязаны к расе, гайды советуют оставаться до 15–19. Без замера конкретного сервера.",Агр цели: Нет; PK-частота ?; не атаковать чужую цель.,? (нет фиксированного РБ в 3k от примера; остальная зона не проверена),Orc Village,"XML: spawns/OrcTerritory/OrcStarting.xml / lyonn08_2014_10; граница полигона, не маршрут и не гарантированный XYZ","1. L2Dex: 20400-20499.xml
+2. L2Dex: OrcStarting.xml
+3. linedia.ru: gde-kachatsya-1-19
+4. l2interlude.com: leveling-guide
+5. l2.muplatas2.com: leveling-guide-interlude
+6. L2Dex: NpcTemplate.java
+7. L2Dex: raidboss_spawnlist.sql"
+16–19,Dwarven Starting / Окрестности Dwarven Village,Plunder Tarantula (ур. 17; ID 20508; BUG; агр Да); Twink Puma (ур. 15; ID 20502; BEAST; агр Да); Hunter Tarantula (ур. 16; ID 20403; BUG; агр Нет),Граница X Y 140296 -202552; Z -3700…-2700; schttgart08_2411_07,618,Кандидат,Высокая на свежем старте?,"Гипотеза: стартовые зоны привязаны к расе, гайды советуют оставаться до 15–19. Без замера конкретного сервера.",Агр цели: Да (дефолт true; радиус 1000); PK-частота ?; не атаковать чужую цель.,? (нет фиксированного РБ в 3k от примера; остальная зона не проверена),Dwarven Village,"XML: spawns/DwarvenTerritory/DwarvenStarting.xml / schttgart08_2411_07; граница полигона, не маршрут и не гарантированный XYZ","1. L2Dex: 20500-20599.xml
+2. L2Dex: DwarvenStarting.xml
+3. L2Dex: 20400-20499.xml
+4. linedia.ru: gde-kachatsya-1-19
+5. l2interlude.com: leveling-guide
+6. l2.muplatas2.com: leveling-guide-interlude
+7. L2Dex: NpcTemplate.java
+8. L2Dex: raidboss_spawnlist.sql"
+16–19,Near Darkelven Town / Подземная зона; точное название ?,Tainted Zombie (ур. 18; ID 20041; UNDEAD; агр Нет); Omen Beast (ур. 17; ID 20031; BEAST; агр Нет); Stink Zombie (ур. 19; ID 20046; UNDEAD; агр Нет); Lesser Succubus (ур. 20; ID 20048; DEMONIC; агр Да),Фикс.: -50777 45264 -5400; 18_19,754,Кандидат,Высокая на свежем старте?,"Гипотеза: стартовые зоны привязаны к расе, гайды советуют оставаться до 15–19. Без замера конкретного сервера.",Агр цели: Нет; PK-частота ?; не атаковать чужую цель.,? (нет фиксированного РБ в 3k от примера; остальная зона не проверена),Dark Elf Village,XML: spawns/Others/18_19.xml / 18_19; принадлежность названной подзоне ? (общий геотайл),"1. L2Dex: 20000-20099.xml
+2. L2Dex: 18_19.xml
+3. linedia.ru: gde-kachatsya-1-19
+4. l2interlude.com: leveling-guide
+5. l2.muplatas2.com: leveling-guide-interlude
+6. L2Dex: NpcTemplate.java
+7. L2Dex: raidboss_spawnlist.sql"
+21–25,Necropolis of Sacrifice,Gigant Slave (ур. 21; ID 21187; DIVINE; агр Нет); Hallowed Watchman (ур. 20; ID 21208; UNDEAD; агр Нет); Hallowed Seer (ур. 22; ID 21209; UNDEAD; агр Да); Lith Scout (ур. 21; ID 21166; DEMONIC; агр Нет),Граница X Y -43330 209922; Z -5121…-4971; ssq01_1824_ssq02,2376,Пати; пика/паровоз ? по классу и уровню / только доступ Seven Signs,Вероятно высокая (категория),"Игрок x1 Reborn сообщал о заполненных низкоуровневых катах; x1 обсуждение Archer CP также рекомендует каты. Конкретную комнату, время и сервер не измеряли.","Агр цели: Нет; усиленные мобы (часто x4), Seven Signs: регистрация/доступ, скопления, чужие комнаты, выход; проверить состав.; PK-частота ?; не атаковать чужую цель.",? (нет фиксированного РБ в 3k от примера; остальная зона не проверена),Gludin → Langk Lizardmen Dwellings → Ziggurat (по гайду),"XML: spawns/Catacombs/NecropolisOfSacrifice.xml / ssq01_1824_ssq02; граница полигона, не маршрут и не гарантированный XYZ","1. L2Dex: 21100-21199.xml
+2. L2Dex: NecropolisOfSacrifice.xml
+3. L2Dex: 21200-21299.xml
+4. l2place.com: gigant-slave
+5. la2wiki.com: catacombs
+6. la2wiki.com: catacombs
+7. Форум Reddit: opbig7
+8. Форум Reddit: jp2oww
+9. L2Dex: NpcTemplate.java
+10. la2wiki.com: necropolis-of-sacrifice
+11. L2Dex: raidboss_spawnlist.sql"
+21–25,Execution Grounds,Mandragora Blossom (ур. 25; ID 20156; PLANT; агр Да); Mandragora Sapling (ур. 23; ID 20155; PLANT; агр Да),Граница X Y 40207 145191; Z -3960…-3360; dion02_2122_20s,1012,Маршрут прокачки из гайда; лучший класс ?,Вероятно средняя/высокая,"Повторяется в C6 гайдах/обсуждениях x1; возможна конкуренция за квестовых мобов. Это популярность рекомендаций, не счётчик игроков.",Агр цели: Да (дефолт true; радиус 1000); PK-частота ?; не атаковать чужую цель.,? (нет фиксированного РБ в 3k от примера; остальная зона не проверена),"Dion (район); из Giran пешком через Tanor Canyon (гайд), ТП ?","XML: spawns/Dion/ExecutionGrounds.xml / dion02_2122_20s; граница полигона, не маршрут и не гарантированный XYZ","1. L2Dex: 20100-20199.xml
+2. L2Dex: ExecutionGrounds.xml
+3. l2place.com: mandragora-blossom
+4. l2.info: leveling
+5. la2wiki.com: execution-grounds
+6. l2api.dev: 20197
+7. l2interlude.com: leveling-guide
+8. interlude.wiki
+9. Форум Reddit: 1re8ugc
+10. Форум Reddit: 1usbkos
+11. l2.muplatas2.com: leveling-guide-interlude
+12. L2Dex: NpcTemplate.java
+13. L2Dex: raidboss_spawnlist.sql"
+21–25,Near Gludin Castle Town / Abandoned Camp,Ol Mahum Guard (ур. 22; ID 20058; HUMANOID; агр Нет); Ol Mahum Straggler (ур. 23; ID 20061; HUMANOID; агр Да); Ol Mahum Captain (ур. 25; ID 20066; HUMANOID; агр Да); Ol Mahum Supplier (ур. 23; ID 20436; HUMANOID; агр Нет),Фикс.: -59687 139298 -2455; 18_22,821,?,Вероятно средняя/высокая,"Повторяется в C6 гайдах/обсуждениях x1; возможна конкуренция за квестовых мобов. Это популярность рекомендаций, не счётчик игроков.",Агр цели: Нет; PK-частота ?; не атаковать чужую цель.,? (нет фиксированного РБ в 3k от примера; остальная зона не проверена),Gludin Village (ближайший по карте; ТП ?),XML: spawns/Others/18_22.xml / 18_22; принадлежность названной подзоне ? (общий геотайл),"1. L2Dex: 20000-20099.xml
+2. L2Dex: 18_22.xml
+3. L2Dex: 20400-20499.xml
+4. l2place.com: ol-mahum-guard
+5. la2wiki.com: 20-29
+6. l2interlude.com: leveling-guide
+7. interlude.wiki
+8. Форум Reddit: 1re8ugc
+9. Форум Reddit: 1usbkos
+10. l2.muplatas2.com: leveling-guide-interlude
+11. L2Dex: NpcTemplate.java
+12. L2Dex: raidboss_spawnlist.sql"
+21–25,Near Gludio Castle Town / Ruins of Agony,Raging Spartoi (ур. 22; ID 20060; UNDEAD; агр Да); Tracker Skeleton Leader (ур. 18; ID 20042; UNDEAD; агр Да); Skeleton Scout (ур. 19; ID 20045; UNDEAD; агр Нет); Ruin Spartoi (ур. 21; ID 20054; UNDEAD; агр Нет),Фикс.: -55192 107539 -3740; 18_21,837,?,Вероятно средняя/высокая,"Повторяется в C6 гайдах/обсуждениях x1; возможна конкуренция за квестовых мобов. Это популярность рекомендаций, не счётчик игроков.",Агр цели: Да (дефолт true; радиус 1000); PK-частота ?; не атаковать чужую цель.,? (нет фиксированного РБ в 3k от примера; остальная зона не проверена),Town of Gludio (ближайший по карте; ТП ?),XML: spawns/Others/18_21.xml / 18_21; принадлежность названной подзоне ? (общий геотайл),"1. L2Dex: 20000-20099.xml
+2. L2Dex: 18_21.xml
+3. l2place.com: raging-spartoi
+4. la2wiki.com: 20-29
+5. l2interlude.com: leveling-guide
+6. interlude.wiki
+7. Форум Reddit: 1re8ugc
+8. Форум Reddit: 1usbkos
+9. l2.muplatas2.com: leveling-guide-interlude
+10. L2Dex: NpcTemplate.java
+11. L2Dex: raidboss_spawnlist.sql"
+21–25,Near Gludio Castle Town / Maille Lizardmen Barracks,Maille Lizardman Guard (ур. 24; ID 20921; HUMANOID; агр Да),Фикс.: -34576 111539 -2347; 18_21,429,?,?,Нет источника с оценкой людности для этого спота; только кандидат из базы спавнов.,Агр цели: Да (дефолт true; радиус 1000); PK-частота ?; не атаковать чужую цель.,? (нет фиксированного РБ в 3k от примера; остальная зона не проверена),Town of Gludio (ближайший по карте; ТП ?),XML: spawns/Others/18_21.xml / 18_21; принадлежность названной подзоне ? (общий геотайл),"1. L2Dex: 20900-20999.xml
+2. L2Dex: 18_21.xml
+3. l2place.com: maille-lizardman-guard
+4. la2wiki.com: 20-29
+5. la2age.com: interlude-leveling-guide
+6. L2Dex: NpcTemplate.java
+7. L2Dex: raidboss_spawnlist.sql"
+21–25,Mithril Mines,Nightmare Weaver (ур. 21; ID 20338; CONSTRUCT; агр Да); Akaste Succubus Turen (ур. 21; ID 20420; DEMONIC; агр Да); Akaste Bone Lord (ур. 19; ID 20424; UNDEAD; агр Да),Фикс.: 172618 -173812 3489; MithrilMines,707,Спойл/ресурсы как стратегия x1; точный класс/пати ?,?,Нет источника с оценкой людности для этого спота; только кандидат из базы спавнов.,Агр цели: Да (дефолт true; радиус 1000); узкие шахты и сложный выход; PK-частота ?; не атаковать чужую цель.,? (нет фиксированного РБ в 3k от примера; остальная зона не проверена),Dwarven Village,XML: spawns/DwarvenTerritory/MithrilMines.xml / MithrilMines,"1. L2Dex: 20300-20399.xml
+2. L2Dex: MithrilMines.xml
+3. L2Dex: 20400-20499.xml
+4. l2place.com: nightmare-weaver
+5. linedia.ru: gde-kachatsya-20-39
+6. linedia.ru: 20338
+7. l2db.ru: interlude
+8. la2age.com: interlude-leveling-guide
+9. L2Dex: NpcTemplate.java
+10. L2Dex: raidboss_spawnlist.sql"
+26–30,Necropolis of Sacrifice,Catacomb Serpent (ур. 28; ID 21141; BEAST; агр Да); Grave Keeper Spartoi (ур. 29; ID 21142; UNDEAD; агр Да); Lith Guard (ур. 30; ID 21169; DEMONIC; агр Нет); Gigant Footman (ур. 30; ID 21190; DIVINE; агр Нет),Граница X Y -50904 218854; Z -5121…-4971; ssq01_1824_ssq20,3704,Пати; пика/паровоз ? по классу и уровню / только доступ Seven Signs,Вероятно высокая (категория),"Игрок x1 Reborn сообщал о заполненных низкоуровневых катах; x1 обсуждение Archer CP также рекомендует каты. Конкретную комнату, время и сервер не измеряли.","Агр цели: Да (дефолт true; радиус 1000); усиленные мобы (часто x4), Seven Signs: регистрация/доступ, скопления, чужие комнаты, выход; проверить состав.; PK-частота ?; не атаковать чужую цель.",? (нет фиксированного РБ в 3k от примера; остальная зона не проверена),Gludin → Langk Lizardmen Dwellings → Ziggurat,"XML: spawns/Catacombs/NecropolisOfSacrifice.xml / ssq01_1824_ssq20; граница полигона, не маршрут и не гарантированный XYZ","1. L2Dex: 21100-21199.xml
+2. L2Dex: NecropolisOfSacrifice.xml
+3. l2place.com: catacomb-serpent
+4. la2wiki.com: catacombs
+5. la2wiki.com: catacombs
+6. Форум Reddit: opbig7
+7. Форум Reddit: jp2oww
+8. L2Dex: NpcTemplate.java
+9. la2wiki.com: necropolis-of-sacrifice
+10. L2Dex: raidboss_spawnlist.sql"
+26–30,Turek Orcs,Turek Orc Skirmisher (ур. 28; ID 20497; HUMANOID; агр Да); Turek Orc Sentinel (ур. 25; ID 20500; HUMANOID; агр Нет); Turek Orc Footman (ур. 26; ID 20499; HUMANOID; агр Нет); Turek Orc Archer (ур. 27; ID 20496; HUMANOID; агр Нет),Граница X Y -93507 115075; Z -3676…-2776; turek_orc_zone_15,2234,?,?,Нет источника с оценкой людности для этого спота; только кандидат из базы спавнов.,Агр цели: Да (дефолт true; радиус 1000); социальный агр орков; лучники/шаманы; PK-частота ?; не атаковать чужую цель.,? (нет фиксированного РБ в 3k от примера; остальная зона не проверена),Gludin Village (ближайший по карте; ТП ?),"XML: spawns/Gludin/TurekOrcs.xml / turek_orc_zone_15; граница полигона, не маршрут и не гарантированный XYZ","1. L2Dex: 20400-20499.xml
+2. L2Dex: TurekOrcs.xml
+3. L2Dex: 20500-20599.xml
+4. l2place.com: turek-orc-skirmisher
+5. la2age.com: interlude-leveling-guide
+6. L2Dex: NpcTemplate.java
+7. L2Dex: raidboss_spawnlist.sql"
+26–30,Cruma Marshlands,Marsh Stakato (ур. 29; ID 20157; HUMANOID; агр Да); Horror Mist Ripper (ур. 27; ID 20227; UNDEAD; агр Да); Giant Crimson Ant (ур. 28; ID 20228; BUG; агр Нет),Граница X Y 18106 126591; Z -3831…-3231; dion04_2021_05,1509,Соло маг (пониженная M.Def. по гайду),Вероятно средняя/высокая,"Повторяется в C6 гайдах/обсуждениях x1; возможна конкуренция за квестовых мобов. Это популярность рекомендаций, не счётчик игроков.",Агр цели: Да (дефолт true; радиус 1000); агро Stakato; не бежать в новый пак; PK-частота ?; не атаковать чужую цель.,? (нет фиксированного РБ в 3k от примера; остальная зона не проверена),Town of Dion (ближайший по карте; ТП ?),"XML: spawns/Dion/CrumaMarshlands.xml / dion04_2021_05; граница полигона, не маршрут и не гарантированный XYZ","1. L2Dex: 20100-20199.xml
+2. L2Dex: CrumaMarshlands.xml
+3. L2Dex: 20200-20299.xml
+4. l2place.com: marsh-stakato
+5. wiki.lineage2.ms: leveling
+6. l2interlude.com: leveling-guide
+7. interlude.wiki
+8. Форум Reddit: 1re8ugc
+9. Форум Reddit: 1usbkos
+10. l2.muplatas2.com: leveling-guide-interlude
+11. L2Dex: NpcTemplate.java
+12. L2Dex: raidboss_spawnlist.sql"
+26–30,Execution Grounds,Sorrow Maiden (ур. 27; ID 20197; ELEMENTAL; агр Нет); Specter (ур. 26; ID 20171; UNDEAD; агр Да),Граница X Y 51744 145023; Z -3253…-2453; dion02_2122_33,1102,Маршрут прокачки из гайда; лучший класс ?,Вероятно средняя/высокая,"Повторяется в C6 гайдах/обсуждениях x1; возможна конкуренция за квестовых мобов. Это популярность рекомендаций, не счётчик игроков.",Агр цели: Нет; PK-частота ?; не атаковать чужую цель.,? (нет фиксированного РБ в 3k от примера; остальная зона не проверена),"Dion (район); из Giran пешком через Tanor Canyon (гайд), ТП ?","XML: spawns/Dion/ExecutionGrounds.xml / dion02_2122_33; граница полигона, не маршрут и не гарантированный XYZ","1. L2Dex: 20100-20199.xml
+2. L2Dex: ExecutionGrounds.xml
+3. l2place.com: sorrow-maiden
+4. l2.info: leveling
+5. la2wiki.com: execution-grounds
+6. l2api.dev: 20197
+7. l2interlude.com: leveling-guide
+8. interlude.wiki
+9. Форум Reddit: 1re8ugc
+10. Форум Reddit: 1usbkos
+11. l2.muplatas2.com: leveling-guide-interlude
+12. L2Dex: NpcTemplate.java
+13. L2Dex: raidboss_spawnlist.sql"
+26–30,Near Gludin Castle Town / Forgotten Temple,Kuran Kobold Warrior (ур. 28; ID 20607; HUMANOID; агр Нет); Kuran Kobold (ур. 27; ID 20606; HUMANOID; агр Нет); Patin Archer (ур. 29; ID 20608; UNDEAD; агр Да); Lakin Salamander (ур. 30; ID 20609; ELEMENTAL; агр Нет),Фикс.: -57178 186219 -4811; 18_23,2012,?,?,Нет источника с оценкой людности для этого спота; только кандидат из базы спавнов.,Агр цели: Нет; PK-частота ?; не атаковать чужую цель.,Tirak 28 (25038) ~190 ед.,Gludin Village (ближайший по карте; ТП ?),XML: spawns/Others/18_23.xml / 18_23; принадлежность названной подзоне ? (общий геотайл),"1. L2Dex: 20600-20699.xml
+2. L2Dex: 18_23.xml
+3. L2Dex: raidboss_spawnlist.sql
+4. l2place.com: kuran-kobold-warrior
+5. la2wiki.com: 20-29
+6. la2age.com: interlude-leveling-guide
+7. L2Dex: NpcTemplate.java"
+31–35,Catacomb of the Heretic,Barrow Monk (ур. 32; ID 21237; UNDEAD; агр Да); Barrow Sentinel (ур. 30; ID 21236; UNDEAD; агр Нет); Lith Guard (ур. 30; ID 21169; DEMONIC; агр Нет); Gigant Footman (ур. 30; ID 21190; DIVINE; агр Нет),Граница X Y -51341 -250441; Z -7942…-7792; ssq06_2122_ssq02,4440,"Пати / паровоз с пикой (гайд), для дестра подбирать комнаты без стана / только доступ Seven Signs",Вероятно высокая (категория),"Игрок x1 Reborn сообщал о заполненных низкоуровневых катах; x1 обсуждение Archer CP также рекомендует каты. Конкретную комнату, время и сервер не измеряли.","Агр цели: Да (дефолт true; радиус 1000); усиленные мобы (часто x4), Seven Signs: регистрация/доступ, скопления, чужие комнаты, выход; проверить состав.; PK-частота ?; не атаковать чужую цель.",? (нет фиксированного РБ в 3k от примера; остальная зона не проверена),Dion → пешком к Execution Grounds → Ziggurat,"XML: spawns/Catacombs/CatacombOfTheHeretic.xml / ssq06_2122_ssq02; граница полигона, не маршрут и не гарантированный XYZ","1. L2Dex: 21200-21299.xml
+2. L2Dex: CatacombOfTheHeretic.xml
+3. L2Dex: 21100-21199.xml
+4. l2place.com: barrow-monk
+5. la2wiki.com: catacombs
+6. la2wiki.com: catacomb-of-the-heretic
+7. la2wiki.com: catacombs
+8. Форум Reddit: opbig7
+9. Форум Reddit: jp2oww
+10. L2Dex: NpcTemplate.java
+11. L2Dex: raidboss_spawnlist.sql"
+31–35,Cruma Marshlands,Marsh Stakato Soldier (ур. 33; ID 20232; HUMANOID; агр Нет); Toad Lord (ур. 32; ID 20231; ANIMAL; агр Нет); Marsh Spider (ур. 34; ID 20233; BUG; агр Да),Граница X Y 22375 101192; Z -3831…-3231; dion04_2021_09,1583,Маршрут прокачки из гайда; лучший класс ?,Вероятно средняя/высокая,"Повторяется в C6 гайдах/обсуждениях x1; возможна конкуренция за квестовых мобов. Это популярность рекомендаций, не счётчик игроков.",Агр цели: Нет; PK-частота ?; не атаковать чужую цель.,? (нет фиксированного РБ в 3k от примера; остальная зона не проверена),Town of Dion (ближайший по карте; ТП ?),"XML: spawns/Dion/CrumaMarshlands.xml / dion04_2021_09; граница полигона, не маршрут и не гарантированный XYZ","1. L2Dex: 20200-20299.xml
+2. L2Dex: CrumaMarshlands.xml
+3. l2place.com: marsh-stakato-soldier
+4. l2.info: leveling
+5. l2interlude.com: leveling-guide
+6. interlude.wiki
+7. Форум Reddit: 1re8ugc
+8. Форум Reddit: 1usbkos
+9. l2.muplatas2.com: leveling-guide-interlude
+10. L2Dex: NpcTemplate.java
+11. L2Dex: raidboss_spawnlist.sql"
+31–35,Execution Grounds,Ghoul (ур. 32; ID 20201; UNDEAD; агр Нет); Granite Golem (ур. 33; ID 20083; CONSTRUCT; агр Нет); Dead Seeker (ур. 34; ID 20202; ANIMAL; агр Нет),Граница X Y 42496 145978; Z -3926…-3326; dion02_2122_22,2085,Соло маг/саппорт после 1 профы: Disrupt Undead на нежити (гайд); другие классы ?,Вероятно средняя/высокая,"Повторяется в C6 гайдах/обсуждениях x1; возможна конкуренция за квестовых мобов. Это популярность рекомендаций, не счётчик игроков.",Агр цели: Нет; проверять тип undead: не все цели нежить; PK-частота ?; не атаковать чужую цель.,? (нет фиксированного РБ в 3k от примера; остальная зона не проверена),"Dion (район); из Giran пешком через Tanor Canyon (гайд), ТП ?","XML: spawns/Dion/ExecutionGrounds.xml / dion02_2122_22; граница полигона, не маршрут и не гарантированный XYZ","1. L2Dex: 20200-20299.xml
+2. L2Dex: ExecutionGrounds.xml
+3. L2Dex: 20000-20099.xml
+4. l2place.com: ghoul
+5. l2.info: leveling
+6. la2wiki.com: execution-grounds
+7. l2api.dev: 20197
+8. l2interlude.com: leveling-guide
+9. interlude.wiki
+10. Форум Reddit: 1re8ugc
+11. Форум Reddit: 1usbkos
+12. l2.muplatas2.com: leveling-guide-interlude
+13. L2Dex: NpcTemplate.java
+14. L2Dex: raidboss_spawnlist.sql"
+31–35,Brekas Stronghold,Breka Orc Warrior (ур. 33; ID 20271; HUMANOID; агр Да); Breka Orc Shaman (ур. 34; ID 20269; HUMANOID; агр Нет); Breka Orc Overlord (ур. 35; ID 20270; HUMANOID; агр Да),Граница X Y 92668 122872; Z -2780…-1780; giran06_2221_33,1922,?,?,Нет источника с оценкой людности для этого спота; только кандидат из базы спавнов.,Агр цели: Да (дефолт true; радиус 1000); шаманы/социальные орки; PK-частота ?; не атаковать чужую цель.,Breka Warlock Pastu 34 (25020) ~2878 ед.,Town of Giran (ближайший по карте; ТП ?),"XML: spawns/Giran/BrekasStronghold.xml / giran06_2221_33; граница полигона, не маршрут и не гарантированный XYZ","1. L2Dex: 20200-20299.xml
+2. L2Dex: BrekasStronghold.xml
+3. L2Dex: raidboss_spawnlist.sql
+4. l2place.com: breka-orc-warrior
+5. la2age.com: interlude-leveling-guide
+6. L2Dex: NpcTemplate.java"
+31–35,Gorgon Flower Garden,Harpy (ур. 32; ID 20145; BEAST; агр Да); Turak Bugbear (ур. 31; ID 20248; GIANT; агр Нет); Turak Bugbear Warrior (ур. 33; ID 20249; GIANT; агр Да),Граница X Y 98552 131280; Z -3684…-3084; giran17_2322_01,1504,?,?,Нет источника с оценкой людности для этого спота; только кандидат из базы спавнов.,Агр цели: Да (дефолт true; радиус 1000); PK-частота ?; не атаковать чужую цель.,? (нет фиксированного РБ в 3k от примера; остальная зона не проверена),Town of Giran (ближайший по карте; ТП ?),"XML: spawns/Giran/GorgonFlowerGarden.xml / giran17_2322_01; граница полигона, не маршрут и не гарантированный XYZ","1. L2Dex: 20100-20199.xml
+2. L2Dex: GorgonFlowerGarden.xml
+3. L2Dex: 20200-20299.xml
+4. l2place.com: harpy
+5. la2age.com: interlude-leveling-guide
+6. L2Dex: NpcTemplate.java
+7. L2Dex: raidboss_spawnlist.sql"
+31–35,Wasteland / Анты; поверхность/подземелье ?,Ant Captain (ур. 31; ID 20080; BUG; агр Да); Ant Overseer (ур. 32; ID 20081; BUG; агр Нет),Граница X Y -26686 177290; Z -5281…-5101; gludio05_1923_57,1425,Кандидат,Вероятно средняя/высокая,"Повторяется в C6 гайдах/обсуждениях x1; возможна конкуренция за квестовых мобов. Это популярность рекомендаций, не счётчик игроков.",Агр цели: Да (дефолт true; радиус 1000); Queen Ant в глубине Ant Nest по гайду; не вести парик в логово; PK-частота ?; не атаковать чужую цель.,? (нет фиксированного РБ в 3k от примера; остальная зона не проверена),Gludio (ТП Ant Nest),"XML: spawns/Gludio/Wasteland.xml / gludio05_1923_57; граница полигона, не маршрут и не гарантированный XYZ","1. L2Dex: 20000-20099.xml
+2. L2Dex: Wasteland.xml
+3. la2wiki.com: ant-captain
+4. l2interlude.com: leveling-guide
+5. interlude.wiki
+6. Форум Reddit: 1re8ugc
+7. Форум Reddit: 1usbkos
+8. l2.muplatas2.com: leveling-guide-interlude
+9. L2Dex: NpcTemplate.java
+10. L2Dex: raidboss_spawnlist.sql"
+36–40,Necropolis of the Pilgrims,Vault Monk (ур. 37; ID 21215; DEMONIC; агр Да); Catacomb Shadow (ур. 34; ID 21144; DEMONIC; агр Да); Lith Overlord (ур. 36; ID 21171; DEMONIC; агр Нет); Gigant Officer (ур. 36; ID 21192; DIVINE; агр Нет),Граница X Y 50656 120516; Z -5450…-5300; ssq07_2121_ssq13,5940,Пати; пика/паровоз ? по классу и уровню / только доступ Seven Signs,Вероятно высокая (категория),"Игрок x1 Reborn сообщал о заполненных низкоуровневых катах; x1 обсуждение Archer CP также рекомендует каты. Конкретную комнату, время и сервер не измеряли.","Агр цели: Да (дефолт true; радиус 1000); усиленные мобы (часто x4), Seven Signs: регистрация/доступ, скопления, чужие комнаты, выход; проверить состав.; PK-частота ?; не атаковать чужую цель.",? (нет фиксированного РБ в 3k от примера; остальная зона не проверена),Dion → Fortress of Resistance → Ziggurat (по гайду),"XML: spawns/Catacombs/NecropolisOfThePilgrims.xml / ssq07_2121_ssq13; граница полигона, не маршрут и не гарантированный XYZ","1. L2Dex: 21200-21299.xml
+2. L2Dex: NecropolisOfThePilgrims.xml
+3. L2Dex: 21100-21199.xml
+4. l2place.com: vault-monk
+5. la2wiki.com: catacombs
+6. la2wiki.com: catacombs
+7. Форум Reddit: opbig7
+8. Форум Reddit: jp2oww
+9. L2Dex: NpcTemplate.java
+10. la2wiki.com: the-pilgrims-necropolis
+11. L2Dex: raidboss_spawnlist.sql"
+36–40,Plains of the Lizardmen,Leto Lizardman Warrior (ур. 38; ID 20580; HUMANOID; агр Нет); Leto Lizardman Soldier (ур. 37; ID 20579; HUMANOID; агр Да); Leto Lizardman Shaman (ур. 39; ID 20581; HUMANOID; агр Нет),Граница X Y 84576 82916; Z -3748…-3148; oren21_2220_32,3906,?,Вероятно средняя/высокая,"Повторяется в C6 гайдах/обсуждениях x1; возможна конкуренция за квестовых мобов. Это популярность рекомендаций, не счётчик игроков.",Агр цели: Нет; шаман и воины могут ассистить; PK-частота ?; не атаковать чужую цель.,? (нет фиксированного РБ в 3k от примера; остальная зона не проверена),Town of Oren (ближайший по карте; ТП ?),"XML: spawns/Oren/PlainsOfTheLizardmen.xml / oren21_2220_32; граница полигона, не маршрут и не гарантированный XYZ","1. L2Dex: 20500-20599.xml
+2. L2Dex: PlainsOfTheLizardmen.xml
+3. l2place.com: leto-lizardman-warrior
+4. l2interlude.com: leveling-guide
+5. interlude.wiki
+6. Форум Reddit: 1re8ugc
+7. Форум Reddit: 1usbkos
+8. l2.muplatas2.com: leveling-guide-interlude
+9. L2Dex: NpcTemplate.java
+10. L2Dex: raidboss_spawnlist.sql"
+36–40,Death Pass,Guardian Basilisk (ур. 36; ID 20550; BEAST; агр Нет); Wyrm (ур. 35; ID 20176; DRAGON; агр Да); Road Scavenger (ур. 37; ID 20551; HUMANOID; агр Нет),Граница X Y 68971 112926; Z -3896…-3096; giran06_2221_10,1960,?,?,Нет источника с оценкой людности для этого спота; только кандидат из базы спавнов.,Агр цели: Нет; PK-частота ?; не атаковать чужую цель.,? (нет фиксированного РБ в 3k от примера; остальная зона не проверена),Town of Giran (ближайший по карте; ТП ?),"XML: spawns/Giran/DeathPass.xml / giran06_2221_10; граница полигона, не маршрут и не гарантированный XYZ","1. L2Dex: 20500-20599.xml
+2. L2Dex: DeathPass.xml
+3. L2Dex: 20100-20199.xml
+4. l2place.com: guardian-basilisk
+5. la2age.com: interlude-leveling-guide
+6. L2Dex: NpcTemplate.java
+7. L2Dex: raidboss_spawnlist.sql"
+36–40,Field of Silence,Tasaba Lizardman (ур. 36; ID 21639; HUMANOID; агр Нет); Tasaba Lizardman (ур. 36; ID 20784; HUMANOID; агр Нет); Tasaba Lizardman Shaman (ур. 37; ID 20785; HUMANOID; агр Нет),Граница X Y 78496 180900; Z -3851…-3151; innadril03_2223_05,1362,?,?,Нет источника с оценкой людности для этого спота; только кандидат из базы спавнов.,Агр цели: Нет; PK-частота ?; не атаковать чужую цель.,Water Spirit Lian 40 (25487) ~2859 ед.,Town of Giran (ближайший по карте; ТП ?),"XML: spawns/Innadril/FieldOfSilence.xml / innadril03_2223_05; граница полигона, не маршрут и не гарантированный XYZ","1. L2Dex: 21600-21699.xml
+2. L2Dex: FieldOfSilence.xml
+3. L2Dex: 20700-20799.xml
+4. L2Dex: raidboss_spawnlist.sql
+5. l2place.com: tasaba-lizardman
+6. la2age.com: interlude-leveling-guide
+7. L2Dex: NpcTemplate.java"
+36–40,Bee Hive,Wasp Leader (ур. 37; ID 20935; BUG; агр Да); Hatu Brown Bear (ур. 34; ID 20930; ANIMAL; агр Да); Wasp Worker (ур. 35; ID 20934; BUG; агр Нет),Граница X Y 21941 191302; Z -3778…-2778; dion14_2023_04,904,?,?,Нет источника с оценкой людности для этого спота; только кандидат из базы спавнов.,Агр цели: Да (дефолт true; радиус 1000); PK-частота ?; не атаковать чужую цель.,? (нет фиксированного РБ в 3k от примера; остальная зона не проверена),Floran Village (ближайший по карте; ТП ?),"XML: spawns/Dion/BeeHive.xml / dion14_2023_04; граница полигона, не маршрут и не гарантированный XYZ","1. L2Dex: 20900-20999.xml
+2. L2Dex: BeeHive.xml
+3. l2place.com: wasp-leader
+4. la2age.com: interlude-leveling-guide
+5. L2Dex: NpcTemplate.java
+6. L2Dex: raidboss_spawnlist.sql"
+36–40,Wasteland / Анты; поверхность/подземелье ?,Ant Warrior Captain (ур. 36; ID 20088; BUG; агр Да); Granite Golem (ур. 33; ID 20083; CONSTRUCT; агр Нет); Puncher (ур. 34; ID 20085; CONSTRUCT; агр Да); Tyrant (ур. 35; ID 20192; BEAST; агр Нет),Граница X Y -20328 186637; Z -4579…-3779; gludio04_1923_16,3968,Кандидат,Вероятно средняя/высокая,"Повторяется в C6 гайдах/обсуждениях x1; возможна конкуренция за квестовых мобов. Это популярность рекомендаций, не счётчик игроков.",Агр цели: Да (дефолт true; радиус 1000); Queen Ant в глубине Ant Nest по гайду; избегать эпика; PK-частота ?; не атаковать чужую цель.,? (нет фиксированного РБ в 3k от примера; остальная зона не проверена),Gludio (ТП Ant Nest),"XML: spawns/Gludio/Wasteland.xml / gludio04_1923_16; граница полигона, не маршрут и не гарантированный XYZ","1. L2Dex: 20000-20099.xml
+2. L2Dex: Wasteland.xml
+3. L2Dex: 20100-20199.xml
+4. la2wiki.com: ant-warrior-captain
+5. l2interlude.com: leveling-guide
+6. interlude.wiki
+7. Форум Reddit: 1re8ugc
+8. Форум Reddit: 1usbkos
+9. l2.muplatas2.com: leveling-guide-interlude
+10. L2Dex: NpcTemplate.java
+11. L2Dex: raidboss_spawnlist.sql"
+40–45,Ivory Tower / Кратер,Manashen Gargoyle (ур. 40; ID 20563; CONSTRUCT; агр Нет); Enchanted Monstereye (ур. 41; ID 20564; CONSTRUCT; агр Да); Enchanted Stone Golem (ур. 42; ID 20565; CONSTRUCT; агр Нет),Граница X Y 82384 10104; Z -5384…-5184; oren29_2218_24,2769,Кандидат,Вероятно средняя/высокая,"Повторяется в C6 гайдах/обсуждениях x1; возможна конкуренция за квестовых мобов. Это популярность рекомендаций, не счётчик игроков.",Агр цели: Нет; PK-частота ?; не атаковать чужую цель.,? (нет фиксированного РБ в 3k от примера; остальная зона не проверена),Oren / Ivory Tower,"XML: spawns/Oren/IvoryTower.xml / oren29_2218_24; граница полигона, не маршрут и не гарантированный XYZ","1. L2Dex: 20500-20599.xml
+2. L2Dex: IvoryTower.xml
+3. la2wiki.com: ivory-tower
+4. l2interlude.com: leveling-guide
+5. interlude.wiki
+6. Форум Reddit: 1re8ugc
+7. Форум Reddit: 1usbkos
+8. l2.muplatas2.com: leveling-guide-interlude
+9. L2Dex: NpcTemplate.java
+10. L2Dex: raidboss_spawnlist.sql"
+41–45,Catacomb of the Branded,Barrow Priest (ур. 42; ID 21241; DEMONIC; агр Да); Barrow Overlord (ур. 40; ID 21240; UNDEAD; агр Нет); Lith Shaman (ур. 42; ID 21173; DEMONIC; агр Нет); Gigant Confessor (ур. 42; ID 21194; DIVINE; агр Нет),Граница X Y 48787 169989; Z -5013…-4863; ssq05_2123_ssq02,7652,Пати / Destroyer-паровоз (общее правило для кат; размер пула ?) / только доступ Seven Signs,Вероятно высокая (категория),"Игрок x1 Reborn сообщал о заполненных низкоуровневых катах; x1 обсуждение Archer CP также рекомендует каты. Конкретную комнату, время и сервер не измеряли.","Агр цели: Да (дефолт true; радиус 1000); усиленные мобы (часто x4), Seven Signs: регистрация/доступ, скопления, чужие комнаты, выход; проверить состав.; PK-частота ?; не атаковать чужую цель.",? (нет фиксированного РБ в 3k от примера; остальная зона не проверена),Giran → Giran Harbor → Ziggurat,"XML: spawns/Catacombs/CatacombOfTheBranded.xml / ssq05_2123_ssq02; граница полигона, не маршрут и не гарантированный XYZ","1. L2Dex: 21200-21299.xml
+2. L2Dex: CatacombOfTheBranded.xml
+3. L2Dex: 21100-21199.xml
+4. l2place.com: barrow-priest
+5. la2wiki.com: catacombs
+6. la2wiki.com: catacombs
+7. Форум Reddit: opbig7
+8. Форум Reddit: jp2oww
+9. L2Dex: NpcTemplate.java
+10. la2wiki.com: catacomb-of-the-branded
+11. L2Dex: raidboss_spawnlist.sql"
+41–45,Sea of Spores,Rotting Golem (ур. 44; ID 20559; CONSTRUCT; агр Нет); Rotting tree (ур. 43; ID 20558; PLANT; агр Нет); Trisalim Tarantula (ур. 46; ID 20561; BUG; агр Да),Граница X Y 53868 12532; Z -5924…-4524; oren14_2118_03,3942,Маршрут прокачки из гайда; лучший класс ?,?,Нет источника с оценкой людности для этого спота; только кандидат из базы спавнов.,Агр цели: Нет; PK-частота ?; не атаковать чужую цель.,? (нет фиксированного РБ в 3k от примера; остальная зона не проверена),Ivory Tower (ближайший по карте; ТП ?),"XML: spawns/Oren/SeaOfSpores.xml / oren14_2118_03; граница полигона, не маршрут и не гарантированный XYZ","1. L2Dex: 20500-20599.xml
+2. L2Dex: SeaOfSpores.xml
+3. l2place.com: rotting-golem
+4. l2.info: leveling
+5. la2age.com: interlude-leveling-guide
+6. L2Dex: NpcTemplate.java
+7. L2Dex: raidboss_spawnlist.sql"
+41–45,Alligator Island,Crokian Lad (ур. 41; ID 20804; HUMANOID; агр Да); Alligator (ур. 40; ID 20135; ANIMAL; агр Да),Граница X Y 117007 186532; Z -3848…-3148; innadril08_2323_10,5148,Маршрут прокачки из гайда; лучший класс ?,?,Нет источника с оценкой людности для этого спота; только кандидат из базы спавнов.,Агр цели: Да (дефолт true; радиус 1000); PK-частота ?; не атаковать чужую цель.,? (нет фиксированного РБ в 3k от примера; остальная зона не проверена),Heine (ближайший по карте; ТП ?),"XML: spawns/Innadril/AlligatorIsland.xml / innadril08_2323_10; граница полигона, не маршрут и не гарантированный XYZ","1. L2Dex: 20800-20899.xml
+2. L2Dex: AlligatorIsland.xml
+3. L2Dex: 20100-20199.xml
+4. l2place.com: crokian-lad
+5. l2.info: leveling
+6. la2age.com: interlude-leveling-guide
+7. L2Dex: NpcTemplate.java
+8. L2Dex: raidboss_spawnlist.sql"
+41–45,Timak Outpost,Timak Orc Warrior (ур. 43; ID 20586; HUMANOID; агр Нет); Timak Orc Soldier (ур. 42; ID 20585; HUMANOID; агр Да); Timak Orc Archer (ур. 41; ID 20584; HUMANOID; агр Нет),Граница X Y 67264 71080; Z -3780…-3280; oren28_2220_07,2984,?,?,Нет источника с оценкой людности для этого спота; только кандидат из базы спавнов.,Агр цели: Нет; социальные орки; проверить ассист; PK-частота ?; не атаковать чужую цель.,? (нет фиксированного РБ в 3k от примера; остальная зона не проверена),Town of Oren (ближайший по карте; ТП ?),"XML: spawns/Oren/TimakOutpost.xml / oren28_2220_07; граница полигона, не маршрут и не гарантированный XYZ","1. L2Dex: 20500-20599.xml
+2. L2Dex: TimakOutpost.xml
+3. l2place.com: timak-orc-warrior
+4. la2age.com: interlude-leveling-guide
+5. L2Dex: NpcTemplate.java
+6. L2Dex: raidboss_spawnlist.sql"
+41–45,Cruma Tower,Krator (ур. 44; ID 20217; CONSTRUCT; агр Нет); Ricenseo (ур. 43; ID 20216; CONSTRUCT; агр Нет); Premo (ур. 45; ID 20218; GIANT; агр Нет); Snipe (ур. 44; ID 20751; BEAST; агр Нет),Фикс.: 11786 108212 -12085; 20_21,5376,? (не подтверждено по ролям),Вероятно средняя/высокая,"Повторяется в C6 гайдах/обсуждениях x1; возможна конкуренция за квестовых мобов. Это популярность рекомендаций, не счётчик игроков.","Агр цели: Нет; узкие коридоры, Porta/магия; не тянуть этаж; PK-частота ?; не атаковать чужую цель.",? (нет фиксированного РБ в 3k от примера; остальная зона не проверена),Dion → Cruma Tower (по гайду; точный ТП ?),XML: spawns/Others/20_21.xml / 20_21; принадлежность названной подзоне ? (общий геотайл),"1. L2Dex: 20200-20299.xml
+2. L2Dex: 20_21.xml
+3. L2Dex: 20700-20799.xml
+4. l2place.com: krator
+5. l2.info: leveling
+6. l2interlude.com: leveling-guide
+7. interlude.wiki
+8. Форум Reddit: 1re8ugc
+9. Форум Reddit: 1usbkos
+10. l2.muplatas2.com: leveling-guide-interlude
+11. L2Dex: NpcTemplate.java
+12. L2Dex: raidboss_spawnlist.sql"
+41–45,Ivory Tower / Окрестности башни,Shackle (ур. 45; ID 20235; UNDEAD; агр Да); Enchanted Gargoyle (ур. 44; ID 20567; CONSTRUCT; агр Нет); Enchanted Iron Golem (ур. 43; ID 20566; CONSTRUCT; агр Нет),Граница X Y 79664 16248; Z -5356…-5156; oren29_2218_26,2974,Кандидат,Вероятно средняя/высокая,"Повторяется в C6 гайдах/обсуждениях x1; возможна конкуренция за квестовых мобов. Это популярность рекомендаций, не счётчик игроков.",Агр цели: Да (дефолт true; радиус 1000); PK-частота ?; не атаковать чужую цель.,Flamestone Golem 44 (25431) ~2044 ед.,Oren / Ivory Tower,"XML: spawns/Oren/IvoryTower.xml / oren29_2218_26; граница полигона, не маршрут и не гарантированный XYZ","1. L2Dex: 20200-20299.xml
+2. L2Dex: IvoryTower.xml
+3. L2Dex: 20500-20599.xml
+4. L2Dex: raidboss_spawnlist.sql
+5. la2wiki.com: ivory-tower
+6. l2interlude.com: leveling-guide
+7. interlude.wiki
+8. Форум Reddit: 1re8ugc
+9. Форум Reddit: 1usbkos
+10. l2.muplatas2.com: leveling-guide-interlude
+11. L2Dex: NpcTemplate.java"
+46–50,Catacomb of the Branded,Grave Priest (ур. 47; ID 21243; DEMONIC; агр Да); Grave Overlord (ур. 45; ID 21242; UNDEAD; агр Да); Lith Commander (ур. 45; ID 21174; DEMONIC; агр Нет); Gigant Commander (ур. 45; ID 21195; DIVINE; агр Нет),Граница X Y 48983 175721; Z -5014…-4864; ssq05_2123_ssq13,9584,Пати / Destroyer-паровоз (общее правило для кат; размер пула ?) / только доступ Seven Signs,Вероятно высокая (категория),"Игрок x1 Reborn сообщал о заполненных низкоуровневых катах; x1 обсуждение Archer CP также рекомендует каты. Конкретную комнату, время и сервер не измеряли.","Агр цели: Да (дефолт true; радиус 1000); усиленные мобы (часто x4), Seven Signs: регистрация/доступ, скопления, чужие комнаты, выход; проверить состав.; PK-частота ?; не атаковать чужую цель.",? (нет фиксированного РБ в 3k от примера; остальная зона не проверена),Giran → Giran Harbor → Ziggurat,"XML: spawns/Catacombs/CatacombOfTheBranded.xml / ssq05_2123_ssq13; граница полигона, не маршрут и не гарантированный XYZ","1. L2Dex: 21200-21299.xml
+2. L2Dex: CatacombOfTheBranded.xml
+3. L2Dex: 21100-21199.xml
+4. l2place.com: grave-priest
+5. la2wiki.com: catacombs
+6. la2wiki.com: catacombs
+7. Форум Reddit: opbig7
+8. Форум Reddit: jp2oww
+9. L2Dex: NpcTemplate.java
+10. la2wiki.com: catacomb-of-the-branded
+11. L2Dex: raidboss_spawnlist.sql"
+46–50,Enchanted Valley,Unicorn (ур. 49; ID 20593; ELEMENTAL; агр Нет); Valley Treant (ур. 47; ID 20591; ELEMENTAL; агр Нет); Satyr (ур. 48; ID 20592; FAIRY; агр Да),Граница X Y 122676 38892; Z -4680…-4280; aden08_2319_31,9897,Summoner (ES) — кандидат по спавнам ?,?,Нет источника с оценкой людности для этого спота; только кандидат из базы спавнов.,"Агр цели: Нет; длинные проходы, плотные группы; PK-частота ?; не атаковать чужую цель.",? (нет фиксированного РБ в 3k от примера; остальная зона не проверена),Hunters Village (ближайший по карте; ТП ?),"XML: spawns/Hunters/EnchantedValley.xml / aden08_2319_31; граница полигона, не маршрут и не гарантированный XYZ","1. L2Dex: 20500-20599.xml
+2. L2Dex: EnchantedValley.xml
+3. l2place.com: unicorn
+4. l2.info: leveling
+5. l2interlude.com: elemental-summoner-guide
+6. la2age.com: interlude-leveling-guide
+7. L2Dex: NpcTemplate.java
+8. L2Dex: raidboss_spawnlist.sql"
+46–50,Dragon Valley,Cave Servant Archer (ур. 47; ID 20237; UNDEAD; агр Нет); Shackle (ур. 45; ID 20235; UNDEAD; агр Да); Cave Servant (ур. 46; ID 20236; UNDEAD; агр Нет); Cave Servant Warrior (ур. 48; ID 20238; UNDEAD; агр Нет),Граница X Y 82736 117036; Z -3112…-2712; giran03_2221_05,4143,?,Вероятно средняя; пик ?,"Часто рекомендуемые маршруты соответствующих уровней; плотность зависит от стадии, онлайн/час и конкуренция не измерены.",Агр цели: Нет; PK-частота ?; не атаковать чужую цель.,? (нет фиксированного РБ в 3k от примера; остальная зона не проверена),Hardin's Academy (ближайший по карте; ТП ?),"XML: spawns/Giran/DragonValleyMonsters.xml / giran03_2221_05; граница полигона, не маршрут и не гарантированный XYZ","1. L2Dex: 20200-20299.xml
+2. L2Dex: DragonValleyMonsters.xml
+3. l2place.com: cave-servant-archer
+4. l2interlude.com: leveling-guide
+5. l2.info: leveling
+6. la2age.com: interlude-leveling-guide
+7. L2Dex: NpcTemplate.java
+8. L2Dex: raidboss_spawnlist.sql"
+46–50,Tanor Canyon,Tanor Silenos Chieftain (ур. 50; ID 20941; HUMANOID; агр Да); Tanor Silenos Warrior (ур. 46; ID 20939; HUMANOID; агр Нет); Nightmare Lord (ур. 47; ID 20944; DEMONIC; агр Да),Граница X Y 56219 162213; Z -3729…-2429; dion13_2122_04,3252,? (не подтверждено по ролям),?,Нет источника с оценкой людности для этого спота; только кандидат из базы спавнов.,Агр цели: Да (дефолт true; радиус 1000); не собирать большие группы Silenos без хила; PK-частота ?; не атаковать чужую цель.,? (нет фиксированного РБ в 3k от примера; остальная зона не проверена),Town of Giran (ближайший по карте; ТП ?),"XML: spawns/Dion/TanorCanyon.xml / dion13_2122_04; граница полигона, не маршрут и не гарантированный XYZ","1. L2Dex: 20900-20999.xml
+2. L2Dex: TanorCanyon.xml
+3. l2place.com: tanor-silenos-chieftain
+4. la2age.com: interlude-leveling-guide
+5. L2Dex: NpcTemplate.java
+6. L2Dex: raidboss_spawnlist.sql"
+46–50,Devils Isle,Death Flyer (ур. 47; ID 20840; UNDEAD; агр Нет); Gigantic Flyer (ур. 47; ID 21616; UNDEAD; агр Нет); Fiend Archer (ур. 48; ID 20841; DEMONIC; агр Да); Pit Archer (ур. 48; ID 21619; DEMONIC; агр Да),Граница X Y 41707 211982; Z -3752…-3552; giran08_2124_036,2971,?,?,Нет источника с оценкой людности для этого спота; только кандидат из базы спавнов.,Агр цели: Нет; PK-частота ?; не атаковать чужую цель.,Demon Kurikups 59 (25182) ~2915 ед.,Giran Harbor (ближайший по карте; ТП ?),"XML: spawns/Giran/DevilsIsle.xml / giran08_2124_036; граница полигона, не маршрут и не гарантированный XYZ","1. L2Dex: 20800-20899.xml
+2. L2Dex: DevilsIsle.xml
+3. L2Dex: 21600-21699.xml
+4. L2Dex: raidboss_spawnlist.sql
+5. l2place.com: death-flyer
+6. la2age.com: interlude-leveling-guide
+7. L2Dex: NpcTemplate.java"
+51–55,Catacomb of the Apostate,Crypt Inquisitor (ур. 52; ID 21245; DEMONIC; агр Да); Crypt Archon (ур. 50; ID 21244; UNDEAD; агр Нет); Lilim Magus (ур. 51; ID 21176; DEMONIC; агр Нет); Nephilim Priest (ур. 51; ID 21197; DIVINE; агр Нет),Граница X Y -20521 -249727; Z -8198…-8048; ssq11_2220_ssq02,11732,Пати / Destroyer-паровоз (общее правило для кат; размер пула ?) / только доступ Seven Signs,Вероятно высокая (категория),"Игрок x1 Reborn сообщал о заполненных низкоуровневых катах; x1 обсуждение Archer CP также рекомендует каты. Конкретную комнату, время и сервер не измеряли.","Агр цели: Да (дефолт true; радиус 1000); усиленные мобы (часто x4), Seven Signs: регистрация/доступ, скопления, чужие комнаты, выход; проверить состав.; PK-частота ?; не атаковать чужую цель.",? (нет фиксированного РБ в 3k от примера; остальная зона не проверена),Oren → Plains of the Lizardmen → Ziggurat,"XML: spawns/Catacombs/CatacombOfTheApostate.xml / ssq11_2220_ssq02; граница полигона, не маршрут и не гарантированный XYZ","1. L2Dex: 21200-21299.xml
+2. L2Dex: CatacombOfTheApostate.xml
+3. L2Dex: 21100-21199.xml
+4. l2place.com: crypt-inquisitor
+5. la2wiki.com: catacombs
+6. la2wiki.com: catacombs
+7. Форум Reddit: opbig7
+8. Форум Reddit: jp2oww
+9. L2Dex: NpcTemplate.java
+10. la2wiki.com: catacomb-of-the-apostate
+11. L2Dex: raidboss_spawnlist.sql"
+51–55,Cemetery,Tortured Undead (ур. 53; ID 20678; UNDEAD; агр Нет); Roving Soul (ур. 53; ID 20999; UNDEAD; агр Нет); Soul of Ruins (ур. 54; ID 21000; UNDEAD; агр Да),Граница X Y 173088 19192; Z -3284…-2984; aden09_2518_11,4085,Маршрут прокачки из гайда; лучший класс ?,Вероятно средняя; пик ?,"Часто рекомендуемые маршруты соответствующих уровней; плотность зависит от стадии, онлайн/час и конкуренция не измерены.",Агр цели: Нет; PK-частота ?; не атаковать чужую цель.,? (нет фиксированного РБ в 3k от примера; остальная зона не проверена),Town of Aden (ближайший по карте; ТП ?),"XML: spawns/Aden/Cemetery.xml / aden09_2518_11; граница полигона, не маршрут и не гарантированный XYZ","1. L2Dex: 20600-20699.xml
+2. L2Dex: Cemetery.xml
+3. L2Dex: 20900-20999.xml
+4. L2Dex: 21000-21099.xml
+5. l2place.com: tortured-undead
+6. l2.info: leveling
+7. l2interlude.com: leveling-guide
+8. l2.info: leveling
+9. la2age.com: interlude-leveling-guide
+10. L2Dex: NpcTemplate.java
+11. L2Dex: raidboss_spawnlist.sql"
+51–55,Outlaw Forest,Hunter Gargoyle (ур. 52; ID 20241; CONSTRUCT; агр Нет); Tarlk Basilisk (ур. 50; ID 20573; BEAST; агр Нет); Elder Tarlk Basilisk (ур. 51; ID 20574; BEAST; агр Да),Граница X Y 87088 -1720; Z -3784…-3184; oren31_2217_11,4633,?,?,Нет источника с оценкой людности для этого спота; только кандидат из базы спавнов.,Агр цели: Нет; PK-частота ?; не атаковать чужую цель.,? (нет фиксированного РБ в 3k от примера; остальная зона не проверена),Ivory Tower (ближайший по карте; ТП ?),"XML: spawns/Oren/OutlawForest.xml / oren31_2217_11; граница полигона, не маршрут и не гарантированный XYZ","1. L2Dex: 20200-20299.xml
+2. L2Dex: OutlawForest.xml
+3. L2Dex: 20500-20599.xml
+4. l2place.com: hunter-gargoyle
+5. la2age.com: interlude-leveling-guide
+6. L2Dex: NpcTemplate.java
+7. L2Dex: raidboss_spawnlist.sql"
+51–55,Near Hunters Village,Harit Lizardman Warrior (ур. 53; ID 20643; HUMANOID; агр Нет); Harit Lizardman Shaman (ур. 54; ID 20644; HUMANOID; агр Нет); Harit Lizardman Matriarch (ур. 55; ID 20645; HUMANOID; агр Да),Фикс.: 144756 92137 -3564; 24_20,4332,?,?,Нет источника с оценкой людности для этого спота; только кандидат из базы спавнов.,Агр цели: Нет; PK-частота ?; не атаковать чужую цель.,? (нет фиксированного РБ в 3k от примера; остальная зона не проверена),Hunters Village (ближайший по карте; ТП ?),XML: spawns/Others/24_20.xml / 24_20; принадлежность названной подзоне ? (общий геотайл),"1. L2Dex: 20600-20699.xml
+2. L2Dex: 24_20.xml
+3. l2place.com: harit-lizardman-warrior
+4. la2age.com: interlude-leveling-guide
+5. L2Dex: NpcTemplate.java
+6. L2Dex: raidboss_spawnlist.sql"
+56–60,Catacomb of the Apostate,Tomb Inquisitor (ур. 57; ID 21247; DEMONIC; агр Да); Tomb Archon (ур. 55; ID 21246; UNDEAD; агр Да); Lilim Knight Errant (ур. 54; ID 21177; DEMONIC; агр Нет); Nephilim Swordsman (ур. 54; ID 21198; DIVINE; агр Нет),Граница X Y -17370 -245266; Z -8200…-8050; ssq11_2220_ssq13,14095,Пати / Destroyer-паровоз (общее правило для кат; размер пула ?) / только доступ Seven Signs,Вероятно высокая (категория),"Игрок x1 Reborn сообщал о заполненных низкоуровневых катах; x1 обсуждение Archer CP также рекомендует каты. Конкретную комнату, время и сервер не измеряли.","Агр цели: Да (дефолт true; радиус 1000); усиленные мобы (часто x4), Seven Signs: регистрация/доступ, скопления, чужие комнаты, выход; проверить состав.; PK-частота ?; не атаковать чужую цель.",? (нет фиксированного РБ в 3k от примера; остальная зона не проверена),Oren → Plains of the Lizardmen → Ziggurat,"XML: spawns/Catacombs/CatacombOfTheApostate.xml / ssq11_2220_ssq13; граница полигона, не маршрут и не гарантированный XYZ","1. L2Dex: 21200-21299.xml
+2. L2Dex: CatacombOfTheApostate.xml
+3. L2Dex: 21100-21199.xml
+4. l2place.com: tomb-inquisitor
+5. la2wiki.com: catacombs
+6. la2wiki.com: catacombs
+7. Форум Reddit: opbig7
+8. Форум Reddit: jp2oww
+9. L2Dex: NpcTemplate.java
+10. la2wiki.com: catacomb-of-the-apostate
+11. L2Dex: raidboss_spawnlist.sql"
+56–60,Necropolis of the Patriots,Purgatory Conjurer (ур. 59; ID 21155; ANIMAL; агр Да); Hell Keeper Medusa (ур. 58; ID 21154; BEAST; агр Да); Lilim Priest (ур. 60; ID 21179; DEMONIC; агр Нет); Nephilim Bishop (ур. 60; ID 21200; DIVINE; агр Нет),Граница X Y -19149 82738; Z -5203…-5053; ssq03_1920_ssq24,15103,Пати / Destroyer-паровоз (общее правило для кат; размер пула ?) / только доступ Seven Signs,Вероятно высокая (категория),"Игрок x1 Reborn сообщал о заполненных низкоуровневых катах; x1 обсуждение Archer CP также рекомендует каты. Конкретную комнату, время и сервер не измеряли.","Агр цели: Да (дефолт true; радиус 1000); усиленные мобы (часто x4), Seven Signs: регистрация/доступ, скопления, чужие комнаты, выход; проверить состав.; PK-частота ?; не атаковать чужую цель.",? (нет фиксированного РБ в 3k от примера; остальная зона не проверена),Город ?; Ziggurat,"XML: spawns/Catacombs/NecropolisOfThePatriots.xml / ssq03_1920_ssq24; граница полигона, не маршрут и не гарантированный XYZ","1. L2Dex: 21100-21199.xml
+2. L2Dex: NecropolisOfThePatriots.xml
+3. L2Dex: 21200-21299.xml
+4. l2place.com: purgatory-conjurer
+5. la2wiki.com: catacombs
+6. la2wiki.com: catacombs
+7. Форум Reddit: opbig7
+8. Форум Reddit: jp2oww
+9. L2Dex: NpcTemplate.java
+10. L2Dex: raidboss_spawnlist.sql"
+56–60,Necropolis of the Patriots,Lilim Priest (ур. 60; ID 21179; DEMONIC; агр Нет); Hell Keeper Medusa (ур. 58; ID 21154; BEAST; агр Да); Purgatory Conjurer (ур. 59; ID 21155; ANIMAL; агр Да); Nephilim Bishop (ур. 60; ID 21200; DIVINE; агр Нет),Граница X Y -19149 82738; Z -5203…-5053; ssq03_1920_ssq24,17289,Пати / Destroyer-паровоз (общее правило для кат; размер пула ?) / только доступ Seven Signs,Вероятно высокая (категория),"Игрок x1 Reborn сообщал о заполненных низкоуровневых катах; x1 обсуждение Archer CP также рекомендует каты. Конкретную комнату, время и сервер не измеряли.","Агр цели: Нет; усиленные мобы (часто x4), Seven Signs: регистрация/доступ, скопления, чужие комнаты, выход; проверить состав.; PK-частота ?; не атаковать чужую цель.",? (нет фиксированного РБ в 3k от примера; остальная зона не проверена),Город ?; Ziggurat,"XML: spawns/Catacombs/NecropolisOfThePatriots.xml / ssq03_1920_ssq24; граница полигона, не маршрут и не гарантированный XYZ","1. L2Dex: 21100-21199.xml
+2. L2Dex: NecropolisOfThePatriots.xml
+3. L2Dex: 21200-21299.xml
+4. l2place.com: lilim-priest
+5. la2wiki.com: catacombs
+6. la2wiki.com: catacombs
+7. Форум Reddit: opbig7
+8. Форум Reddit: jp2oww
+9. L2Dex: NpcTemplate.java
+10. L2Dex: raidboss_spawnlist.sql"
+56–60,Frozen Labyrinth,Frost Iron Golem (ур. 59; ID 22092; CONSTRUCT; агр Да); Frost Tarantula (ур. 58; ID 22090; BUG; агр Нет),Фикс.: 123278 -116851 -2634; FrozenLabyrinth,3067,Summoner (ES) — кандидат по спавнам ?,Вероятно средняя; пик ?,"Часто рекомендуемые маршруты соответствующих уровней; плотность зависит от стадии, онлайн/час и конкуренция не измерены.",Агр цели: Да (дефолт true; радиус 1000); PK-частота ?; не атаковать чужую цель.,? (нет фиксированного РБ в 3k от примера; остальная зона не проверена),Town of Schuttgart (ближайший по карте; ТП ?),XML: spawns/Schuttgart/FrozenLabyrinth.xml / FrozenLabyrinth,"1. L2Dex: 22000-22099.xml
+2. L2Dex: FrozenLabyrinth.xml
+3. l2place.com: frost-iron-golem
+4. l2.info: leveling
+5. l2interlude.com: elemental-summoner-guide
+6. l2interlude.com: leveling-guide
+7. l2.info: leveling
+8. la2age.com: interlude-leveling-guide
+9. L2Dex: NpcTemplate.java
+10. L2Dex: raidboss_spawnlist.sql"
+56–60,Giants Cave,Hamrut (ур. 58; ID 20649; BUG; агр Да); Kranrot (ур. 59; ID 20650; ANIMAL; агр Да); Gamlin (ур. 60; ID 20651; CONSTRUCT; агр Нет),Граница X Y 173076 60534; Z -4400…-4200; aden07_2519_02,8150,Summoner (ES) — кандидат по спавнам ?,Вероятно средняя; пик ?,"Часто рекомендуемые маршруты соответствующих уровней; плотность зависит от стадии, онлайн/час и конкуренция не измерены.","Агр цели: Да (дефолт true; радиус 1000); социальные гиганты, требуются баф/хил; PK-частота ?; не атаковать чужую цель.",? (нет фиксированного РБ в 3k от примера; остальная зона не проверена),Town of Aden (ближайший по карте; ТП ?),"XML: spawns/Aden/GiantsCave.xml / aden07_2519_02; граница полигона, не маршрут и не гарантированный XYZ","1. L2Dex: 20600-20699.xml
+2. L2Dex: GiantsCave.xml
+3. l2place.com: hamrut
+4. l2interlude.com: elemental-summoner-guide
+5. l2interlude.com: leveling-guide
+6. l2.info: leveling
+7. la2age.com: interlude-leveling-guide
+8. L2Dex: NpcTemplate.java
+9. L2Dex: raidboss_spawnlist.sql"
+56–60,Fields of Massacre,Doom Scout (ур. 56; ID 21002; UNDEAD; агр Да); Wretched Archer (ур. 55; ID 21001; UNDEAD; агр Нет); Grave Lich (ур. 57; ID 21003; CONSTRUCT; агр Нет),Граница X Y 164028 -9148; Z -3204…-2604; aden26_2517_17,5163,?,?,Нет источника с оценкой людности для этого спота; только кандидат из базы спавнов.,Агр цели: Да (дефолт true; радиус 1000); проверить станов/доп. агр у семейства Doom; PK-частота ?; не атаковать чужую цель.,? (нет фиксированного РБ в 3k от примера; остальная зона не проверена),Town of Aden (ближайший по карте; ТП ?),"XML: spawns/Aden/FieldsOfMassacre.xml / aden26_2517_17; граница полигона, не маршрут и не гарантированный XYZ","1. L2Dex: 21000-21099.xml
+2. L2Dex: FieldsOfMassacre.xml
+3. l2place.com: doom-scout
+4. la2age.com: interlude-leveling-guide
+5. L2Dex: NpcTemplate.java
+6. L2Dex: raidboss_spawnlist.sql"
+56–60,Skyshadow Meadow,Pobby (ур. 57; ID 20953; PLANT; агр Да); Connabi (ур. 54; ID 20947; GIANT; агр Нет),Граница X Y 85536 52948; Z -3800…-3400; oren22_2219_p17,4226,?,?,Нет источника с оценкой людности для этого спота; только кандидат из базы спавнов.,Агр цели: Да (дефолт true; радиус 1000); PK-частота ?; не атаковать чужую цель.,? (нет фиксированного РБ в 3k от примера; остальная зона не проверена),Town of Oren (ближайший по карте; ТП ?),"XML: spawns/Oren/SkyshadowMeadow.xml / oren22_2219_p17; граница полигона, не маршрут и не гарантированный XYZ","1. L2Dex: 20900-20999.xml
+2. L2Dex: SkyshadowMeadow.xml
+3. l2place.com: pobby
+4. la2age.com: interlude-leveling-guide
+5. L2Dex: NpcTemplate.java
+6. L2Dex: raidboss_spawnlist.sql"
+61–65,Catacomb of the Witch,Crypt Sage (ур. 62; ID 21249; DEMONIC; агр Да); Purgatory Tarantula (ур. 64; ID 21157; BUG; агр Да); Lilim Knight (ур. 63; ID 21180; DEMONIC; агр Нет); Nephilim Centurion (ур. 63; ID 21201; DIVINE; агр Нет),Граница X Y 145076 81200; Z -5476…-5276; ssq13_2420_ssq06,16675,Пати / Destroyer-паровоз (общее правило для кат; размер пула ?) / только доступ Seven Signs,Вероятно высокая (категория),"Игрок x1 Reborn сообщал о заполненных низкоуровневых катах; x1 обсуждение Archer CP также рекомендует каты. Конкретную комнату, время и сервер не измеряли.","Агр цели: Да (дефолт true; радиус 1000); усиленные мобы (часто x4), Seven Signs: регистрация/доступ, скопления, чужие комнаты, выход; проверить состав.; PK-частота ?; не атаковать чужую цель.",? (нет фиксированного РБ в 3k от примера; остальная зона не проверена),Aden / Hunters Village → Forest of Mirrors → Ziggurat,"XML: spawns/Catacombs/CatacombOfTheWitch.xml / ssq13_2420_ssq06; граница полигона, не маршрут и не гарантированный XYZ","1. L2Dex: 21200-21299.xml
+2. L2Dex: CatacombOfTheWitch.xml
+3. L2Dex: 21100-21199.xml
+4. l2place.com: crypt-sage
+5. la2wiki.com: catacombs
+6. la2wiki.com: catacombs
+7. Форум Reddit: opbig7
+8. Форум Reddit: jp2oww
+9. L2Dex: NpcTemplate.java
+10. la2wiki.com: catacomb-of-the-witch
+11. L2Dex: raidboss_spawnlist.sql"
+61–65,Valley of Saints,Blade of Splendor (ур. 61; ID 21524; DIVINE; агр Нет); Claws of Splendor (ур. 60; ID 21521; DIVINE; агр Нет); Flash of Splendor (ур. 61; ID 21523; DIVINE; агр Да); Soul of Splendor (ур. 63; ID 21529; DIVINE; агр Да),Граница X Y 73812 -84892; Z -3712…-3112; rune08_2215_17,8028,Summoner (ES) — кандидат по спавнам ?,Вероятно средняя; пик ?,"Часто рекомендуемые маршруты соответствующих уровней; плотность зависит от стадии, онлайн/час и конкуренция не измерены.",Агр цели: Нет; NPC Cancel/дебафы/призывы в локации (гайд); PK-частота ?; не атаковать чужую цель.,? (нет фиксированного РБ в 3k от примера; остальная зона не проверена),Rune Township (ближайший по карте; ТП ?),"XML: spawns/Rune/ValleyOfSaints.xml / rune08_2215_17; граница полигона, не маршрут и не гарантированный XYZ","1. L2Dex: 21500-21599.xml
+2. L2Dex: ValleyOfSaints.xml
+3. l2place.com: blade-of-splendor
+4. l2.info: leveling
+5. l2interlude.com: elemental-summoner-guide
+6. l2interlude.com: leveling-guide
+7. l2.info: leveling
+8. la2age.com: interlude-leveling-guide
+9. L2Dex: NpcTemplate.java
+10. L2Dex: raidboss_spawnlist.sql"
+61–65,Tower of Insolence,Ghastly Warrior (ур. 61; ID 20811; UNDEAD; агр Да); Ghost of the Tower (ур. 60; ID 20809; UNDEAD; агр Да); Blader of Despair (ур. 62; ID 20814; UNDEAD; агр Да); Seer of Hallate (ур. 60; ID 20810; CONSTRUCT; агр Да),Граница X Y 113424 14015; Z -5104…-4904; aden33_2318_01,14307,Маршрут прокачки из гайда; лучший класс ?,?,Нет источника с оценкой людности для этого спота; только кандидат из базы спавнов.,Агр цели: Да (дефолт true; радиус 1000); PK-частота ?; не атаковать чужую цель.,? (нет фиксированного РБ в 3k от примера; остальная зона не проверена),Ivory Tower (ближайший по карте; ТП ?),"XML: spawns/Aden/TowerOfInsolence.xml / aden33_2318_01; граница полигона, не маршрут и не гарантированный XYZ","1. L2Dex: 20800-20899.xml
+2. L2Dex: TowerOfInsolence.xml
+3. l2place.com: ghastly-warrior
+4. l2.info: leveling
+5. la2age.com: interlude-leveling-guide
+6. L2Dex: NpcTemplate.java
+7. L2Dex: raidboss_spawnlist.sql"
+61–65,Fields of Massacre,Doom Knight (ур. 65; ID 20674; UNDEAD; агр Да); Doom Trooper (ур. 63; ID 21009; UNDEAD; агр Нет); Doom Warrior (ур. 64; ID 21010; UNDEAD; агр Нет),Граница X Y 176140 -24540; Z -3756…-2756; aden26_2517_01,8649,?,?,Нет источника с оценкой людности для этого спота; только кандидат из базы спавнов.,Агр цели: Да (дефолт true; радиус 1000); PK-частота ?; не атаковать чужую цель.,? (нет фиксированного РБ в 3k от примера; остальная зона не проверена),Town of Goddard (ближайший по карте; ТП ?),"XML: spawns/Aden/FieldsOfMassacre.xml / aden26_2517_01; граница полигона, не маршрут и не гарантированный XYZ","1. L2Dex: 20600-20699.xml
+2. L2Dex: FieldsOfMassacre.xml
+3. L2Dex: 21000-21099.xml
+4. l2place.com: doom-knight
+5. la2age.com: interlude-leveling-guide
+6. L2Dex: NpcTemplate.java
+7. L2Dex: raidboss_spawnlist.sql"
+61–65,Frozen Labyrinth,Frost Buffalo (ур. 61; ID 22094; BEAST; агр Да); Frost Iron Golem (ур. 59; ID 22092; CONSTRUCT; агр Да); Frost Yeti (ур. 63; ID 22098; GIANT; агр Нет),Фикс.: 124884 -122294 -2613; FrozenLabyrinth,5254,Summoner (ES) — кандидат по спавнам ?,?,Нет источника с оценкой людности для этого спота; только кандидат из базы спавнов.,Агр цели: Да (дефолт true; радиус 1000); PK-частота ?; не атаковать чужую цель.,? (нет фиксированного РБ в 3k от примера; остальная зона не проверена),Town of Schuttgart (ближайший по карте; ТП ?),XML: spawns/Schuttgart/FrozenLabyrinth.xml / FrozenLabyrinth,"1. L2Dex: 22000-22099.xml
+2. L2Dex: FrozenLabyrinth.xml
+3. l2place.com: frost-buffalo
+4. l2.info: leveling
+5. l2interlude.com: elemental-summoner-guide
+6. la2age.com: interlude-leveling-guide
+7. L2Dex: NpcTemplate.java
+8. L2Dex: raidboss_spawnlist.sql"
+61–65,Forest of the Dead / Дневная нежить; точная подзона ?,Trampled Man (ур. 65; ID 21553; UNDEAD; агр Нет); Corrupted Knight (ур. 63; ID 21547; UNDEAD; агр Нет); Resurrected Knight (ур. 63; ID 21548; UNDEAD; агр Нет); Corrupted Guard (ур. 64; ID 21549; UNDEAD; агр Нет),Фикс.: 48127 -58500 -2669; 21_16,6267,Кандидат,?,Нет источника с оценкой людности для этого спота; только кандидат из базы спавнов.,"Агр цели: Нет; дневная/ночная смена спавнов, RB Eilhalder von Hellmann в Cursed Village; PK-частота ?; не атаковать чужую цель.",? (нет фиксированного РБ в 3k от примера; остальная зона не проверена),Rune,XML: spawns/Others/21_16.xml / 21_16; принадлежность названной подзоне ? (общий геотайл),"1. L2Dex: 21500-21599.xml
+2. L2Dex: 21_16.xml
+3. la2wiki.com: forest-of-the-dead
+4. la2age.com: interlude-leveling-guide
+5. L2Dex: NpcTemplate.java
+6. L2Dex: raidboss_spawnlist.sql"
+66–70,Catacomb of the Witch,Tomb Sage (ур. 67; ID 21251; UNDEAD; агр Да); Purgatory Gargoyle (ур. 68; ID 21159; CONSTRUCT; агр Да); Lilim Soldier (ур. 69; ID 21182; DEMONIC; агр Нет); Nephilim Archbishop (ур. 69; ID 21203; DIVINE; агр Нет),Граница X Y 148645 81447; Z -5468…-5268; ssq13_2420_ssq15,21775,Пати / Destroyer-паровоз (общее правило для кат; размер пула ?) / только доступ Seven Signs,Вероятно высокая (категория),"Игрок x1 Reborn сообщал о заполненных низкоуровневых катах; x1 обсуждение Archer CP также рекомендует каты. Конкретную комнату, время и сервер не измеряли.","Агр цели: Да (дефолт true; радиус 1000); усиленные мобы (часто x4), Seven Signs: регистрация/доступ, скопления, чужие комнаты, выход; проверить состав.; PK-частота ?; не атаковать чужую цель.",? (нет фиксированного РБ в 3k от примера; остальная зона не проверена),Aden / Hunters Village → Forest of Mirrors → Ziggurat,"XML: spawns/Catacombs/CatacombOfTheWitch.xml / ssq13_2420_ssq15; граница полигона, не маршрут и не гарантированный XYZ","1. L2Dex: 21200-21299.xml
+2. L2Dex: CatacombOfTheWitch.xml
+3. L2Dex: 21100-21199.xml
+4. l2place.com: tomb-sage
+5. la2wiki.com: catacombs
+6. la2wiki.com: catacombs
+7. Форум Reddit: opbig7
+8. Форум Reddit: jp2oww
+9. L2Dex: NpcTemplate.java
+10. la2wiki.com: catacomb-of-the-witch
+11. L2Dex: raidboss_spawnlist.sql"
+66–70,Swamp of Screams,Splinter Stakato Soldier (ур. 68; ID 21510; HUMANOID; агр Да); Splinter Stakato (ур. 66; ID 21508; HUMANOID; агр Да); Splinter Stakato Drone (ур. 69; ID 21511; HUMANOID; агр Да); Splinter Stakato Walker (ур. 67; ID 21509; HUMANOID; агр Да),Граница X Y 77914 -40371; Z -3316…-3116; rune12_2216_351,8972,"Destroyer train ? (Stakato указан в описании, точное место не доказано)",Вероятно средняя; пик ?,"Часто рекомендуемые маршруты соответствующих уровней; плотность зависит от стадии, онлайн/час и конкуренция не измерены.","Агр цели: Да (дефолт true; радиус 300); социальные Stakato, узкий подход; PK-частота ?; не атаковать чужую цель.",? (нет фиксированного РБ в 3k от примера; остальная зона не проверена),Rune Township (ближайший по карте; ТП ?),"XML: spawns/Rune/SwampOfScreams.xml / rune12_2216_351; граница полигона, не маршрут и не гарантированный XYZ","1. L2Dex: 21500-21599.xml
+2. L2Dex: SwampOfScreams.xml
+3. l2place.com: splinter-stakato-soldier
+4. youtube.com: watch?v=17crzBX8K8U
+5. l2interlude.com: leveling-guide
+6. l2.info: leveling
+7. la2age.com: interlude-leveling-guide
+8. L2Dex: NpcTemplate.java
+9. L2Dex: raidboss_spawnlist.sql"
+66–70,Blazing Swamp,Hames Orc Scout (ур. 68; ID 21109; HUMANOID; агр Нет); Glow Wisp (ур. 67; ID 21108; CONSTRUCT; агр Нет); Marsh Predator (ур. 69; ID 21110; BUG; агр Нет),Граница X Y 141192 -11360; Z -4736…-4536; aden03_2417_18,8082,Маршрут прокачки из гайда; лучший класс ?,?,Нет источника с оценкой людности для этого спота; только кандидат из базы спавнов.,Агр цели: Нет; PK-частота ?; не атаковать чужую цель.,? (нет фиксированного РБ в 3k от примера; остальная зона не проверена),Town of Aden (ближайший по карте; ТП ?),"XML: spawns/Aden/BlazingSwamp.xml / aden03_2417_18; граница полигона, не маршрут и не гарантированный XYZ","1. L2Dex: 21100-21199.xml
+2. L2Dex: BlazingSwamp.xml
+3. l2place.com: hames-orc-scout
+4. l2.info: leveling
+5. la2age.com: interlude-leveling-guide
+6. L2Dex: NpcTemplate.java
+7. L2Dex: raidboss_spawnlist.sql"
+66–70,Valley of Saints,Judge of Splendor (ур. 67; ID 21544; DIVINE; агр Да); Victory of Splendor (ур. 64; ID 21530; DIVINE; агр Нет); Punishment of Splendor (ур. 64; ID 21531; DIVINE; агр Нет); Shout of Splendor (ур. 65; ID 21532; DIVINE; агр Да),Граница X Y 86957 -85894; Z -3741…-3241; rune08_2215_26,11331,Summoner (ES) — кандидат по спавнам ?,Вероятно средняя; пик ?,"Часто рекомендуемые маршруты соответствующих уровней; плотность зависит от стадии, онлайн/час и конкуренция не измерены.",Агр цели: Да (дефолт true; радиус 300); NPC Cancel/магия/дебафы (гайд); PK-частота ?; не атаковать чужую цель.,? (нет фиксированного РБ в 3k от примера; остальная зона не проверена),Rune Township (ближайший по карте; ТП ?),"XML: spawns/Rune/ValleyOfSaints.xml / rune08_2215_26; граница полигона, не маршрут и не гарантированный XYZ","1. L2Dex: 21500-21599.xml
+2. L2Dex: ValleyOfSaints.xml
+3. l2place.com: judge-of-splendor
+4. l2.info: leveling
+5. l2interlude.com: elemental-summoner-guide
+6. l2interlude.com: leveling-guide
+7. l2.info: leveling
+8. la2age.com: interlude-leveling-guide
+9. L2Dex: NpcTemplate.java
+10. L2Dex: raidboss_spawnlist.sql"
+66–70,Garden of Beasts,Antelope (ур. 68; ID 21278; ANIMAL; агр Нет); Kookaburra (ур. 67; ID 21274; BEAST; агр Нет),Граница X Y 155863 -44042; Z -3820…-3620; godard04_2416_01,4304,?,?,Нет источника с оценкой людности для этого спота; только кандидат из базы спавнов.,Агр цели: Нет; PK-частота ?; не атаковать чужую цель.,? (нет фиксированного РБ в 3k от примера; остальная зона не проверена),Town of Goddard (ближайший по карте; ТП ?),"XML: spawns/Goddard/GardenOfBeasts.xml / godard04_2416_01; граница полигона, не маршрут и не гарантированный XYZ","1. L2Dex: 21200-21299.xml
+2. L2Dex: GardenOfBeasts.xml
+3. l2place.com: antelope
+4. la2age.com: interlude-leveling-guide
+5. L2Dex: NpcTemplate.java
+6. L2Dex: raidboss_spawnlist.sql"
+66–70,Forest of the Dead / Дневная нежить; точная подзона ?,Sacrificed Man (ур. 67; ID 21561; UNDEAD; агр Да); Corpse of Deadman (ур. 63; ID 18119; UNDEAD; агр ?); Resurrected Guard (ур. 66; ID 21551; UNDEAD; агр Нет); Bone Collector (ур. 67; ID 21563; HUMANOID; агр Нет),Фикс.: 54442 -54337 -3116; 21_16,8057,Кандидат,?,Нет источника с оценкой людности для этого спота; только кандидат из базы спавнов.,Агр цели: Да (дефолт true; радиус 300); день/ночь; вампиры и дебафы; RB Eilhalder в зоне; PK-частота ?; не атаковать чужую цель.,? (нет фиксированного РБ в 3k от примера; остальная зона не проверена),Rune,XML: spawns/Others/21_16.xml / 21_16; принадлежность названной подзоне ? (общий геотайл),"1. L2Dex: 21500-21599.xml
+2. L2Dex: 21_16.xml
+3. L2Dex: 18100-18199.xml
+4. la2wiki.com: forest-of-the-dead
+5. la2age.com: interlude-leveling-guide
+6. L2Dex: NpcTemplate.java
+7. L2Dex: raidboss_spawnlist.sql"
+71–75,Catacomb of Dark Omens / Начальные комнаты,Crypt Preacher (ур. 72; ID 21253; DEMONIC; агр Да); Lesser Ancient Scout (ур. 74; ID 21162; HUMANOID; агр Да); Lilim Slayer (ур. 75; ID 21184; DEMONIC; агр Нет); Nephilim Royal Guard (ур. 75; ID 21205; DIVINE; агр Нет),Граница X Y -17420 13468; Z -4940…-4740; ssq03_1918_ssq01,22492,Кандидат / только доступ Seven Signs,Вероятно высокая (категория),"Игрок x1 Reborn сообщал о заполненных низкоуровневых катах; x1 обсуждение Archer CP также рекомендует каты. Конкретную комнату, время и сервер не измеряли.","Агр цели: Да (дефолт true; радиус 1000); усиленные мобы (часто x4), Seven Signs: регистрация/доступ, скопления, чужие комнаты, выход; проверить состав.; выбирать комнаты без неудобных дальников/стана; сверить реальный пул; PK-частота ?; не атаковать чужую цель.",? (нет фиксированного РБ в 3k от примера; остальная зона не проверена),Dark Elf Village → Dark Forest → Ziggurat,"XML: spawns/Catacombs/CatacombOfDarkOmens.xml / ssq03_1918_ssq01; граница полигона, не маршрут и не гарантированный XYZ","1. L2Dex: 21200-21299.xml
+2. L2Dex: CatacombOfDarkOmens.xml
+3. L2Dex: 21100-21199.xml
+4. la2wiki.com: catacomb-of-dark-omens
+5. la2wiki.com: catacombs
+6. Форум Reddit: opbig7
+7. Форум Reddit: jp2oww
+8. L2Dex: NpcTemplate.java
+9. L2Dex: raidboss_spawnlist.sql"
+71–75,Wall of Argos,Eye of Pilgrim (ур. 74; ID 21305; CONSTRUCT; агр Нет); Grendel Slave (ур. 74; ID 21304; ANIMAL; агр Да),Граница X Y 173972 -48363; Z -3664…-2964; godard26_2516_21,23324,Summoner (ES) — кандидат по спавнам ?,Вероятно средняя; пик ?,"Часто рекомендуемые маршруты соответствующих уровней; плотность зависит от стадии, онлайн/час и конкуренция не измерены.",Агр цели: Нет; PK-частота ?; не атаковать чужую цель.,? (нет фиксированного РБ в 3k от примера; остальная зона не проверена),Town of Goddard (ближайший по карте; ТП ?),"XML: spawns/Goddard/WallOfArgos.xml / godard26_2516_21; граница полигона, не маршрут и не гарантированный XYZ","1. L2Dex: 21300-21399.xml
+2. L2Dex: WallOfArgos.xml
+3. l2place.com: eye-of-pilgrim
+4. l2.info: leveling
+5. l2interlude.com: elemental-summoner-guide
+6. l2interlude.com: leveling-guide
+7. l2.info: leveling
+8. la2age.com: interlude-leveling-guide
+9. L2Dex: NpcTemplate.java
+10. L2Dex: raidboss_spawnlist.sql"
+71–75,Tower of Insolence,Platinum Tribe Overlord (ур. 71; ID 20829; DIVINE; агр Да); Platinum Tribe Shaman (ур. 70; ID 20828; DIVINE; агр Да); Guardian Angel (ур. 72; ID 20830; DIVINE; агр Да),Граница X Y 113672 16116; Z 2956…3156; aden39_2318_01,42246,Маршрут прокачки из гайда; лучший класс ?,?,Нет источника с оценкой людности для этого спота; только кандидат из базы спавнов.,Агр цели: Да (дефолт true; радиус 1000); плотные группы и этажи ToI; лифт/маршрут ?; PK-частота ?; не атаковать чужую цель.,? (нет фиксированного РБ в 3k от примера; остальная зона не проверена),Ivory Tower (ближайший по карте; ТП ?),"XML: spawns/Aden/TowerOfInsolence.xml / aden39_2318_01; граница полигона, не маршрут и не гарантированный XYZ","1. L2Dex: 20800-20899.xml
+2. L2Dex: TowerOfInsolence.xml
+3. l2place.com: platinum-tribe-overlord
+4. l2.info: leveling
+5. la2age.com: interlude-leveling-guide
+6. L2Dex: NpcTemplate.java
+7. L2Dex: raidboss_spawnlist.sql"
+71–75,Hot Springs,Hot Springs Yeti (ур. 75; ID 21320; GIANT; агр Нет); Hot Springs Buffalo (ур. 73; ID 21315; BEAST; агр Нет); Hot Springs Flava (ур. 74; ID 21316; PLANT; агр Да); Hot Springs Bandersnatch (ур. 76; ID 21322; BEAST; агр Да),Граница X Y 156352 -108632; Z -2824…-2324; godard05_2414_12,18941,Соло (зоны горячих источников по гайду); класс ?,Вероятно средняя; пик ?,"Часто рекомендуемые маршруты соответствующих уровней; плотность зависит от стадии, онлайн/час и конкуренция не измерены.",Агр цели: Нет; Hot Springs: дебафы и рост уровней заболевания; контролировать эффект; PK-частота ?; не атаковать чужую цель.,? (нет фиксированного РБ в 3k от примера; остальная зона не проверена),Town of Goddard (ближайший по карте; ТП ?),"XML: spawns/Goddard/HotSprings.xml / godard05_2414_12; граница полигона, не маршрут и не гарантированный XYZ","1. L2Dex: 21300-21399.xml
+2. L2Dex: HotSprings.xml
+3. l2place.com: hot-springs-yeti
+4. l2.info: leveling
+5. linedia.ru: gde-kachatsya-61-75
+6. l2interlude.com: leveling-guide
+7. l2.info: leveling
+8. la2age.com: interlude-leveling-guide
+9. L2Dex: NpcTemplate.java
+10. L2Dex: raidboss_spawnlist.sql"
+71–75,Blazing Swamp,Cursed Guardian (ур. 73; ID 21114; UNDEAD; агр Нет); Hames Orc Shaman (ур. 74; ID 21115; HUMANOID; агр Нет); Hames Orc Overlord (ур. 75; ID 21116; HUMANOID; агр Да),Граница X Y 142292 -21264; Z -3416…-2816; aden03_2417_07,9231,Маршрут прокачки из гайда; лучший класс ?,?,Нет источника с оценкой людности для этого спота; только кандидат из базы спавнов.,Агр цели: Нет; PK-частота ?; не атаковать чужую цель.,? (нет фиксированного РБ в 3k от примера; остальная зона не проверена),Town of Goddard (ближайший по карте; ТП ?),"XML: spawns/Aden/BlazingSwamp.xml / aden03_2417_07; граница полигона, не маршрут и не гарантированный XYZ","1. L2Dex: 21100-21199.xml
+2. L2Dex: BlazingSwamp.xml
+3. l2place.com: cursed-guardian
+4. l2.info: leveling
+5. la2age.com: interlude-leveling-guide
+6. L2Dex: NpcTemplate.java
+7. L2Dex: raidboss_spawnlist.sql"
+71–75,Forest of the Dead / Вампиры; проверить время суток,Vampire Soldier (ур. 71; ID 21582; DEMONIC; агр Нет); Atrox (ур. 69; ID 21573; BUG; агр Да); Bone Grinder (ур. 70; ID 21574; HUMANOID; агр Да); Ghost of Guillotine (ур. 70; ID 21576; CONSTRUCT; агр Нет),Фикс.: 46351 -40855 -2272; 21_16,11891,Кандидат,?,Нет источника с оценкой людности для этого спота; только кандидат из базы спавнов.,Агр цели: Нет; ночные/дневные спавны; не считать всех вампиров undead; PK-частота ?; не атаковать чужую цель.,? (нет фиксированного РБ в 3k от примера; остальная зона не проверена),Rune,XML: spawns/Others/21_16.xml / 21_16; принадлежность названной подзоне ? (общий геотайл),"1. L2Dex: 21500-21599.xml
+2. L2Dex: 21_16.xml
+3. la2wiki.com: forest-of-the-dead
+4. la2age.com: interlude-leveling-guide
+5. L2Dex: NpcTemplate.java
+6. L2Dex: raidboss_spawnlist.sql"
+71–75,Stakato Nest / Пещеры,Spiked Stakato Guard (ур. 74; ID 22107; HUMANOID; агр Да); Spiked Stakato (ур. 72; ID 22105; HUMANOID; агр Да); Spiked Stakato Worker (ур. 73; ID 22106; HUMANOID; агр Да); Female Spiked Stakato (ур. 74; ID 22108; HUMANOID; агр Да),Фикс.: 86773 -43321 -4133; StakatoNest,36709,Кандидат,Вероятно средняя; пик ?,"Часто рекомендуемые маршруты соответствующих уровней; плотность зависит от стадии, онлайн/час и конкуренция не измерены.","Агр цели: Да (дефолт true; радиус 1000); плотно, социальность и Queen Shyeed в глубине по гайду; PK-частота ?; не атаковать чужую цель.",? (нет фиксированного РБ в 3k от примера; остальная зона не проверена),Rune → Swamp of Screams,XML: spawns/Rune/StakatoNest.xml / StakatoNest,"1. L2Dex: 22100-22199.xml
+2. L2Dex: StakatoNest.xml
+3. la2wiki.com: stakato-nest
+4. l2interlude.com: leveling-guide
+5. l2.info: leveling
+6. la2age.com: interlude-leveling-guide
+7. L2Dex: NpcTemplate.java
+8. L2Dex: raidboss_spawnlist.sql"
+76–80,Catacomb of Dark Omens,Tomb Preacher (ур. 77; ID 21255; UNDEAD; агр Да); Lesser Ancient Warrior (ур. 80; ID 21165; DEMONIC; агр Да); Lilim Court Knight (ур. 80; ID 21186; DEMONIC; агр Нет); Nephilim Commander (ур. 80; ID 21207; DIVINE; агр Нет),Граница X Y -10364 18796; Z -4936…-4736; ssq03_1918_ssq22,28760,"Destroyer train / пати (описание гайда 2019, x1 не подтверждено ?) / только доступ Seven Signs",Вероятно высокая (категория),"Игрок x1 Reborn сообщал о заполненных низкоуровневых катах; x1 обсуждение Archer CP также рекомендует каты. Конкретную комнату, время и сервер не измеряли.","Агр цели: Да (дефолт true; радиус 1000); усиленные мобы (часто x4), Seven Signs: регистрация/доступ, скопления, чужие комнаты, выход; проверить состав.; PK-частота ?; не атаковать чужую цель.",? (нет фиксированного РБ в 3k от примера; остальная зона не проверена),Dark Elf Village → Dark Forest → Ziggurat,"XML: spawns/Catacombs/CatacombOfDarkOmens.xml / ssq03_1918_ssq22; граница полигона, не маршрут и не гарантированный XYZ","1. L2Dex: 21200-21299.xml
+2. L2Dex: CatacombOfDarkOmens.xml
+3. L2Dex: 21100-21199.xml
+4. l2place.com: tomb-preacher
+5. la2wiki.com: catacombs
+6. youtube.com: watch?v=17crzBX8K8U
+7. la2wiki.com: catacombs
+8. Форум Reddit: opbig7
+9. Форум Reddit: jp2oww
+10. L2Dex: NpcTemplate.java
+11. la2wiki.com: catacomb-of-dark-omens
+12. L2Dex: raidboss_spawnlist.sql"
+76–80,Necropolis of the Disciples,Guardian Spirit of Ancient Holy Ground (ур. 79; ID 21164; UNDEAD; агр Да); Sepulcher Guard (ур. 75; ID 21230; UNDEAD; агр Да); Lilim Great Mystic (ур. 78; ID 21185; DEMONIC; агр Нет); Nephilim Cardinal (ур. 78; ID 21206; DIVINE; агр Нет),Граница X Y 172315 -11289; Z -4936…-4736; ssq14_2517_ssq19,27826,Пати / Destroyer-паровоз (общее правило для кат; размер пула ?) / только доступ Seven Signs,Вероятно высокая (категория),"Игрок x1 Reborn сообщал о заполненных низкоуровневых катах; x1 обсуждение Archer CP также рекомендует каты. Конкретную комнату, время и сервер не измеряли.","Агр цели: Да (дефолт true; радиус 1000); усиленные мобы (часто x4), Seven Signs: регистрация/доступ, скопления, чужие комнаты, выход; проверить состав.; PK-частота ?; не атаковать чужую цель.",? (нет фиксированного РБ в 3k от примера; остальная зона не проверена),Город ?; Ziggurat,"XML: spawns/Catacombs/NecropolisOfTheDisciples.xml / ssq14_2517_ssq19; граница полигона, не маршрут и не гарантированный XYZ","1. L2Dex: 21100-21199.xml
+2. L2Dex: NecropolisOfTheDisciples.xml
+3. L2Dex: 21200-21299.xml
+4. l2place.com: guardian-spirit-of-ancient-holy-ground
+5. la2wiki.com: catacombs
+6. la2wiki.com: catacombs
+7. Форум Reddit: opbig7
+8. Форум Reddit: jp2oww
+9. L2Dex: NpcTemplate.java
+10. L2Dex: raidboss_spawnlist.sql"
+76–80,Catacomb of Dark Omens / Глубокие комнаты,Nephilim Commander (ур. 80; ID 21207; DIVINE; агр Нет); Tomb Preacher (ур. 77; ID 21255; UNDEAD; агр Да); Lesser Ancient Warrior (ур. 80; ID 21165; DEMONIC; агр Да); Lilim Court Knight (ур. 80; ID 21186; DEMONIC; агр Нет),Граница X Y -10364 18796; Z -4936…-4736; ssq03_1918_ssq22,39789,Кандидат / только доступ Seven Signs,Вероятно высокая (категория),"Игрок x1 Reborn сообщал о заполненных низкоуровневых катах; x1 обсуждение Archer CP также рекомендует каты. Конкретную комнату, время и сервер не измеряли.","Агр цели: Нет; усиленные мобы (часто x4), Seven Signs: регистрация/доступ, скопления, чужие комнаты, выход; проверить состав.; Lesser Ancient Warrior: сильный Cancel (гайд); не включать без стабильно работающего бафа; PK-частота ?; не атаковать чужую цель.",? (нет фиксированного РБ в 3k от примера; остальная зона не проверена),Dark Elf Village → Dark Forest → Ziggurat,"XML: spawns/Catacombs/CatacombOfDarkOmens.xml / ssq03_1918_ssq22; граница полигона, не маршрут и не гарантированный XYZ","1. L2Dex: 21200-21299.xml
+2. L2Dex: CatacombOfDarkOmens.xml
+3. L2Dex: 21100-21199.xml
+4. la2wiki.com: catacomb-of-dark-omens
+5. la2wiki.com: catacombs
+6. Форум Reddit: opbig7
+7. Форум Reddit: jp2oww
+8. L2Dex: NpcTemplate.java
+9. L2Dex: raidboss_spawnlist.sql"
+76–80,Catacomb of the Forbidden Path / Глубокие комнаты,Lesser Ancient Warrior (ур. 80; ID 21165; DEMONIC; агр Да); Tomb Preacher (ур. 77; ID 21255; UNDEAD; агр Да); Lilim Court Knight (ур. 80; ID 21186; DEMONIC; агр Нет); Nephilim Commander (ур. 80; ID 21207; DIVINE; агр Нет),Граница X Y 20385 -246710; Z -9612…-9412; ssq12_2320_ssq13,29512,Кандидат / только доступ Seven Signs,Вероятно высокая (категория),"Игрок x1 Reborn сообщал о заполненных низкоуровневых катах; x1 обсуждение Archer CP также рекомендует каты. Конкретную комнату, время и сервер не измеряли.","Агр цели: Да (дефолт true; радиус 1000); усиленные мобы (часто x4), Seven Signs: регистрация/доступ, скопления, чужие комнаты, выход; проверить состав.; плотные высокоуровневые группы, Cancel по семейству; проверить состав; PK-частота ?; не атаковать чужую цель.",? (нет фиксированного РБ в 3k от примера; остальная зона не проверена),Город ?; Ziggurat,"XML: spawns/Catacombs/CatacombOfTheForbiddenPath.xml / ssq12_2320_ssq13; граница полигона, не маршрут и не гарантированный XYZ","1. L2Dex: 21100-21199.xml
+2. L2Dex: CatacombOfTheForbiddenPath.xml
+3. L2Dex: 21200-21299.xml
+4. la2wiki.com: catacombs
+5. Форум Reddit: opbig7
+6. Форум Reddit: jp2oww
+7. L2Dex: NpcTemplate.java
+8. L2Dex: raidboss_spawnlist.sql"
+76–80,Ketra Orc Outpost,Ketra Orc Footman (ур. 77; ID 21324; HUMANOID; агр Да); Ketra's War Hound (ур. 77; ID 21325; BEAST; агр Да); Grazing Kookaburra (ур. 77; ID 21326; BEAST; агр Да); Ketra Commander (ур. 80; ID 21343; HUMANOID; агр Да),Граница X Y 137588 -79624; Z -4452…-3752; godard12_2415_31,18646,Пати (76+ по гайду); точный состав ?,Вероятно средняя; пик ?,"Часто рекомендуемые маршруты соответствующих уровней; плотность зависит от стадии, онлайн/час и конкуренция не измерены.","Агр цели: Да (дефолт true; радиус 300); социальность Ketra; выбор стороны альянса, не фармить союзников; PK-частота ?; не атаковать чужую цель.",? (нет фиксированного РБ в 3k от примера; остальная зона не проверена),Town of Goddard (ближайший по карте; ТП ?),"XML: spawns/Goddard/KetraOrcOutpost.xml / godard12_2415_31; граница полигона, не маршрут и не гарантированный XYZ","1. L2Dex: 21300-21399.xml
+2. L2Dex: KetraOrcOutpost.xml
+3. l2place.com: ketra-orc-footman
+4. l2.info: leveling
+5. l2interlude.com: leveling-guide
+6. l2.info: leveling
+7. la2age.com: interlude-leveling-guide
+8. L2Dex: NpcTemplate.java
+9. L2Dex: raidboss_spawnlist.sql"
+76–80,Varka Silenos Outpost,Varka Silenos Great Magus (ур. 80; ID 21365; HUMANOID; агр Да); Varka Silenos General (ур. 80; ID 21366; HUMANOID; агр Да); Grazing Elder Antelope (ур. 80; ID 21367; ANIMAL; агр Да); Varka Silenos Great Seer (ур. 80; ID 21368; HUMANOID; агр Да),Граница X Y 109892 -56348; Z -2884…-2584; godard28_2316_46,21912,Пати (76+ по гайду); точный состав ?,Вероятно средняя; пик ?,"Часто рекомендуемые маршруты соответствующих уровней; плотность зависит от стадии, онлайн/час и конкуренция не измерены.",Агр цели: Да (дефолт true; радиус 300); социальность Varka; выбор стороны альянса; PK-частота ?; не атаковать чужую цель.,? (нет фиксированного РБ в 3k от примера; остальная зона не проверена),Town of Goddard (ближайший по карте; ТП ?),"XML: spawns/Goddard/VarkaSlenosOutpost.xml / godard28_2316_46; граница полигона, не маршрут и не гарантированный XYZ","1. L2Dex: 21300-21399.xml
+2. L2Dex: VarkaSlenosOutpost.xml
+3. l2place.com: varka-silenos-great-magus
+4. l2.info: leveling
+5. l2interlude.com: leveling-guide
+6. l2.info: leveling
+7. la2age.com: interlude-leveling-guide
+8. L2Dex: NpcTemplate.java
+9. L2Dex: raidboss_spawnlist.sql"
+76–80,Imperial Tomb,Imperial Royal Guard (ур. 80; ID 21418; UNDEAD; агр Нет); Knight of Empire (ур. 80; ID 21407; UNDEAD; агр Да); Assassin of Empire (ур. 80; ID 21414; UNDEAD; агр Нет); Dancer of Empire (ур. 80; ID 21422; DEMONIC; агр Нет),Граница X Y 183286 -81378; Z -5367…-5067; godard14_2515_15,30534,Пати (76+ по гайду); точный состав ?,Вероятно средняя; пик ?,"Часто рекомендуемые маршруты соответствующих уровней; плотность зависит от стадии, онлайн/час и конкуренция не измерены.","Агр цели: Нет; мобы высокого HP, магия/контроль; без группы не проверено; PK-частота ?; не атаковать чужую цель.",? (нет фиксированного РБ в 3k от примера; остальная зона не проверена),Town of Goddard (ближайший по карте; ТП ?),"XML: spawns/Goddard/ImperialTomb.xml / godard14_2515_15; граница полигона, не маршрут и не гарантированный XYZ","1. L2Dex: 21400-21499.xml
+2. L2Dex: ImperialTomb.xml
+3. l2place.com: imperial-royal-guard
+4. l2.info: leveling
+5. l2interlude.com: leveling-guide
+6. l2.info: leveling
+7. la2age.com: interlude-leveling-guide
+8. L2Dex: NpcTemplate.java
+9. L2Dex: raidboss_spawnlist.sql"
+76–80,Forge of Gods,Magma Drake (ур. 80; ID 21657; DRAGON; агр Да); Lavasillisk (ур. 80; ID 21391; BEAST; агр Да); Blazing Ifrit (ур. 80; ID 21392; ELEMENTAL; агр Да); Magma Drake (ур. 80; ID 21393; DRAGON; агр Да),Граница X Y 182031 -111122; Z -5894…-5694; godard09_2514_06,51686,Пати (76+ по гайду); точный состав ?,Вероятно средняя; пик ?,"Часто рекомендуемые маршруты соответствующих уровней; плотность зависит от стадии, онлайн/час и конкуренция не измерены.","Агр цели: Да (дефолт true; радиус 300); плотные агро-пачки FoG, вода/лава и геодата ?; PK-частота ?; не атаковать чужую цель.",? (нет фиксированного РБ в 3k от примера; остальная зона не проверена),Town of Goddard (ближайший по карте; ТП ?),"XML: spawns/Goddard/ForgeOfGods.xml / godard09_2514_06; граница полигона, не маршрут и не гарантированный XYZ","1. L2Dex: 21600-21699.xml
+2. L2Dex: ForgeOfGods.xml
+3. L2Dex: 21300-21399.xml
+4. l2place.com: magma-drake
+5. l2.info: leveling
+6. l2interlude.com: leveling-guide
+7. l2.info: leveling
+8. la2age.com: interlude-leveling-guide
+9. L2Dex: NpcTemplate.java
+10. L2Dex: raidboss_spawnlist.sql"
+76–80,Stakato Nest / Пещеры,Spiked Stakato Soldier (ур. 76; ID 22115; HUMANOID; агр Да); Cannibalistic Stakato Follower (ур. 74; ID 22112; HUMANOID; агр Да); Cannibalistic Stakato Leader (ур. 75; ID 22113; HUMANOID; агр Да); Spiked Stakato Drone (ур. 77; ID 22116; HUMANOID; агр Да),Фикс.: 88844 -46013 -4645; StakatoNest,35499,Кандидат,Вероятно средняя; пик ?,"Часто рекомендуемые маршруты соответствующих уровней; плотность зависит от стадии, онлайн/час и конкуренция не измерены.","Агр цели: Да (дефолт true; радиус 1000); плотно, социальность и Queen Shyeed в глубине по гайду; PK-частота ?; не атаковать чужую цель.",? (нет фиксированного РБ в 3k от примера; остальная зона не проверена),Rune → Swamp of Screams,XML: spawns/Rune/StakatoNest.xml / StakatoNest,"1. L2Dex: 22100-22199.xml
+2. L2Dex: StakatoNest.xml
+3. la2wiki.com: stakato-nest
+4. l2interlude.com: leveling-guide
+5. l2.info: leveling
+6. la2age.com: interlude-leveling-guide
+7. L2Dex: NpcTemplate.java
+8. L2Dex: raidboss_spawnlist.sql"
+76–80,Monastery of Silence / Залы; этаж ?,Silent Brother (ур. 80; ID 22127; DIVINE; агр Да); Solina Brother (ур. 80; ID 22124; DIVINE; агр Да); Solina Lay Brother (ур. 80; ID 22125; DIVINE; агр Да); Silent Seeker (ур. 80; ID 22126; DIVINE; агр Да),Фикс.: 112945 -83082 -3402; MonasteryOfSilence,37344,Кандидат,Вероятно средняя; пик ?,"Часто рекомендуемые маршруты соответствующих уровней; плотность зависит от стадии, онлайн/час и конкуренция не измерены.",Агр цели: Да (дефолт true; радиус 1000); оружие провоцирует монахов; Lord of Splendor Anays наверху (гайд); PK-частота ?; не атаковать чужую цель.,? (нет фиксированного РБ в 3k от примера; остальная зона не проверена),Rune / Goddard,XML: spawns/Goddard/MonasteryOfSilence.xml / MonasteryOfSilence,"1. L2Dex: 22100-22199.xml
+2. L2Dex: MonasteryOfSilence.xml
+3. la2wiki.com: monastery-of-silence
+4. l2interlude.com: leveling-guide
+5. l2.info: leveling
+6. la2age.com: interlude-leveling-guide
+7. L2Dex: NpcTemplate.java
+8. L2Dex: raidboss_spawnlist.sql"
+76–80,Silent Valley / Долина,Forgotten Ancient People (ур. 77; ID 20973; GIANT; агр Да); Giant's Shadow (ур. 79; ID 20969; GIANT; агр Да),Граница X Y 176355 53045; Z -6072…-5672; aden23_2519_02,8479,Кандидат,?,Нет источника с оценкой людности для этого спота; только кандидат из базы спавнов.,Агр цели: Да; радиус 1000; PK-частота ?; не атаковать чужую цель.,? (нет фиксированного РБ в 3k от примера; остальная зона не проверена),Aden,"XML: spawns/Aden/SilentValley.xml / aden23_2519_02; граница полигона, не маршрут и не гарантированный XYZ","1. L2Dex: 20900-20999.xml
+2. L2Dex: SilentValley.xml
+3. l2interlude.com: leveling-guide
+4. la2age.com: interlude-leveling-guide
+5. L2Dex: NpcTemplate.java
+6. L2Dex: raidboss_spawnlist.sql"
+76–80,Silent Valley / Долина,Giant's Shadow (ур. 79; ID 20969; GIANT; агр Да); Forgotten Ancient People (ур. 77; ID 20973; GIANT; агр Да),Граница X Y 176355 53045; Z -6072…-5672; aden23_2519_02,6357,Кандидат,?,Нет источника с оценкой людности для этого спота; только кандидат из базы спавнов.,Агр цели: Да; радиус 1000; PK-частота ?; не атаковать чужую цель.,? (нет фиксированного РБ в 3k от примера; остальная зона не проверена),Aden,"XML: spawns/Aden/SilentValley.xml / aden23_2519_02; граница полигона, не маршрут и не гарантированный XYZ","1. L2Dex: 20900-20999.xml
+2. L2Dex: SilentValley.xml
+3. l2interlude.com: leveling-guide
+4. la2age.com: interlude-leveling-guide
+5. L2Dex: NpcTemplate.java
+6. L2Dex: raidboss_spawnlist.sql"
+76–80,Primeval Isle / Остров; конфликт уровня C6/сборки,Deinonychus (ур. 83; ID 22220; BEAST; агр Нет); Pachycephalosaurus (ур. 84; ID 22221; BEAST; агр Да); Wild Strider (ур. 85; ID 22222; BEAST; агр Да); Ornithomimus (ур. 84; ID 22219; BEAST; агр Нет),Граница X Y 7940 -21460; Z -3672…-3172; rune18_2017_11,14514,Кандидат,?,Нет источника с оценкой людности для этого спота; только кандидат из базы спавнов.,"Агр цели: Нет; Uruka, Sailren; риск превышения уровня; не включать в обычный маршрут из-за разночтения; PK-частота ?; не атаковать чужую цель.",? (нет фиксированного РБ в 3k от примера; остальная зона не проверена),Rune Harbor,"XML: spawns/Rune/PrimevalIsle.xml / rune18_2017_11; граница полигона, не маршрут и не гарантированный XYZ; C6 гайд/внешняя БД: 80, XML L2Dex: 83. Не переносить в план автоматически.","1. L2Dex: 22200-22299.xml
+2. L2Dex: PrimevalIsle.xml
+3. la2wiki.com: primeval-isle
+4. la2age.com: interlude-leveling-guide
+5. L2Dex: NpcTemplate.java
+6. L2Dex: raidboss_spawnlist.sql"

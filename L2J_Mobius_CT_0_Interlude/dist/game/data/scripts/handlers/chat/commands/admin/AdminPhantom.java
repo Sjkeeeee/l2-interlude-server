@@ -328,6 +328,15 @@ public class AdminPhantom implements IAdminCommandHandler
 				{
 					final java.nio.file.Path out = PhantomEpisodeJournal.getInstance().exportToFile(null);
 					activeChar.sendSysMessage("Exported phantom episode journal to " + out.toAbsolutePath() + " (" + PhantomEpisodeJournal.getInstance().stats() + ")");
+					try
+					{
+						final java.nio.file.Path csv = org.l2jmobius.gameserver.custom.phantom.PhantomLevelingMeasurements.exportToFile(null);
+						activeChar.sendSysMessage("Exported leveling measurements (Dot sheet columns) to " + csv.toAbsolutePath());
+					}
+					catch (Exception e)
+					{
+						activeChar.sendSysMessage("Failed to export leveling measurements: " + e.getMessage());
+					}
 				}
 				catch (Exception e)
 				{

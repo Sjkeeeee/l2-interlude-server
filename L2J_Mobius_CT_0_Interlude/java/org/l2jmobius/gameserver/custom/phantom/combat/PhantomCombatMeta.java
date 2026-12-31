@@ -21,6 +21,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import org.l2jmobius.gameserver.custom.phantom.PhantomConfig;
+import org.l2jmobius.gameserver.custom.phantom.PhantomLevelingPlan;
 import org.l2jmobius.gameserver.custom.phantom.ai.PhantomLearningEngine;
 import org.l2jmobius.gameserver.custom.phantom.ai.PhantomTacticEvolution;
 import org.l2jmobius.gameserver.custom.phantom.world.PhantomInterludeAtlas;
@@ -370,6 +371,81 @@ public final class PhantomCombatMeta
 			}
 		}
 		return out;
+	}
+	
+	// ------------------------------------------------------------------
+	// Dot leveling plan: per-band data (validated rows only).
+	// ------------------------------------------------------------------
+	
+	/** Plan skills the class has learned by {@code level} (never skills the class does not have at that level). */
+	public List<Integer> getLevelingPlanSkills(PlayerClass pc, int level)
+	{
+		if ((pc == null) || !PhantomConfig.LEVELING_PLAN_ENABLED || !PhantomConfig.LEVELING_PLAN_COMBAT_META_ENABLED)
+		{
+			return List.of();
+		}
+		return PhantomLevelingPlan.getInstance().skillsFor(pc.getId(), level);
+	}
+	
+	/** Buff skill ids recommended by the plan for the class and level band (data for buff selection). */
+	public List<Integer> getLevelingPlanBuffs(PlayerClass pc, int level)
+	{
+		if ((pc == null) || !PhantomConfig.LEVELING_PLAN_ENABLED || !PhantomConfig.LEVELING_PLAN_COMBAT_META_ENABLED)
+		{
+			return List.of();
+		}
+		return PhantomLevelingPlan.getInstance().buffsFor(pc.getId(), level);
+	}
+	
+	/** Consumable item ids recommended by the plan for the class and level band. */
+	public List<Integer> getLevelingPlanConsumables(PlayerClass pc, int level)
+	{
+		if ((pc == null) || !PhantomConfig.LEVELING_PLAN_ENABLED || !PhantomConfig.LEVELING_PLAN_COMBAT_META_ENABLED)
+		{
+			return List.of();
+		}
+		return PhantomLevelingPlan.getInstance().consumablesFor(pc.getId(), level);
+	}
+	
+	/** Existing party template ids mapped from the plan's party composition for the class and level band. */
+	public List<String> getLevelingPlanPartyTemplates(PlayerClass pc, int level)
+	{
+		if ((pc == null) || !PhantomConfig.LEVELING_PLAN_ENABLED || !PhantomConfig.LEVELING_PLAN_COMBAT_META_ENABLED)
+		{
+			return List.of();
+		}
+		ensureLoaded();
+		final List<String> out = new ArrayList<>();
+		for (String id : PhantomLevelingPlan.getInstance().partyTemplatesFor(pc.getId(), level))
+		{
+			if (_templates.containsKey(id))
+			{
+				out.add(id);
+			}
+		}
+		return out;
+	}
+	
+	/** Small priority bonus when a combat rule uses a skill recommended by the plan for this class at this level. */
+	public int levelingPlanPriorityBonus(PlayerClass pc, int level, int[] skillIds)
+	{
+		if ((skillIds == null) || (skillIds.length == 0))
+		{
+			return 0;
+		}
+		final List<Integer> plan = getLevelingPlanSkills(pc, level);
+		if (plan.isEmpty())
+		{
+			return 0;
+		}
+		for (int sid : skillIds)
+		{
+			if (plan.contains(sid))
+			{
+				return 3;
+			}
+		}
+		return 0;
 	}
 	
 	public List<SpotMeta> getAllSpotsMeta()
