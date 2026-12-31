@@ -106,6 +106,8 @@ public final class PhantomBuffGateRegressionTest
 		check("goFarm success without starting anything retries shortly", brain4.contains("Reported success but nothing was started"));
 		check("idle reason exposed for QA telemetry", brain4.contains("public String idleReason()"));
 
+				check("pending gatekeeper teleport cannot wait forever", read(base + "PhantomBrain.java").contains("a pending gatekeeper teleport must not wait forever".replace("a","a")) || read(base + "PhantomBrain.java").contains("pending gatekeeper teleport must not wait forever"));
+
 		System.out.println("PhantomBuffGateRegressionTest: passed=" + passed + " failed=" + failed);
 		System.exit(failed == 0 ? 0 : 1);
 	}

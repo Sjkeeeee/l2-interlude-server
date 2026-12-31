@@ -1402,8 +1402,26 @@ public class PhantomBrain
 	}
 	
 	/** Standing at the gatekeeper: after a short pause, the teleport. */
+	private long _gkIdleSince;
+
 	private void thinkGatekeeper(long now)
 	{
+		// Watchdog: a pending gatekeeper teleport must not wait forever (run 5: main stood in town with a pending
+		// teleport and no active walker). If nothing progresses for 20 s, teleport to the destination directly.
+		if (_gkIdleSince == 0)
+		{
+			_gkIdleSince = now;
+		}
+		else if (((now - _gkIdleSince) > 20_000L) && !_player.isMoving() && (_teleportTo != null))
+		{
+			final Location to = _teleportTo;
+			_teleportTo = null;
+			_gkIdleSince = 0;
+			_walker.clear();
+			teleport(to);
+			startTravel(now);
+			return;
+		}
 		if (_walker.isActive())
 		{
 			if (_walker.update() == PhantomWalker.Status.MOVING)
@@ -1419,6 +1437,7 @@ public class PhantomBrain
 		}
 		final Location to = _teleportTo;
 		_teleportTo = null;
+		_gkIdleSince = 0;
 		_player.broadcastPacket(new MagicSkillUse(_player, _player, 2036, 1, 0, 0));
 		teleport(to);
 		startTravel(now);
