@@ -193,14 +193,19 @@ public final class PhantomEconomy
 			case GEAR -> PhantomConfig.SHOP_PRICE_GEAR;
 			default -> PhantomConfig.SHOP_PRICE_MATERIAL;
 		};
-		return round(((long) basePrice(itemId) * Rnd.get(range[0], range[1])) / 100);
+		final int legacy = round(((long) basePrice(itemId) * Rnd.get(range[0], range[1])) / 100);
+		final PhantomEconomyKb kb = PhantomEconomyKb.getInstance();
+		final int dot = kb.sellPrice(itemId, basePrice(itemId), legacy);
+		return dot == legacy ? legacy : round(((long) dot * Rnd.get(95, 105)) / 100);
 	}
 	
 	/** @return a buy-store price (what a phantom pays players for a material). */
 	public static int buyPrice(int itemId)
 	{
 		final int[] range = PhantomConfig.SHOP_BUY_PRICE_MATERIAL;
-		return round(((long) basePrice(itemId) * Rnd.get(range[0], range[1])) / 100);
+		final int legacy = round(((long) basePrice(itemId) * Rnd.get(range[0], range[1])) / 100);
+		final int dot = PhantomEconomyKb.getInstance().buyPrice(itemId, basePrice(itemId), legacy);
+		return dot == legacy ? legacy : round(((long) dot * Rnd.get(95, 105)) / 100);
 	}
 	
 	/** Prices like players set them: 2 significant digits. */
