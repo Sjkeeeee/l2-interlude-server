@@ -136,7 +136,7 @@ public final class PhantomStores
 			if (!item.isEquipped() && item.isTradeable() && !item.isQuestItem() && (item.getId() != PhantomGear.ADENA) && !PhantomGear.keepEndgameCurrency(item.getId()) && !org.l2jmobius.gameserver.custom.stage.ServerStage.isItemLocked(item.getId()))
 			{
 				final PhantomEconomy.Category c = PhantomEconomy.category(item.getId());
-				if ((c == PhantomEconomy.Category.MATERIAL) || (c == PhantomEconomy.Category.GEAR))
+				if ((c == PhantomEconomy.Category.MATERIAL) || (c == PhantomEconomy.Category.GEAR) || PhantomLootRoutine.isStoreCandidate(p, item))
 				{
 					goods.add(item);
 				}

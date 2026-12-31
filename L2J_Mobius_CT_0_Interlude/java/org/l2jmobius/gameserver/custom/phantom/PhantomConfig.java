@@ -59,6 +59,15 @@ public final class PhantomConfig
 	// Dot craft and economy reference (config/phantom/kb/economy): validated rows only.
 	public static boolean CRAFT_ECONOMY_ENABLED = true;
 	public static boolean GEAR_PROGRESSION_ENABLED = true;
+	// Dot loot, trade and farm routine reference (config/phantom/kb/loot).
+	public static boolean LOOT_ROUTINE_ENABLED = true;
+	public static boolean LOOT_DECISIONS_ENABLED = true;
+	public static boolean LOOT_FARM_ROUTINE_ENABLED = true;
+	public static boolean LOOT_WAREHOUSE_ENABLED = true;
+	public static boolean LOOT_BUDGET_ENABLED = true;
+	public static boolean LOOT_ENCHANT_ENABLED = true;
+	public static boolean LOOT_SPOT_INCOME_ENABLED = true;
+	public static int LOOT_TOWN_WEIGHT_PERCENT = 50;
 	public static boolean GEAR_NPC_TRADE_ENABLED = true;
 	public static boolean GEAR_SKILL_LEARNING_ENABLED = true;
 	public static boolean GEAR_LEARN_SKIP_SKILLS = false;
@@ -429,6 +438,14 @@ public final class PhantomConfig
 		ENDGAME_KB_EPICS_ENABLED = c.getBoolean("EndgameKbEpicsEnabled", true);
 		CRAFT_ECONOMY_ENABLED = c.getBoolean("CraftEconomyEnabled", true);
 		GEAR_PROGRESSION_ENABLED = c.getBoolean("GearProgressionEnabled", true);
+		LOOT_ROUTINE_ENABLED = c.getBoolean("LootRoutineEnabled", true);
+		LOOT_DECISIONS_ENABLED = c.getBoolean("LootDecisionsEnabled", true);
+		LOOT_FARM_ROUTINE_ENABLED = c.getBoolean("LootFarmRoutineEnabled", true);
+		LOOT_WAREHOUSE_ENABLED = c.getBoolean("LootWarehouseEnabled", true);
+		LOOT_BUDGET_ENABLED = c.getBoolean("LootBudgetEnabled", true);
+		LOOT_ENCHANT_ENABLED = c.getBoolean("LootEnchantEnabled", true);
+		LOOT_SPOT_INCOME_ENABLED = c.getBoolean("LootSpotIncomeEnabled", true);
+		LOOT_TOWN_WEIGHT_PERCENT = Math.max(20, Math.min(90, c.getInt("LootTownWeightPercent", 50)));
 		GEAR_NPC_TRADE_ENABLED = c.getBoolean("GearNpcTradeEnabled", true);
 		GEAR_SKILL_LEARNING_ENABLED = c.getBoolean("GearSkillLearningEnabled", true);
 		GEAR_LEARN_SKIP_SKILLS = c.getBoolean("GearLearnSkipSkills", false);

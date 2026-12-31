@@ -205,7 +205,8 @@ public final class PhantomSpotIntelligence
 			{
 				continue;
 			}
-			final double score = scoreSpot(phantomId, phantomLevel, s.key(), s.minLevel(), s.maxLevel(), -1, now) + PhantomLevelingPlan.getInstance().crowdAdjustment(s.key(), s.anchor());
+			double score = scoreSpot(phantomId, phantomLevel, s.key(), s.minLevel(), s.maxLevel(), -1, now) + PhantomLevelingPlan.getInstance().crowdAdjustment(s.key(), s.anchor());
+			score += org.l2jmobius.gameserver.custom.phantom.PhantomLootRoutine.spotIncomeAdjustment(org.l2jmobius.gameserver.entity.World.getPlayer(phantomId), s);
 			if (getDecayedDanger(s.key(), now) >= 0.8)
 			{
 				skippedHot = true;
