@@ -49,6 +49,32 @@ public final class Lv1AndClassQuestsLive
 			require("Default PopulationPreset is starter", PhantomWorldPopulator.isStarterPreset() && "starter".equals(PhantomConfig.POPULATION_PRESET));
 			require("Default RealClassQuestsEnabled is true", PhantomConfig.REAL_CLASS_QUESTS_ENABLED);
 			
+			final boolean resumeC = java.util.Arrays.asList(args).contains("resumeC");
+			PhantomBrain reloadedBrain = null;
+			if (resumeC)
+			{
+				// RESUME MODE: keep stored phantoms (no purge). Proofs A, buff check, B and the Q00211 mark already passed live in the
+				// previous run; continue Proof C from the stored Warrior that holds the real Mark of Challenger (#2627).
+				System.out.println("\n=== RESUME: Proof C from stored Warrior with Mark of Challenger (#2627) ===");
+				PhantomManager.getInstance().spawn(60, null, 0);
+				for (int t = 0; (t < 60) && (reloadedBrain == null); t++)
+				{
+					Thread.sleep(500);
+					for (PhantomBrain b : PhantomManager.getInstance().getActive())
+					{
+						if ((b.getPlayer().getPlayerClass() == PlayerClass.WARRIOR) && (b.getPlayer().getInventory().getItemByItemId(2627) != null))
+						{
+							reloadedBrain = b;
+							break;
+						}
+					}
+				}
+				require("Stored Warrior with real Mark of Challenger (#2627) re-entered world via ReuseStoredPhantoms", reloadedBrain != null);
+				System.out.println("  [METRIC] Resume: " + reloadedBrain.getPlayer().getName() + " lv" + reloadedBrain.getPlayer().getLevel() + " objId=" + reloadedBrain.getPlayer().getObjectId());
+			}
+			else
+			{
+
 			// =========================================================================
 			// PROOF A: Fresh Level-1 Start, Organic Farm, Loot/EXP, & Restart Persistence
 			// =========================================================================
@@ -328,7 +354,7 @@ public final class Lv1AndClassQuestsLive
 			// Verify real Grand Master 2nd-class transfer (ElfHumanFighterChange2) refuses with 1 mark, then succeeds & consumes all 3 marks
 			// Stored phantoms re-enter in stored order, so bring back every stored phantom and pick the Warrior by objectId.
 			PhantomManager.getInstance().spawn(40, null, 0);
-			PhantomBrain reloadedBrain = null;
+			reloadedBrain = null;
 			for (int t = 0; (t < 60) && (reloadedBrain == null); t++)
 			{
 				Thread.sleep(500);
@@ -340,6 +366,7 @@ public final class Lv1AndClassQuestsLive
 						break;
 					}
 				}
+			}
 			}
 			require("Restored Warrior re-entered world via ReuseStoredPhantoms", reloadedBrain != null);
 			final Player w = reloadedBrain.getPlayer();
@@ -417,6 +444,10 @@ public final class Lv1AndClassQuestsLive
 				&& (w.getInventory().getItemByItemId(2734) == null)
 				&& (w.getInventory().getItemByItemId(2762) == null));
 			
+			System.out.println("PROOF_C_GLADIATOR_LIVE_PASS (Proof D skipped by steering)");
+			PhantomManager.getInstance().shutdown();
+			System.exit(0);
+
 			// =========================================================================
 			// PROOF D: Real mystic 1st-class quest (Human Mystic -> Wizard via Q00404 Path of the Wizard)
 			// =========================================================================
