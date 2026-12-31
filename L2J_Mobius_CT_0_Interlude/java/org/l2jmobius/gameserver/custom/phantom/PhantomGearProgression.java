@@ -617,6 +617,21 @@ public final class PhantomGearProgression
 				continue;
 			}
 			Item item = bestOwned(player, id);
+			if ((item == null) && (t instanceof Weapon))
+			{
+				// Use an owned coupon or shadow weapon instead of buying the target weapon over it.
+				final Item free = ownedFreeWeapon(player, t);
+				if (free != null)
+				{
+					keep.add(free.getId());
+					if (!free.isEquipped())
+					{
+						player.getInventory().equipItem(free);
+						changed = true;
+					}
+					continue;
+				}
+			}
 			if (item == null)
 			{
 				if (!pay)
@@ -684,7 +699,7 @@ public final class PhantomGearProgression
 		final org.l2jmobius.gameserver.entity.actor.instance.Merchant sellNpc = nearbyMerchant(player);
 		for (Item item : (sellNpc == null ? new ArrayList<Item>() : new ArrayList<>(player.getInventory().getItems())))
 			{
-			if (!item.isEquipable() || item.isEquipped() || item.isQuestItem() || item.isShadowItem() || keep.contains(item.getId()) || item.isStackable())
+			if (!item.isEquipable() || item.isEquipped() || item.isQuestItem() || item.isShadowItem() || COUPON_WEAPONS.contains(item.getId()) || keep.contains(item.getId()) || item.isStackable())
 			{
 				continue;
 			}
@@ -702,6 +717,39 @@ public final class PhantomGearProgression
 			player.broadcastUserInfo();
 		}
 		return changed;
+	}
+	
+	/** Weapon ids given for newbie / traveller weapon coupons (#246). */
+	static final Set<Integer> COUPON_WEAPONS = Set.of(7816, 7817, 7818, 7819, 7820, 7821, 7822, 7823, 7824, 7825, 7826, 7827, 7828, 7829, 7830, 7831);
+	
+	static boolean isFreeWeapon(Item it)
+	{
+		return it.isWeapon() && (it.isShadowItem() || COUPON_WEAPONS.contains(it.getId())) && (!it.isShadowItem() || (it.getMana() > 0));
+	}
+	
+	/**
+	 * Best owned coupon or shadow weapon that fits the class and is not weaker than the target weapon {@code target},
+	 * or null. Gear progression uses it instead of buying the target weapon.
+	 */
+	static Item ownedFreeWeapon(Player player, ItemTemplate target)
+	{
+		Item best = null;
+		for (Item it : player.getInventory().getItems())
+		{
+			if (!isFreeWeapon(it) || (it.getId() == target.getId()) || !it.isEquipable() || ServerStage.isItemLocked(it.getId()) || !weaponFits(player, it.getTemplate()))
+			{
+				continue;
+			}
+			if (!it.getTemplate().checkCondition(player, player, false) || (power(it.getTemplate()) < power(target)))
+			{
+				continue;
+			}
+			if ((best == null) || (it.isEquipped() && !best.isEquipped()) || (power(it.getTemplate()) > power(best.getTemplate())))
+			{
+				best = it;
+			}
+		}
+		return best;
 	}
 	
 	private static Item bestOwned(Player player, int id)
@@ -1099,6 +1147,11 @@ public final class PhantomGearProgression
 				}
 				for (Map.Entry<Integer, Integer> e : need.entrySet())
 				{
+					final ItemTemplate et = ItemData.getInstance().getTemplate(e.getKey());
+					if ((et instanceof Weapon) && (ownedFreeWeapon(player, et) != null))
+					{
+						continue; // coupon / shadow weapon covers it
+					}
 					if ((player.getInventory().getInventoryItemCount(e.getKey(), -1) < e.getValue()) && PhantomNpcShops.soldByAnyNpc(e.getKey()))
 					{
 						out.add(e.getKey());
