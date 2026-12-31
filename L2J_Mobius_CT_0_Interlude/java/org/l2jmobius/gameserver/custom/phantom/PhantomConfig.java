@@ -58,6 +58,17 @@ public final class PhantomConfig
 	public static boolean ENDGAME_KB_EPICS_ENABLED = true;
 	// Dot craft and economy reference (config/phantom/kb/economy): validated rows only.
 	public static boolean CRAFT_ECONOMY_ENABLED = true;
+	public static boolean GEAR_PROGRESSION_ENABLED = true;
+	public static boolean GEAR_NPC_TRADE_ENABLED = true;
+	public static boolean GEAR_SKILL_LEARNING_ENABLED = true;
+	public static boolean GEAR_LEARN_SKIP_SKILLS = false;
+	public static boolean GEAR_PROGRESSION_SETS_ENABLED = true;
+	public static boolean GEAR_CONSUMABLES_ENABLED = true;
+	public static boolean GEAR_BUFF_DATA_ENABLED = true;
+	public static boolean GEAR_MIN_KIT_GATE_ENABLED = true;
+	public static int GEAR_BOOK_RESERVE_ADENA;
+	public static int GEAR_SESSION_MINUTES;
+	public static int GEAR_RESERVE_PERCENT;
 	public static boolean DWARVEN_CRAFTING_ENABLED = true;
 	public static boolean ECONOMY_PRICES_ENABLED = true;
 	public static boolean TRADER_BEHAVIOR_ENABLED = true;
@@ -392,6 +403,17 @@ public final class PhantomConfig
 		ENDGAME_KB_SIEGES_ENABLED = c.getBoolean("EndgameKbSiegesEnabled", true);
 		ENDGAME_KB_EPICS_ENABLED = c.getBoolean("EndgameKbEpicsEnabled", true);
 		CRAFT_ECONOMY_ENABLED = c.getBoolean("CraftEconomyEnabled", true);
+		GEAR_PROGRESSION_ENABLED = c.getBoolean("GearProgressionEnabled", true);
+		GEAR_NPC_TRADE_ENABLED = c.getBoolean("GearNpcTradeEnabled", true);
+		GEAR_SKILL_LEARNING_ENABLED = c.getBoolean("GearSkillLearningEnabled", true);
+		GEAR_LEARN_SKIP_SKILLS = c.getBoolean("GearLearnSkipSkills", false);
+		GEAR_PROGRESSION_SETS_ENABLED = c.getBoolean("GearProgressionSetsEnabled", true);
+		GEAR_CONSUMABLES_ENABLED = c.getBoolean("GearConsumablesEnabled", true);
+		GEAR_BUFF_DATA_ENABLED = c.getBoolean("GearBuffDataEnabled", true);
+		GEAR_MIN_KIT_GATE_ENABLED = c.getBoolean("GearMinKitGateEnabled", true);
+		GEAR_BOOK_RESERVE_ADENA = c.getInt("GearBookReserveAdena", 2000);
+		GEAR_SESSION_MINUTES = c.getInt("GearSessionMinutes", 60);
+		GEAR_RESERVE_PERCENT = c.getInt("GearReservePercent", 30);
 		DWARVEN_CRAFTING_ENABLED = c.getBoolean("DwarvenCraftingEnabled", true);
 		ECONOMY_PRICES_ENABLED = c.getBoolean("EconomyPricesEnabled", true);
 		TRADER_BEHAVIOR_ENABLED = c.getBoolean("TraderBehaviorEnabled", true);

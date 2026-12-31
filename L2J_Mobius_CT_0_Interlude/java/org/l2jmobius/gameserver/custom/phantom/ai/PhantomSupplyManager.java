@@ -7,6 +7,7 @@ import java.util.concurrent.atomic.AtomicLong;
 
 import org.l2jmobius.gameserver.custom.phantom.PhantomBrain;
 import org.l2jmobius.gameserver.custom.phantom.PhantomConfig;
+import org.l2jmobius.gameserver.custom.phantom.PhantomGearProgression;
 import org.l2jmobius.gameserver.custom.phantom.PhantomEconomy;
 import org.l2jmobius.gameserver.custom.phantom.PhantomGear;
 import org.l2jmobius.gameserver.custom.phantom.PhantomManager;
@@ -142,6 +143,11 @@ public final class PhantomSupplyManager
 	{
 		if ((player == null) || !PhantomConfig.USE_SHOTS)
 		{
+			return;
+		}
+		if (PhantomGearProgression.consumablesEnabled())
+		{
+			PhantomGearProgression.restock(player);
 			return;
 		}
 		final int shotId = primaryShotFor(player);

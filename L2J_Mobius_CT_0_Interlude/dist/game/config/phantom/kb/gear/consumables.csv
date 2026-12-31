@@ -1,0 +1,486 @@
+kind,type,archetype,grade,grade_text,items,usage_per_hour,npc,town,npc_price
+catalog,Каталог: Soulshot,any,NG,NG / 1–19,1835,,,Goddard; Talking Island; Dion; Floran; Giran; Dark Elf Village; Elven Village; Ivory Tower; Oren; Gludio; Hunters Village; Gludin; Dwarven Village; Orc Village; Aden; Heine; Rune; Schuttgart,7
+catalog,Каталог: Soulshot,any,D,D / 20–39,1463,,,?,10
+catalog,Каталог: Soulshot,any,C,C / 40–51,1464,,,?,15
+catalog,Каталог: Soulshot,any,B,B / 52–60,1465,,,?,50
+catalog,Каталог: Soulshot,any,A,A / 61–75,1466,,,?,80
+catalog,Каталог: Soulshot,any,S,S / 76+,1467,,,?,100
+catalog,Каталог: Soulshot,any,NG,NG / 1–19,5789,,,?,
+catalog,Каталог: Spiritshot,any,NG,NG / 1–19,2509,,,Goddard; Talking Island; Dion; Floran; Giran; Dark Elf Village; Elven Village; Ivory Tower; Oren; Gludio; Hunters Village; Gludin; Dwarven Village; Orc Village; Aden; Heine; Rune; Schuttgart,15
+catalog,Каталог: Spiritshot,any,D,D / 20–39,2510,,,?,18
+catalog,Каталог: Spiritshot,any,C,C / 40–51,2511,,,?,35
+catalog,Каталог: Spiritshot,any,B,B / 52–60,2512,,,?,100
+catalog,Каталог: Spiritshot,any,A,A / 61–75,2513,,,?,120
+catalog,Каталог: Spiritshot,any,S,S / 76+,2514,,,?,150
+catalog,Каталог: Spiritshot,any,NG,NG / 1–19,5790,,,?,
+catalog,Каталог: Blessed Spiritshot,any,NG,NG / 1–19,3947,,,Goddard; Talking Island; Dion; Floran; Giran; Dark Elf Village; Elven Village; Ivory Tower; Oren; Gludio; Hunters Village; Gludin; Dwarven Village; Orc Village; Aden; Heine; Rune; Schuttgart,35
+catalog,Каталог: Blessed Spiritshot,any,D,D / 20–39,3948,,,?,45
+catalog,Каталог: Blessed Spiritshot,any,C,C / 40–51,3949,,,?,90
+catalog,Каталог: Blessed Spiritshot,any,B,B / 52–60,3950,,,?,245
+catalog,Каталог: Blessed Spiritshot,any,A,A / 61–75,3951,,,?,290
+catalog,Каталог: Blessed Spiritshot,any,S,S / 76+,3952,,,?,350
+catalog,Каталог: Beast shot,any,NG,NG / 1–19,6645,,,Gludin; Gludio; Dion; Giran; Oren; Hunters Village; Aden; Heine; Goddard; Rune; Schuttgart,20
+catalog,Каталог: Beast shot,any,NG,NG / 1–19,6646,,,Gludin; Gludio; Dion; Giran; Oren; Hunters Village; Aden; Heine; Goddard; Rune; Schuttgart,40
+catalog,Каталог: Beast shot,any,NG,NG / 1–19,6647,,,Gludin; Gludio; Dion; Giran; Oren; Hunters Village; Aden; Heine; Goddard; Rune; Schuttgart,100
+catalog,Каталог: Стрелы,any,NG,NG / 1–19,17,,,Goddard; Talking Island; Dion; Floran; Giran; Dark Elf Village; Elven Village; Ivory Tower; Oren; Gludio; Hunters Village; Gludin; Dwarven Village; Orc Village; Aden; Heine; Rune; Schuttgart,2
+catalog,Каталог: Стрелы,any,D,D / 20–39,1341,,,Goddard; Talking Island; Dion; Floran; Giran; Dark Elf Village; Elven Village; Ivory Tower; Oren; Gludio; Hunters Village; Gludin; Dwarven Village; Orc Village; Aden; Heine; Rune; Schuttgart,3
+catalog,Каталог: Стрелы,any,C,C / 40–51,1342,,,Goddard; Dion; Floran; Giran; Ivory Tower; Oren; Gludio; Hunters Village; Gludin; Dark Elf Village; Aden; Heine; Rune; Schuttgart,5
+catalog,Каталог: Стрелы,any,B,B / 52–60,1343,,,Dion; Goddard,7
+catalog,Каталог: Стрелы,any,A,A / 61–75,1344,,,Dion; Goddard,8
+catalog,Каталог: Стрелы,any,S,S / 76+,1345,,,?,10
+catalog,Каталог: HP,any,NG,NG,1060,,,Goddard; Talking Island; Dion; Floran; Giran; Dark Elf Village; Elven Village; Ivory Tower; Oren; Gludio; Hunters Village; Gludin; Dwarven Village; Orc Village; Aden; Heine; Rune; Schuttgart,90
+catalog,Каталог: HP,any,NG,NG,1061,,,Goddard; Dion; Floran; Giran; Ivory Tower; Oren; Gludio; Hunters Village; Gludin; Dark Elf Village; Aden; Heine; Rune; Schuttgart,330
+catalog,Каталог: HP,any,NG,NG,1539,,,?,900
+catalog,Каталог: HP,any,NG,NG,1540,,,?,10000
+catalog,Каталог: HP,any,NG,NG,727,,,?,1000
+catalog,Каталог: MP,any,NG,NG,728,,,?,2000
+catalog,Каталог: CP,any,NG,NG,5591,,,?,200
+catalog,Каталог: CP,any,NG,NG,5592,,,?,500
+catalog,Каталог: Баф-банки,any,NG,NG,734,,,Goddard; Talking Island; Dion; Floran; Giran; Dark Elf Village; Elven Village; Ivory Tower; Oren; Gludio; Hunters Village; Gludin; Dwarven Village; Orc Village; Aden; Heine; Rune; Schuttgart,1200
+catalog,Каталог: Баф-банки,any,NG,NG,735,,,Goddard; Talking Island; Dion; Floran; Giran; Dark Elf Village; Elven Village; Ivory Tower; Oren; Gludio; Hunters Village; Gludin; Dwarven Village; Orc Village; Aden; Heine; Rune; Schuttgart,2400
+catalog,Каталог: Баф-банки,any,NG,NG,1062,,,?,5000
+catalog,Каталог: Баф-банки,any,NG,NG,1374,,,?,3000
+catalog,Каталог: Баф-банки,any,NG,NG,1375,,,?,6000
+catalog,Каталог: Баф-банки,any,NG,NG,6035,,,Goddard; Talking Island; Dion; Floran; Giran; Dark Elf Village; Elven Village; Ivory Tower; Oren; Gludio; Hunters Village; Gludin; Dwarven Village; Orc Village; Aden; Heine; Rune; Schuttgart,2400
+catalog,Каталог: Баф-банки,any,NG,NG,6036,,,?,6000
+catalog,Каталог: Антидот/бинт,any,NG,NG / 1–19,1831,,,Goddard; Talking Island; Dion; Floran; Giran; Dark Elf Village; Elven Village; Ivory Tower; Oren; Gludio; Hunters Village; Gludin; Dwarven Village; Orc Village; Aden; Heine; Rune; Schuttgart,75
+catalog,Каталог: Антидот/бинт,any,NG,NG / 1–19,1832,,,Goddard; Dion; Floran; Giran; Ivory Tower; Oren; Gludio; Hunters Village; Gludin; Dark Elf Village; Aden; Heine; Rune; Schuttgart,180
+catalog,Каталог: Антидот/бинт,any,NG,NG / 1–19,1833,,,Goddard; Talking Island; Dion; Floran; Giran; Dark Elf Village; Elven Village; Ivory Tower; Oren; Gludio; Hunters Village; Gludin; Dwarven Village; Orc Village; Aden; Heine; Rune; Schuttgart,75
+catalog,Каталог: Антидот/бинт,any,NG,NG / 1–19,1834,,,Goddard; Dion; Floran; Giran; Ivory Tower; Oren; Gludio; Hunters Village; Gludin; Dark Elf Village; Aden; Heine; Rune; Schuttgart,180
+catalog,Каталог: Антидот/бинт,any,NG,NG / 1–19,6037,,,Goddard; Dion; Floran; Giran; Ivory Tower; Oren; Gludio; Hunters Village; Gludin; Dark Elf Village; Aden; Heine; Rune; Schuttgart,100
+catalog,Каталог: Телепорт/воскрешение,any,NG,NG / 1–19,736,,,Goddard; Talking Island; Dion; Floran; Giran; Dark Elf Village; Elven Village; Ivory Tower; Oren; Gludio; Hunters Village; Gludin; Dwarven Village; Orc Village; Aden; Heine; Rune; Schuttgart,400
+catalog,Каталог: Телепорт/воскрешение,any,NG,NG / 1–19,737,,,Goddard; Talking Island; Dion; Floran; Giran; Dark Elf Village; Elven Village; Ivory Tower; Oren; Gludio; Hunters Village; Gludin; Dwarven Village; Orc Village; Aden; Heine; Rune; Schuttgart,2000
+catalog,Каталог: Телепорт/воскрешение,any,NG,NG / 1–19,1538,,,?,150000
+catalog,Каталог: Телепорт/воскрешение,any,NG,NG / 1–19,3936,,,?,400000
+catalog,Каталог: Телепорт/воскрешение,any,NG,NG / 1–19,1829,,,Goddard; Gludio; Gludin; Dion; Aden; Giran; Rune; Schuttgart; Floran; Ivory Tower; Oren; Hunters Village; Dark Elf Village; Heine,500
+catalog,Каталог: Телепорт/воскрешение,any,NG,NG / 1–19,1830,,,Goddard; Dion; Giran; Ivory Tower; Aden; Heine; Rune; Schuttgart,500
+catalog,Каталог: Телепорт/воскрешение,any,NG,NG / 1–19,5858,,,Gludio; Gludin; Dion; Aden; Giran; Goddard; Rune; Schuttgart,100000
+catalog,Каталог: Телепорт/воскрешение,any,NG,NG / 1–19,5859,,,?,80000
+catalog,Каталог: Телепорт/воскрешение,any,NG,NG / 1–19,6387,,,?,5000
+catalog,Каталог: Телепорт/воскрешение,any,NG,NG / 1–19,7117,,,?,3500
+catalog,Каталог: Телепорт/воскрешение,any,NG,NG / 1–19,7118,,,?,3500
+catalog,Каталог: Телепорт/воскрешение,any,NG,NG / 1–19,7119,,,?,3500
+catalog,Каталог: Телепорт/воскрешение,any,NG,NG / 1–19,7120,,,?,3500
+catalog,Каталог: Телепорт/воскрешение,any,NG,NG / 1–19,7121,,,?,3500
+catalog,Каталог: Телепорт/воскрешение,any,NG,NG / 1–19,7122,,,?,3500
+catalog,Каталог: Телепорт/воскрешение,any,NG,NG / 1–19,7123,,,Giran,3500
+catalog,Каталог: Телепорт/воскрешение,any,NG,NG / 1–19,7124,,,?,3500
+catalog,Каталог: Телепорт/воскрешение,any,NG,NG / 1–19,7125,,,?,3500
+catalog,Каталог: Телепорт/воскрешение,any,NG,NG / 1–19,7126,,,Aden; Goddard,3500
+catalog,Каталог: Телепорт/воскрешение,any,NG,NG / 1–19,7127,,,Gludio; Gludin,3500
+catalog,Каталог: Телепорт/воскрешение,any,NG,NG / 1–19,7128,,,Dion,3500
+catalog,Каталог: Телепорт/воскрешение,any,NG,NG / 1–19,7129,,,Goddard,3500
+catalog,Каталог: Телепорт/воскрешение,any,NG,NG / 1–19,7130,,,Gludio; Gludin; Schuttgart,3500
+catalog,Каталог: Телепорт/воскрешение,any,NG,NG / 1–19,7131,,,Dion; Schuttgart,3500
+catalog,Каталог: Телепорт/воскрешение,any,NG,NG / 1–19,7132,,,Rune; Goddard,3500
+catalog,Каталог: Телепорт/воскрешение,any,NG,NG / 1–19,7133,,,Giran; Rune; Goddard,3500
+catalog,Каталог: Телепорт/воскрешение,any,NG,NG / 1–19,7134,,,Aden,3500
+catalog,Каталог: Телепорт/воскрешение,any,NG,NG / 1–19,7135,,,?,3500
+catalog,Каталог: Телепорт/воскрешение,any,NG,NG / 1–19,7554,,,?,
+catalog,Каталог: Телепорт/воскрешение,any,NG,NG / 1–19,7555,,,?,
+catalog,Каталог: Телепорт/воскрешение,any,NG,NG / 1–19,7556,,,?,
+catalog,Каталог: Телепорт/воскрешение,any,NG,NG / 1–19,7557,,,?,
+catalog,Каталог: Телепорт/воскрешение,any,NG,NG / 1–19,7558,,,?,
+catalog,Каталог: Телепорт/воскрешение,any,NG,NG / 1–19,7559,,,?,
+catalog,Каталог: Крафт/расходники,any,NG,NG / 1–19,1785,,,Talking Island; Dion; Floran; Giran; Dark Elf Village; Elven Village; Oren; Gludio; Hunters Village; Gludin; Dwarven Village; Orc Village; Aden; Heine; Goddard; Rune; Schuttgart,250
+catalog,Каталог: Крафт/расходники,any,NG,NG / 1–19,3031,,,Talking Island; Dion; Floran; Giran; Dark Elf Village; Elven Village; Oren; Gludio; Hunters Village; Gludin; Dwarven Village; Orc Village; Aden; Heine; Goddard; Rune; Schuttgart,400
+catalog,Каталог: Крафт/расходники,any,D,D / 20–39,1458,,,?,650
+catalog,Каталог: Крафт/расходники,any,C,C / 40–51,1459,,,?,3000
+catalog,Каталог: Крафт/расходники,any,B,B / 52–60,1460,,,?,9000
+catalog,Каталог: Крафт/расходники,any,A,A / 61–75,1461,,,?,15000
+catalog,Каталог: Крафт/расходники,any,S,S / 76+,1462,,,?,25000
+catalog,Каталог: Крафт/расходники,any,NG,NG / 1–19,1864,,,?,100
+catalog,Каталог: Крафт/расходники,any,NG,NG / 1–19,1869,,,?,200
+catalog,Каталог: Крафт/расходники,any,NG,NG / 1–19,8658,,,Dion; Giran; Aden; Heine; Goddard; Rune; Schuttgart,100
+catalog,Каталог: Крафт/расходники,any,NG,NG / 1–19,1661,,,Goddard; Talking Island; Dion; Floran; Giran; Dark Elf Village; Elven Village; Ivory Tower; Oren; Gludio; Hunters Village; Gludin; Dwarven Village; Orc Village; Aden; Heine; Rune; Schuttgart,1000
+catalog,Каталог: Крафт/расходники,any,NG,NG / 1–19,5589,,,Goddard; Talking Island; Dion; Floran; Giran; Dark Elf Village; Elven Village; Ivory Tower; Oren; Gludio; Hunters Village; Gludin; Dwarven Village; Orc Village; Aden; Heine; Rune; Schuttgart,100
+catalog,Каталог: Крафт/расходники,any,NG,NG / 1–19,8873,,,Ivory Tower,20000
+catalog,Каталог: Крафт/расходники,any,NG,NG / 1–19,8874,,,Ivory Tower,20000
+catalog,Каталог: Крафт/расходники,any,NG,NG / 1–19,8875,,,Ivory Tower,20000
+catalog,Каталог: Крафт/расходники,any,NG,NG / 1–19,8876,,,Ivory Tower,20000
+catalog,Каталог: Эликсиры,any,NG,NG / 1–19,8622,,,Goddard; Talking Island; Dion; Giran; Dark Elf Village; Elven Village; Oren; Gludio; Hunters Village; Gludin; Dwarven Village; Orc Village; Aden; Heine; Rune; Schuttgart,1300
+catalog,Каталог: Эликсиры,any,D,D / 20–39,8623,,,Goddard; Talking Island; Dion; Giran; Dark Elf Village; Elven Village; Oren; Gludio; Hunters Village; Gludin; Dwarven Village; Orc Village; Aden; Heine; Rune; Schuttgart,3450
+catalog,Каталог: Эликсиры,any,C,C / 40–51,8624,,,Dion; Giran; Oren; Gludio; Hunters Village; Gludin; Aden; Heine; Goddard; Rune; Schuttgart,7200
+catalog,Каталог: Эликсиры,any,B,B / 52–60,8625,,,?,10000
+catalog,Каталог: Эликсиры,any,A,A / 61–75,8626,,,?,12500
+catalog,Каталог: Эликсиры,any,S,S / 76+,8627,,,?,15000
+catalog,Каталог: Эликсиры,any,NG,NG / 1–19,8628,,,?,1400
+catalog,Каталог: Эликсиры,any,D,D / 20–39,8629,,,Dion; Gludio; Gludin; Goddard; Rune,3400
+catalog,Каталог: Эликсиры,any,C,C / 40–51,8630,,,?,8700
+catalog,Каталог: Эликсиры,any,B,B / 52–60,8631,,,?,11600
+catalog,Каталог: Эликсиры,any,A,A / 61–75,8632,,,?,14400
+catalog,Каталог: Эликсиры,any,S,S / 76+,8633,,,?,16800
+catalog,Каталог: Эликсиры,any,NG,NG / 1–19,8634,,,Goddard; Talking Island; Dion; Giran; Dark Elf Village; Elven Village; Oren; Gludio; Hunters Village; Gludin; Dwarven Village; Orc Village; Aden; Heine; Rune; Schuttgart,600
+catalog,Каталог: Эликсиры,any,D,D / 20–39,8635,,,Goddard; Talking Island; Dion; Giran; Dark Elf Village; Elven Village; Oren; Gludio; Hunters Village; Gludin; Dwarven Village; Orc Village; Aden; Heine; Rune; Schuttgart,1400
+catalog,Каталог: Эликсиры,any,C,C / 40–51,8636,,,Goddard; Dion; Giran; Oren; Gludio; Hunters Village; Gludin; Aden; Heine; Rune; Schuttgart,3000
+catalog,Каталог: Эликсиры,any,B,B / 52–60,8637,,,Goddard; Dion; Giran; Oren; Gludio; Hunters Village; Gludin; Aden; Heine; Rune; Schuttgart,4000
+catalog,Каталог: Эликсиры,any,A,A / 61–75,8638,,,Dion; Giran; Aden; Goddard; Rune; Schuttgart,5000
+catalog,Каталог: Эликсиры,any,S,S / 76+,8639,,,Dion; Aden; Goddard,6000
+catalog,Каталог: Свитки бафов (ивент),any,NG,NG / 1–19,3926,,,?,
+catalog,Каталог: Свитки бафов (ивент),any,NG,NG / 1–19,3927,,,?,
+catalog,Каталог: Свитки бафов (ивент),any,NG,NG / 1–19,3928,,,?,
+catalog,Каталог: Свитки бафов (ивент),any,NG,NG / 1–19,3929,,,?,
+catalog,Каталог: Свитки бафов (ивент),any,NG,NG / 1–19,3930,,,?,
+catalog,Каталог: Свитки бафов (ивент),any,NG,NG / 1–19,3931,,,?,
+catalog,Каталог: Свитки бафов (ивент),any,NG,NG / 1–19,3932,,,?,
+catalog,Каталог: Свитки бафов (ивент),any,NG,NG / 1–19,3933,,,?,
+catalog,Каталог: Свитки бафов (ивент),any,NG,NG / 1–19,3934,,,?,
+catalog,Каталог: Свитки бафов (ивент),any,NG,NG / 1–19,3935,,,?,
+catalog,Каталог: Свитки бафов (ивент),any,NG,NG / 1–19,9146,,,?,
+catalog,Каталог: Свитки бафов (ивент),any,NG,NG / 1–19,9147,,,?,
+catalog,Каталог: Свитки бафов (ивент),any,NG,NG / 1–19,9148,,,?,
+catalog,Каталог: Свитки бафов (ивент),any,NG,NG / 1–19,9149,,,?,
+catalog,Каталог: Свитки бафов (ивент),any,NG,NG / 1–19,9150,,,?,
+catalog,Каталог: Свитки бафов (ивент),any,NG,NG / 1–19,9151,,,?,
+catalog,Каталог: Свитки бафов (ивент),any,NG,NG / 1–19,9152,,,?,
+catalog,Каталог: Свитки бафов (ивент),any,NG,NG / 1–19,9153,,,?,
+catalog,Каталог: Свитки бафов (ивент),any,NG,NG / 1–19,9154,,,?,
+catalog,Каталог: Свитки бафов (ивент),any,NG,NG / 1–19,9155,,,?,
+catalog,"Каталог: Травы, не запас",any,NG,NG / 1–19,8154,,,?,
+catalog,"Каталог: Травы, не запас",any,NG,NG / 1–19,8155,,,?,
+catalog,"Каталог: Травы, не запас",any,NG,NG / 1–19,8156,,,?,
+catalog,"Каталог: Травы, не запас",any,NG,NG / 1–19,8157,,,?,
+catalog,"Каталог: Травы, не запас",any,NG,NG / 1–19,8600,,,?,
+catalog,"Каталог: Травы, не запас",any,NG,NG / 1–19,8601,,,?,
+catalog,"Каталог: Травы, не запас",any,NG,NG / 1–19,8602,,,?,
+catalog,"Каталог: Травы, не запас",any,NG,NG / 1–19,8603,,,?,
+catalog,"Каталог: Травы, не запас",any,NG,NG / 1–19,8604,,,?,
+catalog,"Каталог: Травы, не запас",any,NG,NG / 1–19,8605,,,?,
+catalog,"Каталог: Травы, не запас",any,NG,NG / 1–19,8606,,,?,
+catalog,"Каталог: Травы, не запас",any,NG,NG / 1–19,8607,,,?,
+catalog,"Каталог: Травы, не запас",any,NG,NG / 1–19,8608,,,?,
+catalog,"Каталог: Травы, не запас",any,NG,NG / 1–19,8609,,,?,
+catalog,"Каталог: Травы, не запас",any,NG,NG / 1–19,8610,,,?,
+catalog,"Каталог: Травы, не запас",any,NG,NG / 1–19,8611,,,?,
+catalog,"Каталог: Травы, не запас",any,NG,NG / 1–19,8612,,,?,
+catalog,"Каталог: Травы, не запас",any,NG,NG / 1–19,8613,,,?,
+catalog,"Каталог: Травы, не запас",any,NG,NG / 1–19,8614,,,?,
+catalog,Каталог: Пакеты шотов,any,NG,NG / 1–19,5134,,,Goddard; Talking Island; Dion; Floran; Giran; Dark Elf Village; Elven Village; Ivory Tower; Oren; Gludio; Hunters Village; Gludin; Dwarven Village; Orc Village; Aden; Heine; Rune; Schuttgart,2300
+catalog,Каталог: Пакеты шотов,any,NG,NG / 1–19,5135,,,?,3300
+catalog,Каталог: Пакеты шотов,any,NG,NG / 1–19,5136,,,?,4950
+catalog,Каталог: Пакеты шотов,any,NG,NG / 1–19,5137,,,?,16500
+catalog,Каталог: Пакеты шотов,any,NG,NG / 1–19,5138,,,?,26400
+catalog,Каталог: Пакеты шотов,any,NG,NG / 1–19,5139,,,?,33000
+catalog,Каталог: Пакеты шотов,any,NG,NG / 1–19,5140,,,Goddard; Talking Island; Dion; Floran; Giran; Dark Elf Village; Elven Village; Ivory Tower; Oren; Gludio; Hunters Village; Gludin; Dwarven Village; Orc Village; Aden; Heine; Rune; Schuttgart,4950
+catalog,Каталог: Пакеты шотов,any,NG,NG / 1–19,5141,,,?,5940
+catalog,Каталог: Пакеты шотов,any,NG,NG / 1–19,5142,,,?,11550
+catalog,Каталог: Пакеты шотов,any,NG,NG / 1–19,5143,,,?,33000
+catalog,Каталог: Пакеты шотов,any,NG,NG / 1–19,5144,,,?,39600
+catalog,Каталог: Пакеты шотов,any,NG,NG / 1–19,5145,,,?,49500
+catalog,Каталог: Пакеты шотов,any,NG,NG / 1–19,5146,,,Goddard; Talking Island; Dion; Floran; Giran; Dark Elf Village; Elven Village; Ivory Tower; Oren; Gludio; Hunters Village; Gludin; Dwarven Village; Orc Village; Aden; Heine; Rune; Schuttgart,11550
+catalog,Каталог: Пакеты шотов,any,NG,NG / 1–19,5147,,,?,14850
+catalog,Каталог: Пакеты шотов,any,NG,NG / 1–19,5148,,,?,29700
+catalog,Каталог: Пакеты шотов,any,NG,NG / 1–19,5149,,,?,80850
+catalog,Каталог: Пакеты шотов,any,NG,NG / 1–19,5150,,,?,95700
+catalog,Каталог: Пакеты шотов,any,NG,NG / 1–19,5151,,,?,115500
+catalog,Каталог: Пакеты шотов,any,NG,NG / 1–19,5250,,,Goddard; Talking Island; Dion; Floran; Giran; Dark Elf Village; Elven Village; Ivory Tower; Oren; Gludio; Hunters Village; Gludin; Dwarven Village; Orc Village; Aden; Heine; Rune; Schuttgart,7700
+catalog,Каталог: Пакеты шотов,any,NG,NG / 1–19,5251,,,?,11000
+catalog,Каталог: Пакеты шотов,any,NG,NG / 1–19,5252,,,?,16500
+catalog,Каталог: Пакеты шотов,any,NG,NG / 1–19,5253,,,?,55000
+catalog,Каталог: Пакеты шотов,any,NG,NG / 1–19,5254,,,?,88000
+catalog,Каталог: Пакеты шотов,any,NG,NG / 1–19,5255,,,?,120000
+catalog,Каталог: Пакеты шотов,any,NG,NG / 1–19,5256,,,Goddard; Talking Island; Dion; Floran; Giran; Dark Elf Village; Elven Village; Ivory Tower; Oren; Gludio; Hunters Village; Gludin; Dwarven Village; Orc Village; Aden; Heine; Rune; Schuttgart,16500
+catalog,Каталог: Пакеты шотов,any,NG,NG / 1–19,5257,,,?,19800
+catalog,Каталог: Пакеты шотов,any,NG,NG / 1–19,5258,,,?,38500
+catalog,Каталог: Пакеты шотов,any,NG,NG / 1–19,5259,,,?,110000
+catalog,Каталог: Пакеты шотов,any,NG,NG / 1–19,5260,,,?,132000
+catalog,Каталог: Пакеты шотов,any,NG,NG / 1–19,5261,,,?,180000
+catalog,Каталог: Пакеты шотов,any,NG,NG / 1–19,5262,,,Goddard; Talking Island; Dion; Floran; Giran; Dark Elf Village; Elven Village; Ivory Tower; Oren; Gludio; Hunters Village; Gludin; Dwarven Village; Orc Village; Aden; Heine; Rune; Schuttgart,38500
+catalog,Каталог: Пакеты шотов,any,NG,NG / 1–19,5263,,,?,49500
+catalog,Каталог: Пакеты шотов,any,NG,NG / 1–19,5264,,,?,99000
+catalog,Каталог: Пакеты шотов,any,NG,NG / 1–19,5265,,,?,269500
+catalog,Каталог: Пакеты шотов,any,NG,NG / 1–19,5266,,,?,319000
+catalog,Каталог: Пакеты шотов,any,NG,NG / 1–19,5267,,,?,419000
+shop,NPC-магазин,any,,Все,1835 2509 3947 5146 5140 5134 5262 5256 5250 17 1341 1342 1060 1061 1831 1832 1833 1834 734 735 6035 6037 736 737 1829 1830 3031 1785 5589 1661 8622 8623 8624 8634 8635 8636 8637 8638 8639 8658,,30839,Aden,
+shop,NPC-магазин,any,,Все,6645 6646 6647,,30869,Aden,
+shop,NPC-магазин,any,,Все,3031 1785,,31445,Aden,
+shop,NPC-магазин,any,,Все,1829,,35439,Aden,
+shop,NPC-магазин,any,,Все,1829 5858 7134 7126,,35439,Aden,
+shop,NPC-магазин,any,,Все,1829 5858 7134 7126,,35439,Aden,
+shop,NPC-магазин,any,,Все,1829,,35441,Aden,
+shop,NPC-магазин,any,,Все,1829 5858 7134 7126,,35441,Aden,
+shop,NPC-магазин,any,,Все,1829 5858 7134 7126,,35441,Aden,
+shop,NPC-магазин,any,,Все,1829,,35443,Aden,
+shop,NPC-магазин,any,,Все,1829 5858 7134 7126,,35443,Aden,
+shop,NPC-магазин,any,,Все,1829 5858 7134 7126,,35443,Aden,
+shop,NPC-магазин,any,,Все,1829,,35445,Aden,
+shop,NPC-магазин,any,,Все,1829 5858 7134 7126,,35445,Aden,
+shop,NPC-магазин,any,,Все,1829 5858 7134 7126,,35445,Aden,
+shop,NPC-магазин,any,,Все,1829,,35447,Aden,
+shop,NPC-магазин,any,,Все,1829 5858 7134 7126,,35447,Aden,
+shop,NPC-магазин,any,,Все,1829 5858 7134 7126,,35447,Aden,
+shop,NPC-магазин,any,,Все,1829,,35449,Aden,
+shop,NPC-магазин,any,,Все,1829 5858 7134 7126,,35449,Aden,
+shop,NPC-магазин,any,,Все,1829 5858 7134 7126,,35449,Aden,
+shop,NPC-магазин,any,,Все,1835 2509 3947 5146 5140 5134 5262 5256 5250 17 1341 1060 1831 1833 734 735 6035 736 737 3031 1785 5589 1661 8622 8623 8634 8635,,30137,Dark Elf Village,
+shop,NPC-магазин,any,,Все,1835 2509 3947 5146 5140 5134 5262 5256 5250 17 1341 1342 1060 1061 1831 1832 1833 1834 734 735 6035 6037 736 737 1829 3031 1785 5589 1661,,30420,Dark Elf Village,
+shop,NPC-магазин,any,,Все,1835 2509 3947 5146 5140 5134 5262 5256 5250 17 1341 1342 1343 1344 1060 1061 1831 1832 1833 1834 734 735 6035 6037 736 737 1829 1830 3031 1785 5589 1661 8622 8623 8624 8634 8635 8636 8637 8638 8639 8658 8629,,30063,Dion,
+shop,NPC-магазин,any,,Все,6645 6646 6647,,30828,Dion,
+shop,NPC-магазин,any,,Все,3031 1785,,31441,Dion,
+shop,NPC-магазин,any,,Все,1829,,35403,Dion,
+shop,NPC-магазин,any,,Все,1829 5858 7128 7131,,35403,Dion,
+shop,NPC-магазин,any,,Все,1829 5858 7128 7131,,35403,Dion,
+shop,NPC-магазин,any,,Все,1829,,35405,Dion,
+shop,NPC-магазин,any,,Все,1829 5858 7128 7131,,35405,Dion,
+shop,NPC-магазин,any,,Все,1829 5858 7128 7131,,35405,Dion,
+shop,NPC-магазин,any,,Все,1829,,35407,Dion,
+shop,NPC-магазин,any,,Все,1829 5858 7128 7131,,35407,Dion,
+shop,NPC-магазин,any,,Все,1829 5858 7128 7131,,35407,Dion,
+shop,NPC-магазин,any,,Все,1835 2509 3947 5146 5140 5134 5262 5256 5250 17 1341 1060 1831 1833 734 735 6035 736 737 3031 1785 5589 1661 8622 8623 8634 8635,,30519,Dwarven Village,
+shop,NPC-магазин,any,,Все,1835 2509 3947 5146 5140 5134 5262 5256 5250 17 1341 1060 1831 1833 734 735 6035 736 737 3031 1785 5589 1661 8622 8623 8634 8635,,30150,Elven Village,
+shop,NPC-магазин,any,,Все,1835 2509 3947 5146 5140 5134 5262 5256 5250 17 1341 1342 1060 1061 1831 1832 1833 1834 734 735 6035 6037 736 737 1829 3031 1785 5589 1661,,30078,Floran,
+shop,NPC-магазин,any,,Все,1835 2509 3947 5146 5140 5134 5262 5256 5250 17 1341 1342 1060 1061 1831 1832 1833 1834 734 735 6035 6037 736 737 1829 1830 3031 1785 5589 1661 8622 8623 8624 8634 8635 8636 8637 8638 8658,,30081,Giran,
+shop,NPC-магазин,any,,Все,17 1341 1342,,30084,Giran,
+shop,NPC-магазин,any,,Все,6645 6646 6647,,30829,Giran,
+shop,NPC-магазин,any,,Все,1835 2509 3947 5146 5140 5134 5262 5256 5250 17 1341 1342 1060 1061 1831 1832 1833 1834 734 735 6035 6037 736 737 1829 1830 5589 1661,,30834,Giran,
+shop,NPC-магазин,any,,Все,3031 1785,,31442,Giran,
+shop,NPC-магазин,any,,Все,1829,,35451,Giran,
+shop,NPC-магазин,any,,Все,1829 5858 7133 7123,,35451,Giran,
+shop,NPC-магазин,any,,Все,1829 5858 7133 7123,,35451,Giran,
+shop,NPC-магазин,any,,Все,1829,,35453,Giran,
+shop,NPC-магазин,any,,Все,1829 5858 7133 7123,,35453,Giran,
+shop,NPC-магазин,any,,Все,1829 5858 7133 7123,,35453,Giran,
+shop,NPC-магазин,any,,Все,1829,,35455,Giran,
+shop,NPC-магазин,any,,Все,1829 5858 7133 7123,,35455,Giran,
+shop,NPC-магазин,any,,Все,1829 5858 7133 7123,,35455,Giran,
+shop,NPC-магазин,any,,Все,1829,,35457,Giran,
+shop,NPC-магазин,any,,Все,1829 5858 7133 7123,,35457,Giran,
+shop,NPC-магазин,any,,Все,1829 5858 7133 7123,,35457,Giran,
+shop,NPC-магазин,any,,Все,1829,,35459,Giran,
+shop,NPC-магазин,any,,Все,1829 5858 7133 7123,,35459,Giran,
+shop,NPC-магазин,any,,Все,1829 5858 7133 7123,,35459,Giran,
+shop,NPC-магазин,any,,Все,1835 2509 3947 5146 5140 5134 5262 5256 5250 17 1341 1342 1060 1061 1831 1832 1833 1834 734 735 6035 6037 736 737 1829 3031 1785 5589 1661,,31044,Giran,
+shop,NPC-магазин,any,,Все,1835 2509 3947 5146 5140 5134 5262 5256 5250 17 1341 1342 1060 1061 1831 1832 1833 1834 734 735 6035 6037 736 737 1829 3031 1785 5589 1661,,31045,Giran,
+shop,NPC-магазин,any,,Все,1835 2509 3947 5146 5140 5134 5262 5256 5250 17 1341 1342 1060 1061 1831 1832 1833 1834 734 735 6035 6037 736 737 1829 3031 1785 5589 1661 8622 8623 8624 8634 8635 8636 8637 8629,,30315,Gludin,
+shop,NPC-магазин,any,,Все,6645 6646 6647,,30731,Gludin,
+shop,NPC-магазин,any,,Все,3031 1785,,31439,Gludin,
+shop,NPC-магазин,any,,Все,1829,,35392,Gludin,
+shop,NPC-магазин,any,,Все,1829 5858 7130 7127,,35392,Gludin,
+shop,NPC-магазин,any,,Все,1829 5858 7130 7127,,35392,Gludin,
+shop,NPC-магазин,any,,Все,1829,,35394,Gludin,
+shop,NPC-магазин,any,,Все,1829 5858 7130 7127,,35394,Gludin,
+shop,NPC-магазин,any,,Все,1829 5858 7130 7127,,35394,Gludin,
+shop,NPC-магазин,any,,Все,1829,,35396,Gludin,
+shop,NPC-магазин,any,,Все,1829 5858 7130 7127,,35396,Gludin,
+shop,NPC-магазин,any,,Все,1829 5858 7130 7127,,35396,Gludin,
+shop,NPC-магазин,any,,Все,1829,,35398,Gludin,
+shop,NPC-магазин,any,,Все,1829 5858 7130 7127,,35398,Gludin,
+shop,NPC-магазин,any,,Все,1829 5858 7130 7127,,35398,Gludin,
+shop,NPC-магазин,any,,Все,1829,,35400,Gludin,
+shop,NPC-магазин,any,,Все,1829 5858 7130 7127,,35400,Gludin,
+shop,NPC-магазин,any,,Все,1829 5858 7130 7127,,35400,Gludin,
+shop,NPC-магазин,any,,Все,1835 2509 3947 5146 5140 5134 5262 5256 5250 17 1341 1342 1060 1061 1831 1832 1833 1834 734 735 6035 6037 736 737 1829 3031 1785 5589 1661 8622 8623 8624 8634 8635 8636 8637 8629,,30254,Gludio,
+shop,NPC-магазин,any,,Все,6645 6646 6647,,30827,Gludio,
+shop,NPC-магазин,any,,Все,3031 1785,,31440,Gludio,
+shop,NPC-магазин,any,,Все,1829,,35384,Gludio,
+shop,NPC-магазин,any,,Все,1829 5858 7130 7127,,35384,Gludio,
+shop,NPC-магазин,any,,Все,1829 5858 7130 7127,,35384,Gludio,
+shop,NPC-магазин,any,,Все,1829,,35386,Gludio,
+shop,NPC-магазин,any,,Все,1829 5858 7130 7127,,35386,Gludio,
+shop,NPC-магазин,any,,Все,1829 5858 7130 7127,,35386,Gludio,
+shop,NPC-магазин,any,,Все,1829,,35388,Gludio,
+shop,NPC-магазин,any,,Все,1829 5858 7130 7127,,35388,Gludio,
+shop,NPC-магазин,any,,Все,1829 5858 7130 7127,,35388,Gludio,
+shop,NPC-магазин,any,,Все,1829,,35390,Gludio,
+shop,NPC-магазин,any,,Все,1829 5858 7130 7127,,35390,Gludio,
+shop,NPC-магазин,any,,Все,1829 5858 7130 7127,,35390,Gludio,
+shop,NPC-магазин,any,,Все,1835 2509 3947 5146 5140 5134 5262 5256 5250 17 1341 1342 1343 1344 1060 1061 1831 1832 1833 1834 734 735 6035 6037 736 737 1829 1830 3031 1785 5589 1661 8622 8623 8624 8634 8635 8636 8637 8638 8639 8658 8629,,31263,Goddard,
+shop,NPC-магазин,any,,Все,6645 6646 6647,,31265,Goddard,
+shop,NPC-магазин,any,,Все,3031 1785,,31274,Goddard,
+shop,NPC-магазин,any,,Все,1835 2509 3947 5146 5140 5134 5262 5256 5250 17 1341 1342 1060 1061 1831 1832 1833 1834 734 735 6035 6037 736 737 1829 1830 5589 1661 8622 8623 8634 8635 8636 8637,,31373,Goddard,
+shop,NPC-магазин,any,,Все,1835 2509 3947 5146 5140 5134 5262 5256 5250 17 1341 1342 1060 1061 1831 1832 1833 1834 734 735 6035 6037 736 737 1829 1830 5589 1661 8622 8623 8634 8635 8636 8637,,31380,Goddard,
+shop,NPC-магазин,any,,Все,1829,,35461,Goddard,
+shop,NPC-магазин,any,,Все,1829 5858 7129 7126,,35461,Goddard,
+shop,NPC-магазин,any,,Все,1829 5858 7129 7126,,35461,Goddard,
+shop,NPC-магазин,any,,Все,1829,,35463,Goddard,
+shop,NPC-магазин,any,,Все,1829 5858 7129 7126,,35463,Goddard,
+shop,NPC-магазин,any,,Все,1829 5858 7129 7126,,35463,Goddard,
+shop,NPC-магазин,any,,Все,1829,,35465,Goddard,
+shop,NPC-магазин,any,,Все,1829 5858 7129 7126,,35465,Goddard,
+shop,NPC-магазин,any,,Все,1829 5858 7129 7126,,35465,Goddard,
+shop,NPC-магазин,any,,Все,1829,,35467,Goddard,
+shop,NPC-магазин,any,,Все,1829 5858 7129 7126,,35467,Goddard,
+shop,NPC-магазин,any,,Все,1829 5858 7129 7126,,35467,Goddard,
+shop,NPC-магазин,any,,Все,1829,,35605,Goddard,
+shop,NPC-магазин,any,,Все,1829 5858 7133 7132,,35605,Goddard,
+shop,NPC-магазин,any,,Все,1829 5858 7133 7132,,35605,Goddard,
+shop,NPC-магазин,any,,Все,17 1341 1342,,30891,Heine,
+shop,NPC-магазин,any,,Все,1835 2509 3947 5146 5140 5134 5262 5256 5250 17 1341 1342 1060 1061 1831 1832 1833 1834 734 735 6035 6037 736 737 1829 1830 3031 1785 5589 1661 8622 8623 8624 8634 8635 8636 8637 8658,,30893,Heine,
+shop,NPC-магазин,any,,Все,6645 6646 6647,,31067,Heine,
+shop,NPC-магазин,any,,Все,3031 1785,,31443,Heine,
+shop,NPC-магазин,any,,Все,1835 2509 3947 5146 5140 5134 5262 5256 5250 17 1341 1342 1060 1061 1831 1832 1833 1834 734 735 6035 6037 736 737 1829 3031 1785 5589 1661 8622 8623 8624 8634 8635 8636 8637,,30301,Hunters Village,
+shop,NPC-магазин,any,,Все,6645 6646 6647,,30831,Hunters Village,
+shop,NPC-магазин,any,,Все,3031 1785,,31669,Hunters Village,
+shop,NPC-магазин,any,,Все,1835 2509 3947 5146 5140 5134 5262 5256 5250 17 1341 1342 1060 1061 1831 1832 1833 1834 734 735 6035 6037 736 737 1829 1830 5589 1661 8873 8874 8875 8876,,30165,Ivory Tower,
+shop,NPC-магазин,any,,Все,1835 2509 3947 5146 5140 5134 5262 5256 5250 17 1341 1060 1831 1833 734 735 6035 736 737 3031 1785 5589 1661 8622 8623 8634 8635,,30561,Orc Village,
+shop,NPC-магазин,any,,Все,1835 2509 3947 5146 5140 5134 5262 5256 5250 17 1341 1342 1060 1061 1831 1832 1833 1834 734 735 6035 6037 736 737 1829 3031 1785 5589 1661 8622 8623 8624 8634 8635 8636 8637,,30180,Oren,
+shop,NPC-магазин,any,,Все,6645 6646 6647,,30830,Oren,
+shop,NPC-магазин,any,,Все,3031 1785,,31444,Oren,
+shop,NPC-магазин,any,,Все,1835 2509 3947 5146 5140 5134 5262 5256 5250 17 1341 1342 1060 1061 1831 1832 1833 1834 734 735 6035 6037 736 737 1829 3031 1785 5589 1661,,30436,Others,
+shop,NPC-магазин,any,,Все,1835 2509 3947 5146 5140 5134 5262 5256 5250 17 1341 1342 1060 1061 1831 1832 1833 1834 734 735 6035 6037 736 737 1829 3031 1785 5589 1661,,30437,Others,
+shop,NPC-магазин,any,,Все,736 737 734 735 1831 1833 1061,,32105,Others,
+shop,NPC-магазин,any,,Все,1829,,35383,Others,
+shop,NPC-магазин,any,,Все,1829 5858 7126 7132,,35383,Others,
+shop,NPC-магазин,any,,Все,1829 5858 7126 7132,,35383,Others,
+shop,NPC-магазин,any,,Все,1829,,35421,Others,
+shop,NPC-магазин,any,,Все,1829 5858 7134 7135,,35421,Others,
+shop,NPC-магазин,any,,Все,1829 5858 7134 7135,,35421,Others,
+shop,NPC-магазин,any,,Все,1835 2509 3947 5146 5140 5134 5262 5256 5250 17 1341 1342 1060 1061 1831 1832 1833 1834 734 735 6035 6037 736 737 1829 1830 3031 1785 5589 1661 8622 8623 8624 8634 8635 8636 8637 8638 8658,,31307,Rune,
+shop,NPC-магазин,any,,Все,6645 6646 6647,,31309,Rune,
+shop,NPC-магазин,any,,Все,3031 1785,,31319,Rune,
+shop,NPC-магазин,any,,Все,734 735 1061 737,,31366,Rune,
+shop,NPC-магазин,any,,Все,734 735 1061 737,,31366,Rune,
+shop,NPC-магазин,any,,Все,734 735 1061 737,,31366,Rune,
+shop,NPC-магазин,any,,Все,734 735 1061 737,,31366,Rune,
+shop,NPC-магазин,any,,Все,734 735 1061 737,,31366,Rune,
+shop,NPC-магазин,any,,Все,734 735 1061 737,,31366,Rune,
+shop,NPC-магазин,any,,Все,1835 2509 3947 5146 5140 5134 5262 5256 5250 17 1341 1342 1060 1061 1831 1832 1833 1834 734 735 6035 6037 736 737 1829 3031 1785 5589 1661 8622 8623 8624 8629 8634 8635 8636 8637,,31386,Rune,
+shop,NPC-магазин,any,,Все,1829,,35566,Rune,
+shop,NPC-магазин,any,,Все,1829 5858 7132 7133,,35566,Rune,
+shop,NPC-магазин,any,,Все,1829 5858 7132 7133,,35566,Rune,
+shop,NPC-магазин,any,,Все,1829,,35568,Rune,
+shop,NPC-магазин,any,,Все,1829 5858 7132 7133,,35568,Rune,
+shop,NPC-магазин,any,,Все,1829 5858 7132 7133,,35568,Rune,
+shop,NPC-магазин,any,,Все,1829,,35570,Rune,
+shop,NPC-магазин,any,,Все,1829 5858 7132 7133,,35570,Rune,
+shop,NPC-магазин,any,,Все,1829 5858 7132 7133,,35570,Rune,
+shop,NPC-магазин,any,,Все,1829,,35572,Rune,
+shop,NPC-магазин,any,,Все,1829 5858 7132 7133,,35572,Rune,
+shop,NPC-магазин,any,,Все,1829 5858 7132 7133,,35572,Rune,
+shop,NPC-магазин,any,,Все,1829,,35574,Rune,
+shop,NPC-магазин,any,,Все,1829 5858 7132 7133,,35574,Rune,
+shop,NPC-магазин,any,,Все,1829 5858 7132 7133,,35574,Rune,
+shop,NPC-магазин,any,,Все,1829,,35576,Rune,
+shop,NPC-магазин,any,,Все,1829 5858 7132 7133,,35576,Rune,
+shop,NPC-магазин,any,,Все,1829 5858 7132 7133,,35576,Rune,
+shop,NPC-магазин,any,,Все,1829,,35578,Rune,
+shop,NPC-магазин,any,,Все,1829 5858 7132 7133,,35578,Rune,
+shop,NPC-магазин,any,,Все,1829 5858 7132 7133,,35578,Rune,
+shop,NPC-магазин,any,,Все,1829,,35640,Rune,
+shop,NPC-магазин,any,,Все,1829 5858 7134 7126,,35640,Rune,
+shop,NPC-магазин,any,,Все,1829 5858 7134 7126,,35640,Rune,
+shop,NPC-магазин,any,,Все,17 1341 1342,,31945,Schuttgart,
+shop,NPC-магазин,any,,Все,17 1341 1342,,31946,Schuttgart,
+shop,NPC-магазин,any,,Все,1835 2509 3947 5146 5140 5134 5262 5256 5250 17 1341 1342 1060 1061 1831 1832 1833 1834 734 735 6035 6037 736 737 1829 1830 3031 1785 5589 1661 8622 8623 8624 8634 8635 8636 8637 8638 8658,,31952,Schuttgart,
+shop,NPC-магазин,any,,Все,6645 6646 6647,,31954,Schuttgart,
+shop,NPC-магазин,any,,Все,3031 1785,,31963,Schuttgart,
+shop,NPC-магазин,any,,Все,1829,,35580,Schuttgart,
+shop,NPC-магазин,any,,Все,1829 5858 7130 7131,,35580,Schuttgart,
+shop,NPC-магазин,any,,Все,1829 5858 7130 7131,,35580,Schuttgart,
+shop,NPC-магазин,any,,Все,1829,,35582,Schuttgart,
+shop,NPC-магазин,any,,Все,1829 5858 7130 7131,,35582,Schuttgart,
+shop,NPC-магазин,any,,Все,1829 5858 7130 7131,,35582,Schuttgart,
+shop,NPC-магазин,any,,Все,1829,,35584,Schuttgart,
+shop,NPC-магазин,any,,Все,1829 5858 7130 7131,,35584,Schuttgart,
+shop,NPC-магазин,any,,Все,1829 5858 7130 7131,,35584,Schuttgart,
+shop,NPC-магазин,any,,Все,1829,,35586,Schuttgart,
+shop,NPC-магазин,any,,Все,1829 5858 7130 7131,,35586,Schuttgart,
+shop,NPC-магазин,any,,Все,1829 5858 7130 7131,,35586,Schuttgart,
+shop,NPC-магазин,any,,Все,1835 2509 3947 5146 5140 5134 5262 5256 5250 17 1341 1060 1831 1833 734 735 6035 736 737 3031 1785 5589 1661 8622 8623 8634 8635,,30004,Talking Island,
+multisell,Обмен (MultiSell),any,NG,NG,1539 5575,,,Gludin; Gludio; Dion; Giran; Heine; Oren; Aden; Hunters Village; Goddard; Rune; Schuttgart,
+multisell,Обмен (MultiSell),any,NG,NG,5135 8514,,,?,
+multisell,Обмен (MultiSell),any,NG,NG,5141 8514,,,?,
+multisell,Обмен (MultiSell),any,NG,NG,5147 8514,,,?,
+multisell,Обмен (MultiSell),any,NG,NG,1060 8514,,,?,
+multisell,Обмен (MultiSell),any,NG,NG,1060 8514,,,?,
+multisell,Обмен (MultiSell),any,NG,NG,1060 8514,,,?,
+multisell,Обмен (MultiSell),any,NG,NG,1061 8514,,,?,
+multisell,Обмен (MultiSell),any,NG,NG,1061 8514,,,?,
+multisell,Обмен (MultiSell),any,NG,NG,734 8514,,,?,
+multisell,Обмен (MultiSell),any,NG,NG,734 8514,,,?,
+multisell,Обмен (MultiSell),any,NG,NG,734 4364,,,Giran,
+multisell,Обмен (MultiSell),any,NG,NG,735 6025,,,Ivory Tower,
+multisell,Обмен (MultiSell),any,NG,NG,735 8514,,,?,
+multisell,Обмен (MultiSell),any,NG,NG,735 4364,,,Giran,
+multisell,Обмен (MultiSell),any,NG,NG,736 8514,,,?,
+multisell,Обмен (MultiSell),any,NG,NG,737 6023,,,Ivory Tower,
+multisell,Обмен (MultiSell),any,NG,NG,737 8514,,,?,
+multisell,Обмен (MultiSell),any,NG,NG,737 4364,,,Giran,
+multisell,Обмен (MultiSell),any,NG,NG,6387 6392,,,?,
+multisell,Обмен (MultiSell),any,NG,NG,6387 6392,,,?,
+multisell,Обмен (MultiSell),any,NG,NG,6387 6392,,,?,
+multisell,Обмен (MultiSell),any,NG,NG,6387 5575,,,Gludin; Gludio; Dion; Giran; Heine; Oren; Aden; Hunters Village; Goddard; Rune; Schuttgart,
+multisell,Обмен (MultiSell),any,NG,NG,1374 5575,,,Gludin; Gludio; Dion; Giran; Heine; Oren; Aden; Hunters Village; Goddard; Rune; Schuttgart,
+multisell,Обмен (MultiSell),any,NG,NG,1375 5575,,,Gludin; Gludio; Dion; Giran; Heine; Oren; Aden; Hunters Village; Goddard; Rune; Schuttgart,
+multisell,Обмен (MultiSell),any,D,D,3948 57,,,?,
+multisell,Обмен (MultiSell),any,C,C,3949 57,,,?,
+multisell,Обмен (MultiSell),any,B,B,3950 57,,,?,
+multisell,Обмен (MultiSell),any,A,A,3951 57,,,?,
+multisell,Обмен (MultiSell),any,S,S,3952 57,,,?,
+multisell,Обмен (MultiSell),any,NG,NG,6036 6392,,,?,
+multisell,Обмен (MultiSell),any,NG,NG,6036 6392,,,?,
+multisell,Обмен (MultiSell),any,NG,NG,6036 6392,,,?,
+multisell,Обмен (MultiSell),any,NG,NG,6036 6392,,,?,
+multisell,Обмен (MultiSell),any,NG,NG,6036 6392,,,?,
+multisell,Обмен (MultiSell),any,NG,NG,6036 5575,,,Gludin; Gludio; Dion; Giran; Heine; Oren; Aden; Hunters Village; Goddard; Rune; Schuttgart,
+multisell,Обмен (MultiSell),any,D,D,1458 57,,,?,
+multisell,Обмен (MultiSell),any,C,C,1459 57,,,?,
+multisell,Обмен (MultiSell),any,D,D,1463 57,,,?,
+multisell,Обмен (MultiSell),any,C,C,1464 57,,,?,
+multisell,Обмен (MultiSell),any,B,B,1465 57,,,?,
+multisell,Обмен (MultiSell),any,A,A,1466 57,,,?,
+multisell,Обмен (MultiSell),any,S,S,1467 57,,,?,
+multisell,Обмен (MultiSell),any,NG,NG,7117 7562,,,Talking Island; Dion; Giran; Dark Elf Village; Elven Village; Oren; Hunters Village; Gludio; Gludin; Dwarven Village; Orc Village; Ivory Tower; Aden; Heine; Goddard; Rune; Schuttgart,
+multisell,Обмен (MultiSell),any,NG,NG,7118 7562,,,Talking Island; Dion; Giran; Dark Elf Village; Elven Village; Oren; Hunters Village; Gludio; Gludin; Dwarven Village; Orc Village; Ivory Tower; Aden; Heine; Goddard; Rune; Schuttgart,
+multisell,Обмен (MultiSell),any,NG,NG,7119 7562,,,Talking Island; Dion; Giran; Dark Elf Village; Elven Village; Oren; Hunters Village; Gludio; Gludin; Dwarven Village; Orc Village; Ivory Tower; Aden; Heine; Goddard; Rune; Schuttgart,
+multisell,Обмен (MultiSell),any,NG,NG,7120 7562,,,Talking Island; Dion; Giran; Dark Elf Village; Elven Village; Oren; Hunters Village; Gludio; Gludin; Dwarven Village; Orc Village; Ivory Tower; Aden; Heine; Goddard; Rune; Schuttgart,
+multisell,Обмен (MultiSell),any,NG,NG,5591 5575,,,Gludin; Gludio; Dion; Giran; Heine; Oren; Aden; Hunters Village; Goddard; Rune; Schuttgart,
+multisell,Обмен (MultiSell),any,NG,NG,5592 5575,,,Gludin; Gludio; Dion; Giran; Heine; Oren; Aden; Hunters Village; Goddard; Rune; Schuttgart,
+multisell,Обмен (MultiSell),any,NG,NG,7121 7562,,,Talking Island; Dion; Giran; Dark Elf Village; Elven Village; Oren; Hunters Village; Gludio; Gludin; Dwarven Village; Orc Village; Ivory Tower; Aden; Heine; Goddard; Rune; Schuttgart,
+multisell,Обмен (MultiSell),any,NG,NG,7122 7562,,,Talking Island; Dion; Giran; Dark Elf Village; Elven Village; Oren; Hunters Village; Gludio; Gludin; Dwarven Village; Orc Village; Ivory Tower; Aden; Heine; Goddard; Rune; Schuttgart,
+multisell,Обмен (MultiSell),any,NG,NG,7123 7562,,,Talking Island; Dion; Giran; Dark Elf Village; Elven Village; Oren; Hunters Village; Gludio; Gludin; Dwarven Village; Orc Village; Ivory Tower; Aden; Heine; Goddard; Rune; Schuttgart,
+multisell,Обмен (MultiSell),any,NG,NG,7124 7562,,,Talking Island; Dion; Giran; Dark Elf Village; Elven Village; Oren; Hunters Village; Gludio; Gludin; Dwarven Village; Orc Village; Ivory Tower; Aden; Heine; Goddard; Rune; Schuttgart,
+multisell,Обмен (MultiSell),any,NG,NG,7125 7562,,,Talking Island; Dion; Giran; Dark Elf Village; Elven Village; Oren; Hunters Village; Gludio; Gludin; Dwarven Village; Orc Village; Ivory Tower; Aden; Heine; Goddard; Rune; Schuttgart,
+multisell,Обмен (MultiSell),any,NG,NG,7126 7562,,,Talking Island; Dion; Giran; Dark Elf Village; Elven Village; Oren; Hunters Village; Gludio; Gludin; Dwarven Village; Orc Village; Ivory Tower; Aden; Heine; Goddard; Rune; Schuttgart,
+multisell,Обмен (MultiSell),any,NG,NG,7127 7562,,,Talking Island; Dion; Giran; Dark Elf Village; Elven Village; Oren; Hunters Village; Gludio; Gludin; Dwarven Village; Orc Village; Ivory Tower; Aden; Heine; Goddard; Rune; Schuttgart,
+multisell,Обмен (MultiSell),any,NG,NG,7128 7562,,,Talking Island; Dion; Giran; Dark Elf Village; Elven Village; Oren; Hunters Village; Gludio; Gludin; Dwarven Village; Orc Village; Ivory Tower; Aden; Heine; Goddard; Rune; Schuttgart,
+multisell,Обмен (MultiSell),any,NG,NG,7129 7562,,,Talking Island; Dion; Giran; Dark Elf Village; Elven Village; Oren; Hunters Village; Gludio; Gludin; Dwarven Village; Orc Village; Ivory Tower; Aden; Heine; Goddard; Rune; Schuttgart,
+multisell,Обмен (MultiSell),any,NG,NG,7130 7562,,,Talking Island; Dion; Giran; Dark Elf Village; Elven Village; Oren; Hunters Village; Gludio; Gludin; Dwarven Village; Orc Village; Ivory Tower; Aden; Heine; Goddard; Rune; Schuttgart,
+multisell,Обмен (MultiSell),any,NG,NG,7131 7562,,,Talking Island; Dion; Giran; Dark Elf Village; Elven Village; Oren; Hunters Village; Gludio; Gludin; Dwarven Village; Orc Village; Ivory Tower; Aden; Heine; Goddard; Rune; Schuttgart,
+multisell,Обмен (MultiSell),any,NG,NG,7132 7562,,,Talking Island; Dion; Giran; Dark Elf Village; Elven Village; Oren; Hunters Village; Gludio; Gludin; Dwarven Village; Orc Village; Ivory Tower; Aden; Heine; Goddard; Rune; Schuttgart,
+multisell,Обмен (MultiSell),any,NG,NG,7133 7562,,,Talking Island; Dion; Giran; Dark Elf Village; Elven Village; Oren; Hunters Village; Gludio; Gludin; Dwarven Village; Orc Village; Ivory Tower; Aden; Heine; Goddard; Rune; Schuttgart,
+multisell,Обмен (MultiSell),any,NG,NG,7134 7562,,,Talking Island; Dion; Giran; Dark Elf Village; Elven Village; Oren; Hunters Village; Gludio; Gludin; Dwarven Village; Orc Village; Ivory Tower; Aden; Heine; Goddard; Rune; Schuttgart,
+multisell,Обмен (MultiSell),any,NG,NG,7135 7562,,,Talking Island; Dion; Giran; Dark Elf Village; Elven Village; Oren; Hunters Village; Gludio; Gludin; Dwarven Village; Orc Village; Ivory Tower; Aden; Heine; Goddard; Rune; Schuttgart,
+multisell,Обмен (MultiSell),any,NG,NG,6645 57,,,?,
+multisell,Обмен (MultiSell),any,NG,NG,6646 57,,,?,
+scenario,Сценарий рейта x1,tank,NG,NG / 1–19,67 736 1061 1835,1835:600-1200 1061:2-6 736:0-1,,Любой; см. строки NPC-магазинов,
+scenario,Сценарий рейта x1,tank,D,D / 20–39,123 736 1061 1463,1463:600-1200 1061:2-6 736:0-1,,Любой; см. строки NPC-магазинов,
+scenario,Сценарий рейта x1,tank,C,C / 40–51,75 736 1061 1464,1464:900-1800 1061:2-6 736:0-1,,Любой; см. строки NPC-магазинов,
+scenario,Сценарий рейта x1,tank,B,B / 52–60,79 736 1061 1465,1465:300-600 1061:2-6 736:0-1,,Любой; см. строки NPC-магазинов,
+scenario,Сценарий рейта x1,tank,A,A / 61–75,80 736 1061 1466,1466:300-600 1061:2-6 736:0-1,,Любой; см. строки NPC-магазинов,
+scenario,Сценарий рейта x1,archer,NG,NG / 1–19,17 272 736 1061 1835,1835:1050-2100 17:150-300 1061:1-4 736:0-1,,Любой; см. строки NPC-магазинов,
+scenario,Сценарий рейта x1,archer,D,D / 20–39,277 736 1061 1341 1463,1463:900-1800 1341:150-300 1061:1-4 736:0-1,,Любой; см. строки NPC-магазинов,
+scenario,Сценарий рейта x1,archer,C,C / 40–51,286 736 1061 1342 1464,1464:1500-3000 1342:150-300 1061:1-4 736:0-1,,Любой; см. строки NPC-магазинов,
+scenario,Сценарий рейта x1,archer,B,B / 52–60,287 736 1061 1343 1465,1465:450-900 1343:150-300 1061:1-4 736:0-1,,Любой; см. строки NPC-магазинов,
+scenario,Сценарий рейта x1,archer,A,A / 61–75,288 736 1061 1344 1466,1466:300-600 1344:150-300 1061:1-4 736:0-1,,Любой; см. строки NPC-магазинов,
+scenario,Сценарий рейта x1,dagger,NG,NG / 1–19,216 736 1061 1835,1835:900-1800 1061:2-6 736:0-1,,Любой; см. строки NPC-магазинов,
+scenario,Сценарий рейта x1,dagger,D,D / 20–39,224 736 1061 1463,1463:1350-2700 1061:2-6 736:0-1,,Любой; см. строки NPC-магазинов,
+scenario,Сценарий рейта x1,dagger,C,C / 40–51,233 736 1061 1464,1464:1350-2700 1061:2-6 736:0-1,,Любой; см. строки NPC-магазинов,
+scenario,Сценарий рейта x1,dagger,B,B / 52–60,229 736 1061 1465,1465:450-900 1061:2-6 736:0-1,,Любой; см. строки NPC-магазинов,
+scenario,Сценарий рейта x1,dagger,A,A / 61–75,235 736 1061 1466,1466:450-900 1061:2-6 736:0-1,,Любой; см. строки NPC-магазинов,
+scenario,Сценарий рейта x1,nuker,NG,NG / 1–19,177 736 1061 2509 3947 8628,3947:300-600 1061:0-2 736:0-1,,Любой; см. строки NPC-магазинов,
+scenario,Сценарий рейта x1,nuker,D,D / 20–39,185 736 1061 2510 3948 8629,3948:300-600 1061:0-2 736:0-1,,Любой; см. строки NPC-магазинов,
+scenario,Сценарий рейта x1,nuker,C,C / 40–51,84 736 1061 2511 3949 8630,3949:450-900 1061:0-2 736:0-1,,Любой; см. строки NPC-магазинов,
+scenario,Сценарий рейта x1,nuker,B,B / 52–60,736 1061 2512 3950 7889 8631,3950:150-300 1061:0-2 736:0-1,,Любой; см. строки NPC-магазинов,
+scenario,Сценарий рейта x1,nuker,A,A / 61–75,151 736 1061 2513 3951 8632,3951:150-300 1061:0-2 736:0-1,,Любой; см. строки NPC-магазинов,
+scenario,Сценарий рейта x1,summoner,NG,NG / 1–19,177 736 1061 2509 3947 6645 6646 6647 8628,3947:60-200 6645:200-400 1061:0-2 736:0-1,,Любой; см. строки NPC-магазинов,
+scenario,Сценарий рейта x1,summoner,D,D / 20–39,185 736 1061 2510 3948 6645 6646 6647 8629,3948:60-200 6645:200-400 1061:0-2 736:0-1,,Любой; см. строки NPC-магазинов,
+scenario,Сценарий рейта x1,summoner,C,C / 40–51,84 736 1061 2511 3949 6645 6646 6647 8630,3949:90-300 6645:200-400 1061:0-2 736:0-1,,Любой; см. строки NPC-магазинов,
+scenario,Сценарий рейта x1,summoner,B,B / 52–60,736 1061 2512 3950 6645 6646 6647 7889 8631,3950:30-100 6645:200-400 1061:0-2 736:0-1,,Любой; см. строки NPC-магазинов,
+scenario,Сценарий рейта x1,summoner,A,A / 61–75,151 736 1061 2513 3951 6645 6646 6647 8632,3951:30-100 6645:200-400 1061:0-2 736:0-1,,Любой; см. строки NPC-магазинов,
+scenario,Сценарий рейта x1,healer,NG,NG / 1–19,177 736 1061 2509 3947 8628,3947:100-300 1061:0-2 736:0-1,,Любой; см. строки NPC-магазинов,
+scenario,Сценарий рейта x1,healer,D,D / 20–39,185 736 1061 2510 3948 8629,3948:100-300 1061:0-2 736:0-1,,Любой; см. строки NPC-магазинов,
+scenario,Сценарий рейта x1,healer,C,C / 40–51,736 1061 2511 3949 7887 8630,3949:100-300 1061:0-2 736:0-1,,Любой; см. строки NPC-магазинов,
+scenario,Сценарий рейта x1,healer,B,B / 52–60,736 1061 2512 3950 7889 8631,3950:50-150 1061:0-2 736:0-1,,Любой; см. строки NPC-магазинов,
+scenario,Сценарий рейта x1,healer,A,A / 61–75,151 736 1061 2513 3951 8632,3951:50-150 1061:0-2 736:0-1,,Любой; см. строки NPC-магазинов,
+scenario,Сценарий рейта x1,buffer,NG,NG / 1–19,177 736 1061 2509 3947 8628,3947:20-120 1061:0-2 736:0-1,,Любой; см. строки NPC-магазинов,
+scenario,Сценарий рейта x1,buffer,D,D / 20–39,185 736 1061 2510 3948 8629,3948:20-120 1061:0-2 736:0-1,,Любой; см. строки NPC-магазинов,
+scenario,Сценарий рейта x1,buffer,C,C / 40–51,736 1061 2511 3949 7887 8630,3949:20-120 1061:0-2 736:0-1,,Любой; см. строки NPC-магазинов,
+scenario,Сценарий рейта x1,buffer,B,B / 52–60,736 1061 2512 3950 7889 8631,3950:10-60 1061:0-2 736:0-1,,Любой; см. строки NPC-магазинов,
+scenario,Сценарий рейта x1,buffer,A,A / 61–75,151 736 1061 2513 3951 8632,3951:10-60 1061:0-2 736:0-1,,Любой; см. строки NPC-магазинов,
+scenario,Сценарий рейта x1,dwarf,NG,NG / 1–19,154 736 1061 1835,1835:600-1200 1061:2-6 736:0-1,,Любой; см. строки NPC-магазинов,
+scenario,Сценарий рейта x1,dwarf,D,D / 20–39,158 736 1061 1463,1463:900-1800 1061:2-6 736:0-1,,Любой; см. строки NPC-магазинов,
+scenario,Сценарий рейта x1,dwarf,C,C / 40–51,736 1061 1464 2503,1464:900-1800 1061:2-6 736:0-1,,Любой; см. строки NPC-магазинов,
+scenario,Сценарий рейта x1,dwarf,B,B / 52–60,175 736 1061 1465,1465:300-600 1061:2-6 736:0-1,,Любой; см. строки NPC-магазинов,
+scenario,Сценарий рейта x1,dwarf,A,A / 61–75,164 736 1061 1466,1466:300-600 1061:2-6 736:0-1,,Любой; см. строки NPC-магазинов,
+formula,Формула окупаемости,any,,1–76+,57,,,—,

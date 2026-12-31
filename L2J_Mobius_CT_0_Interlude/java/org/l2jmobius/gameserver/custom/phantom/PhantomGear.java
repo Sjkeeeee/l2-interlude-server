@@ -245,6 +245,11 @@ public final class PhantomGear
 	/** Learn every skill available for the level (as if bought at the trainer). */
 	public static void learnSkills(Player player)
 	{
+		if (PhantomGearProgression.skillLearningEnabled())
+		{
+			PhantomGearProgression.learnSkills(player);
+			return;
+		}
 		player.giveAvailableSkills(false, true, true);
 	}
 	
@@ -277,6 +282,10 @@ public final class PhantomGear
 	 */
 	public static boolean equipForLevel(Player player, boolean pay)
 	{
+		if (pay && PhantomGearProgression.gearEnabled())
+		{
+			return PhantomGearProgression.upgradeGear(player, true);
+		}
 		// Items above the grade of the server stage are never bought or worn.
 		final int[] band = java.util.Arrays.stream(PhantomConfig.gearFor(kind(player), player.getLevel())).filter(id -> !org.l2jmobius.gameserver.custom.stage.ServerStage.isItemLocked(id)).toArray();
 		if (band.length == 0)
@@ -405,6 +414,11 @@ public final class PhantomGear
 	/** Potions, escape scrolls, shots and arrows, bought in town with adena. Shots are put on auto use. */
 	public static void restock(Player player)
 	{
+		if (PhantomGearProgression.consumablesEnabled())
+		{
+			PhantomGearProgression.restock(player);
+			return;
+		}
 		final int grade = gradeIndex(player);
 		final boolean mystic = player.getPlayerClass().isMage();
 		// Potions and escape scrolls first (they matter most), then shots and arrows.
@@ -441,7 +455,21 @@ public final class PhantomGear
 	 * @param keepMaterials true to keep materials (store keepers)
 	 * @return how many stacks were sold
 	 */
+	/**
+	 * Sell loot like a player: only to a merchant next to the phantom (GearNpcTradeEnabled), at the NPC sell price.
+	 * @return how many stacks were sold
+	 */
 	public static int sellLoot(Player player, boolean keepMaterials)
+	{
+		if ((player != null) && PhantomConfig.GEAR_NPC_TRADE_ENABLED && PhantomGearProgression.gearProgressionOn())
+		{
+			final org.l2jmobius.gameserver.entity.actor.instance.Merchant m = PhantomGearProgression.nearbyMerchant(player);
+			return m == null ? 0 : sellLootTo(player, keepMaterials, m);
+		}
+		return sellLootTo(player, keepMaterials, null);
+	}
+	
+	private static int sellLootTo(Player player, boolean keepMaterials, org.l2jmobius.gameserver.entity.actor.instance.Merchant merchant)
 	{
 		final Set<Integer> keep = new HashSet<>();
 		for (int[] list : new int[][]
@@ -483,6 +511,14 @@ public final class PhantomGear
 			if (item.isEquipped() || keep.contains(item.getId()) || item.isQuestItem() || PhantomCrafting.keepMaterial(player, item.getId()) || (keepMaterials && (PhantomEconomy.category(item.getId()) != PhantomEconomy.Category.OTHER)))
 			{
 				continue; // store stock: materials and gear
+			}
+			if (merchant != null)
+			{
+				if (PhantomNpcShops.sell(player, merchant, item, item.getCount()))
+				{
+					sold++;
+				}
+				continue;
 			}
 			gain += ((long) item.getReferencePrice() * item.getCount() * PhantomConfig.SELL_LOOT_PERCENT) / 200;
 			player.getInventory().destroyItem(ItemProcessType.SELL, item, player, null);
