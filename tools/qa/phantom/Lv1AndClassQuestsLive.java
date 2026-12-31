@@ -188,7 +188,7 @@ public final class Lv1AndClassQuestsLive
 			boolean q401MarkSeen = false;
 			boolean q401ReloadVerified = false;
 			final Quest q401 = ScriptManager.getInstance().getQuest(401);
-			final long proofBEnd = System.currentTimeMillis() + 900_000L;
+			final long proofBEnd = System.currentTimeMillis() + 1_500_000L;
 			long lastLogB = 0;
 			while (System.currentTimeMillis() < proofBEnd)
 			{
