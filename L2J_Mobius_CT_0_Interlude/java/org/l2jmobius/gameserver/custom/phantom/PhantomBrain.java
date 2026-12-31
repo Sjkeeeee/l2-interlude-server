@@ -1424,6 +1424,14 @@ public class PhantomBrain
 				return true;
 			}
 		}
+		// Side quests (newbie shot quests at lv6/lv9-12, village adena quests from lv21) only when no class quest is pending.
+		if (PhantomConfig.SIDE_QUESTS_ENABLED && !org.l2jmobius.gameserver.custom.phantom.world.PhantomClassQuestEngine.getInstance().needsClassQuest(_player))
+		{
+			if (org.l2jmobius.gameserver.custom.phantom.world.PhantomSideQuestEngine.getInstance().startIfDue(this, now))
+			{
+				return true;
+			}
+		}
 		final String archetype = PhantomGear.archetype(_player);
 		final int level = _player.getLevel();
 		PhantomSpots.Spot spot = null;

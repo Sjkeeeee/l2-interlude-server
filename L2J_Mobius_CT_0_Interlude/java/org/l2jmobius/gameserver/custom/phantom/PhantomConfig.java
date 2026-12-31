@@ -242,6 +242,22 @@ public final class PhantomConfig
 	public static boolean SPOT_INTELLIGENCE_ENABLED = true;
 	public static String POPULATION_PRESET = "starter";
 	public static boolean REAL_CLASS_QUESTS_ENABLED = true;
+
+	// Side quests: newbie shot quests (lv6, lv9-12) and repeatable village adena quests (lv21-30).
+	public static boolean SIDE_QUESTS_ENABLED = true;
+	public static final java.util.Map<Integer, Boolean> SIDE_QUEST_TOGGLES = new java.util.HashMap<>();
+	public static int SIDE_QUEST_ADENA_MIN_LEVEL = 21;
+	public static int SIDE_QUEST_ADENA_MAX_LEVEL = 30;
+	public static long SIDE_QUEST_ADENA_LOW_ADENA = 20000;
+	public static int SIDE_QUEST_ADENA_INTERVAL_MIN = 40;
+	public static int SIDE_QUEST_ADENA_TURNINS_PER_SESSION = 3;
+	public static int SIDE_QUEST_ADENA_COOLDOWN_MIN = 20;
+	
+	public static boolean sideQuestEnabled(int questId)
+	{
+		final Boolean b = SIDE_QUEST_TOGGLES.get(questId);
+		return (b == null) || b.booleanValue();
+	}
 	
 	// Phase 7: Action-driven chat, live /trade negotiation & 3D spatial choreography.
 	public static boolean CHAT_ACTIONS_ENABLED = true;
@@ -583,6 +599,18 @@ public final class PhantomConfig
 		SPOT_INTELLIGENCE_ENABLED = c.getBoolean("SpotIntelligenceEnabled", true);
 		POPULATION_PRESET = c.getString("PopulationPreset", "starter").trim().toLowerCase();
 		REAL_CLASS_QUESTS_ENABLED = c.getBoolean("RealClassQuestsEnabled", true);
+		SIDE_QUESTS_ENABLED = c.getBoolean("SideQuestsEnabled", true);
+		SIDE_QUEST_TOGGLES.clear();
+		for (int qid : new int[] { 257, 260, 265, 273, 293, 101, 102, 103, 104, 105, 106, 107, 108, 317, 324 })
+		{
+			SIDE_QUEST_TOGGLES.put(qid, c.getBoolean("SideQuest" + qid + "Enabled", true));
+		}
+		SIDE_QUEST_ADENA_MIN_LEVEL = c.getInt("SideQuestAdenaMinLevel", 21);
+		SIDE_QUEST_ADENA_MAX_LEVEL = c.getInt("SideQuestAdenaMaxLevel", 30);
+		SIDE_QUEST_ADENA_LOW_ADENA = c.getLong("SideQuestAdenaLowAdena", 20000L);
+		SIDE_QUEST_ADENA_INTERVAL_MIN = Math.max(1, c.getInt("SideQuestAdenaIntervalMin", 40));
+		SIDE_QUEST_ADENA_TURNINS_PER_SESSION = Math.max(1, c.getInt("SideQuestAdenaTurnInsPerSession", 3));
+		SIDE_QUEST_ADENA_COOLDOWN_MIN = Math.max(0, c.getInt("SideQuestAdenaCooldownMin", 20));
 		CHAT_ACTIONS_ENABLED = c.getBoolean("ChatActionsEnabled", true);
 		TRADE_NEGOTIATOR_ENABLED = c.getBoolean("TradeNegotiatorEnabled", true);
 		TRADE_NEGOTIATOR_MAX_ADENA_PER_DEAL = Math.max(1_000L, c.getLong("TradeNegotiatorMaxAdenaPerDeal", 500_000L));
