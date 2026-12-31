@@ -125,6 +125,8 @@ public final class PhantomBuffGateRegressionTest
 		check("partyHasBuffer requires buffer member lv20+", read(base + "PhantomBuffEngine.java").contains("isBufferClass(m.getPlayerClass()) && (m.getLevel() >= 20)"));
 		check("ConstantPartyManager does not recruit lv<20 newbies across starting villages", read(base + "social/PhantomConstantPartyManager.java").contains("p.getLevel() < PhantomConfig.MAIN_TOWN_LEVEL"));
 
+		check("thinkRest caps sit duration at 50-65s so low-level mages never sit >120s", read(base + "PhantomBrain.java").contains("restElapsedMs >= 65_000L"));
+
 		System.out.println("PhantomBuffGateRegressionTest: passed=" + passed + " failed=" + failed);
 		System.exit(failed == 0 ? 0 : 1);
 	}

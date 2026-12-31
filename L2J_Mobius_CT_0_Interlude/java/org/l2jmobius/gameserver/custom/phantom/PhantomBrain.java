@@ -105,6 +105,7 @@ public class PhantomBrain
 	private long _lootReadyAt;
 	private long _nextKiteAt;
 	private long _restStandAt;
+	private long _restStartedAt;
 	private long _nextSocialReactionAt;
 	private volatile Player _pvpAttacker;
 	private volatile long _pvpAttackerUntil;
@@ -3126,6 +3127,7 @@ public class PhantomBrain
 			releaseTarget();
 			_player.getAI().setIntentionIdle();
 			_player.sitDown();
+			_restStartedAt = now;
 			_state = State.REST;
 			return;
 		}
@@ -3654,11 +3656,19 @@ public class PhantomBrain
 		final Monster attacker = findMobAttacker();
 		final boolean mystic = _player.getPlayerClass().isMage();
 		final int restUntil = Math.max(55, Math.min(98, PhantomConfig.REST_UNTIL_PERCENT + PhantomPsychologyEngine.computeRestThresholdOffsetPct(PhantomConfig.PSYCHOLOGY_ENABLED ? PhantomPsychologyEngine.getInstance().get(_player.getObjectId()) : null)));
-		final boolean mpOk = !mystic || (((_player.getCurrentMp() * 100) / _player.getMaxMp()) >= restUntil);
-		final boolean hpOk = ((_player.getCurrentHp() * 100) / _player.getMaxHp()) >= restUntil;
+		if (_restStartedAt == 0)
+		{
+			_restStartedAt = now;
+		}
+		final long restElapsedMs = now - _restStartedAt;
+		final double mpPct = (_player.getMaxMp() > 0) ? ((_player.getCurrentMp() * 100.0) / _player.getMaxMp()) : 100.0;
+		final double hpPct = (_player.getMaxHp() > 0) ? ((_player.getCurrentHp() * 100.0) / _player.getMaxHp()) : 100.0;
+		final boolean mpOk = !mystic || (mpPct >= restUntil) || ((restElapsedMs >= 50_000L) && (mpPct >= 35.0)) || (restElapsedMs >= 65_000L);
+		final boolean hpOk = (hpPct >= restUntil) || ((restElapsedMs >= 50_000L) && (hpPct >= 50.0)) || (restElapsedMs >= 65_000L);
 		if (attacker != null)
 		{
 			_restStandAt = 0;
+			_restStartedAt = 0;
 			if (_player.isSitting())
 			{
 				_player.standUp();
@@ -3678,6 +3688,7 @@ public class PhantomBrain
 			if (now >= _restStandAt)
 			{
 				_restStandAt = 0;
+				_restStartedAt = 0;
 				if (_player.isSitting())
 				{
 					_player.standUp();
