@@ -102,7 +102,12 @@ public final class PhantomBuffGateRegressionTest
 		final String sq = read(base + "world/PhantomSideQuestEngine.java");
 		check("stale side quest entry does not keep phantom in town", sq.contains("Stale entry (task no longer on the brain)"));
 		final String brain4 = read(base + "PhantomBrain.java");
-		check("buffered levelling phantom leaves town after town trip", brain4.contains("wantsToHuntWithBuffer() || (Rnd.get(100) < 25)"));
+		check("town dwell after errands is a short flavour pause, not 30..150 s", brain4.contains("TownPauseMinSec..TownPauseMaxSec, default 5..15 s") && !brain4.contains("A town dweller goes over to another NPC"));
+		check("whole town trip capped by TownTripMaxSec", brain4.contains("PhantomConfig.TOWN_TRIP_MAX_SEC * 1000L"));
+		check("town wait only for party or buffer, capped", brain4.contains("waiting && !tripCapped") && brain4.contains("private boolean waitingInTownForPartyOrBuffer()"));
+		check("town pause defaults 5..15 and trip cap 180", read(base + "PhantomConfig.java").contains("TOWN_PAUSE_MAX_SEC = 15") && read(base + "PhantomConfig.java").contains("getInt(\"TownTripMaxSec\", 180)"));
+		check("buffer companion far from its main regroups instead of leaving the party", brain4.contains("regroup with the main instead of leaving the party"));
+		check("reunited companion is brought to its main", read(base + "PhantomBuffEngine.java").contains("Bring the companion to its main right away"));
 		check("goFarm success without starting anything retries shortly", brain4.contains("Reported success but nothing was started"));
 		check("idle reason exposed for QA telemetry", brain4.contains("public String idleReason()"));
 

@@ -1803,6 +1803,11 @@ public final class PhantomBuffEngine
 			joinAsFollower(fb, alt);
 			_bufferOf.put(f.getObjectId(), a.getObjectId());
 			_clientOf.put(a.getObjectId(), f.getObjectId());
+			if ((a.getParty() == f.getParty()) && (f.calculateDistance2D(a) > 3000) && !a.isInCombat() && !a.isCastingNow())
+			{
+				// Bring the companion to its main right away; left far away it used to drop out again.
+				alt.teleportNear(f);
+			}
 			COMPANION_REUNITES.incrementAndGet();
 			LOGGER.info("Phantoms: buffer companion " + a.getName() + " rejoined its main " + f.getName() + ".");
 			return;
