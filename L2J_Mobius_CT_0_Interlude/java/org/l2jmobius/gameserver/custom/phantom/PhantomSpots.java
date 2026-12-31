@@ -362,7 +362,7 @@ public final class PhantomSpots
 	}
 
 	/** True if at least one alive, non-raid, targetable Monster in [minLv..maxLv] is currently spawned near (x,y,z). */
-	private static boolean hasLiveMonsterNear(int x, int y, int z, int radius, int minLv, int maxLv)
+	public static boolean hasLiveMonsterNear(int x, int y, int z, int radius, int minLv, int maxLv)
 	{
 		final org.l2jmobius.gameserver.entity.WorldRegion center = World.getRegion(x, y, z);
 		if (center == null)

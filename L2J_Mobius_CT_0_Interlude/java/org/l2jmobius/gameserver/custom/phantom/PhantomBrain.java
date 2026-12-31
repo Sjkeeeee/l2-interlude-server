@@ -1266,7 +1266,10 @@ public class PhantomBrain
 				PhantomParty.leave(_player, true);
 			}
 		}
-		_spot = null;
+		if (!_spotForGatekeeper)
+		{
+			_spot = null;
+		}
 		_state = State.TOWN;
 		_stateUntil = now + (seconds * 1000L);
 		_townAfkUntil = 0;
@@ -2375,7 +2378,8 @@ public class PhantomBrain
 					{
 						break;
 					}
-					if (candidates.stream().noneMatch(c -> c.key().equals(s.key())))
+					final int lpMinLv = (level >= 4) ? Math.max(1, level - 2) : Math.max(1, level - PhantomConfig.FARM_LEVEL_BELOW);
+					if (candidates.stream().noneMatch(c -> c.key().equals(s.key())) && PhantomSpots.hasLiveMonsterNear(s.anchor().getX(), s.anchor().getY(), s.anchor().getZ(), 900, lpMinLv, level + PhantomConfig.FARM_LEVEL_ABOVE))
 					{
 						candidates.add(s);
 						added++;
@@ -3739,8 +3743,8 @@ public class PhantomBrain
 		final long restElapsedMs = now - _restStartedAt;
 		final double mpPct = (_player.getMaxMp() > 0) ? ((_player.getCurrentMp() * 100.0) / _player.getMaxMp()) : 100.0;
 		final double hpPct = (_player.getMaxHp() > 0) ? ((_player.getCurrentHp() * 100.0) / _player.getMaxHp()) : 100.0;
-		final boolean mpOk = !mystic || (mpPct >= restUntil) || ((restElapsedMs >= 50_000L) && (mpPct >= 35.0)) || (restElapsedMs >= 65_000L);
-		final boolean hpOk = (hpPct >= restUntil) || ((restElapsedMs >= 50_000L) && (hpPct >= 50.0)) || (restElapsedMs >= 65_000L);
+		final boolean mpOk = (_player.getLevel() < 10) || !mystic || (mpPct >= restUntil) || ((restElapsedMs >= 25_000L) && (mpPct >= 35.0)) || (restElapsedMs >= 35_000L);
+		final boolean hpOk = (hpPct >= restUntil) || ((restElapsedMs >= 25_000L) && (hpPct >= 50.0)) || (restElapsedMs >= 35_000L);
 		if (attacker != null)
 		{
 			_restStandAt = 0;
