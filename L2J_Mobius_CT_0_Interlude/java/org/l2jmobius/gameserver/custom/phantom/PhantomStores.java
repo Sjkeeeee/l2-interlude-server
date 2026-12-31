@@ -128,7 +128,7 @@ public final class PhantomStores
 		// 1) Own materials and spare gear.
 		for (Item item : p.getInventory().getItems())
 		{
-			if (!item.isEquipped() && item.isTradeable() && !item.isQuestItem() && (item.getId() != PhantomGear.ADENA) && !org.l2jmobius.gameserver.custom.stage.ServerStage.isItemLocked(item.getId()))
+			if (!item.isEquipped() && item.isTradeable() && !item.isQuestItem() && (item.getId() != PhantomGear.ADENA) && !PhantomGear.keepEndgameCurrency(item.getId()) && !org.l2jmobius.gameserver.custom.stage.ServerStage.isItemLocked(item.getId()))
 			{
 				final PhantomEconomy.Category c = PhantomEconomy.category(item.getId());
 				if ((c == PhantomEconomy.Category.MATERIAL) || (c == PhantomEconomy.Category.GEAR))

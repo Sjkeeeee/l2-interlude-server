@@ -1079,7 +1079,7 @@ public final class PhantomBuffEngine
 	{
 		for (Item item : p.getInventory().getItems())
 		{
-			if ((item != null) && item.isSellable() && !item.isEquipped() && (item.getId() != PhantomGear.ADENA) && (item.getReferencePrice() > 0) && !item.isQuestItem() && !PhantomGear.isFarmSupply(item.getId()) && (item.getEtcItem() != null))
+			if ((item != null) && item.isSellable() && !item.isEquipped() && (item.getId() != PhantomGear.ADENA) && !PhantomGear.keepEndgameCurrency(item.getId()) && (item.getReferencePrice() > 0) && !item.isQuestItem() && !PhantomGear.isFarmSupply(item.getId()) && (item.getEtcItem() != null))
 			{
 				return true;
 			}
