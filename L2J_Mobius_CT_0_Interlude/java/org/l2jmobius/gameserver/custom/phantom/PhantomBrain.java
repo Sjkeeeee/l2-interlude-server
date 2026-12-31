@@ -1305,7 +1305,14 @@ public class PhantomBrain
 			{
 				if ((_state == State.TOWN) && (_teleportTo == null) && (_task == null) && (_pendingTask == null))
 				{
-					_townTripSince = now; // nothing started: retry on the next cap window instead of spinning
+					if (_spot != null)
+					{
+						startTravel(now); // a spot was chosen but nothing started: travel there
+					}
+					else
+					{
+						_townTripSince = now; // nothing started: retry on the next cap window instead of spinning
+					}
 				}
 				return;
 			}
@@ -1491,7 +1498,11 @@ public class PhantomBrain
 		if ((altId > 0) && !PhantomBuffEngine.isCompanion(_player))
 		{
 			final Player alt = org.l2jmobius.gameserver.entity.World.getPlayer(altId);
-			if ((alt != null) && !alt.isDead() && ((_player.getParty() == null) || (_player.getParty() != alt.getParty()) || (_player.calculateDistance2D(alt) > 3000)))
+			// Run 9: the companion stayed behind farming while the main returned to town; waiting for it kept the main
+			// in town until the trip cap. Wait only for a companion that is itself in town or on its way there.
+			final PhantomBrain ab = (alt != null) ? PhantomManager.getInstance().getBrain(alt) : null;
+			final boolean altComing = (ab != null) && ((ab.getState() == State.TOWN) || (ab.getState() == State.RETURN) || (ab.getState() == State.SHOP) || alt.isInsideZone(ZoneId.PEACE));
+			if ((alt != null) && !alt.isDead() && altComing && ((_player.getParty() == null) || (_player.getParty() != alt.getParty()) || (_player.calculateDistance2D(alt) > 3000)))
 			{
 				return true;
 			}
@@ -2013,6 +2024,14 @@ public class PhantomBrain
 		}
 		
 		final double dist = _player.calculateDistance2D(leader);
+		// Buffer companion far from its own main regroups even while fighting (run 9: Verasta kept farming alone
+		// 31k away from its main, which had returned to town).
+		if ((dist > 4000) && PhantomBuffEngine.isCompanion(_player) && (_player.getVariables().getInt(PhantomBuffEngine.VAR_BUFFER_MAIN, 0) == leader.getObjectId()) && (_player.getParty() != null) && _player.getParty().containsPlayer(leader) && !_player.isCastingNow())
+		{
+			releaseTarget();
+			teleportNear(leader);
+			return;
+		}
 		if (dist > 4000)
 		{
 			// Phase 10: No cheat blink-teleport directly onto party leader (e.g. deep in Catacombs).
