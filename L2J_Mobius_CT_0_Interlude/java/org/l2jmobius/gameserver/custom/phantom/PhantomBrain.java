@@ -1545,7 +1545,6 @@ public class PhantomBrain
 		{
 			PhantomLootRoutine.warehouseVisit(_player);
 		}
-		PhantomGearProgression.buySoloBuffItems(_player);
 		if (!npcTrade())
 		{
 			PhantomGearProgression.buySoloBuffItems(_player);
