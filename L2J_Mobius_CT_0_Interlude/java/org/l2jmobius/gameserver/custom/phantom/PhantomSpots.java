@@ -232,10 +232,10 @@ public final class PhantomSpots
 	 */
 	public static Spot pickNear(String town, int level, String archetype, int x, int y, int z, int attempt)
 	{
-		final int minLv = Math.max(1, level - PhantomConfig.FARM_LEVEL_BELOW);
-		final int maxLv = level + PhantomConfig.FARM_LEVEL_ABOVE;
+		final int minLv = (level >= 3) ? Math.max(1, level - 1) : Math.max(1, level - PhantomConfig.FARM_LEVEL_BELOW);
+		final int maxLv = (level < 10) ? Math.min(level + 2, level + PhantomConfig.FARM_LEVEL_ABOVE) : (level + PhantomConfig.FARM_LEVEL_ABOVE);
 		Spot spot = null;
-		if (level < 6)
+		if (level < 4)
 		{
 			spot = local(level, minLv, maxLv, x, y, z, attempt);
 			if (spot == null)
@@ -320,7 +320,7 @@ public final class PhantomSpots
 			{
 				continue;
 			}
-			return new Spot("local", null, anchor, minLv, maxLv);
+			return new Spot("local", null, anchor, Math.max(minLv, m.level() - 1), Math.max(m.level(), m.level() + 1));
 		}
 		return null;
 	}

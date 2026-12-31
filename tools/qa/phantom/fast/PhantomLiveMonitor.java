@@ -39,6 +39,7 @@ public final class PhantomLiveMonitor
 		public boolean abortOnPartyWipe = true;
 		public boolean requirePositiveAdena = true;
 		public boolean requireGear = true;
+		public double minProgressionXpPerMinX1 = 220.0;
 		
 		public static Config fromProperties(java.util.Properties p)
 		{
@@ -56,6 +57,7 @@ public final class PhantomLiveMonitor
 			c.abortOnPartyWipe = bool(p, "abortOnPartyWipe", c.abortOnPartyWipe);
 			c.requirePositiveAdena = bool(p, "requirePositiveAdena", c.requirePositiveAdena);
 			c.requireGear = bool(p, "requireGear", c.requireGear);
+			c.minProgressionXpPerMinX1 = dbl(p, "minProgressionXpPerMinX1", c.minProgressionXpPerMinX1);
 			return c;
 		}
 		
@@ -473,6 +475,31 @@ public final class PhantomLiveMonitor
 	 * @param gradeByLevel weapon grade observed at each level reached (index = level)
 	 * @return null if ok, otherwise the failure description
 	 */
+	/** Expected minimum level from the exp table for a fresh lv1 phantom after elapsedMs at the given accel multiplier. */
+	public static int expectedMinLevel(long elapsedMs, double accel, double xpPerMinX1, java.util.function.IntToLongFunction expForLevel)
+	{
+		if ((elapsedMs <= 0) || (xpPerMinX1 <= 0))
+		{
+			return 1;
+		}
+		final double mult = (accel > 0) ? accel : 1.0;
+		final long expectedXp = (long) ((elapsedMs / 60_000.0) * xpPerMinX1 * mult);
+		int lv = 1;
+		for (int next = 2; next <= 80; next++)
+		{
+			final long need = expForLevel.applyAsLong(next);
+			if ((need > 0) && (expectedXp >= need))
+			{
+				lv = next;
+			}
+			else
+			{
+				break;
+			}
+		}
+		return lv;
+	}
+	
 	public static String gearCheck(int[] gradeByLevel, int grace)
 	{
 		for (int lvl = 1; lvl < gradeByLevel.length; lvl++)

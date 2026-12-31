@@ -463,7 +463,9 @@ public final class LivingPlayerLive
 			{
 				log("FAIL spawned " + ps.size() + " of " + n);
 			}
-			final double hours = Math.max(1.0 / 60, (System.currentTimeMillis() - T0) / 3_600_000.0);
+			final long elapsedMs = System.currentTimeMillis() - T0;
+			final double hours = Math.max(1.0 / 60, elapsedMs / 3_600_000.0);
+			final int minExpectedLv = PhantomLiveMonitor.expectedMinLevel(elapsedMs, accel, cfg.minProgressionXpPerMinX1, org.l2jmobius.gameserver.data.xml.ExperienceData.getInstance()::getExpForLevel);
 			for (P s : ps.values())
 			{
 				final PhantomLiveMonitor.Track k = mon.track(s.id);
@@ -475,11 +477,12 @@ public final class LivingPlayerLive
 				final boolean adenaOk = !cfg.requirePositiveAdena || (net > 0) || (s.bought > 0 && (net + s.bought) > 0 && s.gearChanges > 0);
 				final String gearFail = PhantomLiveMonitor.gearCheck(s.gradeByLevel, cfg.gearGraceLevels);
 				final boolean gearOk = !cfg.requireGear || (gearFail == null);
-				final boolean ok = upOk && tripOk && supplyOk && adenaOk && gearOk;
+				final boolean progOk = s.level >= minExpectedLv;
+				final boolean ok = upOk && tripOk && supplyOk && adenaOk && gearOk && progOk;
 				pass &= ok;
 				log((ok ? "PASS " : "FAIL ") + s.name + " lv" + k.startLevel + "->" + s.level + " " + s.cls + String.format(" farmUptime=%.0f%%", up * 100) + " xpPerHour=" + (long) ((k.lastExp - k.startExp) / hours) + " adenaNet=" + net + " deaths=" + k.deaths
 					+ " longestTownTrip=" + (k.longestTownTripMs / 1000) + "s tripsOverMax=" + k.townTripsOverMax + " unbuffed=" + (k.unbuffedMs / 1000) + "s noShots=" + (k.noShotsMs / 1000) + "s gearChanges=" + s.gearChanges + " buys=" + s.buys + " bought=" + s.bought + " sells=" + s.sells + " sold=" + s.sold
-					+ " | uptime=" + upOk + " trips=" + tripOk + " supplies=" + supplyOk + " adena=" + adenaOk + " gear=" + gearOk + (gearFail == null ? "" : " (" + gearFail + ")"));
+					+ " | uptime=" + upOk + " trips=" + tripOk + " supplies=" + supplyOk + " adena=" + adenaOk + " gear=" + gearOk + " prog=" + progOk + "(minLv=" + minExpectedLv + ")" + (gearFail == null ? "" : " (" + gearFail + ")"));
 				for (String e : k.stalls)
 				{
 					log("  STALL " + s.name + " " + e);

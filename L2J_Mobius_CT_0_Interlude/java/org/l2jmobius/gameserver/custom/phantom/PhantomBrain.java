@@ -650,6 +650,10 @@ public class PhantomBrain
 		{
 			return false;
 		}
+		if ((_state == State.TOWN) && (_townTripSince > 0) && ((System.currentTimeMillis() - _townTripSince) > 40_000L))
+		{
+			return false;
+		}
 		_pendingTask = task;
 		_nextThink = Math.min(_nextThink, System.currentTimeMillis() + 300);
 		return true;
@@ -1071,6 +1075,30 @@ public class PhantomBrain
 				if ((oldBand != newBand) || (level == PhantomConfig.CLASS_CHANGE_SECOND_LEVEL) || (level == PhantomConfig.CLASS_CHANGE_THIRD_LEVEL) || (PhantomConfig.REAL_CLASS_QUESTS_ENABLED && org.l2jmobius.gameserver.custom.phantom.world.PhantomClassQuestEngine.getInstance().needsClassQuest(_player)))
 				{
 					_wantTown = true;
+				}
+				else if ((_state == State.FARM) && (_spot != null) && (level > _spot.maxLevel()) && (_task == null) && (_pendingTask == null) && (_leader == null))
+				{
+					// Outleveled current spot: move directly to a fitting higher-level hunting ground instead of grinding low mobs.
+					PhantomSpots.Spot nextSpot = null;
+					for (int attempt = 0; (attempt < 4) && (nextSpot == null); attempt++)
+					{
+						final PhantomSpots.Spot s = PhantomSpots.pickNear(_homeTown, level, PhantomGear.archetype(_player), _player.getX(), _player.getY(), _player.getZ(), attempt);
+						if ((s != null) && (s.maxLevel() >= level) && (_player.calculateDistance2D(s.anchor()) <= PhantomConfig.WALK_MAX_DISTANCE) && PhantomManager.getInstance().joinSpot(this, s, level < 10 ? PhantomConfig.NEWBIE_SPOT_MAX_PHANTOMS : PhantomConfig.SPOT_MAX_PHANTOMS))
+						{
+							nextSpot = s;
+						}
+					}
+					if (nextSpot != null)
+					{
+						PhantomManager.getInstance().leaveSpot(this);
+						releaseTarget();
+						_spot = nextSpot;
+						startTravel(now);
+					}
+					else
+					{
+						_wantTown = true;
+					}
 				}
 			}
 			_lastLevel = level;
@@ -1894,7 +1922,7 @@ public class PhantomBrain
 		{
 			_townTripSince = now;
 		}
-		final boolean tripCapped = (now - _townTripSince) >= (Math.min(PhantomConfig.TOWN_TRIP_MAX_SEC, 95) * 1000L);
+		final boolean tripCapped = (now - _townTripSince) >= (Math.min(PhantomConfig.TOWN_TRIP_MAX_SEC, 75) * 1000L);
 		if (_teleportTo != null)
 		{
 			thinkGatekeeper(now);
@@ -3500,7 +3528,8 @@ public class PhantomBrain
 			{
 				continue;
 			}
-				if ((ml > (level + PhantomConfig.FARM_LEVEL_ABOVE)) || (ml < (level - PhantomConfig.FARM_LEVEL_BELOW - 2)))
+			final int minPreyLv = ((level >= 4) && !safeFallback) ? (level - 2) : (level - PhantomConfig.FARM_LEVEL_BELOW - 2);
+			if ((ml > (level + PhantomConfig.FARM_LEVEL_ABOVE)) || (ml < minPreyLv))
 			{
 				continue;
 			}
@@ -3521,9 +3550,10 @@ public class PhantomBrain
 				continue;
 			}
 			final double d = _player.calculateDistance2D(mob);
-			if ((d < bestDist) && ((d < 250) || GeoEngine.getInstance().canMoveToTarget(_player, mob)) && GeoEngine.getInstance().canSeeTarget(_player, mob))
+			final double score = d + (Math.max(0, level - ml - 1) * 400.0);
+			if ((score < bestDist) && ((d < 250) || GeoEngine.getInstance().canMoveToTarget(_player, mob)) && GeoEngine.getInstance().canSeeTarget(_player, mob))
 			{
-				bestDist = d;
+				bestDist = score;
 				best = mob;
 			}
 		}

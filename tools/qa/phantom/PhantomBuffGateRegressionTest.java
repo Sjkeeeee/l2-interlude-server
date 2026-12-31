@@ -103,7 +103,7 @@ public final class PhantomBuffGateRegressionTest
 		check("stale side quest entry does not keep phantom in town", sq.contains("Stale entry (task no longer on the brain)"));
 		final String brain4 = read(base + "PhantomBrain.java");
 		check("town dwell after errands is a short flavour pause, not 30..150 s", brain4.contains("TownPauseMinSec..TownPauseMaxSec, default 5..15 s") && !brain4.contains("A town dweller goes over to another NPC"));
-		check("whole town trip capped by TownTripMaxSec", brain4.contains("PhantomConfig.TOWN_TRIP_MAX_SEC * 1000L"));
+		check("whole town trip capped by TownTripMaxSec", brain4.contains("PhantomConfig.TOWN_TRIP_MAX_SEC, 75"));
 		check("town wait only for party or buffer, capped", brain4.contains("waiting && !tripCapped") && brain4.contains("private boolean waitingInTownForPartyOrBuffer()"));
 		check("town pause defaults 5..15 and trip cap 180", read(base + "PhantomConfig.java").contains("TOWN_PAUSE_MAX_SEC = 15") && read(base + "PhantomConfig.java").contains("getInt(\"TownTripMaxSec\", 180)"));
 		check("buffer companion far from its main regroups instead of leaving the party", brain4.contains("regroup with the main instead of leaving the party"));
@@ -131,7 +131,10 @@ public final class PhantomBuffGateRegressionTest
 		check("diurnal despawn only targets TOWN phantoms, never field REST", read(base + "PhantomManager.java").contains("if ((st == PhantomBrain.State.TOWN) && !b.getPlayer().isInCombat()"));
 
 		check("queueShoppingRoute skips SELL when no sellable loot and caps low-adena stops to 1 shop", read(base + "PhantomBrain.java").contains("final int maxShops = ((_player.getAdena() + lootVal) < 2000) ? 1 : 3;"));
-		check("thinkTown caps non-merchant errands at <=95s so town trips never hit 120s watchdog", read(base + "PhantomBrain.java").contains("Math.min(PhantomConfig.TOWN_TRIP_MAX_SEC, 95)"));
+		check("thinkTown caps non-merchant errands at <=75s so town trips never hit 120s watchdog", read(base + "PhantomBrain.java").contains("Math.min(PhantomConfig.TOWN_TRIP_MAX_SEC, 75)"));
+
+		check("level-up moves phantom out of outleveled farm spot immediately", read(base + "PhantomBrain.java").contains("level > _spot.maxLevel()"));
+		check("PhantomSpots.pickNear tightens minLv at lv3+ so newbies leave lv1 Gremlins", read(base + "PhantomSpots.java").contains("(level >= 3) ? Math.max(1, level - 1)"));
 
 		System.out.println("PhantomBuffGateRegressionTest: passed=" + passed + " failed=" + failed);
 		System.exit(failed == 0 ? 0 : 1);
