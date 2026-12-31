@@ -120,6 +120,8 @@ public final class PhantomBuffGateRegressionTest
 		check("RESTOCK_SUPPLY does not send broke phantom back to town", brain4.contains("(!_player.isInventoryUnder80(false) || PhantomBuffEngine.canAffordSupplies(_player))"));
 		check("queueShoppingRoute skips empty-handed walks when nothing to sell/buy/train", brain4.contains("don't walk 5 shops empty-handed"));
 
+		check("PhantomLootRoutine.shouldReturnToTown checks canAffordSupplies before returning for empty shots", read(base + "PhantomLootRoutine.java").contains("suppliesBelowKit(p) && PhantomBuffEngine.canAffordSupplies(p)"));
+
 		System.out.println("PhantomBuffGateRegressionTest: passed=" + passed + " failed=" + failed);
 		System.exit(failed == 0 ? 0 : 1);
 	}

@@ -300,7 +300,7 @@ public final class PhantomLootRoutine
 			TOWN_BY_SLOTS.incrementAndGet();
 			return true;
 		}
-		if (PhantomGearProgression.minKitEnabled() && (p.getLevel() >= 1) && suppliesBelowKit(p))
+		if (PhantomGearProgression.minKitEnabled() && (p.getLevel() >= 1) && suppliesBelowKit(p) && PhantomBuffEngine.canAffordSupplies(p))
 		{
 			TOWN_BY_SUPPLY.incrementAndGet();
 			return true;
