@@ -1133,7 +1133,7 @@ public final class PhantomBuffEngine
 		}
 		for (Player m : p.getParty().getMembers())
 		{
-			if ((m != null) && (m != p) && m.isOnline() && !m.isDead() && isBufferClass(m.getPlayerClass()) && (Math.abs(m.getLevel() - p.getLevel()) <= 9))
+			if ((m != null) && (m != p) && m.isOnline() && !m.isDead() && isBufferClass(m.getPlayerClass()) && (m.getLevel() >= 20) && (Math.abs(m.getLevel() - p.getLevel()) <= 9))
 			{
 				return true;
 			}

@@ -390,7 +390,9 @@ public final class PhantomConstantPartyManager
 		for (PhantomBrain b : PhantomManager.getInstance().getActive())
 		{
 			final Player p = b.getPlayer();
-			if ((p == null) || !p.isOnline() || p.isDead() || p.isInParty() || p.isInStoreMode() || b.isFollowing() || b.isMerchant() || _playerToCp.containsKey(p.getObjectId()))
+			if ((p == null) || !p.isOnline() || p.isDead() || p.isInParty() || p.isInStoreMode() || b.isFollowing() || b.isMerchant() || _playerToCp.containsKey(p.getObjectId())
+				|| (p.getLevel() < PhantomConfig.MAIN_TOWN_LEVEL)
+				|| org.l2jmobius.gameserver.custom.phantom.PhantomBuffEngine.boundToCompanion(org.l2jmobius.gameserver.custom.phantom.PhantomBuffEngine.isCompanion(p), p.getVariables().getInt(org.l2jmobius.gameserver.custom.phantom.PhantomBuffEngine.VAR_BUFFER_ALT, 0) > 0))
 			{
 				continue;
 			}

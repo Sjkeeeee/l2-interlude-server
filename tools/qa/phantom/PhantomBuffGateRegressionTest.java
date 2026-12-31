@@ -122,6 +122,9 @@ public final class PhantomBuffGateRegressionTest
 
 		check("PhantomLootRoutine.shouldReturnToTown checks canAffordSupplies before returning for empty shots", read(base + "PhantomLootRoutine.java").contains("suppliesBelowKit(p) && PhantomBuffEngine.canAffordSupplies(p)"));
 
+		check("partyHasBuffer requires buffer member lv20+", read(base + "PhantomBuffEngine.java").contains("isBufferClass(m.getPlayerClass()) && (m.getLevel() >= 20)"));
+		check("ConstantPartyManager does not recruit lv<20 newbies across starting villages", read(base + "social/PhantomConstantPartyManager.java").contains("p.getLevel() < PhantomConfig.MAIN_TOWN_LEVEL"));
+
 		System.out.println("PhantomBuffGateRegressionTest: passed=" + passed + " failed=" + failed);
 		System.exit(failed == 0 ? 0 : 1);
 	}
