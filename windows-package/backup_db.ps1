@@ -24,7 +24,9 @@ try {
     $final = Join-Path $backupDir "l2jmobiusinterlude_${stamp}_${suffix}.sql"
     $partial = "$final.partial"
     $dump = Join-Path $PSScriptRoot 'runtime/mariadb/bin/mariadb-dump.exe'
-    & $dump '--protocol=tcp' '-h127.0.0.1' "-P$port" '-uroot' '--single-transaction' `
+    $admin = Join-Path $PSScriptRoot 'runtime/db-admin.cnf'
+    $defaults = if (Test-Path -LiteralPath $admin -PathType Leaf) { "--defaults-file=$admin" } else { '--no-defaults' }
+    & $dump $defaults '--protocol=tcp' '-h127.0.0.1' "-P$port" '-uroot' '--single-transaction' `
         '--default-character-set=utf8mb4' "--result-file=$partial" 'l2jmobiusinterlude'
     if ($LASTEXITCODE -ne 0) {
         throw "MariaDB dump returned exit code $LASTEXITCODE."

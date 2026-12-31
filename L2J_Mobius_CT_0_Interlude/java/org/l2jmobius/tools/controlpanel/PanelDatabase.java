@@ -352,9 +352,11 @@ final class PanelDatabase
 	private Connection connection(String schema, boolean rootUser, int timeoutMillis) throws Exception
 	{
 		final Properties options = new Properties();
-		final Properties config = rootUser ? new Properties() : ControlPanelFiles.read(root.resolve("login/config/Database.ini"));
+		final Path admin = root.resolve("runtime/db-admin.cnf");
+		final Properties config = rootUser ? (Files.isRegularFile(admin) ? ControlPanelFiles.read(admin) : new Properties())
+			: ControlPanelFiles.read(root.resolve("login/config/Database.ini"));
 		options.setProperty("user", rootUser ? "root" : config.getProperty("Login", ""));
-		options.setProperty("password", rootUser ? "" : config.getProperty("Password", ""));
+		options.setProperty("password", config.getProperty(rootUser ? "password" : "Password", ""));
 		options.setProperty("connectTimeout", "3000");
 		options.setProperty("socketTimeout", Integer.toString(timeoutMillis));
 		options.setProperty("sslMode", "DISABLED");

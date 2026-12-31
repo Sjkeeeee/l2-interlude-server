@@ -77,8 +77,18 @@ jobs:
           if [[ -f web/SiteChecks.java ]]; then
             driver="$GITHUB_WORKSPACE/L2J_Mobius_CT_0_Interlude/dist/libs/mysql-connector-j-9.5.0.jar"
             (cd web
-              javac --release 25 -encoding UTF-8 -cp "$driver" -d "$classes" Registration.java SiteData.java SiteCaptcha.java SiteChecks.java
-              java -cp "$classes:$driver" SiteChecks
+              libs="$RUNNER_TEMP/gm-libs"
+              sources=(Registration.java SiteData.java SiteCaptcha.java SiteChecks.java)
+              if [[ -f GmChecks.java ]]; then
+                sh fetch-gm-deps.sh "$libs"
+                sources+=(Gm*.java)
+              fi
+              javac --release 25 -encoding UTF-8 -cp "$driver:$libs/*" -d "$classes" "${sources[@]}"
+              java -cp "$classes:$driver:$libs/*" SiteChecks
+              if [[ -f GmChecks.java ]]; then
+                java -cp "$classes:$driver:$libs/*" GmChecks
+                node --check gm.js
+              fi
               node --check site.js)
           fi
           if [[ -f tools/discord-bot/test_discord_bot.py ]]; then

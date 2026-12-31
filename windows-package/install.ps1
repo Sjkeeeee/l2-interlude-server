@@ -2,7 +2,8 @@
 # Downloads portable Java 27 (Eclipse Temurin) and MariaDB 11.8, prepares the database.
 [CmdletBinding()]
 param(
-    [switch]$ResetDb   # drop and re-import the database (DELETES all accounts/characters)
+    [switch]$ResetDb,  # drop and re-import the database (DELETES all accounts/characters)
+    [switch]$GenerateDbPassword
 )
 
 $ErrorActionPreference = 'Stop'
@@ -35,6 +36,7 @@ $MdbDir   = Join-Path $Runtime 'mariadb'
 $DataDir  = Join-Path $Runtime 'data'
 $MyIni    = Join-Path $Runtime 'my.ini'
 $PortFile = Join-Path $Runtime 'db.port'
+$AdminCnf = Join-Path $Runtime 'db-admin.cnf'
 $Tmp      = Join-Path $Runtime 'tmp'
 
 function Step([string]$m) { Write-Host ''; Write-Host "=== $m" -ForegroundColor Cyan }
@@ -124,6 +126,48 @@ function Set-IniValue([string]$File, [string]$Key, [string]$Value) {
     [IO.File]::WriteAllText($File, $t, $enc)
 }
 
+function New-DbPassword {
+    $rng = [Security.Cryptography.RandomNumberGenerator]::Create()
+    try {
+        $bytes = New-Object byte[] 32
+        $rng.GetBytes($bytes)
+        return [BitConverter]::ToString($bytes).Replace('-', '').ToLowerInvariant()
+    } finally { $rng.Dispose() }
+}
+
+function Protect-CredentialFile([string]$File) {
+    if ((Get-Item -LiteralPath $File).Attributes -band [IO.FileAttributes]::ReparsePoint) {
+        Fail 'Credential file cannot be a junction or symbolic link.'
+    }
+    $acl = New-Object Security.AccessControl.FileSecurity
+    $user = [Security.Principal.WindowsIdentity]::GetCurrent().User
+    $acl.SetOwner($user)
+    $acl.SetAccessRuleProtection($true, $false)
+    foreach ($sid in @($user, (New-Object Security.Principal.SecurityIdentifier('S-1-5-18')))) {
+        $rule = New-Object Security.AccessControl.FileSystemAccessRule($sid, 'FullControl', 'Allow')
+        $acl.AddAccessRule($rule)
+    }
+    Set-Acl -LiteralPath $File -AclObject $acl
+}
+
+function Invoke-InitSql([string[]]$ConnectionOptions, [string]$Sql) {
+    $psi = New-Object Diagnostics.ProcessStartInfo($mdbCli, ($ConnectionOptions -join ' '))
+    $psi.UseShellExecute = $false
+    $psi.CreateNoWindow = $true
+    $psi.RedirectStandardInput = $true
+    $psi.RedirectStandardOutput = $true
+    $psi.RedirectStandardError = $true
+    $process = [Diagnostics.Process]::Start($psi)
+    try {
+        $output = $process.StandardOutput.ReadToEndAsync()
+        $errors = $process.StandardError.ReadToEndAsync()
+        $process.StandardInput.Write($Sql)
+        $process.StandardInput.Close()
+        $process.WaitForExit()
+        if ($process.ExitCode -ne 0) { Fail "Database initialization failed (code $($process.ExitCode))." }
+    } finally { $process.Dispose() }
+}
+
 # ---------------------------------------------------------------- 1. Java
 Step 'Java 27 (Eclipse Temurin, portable)'
 $javaExe = Join-Path $JavaDir 'bin\java.exe'
@@ -193,7 +237,9 @@ default-character-set=utf8mb4
 "@
 $firstInit = -not (Test-Path -LiteralPath (Join-Path $DataDir 'mysql'))
 if ($firstInit) {
-    if (Test-Path -LiteralPath $DataDir) { Remove-Item -LiteralPath $DataDir -Recurse -Force }
+    if ((Test-Path -LiteralPath $DataDir) -and (Get-ChildItem -LiteralPath $DataDir -Force | Select-Object -First 1)) {
+        Fail 'The data directory already contains files but is missing the MariaDB system schema.'
+    }
     $r = Run-Native $mdbIns @("--datadir=$DataDir", "--port=$Port")
     if ($r.Code -ne 0 -or -not (Test-Path -LiteralPath (Join-Path $DataDir 'mysql'))) {
         Fail "mariadb-install-db failed (code $($r.Code)).`n$($r.Out)`n$($r.Err)"
@@ -204,22 +250,59 @@ if ($firstInit) {
 
 # ---------------------------------------------------------------- 5. start server
 Step 'Starting MariaDB (temporary, for setup)'
-$cliBase = @('--protocol=tcp', '-h127.0.0.1', "-P$Port", '-uroot', '--default-character-set=utf8mb4')
-function Db-Alive { $r = Run-Native $mdbAdm ($cliBase + @('ping')); return ($r.Code -eq 0) }
+$tcpOptions = @('--protocol=tcp', '-h127.0.0.1', "-P$Port", '-uroot', '--default-character-set=utf8mb4')
+$temporaryAuth = @('--no-defaults') + $tcpOptions
+$cliBase = $temporaryAuth
+$rootPass = $null
+if ($GenerateDbPassword) {
+    if (Test-Path -LiteralPath $AdminCnf -PathType Leaf) {
+        $existingRoot = [regex]::Match([IO.File]::ReadAllText($AdminCnf), '(?m)^password=([a-f0-9]{64})\r?$')
+        if (!$existingRoot.Success) { Fail 'Unexpected format in runtime/db-admin.cnf.' }
+        $rootPass = $existingRoot.Groups[1].Value
+    } else {
+        $rootPass = New-DbPassword
+        [IO.File]::Create($AdminCnf).Dispose()
+        Protect-CredentialFile $AdminCnf
+        [IO.File]::WriteAllText($AdminCnf, "[client]`r`npassword=$rootPass`r`n", [Text.Encoding]::ASCII)
+    }
+    $DbPass = New-DbPassword
+    $cliBase = @("--defaults-file=$AdminCnf") + $tcpOptions
+} elseif (Test-Path -LiteralPath $AdminCnf -PathType Leaf) {
+    $cliBase = @("--defaults-file=$AdminCnf") + $tcpOptions
+    $existingApp = [regex]::Match([IO.File]::ReadAllText((Join-Path $Root 'login\config\Database.ini')),
+        '(?m)^Password\s*=\s*([a-f0-9]{64})\r?$')
+    if (!$existingApp.Success) { Fail 'Database credentials are missing from login/config/Database.ini.' }
+    $DbPass = $existingApp.Groups[1].Value
+}
+$setupAuth = if ($firstInit) { $temporaryAuth } else { $cliBase }
 $startedHere = $false
-if (-not (Db-Alive)) {
+try {
+if (-not (Get-NetTCPConnection -State Listen -LocalPort $Port -ErrorAction SilentlyContinue)) {
     if ($busy -contains $Port) { Fail "Port $Port is occupied by another program. Delete runtime\db.port and run install.bat again to pick another port." }
     $null = Start-Process -FilePath $mdbd -ArgumentList @("--defaults-file=$MyIni") -WindowStyle Hidden
     $startedHere = $true
     $ok = $false
-    for ($i = 0; $i -lt 90; $i++) { Start-Sleep -Seconds 1; if (Db-Alive) { $ok = $true; break } }
+    for ($i = 0; $i -lt 90; $i++) {
+        Start-Sleep -Seconds 1
+        $ready = Run-Native $mdbCli ($setupAuth + @('-BN', '--execute="SELECT 1;"'))
+        if ($ready.Code -eq 0) { $ok = $true; break }
+    }
     if (-not $ok) { Fail "MariaDB did not start within 90 s. See the *.err file in $DataDir" }
+}
+if ($GenerateDbPassword) {
+    $listener = Get-NetTCPConnection -State Listen -LocalAddress '127.0.0.1' -LocalPort $Port -ErrorAction SilentlyContinue
+    if (!$listener -or ((Get-Process -Id $listener.OwningProcess).Path -ine $mdbd)) {
+        Fail 'The database instance does not belong to this installation.'
+    }
+    $verify = Run-Native $mdbCli ($setupAuth + @('-BN', '--execute="SELECT @@datadir;"'))
+    if ($verify.Code -ne 0 -or [IO.Path]::GetFullPath($verify.Out.Trim()).TrimEnd('\', '/') -ine $DataDir) {
+        Fail 'The database data directory does not match this installation.'
+    }
 }
 Ok "MariaDB is up on 127.0.0.1:$Port"
 
 # ---------------------------------------------------------------- 6. database + user
 Step 'Creating database and user'
-$initSql = Join-Path $Tmp 'init.sql'
 $sqlText = @"
 CREATE DATABASE IF NOT EXISTS ``$DbName`` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 CREATE USER IF NOT EXISTS '$DbUser'@'localhost' IDENTIFIED BY '$DbPass';
@@ -231,9 +314,15 @@ GRANT ALL PRIVILEGES ON ``$DbName``.* TO '$DbUser'@'127.0.0.1';
 FLUSH PRIVILEGES;
 "@
 if ($ResetDb) { $sqlText = "DROP DATABASE IF EXISTS ``$DbName``;`r`n" + $sqlText }
-[IO.File]::WriteAllText($initSql, $sqlText, (New-Object System.Text.UTF8Encoding($false)))
-$r = Run-Native $mdbCli ($cliBase + @('-N', '-B')) $initSql
-if ($r.Code -ne 0) { Fail "Could not create database/user: $($r.Err)" }
+if ($GenerateDbPassword -and $firstInit) {
+    $sqlText += @"
+
+ALTER USER IF EXISTS 'root'@'127.0.0.1' IDENTIFIED BY '$rootPass';
+ALTER USER IF EXISTS 'root'@'::1' IDENTIFIED BY '$rootPass';
+ALTER USER 'root'@'localhost' IDENTIFIED BY '$rootPass';
+"@
+}
+Invoke-InitSql $setupAuth $sqlText
 Ok "Database '$DbName', user '$DbUser' ready."
 
 # ---------------------------------------------------------------- 7. import tables
@@ -267,6 +356,7 @@ foreach ($c in @('login\config\Database.ini', 'game\config\Database.ini')) {
     $m = [regex]::Match($t, '(?m)^\s*URL\s*=\s*(?<u>[^\r\n]*)')
     if (-not $m.Success) { Fail "URL not found in $c" }
     $newUrl = [regex]::Replace($m.Groups['u'].Value, '^jdbc:mysql://[^/]+/', "jdbc:mysql://127.0.0.1:$Port/")
+    if ($GenerateDbPassword) { Protect-CredentialFile $f }
     Set-IniValue $f 'URL' $newUrl
     Set-IniValue $f 'Login' $DbUser
     Set-IniValue $f 'Password' $DbPass
@@ -274,12 +364,20 @@ foreach ($c in @('login\config\Database.ini', 'game\config\Database.ini')) {
 }
 
 # ---------------------------------------------------------------- 9. stop temporary DB
+} finally {
 if ($startedHere) {
     Step 'Stopping temporary MariaDB'
-    $null = Run-Native $mdbAdm ($cliBase + @('shutdown'))
-    for ($i = 0; $i -lt 30; $i++) { Start-Sleep -Seconds 1; if (-not (Db-Alive)) { break } }
+    $shutdown = Run-Native $mdbAdm ($cliBase + @('shutdown'))
+    if ($shutdown.Code -ne 0 -and $firstInit) {
+        $null = Run-Native $mdbAdm ($temporaryAuth + @('shutdown'))
+    }
+    for ($i = 0; $i -lt 30; $i++) {
+        if (-not (Get-NetTCPConnection -State Listen -LocalPort $Port -ErrorAction SilentlyContinue)) { break }
+        Start-Sleep -Seconds 1
+    }
 }
-Remove-Item -LiteralPath (Join-Path $Tmp '*') -Force -ErrorAction SilentlyContinue
+Get-ChildItem -LiteralPath $Tmp -File | Remove-Item -Force -ErrorAction SilentlyContinue
+}
 
 Write-Host ''
 Write-Host '============================================================' -ForegroundColor Green
