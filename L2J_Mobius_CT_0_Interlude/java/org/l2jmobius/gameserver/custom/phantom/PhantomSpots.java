@@ -235,7 +235,7 @@ public final class PhantomSpots
 		final int minLv = (level >= 3) ? Math.max(1, level - 1) : Math.max(1, level - PhantomConfig.FARM_LEVEL_BELOW);
 		final int maxLv = (level < 10) ? Math.min(level + 2, level + PhantomConfig.FARM_LEVEL_ABOVE) : (level + PhantomConfig.FARM_LEVEL_ABOVE);
 		Spot spot = null;
-		if (level < 10)
+		if (level < 6)
 		{
 			spot = local(level, minLv, maxLv, x, y, z, attempt);
 			if (spot == null)

@@ -1867,8 +1867,8 @@ public class PhantomBrain
 		}
 		// Shopping stops are short (2-5s) so the whole town trip stays within about 3 minutes.
 		final boolean shortStop = (action != 0) || (npcTrade() && (kind != PhantomWorld.Poi.GATEKEEPER));
-		final long waitMin = kind == PhantomWorld.Poi.GATEKEEPER ? 3_000L : (shortStop ? 2_000L : (PhantomConfig.TOWN_ERRAND_WAIT_MIN_SEC * 1000L));
-		final long waitMax = kind == PhantomWorld.Poi.GATEKEEPER ? 8_000L : (shortStop ? 5_000L : (PhantomConfig.TOWN_ERRAND_WAIT_MAX_SEC * 1000L));
+		final long waitMin = kind == PhantomWorld.Poi.GATEKEEPER ? 3_000L : (shortStop ? 2_000L : Math.min(4_000L, PhantomConfig.TOWN_ERRAND_WAIT_MIN_SEC * 1000L));
+		final long waitMax = kind == PhantomWorld.Poi.GATEKEEPER ? 8_000L : (shortStop ? 5_000L : Math.min(8_000L, PhantomConfig.TOWN_ERRAND_WAIT_MAX_SEC * 1000L));
 		_errandWaitUntil = now + PhantomPersona.humanDelayMs(waitMin, waitMax);
 	}
 
@@ -2331,7 +2331,11 @@ public class PhantomBrain
 		final int level = _player.getLevel();
 		PhantomSpots.Spot spot = null;
 		final int maxPerSpot = level < 10 ? PhantomConfig.NEWBIE_SPOT_MAX_PHANTOMS : PhantomConfig.SPOT_MAX_PHANTOMS;
-		if (PhantomConfig.SPOT_INTELLIGENCE_ENABLED)
+		if ((_spot != null) && !"local".equals(_spot.key()) && (level >= _spot.minLevel()) && (level <= _spot.maxLevel()))
+		{
+			spot = _spot;
+		}
+		else if (PhantomConfig.SPOT_INTELLIGENCE_ENABLED)
 		{
 			final java.util.List<PhantomSpots.Spot> candidates = new java.util.ArrayList<>(5);
 			for (int i = 0; i < 5; i++)
