@@ -3584,7 +3584,7 @@ public class PhantomBrain
 		}
 		final Location anchor = _spot.anchor();
 		final int level = _player.getLevel();
-		if ((now - _noPreySince) > Rnd.get(60_000, 120_000))
+		if ((now - _noPreySince) > Rnd.get(25_000, 45_000))
 		{
 			// Area empty (or we outlevelled it): next spot nearby, without going to town.
 			_noPreySince = 0;

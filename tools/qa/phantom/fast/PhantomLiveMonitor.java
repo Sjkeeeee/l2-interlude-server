@@ -333,10 +333,14 @@ public final class PhantomLiveMonitor
 			k.badSupplySince = -1;
 		}
 		
-		// XP.
+		// XP (pause the no-XP clock while in TOWN, which has its own townIdleAbortMs/townTripMaxMs checks).
 		if (o.exp > k.lastExp)
 		{
 			k.lastXpGainT = now;
+		}
+		else if (b == Bucket.TOWN)
+		{
+			k.lastXpGainT += dt;
 		}
 		k.lastExp = o.exp;
 		
