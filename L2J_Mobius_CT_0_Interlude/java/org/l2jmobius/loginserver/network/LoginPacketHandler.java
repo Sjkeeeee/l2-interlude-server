@@ -41,6 +41,10 @@ public class LoginPacketHandler implements PacketHandler<LoginClient>
 		}
 		
 		final int packetId = Byte.toUnsignedInt(buffer.readByte());
+		if (!client.acceptPacketOpcode(packetId))
+		{
+			return null;
+		}
 		// Check if packet id is within valid range.
 		if (packetId >= LoginClientPackets.PACKET_ARRAY.length)
 		{

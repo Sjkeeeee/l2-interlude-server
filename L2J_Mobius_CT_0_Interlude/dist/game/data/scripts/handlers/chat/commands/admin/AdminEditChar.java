@@ -56,6 +56,7 @@ import org.l2jmobius.gameserver.mechanics.html.formatters.BypassParserFormatter;
 import org.l2jmobius.gameserver.mechanics.html.pagehandlers.NextPrevPageHandler;
 import org.l2jmobius.gameserver.mechanics.html.styles.ButtonsStyle;
 import org.l2jmobius.gameserver.network.GameClient;
+import org.l2jmobius.commons.network.ClientBehavior;
 import org.l2jmobius.gameserver.network.SystemMessageId;
 import org.l2jmobius.gameserver.network.serverpackets.GMViewItemList;
 import org.l2jmobius.gameserver.network.serverpackets.NpcHtmlMessage;
@@ -982,6 +983,15 @@ public class AdminEditChar implements IAdminCommandHandler
 		}
 		
 		gatherCharacterInfo(activeChar, player, "charinfo.htm");
+		final int flags = GameClient.getBehaviorFlags(player.getClient());
+		if ((flags & ClientBehavior.DENSE_ACTIONS) != 0)
+		{
+			activeChar.sendSysMessage("Сигнал сетевого клиента: нетипичная частота действий.");
+		}
+		if ((flags & ClientBehavior.POSITION_MISMATCH) != 0)
+		{
+			activeChar.sendSysMessage("Сигнал сетевого клиента: повторное расхождение с серверной позицией.");
+		}
 	}
 	
 	/**

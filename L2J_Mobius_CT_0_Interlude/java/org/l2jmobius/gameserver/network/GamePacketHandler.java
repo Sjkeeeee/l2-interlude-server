@@ -21,6 +21,7 @@
 package org.l2jmobius.gameserver.network;
 
 import org.l2jmobius.commons.network.buffer.ReadBuffer;
+import org.l2jmobius.commons.network.ClientProtection;
 import org.l2jmobius.commons.network.packet.PacketHandler;
 import org.l2jmobius.commons.network.packet.ReadablePacket;
 
@@ -52,6 +53,10 @@ public class GamePacketHandler implements PacketHandler<GameClient>
 
 				// Check if packet id is within valid range.
 				final int exPacketId = Short.toUnsignedInt(buffer.readShort());
+				if (!client.acceptPacketOpcode(ClientProtection.extended(exPacketId)))
+				{
+					return null;
+				}
 				if (exPacketId >= ExClientPackets.PACKET_ARRAY.length)
 				{
 					return null;
@@ -75,6 +80,10 @@ public class GamePacketHandler implements PacketHandler<GameClient>
 			}
 			default: // Normal client packet.
 			{
+				if (!client.acceptPacketOpcode(packetId))
+				{
+					return null;
+				}
 				// Check if packet id is within valid range.
 				if (packetId >= ClientPackets.PACKET_ARRAY.length)
 				{
@@ -94,6 +103,7 @@ public class GamePacketHandler implements PacketHandler<GameClient>
 					return null;
 				}
 				
+				client.observeAction(packetEnum);
 				// Create new ClientPacket.
 				return packetEnum.newPacket();
 			}
