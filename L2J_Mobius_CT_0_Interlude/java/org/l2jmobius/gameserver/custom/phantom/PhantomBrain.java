@@ -900,6 +900,7 @@ public class PhantomBrain
 			}
 		}
 		
+		keepBufferPartyCohesion();
 		if (resumePartyFollow())
 		{
 			// handled below as FOLLOW
@@ -937,7 +938,12 @@ public class PhantomBrain
 		if (_groupLeader)
 		{
 			_groupLeader = false;
-			PhantomParty.leave(_player, true);
+			// A main leading its buffer companion, or the leader of a buffer party, keeps the party on a town trip;
+			// disbanding here split main/companion pairs and leveling parties, which then joined unrelated groups.
+			if (!keepBuffPartyOnTownReturn())
+			{
+				PhantomParty.leave(_player, true);
+			}
 		}
 		_spot = null;
 		_state = State.TOWN;
@@ -1640,6 +1646,100 @@ public class PhantomBrain
 	 * goes back to following the party leader instead of farming on its own away from the buffer.
 	 * @return true if following was resumed
 	 */
+	private boolean keepBuffPartyOnTownReturn()
+	{
+		final org.l2jmobius.gameserver.entity.groups.Party party = _player.getParty();
+		if ((party == null) || !PhantomConfig.BUFF_SYSTEM_ENABLED)
+		{
+			return false;
+		}
+		final int ownAlt = _player.getVariables().getInt(PhantomBuffEngine.VAR_BUFFER_ALT, 0);
+		final Player alt = ownAlt > 0 ? org.l2jmobius.gameserver.entity.World.getPlayer(ownAlt) : null;
+		final boolean ownCompanionInParty = (alt != null) && party.containsPlayer(alt);
+		boolean bufferMember = false;
+		for (Player m : party.getMembers())
+		{
+			if ((m != null) && PhantomBuffEngine.isBufferClass(m.getPlayerClass()) && (m.getLevel() >= 20))
+			{
+				bufferMember = true;
+			}
+		}
+		return PhantomBuffEngine.keepPartyOnTownReturn(ownCompanionInParty, PhantomBuffEngine.isCompanion(_player), bufferMember, party.getMemberCount());
+	}
+
+	private static boolean isQuestTask(PhantomTask task)
+	{
+		if (task == null)
+		{
+			return false;
+		}
+		final String n = task.name();
+		return (n != null) && (n.startsWith("class_quest:") || n.startsWith("side_quest:"));
+	}
+
+	/** Drop the current class/side quest task without going home, staying in the party. */
+	private void dropQuestTaskKeepParty()
+	{
+		final PhantomTask task = _task;
+		_task = null;
+		if (task != null)
+		{
+			try
+			{
+				task.end(this);
+			}
+			catch (Exception e)
+			{
+				// keep going
+			}
+		}
+		releaseTarget();
+		_walker.clear();
+	}
+
+	/**
+	 * Party cohesion in buffer parties:
+	 * - a non-leader member busy with its own class/side quest drops it and follows the leader;
+	 * - the leader on a first class-change quest at lv24+ (quest mobs lv12-19) pauses the quest and farms a level spot with the party.
+	 */
+	private void keepBufferPartyCohesion()
+	{
+		if (!PhantomConfig.BUFF_SYSTEM_ENABLED || _player.isDead() || (_state != State.TASK) || !isQuestTask(_task))
+		{
+			return;
+		}
+		final org.l2jmobius.gameserver.entity.groups.Party party = _player.getParty();
+		if (party == null)
+		{
+			return;
+		}
+		final Player leader = party.getLeader();
+		if ((leader == null) || !PhantomManager.isPhantom(leader))
+		{
+			return;
+		}
+		boolean bufferMember = PhantomBuffEngine.isBufferClass(_player.getPlayerClass());
+		for (Player m : party.getMembers())
+		{
+			if ((m != null) && PhantomBuffEngine.isBufferClass(m.getPlayerClass()) && (m.getLevel() >= 20))
+			{
+				bufferMember = true;
+			}
+		}
+		final boolean isLeader = party.isLeader(_player);
+		final boolean classQuest = _task.name().startsWith("class_quest:");
+		if (PhantomBuffEngine.shouldDropQuestToFollowParty(true, isLeader, true, bufferMember, true))
+		{
+			dropQuestTaskKeepParty();
+			followLeader(leader, Long.MAX_VALUE);
+		}
+		else if (PhantomBuffEngine.shouldDeferUnderleveledQuest(true, isLeader, bufferMember, party.getMemberCount(), _player.getLevel(), classQuest))
+		{
+			dropQuestTaskKeepParty();
+			_state = State.FARM;
+		}
+	}
+
 	private boolean resumePartyFollow()
 	{
 		if ((_state == State.FOLLOW) || (_state == State.TASK) || (_leader != null) || (_task != null) || (_pendingTask != null) || _player.isDead() || _player.isInStoreMode())

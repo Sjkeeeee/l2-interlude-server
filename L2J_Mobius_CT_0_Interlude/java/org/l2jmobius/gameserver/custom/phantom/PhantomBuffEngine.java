@@ -1232,6 +1232,37 @@ public final class PhantomBuffEngine
 		return weaponEquipped || !questRequiresUnarmed;
 	}
 
+
+	/** Group leader returning to town keeps a companion pair or a buffer party together instead of disbanding it. */
+	public static boolean keepPartyOnTownReturn(boolean ownCompanionInParty, boolean selfCompanion, boolean partyHasBufferMember, int partySize)
+	{
+		return ownCompanionInParty || selfCompanion || (partyHasBufferMember && (partySize >= 2));
+	}
+
+	/** A main and its buff-capable companion that are not in the same party should be reunited (unless the companion is catching up). */
+	public static boolean shouldReuniteCompanion(boolean companionCanBuff, boolean companionCatchUp, boolean sameParty)
+	{
+		return companionCanBuff && !companionCatchUp && !sameParty;
+	}
+
+	/** A non-leader member of a phantom buffer party that is busy with a class/side quest drops the quest and follows the leader. */
+	public static boolean shouldDropQuestToFollowParty(boolean inParty, boolean partyLeader, boolean leaderIsPhantom, boolean bufferParty, boolean onQuestTask)
+	{
+		return inParty && !partyLeader && leaderIsPhantom && bufferParty && onQuestTask;
+	}
+
+	/** A buffer-party leader (party of 2+) on a first class-change quest at lv24+ hunts lv12-19 quest mobs; it pauses the quest and farms a level spot with the party. */
+	public static boolean shouldDeferUnderleveledQuest(boolean inParty, boolean partyLeader, boolean bufferParty, int partySize, int level, boolean onClassQuest)
+	{
+		return inParty && partyLeader && bufferParty && (partySize >= 2) && (level >= 24) && (level < 40) && onClassQuest;
+	}
+
+	/** Phantoms bound to a buffer companion (the companion itself or a main that owns one) are not picked for random town groups. */
+	public static boolean boundToCompanion(boolean selfCompanion, boolean ownsCompanion)
+	{
+		return selfCompanion || ownsCompanion;
+	}
+
 	/** A non-leader member of a phantom buffer party that is not following should go back to following the leader. */
 	public static boolean shouldResumePartyFollow(boolean inParty, boolean partyLeader, boolean following, boolean hasOwnTask, boolean leaderIsPhantom, boolean bufferParty)
 	{
@@ -1573,6 +1604,7 @@ public final class PhantomBuffEngine
 	public static final int COMPANION_CATCHUP_GAP = 5;
 	public static final java.util.concurrent.atomic.AtomicLong COMPANION_CATCHUP_HUNTS = new java.util.concurrent.atomic.AtomicLong();
 	public static final java.util.concurrent.atomic.AtomicLong COMPANION_REGROUPS = new java.util.concurrent.atomic.AtomicLong();
+	public static final java.util.concurrent.atomic.AtomicLong COMPANION_REUNITES = new java.util.concurrent.atomic.AtomicLong();
 	
 	/** A lagging companion that is idle in town and not following must be sent to hunt on its own. */
 	public static boolean companionShouldHuntAlone(boolean inTown, boolean resting, boolean following, boolean dead)
@@ -1753,6 +1785,26 @@ public final class PhantomBuffEngine
 					COMPANION_CATCHUP_HUNTS.incrementAndGet();
 				}
 			}
+			return;
+		}
+		final boolean sameParty = (f.getParty() != null) && (f.getParty() == a.getParty());
+		if (!sameParty && shouldReuniteCompanion(companionCanBuff(a.getLevel(), isBufferClass(a.getPlayerClass()), f.getLevel()), false, sameParty))
+		{
+			// The pair was split (e.g. the main returned to town and its party was disbanded, then both joined other parties):
+			// the companion leaves the other party and rejoins its main, joining the main's current party if it has one.
+			if (a.isInParty())
+			{
+				PhantomParty.leave(a, false);
+			}
+			if (alt.isFollowing())
+			{
+				alt.stopFollowingKeepParty();
+			}
+			joinAsFollower(fb, alt);
+			_bufferOf.put(f.getObjectId(), a.getObjectId());
+			_clientOf.put(a.getObjectId(), f.getObjectId());
+			COMPANION_REUNITES.incrementAndGet();
+			LOGGER.info("Phantoms: buffer companion " + a.getName() + " rejoined its main " + f.getName() + ".");
 			return;
 		}
 		if (f.isInParty() && (f.getParty() != a.getParty()))

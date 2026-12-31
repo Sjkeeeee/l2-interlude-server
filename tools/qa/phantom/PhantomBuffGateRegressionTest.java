@@ -65,6 +65,31 @@ public final class PhantomBuffGateRegressionTest
 		check("main with own companion in party does not resume following another leader", brain2.contains("A main that owns a buffer companion leads its own pair"));
 		check("main already following another leader returns to leading its pair", brain2.contains("leads its own pair instead of following another leader"));
 
+		
+		check("companion pair leader keeps party on town return", PhantomBuffEngine.keepPartyOnTownReturn(true, false, false, 2));
+		check("companion itself keeps party on town return", PhantomBuffEngine.keepPartyOnTownReturn(false, true, false, 2));
+		check("buffer party leader keeps party on town return", PhantomBuffEngine.keepPartyOnTownReturn(false, false, true, 3));
+		check("random group without buffer still disbands in town", !PhantomBuffEngine.keepPartyOnTownReturn(false, false, false, 3));
+		check("solo buffer does not keep a party of one", !PhantomBuffEngine.keepPartyOnTownReturn(false, false, true, 1));
+		check("split buff-capable companion reunites with main", PhantomBuffEngine.shouldReuniteCompanion(true, false, false));
+		check("companion already with main is not reunited", !PhantomBuffEngine.shouldReuniteCompanion(true, false, true));
+		check("lagging companion keeps catching up", !PhantomBuffEngine.shouldReuniteCompanion(true, true, false));
+		check("companion that cannot buff yet is not forced back", !PhantomBuffEngine.shouldReuniteCompanion(false, false, false));
+		check("member on own quest drops it to follow buffer party leader", PhantomBuffEngine.shouldDropQuestToFollowParty(true, false, true, true, true));
+		check("leader on quest is not made a follower", !PhantomBuffEngine.shouldDropQuestToFollowParty(true, true, true, true, true));
+		check("member not on quest unchanged", !PhantomBuffEngine.shouldDropQuestToFollowParty(true, false, true, true, false));
+		check("lv26 buffer-party leader defers first class quest", PhantomBuffEngine.shouldDeferUnderleveledQuest(true, true, true, 3, 26, true));
+		check("lv21 leader may still do class quest", !PhantomBuffEngine.shouldDeferUnderleveledQuest(true, true, true, 3, 21, true));
+		check("solo leader keeps its class quest", !PhantomBuffEngine.shouldDeferUnderleveledQuest(true, true, true, 1, 26, true));
+		check("side quest of leader not deferred by class-quest rule", !PhantomBuffEngine.shouldDeferUnderleveledQuest(true, true, true, 3, 26, false));
+		check("companion bound, not for random groups", PhantomBuffEngine.boundToCompanion(true, false) && PhantomBuffEngine.boundToCompanion(false, true) && !PhantomBuffEngine.boundToCompanion(false, false));
+
+		final String brain3 = read(base + "PhantomBrain.java");
+		check("enterTown keeps buffer/companion party", brain3.contains("if (!keepBuffPartyOnTownReturn())"));
+		check("cohesion runs each tick", brain3.contains("keepBufferPartyCohesion();"));
+		check("companion reunite implemented", read(base + "PhantomBuffEngine.java").contains("COMPANION_REUNITES.incrementAndGet()"));
+		check("random groups skip companion-bound phantoms", read(base + "PhantomParty.java").contains("boundToCompanion"));
+
 		System.out.println("PhantomBuffGateRegressionTest: passed=" + passed + " failed=" + failed);
 		System.exit(failed == 0 ? 0 : 1);
 	}
