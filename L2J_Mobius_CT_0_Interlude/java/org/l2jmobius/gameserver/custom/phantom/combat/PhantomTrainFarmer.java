@@ -715,6 +715,10 @@ public final class PhantomTrainFarmer
 			if (!session._evidence.watched(mob.getObjectId()))
 			{
 				session.watch(mob);
+				if (org.l2jmobius.gameserver.custom.phantom.PhantomBuffEngine.getInstance().checkBeforePull(phantom) != org.l2jmobius.gameserver.custom.phantom.PhantomBuffEngine.PullBlock.NONE)
+				{
+					return; // never pull unbuffed
+				}
 				phantom.setTarget(mob);
 				phantom.getAI().setIntentionAttack(mob);
 				return;
@@ -880,6 +884,10 @@ public final class PhantomTrainFarmer
 					return;
 				}
 			}
+		}
+		if (org.l2jmobius.gameserver.custom.phantom.PhantomBuffEngine.getInstance().checkBeforePull(phantom) != org.l2jmobius.gameserver.custom.phantom.PhantomBuffEngine.PullBlock.NONE)
+		{
+			return;
 		}
 		phantom.getAI().setIntentionAttack(nearest);
 	}

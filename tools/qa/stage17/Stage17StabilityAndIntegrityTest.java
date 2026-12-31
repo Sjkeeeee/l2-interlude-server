@@ -937,7 +937,7 @@ public class Stage17StabilityAndIntegrityTest
 		final Properties phantom = loadIni(dist.resolve("game/config/Custom/Phantom.ini"));
 		final boolean phantomReleaseOk = "True".equalsIgnoreCase(phantom.getProperty("Enabled", "").trim())
 			&& "60".equals(phantom.getProperty("AutoSpawnCount", "").trim())
-			&& "stage_living".equals(phantom.getProperty("PopulationPreset", "").trim())
+			&& "starter".equals(phantom.getProperty("PopulationPreset", "").trim())
 			&& "True".equalsIgnoreCase(phantom.getProperty("StrictX1Economy", "").trim());
 		final boolean grokEmpty = phantom.getProperty("GrokApiKey", "").trim().isEmpty();
 

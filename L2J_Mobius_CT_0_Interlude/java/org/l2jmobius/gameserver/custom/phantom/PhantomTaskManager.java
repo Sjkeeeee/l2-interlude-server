@@ -14,6 +14,7 @@ import org.l2jmobius.commons.threads.ThreadPool;
  */
 public final class PhantomTaskManager implements Runnable
 {
+	private long _nextBufferPairingAt;
 	private ScheduledFuture<?> _task;
 	private volatile boolean _running;
 	
@@ -46,6 +47,11 @@ public final class PhantomTaskManager implements Runnable
 		{
 			final long now = System.currentTimeMillis();
 			PhantomLodManager.getInstance().refreshIfStale(now, 1500L);
+			if (now >= _nextBufferPairingAt)
+			{
+				_nextBufferPairingAt = now + 15_000L;
+				PhantomBuffEngine.getInstance().assignBuffers(now);
+			}
 			for (PhantomBrain brain : PhantomManager.getInstance().getActive())
 			{
 				if (now >= brain._nextThink)

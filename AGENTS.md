@@ -21,7 +21,7 @@ that cite retail. Mobius defaults are not the reference when they differ.
 - `tools/` : test tools (questbot, swarm, livecheck, phantomtest, ...).
 
 ## Current defaults (do not change unless a plan item says so)
-- Phantoms: release defaults are `Enabled = True`, `AutoSpawnCount = 60`, `PopulationPreset = stage_living`, `StrictX1Economy = True`. Tests that require an empty world set `Enabled = False` only in their isolated copy.
+- Phantoms: release defaults are `Enabled = True`, `AutoSpawnCount = 60`, `PopulationPreset = starter`, `StrictX1Economy = True`. Tests that require an empty world set `Enabled = False` only in their isolated copy.
 - Server stage: `config/Custom/ServerStage.ini` `StartStage = D` (stages D,C,B,A,S: level caps and grade locks).
 - Rates: retail **x1**. Presets x3/x7 exist and are applied only by the owner with `apply_preset`.
 - Grok chat for phantoms: `GrokApiKey` is empty and must stay empty in git; `ChatBrain = template`.
