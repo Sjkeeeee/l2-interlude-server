@@ -1,0 +1,1036 @@
+section,line,provider,skill_id,skill_level,item_id,level_from,level_text,warrior,archer,mage,tank,abnormal
+buffer,Prophet → Hierophant,HumanMystic,1216,1,,1,1.0,только сам,только сам,только сам,только сам,—
+buffer,Prophet → Hierophant,HumanMystic,1011,1,1152,7,7.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,Prophet → Hierophant,HumanMystic,1011,2,,7,7.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,Prophet → Hierophant,HumanMystic,1011,3,,7,7.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,Prophet → Hierophant,HumanMystic,1040,1,1058,7,7.0,желательно,желательно,желательно,обязательно,PD_UP
+buffer,Prophet → Hierophant,HumanMystic,1068,1,1048,7,7.0,обязательно,обязательно,пропустить,желательно,PA_UP
+buffer,Prophet → Hierophant,HumanMystic,1011,4,,14,14.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,Prophet → Hierophant,HumanMystic,1011,5,,14,14.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,Prophet → Hierophant,HumanMystic,1011,6,,14,14.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,Prophet → Hierophant,HumanMystic,1015,1,1050,14,14.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,Prophet → Hierophant,HumanMystic,1015,2,,14,14.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,Prophet → Hierophant,HumanMystic,1015,3,,14,14.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,Prophet → Hierophant,HumanMystic,1027,1,1054,14,14.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,Prophet → Hierophant,HumanMystic,1027,2,,14,14.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,Prophet → Hierophant,HumanMystic,1027,3,,14,14.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,Prophet → Hierophant,Cleric,1011,7,,20,20.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,Prophet → Hierophant,Cleric,1011,8,,20,20.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,Prophet → Hierophant,Cleric,1011,9,,20,20.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,Prophet → Hierophant,Cleric,1015,4,,20,20.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,Prophet → Hierophant,Cleric,1015,5,,20,20.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,Prophet → Hierophant,Cleric,1015,6,,20,20.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,Prophet → Hierophant,Cleric,1016,1,1514,20,20.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,Prophet → Hierophant,Cleric,1027,4,,20,20.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,Prophet → Hierophant,Cleric,1027,5,,20,20.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,Prophet → Hierophant,Cleric,1027,6,,20,20.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,Prophet → Hierophant,Cleric,1068,2,,20,20.0,обязательно,обязательно,пропустить,желательно,PA_UP
+buffer,Prophet → Hierophant,Cleric,1073,1,1515,20,20.0,ситуативно,ситуативно,ситуативно,ситуативно,MAX_BREATH_UP
+buffer,Prophet → Hierophant,Cleric,1078,1,1399,20,20.0,пропустить,пропустить,желательно,ситуативно,CANCEL_PROB_DOWN
+buffer,Prophet → Hierophant,Cleric,1085,1,1401,20,20.0,пропустить,пропустить,обязательно,ситуативно,CASTING_TIME_DOWN
+buffer,Prophet → Hierophant,Cleric,1204,1,1098,20,20.0,обязательно,обязательно,обязательно,обязательно,SPEED_UP
+buffer,Prophet → Hierophant,Cleric,1011,10,,25,25.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,Prophet → Hierophant,Cleric,1011,11,,25,25.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,Prophet → Hierophant,Cleric,1011,12,,25,25.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,Prophet → Hierophant,Cleric,1015,7,,25,25.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,Prophet → Hierophant,Cleric,1015,8,,25,25.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,Prophet → Hierophant,Cleric,1015,9,,25,25.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,Prophet → Hierophant,Cleric,1027,7,,25,25.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,Prophet → Hierophant,Cleric,1027,8,,25,25.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,Prophet → Hierophant,Cleric,1027,9,,25,25.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,Prophet → Hierophant,Cleric,1035,1,1388,25,25.0,желательно,желательно,желательно,обязательно,RESIST_DERANGEMENT
+buffer,Prophet → Hierophant,Cleric,1040,2,,25,25.0,желательно,желательно,желательно,обязательно,PD_UP
+buffer,Prophet → Hierophant,Cleric,1043,1,1389,25,25.0,ситуативно,ситуативно,ситуативно,ситуативно,HOLY_ATTACK
+buffer,Prophet → Hierophant,Cleric,1077,1,1398,25,25.0,обязательно,обязательно,пропустить,желательно,CRITICAL_PROB_UP
+buffer,Prophet → Hierophant,Cleric,1011,13,,30,30.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,Prophet → Hierophant,Cleric,1011,14,,30,30.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,Prophet → Hierophant,Cleric,1011,15,,30,30.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,Prophet → Hierophant,Cleric,1015,10,,30,30.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,Prophet → Hierophant,Cleric,1015,11,,30,30.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,Prophet → Hierophant,Cleric,1015,12,,30,30.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,Prophet → Hierophant,Cleric,1016,2,,30,30.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,Prophet → Hierophant,Cleric,1027,10,,30,30.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,Prophet → Hierophant,Cleric,1027,11,,30,30.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,Prophet → Hierophant,Cleric,1027,12,,30,30.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,Prophet → Hierophant,Cleric,1078,2,,30,30.0,пропустить,пропустить,желательно,ситуативно,CANCEL_PROB_DOWN
+buffer,Prophet → Hierophant,Cleric,1191,1,1414,30,30.0,ситуативно,ситуативно,ситуативно,ситуативно,ARMOR_FIRE
+buffer,Prophet → Hierophant,Cleric,1204,2,,30,30.0,обязательно,обязательно,обязательно,обязательно,SPEED_UP
+buffer,Prophet → Hierophant,Cleric,1011,16,,35,35.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,Prophet → Hierophant,Cleric,1011,17,,35,35.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,Prophet → Hierophant,Cleric,1011,18,,35,35.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,Prophet → Hierophant,Cleric,1015,13,,35,35.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,Prophet → Hierophant,Cleric,1015,14,,35,35.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,Prophet → Hierophant,Cleric,1015,15,,35,35.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,Prophet → Hierophant,Cleric,1027,13,,35,35.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,Prophet → Hierophant,Cleric,1027,14,,35,35.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,Prophet → Hierophant,Cleric,1027,15,,35,35.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,Prophet → Hierophant,Cleric,1044,1,1390,35,35.0,желательно,желательно,желательно,обязательно,HP_REGEN_UP
+buffer,Prophet → Hierophant,Cleric,1062,1,1392,35,35.0,ситуативно,ситуативно,ситуативно,ситуативно,BERSERKER
+buffer,Prophet → Hierophant,Cleric,1085,2,,35,35.0,пропустить,пропустить,обязательно,ситуативно,CASTING_TIME_DOWN
+buffer,Prophet → Hierophant,Prophet,1032,1,3094,40,40.0,ситуативно,ситуативно,ситуативно,ситуативно,RESIST_BLEEDING
+buffer,Prophet → Hierophant,Prophet,1035,2,,40,40.0,желательно,желательно,желательно,обязательно,RESIST_DERANGEMENT
+buffer,Prophet → Hierophant,Prophet,1068,3,,40,40.0,обязательно,обязательно,пропустить,желательно,PA_UP
+buffer,Prophet → Hierophant,Prophet,1191,2,,40,40.0,ситуативно,ситуативно,ситуативно,ситуативно,ARMOR_FIRE
+buffer,Prophet → Hierophant,Prophet,1240,1,3100,40,40.0,желательно,желательно,пропустить,желательно,HIT_UP
+buffer,Prophet → Hierophant,Prophet,1242,1,3101,40,40.0,обязательно,обязательно,пропустить,желательно,CRITICAL_DMG_UP
+buffer,Prophet → Hierophant,Prophet,1243,1,3102,40,40.0,ситуативно,ситуативно,ситуативно,ситуативно,SHIELD_PROB_UP
+buffer,Prophet → Hierophant,Prophet,1036,1,3095,44,44.0,желательно,желательно,желательно,обязательно,MD_UP
+buffer,Prophet → Hierophant,Prophet,1040,3,,44,44.0,желательно,желательно,желательно,обязательно,PD_UP
+buffer,Prophet → Hierophant,Prophet,1045,1,3096,44,44.0,желательно,желательно,желательно,обязательно,MAX_HP_UP
+buffer,Prophet → Hierophant,Prophet,1048,1,3097,44,44.0,пропустить,пропустить,желательно,ситуативно,MAX_MP_UP
+buffer,Prophet → Hierophant,Prophet,1077,2,,44,44.0,обязательно,обязательно,пропустить,желательно,CRITICAL_PROB_UP
+buffer,Prophet → Hierophant,Prophet,1078,3,,44,44.0,пропустить,пропустить,желательно,ситуативно,CANCEL_PROB_DOWN
+buffer,Prophet → Hierophant,Prophet,1086,1,3099,44,44.0,обязательно,обязательно,пропустить,желательно,ATTACK_TIME_DOWN
+buffer,Prophet → Hierophant,Prophet,1191,3,,44,44.0,ситуативно,ситуативно,ситуативно,ситуативно,ARMOR_FIRE
+buffer,Prophet → Hierophant,Prophet,1032,2,,48,48.0,ситуативно,ситуативно,ситуативно,ситуативно,RESIST_BLEEDING
+buffer,Prophet → Hierophant,Prophet,1035,3,,48,48.0,желательно,желательно,желательно,обязательно,RESIST_DERANGEMENT
+buffer,Prophet → Hierophant,Prophet,1044,2,,48,48.0,желательно,желательно,желательно,обязательно,HP_REGEN_UP
+buffer,Prophet → Hierophant,Prophet,1045,2,,48,48.0,желательно,желательно,желательно,обязательно,MAX_HP_UP
+buffer,Prophet → Hierophant,Prophet,1048,2,,48,48.0,пропустить,пропустить,желательно,ситуативно,MAX_MP_UP
+buffer,Prophet → Hierophant,Prophet,1085,3,,48,48.0,пропустить,пропустить,обязательно,ситуативно,CASTING_TIME_DOWN
+buffer,Prophet → Hierophant,Prophet,1240,2,,48,48.0,желательно,желательно,пропустить,желательно,HIT_UP
+buffer,Prophet → Hierophant,Prophet,1242,2,,48,48.0,обязательно,обязательно,пропустить,желательно,CRITICAL_DMG_UP
+buffer,Prophet → Hierophant,Prophet,1243,2,,48,48.0,ситуативно,ситуативно,ситуативно,ситуативно,SHIELD_PROB_UP
+buffer,Prophet → Hierophant,Prophet,1036,2,,52,52.0,желательно,желательно,желательно,обязательно,MD_UP
+buffer,Prophet → Hierophant,Prophet,1045,3,,52,52.0,желательно,желательно,желательно,обязательно,MAX_HP_UP
+buffer,Prophet → Hierophant,Prophet,1048,3,,52,52.0,пропустить,пропустить,желательно,ситуативно,MAX_MP_UP
+buffer,Prophet → Hierophant,Prophet,1062,2,,52,52.0,ситуативно,ситуативно,ситуативно,ситуативно,BERSERKER
+buffer,Prophet → Hierophant,Prophet,1073,2,,52,52.0,ситуативно,ситуативно,ситуативно,ситуативно,MAX_BREATH_UP
+buffer,Prophet → Hierophant,Prophet,1077,3,,52,52.0,обязательно,обязательно,пропустить,желательно,CRITICAL_PROB_UP
+buffer,Prophet → Hierophant,Prophet,1078,4,,52,52.0,пропустить,пропустить,желательно,ситуативно,CANCEL_PROB_DOWN
+buffer,Prophet → Hierophant,Prophet,1086,2,,52,52.0,обязательно,обязательно,пропустить,желательно,ATTACK_TIME_DOWN
+buffer,Prophet → Hierophant,Prophet,1032,3,,56,56.0,ситуативно,ситуативно,ситуативно,ситуативно,RESIST_BLEEDING
+buffer,Prophet → Hierophant,Prophet,1035,4,,56,56.0,желательно,желательно,желательно,обязательно,RESIST_DERANGEMENT
+buffer,Prophet → Hierophant,Prophet,1044,3,,56,56.0,желательно,желательно,желательно,обязательно,HP_REGEN_UP
+buffer,Prophet → Hierophant,Prophet,1045,4,,56,56.0,желательно,желательно,желательно,обязательно,MAX_HP_UP
+buffer,Prophet → Hierophant,Prophet,1048,4,,56,56.0,пропустить,пропустить,желательно,ситуативно,MAX_MP_UP
+buffer,Prophet → Hierophant,Prophet,1240,3,,56,56.0,желательно,желательно,пропустить,желательно,HIT_UP
+buffer,Prophet → Hierophant,Prophet,1242,3,,56,56.0,обязательно,обязательно,пропустить,желательно,CRITICAL_DMG_UP
+buffer,Prophet → Hierophant,Prophet,1243,3,,56,56.0,ситуативно,ситуативно,ситуативно,ситуативно,SHIELD_PROB_UP
+buffer,Prophet → Hierophant,Prophet,1182,1,1412,58,58.0,ситуативно,ситуативно,ситуативно,ситуативно,ARMOR_WATER
+buffer,Prophet → Hierophant,Prophet,1189,1,1413,58,58.0,ситуативно,ситуативно,ситуативно,ситуативно,ARMOR_WIND
+buffer,Prophet → Hierophant,Prophet,1388,1,8388,58,58.0,желательно,желательно,пропустить,желательно,PA_PD_UP
+buffer,Prophet → Hierophant,Prophet,1389,1,8389,58,58.0,ситуативно,ситуативно,ситуативно,ситуативно,PA_PD_UP
+buffer,Prophet → Hierophant,Prophet,1392,1,8392,58,58.0,ситуативно,ситуативно,ситуативно,ситуативно,ARMOR_HOLY
+buffer,Prophet → Hierophant,Prophet,1393,1,8393,58,58.0,ситуативно,ситуативно,ситуативно,ситуативно,ARMOR_UNHOLY
+buffer,Prophet → Hierophant,Prophet,1033,1,1387,60,60.0,ситуативно,ситуативно,ситуативно,ситуативно,RESIST_POISON
+buffer,Prophet → Hierophant,Prophet,1078,5,,60,60.0,пропустить,пропустить,желательно,ситуативно,CANCEL_PROB_DOWN
+buffer,Prophet → Hierophant,Prophet,1048,5,,62,62.0,пропустить,пропустить,желательно,ситуативно,MAX_MP_UP
+buffer,Prophet → Hierophant,Prophet,1182,2,,62,62.0,ситуативно,ситуативно,ситуативно,ситуативно,ARMOR_WATER
+buffer,Prophet → Hierophant,Prophet,1189,2,,62,62.0,ситуативно,ситуативно,ситуативно,ситуативно,ARMOR_WIND
+buffer,Prophet → Hierophant,Prophet,1033,2,,64,64.0,ситуативно,ситуативно,ситуативно,ситуативно,RESIST_POISON
+buffer,Prophet → Hierophant,Prophet,1045,5,,64,64.0,желательно,желательно,желательно,обязательно,MAX_HP_UP
+buffer,Prophet → Hierophant,Prophet,1182,3,,66,66.0,ситуативно,ситуативно,ситуативно,ситуативно,ARMOR_WATER
+buffer,Prophet → Hierophant,Prophet,1189,3,,66,66.0,ситуативно,ситуативно,ситуативно,ситуативно,ARMOR_WIND
+buffer,Prophet → Hierophant,Prophet,1388,2,,66,66.0,желательно,желательно,пропустить,желательно,PA_PD_UP
+buffer,Prophet → Hierophant,Prophet,1389,2,,66,66.0,ситуативно,ситуативно,ситуативно,ситуативно,PA_PD_UP
+buffer,Prophet → Hierophant,Prophet,1392,2,,66,66.0,ситуативно,ситуативно,ситуативно,ситуативно,ARMOR_HOLY
+buffer,Prophet → Hierophant,Prophet,1393,2,,66,66.0,ситуативно,ситуативно,ситуативно,ситуативно,ARMOR_UNHOLY
+buffer,Prophet → Hierophant,Prophet,1033,3,,68,68.0,ситуативно,ситуативно,ситуативно,ситуативно,RESIST_POISON
+buffer,Prophet → Hierophant,Prophet,1078,6,,68,68.0,пропустить,пропустить,желательно,ситуативно,CANCEL_PROB_DOWN
+buffer,Prophet → Hierophant,Prophet,1048,6,,70,70.0,пропустить,пропустить,желательно,ситуативно,MAX_MP_UP
+buffer,Prophet → Hierophant,Prophet,1045,6,,72,72.0,желательно,желательно,желательно,обязательно,MAX_HP_UP
+buffer,Prophet → Hierophant,Prophet,1388,3,,74,74.0,желательно,желательно,пропустить,желательно,PA_PD_UP
+buffer,Prophet → Hierophant,Prophet,1389,3,,74,74.0,ситуативно,ситуативно,ситуативно,ситуативно,PA_PD_UP
+buffer,Prophet → Hierophant,Prophet,1392,3,,74,74.0,ситуативно,ситуативно,ситуативно,ситуативно,ARMOR_HOLY
+buffer,Prophet → Hierophant,Prophet,1393,3,,74,74.0,ситуативно,ситуативно,ситуативно,ситуативно,ARMOR_UNHOLY
+buffer,Prophet → Hierophant,Hierophant,1352,1,7662,76,76.0,ситуативно,ситуативно,ситуативно,ситуативно,MD_UP_ATTR
+buffer,Prophet → Hierophant,Hierophant,336,1,,78,78.0,только сам,только сам,только сам,только сам,—
+buffer,Prophet → Hierophant,Hierophant,1356,1,7666,78,78.0,пропустить,пропустить,желательно,ситуативно,MULTI_BUFF
+buffer,Prophet → Hierophant,Hierophant,1411,1,8883,79,79.0,ситуативно,ситуативно,ситуативно,ситуативно,ABNORMAL_INVINCIBILITY
+buffer,ShillienElder → ShillienSaint,DarkMystic,1216,1,,1,1.0,только сам,только сам,только сам,только сам,—
+buffer,ShillienElder → ShillienSaint,DarkMystic,1011,1,1152,7,7.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ShillienElder → ShillienSaint,DarkMystic,1011,2,,7,7.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ShillienElder → ShillienSaint,DarkMystic,1011,3,,7,7.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ShillienElder → ShillienSaint,DarkMystic,1040,1,1058,7,7.0,желательно,желательно,желательно,обязательно,PD_UP
+buffer,ShillienElder → ShillienSaint,DarkMystic,1068,1,1048,7,7.0,обязательно,обязательно,пропустить,желательно,PA_UP
+buffer,ShillienElder → ShillienSaint,DarkMystic,1011,4,,14,14.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ShillienElder → ShillienSaint,DarkMystic,1011,5,,14,14.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ShillienElder → ShillienSaint,DarkMystic,1011,6,,14,14.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ShillienElder → ShillienSaint,DarkMystic,1015,1,1050,14,14.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ShillienElder → ShillienSaint,DarkMystic,1015,2,,14,14.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ShillienElder → ShillienSaint,DarkMystic,1015,3,,14,14.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ShillienElder → ShillienSaint,DarkMystic,1027,1,1054,14,14.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ShillienElder → ShillienSaint,DarkMystic,1027,2,,14,14.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ShillienElder → ShillienSaint,DarkMystic,1027,3,,14,14.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ShillienElder → ShillienSaint,ShillienOracle,1011,7,,20,20.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ShillienElder → ShillienSaint,ShillienOracle,1011,8,,20,20.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ShillienElder → ShillienSaint,ShillienOracle,1011,9,,20,20.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ShillienElder → ShillienSaint,ShillienOracle,1015,4,,20,20.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ShillienElder → ShillienSaint,ShillienOracle,1015,5,,20,20.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ShillienElder → ShillienSaint,ShillienOracle,1015,6,,20,20.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ShillienElder → ShillienSaint,ShillienOracle,1016,1,1514,20,20.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ShillienElder → ShillienSaint,ShillienOracle,1027,4,,20,20.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ShillienElder → ShillienSaint,ShillienOracle,1027,5,,20,20.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ShillienElder → ShillienSaint,ShillienOracle,1027,6,,20,20.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ShillienElder → ShillienSaint,ShillienOracle,1068,2,,20,20.0,обязательно,обязательно,пропустить,желательно,PA_UP
+buffer,ShillienElder → ShillienSaint,ShillienOracle,1073,1,1515,20,20.0,ситуативно,ситуативно,ситуативно,ситуативно,MAX_BREATH_UP
+buffer,ShillienElder → ShillienSaint,ShillienOracle,1078,1,1399,20,20.0,пропустить,пропустить,желательно,ситуативно,CANCEL_PROB_DOWN
+buffer,ShillienElder → ShillienSaint,ShillienOracle,1204,1,1098,20,20.0,обязательно,обязательно,обязательно,обязательно,SPEED_UP
+buffer,ShillienElder → ShillienSaint,ShillienOracle,1011,10,,25,25.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ShillienElder → ShillienSaint,ShillienOracle,1011,11,,25,25.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ShillienElder → ShillienSaint,ShillienOracle,1011,12,,25,25.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ShillienElder → ShillienSaint,ShillienOracle,1015,7,,25,25.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ShillienElder → ShillienSaint,ShillienOracle,1015,8,,25,25.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ShillienElder → ShillienSaint,ShillienOracle,1015,9,,25,25.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ShillienElder → ShillienSaint,ShillienOracle,1027,7,,25,25.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ShillienElder → ShillienSaint,ShillienOracle,1027,8,,25,25.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ShillienElder → ShillienSaint,ShillienOracle,1027,9,,25,25.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ShillienElder → ShillienSaint,ShillienOracle,1035,1,1388,25,25.0,желательно,желательно,желательно,обязательно,RESIST_DERANGEMENT
+buffer,ShillienElder → ShillienSaint,ShillienOracle,1040,2,,25,25.0,желательно,желательно,желательно,обязательно,PD_UP
+buffer,ShillienElder → ShillienSaint,ShillienOracle,1059,1,1391,25,25.0,пропустить,пропустить,обязательно,ситуативно,MA_UP
+buffer,ShillienElder → ShillienSaint,ShillienOracle,1077,1,1398,25,25.0,обязательно,обязательно,пропустить,желательно,CRITICAL_PROB_UP
+buffer,ShillienElder → ShillienSaint,ShillienOracle,1011,13,,30,30.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ShillienElder → ShillienSaint,ShillienOracle,1011,14,,30,30.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ShillienElder → ShillienSaint,ShillienOracle,1011,15,,30,30.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ShillienElder → ShillienSaint,ShillienOracle,1013,1,1385,30,30.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ShillienElder → ShillienSaint,ShillienOracle,1013,2,,30,30.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ShillienElder → ShillienSaint,ShillienOracle,1015,10,,30,30.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ShillienElder → ShillienSaint,ShillienOracle,1015,11,,30,30.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ShillienElder → ShillienSaint,ShillienOracle,1015,12,,30,30.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ShillienElder → ShillienSaint,ShillienOracle,1016,2,,30,30.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ShillienElder → ShillienSaint,ShillienOracle,1027,10,,30,30.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ShillienElder → ShillienSaint,ShillienOracle,1027,11,,30,30.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ShillienElder → ShillienSaint,ShillienOracle,1027,12,,30,30.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ShillienElder → ShillienSaint,ShillienOracle,1078,2,,30,30.0,пропустить,пропустить,желательно,ситуативно,CANCEL_PROB_DOWN
+buffer,ShillienElder → ShillienSaint,ShillienOracle,1204,2,,30,30.0,обязательно,обязательно,обязательно,обязательно,SPEED_UP
+buffer,ShillienElder → ShillienSaint,ShillienOracle,1268,1,4910,30,30.0,обязательно,пропустить для лука,пропустить,желательно,VAMPIRIC_ATTACK
+buffer,ShillienElder → ShillienSaint,ShillienOracle,1011,16,,35,35.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ShillienElder → ShillienSaint,ShillienOracle,1011,17,,35,35.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ShillienElder → ShillienSaint,ShillienOracle,1011,18,,35,35.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ShillienElder → ShillienSaint,ShillienOracle,1013,3,,35,35.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ShillienElder → ShillienSaint,ShillienOracle,1013,4,,35,35.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ShillienElder → ShillienSaint,ShillienOracle,1015,13,,35,35.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ShillienElder → ShillienSaint,ShillienOracle,1015,14,,35,35.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ShillienElder → ShillienSaint,ShillienOracle,1015,15,,35,35.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ShillienElder → ShillienSaint,ShillienOracle,1027,13,,35,35.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ShillienElder → ShillienSaint,ShillienOracle,1027,14,,35,35.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ShillienElder → ShillienSaint,ShillienOracle,1027,15,,35,35.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ShillienElder → ShillienSaint,ShillienOracle,1189,1,1413,35,35.0,ситуативно,ситуативно,ситуативно,ситуативно,ARMOR_WIND
+buffer,ShillienElder → ShillienSaint,ShillienElder,1013,5,,40,40.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ShillienElder → ShillienSaint,ShillienElder,1013,6,,40,40.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ShillienElder → ShillienSaint,ShillienElder,1035,2,,40,40.0,желательно,желательно,желательно,обязательно,RESIST_DERANGEMENT
+buffer,ShillienElder → ShillienSaint,ShillienElder,1068,3,,40,40.0,обязательно,обязательно,пропустить,желательно,PA_UP
+buffer,ShillienElder → ShillienSaint,ShillienElder,1189,2,,40,40.0,ситуативно,ситуативно,ситуативно,ситуативно,ARMOR_WIND
+buffer,ShillienElder → ShillienSaint,ShillienElder,1240,1,3100,40,40.0,желательно,желательно,пропустить,желательно,HIT_UP
+buffer,ShillienElder → ShillienSaint,ShillienElder,1242,1,3101,40,40.0,обязательно,обязательно,пропустить,желательно,CRITICAL_DMG_UP
+buffer,ShillienElder → ShillienSaint,ShillienElder,1013,7,,44,44.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ShillienElder → ShillienSaint,ShillienElder,1013,8,,44,44.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ShillienElder → ShillienSaint,ShillienElder,1040,3,,44,44.0,желательно,желательно,желательно,обязательно,PD_UP
+buffer,ShillienElder → ShillienSaint,ShillienElder,1059,2,,44,44.0,пропустить,пропустить,обязательно,ситуативно,MA_UP
+buffer,ShillienElder → ShillienSaint,ShillienElder,1077,2,,44,44.0,обязательно,обязательно,пропустить,желательно,CRITICAL_PROB_UP
+buffer,ShillienElder → ShillienSaint,ShillienElder,1078,3,,44,44.0,пропустить,пропустить,желательно,ситуативно,CANCEL_PROB_DOWN
+buffer,ShillienElder → ShillienSaint,ShillienElder,1189,3,,44,44.0,ситуативно,ситуативно,ситуативно,ситуативно,ARMOR_WIND
+buffer,ShillienElder → ShillienSaint,ShillienElder,1268,2,,44,44.0,обязательно,пропустить для лука,пропустить,желательно,VAMPIRIC_ATTACK
+buffer,ShillienElder → ShillienSaint,ShillienElder,1013,9,,48,48.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ShillienElder → ShillienSaint,ShillienElder,1013,10,,48,48.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ShillienElder → ShillienSaint,ShillienElder,1035,3,,48,48.0,желательно,желательно,желательно,обязательно,RESIST_DERANGEMENT
+buffer,ShillienElder → ShillienSaint,ShillienElder,1217,1,3429,48,48.0,поддержка,поддержка,поддержка,поддержка,LIFE_FORCE_OTHERS
+buffer,ShillienElder → ShillienSaint,ShillienElder,1217,2,,48,48.0,поддержка,поддержка,поддержка,поддержка,LIFE_FORCE_OTHERS
+buffer,ShillienElder → ShillienSaint,ShillienElder,1217,3,,48,48.0,поддержка,поддержка,поддержка,поддержка,LIFE_FORCE_OTHERS
+buffer,ShillienElder → ShillienSaint,ShillienElder,1219,1,3431,48,48.0,поддержка,поддержка,поддержка,поддержка,LIFE_FORCE_OTHERS
+buffer,ShillienElder → ShillienSaint,ShillienElder,1219,2,,48,48.0,поддержка,поддержка,поддержка,поддержка,LIFE_FORCE_OTHERS
+buffer,ShillienElder → ShillienSaint,ShillienElder,1219,3,,48,48.0,поддержка,поддержка,поддержка,поддержка,LIFE_FORCE_OTHERS
+buffer,ShillienElder → ShillienSaint,ShillienElder,1240,2,,48,48.0,желательно,желательно,пропустить,желательно,HIT_UP
+buffer,ShillienElder → ShillienSaint,ShillienElder,1242,2,,48,48.0,обязательно,обязательно,пропустить,желательно,CRITICAL_DMG_UP
+buffer,ShillienElder → ShillienSaint,ShillienElder,1013,11,,52,52.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ShillienElder → ShillienSaint,ShillienElder,1013,12,,52,52.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ShillienElder → ShillienSaint,ShillienElder,1059,3,,52,52.0,пропустить,пропустить,обязательно,ситуативно,MA_UP
+buffer,ShillienElder → ShillienSaint,ShillienElder,1073,2,,52,52.0,ситуативно,ситуативно,ситуативно,ситуативно,MAX_BREATH_UP
+buffer,ShillienElder → ShillienSaint,ShillienElder,1077,3,,52,52.0,обязательно,обязательно,пропустить,желательно,CRITICAL_PROB_UP
+buffer,ShillienElder → ShillienSaint,ShillienElder,1078,4,,52,52.0,пропустить,пропустить,желательно,ситуативно,CANCEL_PROB_DOWN
+buffer,ShillienElder → ShillienSaint,ShillienElder,1217,4,,52,52.0,поддержка,поддержка,поддержка,поддержка,LIFE_FORCE_OTHERS
+buffer,ShillienElder → ShillienSaint,ShillienElder,1217,5,,52,52.0,поддержка,поддержка,поддержка,поддержка,LIFE_FORCE_OTHERS
+buffer,ShillienElder → ShillienSaint,ShillienElder,1217,6,,52,52.0,поддержка,поддержка,поддержка,поддержка,LIFE_FORCE_OTHERS
+buffer,ShillienElder → ShillienSaint,ShillienElder,1219,4,,52,52.0,поддержка,поддержка,поддержка,поддержка,LIFE_FORCE_OTHERS
+buffer,ShillienElder → ShillienSaint,ShillienElder,1219,5,,52,52.0,поддержка,поддержка,поддержка,поддержка,LIFE_FORCE_OTHERS
+buffer,ShillienElder → ShillienSaint,ShillienElder,1219,6,,52,52.0,поддержка,поддержка,поддержка,поддержка,LIFE_FORCE_OTHERS
+buffer,ShillienElder → ShillienSaint,ShillienElder,1013,13,,56,56.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ShillienElder → ShillienSaint,ShillienElder,1013,14,,56,56.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ShillienElder → ShillienSaint,ShillienElder,1035,4,,56,56.0,желательно,желательно,желательно,обязательно,RESIST_DERANGEMENT
+buffer,ShillienElder → ShillienSaint,ShillienElder,1217,7,,56,56.0,поддержка,поддержка,поддержка,поддержка,LIFE_FORCE_OTHERS
+buffer,ShillienElder → ShillienSaint,ShillienElder,1217,8,,56,56.0,поддержка,поддержка,поддержка,поддержка,LIFE_FORCE_OTHERS
+buffer,ShillienElder → ShillienSaint,ShillienElder,1217,9,,56,56.0,поддержка,поддержка,поддержка,поддержка,LIFE_FORCE_OTHERS
+buffer,ShillienElder → ShillienSaint,ShillienElder,1219,7,,56,56.0,поддержка,поддержка,поддержка,поддержка,LIFE_FORCE_OTHERS
+buffer,ShillienElder → ShillienSaint,ShillienElder,1219,8,,56,56.0,поддержка,поддержка,поддержка,поддержка,LIFE_FORCE_OTHERS
+buffer,ShillienElder → ShillienSaint,ShillienElder,1219,9,,56,56.0,поддержка,поддержка,поддержка,поддержка,LIFE_FORCE_OTHERS
+buffer,ShillienElder → ShillienSaint,ShillienElder,1240,3,,56,56.0,желательно,желательно,пропустить,желательно,HIT_UP
+buffer,ShillienElder → ShillienSaint,ShillienElder,1242,3,,56,56.0,обязательно,обязательно,пропустить,желательно,CRITICAL_DMG_UP
+buffer,ShillienElder → ShillienSaint,ShillienElder,1430,1,8946,56,56.0,только сам,только сам,только сам,только сам,FORCE_MEDITATION
+buffer,ShillienElder → ShillienSaint,ShillienElder,1013,15,,58,58.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ShillienElder → ShillienSaint,ShillienElder,1013,16,,58,58.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ShillienElder → ShillienSaint,ShillienElder,1217,10,,58,58.0,поддержка,поддержка,поддержка,поддержка,LIFE_FORCE_OTHERS
+buffer,ShillienElder → ShillienSaint,ShillienElder,1217,11,,58,58.0,поддержка,поддержка,поддержка,поддержка,LIFE_FORCE_OTHERS
+buffer,ShillienElder → ShillienSaint,ShillienElder,1217,12,,58,58.0,поддержка,поддержка,поддержка,поддержка,LIFE_FORCE_OTHERS
+buffer,ShillienElder → ShillienSaint,ShillienElder,1219,10,,58,58.0,поддержка,поддержка,поддержка,поддержка,LIFE_FORCE_OTHERS
+buffer,ShillienElder → ShillienSaint,ShillienElder,1219,11,,58,58.0,поддержка,поддержка,поддержка,поддержка,LIFE_FORCE_OTHERS
+buffer,ShillienElder → ShillienSaint,ShillienElder,1219,12,,58,58.0,поддержка,поддержка,поддержка,поддержка,LIFE_FORCE_OTHERS
+buffer,ShillienElder → ShillienSaint,ShillienElder,1268,3,,58,58.0,обязательно,пропустить для лука,пропустить,желательно,VAMPIRIC_ATTACK
+buffer,ShillienElder → ShillienSaint,ShillienElder,1392,1,8392,58,58.0,ситуативно,ситуативно,ситуативно,ситуативно,ARMOR_HOLY
+buffer,ShillienElder → ShillienSaint,ShillienElder,1013,17,,60,60.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ShillienElder → ShillienSaint,ShillienElder,1013,18,,60,60.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ShillienElder → ShillienSaint,ShillienElder,1078,5,,60,60.0,пропустить,пропустить,желательно,ситуативно,CANCEL_PROB_DOWN
+buffer,ShillienElder → ShillienSaint,ShillienElder,1217,13,,60,60.0,поддержка,поддержка,поддержка,поддержка,LIFE_FORCE_OTHERS
+buffer,ShillienElder → ShillienSaint,ShillienElder,1217,14,,60,60.0,поддержка,поддержка,поддержка,поддержка,LIFE_FORCE_OTHERS
+buffer,ShillienElder → ShillienSaint,ShillienElder,1217,15,,60,60.0,поддержка,поддержка,поддержка,поддержка,LIFE_FORCE_OTHERS
+buffer,ShillienElder → ShillienSaint,ShillienElder,1219,13,,60,60.0,поддержка,поддержка,поддержка,поддержка,LIFE_FORCE_OTHERS
+buffer,ShillienElder → ShillienSaint,ShillienElder,1219,14,,60,60.0,поддержка,поддержка,поддержка,поддержка,LIFE_FORCE_OTHERS
+buffer,ShillienElder → ShillienSaint,ShillienElder,1219,15,,60,60.0,поддержка,поддержка,поддержка,поддержка,LIFE_FORCE_OTHERS
+buffer,ShillienElder → ShillienSaint,ShillienElder,1430,2,,60,60.0,только сам,только сам,только сам,только сам,FORCE_MEDITATION
+buffer,ShillienElder → ShillienSaint,ShillienElder,1013,19,,62,62.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ShillienElder → ShillienSaint,ShillienElder,1013,20,,62,62.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ShillienElder → ShillienSaint,ShillienElder,1217,16,,62,62.0,поддержка,поддержка,поддержка,поддержка,LIFE_FORCE_OTHERS
+buffer,ShillienElder → ShillienSaint,ShillienElder,1217,17,,62,62.0,поддержка,поддержка,поддержка,поддержка,LIFE_FORCE_OTHERS
+buffer,ShillienElder → ShillienSaint,ShillienElder,1219,16,,62,62.0,поддержка,поддержка,поддержка,поддержка,LIFE_FORCE_OTHERS
+buffer,ShillienElder → ShillienSaint,ShillienElder,1219,17,,62,62.0,поддержка,поддержка,поддержка,поддержка,LIFE_FORCE_OTHERS
+buffer,ShillienElder → ShillienSaint,ShillienElder,1303,1,5815,62,62.0,пропустить,пропустить,желательно,ситуативно,MAGIC_CRITICAL_UP
+buffer,ShillienElder → ShillienSaint,ShillienElder,1013,21,,64,64.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ShillienElder → ShillienSaint,ShillienElder,1013,22,,64,64.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ShillienElder → ShillienSaint,ShillienElder,1217,18,,64,64.0,поддержка,поддержка,поддержка,поддержка,LIFE_FORCE_OTHERS
+buffer,ShillienElder → ShillienSaint,ShillienElder,1217,19,,64,64.0,поддержка,поддержка,поддержка,поддержка,LIFE_FORCE_OTHERS
+buffer,ShillienElder → ShillienSaint,ShillienElder,1219,18,,64,64.0,поддержка,поддержка,поддержка,поддержка,LIFE_FORCE_OTHERS
+buffer,ShillienElder → ShillienSaint,ShillienElder,1219,19,,64,64.0,поддержка,поддержка,поддержка,поддержка,LIFE_FORCE_OTHERS
+buffer,ShillienElder → ShillienSaint,ShillienElder,1430,3,,64,64.0,только сам,только сам,только сам,только сам,FORCE_MEDITATION
+buffer,ShillienElder → ShillienSaint,ShillienElder,1013,23,,66,66.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ShillienElder → ShillienSaint,ShillienElder,1013,24,,66,66.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ShillienElder → ShillienSaint,ShillienElder,1217,20,,66,66.0,поддержка,поддержка,поддержка,поддержка,LIFE_FORCE_OTHERS
+buffer,ShillienElder → ShillienSaint,ShillienElder,1217,21,,66,66.0,поддержка,поддержка,поддержка,поддержка,LIFE_FORCE_OTHERS
+buffer,ShillienElder → ShillienSaint,ShillienElder,1219,20,,66,66.0,поддержка,поддержка,поддержка,поддержка,LIFE_FORCE_OTHERS
+buffer,ShillienElder → ShillienSaint,ShillienElder,1219,21,,66,66.0,поддержка,поддержка,поддержка,поддержка,LIFE_FORCE_OTHERS
+buffer,ShillienElder → ShillienSaint,ShillienElder,1392,2,,66,66.0,ситуативно,ситуативно,ситуативно,ситуативно,ARMOR_HOLY
+buffer,ShillienElder → ShillienSaint,ShillienElder,1013,25,,68,68.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ShillienElder → ShillienSaint,ShillienElder,1013,26,,68,68.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ShillienElder → ShillienSaint,ShillienElder,1078,6,,68,68.0,пропустить,пропустить,желательно,ситуативно,CANCEL_PROB_DOWN
+buffer,ShillienElder → ShillienSaint,ShillienElder,1217,22,,68,68.0,поддержка,поддержка,поддержка,поддержка,LIFE_FORCE_OTHERS
+buffer,ShillienElder → ShillienSaint,ShillienElder,1217,23,,68,68.0,поддержка,поддержка,поддержка,поддержка,LIFE_FORCE_OTHERS
+buffer,ShillienElder → ShillienSaint,ShillienElder,1219,22,,68,68.0,поддержка,поддержка,поддержка,поддержка,LIFE_FORCE_OTHERS
+buffer,ShillienElder → ShillienSaint,ShillienElder,1219,23,,68,68.0,поддержка,поддержка,поддержка,поддержка,LIFE_FORCE_OTHERS
+buffer,ShillienElder → ShillienSaint,ShillienElder,1430,4,,68,68.0,только сам,только сам,только сам,только сам,FORCE_MEDITATION
+buffer,ShillienElder → ShillienSaint,ShillienElder,1013,27,,70,70.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ShillienElder → ShillienSaint,ShillienElder,1013,28,,70,70.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ShillienElder → ShillienSaint,ShillienElder,1217,24,,70,70.0,поддержка,поддержка,поддержка,поддержка,LIFE_FORCE_OTHERS
+buffer,ShillienElder → ShillienSaint,ShillienElder,1217,25,,70,70.0,поддержка,поддержка,поддержка,поддержка,LIFE_FORCE_OTHERS
+buffer,ShillienElder → ShillienSaint,ShillienElder,1219,24,,70,70.0,поддержка,поддержка,поддержка,поддержка,LIFE_FORCE_OTHERS
+buffer,ShillienElder → ShillienSaint,ShillienElder,1219,25,,70,70.0,поддержка,поддержка,поддержка,поддержка,LIFE_FORCE_OTHERS
+buffer,ShillienElder → ShillienSaint,ShillienElder,1303,2,,70,70.0,пропустить,пропустить,желательно,ситуативно,MAGIC_CRITICAL_UP
+buffer,ShillienElder → ShillienSaint,ShillienElder,1013,29,,72,72.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ShillienElder → ShillienSaint,ShillienElder,1013,30,,72,72.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ShillienElder → ShillienSaint,ShillienElder,1217,26,,72,72.0,поддержка,поддержка,поддержка,поддержка,LIFE_FORCE_OTHERS
+buffer,ShillienElder → ShillienSaint,ShillienElder,1217,27,,72,72.0,поддержка,поддержка,поддержка,поддержка,LIFE_FORCE_OTHERS
+buffer,ShillienElder → ShillienSaint,ShillienElder,1219,26,,72,72.0,поддержка,поддержка,поддержка,поддержка,LIFE_FORCE_OTHERS
+buffer,ShillienElder → ShillienSaint,ShillienElder,1219,27,,72,72.0,поддержка,поддержка,поддержка,поддержка,LIFE_FORCE_OTHERS
+buffer,ShillienElder → ShillienSaint,ShillienElder,1268,4,,72,72.0,обязательно,пропустить для лука,пропустить,желательно,VAMPIRIC_ATTACK
+buffer,ShillienElder → ShillienSaint,ShillienElder,1430,5,,72,72.0,только сам,только сам,только сам,только сам,FORCE_MEDITATION
+buffer,ShillienElder → ShillienSaint,ShillienElder,1013,31,,74,74.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ShillienElder → ShillienSaint,ShillienElder,1013,32,,74,74.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ShillienElder → ShillienSaint,ShillienElder,1217,28,,74,74.0,поддержка,поддержка,поддержка,поддержка,LIFE_FORCE_OTHERS
+buffer,ShillienElder → ShillienSaint,ShillienElder,1217,29,,74,74.0,поддержка,поддержка,поддержка,поддержка,LIFE_FORCE_OTHERS
+buffer,ShillienElder → ShillienSaint,ShillienElder,1219,28,,74,74.0,поддержка,поддержка,поддержка,поддержка,LIFE_FORCE_OTHERS
+buffer,ShillienElder → ShillienSaint,ShillienElder,1219,29,,74,74.0,поддержка,поддержка,поддержка,поддержка,LIFE_FORCE_OTHERS
+buffer,ShillienElder → ShillienSaint,ShillienElder,1392,3,,74,74.0,ситуативно,ситуативно,ситуативно,ситуативно,ARMOR_HOLY
+buffer,ShillienElder → ShillienSaint,ShillienSaint,1354,1,7664,76,76.0,ситуативно,ситуативно,ситуативно,ситуативно,RESIST_DEBUFF_DISPEL
+buffer,ShillienElder → ShillienSaint,ShillienSaint,336,1,,78,78.0,только сам,только сам,только сам,только сам,—
+buffer,ShillienElder → ShillienSaint,ShillienSaint,1357,1,7667,78,78.0,желательно,желательно,пропустить,желательно,MULTI_BUFF
+buffer,ShillienElder → ShillienSaint,ShillienSaint,1428,1,8908,80,80.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ElvenElder → Eva'sSaint,ElvenMystic,1216,1,,1,1.0,только сам,только сам,только сам,только сам,—
+buffer,ElvenElder → Eva'sSaint,ElvenMystic,1011,1,1152,7,7.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ElvenElder → Eva'sSaint,ElvenMystic,1011,2,,7,7.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ElvenElder → Eva'sSaint,ElvenMystic,1011,3,,7,7.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ElvenElder → Eva'sSaint,ElvenMystic,1040,1,1058,7,7.0,желательно,желательно,желательно,обязательно,PD_UP
+buffer,ElvenElder → Eva'sSaint,ElvenMystic,1068,1,1048,7,7.0,обязательно,обязательно,пропустить,желательно,PA_UP
+buffer,ElvenElder → Eva'sSaint,ElvenMystic,1011,4,,14,14.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ElvenElder → Eva'sSaint,ElvenMystic,1011,5,,14,14.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ElvenElder → Eva'sSaint,ElvenMystic,1011,6,,14,14.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ElvenElder → Eva'sSaint,ElvenMystic,1015,1,1050,14,14.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ElvenElder → Eva'sSaint,ElvenMystic,1015,2,,14,14.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ElvenElder → Eva'sSaint,ElvenMystic,1015,3,,14,14.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ElvenElder → Eva'sSaint,ElvenMystic,1027,1,1054,14,14.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ElvenElder → Eva'sSaint,ElvenMystic,1027,2,,14,14.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ElvenElder → Eva'sSaint,ElvenMystic,1027,3,,14,14.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ElvenElder → Eva'sSaint,ElvenOracle,1011,7,,20,20.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ElvenElder → Eva'sSaint,ElvenOracle,1011,8,,20,20.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ElvenElder → Eva'sSaint,ElvenOracle,1011,9,,20,20.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ElvenElder → Eva'sSaint,ElvenOracle,1015,4,,20,20.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ElvenElder → Eva'sSaint,ElvenOracle,1015,5,,20,20.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ElvenElder → Eva'sSaint,ElvenOracle,1015,6,,20,20.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ElvenElder → Eva'sSaint,ElvenOracle,1016,1,1514,20,20.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ElvenElder → Eva'sSaint,ElvenOracle,1027,4,,20,20.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ElvenElder → Eva'sSaint,ElvenOracle,1027,5,,20,20.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ElvenElder → Eva'sSaint,ElvenOracle,1027,6,,20,20.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ElvenElder → Eva'sSaint,ElvenOracle,1068,2,,20,20.0,обязательно,обязательно,пропустить,желательно,PA_UP
+buffer,ElvenElder → Eva'sSaint,ElvenOracle,1073,1,1515,20,20.0,ситуативно,ситуативно,ситуативно,ситуативно,MAX_BREATH_UP
+buffer,ElvenElder → Eva'sSaint,ElvenOracle,1078,1,1399,20,20.0,пропустить,пропустить,желательно,ситуативно,CANCEL_PROB_DOWN
+buffer,ElvenElder → Eva'sSaint,ElvenOracle,1204,1,1098,20,20.0,обязательно,обязательно,обязательно,обязательно,SPEED_UP
+buffer,ElvenElder → Eva'sSaint,ElvenOracle,1011,10,,25,25.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ElvenElder → Eva'sSaint,ElvenOracle,1011,11,,25,25.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ElvenElder → Eva'sSaint,ElvenOracle,1011,12,,25,25.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ElvenElder → Eva'sSaint,ElvenOracle,1015,7,,25,25.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ElvenElder → Eva'sSaint,ElvenOracle,1015,8,,25,25.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ElvenElder → Eva'sSaint,ElvenOracle,1015,9,,25,25.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ElvenElder → Eva'sSaint,ElvenOracle,1027,7,,25,25.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ElvenElder → Eva'sSaint,ElvenOracle,1027,8,,25,25.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ElvenElder → Eva'sSaint,ElvenOracle,1027,9,,25,25.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ElvenElder → Eva'sSaint,ElvenOracle,1035,1,1388,25,25.0,желательно,желательно,желательно,обязательно,RESIST_DERANGEMENT
+buffer,ElvenElder → Eva'sSaint,ElvenOracle,1040,2,,25,25.0,желательно,желательно,желательно,обязательно,PD_UP
+buffer,ElvenElder → Eva'sSaint,ElvenOracle,1043,1,1389,25,25.0,ситуативно,ситуативно,ситуативно,ситуативно,HOLY_ATTACK
+buffer,ElvenElder → Eva'sSaint,ElvenOracle,1087,1,1402,25,25.0,желательно,желательно,желательно,обязательно,AVOID_UP
+buffer,ElvenElder → Eva'sSaint,ElvenOracle,1011,13,,30,30.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ElvenElder → Eva'sSaint,ElvenOracle,1011,14,,30,30.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ElvenElder → Eva'sSaint,ElvenOracle,1011,15,,30,30.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ElvenElder → Eva'sSaint,ElvenOracle,1013,1,1385,30,30.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ElvenElder → Eva'sSaint,ElvenOracle,1013,2,,30,30.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ElvenElder → Eva'sSaint,ElvenOracle,1015,10,,30,30.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ElvenElder → Eva'sSaint,ElvenOracle,1015,11,,30,30.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ElvenElder → Eva'sSaint,ElvenOracle,1015,12,,30,30.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ElvenElder → Eva'sSaint,ElvenOracle,1016,2,,30,30.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ElvenElder → Eva'sSaint,ElvenOracle,1027,10,,30,30.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ElvenElder → Eva'sSaint,ElvenOracle,1027,11,,30,30.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ElvenElder → Eva'sSaint,ElvenOracle,1027,12,,30,30.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ElvenElder → Eva'sSaint,ElvenOracle,1078,2,,30,30.0,пропустить,пропустить,желательно,ситуативно,CANCEL_PROB_DOWN
+buffer,ElvenElder → Eva'sSaint,ElvenOracle,1204,2,,30,30.0,обязательно,обязательно,обязательно,обязательно,SPEED_UP
+buffer,ElvenElder → Eva'sSaint,ElvenOracle,1011,16,,35,35.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ElvenElder → Eva'sSaint,ElvenOracle,1011,17,,35,35.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ElvenElder → Eva'sSaint,ElvenOracle,1011,18,,35,35.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ElvenElder → Eva'sSaint,ElvenOracle,1013,3,,35,35.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ElvenElder → Eva'sSaint,ElvenOracle,1013,4,,35,35.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ElvenElder → Eva'sSaint,ElvenOracle,1015,13,,35,35.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ElvenElder → Eva'sSaint,ElvenOracle,1015,14,,35,35.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ElvenElder → Eva'sSaint,ElvenOracle,1015,15,,35,35.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ElvenElder → Eva'sSaint,ElvenOracle,1027,13,,35,35.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ElvenElder → Eva'sSaint,ElvenOracle,1027,14,,35,35.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ElvenElder → Eva'sSaint,ElvenOracle,1027,15,,35,35.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ElvenElder → Eva'sSaint,ElvenOracle,1033,1,1387,35,35.0,ситуативно,ситуативно,ситуативно,ситуативно,RESIST_POISON
+buffer,ElvenElder → Eva'sSaint,ElvenOracle,1044,1,1390,35,35.0,желательно,желательно,желательно,обязательно,HP_REGEN_UP
+buffer,ElvenElder → Eva'sSaint,ElvenOracle,1257,1,3944,35,35.0,ситуативно,ситуативно,ситуативно,ситуативно,DECREASE_WEIGHT_PENALTY
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1013,5,,40,40.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1013,6,,40,40.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1016,3,,40,40.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1033,2,,40,40.0,ситуативно,ситуативно,ситуативно,ситуативно,RESIST_POISON
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1035,2,,40,40.0,желательно,желательно,желательно,обязательно,RESIST_DERANGEMENT
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1068,3,,40,40.0,обязательно,обязательно,пропустить,желательно,PA_UP
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1243,1,3102,40,40.0,ситуативно,ситуативно,ситуативно,ситуативно,SHIELD_PROB_UP
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1259,1,4201,40,40.0,желательно,желательно,желательно,обязательно,RESIST_SHOCK
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1013,7,,44,44.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1013,8,,44,44.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1033,3,,44,44.0,ситуативно,ситуативно,ситуативно,ситуативно,RESIST_POISON
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1040,3,,44,44.0,желательно,желательно,желательно,обязательно,PD_UP
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1078,3,,44,44.0,пропустить,пропустить,желательно,ситуативно,CANCEL_PROB_DOWN
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1087,2,,44,44.0,желательно,желательно,желательно,обязательно,AVOID_UP
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1257,2,,44,44.0,ситуативно,ситуативно,ситуативно,ситуативно,DECREASE_WEIGHT_PENALTY
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1013,9,,48,48.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1013,10,,48,48.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1016,4,,48,48.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1020,1,3068,48,48.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1020,2,,48,48.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1020,3,,48,48.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1035,3,,48,48.0,желательно,желательно,желательно,обязательно,RESIST_DERANGEMENT
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1044,2,,48,48.0,желательно,желательно,желательно,обязательно,HP_REGEN_UP
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1217,1,3429,48,48.0,поддержка,поддержка,поддержка,поддержка,LIFE_FORCE_OTHERS
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1217,2,,48,48.0,поддержка,поддержка,поддержка,поддержка,LIFE_FORCE_OTHERS
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1217,3,,48,48.0,поддержка,поддержка,поддержка,поддержка,LIFE_FORCE_OTHERS
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1243,2,,48,48.0,ситуативно,ситуативно,ситуативно,ситуативно,SHIELD_PROB_UP
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1013,11,,52,52.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1013,12,,52,52.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1020,4,,52,52.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1020,5,,52,52.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1020,6,,52,52.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1073,2,,52,52.0,ситуативно,ситуативно,ситуативно,ситуативно,MAX_BREATH_UP
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1078,4,,52,52.0,пропустить,пропустить,желательно,ситуативно,CANCEL_PROB_DOWN
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1087,3,,52,52.0,желательно,желательно,желательно,обязательно,AVOID_UP
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1217,4,,52,52.0,поддержка,поддержка,поддержка,поддержка,LIFE_FORCE_OTHERS
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1217,5,,52,52.0,поддержка,поддержка,поддержка,поддержка,LIFE_FORCE_OTHERS
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1217,6,,52,52.0,поддержка,поддержка,поддержка,поддержка,LIFE_FORCE_OTHERS
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1257,3,,52,52.0,ситуативно,ситуативно,ситуативно,ситуативно,DECREASE_WEIGHT_PENALTY
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1259,2,,52,52.0,желательно,желательно,желательно,обязательно,RESIST_SHOCK
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1013,13,,56,56.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1013,14,,56,56.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1016,5,,56,56.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1020,7,,56,56.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1020,8,,56,56.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1020,9,,56,56.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1035,4,,56,56.0,желательно,желательно,желательно,обязательно,RESIST_DERANGEMENT
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1044,3,,56,56.0,желательно,желательно,желательно,обязательно,HP_REGEN_UP
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1217,7,,56,56.0,поддержка,поддержка,поддержка,поддержка,LIFE_FORCE_OTHERS
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1217,8,,56,56.0,поддержка,поддержка,поддержка,поддержка,LIFE_FORCE_OTHERS
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1217,9,,56,56.0,поддержка,поддержка,поддержка,поддержка,LIFE_FORCE_OTHERS
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1243,3,,56,56.0,ситуативно,ситуативно,ситуативно,ситуативно,SHIELD_PROB_UP
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1401,1,8401,56,56.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1430,1,8946,56,56.0,только сам,только сам,только сам,только сам,FORCE_MEDITATION
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1013,15,,58,58.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1013,16,,58,58.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1020,10,,58,58.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1020,11,,58,58.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1217,10,,58,58.0,поддержка,поддержка,поддержка,поддержка,LIFE_FORCE_OTHERS
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1217,11,,58,58.0,поддержка,поддержка,поддержка,поддержка,LIFE_FORCE_OTHERS
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1217,12,,58,58.0,поддержка,поддержка,поддержка,поддержка,LIFE_FORCE_OTHERS
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1304,1,5816,58,58.0,желательно,желательно,желательно,обязательно,SHIELD_DEFENCE_UP
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1393,1,8393,58,58.0,ситуативно,ситуативно,ситуативно,ситуативно,ARMOR_UNHOLY
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1397,1,8397,58,58.0,пропустить,пропустить,желательно,ситуативно,CHEAP_MAGIC
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1401,2,,58,58.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1013,17,,60,60.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1013,18,,60,60.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1020,12,,60,60.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1020,13,,60,60.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1078,5,,60,60.0,пропустить,пропустить,желательно,ситуативно,CANCEL_PROB_DOWN
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1217,13,,60,60.0,поддержка,поддержка,поддержка,поддержка,LIFE_FORCE_OTHERS
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1217,14,,60,60.0,поддержка,поддержка,поддержка,поддержка,LIFE_FORCE_OTHERS
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1217,15,,60,60.0,поддержка,поддержка,поддержка,поддержка,LIFE_FORCE_OTHERS
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1401,3,,60,60.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1430,2,,60,60.0,только сам,только сам,только сам,только сам,FORCE_MEDITATION
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1013,19,,62,62.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1013,20,,62,62.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1020,14,,62,62.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1020,15,,62,62.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1217,16,,62,62.0,поддержка,поддержка,поддержка,поддержка,LIFE_FORCE_OTHERS
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1217,17,,62,62.0,поддержка,поддержка,поддержка,поддержка,LIFE_FORCE_OTHERS
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1243,4,,62,62.0,ситуативно,ситуативно,ситуативно,ситуативно,SHIELD_PROB_UP
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1303,1,5815,62,62.0,пропустить,пропустить,желательно,ситуативно,MAGIC_CRITICAL_UP
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1401,4,,62,62.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1013,21,,64,64.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1013,22,,64,64.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1016,6,,64,64.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1020,16,,64,64.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1020,17,,64,64.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1217,18,,64,64.0,поддержка,поддержка,поддержка,поддержка,LIFE_FORCE_OTHERS
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1217,19,,64,64.0,поддержка,поддержка,поддержка,поддержка,LIFE_FORCE_OTHERS
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1259,3,,64,64.0,желательно,желательно,желательно,обязательно,RESIST_SHOCK
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1401,5,,64,64.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1430,3,,64,64.0,только сам,только сам,только сам,только сам,FORCE_MEDITATION
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1013,23,,66,66.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1013,24,,66,66.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1020,18,,66,66.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1020,19,,66,66.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1217,20,,66,66.0,поддержка,поддержка,поддержка,поддержка,LIFE_FORCE_OTHERS
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1217,21,,66,66.0,поддержка,поддержка,поддержка,поддержка,LIFE_FORCE_OTHERS
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1243,5,,66,66.0,ситуативно,ситуативно,ситуативно,ситуативно,SHIELD_PROB_UP
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1304,2,,66,66.0,желательно,желательно,желательно,обязательно,SHIELD_DEFENCE_UP
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1393,2,,66,66.0,ситуативно,ситуативно,ситуативно,ситуативно,ARMOR_UNHOLY
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1397,2,,66,66.0,пропустить,пропустить,желательно,ситуативно,CHEAP_MAGIC
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1401,6,,66,66.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1013,25,,68,68.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1013,26,,68,68.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1020,20,,68,68.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1020,21,,68,68.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1078,6,,68,68.0,пропустить,пропустить,желательно,ситуативно,CANCEL_PROB_DOWN
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1217,22,,68,68.0,поддержка,поддержка,поддержка,поддержка,LIFE_FORCE_OTHERS
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1217,23,,68,68.0,поддержка,поддержка,поддержка,поддержка,LIFE_FORCE_OTHERS
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1401,7,,68,68.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1430,4,,68,68.0,только сам,только сам,только сам,только сам,FORCE_MEDITATION
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1013,27,,70,70.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1013,28,,70,70.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1020,22,,70,70.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1020,23,,70,70.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1217,24,,70,70.0,поддержка,поддержка,поддержка,поддержка,LIFE_FORCE_OTHERS
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1217,25,,70,70.0,поддержка,поддержка,поддержка,поддержка,LIFE_FORCE_OTHERS
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1243,6,,70,70.0,ситуативно,ситуативно,ситуативно,ситуативно,SHIELD_PROB_UP
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1303,2,,70,70.0,пропустить,пропустить,желательно,ситуативно,MAGIC_CRITICAL_UP
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1401,8,,70,70.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1013,29,,72,72.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1013,30,,72,72.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1020,24,,72,72.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1020,25,,72,72.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1217,26,,72,72.0,поддержка,поддержка,поддержка,поддержка,LIFE_FORCE_OTHERS
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1217,27,,72,72.0,поддержка,поддержка,поддержка,поддержка,LIFE_FORCE_OTHERS
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1259,4,,72,72.0,желательно,желательно,желательно,обязательно,RESIST_SHOCK
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1304,3,,72,72.0,желательно,желательно,желательно,обязательно,SHIELD_DEFENCE_UP
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1401,9,,72,72.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1430,5,,72,72.0,только сам,только сам,только сам,только сам,FORCE_MEDITATION
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1013,31,,74,74.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1013,32,,74,74.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1016,7,,74,74.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1020,26,,74,74.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1020,27,,74,74.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1217,28,,74,74.0,поддержка,поддержка,поддержка,поддержка,LIFE_FORCE_OTHERS
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1217,29,,74,74.0,поддержка,поддержка,поддержка,поддержка,LIFE_FORCE_OTHERS
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1393,3,,74,74.0,ситуативно,ситуативно,ситуативно,ситуативно,ARMOR_UNHOLY
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1397,3,,74,74.0,пропустить,пропустить,желательно,ситуативно,CHEAP_MAGIC
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1401,10,,74,74.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ElvenElder → Eva'sSaint,ElvenElder,1401,11,,74,74.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,ElvenElder → Eva'sSaint,Eva'sSaint,1354,1,7664,76,76.0,ситуативно,ситуативно,ситуативно,ситуативно,RESIST_DEBUFF_DISPEL
+buffer,ElvenElder → Eva'sSaint,Eva'sSaint,1353,1,7663,77,77.0,ситуативно,ситуативно,ситуативно,ситуативно,RESIST_HOLY_UNHOLY
+buffer,ElvenElder → Eva'sSaint,Eva'sSaint,336,1,,78,78.0,только сам,только сам,только сам,только сам,—
+buffer,ElvenElder → Eva'sSaint,Eva'sSaint,1355,1,7665,78,78.0,пропустить,пропустить,желательно,ситуативно,MULTI_BUFF
+buffer,ElvenElder → Eva'sSaint,Eva'sSaint,1428,1,8908,80,80.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,Overlord → Dominator,OrcMystic,1010,1,1524,7,7.0,желательно,желательно,желательно,обязательно,PD_UP
+buffer,Overlord → Dominator,OrcMystic,1007,1,1522,14,14.0,обязательно,обязательно,пропустить,желательно,PA_UP
+buffer,Overlord → Dominator,OrcShaman,1006,1,1521,20,20.0,желательно,желательно,желательно,обязательно,MD_UP
+buffer,Overlord → Dominator,OrcShaman,1009,1,1523,20,20.0,желательно,желательно,желательно,обязательно,PD_UP
+buffer,Overlord → Dominator,OrcShaman,1229,1,1856,20,20.0,поддержка,поддержка,поддержка,поддержка,LIFE_FORCE_ORC
+buffer,Overlord → Dominator,OrcShaman,1007,2,,25,25.0,обязательно,обязательно,пропустить,желательно,PA_UP
+buffer,Overlord → Dominator,OrcShaman,1010,2,,25,25.0,желательно,желательно,желательно,обязательно,PD_UP
+buffer,Overlord → Dominator,OrcShaman,1229,2,,25,25.0,поддержка,поддержка,поддержка,поддержка,LIFE_FORCE_ORC
+buffer,Overlord → Dominator,OrcShaman,1002,1,1518,30,30.0,пропустить,пропустить,обязательно,ситуативно,CASTING_TIME_DOWN
+buffer,Overlord → Dominator,OrcShaman,1003,1,1519,30,30.0,желательно,желательно,пропустить,желательно,PA_UP
+buffer,Overlord → Dominator,OrcShaman,1009,2,,30,30.0,желательно,желательно,желательно,обязательно,PD_UP
+buffer,Overlord → Dominator,OrcShaman,1229,3,,30,30.0,поддержка,поддержка,поддержка,поддержка,LIFE_FORCE_ORC
+buffer,Overlord → Dominator,OrcShaman,1005,1,1520,35,35.0,желательно,желательно,желательно,обязательно,PD_UP
+buffer,Overlord → Dominator,OrcShaman,1010,3,,35,35.0,желательно,желательно,желательно,обязательно,PD_UP
+buffer,Overlord → Dominator,OrcShaman,1229,4,,35,35.0,поддержка,поддержка,поддержка,поддержка,LIFE_FORCE_ORC
+buffer,Overlord → Dominator,Overlord,1003,2,,40,40.0,желательно,желательно,пропустить,желательно,PA_UP
+buffer,Overlord → Dominator,Overlord,1004,1,3103,40,40.0,пропустить,пропустить,желательно,ситуативно,CASTING_TIME_DOWN
+buffer,Overlord → Dominator,Overlord,1008,1,3104,40,40.0,желательно,желательно,желательно,обязательно,MD_UP
+buffer,Overlord → Dominator,Overlord,1250,1,3113,40,40.0,желательно,желательно,желательно,обязательно,SHIELD_PROB_UP
+buffer,Overlord → Dominator,Overlord,1260,1,4204,40,40.0,желательно,желательно,желательно,обязательно,AVOID_UP
+buffer,Overlord → Dominator,Overlord,1005,2,,44,44.0,желательно,желательно,желательно,обязательно,PD_UP
+buffer,Overlord → Dominator,Overlord,1249,1,3112,44,44.0,ситуативно,ситуативно,ситуативно,ситуативно,HIT_UP
+buffer,Overlord → Dominator,Overlord,1256,1,3943,44,44.0,поддержка,поддержка,поддержка,поддержка,LIFE_FORCE_ORC
+buffer,Overlord → Dominator,Overlord,1261,1,4205,44,44.0,ситуативно,ситуативно,ситуативно,ситуативно,BERSERKER
+buffer,Overlord → Dominator,Overlord,1003,3,,48,48.0,желательно,желательно,пропустить,желательно,PA_UP
+buffer,Overlord → Dominator,Overlord,1004,2,,48,48.0,пропустить,пропустить,желательно,ситуативно,CASTING_TIME_DOWN
+buffer,Overlord → Dominator,Overlord,1008,2,,48,48.0,желательно,желательно,желательно,обязательно,MD_UP
+buffer,Overlord → Dominator,Overlord,1250,2,,48,48.0,желательно,желательно,желательно,обязательно,SHIELD_PROB_UP
+buffer,Overlord → Dominator,Overlord,1256,2,,48,48.0,поддержка,поддержка,поддержка,поддержка,LIFE_FORCE_ORC
+buffer,Overlord → Dominator,Overlord,1260,2,,48,48.0,желательно,желательно,желательно,обязательно,AVOID_UP
+buffer,Overlord → Dominator,Overlord,1005,3,,52,52.0,желательно,желательно,желательно,обязательно,PD_UP
+buffer,Overlord → Dominator,Overlord,1249,2,,52,52.0,ситуативно,ситуативно,ситуативно,ситуативно,HIT_UP
+buffer,Overlord → Dominator,Overlord,1256,3,,52,52.0,поддержка,поддержка,поддержка,поддержка,LIFE_FORCE_ORC
+buffer,Overlord → Dominator,Overlord,1261,2,,52,52.0,ситуативно,ситуативно,ситуативно,ситуативно,BERSERKER
+buffer,Overlord → Dominator,Overlord,1004,3,,56,56.0,пропустить,пропустить,желательно,ситуативно,CASTING_TIME_DOWN
+buffer,Overlord → Dominator,Overlord,1008,3,,56,56.0,желательно,желательно,желательно,обязательно,MD_UP
+buffer,Overlord → Dominator,Overlord,1249,3,,56,56.0,ситуативно,ситуативно,ситуативно,ситуативно,HIT_UP
+buffer,Overlord → Dominator,Overlord,1250,3,,56,56.0,желательно,желательно,желательно,обязательно,SHIELD_PROB_UP
+buffer,Overlord → Dominator,Overlord,1256,4,,56,56.0,поддержка,поддержка,поддержка,поддержка,LIFE_FORCE_ORC
+buffer,Overlord → Dominator,Overlord,1260,3,,56,56.0,желательно,желательно,желательно,обязательно,AVOID_UP
+buffer,Overlord → Dominator,Overlord,1256,5,,58,58.0,поддержка,поддержка,поддержка,поддержка,LIFE_FORCE_ORC
+buffer,Overlord → Dominator,Overlord,1282,1,4925,58,58.0,обязательно,обязательно,обязательно,обязательно,SPEED_UP
+buffer,Overlord → Dominator,Overlord,1256,6,,60,60.0,поддержка,поддержка,поддержка,поддержка,LIFE_FORCE_ORC
+buffer,Overlord → Dominator,Overlord,1256,7,,62,62.0,поддержка,поддержка,поддержка,поддержка,LIFE_FORCE_ORC
+buffer,Overlord → Dominator,Overlord,1256,8,,64,64.0,поддержка,поддержка,поддержка,поддержка,LIFE_FORCE_ORC
+buffer,Overlord → Dominator,Overlord,1282,2,,64,64.0,обязательно,обязательно,обязательно,обязательно,SPEED_UP
+buffer,Overlord → Dominator,Overlord,1306,1,6351,64,64.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,Overlord → Dominator,Overlord,1256,9,,66,66.0,поддержка,поддержка,поддержка,поддержка,LIFE_FORCE_ORC
+buffer,Overlord → Dominator,Overlord,1305,1,6350,66,66.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,Overlord → Dominator,Overlord,1306,2,,66,66.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,Overlord → Dominator,Overlord,1256,10,,68,68.0,поддержка,поддержка,поддержка,поддержка,LIFE_FORCE_ORC
+buffer,Overlord → Dominator,Overlord,1305,2,,68,68.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,Overlord → Dominator,Overlord,1306,3,,68,68.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,Overlord → Dominator,Overlord,1256,11,,70,70.0,поддержка,поддержка,поддержка,поддержка,LIFE_FORCE_ORC
+buffer,Overlord → Dominator,Overlord,1305,3,,70,70.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,Overlord → Dominator,Overlord,1306,4,,70,70.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,Overlord → Dominator,Overlord,1256,12,,72,72.0,поддержка,поддержка,поддержка,поддержка,LIFE_FORCE_ORC
+buffer,Overlord → Dominator,Overlord,1305,4,,72,72.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,Overlord → Dominator,Overlord,1306,5,,72,72.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,Overlord → Dominator,Overlord,1256,13,,74,74.0,поддержка,поддержка,поддержка,поддержка,LIFE_FORCE_ORC
+buffer,Overlord → Dominator,Overlord,1305,5,,74,74.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,Overlord → Dominator,Overlord,1306,6,,74,74.0,поддержка,поддержка,поддержка,поддержка,—
+buffer,Overlord → Dominator,Dominator,1364,1,7674,77,77.0,желательно,желательно,пропустить,желательно,CRITICAL_DMG_UP
+buffer,Overlord → Dominator,Dominator,1365,1,7675,77,77.0,пропустить,пропустить,желательно,ситуативно,MA_UP
+buffer,Overlord → Dominator,Dominator,337,1,,78,78.0,только сам,только сам,только сам,только сам,—
+buffer,Overlord → Dominator,Dominator,1415,1,8887,78,78.0,ситуативно,ситуативно,ситуативно,ситуативно,RESIST_DEBUFF_DISPEL
+buffer,Overlord → Dominator,Dominator,1414,1,8886,79,79.0,желательно,желательно,пропустить,желательно,MULTI_BUFF
+buffer,Overlord → Dominator,Dominator,1416,1,8888,79,79.0,ситуативно,ситуативно,ситуативно,ситуативно,CP_UP
+buffer,Overlord → Dominator,Dominator,1427,1,8907,80,80.0,ситуативно,ситуативно,ситуативно,ситуативно,INVINCIBILITY
+buffer,Warcryer → Doomcryer,OrcMystic,1010,1,1524,7,7.0,желательно,желательно,желательно,обязательно,PD_UP
+buffer,Warcryer → Doomcryer,OrcMystic,1007,1,1522,14,14.0,обязательно,обязательно,пропустить,желательно,PA_UP
+buffer,Warcryer → Doomcryer,OrcShaman,1006,1,1521,20,20.0,желательно,желательно,желательно,обязательно,MD_UP
+buffer,Warcryer → Doomcryer,OrcShaman,1009,1,1523,20,20.0,желательно,желательно,желательно,обязательно,PD_UP
+buffer,Warcryer → Doomcryer,OrcShaman,1229,1,1856,20,20.0,поддержка,поддержка,поддержка,поддержка,LIFE_FORCE_ORC
+buffer,Warcryer → Doomcryer,OrcShaman,1007,2,,25,25.0,обязательно,обязательно,пропустить,желательно,PA_UP
+buffer,Warcryer → Doomcryer,OrcShaman,1010,2,,25,25.0,желательно,желательно,желательно,обязательно,PD_UP
+buffer,Warcryer → Doomcryer,OrcShaman,1229,2,,25,25.0,поддержка,поддержка,поддержка,поддержка,LIFE_FORCE_ORC
+buffer,Warcryer → Doomcryer,OrcShaman,1002,1,1518,30,30.0,пропустить,пропустить,обязательно,ситуативно,CASTING_TIME_DOWN
+buffer,Warcryer → Doomcryer,OrcShaman,1003,1,1519,30,30.0,желательно,желательно,пропустить,желательно,PA_UP
+buffer,Warcryer → Doomcryer,OrcShaman,1009,2,,30,30.0,желательно,желательно,желательно,обязательно,PD_UP
+buffer,Warcryer → Doomcryer,OrcShaman,1229,3,,30,30.0,поддержка,поддержка,поддержка,поддержка,LIFE_FORCE_ORC
+buffer,Warcryer → Doomcryer,OrcShaman,1005,1,1520,35,35.0,желательно,желательно,желательно,обязательно,PD_UP
+buffer,Warcryer → Doomcryer,OrcShaman,1010,3,,35,35.0,желательно,желательно,желательно,обязательно,PD_UP
+buffer,Warcryer → Doomcryer,OrcShaman,1229,4,,35,35.0,поддержка,поддержка,поддержка,поддержка,LIFE_FORCE_ORC
+buffer,Warcryer → Doomcryer,Warcryer,1006,2,,40,40.0,желательно,желательно,желательно,обязательно,MD_UP
+buffer,Warcryer → Doomcryer,Warcryer,1009,3,,40,40.0,желательно,желательно,желательно,обязательно,PD_UP
+buffer,Warcryer → Doomcryer,Warcryer,1229,5,,40,40.0,поддержка,поддержка,поддержка,поддержка,LIFE_FORCE_ORC
+buffer,Warcryer → Doomcryer,Warcryer,1252,1,3117,40,40.0,желательно,желательно,желательно,обязательно,AVOID_UP
+buffer,Warcryer → Doomcryer,Warcryer,1002,2,,44,44.0,пропустить,пропустить,обязательно,ситуативно,CASTING_TIME_DOWN
+buffer,Warcryer → Doomcryer,Warcryer,1007,3,,44,44.0,обязательно,обязательно,пропустить,желательно,PA_UP
+buffer,Warcryer → Doomcryer,Warcryer,1229,6,,44,44.0,поддержка,поддержка,поддержка,поддержка,LIFE_FORCE_ORC
+buffer,Warcryer → Doomcryer,Warcryer,1253,1,3118,44,44.0,обязательно,обязательно,пропустить,желательно,CRITICAL_DMG_UP
+buffer,Warcryer → Doomcryer,Warcryer,1310,1,6397,44,44.0,обязательно,пропустить для лука,пропустить,желательно,VAMPIRIC_ATTACK
+buffer,Warcryer → Doomcryer,Warcryer,1229,7,,48,48.0,поддержка,поддержка,поддержка,поддержка,LIFE_FORCE_ORC
+buffer,Warcryer → Doomcryer,Warcryer,1251,1,3116,48,48.0,обязательно,обязательно,пропустить,желательно,ATTACK_TIME_DOWN
+buffer,Warcryer → Doomcryer,Warcryer,1252,2,,48,48.0,желательно,желательно,желательно,обязательно,AVOID_UP
+buffer,Warcryer → Doomcryer,Warcryer,1308,1,6395,48,48.0,обязательно,обязательно,пропустить,желательно,CRITICAL_PROB_UP
+buffer,Warcryer → Doomcryer,Warcryer,1309,1,6396,48,48.0,желательно,желательно,пропустить,желательно,HIT_UP
+buffer,Warcryer → Doomcryer,Warcryer,1006,3,,52,52.0,желательно,желательно,желательно,обязательно,MD_UP
+buffer,Warcryer → Doomcryer,Warcryer,1229,8,,52,52.0,поддержка,поддержка,поддержка,поддержка,LIFE_FORCE_ORC
+buffer,Warcryer → Doomcryer,Warcryer,1253,2,,52,52.0,обязательно,обязательно,пропустить,желательно,CRITICAL_DMG_UP
+buffer,Warcryer → Doomcryer,Warcryer,1002,3,,56,56.0,пропустить,пропустить,обязательно,ситуативно,CASTING_TIME_DOWN
+buffer,Warcryer → Doomcryer,Warcryer,1229,9,,56,56.0,поддержка,поддержка,поддержка,поддержка,LIFE_FORCE_ORC
+buffer,Warcryer → Doomcryer,Warcryer,1251,2,,56,56.0,обязательно,обязательно,пропустить,желательно,ATTACK_TIME_DOWN
+buffer,Warcryer → Doomcryer,Warcryer,1252,3,,56,56.0,желательно,желательно,желательно,обязательно,AVOID_UP
+buffer,Warcryer → Doomcryer,Warcryer,1253,3,,56,56.0,обязательно,обязательно,пропустить,желательно,CRITICAL_DMG_UP
+buffer,Warcryer → Doomcryer,Warcryer,1229,10,,58,58.0,поддержка,поддержка,поддержка,поддержка,LIFE_FORCE_ORC
+buffer,Warcryer → Doomcryer,Warcryer,1309,2,,58,58.0,желательно,желательно,пропустить,желательно,HIT_UP
+buffer,Warcryer → Doomcryer,Warcryer,1310,2,,58,58.0,обязательно,пропустить для лука,пропустить,желательно,VAMPIRIC_ATTACK
+buffer,Warcryer → Doomcryer,Warcryer,1390,1,8390,58,58.0,желательно,желательно,пропустить,желательно,PA_PD_UP
+buffer,Warcryer → Doomcryer,Warcryer,1391,1,8391,58,58.0,желательно,желательно,желательно,обязательно,PA_PD_UP
+buffer,Warcryer → Doomcryer,Warcryer,1229,11,,60,60.0,поддержка,поддержка,поддержка,поддержка,LIFE_FORCE_ORC
+buffer,Warcryer → Doomcryer,Warcryer,1308,2,,60,60.0,обязательно,обязательно,пропустить,желательно,CRITICAL_PROB_UP
+buffer,Warcryer → Doomcryer,Warcryer,1229,12,,62,62.0,поддержка,поддержка,поддержка,поддержка,LIFE_FORCE_ORC
+buffer,Warcryer → Doomcryer,Warcryer,1284,1,4927,62,62.0,ситуативно,ситуативно,ситуативно,ситуативно,DMG_SHIELD
+buffer,Warcryer → Doomcryer,Warcryer,1229,13,,64,64.0,поддержка,поддержка,поддержка,поддержка,LIFE_FORCE_ORC
+buffer,Warcryer → Doomcryer,Warcryer,1309,3,,64,64.0,желательно,желательно,пропустить,желательно,HIT_UP
+buffer,Warcryer → Doomcryer,Warcryer,1229,14,,66,66.0,поддержка,поддержка,поддержка,поддержка,LIFE_FORCE_ORC
+buffer,Warcryer → Doomcryer,Warcryer,1310,3,,66,66.0,обязательно,пропустить для лука,пропустить,желательно,VAMPIRIC_ATTACK
+buffer,Warcryer → Doomcryer,Warcryer,1390,2,,66,66.0,желательно,желательно,пропустить,желательно,PA_PD_UP
+buffer,Warcryer → Doomcryer,Warcryer,1391,2,,66,66.0,желательно,желательно,желательно,обязательно,PA_PD_UP
+buffer,Warcryer → Doomcryer,Warcryer,1229,15,,68,68.0,поддержка,поддержка,поддержка,поддержка,LIFE_FORCE_ORC
+buffer,Warcryer → Doomcryer,Warcryer,1284,2,,68,68.0,ситуативно,ситуативно,ситуативно,ситуативно,DMG_SHIELD
+buffer,Warcryer → Doomcryer,Warcryer,1308,3,,68,68.0,обязательно,обязательно,пропустить,желательно,CRITICAL_PROB_UP
+buffer,Warcryer → Doomcryer,Warcryer,1229,16,,70,70.0,поддержка,поддержка,поддержка,поддержка,LIFE_FORCE_ORC
+buffer,Warcryer → Doomcryer,Warcryer,1229,17,,72,72.0,поддержка,поддержка,поддержка,поддержка,LIFE_FORCE_ORC
+buffer,Warcryer → Doomcryer,Warcryer,1229,18,,74,74.0,поддержка,поддержка,поддержка,поддержка,LIFE_FORCE_ORC
+buffer,Warcryer → Doomcryer,Warcryer,1284,3,,74,74.0,ситуативно,ситуативно,ситуативно,ситуативно,DMG_SHIELD
+buffer,Warcryer → Doomcryer,Warcryer,1310,4,,74,74.0,обязательно,пропустить для лука,пропустить,желательно,VAMPIRIC_ATTACK
+buffer,Warcryer → Doomcryer,Warcryer,1390,3,,74,74.0,желательно,желательно,пропустить,желательно,PA_PD_UP
+buffer,Warcryer → Doomcryer,Warcryer,1391,3,,74,74.0,желательно,желательно,желательно,обязательно,PA_PD_UP
+buffer,Warcryer → Doomcryer,Doomcryer,1362,1,7672,77,77.0,ситуативно,ситуативно,ситуативно,ситуативно,RESIST_DEBUFF_DISPEL
+buffer,Warcryer → Doomcryer,Doomcryer,336,1,,78,78.0,только сам,только сам,только сам,только сам,—
+buffer,Warcryer → Doomcryer,Doomcryer,1363,1,7673,78,78.0,желательно,желательно,пропустить,желательно,MULTI_BUFF
+buffer,Warcryer → Doomcryer,Doomcryer,1413,1,8885,79,79.0,пропустить,пропустить,желательно,ситуативно,MULTI_BUFF
+buffer,Bladedancer → SpectralDancer,DarkFighter,91,1,1294,5,5.0,только сам,только сам,только сам,только сам,PD_UP
+buffer,Bladedancer → SpectralDancer,DarkFighter,77,1,1095,10,10.0,только сам,только сам,только сам,только сам,PA_UP
+buffer,Bladedancer → SpectralDancer,PalusKnight,91,2,,20,20.0,только сам,только сам,только сам,только сам,PD_UP
+buffer,Bladedancer → SpectralDancer,PalusKnight,110,1,,20,20.0,только сам,только сам,только сам,только сам,PD_UP_SPECIAL
+buffer,Bladedancer → SpectralDancer,PalusKnight,112,1,,24,24.0,только сам,только сам,только сам,только сам,PD_UP_BOW
+buffer,Bladedancer → SpectralDancer,PalusKnight,77,2,,28,28.0,только сам,только сам,только сам,только сам,PA_UP
+buffer,Bladedancer → SpectralDancer,PalusKnight,112,2,,32,32.0,только сам,только сам,только сам,только сам,PD_UP_BOW
+buffer,Bladedancer → SpectralDancer,Bladedancer,274,1,,40,40.0,обязательно,обязательно,пропустить,желательно,DANCE_OF_FIRE
+buffer,Bladedancer → SpectralDancer,Bladedancer,277,1,,43,43.0,ситуативно,ситуативно,ситуативно,ситуативно,DANCE_OF_LIGHT
+buffer,Bladedancer → SpectralDancer,Bladedancer,272,1,,46,46.0,желательно,желательно,пропустить,желательно,DANCE_OF_INSPIRATION
+buffer,Bladedancer → SpectralDancer,Bladedancer,273,1,,49,49.0,пропустить,пропустить,обязательно,ситуативно,DANCE_OF_MYSTIC
+buffer,Bladedancer → SpectralDancer,Bladedancer,276,1,,52,52.0,пропустить,пропустить,обязательно,ситуативно,DANCE_OF_CONCENTRATION
+buffer,Bladedancer → SpectralDancer,Bladedancer,271,1,,55,55.0,обязательно,обязательно,пропустить,желательно,DANCE_OF_WARRIOR
+buffer,Bladedancer → SpectralDancer,Bladedancer,275,1,,58,58.0,обязательно,обязательно,пропустить,желательно,DANCE_OF_FURY
+buffer,Bladedancer → SpectralDancer,Bladedancer,309,1,,62,62.0,ситуативно,ситуативно,ситуативно,ситуативно,DANCE_OF_EARTH_GUARD
+buffer,Bladedancer → SpectralDancer,Bladedancer,311,1,,66,66.0,ситуативно,ситуативно,ситуативно,ситуативно,DANCE_OF_PROTECTION
+buffer,Bladedancer → SpectralDancer,Bladedancer,307,1,,70,70.0,ситуативно,ситуативно,ситуативно,ситуативно,DANCE_OF_AQUA_GUARD
+buffer,Bladedancer → SpectralDancer,Bladedancer,310,1,,74,74.0,обязательно,пропустить для лука,пропустить,желательно,DANCE_OF_VAMPIRE
+buffer,Bladedancer → SpectralDancer,SpectralDancer,366,1,,77,77.0,ситуативно,ситуативно,ситуативно,ситуативно,DANCE_OF_SHADOW
+buffer,Bladedancer → SpectralDancer,SpectralDancer,365,1,,78,78.0,пропустить,пропустить,желательно,ситуативно,DANCE_OF_SIREN
+buffer,Swordsinger → Swordmuse,ElvenFighter,91,1,1294,5,5.0,только сам,только сам,только сам,только сам,PD_UP
+buffer,Swordsinger → Swordmuse,ElvenFighter,77,1,1095,10,10.0,только сам,только сам,только сам,только сам,PA_UP
+buffer,Swordsinger → Swordmuse,ElvenFighter,58,1,1096,15,15.0,только сам,только сам,только сам,только сам,—
+buffer,Swordsinger → Swordmuse,ElvenFighter,58,2,,15,15.0,только сам,только сам,только сам,только сам,—
+buffer,Swordsinger → Swordmuse,ElvenFighter,58,3,,15,15.0,только сам,только сам,только сам,только сам,—
+buffer,Swordsinger → Swordmuse,ElvenKnight,58,4,,20,20.0,только сам,только сам,только сам,только сам,—
+buffer,Swordsinger → Swordmuse,ElvenKnight,58,5,,20,20.0,только сам,только сам,только сам,только сам,—
+buffer,Swordsinger → Swordmuse,ElvenKnight,58,6,,20,20.0,только сам,только сам,только сам,только сам,—
+buffer,Swordsinger → Swordmuse,ElvenKnight,91,2,,20,20.0,только сам,только сам,только сам,только сам,PD_UP
+buffer,Swordsinger → Swordmuse,ElvenKnight,110,1,,20,20.0,только сам,только сам,только сам,только сам,PD_UP_SPECIAL
+buffer,Swordsinger → Swordmuse,ElvenKnight,58,7,,24,24.0,только сам,только сам,только сам,только сам,—
+buffer,Swordsinger → Swordmuse,ElvenKnight,58,8,,24,24.0,только сам,только сам,только сам,только сам,—
+buffer,Swordsinger → Swordmuse,ElvenKnight,58,9,,24,24.0,только сам,только сам,только сам,только сам,—
+buffer,Swordsinger → Swordmuse,ElvenKnight,112,1,,24,24.0,только сам,только сам,только сам,только сам,PD_UP_BOW
+buffer,Swordsinger → Swordmuse,ElvenKnight,58,10,,28,28.0,только сам,только сам,только сам,только сам,—
+buffer,Swordsinger → Swordmuse,ElvenKnight,58,11,,28,28.0,только сам,только сам,только сам,только сам,—
+buffer,Swordsinger → Swordmuse,ElvenKnight,58,12,,28,28.0,только сам,только сам,только сам,только сам,—
+buffer,Swordsinger → Swordmuse,ElvenKnight,77,2,,28,28.0,только сам,только сам,только сам,только сам,PA_UP
+buffer,Swordsinger → Swordmuse,ElvenKnight,58,13,,32,32.0,только сам,только сам,только сам,только сам,—
+buffer,Swordsinger → Swordmuse,ElvenKnight,58,14,,32,32.0,только сам,только сам,только сам,только сам,—
+buffer,Swordsinger → Swordmuse,ElvenKnight,58,15,,32,32.0,только сам,только сам,только сам,только сам,—
+buffer,Swordsinger → Swordmuse,ElvenKnight,112,2,,32,32.0,только сам,только сам,только сам,только сам,PD_UP_BOW
+buffer,Swordsinger → Swordmuse,ElvenKnight,230,1,1384,32,32.0,только сам,только сам,только сам,только сам,SPEED_UP
+buffer,Swordsinger → Swordmuse,ElvenKnight,58,16,,36,36.0,только сам,только сам,только сам,только сам,—
+buffer,Swordsinger → Swordmuse,ElvenKnight,58,17,,36,36.0,только сам,только сам,только сам,только сам,—
+buffer,Swordsinger → Swordmuse,ElvenKnight,58,18,,36,36.0,только сам,только сам,только сам,только сам,—
+buffer,Swordsinger → Swordmuse,Swordsinger,58,19,,40,40.0,только сам,только сам,только сам,только сам,—
+buffer,Swordsinger → Swordmuse,Swordsinger,58,20,,40,40.0,только сам,только сам,только сам,только сам,—
+buffer,Swordsinger → Swordmuse,Swordsinger,58,21,,40,40.0,только сам,только сам,только сам,только сам,—
+buffer,Swordsinger → Swordmuse,Swordsinger,123,1,3051,40,40.0,только сам,только сам,только сам,только сам,MD_UP
+buffer,Swordsinger → Swordmuse,Swordsinger,267,1,,40,40.0,желательно,желательно,желательно,обязательно,SONG_OF_WARDING
+buffer,Swordsinger → Swordmuse,Swordsinger,58,22,,43,43.0,только сам,только сам,только сам,только сам,—
+buffer,Swordsinger → Swordmuse,Swordsinger,58,23,,43,43.0,только сам,только сам,только сам,только сам,—
+buffer,Swordsinger → Swordmuse,Swordsinger,58,24,,43,43.0,только сам,только сам,только сам,только сам,—
+buffer,Swordsinger → Swordmuse,Swordsinger,196,1,,43,43.0,только сам,только сам,только сам,только сам,—
+buffer,Swordsinger → Swordmuse,Swordsinger,270,1,,43,43.0,ситуативно,ситуативно,ситуативно,ситуативно,SONG_OF_INVOCATION
+buffer,Swordsinger → Swordmuse,Swordsinger,58,25,,46,46.0,только сам,только сам,только сам,только сам,—
+buffer,Swordsinger → Swordmuse,Swordsinger,58,26,,46,46.0,только сам,только сам,только сам,только сам,—
+buffer,Swordsinger → Swordmuse,Swordsinger,58,27,,46,46.0,только сам,только сам,только сам,только сам,—
+buffer,Swordsinger → Swordmuse,Swordsinger,268,1,,46,46.0,обязательно,обязательно,обязательно,обязательно,SONG_OF_WIND
+buffer,Swordsinger → Swordmuse,Swordsinger,58,28,,49,49.0,только сам,только сам,только сам,только сам,—
+buffer,Swordsinger → Swordmuse,Swordsinger,58,29,,49,49.0,только сам,только сам,только сам,только сам,—
+buffer,Swordsinger → Swordmuse,Swordsinger,58,30,,49,49.0,только сам,только сам,только сам,только сам,—
+buffer,Swordsinger → Swordmuse,Swordsinger,123,2,,49,49.0,только сам,только сам,только сам,только сам,MD_UP
+buffer,Swordsinger → Swordmuse,Swordsinger,269,1,,49,49.0,обязательно,обязательно,пропустить,желательно,SONG_OF_HUNTER
+buffer,Swordsinger → Swordmuse,Swordsinger,58,31,,52,52.0,только сам,только сам,только сам,только сам,—
+buffer,Swordsinger → Swordmuse,Swordsinger,58,32,,52,52.0,только сам,только сам,только сам,только сам,—
+buffer,Swordsinger → Swordmuse,Swordsinger,58,33,,52,52.0,только сам,только сам,только сам,только сам,—
+buffer,Swordsinger → Swordmuse,Swordsinger,230,2,,52,52.0,только сам,только сам,только сам,только сам,SPEED_UP
+buffer,Swordsinger → Swordmuse,Swordsinger,265,1,,52,52.0,желательно,желательно,желательно,обязательно,SONG_OF_LIFE
+buffer,Swordsinger → Swordmuse,Swordsinger,58,34,,55,55.0,только сам,только сам,только сам,только сам,—
+buffer,Swordsinger → Swordmuse,Swordsinger,58,35,,55,55.0,только сам,только сам,только сам,только сам,—
+buffer,Swordsinger → Swordmuse,Swordsinger,58,36,,55,55.0,только сам,только сам,только сам,только сам,—
+buffer,Swordsinger → Swordmuse,Swordsinger,264,1,,55,55.0,желательно,желательно,желательно,обязательно,SONG_OF_EARTH
+buffer,Swordsinger → Swordmuse,Swordsinger,58,37,,58,58.0,только сам,только сам,только сам,только сам,—
+buffer,Swordsinger → Swordmuse,Swordsinger,58,38,,58,58.0,только сам,только сам,только сам,только сам,—
+buffer,Swordsinger → Swordmuse,Swordsinger,58,39,,58,58.0,только сам,только сам,только сам,только сам,—
+buffer,Swordsinger → Swordmuse,Swordsinger,123,3,,58,58.0,только сам,только сам,только сам,только сам,MD_UP
+buffer,Swordsinger → Swordmuse,Swordsinger,266,1,,58,58.0,желательно,желательно,желательно,обязательно,SONG_OF_WATER
+buffer,Swordsinger → Swordmuse,Swordsinger,58,40,,60,60.0,только сам,только сам,только сам,только сам,—
+buffer,Swordsinger → Swordmuse,Swordsinger,58,41,,60,60.0,только сам,только сам,только сам,только сам,—
+buffer,Swordsinger → Swordmuse,Swordsinger,58,42,,62,62.0,только сам,только сам,только сам,только сам,—
+buffer,Swordsinger → Swordmuse,Swordsinger,58,43,,62,62.0,только сам,только сам,только сам,только сам,—
+buffer,Swordsinger → Swordmuse,Swordsinger,306,1,,62,62.0,ситуативно,ситуативно,ситуативно,ситуативно,SONG_OF_FLAME_GUARD
+buffer,Swordsinger → Swordmuse,Swordsinger,58,44,,64,64.0,только сам,только сам,только сам,только сам,—
+buffer,Swordsinger → Swordmuse,Swordsinger,58,45,,64,64.0,только сам,только сам,только сам,только сам,—
+buffer,Swordsinger → Swordmuse,Swordsinger,58,46,,66,66.0,только сам,только сам,только сам,только сам,—
+buffer,Swordsinger → Swordmuse,Swordsinger,58,47,,66,66.0,только сам,только сам,только сам,только сам,—
+buffer,Swordsinger → Swordmuse,Swordsinger,304,1,,66,66.0,желательно,желательно,желательно,обязательно,SONG_OF_VITALITY
+buffer,Swordsinger → Swordmuse,Swordsinger,58,48,,68,68.0,только сам,только сам,только сам,только сам,—
+buffer,Swordsinger → Swordmuse,Swordsinger,58,49,,68,68.0,только сам,только сам,только сам,только сам,—
+buffer,Swordsinger → Swordmuse,Swordsinger,58,50,,70,70.0,только сам,только сам,только сам,только сам,—
+buffer,Swordsinger → Swordmuse,Swordsinger,58,51,,70,70.0,только сам,только сам,только сам,только сам,—
+buffer,Swordsinger → Swordmuse,Swordsinger,308,1,,70,70.0,ситуативно,ситуативно,ситуативно,ситуативно,SONG_OF_STORM_GUARD
+buffer,Swordsinger → Swordmuse,Swordsinger,58,52,,72,72.0,только сам,только сам,только сам,только сам,—
+buffer,Swordsinger → Swordmuse,Swordsinger,58,53,,72,72.0,только сам,только сам,только сам,только сам,—
+buffer,Swordsinger → Swordmuse,Swordsinger,58,54,,74,74.0,только сам,только сам,только сам,только сам,—
+buffer,Swordsinger → Swordmuse,Swordsinger,58,55,,74,74.0,только сам,только сам,только сам,только сам,—
+buffer,Swordsinger → Swordmuse,Swordsinger,305,1,,74,74.0,желательно,желательно,желательно,обязательно,SONG_OF_VENGEANCE
+buffer,Swordsinger → Swordmuse,Swordmuse,349,1,,77,77.0,пропустить,пропустить,желательно,ситуативно,SONG_OF_RENEWAL
+buffer,Swordsinger → Swordmuse,Swordmuse,363,1,,77,77.0,пропустить,пропустить,желательно,ситуативно,SONG_OF_MEDITATION
+buffer,Swordsinger → Swordmuse,Swordmuse,364,1,,78,78.0,желательно,желательно,пропустить,желательно,SONG_OF_CHAMPION
+newbie,Все,Newbie Guide,4322,1,,8,8–24,обязательно,обязательно,обязательно,обязательно,SPEED_UP
+newbie,Все,Newbie Guide,4323,1,,11,11–23,желательно,желательно,желательно,обязательно,PD_UP
+newbie,Не BEGINNER_MAGE (включая орков-магов),Newbie Guide,4324,1,,12,12–22,желательно,желательно,нет (категория),желательно,MAX_HP_UP
+newbie,Не BEGINNER_MAGE (включая орков-магов),Newbie Guide,4325,1,,13,13–21,обязательно,пропустить для лука,пропустить,желательно,VAMPIRIC_ATTACK
+newbie,Не BEGINNER_MAGE (включая орков-магов),Newbie Guide,4326,1,,14,14–20,желательно,желательно,нет (категория),желательно,HP_REGEN_UP
+newbie,Не BEGINNER_MAGE (включая орков-магов),Newbie Guide,4327,1,,15,15–19,желательно,желательно,нет (категория),желательно,ATTACK_TIME_DOWN
+newbie,BEGINNER_MAGE,Newbie Guide,4328,1,,12,12–22,нет (категория),нет (категория),желательно,нет (категория),MAX_MP_UP
+newbie,BEGINNER_MAGE,Newbie Guide,4329,1,,13,13–21,нет (категория),нет (категория),желательно,нет (категория),CASTING_TIME_DOWN
+newbie,BEGINNER_MAGE,Newbie Guide,4330,1,,14,14–20,нет (категория),нет (категория),желательно,нет (категория),CANCEL_PROB_DOWN
+newbie,BEGINNER_MAGE,Newbie Guide,4331,1,,15,15–19,нет (категория),нет (категория),желательно,нет (категория),MA_UP
+newbie,Все,Newbie Guide,4338,1,,16,16–19,желательно,желательно,желательно,желательно,—
+solo_item,Соло / после 25,Haste Potion,2011,1,734,25,25+ / общий,по необходимости,по необходимости,по необходимости,по необходимости,SPEED_UP
+solo_item,Соло / после 25,Potion of Alacrity,2012,1,735,25,25+ / общий,по необходимости,по необходимости,по необходимости,по необходимости,ATTACK_TIME_DOWN
+solo_item,Соло / после 25,Greater Haste Potion,2034,1,1374,25,25+ / общий,по необходимости,по необходимости,по необходимости,по необходимости,SPEED_UP
+solo_item,Соло / после 25,Greater Swift Attack Potion,2035,1,1375,25,25+ / общий,по необходимости,по необходимости,по необходимости,по необходимости,ATTACK_TIME_DOWN
+solo_item,Соло / после 25,Magic Haste Potion,2169,1,6035,25,25+ / общий,по необходимости,по необходимости,по необходимости,по необходимости,CASTING_TIME_DOWN
+solo_item,Соло / после 25,Greater Magic Haste Potion,2169,2,6036,25,25+ / общий,по необходимости,по необходимости,по необходимости,по необходимости,CASTING_TIME_DOWN
+solo_item,Соло / после 25,Lesser Healing Potion,2031,1,1060,25,25+ / общий,по необходимости,по необходимости,по необходимости,по необходимости,HP_RECOVER
+solo_item,Соло / после 25,Healing Potion,2032,1,1061,25,25+ / общий,по необходимости,по необходимости,по необходимости,по необходимости,HP_RECOVER
+solo_item,Соло / после 25,Greater Healing Potion,2037,1,1539,25,25+ / общий,по необходимости,по необходимости,по необходимости,по необходимости,HP_RECOVER
+solo_item,Соло / после 25,Quick Healing Potion,2038,1,1540,25,25+ / общий,по необходимости,по необходимости,по необходимости,по необходимости,—
+solo_item,Соло / после 25,CP Potion,2166,1,5591,25,25+ / общий,по необходимости,по необходимости,по необходимости,по необходимости,—
+solo_item,Соло / после 25,Greater CP Potion,2166,2,5592,25,25+ / общий,по необходимости,по необходимости,по необходимости,по необходимости,—
+solo_item,Соло / после 25,Scroll of Escape,2013,1,736,25,25+ / общий,по необходимости,по необходимости,по необходимости,по необходимости,—
+solo_item,Соло / после 25,Scroll of Resurrection,2014,1,737,25,25+ / общий,по необходимости,по необходимости,по необходимости,по необходимости,—
+solo_item,Соло / после 25,Antidote,2042,1,1831,25,25+ / общий,по необходимости,по необходимости,по необходимости,по необходимости,—
+solo_item,Соло / после 25,Bandage,2044,1,1833,25,25+ / общий,по необходимости,по необходимости,по необходимости,по необходимости,—
+solo_item,Соло / после 25,Elixir of Life (No Grade),2287,1,8622,1,1–19,по необходимости,по необходимости,по необходимости,по необходимости,—
+solo_item,Соло / после 25,Elixir of Life (D-Grade),2287,2,8623,20,20–39,по необходимости,по необходимости,по необходимости,по необходимости,—
+solo_item,Соло / после 25,Elixir of Life (C-Grade),2287,3,8624,40,40–51,по необходимости,по необходимости,по необходимости,по необходимости,—
+solo_item,Соло / после 25,Elixir of Life (B-Grade),2287,4,8625,52,52–60,по необходимости,по необходимости,по необходимости,по необходимости,—
+solo_item,Соло / после 25,Elixir of Life (A-Grade),2287,5,8626,61,61–75,по необходимости,по необходимости,по необходимости,по необходимости,—
+solo_item,Соло / после 25,Elixir of Life (S-Grade),2287,6,8627,76,76–85 (XML),по необходимости,по необходимости,по необходимости,по необходимости,—
+solo_item,Соло / после 25,Elixir of Mental Strength (No Grade),2288,1,8628,1,1–19,по необходимости,по необходимости,по необходимости,по необходимости,—
+solo_item,Соло / после 25,Elixir of Mental Strength (D-Grade),2288,2,8629,20,20–39,по необходимости,по необходимости,по необходимости,по необходимости,—
+solo_item,Соло / после 25,Elixir of Mental Strength (C-Grade),2288,3,8630,40,40–51,по необходимости,по необходимости,по необходимости,по необходимости,—
+solo_item,Соло / после 25,Elixir of Mental Strength (B-Grade),2288,4,8631,52,52–60,по необходимости,по необходимости,по необходимости,по необходимости,—
+solo_item,Соло / после 25,Elixir of Mental Strength (A-Grade),2288,5,8632,61,61–75,по необходимости,по необходимости,по необходимости,по необходимости,—
+solo_item,Соло / после 25,Elixir of Mental Strength (S-Grade),2288,6,8633,76,76–85 (XML),по необходимости,по необходимости,по необходимости,по необходимости,—
+solo_item,Соло / после 25,Elixir of CP (No Grade),2289,1,8634,1,1–19,по необходимости,по необходимости,по необходимости,по необходимости,—
+solo_item,Соло / после 25,Elixir of CP (D-Grade),2289,2,8635,20,20–39,по необходимости,по необходимости,по необходимости,по необходимости,—
+solo_item,Соло / после 25,Elixir of CP (C-Grade),2289,3,8636,40,40–51,по необходимости,по необходимости,по необходимости,по необходимости,—
+solo_item,Соло / после 25,Elixir of CP (B-Grade),2289,4,8637,52,52–60,по необходимости,по необходимости,по необходимости,по необходимости,—
+solo_item,Соло / после 25,Elixir of CP (A-Grade),2289,5,8638,61,61–75,по необходимости,по необходимости,по необходимости,по необходимости,—
+solo_item,Соло / после 25,Elixir of CP (S-Grade),2289,6,8639,76,76–85 (XML),по необходимости,по необходимости,по необходимости,по необходимости,—
+solo_item,Соло / после 25,L2Day - Scroll of Guidance,2050,1,3926,25,25+ / общий,по необходимости,по необходимости,по необходимости,по необходимости,HIT_UP
+solo_item,Соло / после 25,L2Day - Scroll of Death Whisper,2051,1,3927,25,25+ / общий,по необходимости,по необходимости,по необходимости,по необходимости,CRITICAL_DMG_UP
+solo_item,Соло / после 25,L2Day - Scroll of Focus,2052,1,3928,25,25+ / общий,по необходимости,по необходимости,по необходимости,по необходимости,CRITICAL_PROB_UP
+solo_item,Соло / после 25,L2Day - Scroll of Greater Acumen,2053,1,3929,25,25+ / общий,по необходимости,по необходимости,по необходимости,по необходимости,CASTING_TIME_DOWN
+solo_item,Соло / после 25,L2Day - Scroll of Haste,2054,1,3930,25,25+ / общий,по необходимости,по необходимости,по необходимости,по необходимости,ATTACK_TIME_DOWN
+solo_item,Соло / после 25,L2Day - Scroll of Agility,2055,1,3931,25,25+ / общий,по необходимости,по необходимости,по необходимости,по необходимости,AVOID_UP
+solo_item,Соло / после 25,L2Day - Scroll of Mystic Empower,2056,1,3932,25,25+ / общий,по необходимости,по необходимости,по необходимости,по необходимости,MA_UP
+solo_item,Соло / после 25,L2Day - Scroll of Might,2057,1,3933,25,25+ / общий,по необходимости,по необходимости,по необходимости,по необходимости,PA_UP
+solo_item,Соло / после 25,L2Day - Scroll of Windwalk,2058,1,3934,25,25+ / общий,по необходимости,по необходимости,по необходимости,по необходимости,SPEED_UP
+solo_item,Соло / после 25,L2Day - Scroll of Shield,2059,1,3935,25,25+ / общий,по необходимости,по необходимости,по необходимости,по необходимости,PD_UP
+solo_item,Соло / после 25,L2 Day - Scroll of Mana Regeneration,2064,1,4218,25,25+ / общий,по необходимости,по необходимости,по необходимости,по необходимости,MP_REGEN_UP
+solo_item,Соло / после 25,Scroll of Guidance (Event),2310,1,9146,25,25+ / общий,по необходимости,по необходимости,по необходимости,по необходимости,HIT_UP
+solo_item,Соло / после 25,Scroll of Death Whisper (Event),2311,1,9147,25,25+ / общий,по необходимости,по необходимости,по необходимости,по необходимости,CRITICAL_DMG_UP
+solo_item,Соло / после 25,Scroll of Focus (Event),2312,1,9148,25,25+ / общий,по необходимости,по необходимости,по необходимости,по необходимости,CRITICAL_PROB_UP
+solo_item,Соло / после 25,Scroll of Acumen (Event),2313,1,9149,25,25+ / общий,по необходимости,по необходимости,по необходимости,по необходимости,CASTING_TIME_DOWN
+solo_item,Соло / после 25,Scroll of Haste (Event),2314,1,9150,25,25+ / общий,по необходимости,по необходимости,по необходимости,по необходимости,ATTACK_TIME_DOWN
+solo_item,Соло / после 25,Scroll of Agility (Event),2315,1,9151,25,25+ / общий,по необходимости,по необходимости,по необходимости,по необходимости,AVOID_UP
+solo_item,Соло / после 25,Scroll of Empower (Event),2316,1,9152,25,25+ / общий,по необходимости,по необходимости,по необходимости,по необходимости,MA_UP
+solo_item,Соло / после 25,Scroll of Might (Event),2317,1,9153,25,25+ / общий,по необходимости,по необходимости,по необходимости,по необходимости,PA_UP
+solo_item,Соло / после 25,Scroll of Wind Walk (Event),2318,1,9154,25,25+ / общий,по необходимости,по необходимости,по необходимости,по необходимости,SPEED_UP
+solo_item,Соло / после 25,Scroll of Shield (Event),2319,1,9155,25,25+ / общий,по необходимости,по необходимости,по необходимости,по необходимости,PD_UP
+solo_item,Соло / после 25,Herb of Life,2278,1,8600,25,25+ / общий,по необходимости,по необходимости,по необходимости,по необходимости,—
+solo_item,Соло / после 25,Greater Herb of Life,2278,2,8601,25,25+ / общий,по необходимости,по необходимости,по необходимости,по необходимости,—
+solo_item,Соло / после 25,Superior Herb of Life,2278,3,8602,25,25+ / общий,по необходимости,по необходимости,по необходимости,по необходимости,—
+solo_item,Соло / после 25,Herb of Mana,2279,1,8603,25,25+ / общий,по необходимости,по необходимости,по необходимости,по необходимости,—
+solo_item,Соло / после 25,Greater Herb of Mana,2279,2,8604,25,25+ / общий,по необходимости,по необходимости,по необходимости,по необходимости,—
+solo_item,Соло / после 25,Superior Herb of Mana,2279,3,8605,25,25+ / общий,по необходимости,по необходимости,по необходимости,по необходимости,—
+solo_item,Соло / после 25,Herb of Power,2280,1,8606,25,25+ / общий,по необходимости,по необходимости,по необходимости,по необходимости,PA_UP
+solo_item,Соло / после 25,Herb of Magic,2281,1,8607,25,25+ / общий,по необходимости,по необходимости,по необходимости,по необходимости,MA_UP
+solo_item,Соло / после 25,Herb of Atk. Spd.,2282,1,8608,25,25+ / общий,по необходимости,по необходимости,по необходимости,по необходимости,ATTACK_TIME_DOWN
+solo_item,Соло / после 25,Herb of Casting Spd.,2283,1,8609,25,25+ / общий,по необходимости,по необходимости,по необходимости,по необходимости,CASTING_TIME_DOWN
+solo_item,Соло / после 25,Herb of Critical Attack.,2284,1,8610,25,25+ / общий,по необходимости,по необходимости,по необходимости,по необходимости,CRITICAL_PROB_UP
+solo_item,Соло / после 25,Herb of Speed,2285,1,8611,25,25+ / общий,по необходимости,по необходимости,по необходимости,по необходимости,SPEED_UP
+solo_item,Соло / после 25,Herb of the Warrior,2280,1,8612,25,25+ / общий,по необходимости,по необходимости,по необходимости,по необходимости,PA_UP
+solo_item,Соло / после 25,Herb of the Warrior,2282,1,8612,25,25+ / общий,по необходимости,по необходимости,по необходимости,по необходимости,ATTACK_TIME_DOWN
+solo_item,Соло / после 25,Herb of the Warrior,2284,1,8612,25,25+ / общий,по необходимости,по необходимости,по необходимости,по необходимости,CRITICAL_PROB_UP
+solo_item,Соло / после 25,Herb of the Mystic,2281,1,8613,25,25+ / общий,по необходимости,по необходимости,по необходимости,по необходимости,MA_UP
+solo_item,Соло / после 25,Herb of the Mystic,2283,1,8613,25,25+ / общий,по необходимости,по необходимости,по необходимости,по необходимости,CASTING_TIME_DOWN
+solo_item,Соло / после 25,Herb of Recovery,2278,3,8614,25,25+ / общий,по необходимости,по необходимости,по необходимости,по необходимости,—
+solo_item,Соло / после 25,Herb of Recovery,2279,3,8614,25,25+ / общий,по необходимости,по необходимости,по необходимости,по необходимости,—
+clanhall,Соло / после 25,Clan Hall Manager,4342,1,,1,КХ функция 1,по роли,по роли,по роли,по роли,SPEED_UP
+clanhall,Соло / после 25,Clan Hall Manager,4343,1,,1,КХ функция 1,по роли,по роли,по роли,по роли,DECREASE_WEIGHT_PENALTY
+clanhall,Соло / после 25,Clan Hall Manager,4344,1,,1,КХ функция 1,по роли,по роли,по роли,по роли,PD_UP
+clanhall,Соло / после 25,Clan Hall Manager,4346,1,,1,КХ функция 1,по роли,по роли,по роли,по роли,RESIST_DERANGEMENT
+clanhall,Соло / после 25,Clan Hall Manager,4345,1,,1,КХ функция 1,по роли,по роли,по роли,по роли,PA_UP
+clanhall,Соло / после 25,Clan Hall Manager,4342,2,,2,КХ функция 2,по роли,по роли,по роли,по роли,SPEED_UP
+clanhall,Соло / после 25,Clan Hall Manager,4343,3,,2,КХ функция 2,по роли,по роли,по роли,по роли,DECREASE_WEIGHT_PENALTY
+clanhall,Соло / после 25,Clan Hall Manager,4344,3,,2,КХ функция 2,по роли,по роли,по роли,по роли,PD_UP
+clanhall,Соло / после 25,Clan Hall Manager,4346,4,,2,КХ функция 2,по роли,по роли,по роли,по роли,RESIST_DERANGEMENT
+clanhall,Соло / после 25,Clan Hall Manager,4345,3,,2,КХ функция 2,по роли,по роли,по роли,по роли,PA_UP
+clanhall,Соло / после 25,Clan Hall Manager,4342,2,,3,КХ функция 3,по роли,по роли,по роли,по роли,SPEED_UP
+clanhall,Соло / после 25,Clan Hall Manager,4343,3,,3,КХ функция 3,по роли,по роли,по роли,по роли,DECREASE_WEIGHT_PENALTY
+clanhall,Соло / после 25,Clan Hall Manager,4344,3,,3,КХ функция 3,по роли,по роли,по роли,по роли,PD_UP
+clanhall,Соло / после 25,Clan Hall Manager,4346,4,,3,КХ функция 3,по роли,по роли,по роли,по роли,RESIST_DERANGEMENT
+clanhall,Соло / после 25,Clan Hall Manager,4345,3,,3,КХ функция 3,по роли,по роли,по роли,по роли,PA_UP
+clanhall,Соло / после 25,Clan Hall Manager,4342,2,,4,КХ функция 4,по роли,по роли,по роли,по роли,SPEED_UP
+clanhall,Соло / после 25,Clan Hall Manager,4343,3,,4,КХ функция 4,по роли,по роли,по роли,по роли,DECREASE_WEIGHT_PENALTY
+clanhall,Соло / после 25,Clan Hall Manager,4344,3,,4,КХ функция 4,по роли,по роли,по роли,по роли,PD_UP
+clanhall,Соло / после 25,Clan Hall Manager,4346,4,,4,КХ функция 4,по роли,по роли,по роли,по роли,RESIST_DERANGEMENT
+clanhall,Соло / после 25,Clan Hall Manager,4345,3,,4,КХ функция 4,по роли,по роли,по роли,по роли,PA_UP
+clanhall,Соло / после 25,Clan Hall Manager,4347,2,,4,КХ функция 4,по роли,по роли,по роли,по роли,MAX_HP_UP
+clanhall,Соло / после 25,Clan Hall Manager,4349,1,,4,КХ функция 4,по роли,по роли,по роли,по роли,MD_UP
+clanhall,Соло / после 25,Clan Hall Manager,4350,1,,4,КХ функция 4,по роли,по роли,по роли,по роли,RESIST_SHOCK
+clanhall,Соло / после 25,Clan Hall Manager,4348,2,,4,КХ функция 4,по роли,по роли,по роли,по роли,MAX_MP_UP
+clanhall,Соло / после 25,Clan Hall Manager,4342,2,,5,КХ функция 5,по роли,по роли,по роли,по роли,SPEED_UP
+clanhall,Соло / после 25,Clan Hall Manager,4343,3,,5,КХ функция 5,по роли,по роли,по роли,по роли,DECREASE_WEIGHT_PENALTY
+clanhall,Соло / после 25,Clan Hall Manager,4344,3,,5,КХ функция 5,по роли,по роли,по роли,по роли,PD_UP
+clanhall,Соло / после 25,Clan Hall Manager,4346,4,,5,КХ функция 5,по роли,по роли,по роли,по роли,RESIST_DERANGEMENT
+clanhall,Соло / после 25,Clan Hall Manager,4345,3,,5,КХ функция 5,по роли,по роли,по роли,по роли,PA_UP
+clanhall,Соло / после 25,Clan Hall Manager,4347,2,,5,КХ функция 5,по роли,по роли,по роли,по роли,MAX_HP_UP
+clanhall,Соло / после 25,Clan Hall Manager,4349,1,,5,КХ функция 5,по роли,по роли,по роли,по роли,MD_UP
+clanhall,Соло / после 25,Clan Hall Manager,4350,1,,5,КХ функция 5,по роли,по роли,по роли,по роли,RESIST_SHOCK
+clanhall,Соло / после 25,Clan Hall Manager,4348,2,,5,КХ функция 5,по роли,по роли,по роли,по роли,MAX_MP_UP
+clanhall,Соло / после 25,Clan Hall Manager,4351,2,,5,КХ функция 5,по роли,по роли,по роли,по роли,CANCEL_PROB_DOWN
+clanhall,Соло / после 25,Clan Hall Manager,4352,1,,5,КХ функция 5,по роли,по роли,по роли,по роли,BERSERKER
+clanhall,Соло / после 25,Clan Hall Manager,4353,2,,5,КХ функция 5,по роли,по роли,по роли,по роли,SHIELD_PROB_UP
+clanhall,Соло / после 25,Clan Hall Manager,4358,1,,5,КХ функция 5,по роли,по роли,по роли,по роли,HIT_UP
+clanhall,Соло / после 25,Clan Hall Manager,4354,1,,5,КХ функция 5,по роли,по роли,по роли,по роли,VAMPIRIC_ATTACK
+clanhall,Соло / после 25,Clan Hall Manager,4342,2,,6,КХ функция 6,по роли,по роли,по роли,по роли,SPEED_UP
+clanhall,Соло / после 25,Clan Hall Manager,4343,3,,6,КХ функция 6,по роли,по роли,по роли,по роли,DECREASE_WEIGHT_PENALTY
+clanhall,Соло / после 25,Clan Hall Manager,4344,3,,6,КХ функция 6,по роли,по роли,по роли,по роли,PD_UP
+clanhall,Соло / после 25,Clan Hall Manager,4346,4,,6,КХ функция 6,по роли,по роли,по роли,по роли,RESIST_DERANGEMENT
+clanhall,Соло / после 25,Clan Hall Manager,4345,3,,6,КХ функция 6,по роли,по роли,по роли,по роли,PA_UP
+clanhall,Соло / после 25,Clan Hall Manager,4347,2,,6,КХ функция 6,по роли,по роли,по роли,по роли,MAX_HP_UP
+clanhall,Соло / после 25,Clan Hall Manager,4349,1,,6,КХ функция 6,по роли,по роли,по роли,по роли,MD_UP
+clanhall,Соло / после 25,Clan Hall Manager,4350,1,,6,КХ функция 6,по роли,по роли,по роли,по роли,RESIST_SHOCK
+clanhall,Соло / после 25,Clan Hall Manager,4348,2,,6,КХ функция 6,по роли,по роли,по роли,по роли,MAX_MP_UP
+clanhall,Соло / после 25,Clan Hall Manager,4351,2,,6,КХ функция 6,по роли,по роли,по роли,по роли,CANCEL_PROB_DOWN
+clanhall,Соло / после 25,Clan Hall Manager,4352,1,,6,КХ функция 6,по роли,по роли,по роли,по роли,BERSERKER
+clanhall,Соло / после 25,Clan Hall Manager,4353,2,,6,КХ функция 6,по роли,по роли,по роли,по роли,SHIELD_PROB_UP
+clanhall,Соло / после 25,Clan Hall Manager,4358,1,,6,КХ функция 6,по роли,по роли,по роли,по роли,HIT_UP
+clanhall,Соло / после 25,Clan Hall Manager,4354,1,,6,КХ функция 6,по роли,по роли,по роли,по роли,VAMPIRIC_ATTACK
+clanhall,Соло / после 25,Clan Hall Manager,4355,1,,6,КХ функция 6,по роли,по роли,по роли,по роли,CASTING_TIME_DOWN
+clanhall,Соло / после 25,Clan Hall Manager,4356,1,,6,КХ функция 6,по роли,по роли,по роли,по роли,MA_UP
+clanhall,Соло / после 25,Clan Hall Manager,4357,1,,6,КХ функция 6,по роли,по роли,по роли,по роли,ATTACK_TIME_DOWN
+clanhall,Соло / после 25,Clan Hall Manager,4359,1,,6,КХ функция 6,по роли,по роли,по роли,по роли,CRITICAL_PROB_UP
+clanhall,Соло / после 25,Clan Hall Manager,4360,1,,6,КХ функция 6,по роли,по роли,по роли,по роли,CRITICAL_DMG_UP
+clanhall,Соло / после 25,Clan Hall Manager,4342,2,,7,КХ функция 7,по роли,по роли,по роли,по роли,SPEED_UP
+clanhall,Соло / после 25,Clan Hall Manager,4343,3,,7,КХ функция 7,по роли,по роли,по роли,по роли,DECREASE_WEIGHT_PENALTY
+clanhall,Соло / после 25,Clan Hall Manager,4344,3,,7,КХ функция 7,по роли,по роли,по роли,по роли,PD_UP
+clanhall,Соло / после 25,Clan Hall Manager,4346,4,,7,КХ функция 7,по роли,по роли,по роли,по роли,RESIST_DERANGEMENT
+clanhall,Соло / после 25,Clan Hall Manager,4345,3,,7,КХ функция 7,по роли,по роли,по роли,по роли,PA_UP
+clanhall,Соло / после 25,Clan Hall Manager,4347,6,,7,КХ функция 7,по роли,по роли,по роли,по роли,MAX_HP_UP
+clanhall,Соло / после 25,Clan Hall Manager,4349,2,,7,КХ функция 7,по роли,по роли,по роли,по роли,MD_UP
+clanhall,Соло / после 25,Clan Hall Manager,4350,4,,7,КХ функция 7,по роли,по роли,по роли,по роли,RESIST_SHOCK
+clanhall,Соло / после 25,Clan Hall Manager,4348,6,,7,КХ функция 7,по роли,по роли,по роли,по роли,MAX_MP_UP
+clanhall,Соло / после 25,Clan Hall Manager,4351,6,,7,КХ функция 7,по роли,по роли,по роли,по роли,CANCEL_PROB_DOWN
+clanhall,Соло / после 25,Clan Hall Manager,4352,2,,7,КХ функция 7,по роли,по роли,по роли,по роли,BERSERKER
+clanhall,Соло / после 25,Clan Hall Manager,4353,6,,7,КХ функция 7,по роли,по роли,по роли,по роли,SHIELD_PROB_UP
+clanhall,Соло / после 25,Clan Hall Manager,4358,3,,7,КХ функция 7,по роли,по роли,по роли,по роли,HIT_UP
+clanhall,Соло / после 25,Clan Hall Manager,4354,4,,7,КХ функция 7,по роли,по роли,по роли,по роли,VAMPIRIC_ATTACK
+clanhall,Соло / после 25,Clan Hall Manager,4342,2,,8,КХ функция 8,по роли,по роли,по роли,по роли,SPEED_UP
+clanhall,Соло / после 25,Clan Hall Manager,4343,3,,8,КХ функция 8,по роли,по роли,по роли,по роли,DECREASE_WEIGHT_PENALTY
+clanhall,Соло / после 25,Clan Hall Manager,4344,3,,8,КХ функция 8,по роли,по роли,по роли,по роли,PD_UP
+clanhall,Соло / после 25,Clan Hall Manager,4346,4,,8,КХ функция 8,по роли,по роли,по роли,по роли,RESIST_DERANGEMENT
+clanhall,Соло / после 25,Clan Hall Manager,4345,3,,8,КХ функция 8,по роли,по роли,по роли,по роли,PA_UP
+clanhall,Соло / после 25,Clan Hall Manager,4347,6,,8,КХ функция 8,по роли,по роли,по роли,по роли,MAX_HP_UP
+clanhall,Соло / после 25,Clan Hall Manager,4349,2,,8,КХ функция 8,по роли,по роли,по роли,по роли,MD_UP
+clanhall,Соло / после 25,Clan Hall Manager,4350,4,,8,КХ функция 8,по роли,по роли,по роли,по роли,RESIST_SHOCK
+clanhall,Соло / после 25,Clan Hall Manager,4348,6,,8,КХ функция 8,по роли,по роли,по роли,по роли,MAX_MP_UP
+clanhall,Соло / после 25,Clan Hall Manager,4351,6,,8,КХ функция 8,по роли,по роли,по роли,по роли,CANCEL_PROB_DOWN
+clanhall,Соло / после 25,Clan Hall Manager,4352,2,,8,КХ функция 8,по роли,по роли,по роли,по роли,BERSERKER
+clanhall,Соло / после 25,Clan Hall Manager,4353,6,,8,КХ функция 8,по роли,по роли,по роли,по роли,SHIELD_PROB_UP
+clanhall,Соло / после 25,Clan Hall Manager,4358,3,,8,КХ функция 8,по роли,по роли,по роли,по роли,HIT_UP
+clanhall,Соло / после 25,Clan Hall Manager,4354,4,,8,КХ функция 8,по роли,по роли,по роли,по роли,VAMPIRIC_ATTACK
+clanhall,Соло / после 25,Clan Hall Manager,4355,1,,8,КХ функция 8,по роли,по роли,по роли,по роли,CASTING_TIME_DOWN
+clanhall,Соло / после 25,Clan Hall Manager,4356,1,,8,КХ функция 8,по роли,по роли,по роли,по роли,MA_UP
+clanhall,Соло / после 25,Clan Hall Manager,4357,1,,8,КХ функция 8,по роли,по роли,по роли,по роли,ATTACK_TIME_DOWN
+clanhall,Соло / после 25,Clan Hall Manager,4359,1,,8,КХ функция 8,по роли,по роли,по роли,по роли,CRITICAL_PROB_UP
+clanhall,Соло / после 25,Clan Hall Manager,4360,1,,8,КХ функция 8,по роли,по роли,по роли,по роли,CRITICAL_DMG_UP
+clan_skill,Член клана,Clan skill,370,1,8166,5,ур. клана 5,по роли/рангу,по роли/рангу,по роли/рангу,по роли/рангу,—
+clan_skill,Член клана,Clan skill,370,2,8166,5,ур. клана 5,по роли/рангу,по роли/рангу,по роли/рангу,по роли/рангу,—
+clan_skill,Член клана,Clan skill,370,3,8166,5,ур. клана 5,по роли/рангу,по роли/рангу,по роли/рангу,по роли/рангу,—
+clan_skill,Член клана,Clan skill,391,1,8176,5,ур. клана 5,по роли/рангу,по роли/рангу,по роли/рангу,по роли/рангу,—
+clan_skill,Член клана,Clan skill,373,1,8166,5,ур. клана 5,по роли/рангу,по роли/рангу,по роли/рангу,по роли/рангу,—
+clan_skill,Член клана,Clan skill,373,2,8166,5,ур. клана 5,по роли/рангу,по роли/рангу,по роли/рангу,по роли/рангу,—
+clan_skill,Член клана,Clan skill,373,3,8166,5,ур. клана 5,по роли/рангу,по роли/рангу,по роли/рангу,по роли/рангу,—
+clan_skill,Член клана,Clan skill,379,1,8163,5,ур. клана 5,по роли/рангу,по роли/рангу,по роли/рангу,по роли/рангу,—
+clan_skill,Член клана,Clan skill,379,2,8163,5,ур. клана 5,по роли/рангу,по роли/рангу,по роли/рангу,по роли/рангу,—
+clan_skill,Член клана,Clan skill,379,3,8163,5,ур. клана 5,по роли/рангу,по роли/рангу,по роли/рангу,по роли/рангу,—
+clan_skill,Член клана,Clan skill,376,1,8163,6,ур. клана 6,по роли/рангу,по роли/рангу,по роли/рангу,по роли/рангу,—
+clan_skill,Член клана,Clan skill,376,2,8163,6,ур. клана 6,по роли/рангу,по роли/рангу,по роли/рангу,по роли/рангу,—
+clan_skill,Член клана,Clan skill,376,3,8163,6,ур. клана 6,по роли/рангу,по роли/рангу,по роли/рангу,по роли/рангу,—
+clan_skill,Член клана,Clan skill,374,1,8169,6,ур. клана 6,по роли/рангу,по роли/рангу,по роли/рангу,по роли/рангу,—
+clan_skill,Член клана,Clan skill,374,2,8169,6,ур. клана 6,по роли/рангу,по роли/рангу,по роли/рангу,по роли/рангу,—
+clan_skill,Член клана,Clan skill,374,3,8169,6,ур. клана 6,по роли/рангу,по роли/рангу,по роли/рангу,по роли/рангу,—
+clan_skill,Член клана,Clan skill,377,1,8166,6,ур. клана 6,по роли/рангу,по роли/рангу,по роли/рангу,по роли/рангу,—
+clan_skill,Член клана,Clan skill,377,2,8166,6,ур. клана 6,по роли/рангу,по роли/рангу,по роли/рангу,по роли/рангу,—
+clan_skill,Член клана,Clan skill,377,3,8166,6,ур. клана 6,по роли/рангу,по роли/рангу,по роли/рангу,по роли/рангу,—
+clan_skill,Член клана,Clan skill,383,1,8163,6,ур. клана 6,по роли/рангу,по роли/рангу,по роли/рангу,по роли/рангу,—
+clan_skill,Член клана,Clan skill,383,2,8163,6,ур. клана 6,по роли/рангу,по роли/рангу,по роли/рангу,по роли/рангу,—
+clan_skill,Член клана,Clan skill,383,3,8163,6,ур. клана 6,по роли/рангу,по роли/рангу,по роли/рангу,по роли/рангу,—
+clan_skill,Член клана,Clan skill,371,1,8169,6,ур. клана 6,по роли/рангу,по роли/рангу,по роли/рангу,по роли/рангу,—
+clan_skill,Член клана,Clan skill,371,2,8169,6,ур. клана 6,по роли/рангу,по роли/рангу,по роли/рангу,по роли/рангу,—
+clan_skill,Член клана,Clan skill,371,3,8169,6,ур. клана 6,по роли/рангу,по роли/рангу,по роли/рангу,по роли/рангу,—
+clan_skill,Член клана,Clan skill,390,1,8175,7,ур. клана 7,по роли/рангу,по роли/рангу,по роли/рангу,по роли/рангу,—
+clan_skill,Член клана,Clan skill,390,2,8175,7,ур. клана 7,по роли/рангу,по роли/рангу,по роли/рангу,по роли/рангу,—
+clan_skill,Член клана,Clan skill,390,3,8175,7,ур. клана 7,по роли/рангу,по роли/рангу,по роли/рангу,по роли/рангу,—
+clan_skill,Член клана,Clan skill,386,1,8176,7,ур. клана 7,по роли/рангу,по роли/рангу,по роли/рангу,по роли/рангу,—
+clan_skill,Член клана,Clan skill,386,2,8176,7,ур. клана 7,по роли/рангу,по роли/рангу,по роли/рангу,по роли/рангу,—
+clan_skill,Член клана,Clan skill,386,3,8176,7,ур. клана 7,по роли/рангу,по роли/рангу,по роли/рангу,по роли/рангу,—
+clan_skill,Член клана,Clan skill,387,1,8176,7,ур. клана 7,по роли/рангу,по роли/рангу,по роли/рангу,по роли/рангу,—
+clan_skill,Член клана,Clan skill,387,2,8176,7,ур. клана 7,по роли/рангу,по роли/рангу,по роли/рангу,по роли/рангу,—
+clan_skill,Член клана,Clan skill,387,3,8176,7,ур. клана 7,по роли/рангу,по роли/рангу,по роли/рангу,по роли/рангу,—
+clan_skill,Член клана,Clan skill,380,1,8160,7,ур. клана 7,по роли/рангу,по роли/рангу,по роли/рангу,по роли/рангу,—
+clan_skill,Член клана,Clan skill,380,2,8160,7,ур. клана 7,по роли/рангу,по роли/рангу,по роли/рангу,по роли/рангу,—
+clan_skill,Член клана,Clan skill,380,3,8160,7,ур. клана 7,по роли/рангу,по роли/рангу,по роли/рангу,по роли/рангу,—
+clan_skill,Член клана,Clan skill,385,1,8176,7,ур. клана 7,по роли/рангу,по роли/рангу,по роли/рангу,по роли/рангу,—
+clan_skill,Член клана,Clan skill,385,2,8176,7,ур. клана 7,по роли/рангу,по роли/рангу,по роли/рангу,по роли/рангу,—
+clan_skill,Член клана,Clan skill,385,3,8176,7,ур. клана 7,по роли/рангу,по роли/рангу,по роли/рангу,по роли/рангу,—
+clan_skill,Член клана,Clan skill,384,1,8176,7,ур. клана 7,по роли/рангу,по роли/рангу,по роли/рангу,по роли/рангу,—
+clan_skill,Член клана,Clan skill,384,2,8176,7,ур. клана 7,по роли/рангу,по роли/рангу,по роли/рангу,по роли/рангу,—
+clan_skill,Член клана,Clan skill,384,3,8176,7,ур. клана 7,по роли/рангу,по роли/рангу,по роли/рангу,по роли/рангу,—
+clan_skill,Член клана,Clan skill,382,1,8160,7,ур. клана 7,по роли/рангу,по роли/рангу,по роли/рангу,по роли/рангу,—
+clan_skill,Член клана,Clan skill,382,2,8160,7,ур. клана 7,по роли/рангу,по роли/рангу,по роли/рангу,по роли/рангу,—
+clan_skill,Член клана,Clan skill,382,3,8160,7,ур. клана 7,по роли/рангу,по роли/рангу,по роли/рангу,по роли/рангу,—
+clan_skill,Член клана,Clan skill,388,1,8176,7,ур. клана 7,по роли/рангу,по роли/рангу,по роли/рангу,по роли/рангу,—
+clan_skill,Член клана,Clan skill,388,2,8176,7,ур. клана 7,по роли/рангу,по роли/рангу,по роли/рангу,по роли/рангу,—
+clan_skill,Член клана,Clan skill,388,3,8176,7,ур. клана 7,по роли/рангу,по роли/рангу,по роли/рангу,по роли/рангу,—
+clan_skill,Член клана,Clan skill,381,1,8160,8,ур. клана 8,по роли/рангу,по роли/рангу,по роли/рангу,по роли/рангу,—
+clan_skill,Член клана,Clan skill,381,2,8160,8,ур. клана 8,по роли/рангу,по роли/рангу,по роли/рангу,по роли/рангу,—
+clan_skill,Член клана,Clan skill,381,3,8160,8,ур. клана 8,по роли/рангу,по роли/рангу,по роли/рангу,по роли/рангу,—
+clan_skill,Член клана,Clan skill,375,1,8172,8,ур. клана 8,по роли/рангу,по роли/рангу,по роли/рангу,по роли/рангу,—
+clan_skill,Член клана,Clan skill,375,2,8172,8,ур. клана 8,по роли/рангу,по роли/рангу,по роли/рангу,по роли/рангу,—
+clan_skill,Член клана,Clan skill,375,3,8172,8,ур. клана 8,по роли/рангу,по роли/рангу,по роли/рангу,по роли/рангу,—
+clan_skill,Член клана,Clan skill,378,1,8172,8,ур. клана 8,по роли/рангу,по роли/рангу,по роли/рангу,по роли/рангу,—
+clan_skill,Член клана,Clan skill,378,2,8172,8,ур. клана 8,по роли/рангу,по роли/рангу,по роли/рангу,по роли/рангу,—
+clan_skill,Член клана,Clan skill,378,3,8172,8,ур. клана 8,по роли/рангу,по роли/рангу,по роли/рангу,по роли/рангу,—
+clan_skill,Член клана,Clan skill,389,1,8175,8,ур. клана 8,по роли/рангу,по роли/рангу,по роли/рангу,по роли/рангу,—
+clan_skill,Член клана,Clan skill,389,2,8175,8,ур. клана 8,по роли/рангу,по роли/рангу,по роли/рангу,по роли/рангу,—
+clan_skill,Член клана,Clan skill,389,3,8175,8,ур. клана 8,по роли/рангу,по роли/рангу,по роли/рангу,по роли/рангу,—
+clan_skill,Член клана,Clan skill,372,1,8172,8,ур. клана 8,по роли/рангу,по роли/рангу,по роли/рангу,по роли/рангу,—
+clan_skill,Член клана,Clan skill,372,2,8172,8,ур. клана 8,по роли/рангу,по роли/рангу,по роли/рангу,по роли/рангу,—
+clan_skill,Член клана,Clan skill,372,3,8172,8,ур. клана 8,по роли/рангу,по роли/рангу,по роли/рангу,по роли/рангу,—
+matrix,Архетип,Воин / дестр / гном,1068,1,,0,По фактическому уровню источника,см. профиль,см. профиль,см. профиль,см. профиль,PA_UP
+matrix,Архетип,Лучник,1242,1,,0,По фактическому уровню источника,см. профиль,см. профиль,см. профиль,см. профиль,CRITICAL_DMG_UP
+matrix,Архетип,Маг-нюкер,1059,1,,0,По фактическому уровню источника,см. профиль,см. профиль,см. профиль,см. профиль,MA_UP
+matrix,Архетип,Танк,1040,1,,0,По фактическому уровню источника,см. профиль,см. профиль,см. профиль,см. профиль,PD_UP
+matrix,Архетип,Хилер / баффер,1397,1,,0,По фактическому уровню источника,см. профиль,см. профиль,см. профиль,см. профиль,CHEAP_MAGIC
+matrix,Архетип,Саммонер,1085,1,,0,По фактическому уровню источника,см. профиль,см. профиль,см. профиль,см. профиль,CASTING_TIME_DOWN
+matrix,Архетип,Без BAFF после 25,2011,1,,0,По фактическому уровню источника,см. профиль,см. профиль,см. профиль,см. профиль,SPEED_UP

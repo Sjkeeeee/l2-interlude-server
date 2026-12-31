@@ -831,7 +831,9 @@ public final class PhantomBuffEngine
 				{
 					break;
 				}
-				if (PhantomEconomy.buy(player, itemId, 1, price) <= 0)
+				// Live-player-like: buff potions are bought only at a shop NPC next to the phantom.
+				final int got = (PhantomConfig.GEAR_NPC_TRADE_ENABLED && PhantomConfig.GEAR_PROGRESSION_ENABLED) ? PhantomGearProgression.buyFromNpc(player, itemId, 1, PhantomConfig.BUFF_POTION_RESERVE_ADENA) : PhantomEconomy.buy(player, itemId, 1, price);
+				if (got <= 0)
 				{
 					break;
 				}
@@ -1029,6 +1031,22 @@ public final class PhantomBuffEngine
 		};
 	}
 
+	/**
+	 * Core buffs for this phantom: the Dot buff needs for its archetype (required first), falling back to the legacy mage/warrior set.
+	 */
+	public static int[] coreBuffsFor(Player p)
+	{
+		if ((p != null) && PhantomGearProgression.buffDataEnabled())
+		{
+			final int[] dot = PhantomGearProgression.wantedBuffs(p, Math.max(p.getLevel(), 40));
+			if (dot.length >= CORE_BUFFS_REQUIRED)
+			{
+				return dot.length > 8 ? java.util.Arrays.copyOf(dot, 8) : dot;
+			}
+		}
+		return coreBuffsFor((p != null) && p.getPlayerClass().isMage());
+	}
+	
 	/** Minimum core buffs that must be active for a lv26+ phantom (of the core set). */
 	public static final int CORE_BUFFS_REQUIRED = 2;
 
@@ -1132,7 +1150,7 @@ public final class PhantomBuffEngine
 	public int activeCoreBuffs(Player p)
 	{
 		int n = 0;
-		for (int id : coreBuffsFor(p.getPlayerClass().isMage()))
+		for (int id : coreBuffsFor(p))
 		{
 			if (p.isAffectedBySkill(id) ? !missingOrExpiring(remainingSeconds(p, id), PhantomConfig.BUFF_REFRESH_SECONDS) : hasAbnormalLike(p, id))
 			{
