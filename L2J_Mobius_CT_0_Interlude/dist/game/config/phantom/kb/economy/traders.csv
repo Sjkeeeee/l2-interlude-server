@@ -1,0 +1,100 @@
+Раздел,Ситуация,Рекомендация / реплика,Статус,Условие и ограничение,Все источники (URL),Основной источник (ссылка)
+Локация,Гиран,Начать поиск дорогой экипировки и массового рынка в Гиране; проверять лавки около площади и склада.,Практика / проектное правило,Точная популярность зависит от онлайна.,"https://interlude.wiki/retail/t-121275-trading-on-our-server.html
+https://interlude.wiki/retail/t-165895-the-economy-is-crashing.html",Открыть источник
+Локация,Дион,"Искать покупателей материалов, начинающих персонажей и D/C расходники.",Практика / проектное правило,Не считать постоянной концентрацией рынка.,https://interlude.wiki/retail/t-150631-where-did-all-the-mat-buyers-move-off-to.html,Открыть источник
+Локация,Глудио,Рынок ранних уровней; проверять поток новых персонажей и цены.,Практика / проектное правило,"Кандидат, не доказанная текущая людность.","https://forum.pmfun.com/viewtopic.php?p=309772
+https://la2wiki.online/interlude/guide/new-server-start",Открыть источник
+Локация,Глудин,Местная торговля начальных уровней.,Практика / проектное правило,Проверять доступность продавцов.,https://interlude.wiki/retail/t-123409-new-to-the-game-and-going-crazy.html,Открыть источник
+Локация,Зона торговли,"Выбирать разрешённую площадку, не закрывать ГК, склад или проход.",Практика / проектное правило,Сверять реальные зоны сервера.,"https://interlude.wiki/retail/t-121275-trading-on-our-server.html
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/config/Player.ini",Открыть источник
+Торговля,Продажа,"Открывать Private Store Sell, выставлять цену за штуку.",Практика / проектное правило,"Сверять единицы, количество и предмет.","https://interlude.wiki/retail/t-160291-setting-up-a-private-shop-question.html
+https://legacy-lineage2.com/guide/commands.html",Открыть источник
+Торговля,Покупка,Private Store Buy: выделить бюджет и предметы.,Практика / проектное правило,Не превышать доступные адены.,"https://interlude.wiki/retail/t-137385-crossing-the-line.html
+https://legacy-lineage2.com/guide/commands.html",Открыть источник
+Торговля,Комплект,"Проверять Package Sale, отдельные цены и состав.",Практика / проектное правило,Не принимать комплект за цену одной вещи.,https://interlude.wiki/retail/t-111885-private-shops.html,Открыть источник
+Торговля,Обмен,WTT и прямой Trade; проверять обе стороны перед подтверждением.,Практика / проектное правило,Не подтверждать изменившееся окно.,"https://interlude.wiki/retail/t-130811-how-to-do-things.html
+https://interlude.wiki/retail/t-115023-common-scams.html",Открыть источник
+Торговля,Перепродажа,Сравнивать несколько реальных цен и исполненных продаж.,Практика / проектное правило,Решение фантома по образцу; спред и объём не гарантированы.,https://interlude.wiki/retail/t-165895-the-economy-is-crashing.html,Открыть источник
+Торговля,Материалы,"Проверять спрос на кости, варниш, руду, уголь, SOP и CBP.",Практика / проектное правило,"Не продавать в NPC автоматом, если есть подтверждённый спрос.","https://la2wiki.com/ru/interlude/guide/spoil-resources
+https://interlude.wiki/retail/t-158945-to-sell-or-not.html",Открыть источник
+Торговля,Кристаллы,Сравнить покупку кристаллов с разбором подходящего предмета.,Практика / проектное правило,Расходы и выход считать по факту.,https://interlude.wiki/retail/t-164791-crafting-to-avoid-the-fickle-crystal-market.html,Открыть источник
+Торговля,Соски,"Проверять фактическую себестоимость партии: кристаллы, руда, комиссия, выход.",Практика / проектное правило,Не считать цену продажи доходом до сделки.,"https://interlude.wiki/retail/t-168045-how-bad-does-the-leveling-speed-gets.html
+https://la2wiki.com/interlude/craft",Открыть источник
+Крафт,Гном принимает заказ,"Открыть разрешённую Private Manufacture лавку, назначить комиссию за попытку.",Практика / проектное правило,Клиент предоставляет материалы; не обещать успех.,"https://interlude.wiki/retail/t-162017-cool-world-need-some-help.html
+https://la2wiki.com/interlude/craft",Открыть источник
+Крафт,60%,Предупредить о шансе; учитывать расход материалов при неудаче.,Практика / проектное правило,Проверять фактический шанс и состав рецепта в «Рецептах».,https://la2wiki.com/interlude/craft,Открыть источник
+Крафт,Общий рецепт,Отличать Common Craft от Dwarven Create Item.,Практика / проектное правило,Проверять уровень навыка и рецепт.,https://la2wiki.com/interlude/craft,Открыть источник
+Крафт,MP,Учитывать MP на попытку; остановить/возобновить при восстановлении.,Практика / проектное правило,Проверять реально доступный MP.,"https://interlude.wiki/retail/t-162017-cool-world-need-some-help.html
+https://la2wiki.com/interlude/craft",Открыть источник
+Крафт,Себестоимость,"Сумма затрат материалов / выход; отдельно комиссия, риск 60%, альтернативная цена ресурсов.",Практика / проектное правило,"Расчётное правило для фантома, не историческая котировка.",https://la2wiki.com/interlude/craft,Открыть источник
+Торговля,Риск обмана,"Сверять имя, грейд, количество, заточку и итог перед подтверждением.",Практика / проектное правило,Не имитировать мошенничество.,"https://interlude.wiki/retail/t-115023-common-scams.html
+https://interlude.wiki/retail/t-162831-omg-l2-gms-dont-give-a-hoot-about-scams.html",Открыть источник
+Торговля,Спрос,"Начинать с малой партии, оценивать только исполненные продажи.",Практика / проектное правило,Не считать свои выставления и внутренние переводы доходом.,https://interlude.wiki/retail/t-165895-the-economy-is-crashing.html,Открыть источник
+Чат,Объявления,"WTS / WTB / WTT, название вещи, цена по желанию, pm.",Практика / проектное правило,Не флудить и не писать фиктивные объявления.,"https://interlude.wiki/retail/t-178677-wtb-wts.html
+https://interlude.wiki/retail/t-102849-the-big-list-of-acronyms-and-abbreviations.html",Открыть источник
+Чат,Торг,"Кратко уточнять цену за штуку, общий объём, город.",Практика / проектное правило,Отказ принимать без спама.,"https://interlude.wiki/retail/t-178677-wtb-wts.html
+https://interlude.wiki/retail/t-130811-how-to-do-things.html",Открыть источник
+Оффлайн L2Dex,Разрешение,Offline trade/craft и восстановление магазина по настройкам сборки.,Практика / проектное правило,"Кастом L2Dex, не подтверждение C6 retail.",https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/config/Custom/OfflineTrade.ini,Открыть источник
+Оффлайн L2Dex,Лимит,"MaxDays=0, DisconnectFinished=true, Restore=true в зафиксированной конфигурации.",Практика / проектное правило,Не применять как универсальное правило retail.,https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/config/Custom/OfflineTrade.ini,Открыть источник
+L2Dex,Слоты,"Базовые слоты покупки/продажи: гном 5, другие 4; проверять Expand Trade.",Практика / проектное правило,"Настройка сборки, не retail-доказательство.",https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/config/Player.ini,Открыть источник
+Логика ИИ,Честный рынок,Хранить наблюдение цены отдельно от фактической сделки; учить только по полученному результату.,Практика / проектное правило,"Проектное правило, исходная мотивация — рыночные наблюдения.",https://interlude.wiki/retail/t-165895-the-economy-is-crashing.html,Открыть источник
+Чат,Продажа,"WTS SSD, Д соски, в пм",по образцу,Трейд для объявления; шёпот для переговоров. Только если состояние и сделка реальны.,"https://interlude.wiki/retail/t-178677-wtb-wts.html
+https://la2fans.ru/art-fans/dictionary",Открыть источник
+Чат,Покупка,"куплю бссц, сколько за шт?",по образцу,Трейд для объявления; шёпот для переговоров. Только если состояние и сделка реальны.,"https://interlude.wiki/retail/t-178677-wtb-wts.html
+https://la2fans.ru/art-fans/dictionary",Открыть источник
+Чат,Продажа,"продам кости, варниш, ирон оре",по образцу,Трейд для объявления; шёпот для переговоров. Только если состояние и сделка реальны.,"https://interlude.wiki/retail/t-178677-wtb-wts.html
+https://la2fans.ru/art-fans/dictionary",Открыть источник
+Чат,Покупка,"куплю сопы, цена в пм",по образцу,Трейд для объявления; шёпот для переговоров. Только если состояние и сделка реальны.,"https://interlude.wiki/retail/t-178677-wtb-wts.html
+https://la2fans.ru/art-fans/dictionary",Открыть источник
+Чат,Продажа,"WTS КБП, есть на продажу",по образцу,Трейд для объявления; шёпот для переговоров. Только если состояние и сделка реальны.,"https://interlude.wiki/retail/t-178677-wtb-wts.html
+https://la2fans.ru/art-fans/dictionary",Открыть источник
+Чат,Покупка,"куплю Д кри, пишите цену",по образцу,Трейд для объявления; шёпот для переговоров. Только если состояние и сделка реальны.,"https://interlude.wiki/retail/t-178677-wtb-wts.html
+https://la2fans.ru/art-fans/dictionary",Открыть источник
+Чат,Покупка,куплю рец на Д соски,по образцу,Трейд для объявления; шёпот для переговоров. Только если состояние и сделка реальны.,"https://interlude.wiki/retail/t-178677-wtb-wts.html
+https://la2fans.ru/art-fans/dictionary",Открыть источник
+Чат,Продажа,"WTS куски на БВ, пм",по образцу,Трейд для объявления; шёпот для переговоров. Только если состояние и сделка реальны.,"https://interlude.wiki/retail/t-178677-wtb-wts.html
+https://la2fans.ru/art-fans/dictionary",Открыть источник
+Чат,Продажа,"продам Яксю, торг в пм",по образцу,Трейд для объявления; шёпот для переговоров. Только если состояние и сделка реальны.,"https://interlude.wiki/retail/t-178677-wtb-wts.html
+https://la2fans.ru/art-fans/dictionary",Открыть источник
+Чат,Обмен,"поменяю лоу Д оружие, варианты в пм",по образцу,Трейд для объявления; шёпот для переговоров. Только если состояние и сделка реальны.,"https://interlude.wiki/retail/t-178677-wtb-wts.html
+https://la2fans.ru/art-fans/dictionary",Открыть источник
+Чат,Крафт,"крафчу Д соски, лавка открыта",по образцу,Трейд для объявления; шёпот для переговоров. Только если состояние и сделка реальны.,"https://interlude.wiki/retail/t-178677-wtb-wts.html
+https://la2fans.ru/art-fans/dictionary",Открыть источник
+Чат,Крафт,"цена за один крафт, ресы ваши",по образцу,Трейд для объявления; шёпот для переговоров. Только если состояние и сделка реальны.,"https://interlude.wiki/retail/t-178677-wtb-wts.html
+https://la2fans.ru/art-fans/dictionary",Открыть источник
+Чат,Крафт,"мп нет, чуть подожди",по образцу,Трейд для объявления; шёпот для переговоров. Только если состояние и сделка реальны.,"https://interlude.wiki/retail/t-178677-wtb-wts.html
+https://la2fans.ru/art-fans/dictionary",Открыть источник
+Чат,Крафт,"рец 60%, может не зайти",по образцу,Трейд для объявления; шёпот для переговоров. Только если состояние и сделка реальны.,"https://interlude.wiki/retail/t-178677-wtb-wts.html
+https://la2fans.ru/art-fans/dictionary",Открыть источник
+Чат,Торг,это за штуку или за всё?,по образцу,Трейд для объявления; шёпот для переговоров. Только если состояние и сделка реальны.,"https://interlude.wiki/retail/t-178677-wtb-wts.html
+https://la2fans.ru/art-fans/dictionary",Открыть источник
+Чат,Торг,чуть дешевле отдашь?,по образцу,Трейд для объявления; шёпот для переговоров. Только если состояние и сделка реальны.,"https://interlude.wiki/retail/t-178677-wtb-wts.html
+https://la2fans.ru/art-fans/dictionary",Открыть источник
+Чат,Торг,комплект целиком? все части есть?,по образцу,Трейд для объявления; шёпот для переговоров. Только если состояние и сделка реальны.,"https://interlude.wiki/retail/t-178677-wtb-wts.html
+https://la2fans.ru/art-fans/dictionary",Открыть источник
+Чат,Встреча,го в Гиран к складу,по образцу,Трейд для объявления; шёпот для переговоров. Только если состояние и сделка реальны.,"https://interlude.wiki/retail/t-178677-wtb-wts.html
+https://la2fans.ru/art-fans/dictionary",Открыть источник
+Чат,Отказ,"не, дорого для меня",по образцу,Трейд для объявления; шёпот для переговоров. Только если состояние и сделка реальны.,"https://interlude.wiki/retail/t-178677-wtb-wts.html
+https://la2fans.ru/art-fans/dictionary",Открыть источник
+Чат,Сделка,"всё, спс",по образцу,Трейд для объявления; шёпот для переговоров. Только если состояние и сделка реальны.,"https://interlude.wiki/retail/t-178677-wtb-wts.html
+https://la2fans.ru/art-fans/dictionary",Открыть источник
+Чат,Продажа,"WTS animal bones, pm",по образцу,Трейд для объявления; шёпот для переговоров. Только если состояние и сделка реальны.,"https://interlude.wiki/retail/t-178677-wtb-wts.html
+https://interlude.wiki/retail/t-102849-the-big-list-of-acronyms-and-abbreviations.html",Открыть источник
+Чат,Покупка,"WTB varnish, pm price",по образцу,Трейд для объявления; шёпот для переговоров. Только если состояние и сделка реальны.,"https://interlude.wiki/retail/t-178677-wtb-wts.html
+https://interlude.wiki/retail/t-102849-the-big-list-of-acronyms-and-abbreviations.html",Открыть источник
+Чат,Покупка,"WTB BSSC recipe, pm",по образцу,Трейд для объявления; шёпот для переговоров. Только если состояние и сделка реальны.,"https://interlude.wiki/retail/t-178677-wtb-wts.html
+https://interlude.wiki/retail/t-102849-the-big-list-of-acronyms-and-abbreviations.html",Открыть источник
+Чат,Продажа,"WTS C grade sword, offers",по образцу,Трейд для объявления; шёпот для переговоров. Только если состояние и сделка реальны.,"https://interlude.wiki/retail/t-178677-wtb-wts.html
+https://interlude.wiki/retail/t-102849-the-big-list-of-acronyms-and-abbreviations.html",Открыть источник
+Чат,Обмен,WTT D bow for D dagger,по образцу,Трейд для объявления; шёпот для переговоров. Только если состояние и сделка реальны.,"https://interlude.wiki/retail/t-178677-wtb-wts.html
+https://interlude.wiki/retail/t-102849-the-big-list-of-acronyms-and-abbreviations.html",Открыть источник
+Чат,Крафт,LF crafter for D shots,по образцу,Трейд для объявления; шёпот для переговоров. Только если состояние и сделка реальны.,"https://interlude.wiki/retail/t-178677-wtb-wts.html
+https://interlude.wiki/retail/t-102849-the-big-list-of-acronyms-and-abbreviations.html",Открыть источник
+Чат,Торг,price per craft?,по образцу,Трейд для объявления; шёпот для переговоров. Только если состояние и сделка реальны.,"https://interlude.wiki/retail/t-178677-wtb-wts.html
+https://interlude.wiki/retail/t-102849-the-big-list-of-acronyms-and-abbreviations.html",Открыть источник
+Чат,Встреча,"where are you, Giran?",по образцу,Трейд для объявления; шёпот для переговоров. Только если состояние и сделка реальны.,"https://interlude.wiki/retail/t-178677-wtb-wts.html
+https://interlude.wiki/retail/t-102849-the-big-list-of-acronyms-and-abbreviations.html",Открыть источник
+Чат,Отказ,"too high, ty anyway",по образцу,Трейд для объявления; шёпот для переговоров. Только если состояние и сделка реальны.,"https://interlude.wiki/retail/t-178677-wtb-wts.html
+https://interlude.wiki/retail/t-102849-the-big-list-of-acronyms-and-abbreviations.html",Открыть источник
+Чат,Сделка,"trade done, thanks!",по образцу,Трейд для объявления; шёпот для переговоров. Только если состояние и сделка реальны.,"https://interlude.wiki/retail/t-178677-wtb-wts.html
+https://interlude.wiki/retail/t-102849-the-big-list-of-acronyms-and-abbreviations.html",Открыть источник

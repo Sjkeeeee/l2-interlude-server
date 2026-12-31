@@ -490,7 +490,7 @@ public final class PhantomGear
 		int sold = 0;
 		for (Item item : new ArrayList<>(player.getInventory().getItems()))
 		{
-			if (item.isEquipped() || keep.contains(item.getId()) || item.isQuestItem() || org.l2jmobius.gameserver.custom.phantom.world.PhantomWeaponCoupons.protect(player, item) || (keepMaterials && (PhantomEconomy.category(item.getId()) != PhantomEconomy.Category.OTHER)))
+			if (item.isEquipped() || keep.contains(item.getId()) || item.isQuestItem() || org.l2jmobius.gameserver.custom.phantom.world.PhantomWeaponCoupons.protect(player, item) || PhantomCrafting.keepMaterial(player, item.getId()) || (keepMaterials && (PhantomEconomy.category(item.getId()) != PhantomEconomy.Category.OTHER)))
 			{
 				continue; // store stock: materials and gear
 			}

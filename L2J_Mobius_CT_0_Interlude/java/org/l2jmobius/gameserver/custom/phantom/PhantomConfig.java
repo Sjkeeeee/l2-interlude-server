@@ -56,6 +56,23 @@ public final class PhantomConfig
 	public static boolean ENDGAME_KB_OLYMPIAD_ENABLED = true;
 	public static boolean ENDGAME_KB_SIEGES_ENABLED = true;
 	public static boolean ENDGAME_KB_EPICS_ENABLED = true;
+	// Dot craft and economy reference (config/phantom/kb/economy): validated rows only.
+	public static boolean CRAFT_ECONOMY_ENABLED = true;
+	public static boolean DWARVEN_CRAFTING_ENABLED = true;
+	public static boolean ECONOMY_PRICES_ENABLED = true;
+	public static boolean TRADER_BEHAVIOR_ENABLED = true;
+	public static int ECONOMY_PRICE_FALLBACK_PERCENT = 100;
+	public static int ECONOMY_PRICE_MIN_PERCENT = 50;
+	public static int ECONOMY_PRICE_MAX_PERCENT = 1000;
+	public static int ECONOMY_BUY_PRICE_PERCENT = 80;
+	public static int CRAFT_SHOT_RESERVE = 300;
+	public static int CRAFT_MAX_PER_VISIT = 7;
+	// A dwarf crafter in a party hands its crafted/spare shots to party members who are low (native trade, reserve kept).
+	public static boolean CRAFT_PARTY_SHOT_SHARE_ENABLED = true;
+	// Shots a party member gets from the crafter when it is low (topped up to this count).
+	public static int CRAFT_PARTY_SHOT_TARGET = 200;
+	// Chance (percent) that a phantom opens a private store in a town other than the trade towns (Giran, Dion, Gludio, Gludin).
+	public static int STORE_OTHER_TOWN_PERCENT = 25;
 	// Dot leveling plan (config/phantom/kb/leveling): validated rows only.
 	public static boolean LEVELING_PLAN_ENABLED = true;
 	public static boolean LEVELING_PLAN_SPOTS_ENABLED = true;
@@ -399,6 +416,19 @@ public final class PhantomConfig
 		ENDGAME_KB_OLYMPIAD_ENABLED = c.getBoolean("EndgameKbOlympiadEnabled", true);
 		ENDGAME_KB_SIEGES_ENABLED = c.getBoolean("EndgameKbSiegesEnabled", true);
 		ENDGAME_KB_EPICS_ENABLED = c.getBoolean("EndgameKbEpicsEnabled", true);
+		CRAFT_ECONOMY_ENABLED = c.getBoolean("CraftEconomyEnabled", true);
+		DWARVEN_CRAFTING_ENABLED = c.getBoolean("DwarvenCraftingEnabled", true);
+		ECONOMY_PRICES_ENABLED = c.getBoolean("EconomyPricesEnabled", true);
+		TRADER_BEHAVIOR_ENABLED = c.getBoolean("TraderBehaviorEnabled", true);
+		ECONOMY_PRICE_FALLBACK_PERCENT = Math.max(10, Math.min(1000, c.getInt("EconomyPriceFallbackPercent", 100)));
+		ECONOMY_PRICE_MIN_PERCENT = Math.max(1, Math.min(100, c.getInt("EconomyPriceMinPercent", 50)));
+		ECONOMY_PRICE_MAX_PERCENT = Math.max(100, Math.min(10000, c.getInt("EconomyPriceMaxPercent", 1000)));
+		ECONOMY_BUY_PRICE_PERCENT = Math.max(10, Math.min(100, c.getInt("EconomyBuyPricePercent", 80)));
+		CRAFT_SHOT_RESERVE = Math.max(0, c.getInt("CraftShotReserve", 300));
+		CRAFT_MAX_PER_VISIT = Math.max(1, Math.min(50, c.getInt("CraftMaxPerVisit", 7)));
+		CRAFT_PARTY_SHOT_SHARE_ENABLED = c.getBoolean("CraftPartyShotShareEnabled", true);
+		CRAFT_PARTY_SHOT_TARGET = Math.max(1, c.getInt("CraftPartyShotTarget", 200));
+		STORE_OTHER_TOWN_PERCENT = Math.max(0, Math.min(100, c.getInt("StoreOtherTownPercent", 25)));
 		LEVELING_PLAN_ENABLED = c.getBoolean("LevelingPlanEnabled", true);
 		LEVELING_PLAN_SPOTS_ENABLED = c.getBoolean("LevelingPlanSpotsEnabled", true);
 		LEVELING_PLAN_COMBAT_META_ENABLED = c.getBoolean("LevelingPlanCombatMetaEnabled", true);

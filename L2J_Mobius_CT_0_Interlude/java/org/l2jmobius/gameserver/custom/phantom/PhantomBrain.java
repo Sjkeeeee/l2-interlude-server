@@ -500,6 +500,20 @@ public class PhantomBrain
 		return now >= _sessionUntil;
 	}
 	
+	/** Short description of why a phantom is in town / idle, for QA telemetry (read-only). */
+	public String idleReason()
+	{
+		final StringBuilder sb = new StringBuilder();
+		sb.append("state=").append(_state).append(" farmer=").append(_farmer);
+		sb.append(" gate=").append(PhantomBuffEngine.getInstance().checkBeforePull(_player));
+		sb.append(" teleportPending=").append(_teleportTo != null).append(" walker=").append(_walker.isActive());
+		sb.append(" task=").append(_task == null ? "-" : _task.name()).append(" pendingTask=").append(_pendingTask != null);
+		sb.append(" leader=").append(_leader != null).append(" party=").append(_player.isInParty());
+		sb.append(" stateUntilIn=").append((_stateUntil - System.currentTimeMillis()) / 1000).append("s");
+		sb.append(" errands=").append(_errands.size()).append(" sitting=").append(_player.isSitting());
+		return sb.toString();
+	}
+	
 	public State getState()
 	{
 		return _state;
@@ -1028,6 +1042,12 @@ public class PhantomBrain
 			return;
 		}
 		
+		// Dwarf crafter in a party: hand crafted/spare shots to party members who are low (throttled inside).
+		if ((_player.getParty() != null) && PhantomCrafting.enabled())
+		{
+			PhantomCrafting.sharePartyShots(_player);
+		}
+		
 		final int classLevel = _player.getPlayerClass().level();
 		if ((_lastClassLevel >= 0) && (classLevel > _lastClassLevel) && PhantomConfig.PERSONAS_ENABLED && PhantomConfig.EVENT_CHAT_ENABLED)
 		{
@@ -1462,6 +1482,7 @@ public class PhantomBrain
 		}
 		PhantomSupplyManager.getInstance().ensureSuppliesAndEnableAutoShots(_player, true);
 		PhantomBuffEngine.getInstance().buyBuffPotions(_player);
+		PhantomCrafting.onTownVisit(_player);
 		_player.setCurrentHpMp(_player.getMaxHp(), _player.getMaxMp());
 		_player.setCurrentCp(_player.getMaxCp());
 		_wantTown = false;

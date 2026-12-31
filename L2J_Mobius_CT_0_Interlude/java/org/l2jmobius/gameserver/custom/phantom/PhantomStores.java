@@ -85,6 +85,11 @@ public final class PhantomStores
 		{
 			return false;
 		}
+		// Dot trader rules: stores mainly in the trade towns (Giran, Dion, Gludio, Gludin); elsewhere at StoreOtherTownPercent.
+		if (!PhantomEconomyKb.storeTownRoll(brain.getHomeTown(), Rnd.get(100)))
+		{
+			return false;
+		}
 		for (Player other : World.getVisibleObjectsInRange(p, Player.class, 120))
 		{
 			if (other.isInStoreMode())
@@ -138,6 +143,12 @@ public final class PhantomStores
 			}
 		}
 		Collections.shuffle(goods);
+		if (PhantomConfig.CRAFT_ECONOMY_ENABLED && PhantomConfig.TRADER_BEHAVIOR_ENABLED)
+		{
+			// Trader rule "Материалы": list the materials in demand first.
+			final java.util.Set<Integer> demand = PhantomEconomyKb.getInstance().demandedMaterials();
+			goods.sort((a, b) -> Boolean.compare(demand.contains(b.getId()), demand.contains(a.getId())));
+		}
 		int slots = Math.min(p.getPrivateSellStoreLimit(), 5);
 		for (Item item : goods)
 		{
@@ -217,7 +228,7 @@ public final class PhantomStores
 		final Item item = p.getInventory().getItemByItemId(itemId);
 		if (item != null)
 		{
-			list.addItem(item.getObjectId(), Math.min(bought, item.getCount()), PhantomEconomy.sellPrice(itemId));
+			list.addItem(item.getObjectId(), Math.min(bought, item.getCount()), PhantomConfig.DYNAMIC_ECONOMY_ENABLED ? PhantomMarketPricing.getInstance().computeSellPrice(itemId, PhantomEconomy.basePrice(itemId), PhantomPersona.of(p)) : PhantomEconomy.sellPrice(itemId));
 		}
 		return (long) bought * PhantomEconomy.basePrice(itemId);
 	}
@@ -382,6 +393,52 @@ public final class PhantomStores
 		final String items = String.join(", ", parts);
 		final String line = PhantomChat.line(buy ? "store_buy" : "store_sell", PhantomChat.persona(p), Map.of("items", items));
 		return line != null ? line : (buy ? "WTB " : "WTS ") + items;
+	}
+	
+	/**
+	 * Store advert: sometimes a Dot trade-chat ad that matches the store (through the persona chat cooldowns, anti-repeat and
+	 * style filter), otherwise the default advert of what the store really offers.
+	 */
+	public static String advertWithTradeAd(Player p)
+	{
+		final String base = advert(p);
+		if ((base == null) || !PhantomConfig.CRAFT_ECONOMY_ENABLED || !PhantomConfig.TRADER_BEHAVIOR_ENABLED)
+		{
+			return base;
+		}
+		try
+		{
+			final PrivateStoreType type = p.getPrivateStoreType();
+			final PhantomEconomyKb.AdKind kind = (type == PrivateStoreType.BUY) ? PhantomEconomyKb.AdKind.BUY : (type == PrivateStoreType.MANUFACTURE) ? PhantomEconomyKb.AdKind.CRAFT : PhantomEconomyKb.AdKind.SELL;
+			final java.util.Set<String> grades = new java.util.HashSet<>();
+			final TradeList list = (type == PrivateStoreType.BUY) ? p.getBuyList() : p.getSellList();
+			if (list != null)
+			{
+				for (TradeItem ti : list.getItems())
+				{
+					grades.add(ti.getItem().getCrystalType().name());
+				}
+			}
+			if (type == PrivateStoreType.MANUFACTURE)
+			{
+				for (int recipeId : p.getManufactureItems().keySet())
+				{
+					final var rec = org.l2jmobius.gameserver.data.xml.RecipeData.getInstance().getRecipeList(recipeId);
+					final var t = (rec == null) ? null : org.l2jmobius.gameserver.data.xml.ItemData.getInstance().getTemplate(rec.getItemId());
+					if (t != null)
+					{
+						grades.add(t.getCrystalType().name());
+					}
+				}
+			}
+			final String arch = org.l2jmobius.gameserver.custom.phantom.chat.PhantomPersonas.getInstance().archetypeOf(p);
+			final String ad = org.l2jmobius.gameserver.custom.phantom.chat.PhantomPersonas.getInstance().tradeAd(p.getObjectId(), arch, kind, grades, System.currentTimeMillis(), new java.util.Random(Rnd.nextInt()));
+			return (ad != null) ? ad : base;
+		}
+		catch (Exception e)
+		{
+			return base;
+		}
 	}
 	
 	/** A random phantom with an open store, or null. */
