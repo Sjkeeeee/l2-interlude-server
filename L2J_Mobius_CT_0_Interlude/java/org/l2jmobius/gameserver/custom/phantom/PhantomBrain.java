@@ -3121,7 +3121,7 @@ public class PhantomBrain
 		final int restOffset = PhantomPsychologyEngine.computeRestThresholdOffsetPct(psych);
 		final int effRestMp = Math.max(15, Math.min(85, PhantomConfig.REST_MP_PERCENT + restOffset));
 		final int effRestHp = Math.max(15, Math.min(85, PhantomConfig.REST_HP_PERCENT + restOffset));
-		final boolean lowMp = mystic && (((_player.getCurrentMp() * 100) / _player.getMaxMp()) < effRestMp);
+		final boolean lowMp = mystic && (_player.getLevel() >= 10) && (((_player.getCurrentMp() * 100) / _player.getMaxMp()) < effRestMp);
 		if ((attacker == null) && ((_target == null) || _target.isDead()) && (lowMp || ((hp * 100) < effRestHp)))
 		{
 			releaseTarget();

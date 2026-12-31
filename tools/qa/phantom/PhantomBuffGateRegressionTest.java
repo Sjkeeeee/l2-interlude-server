@@ -127,6 +127,9 @@ public final class PhantomBuffGateRegressionTest
 
 		check("thinkRest caps sit duration at 50-65s so low-level mages never sit >120s", read(base + "PhantomBrain.java").contains("restElapsedMs >= 65_000L"));
 
+		check("lv1-9 mystics melee instead of sitting in REST on low MP", read(base + "PhantomBrain.java").contains("mystic && (_player.getLevel() >= 10)"));
+		check("diurnal despawn only targets TOWN phantoms, never field REST", read(base + "PhantomManager.java").contains("if ((st == PhantomBrain.State.TOWN) && !b.getPlayer().isInCombat()"));
+
 		System.out.println("PhantomBuffGateRegressionTest: passed=" + passed + " failed=" + failed);
 		System.exit(failed == 0 ? 0 : 1);
 	}

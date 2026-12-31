@@ -237,7 +237,16 @@ public final class PhantomLiveMonitor
 			k.lastXpGainT = now;
 			k.lastBreakdownLog = now;
 		}
-		final long dt = Math.max(0, Math.min(5_000, now - k.lastT));
+		final long rawGap = now - k.lastT;
+		final boolean reconnected = rawGap > 15_000L;
+		final long dt = reconnected ? 0 : Math.max(0, Math.min(5_000, rawGap));
+		if (reconnected)
+		{
+			k.townTripStart = -1;
+			k.townIdleSince = -1;
+			k.badSupplySince = -1;
+			k.lastXpGainT = now;
+		}
 		k.lastT = now;
 		final Bucket b = classify(o);
 		k.lastBucket = b;

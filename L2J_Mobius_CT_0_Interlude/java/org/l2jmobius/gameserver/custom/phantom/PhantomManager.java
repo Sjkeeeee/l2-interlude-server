@@ -1528,7 +1528,7 @@ public final class PhantomManager
 			for (PhantomBrain b : _active.values())
 			{
 				final PhantomBrain.State st = b.getState();
-				if (((st == PhantomBrain.State.TOWN) || (st == PhantomBrain.State.REST)) && !b.getPlayer().isInCombat() && !b.getPlayer().isInParty())
+				if ((st == PhantomBrain.State.TOWN) && !b.getPlayer().isInCombat() && !b.getPlayer().isInParty())
 				{
 					candidates.add(b);
 				}
