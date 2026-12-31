@@ -19,6 +19,7 @@ import org.l2jmobius.commons.util.Rnd;
 import org.l2jmobius.gameserver.custom.phantom.PhantomConfig;
 import org.l2jmobius.gameserver.custom.phantom.social.PhantomRelationshipMemory;
 import org.l2jmobius.gameserver.entity.actor.Player;
+import org.l2jmobius.gameserver.custom.phantom.PhantomManager;
 import org.l2jmobius.gameserver.network.enums.ChatType;
 
 /**
@@ -99,6 +100,48 @@ public final class PhantomChatRouter
 		if (PhantomConfig.RELATIONSHIP_ENABLED && (phantom != null))
 		{
 			PhantomRelationshipMemory.getInstance().recordChat(phantom.getObjectId(), sender.getObjectId());
+		}
+		// Persona event chat: a real player's direct address is answered by the phantom's archetype when a fitting line exists.
+		if (PhantomConfig.PERSONAS_ENABLED && PhantomConfig.EVENT_CHAT_ENABLED && (sender.getClient() != null) && !PhantomManager.isPhantom(sender) && (event.kind() != ChatEvent.Kind.PARTY_INVITE))
+		{
+			final org.l2jmobius.gameserver.custom.phantom.chat.PhantomPersonas personas = org.l2jmobius.gameserver.custom.phantom.chat.PhantomPersonas.getInstance();
+			final org.l2jmobius.gameserver.custom.phantom.chat.PhantomPersonaData.Event ev = org.l2jmobius.gameserver.custom.phantom.chat.PhantomPersonas.classifyDirect(event.text());
+			final String arch = personas.archetypeOf(phantom);
+			final org.l2jmobius.gameserver.custom.phantom.chat.PhantomPersonas.Decision d = personas.decide(phantom.getObjectId(), arch, ev, phantom.getParty() != null, phantom.getClan() != null, true, now, new java.util.Random(Rnd.nextInt()));
+			if (d != null)
+			{
+				templateReplies.incrementAndGet();
+				final ChatEvent ev2 = event;
+				ThreadPool.schedule(() ->
+				{
+					if (!phantom.isOnline())
+					{
+						return;
+					}
+					if (ev2.kind() == ChatEvent.Kind.PARTY_MENTION)
+					{
+						PhantomChat.party(phantom, d.text());
+					}
+					else if ((d.channel() == org.l2jmobius.gameserver.custom.phantom.chat.PhantomPersonaData.Channel.PARTY) && (phantom.getParty() != null))
+					{
+						PhantomChat.party(phantom, d.text());
+					}
+					else if (ev2.kind() == ChatEvent.Kind.MENTION)
+					{
+						PhantomChat.say(phantom, d.text());
+					}
+					else
+					{
+						PhantomChat.whisper(phantom, sender, d.text());
+					}
+				}, computeTypingDelayMs(d.text()));
+				return;
+			}
+			if (ev == org.l2jmobius.gameserver.custom.phantom.chat.PhantomPersonaData.Event.BOT_QUESTION)
+			{
+				// Never fall back to a corpus answer that could confess; stay silent instead.
+				return;
+			}
 		}
 		final String incomingText = event.kind() == ChatEvent.Kind.PARTY_INVITE ? "(приглашает в пати)" : event.text();
 		final List<String> history = PhantomConversationMemory.getInstance().recordTurn(phantom.getObjectId(), sender.getObjectId(), sender.getName(), incomingText, now);
