@@ -94,11 +94,14 @@ public class PhantomBrain
 	private final Deque<Integer> _errandActions = new java.util.LinkedList<>();
 	private final Deque<Integer> _errandNpcIds = new java.util.LinkedList<>();
 	private boolean _routeQueued = false;
-	private long _townTripStarted = 0;
 	private final PhantomPersona _persona;
 	private volatile PhantomLodManager.LodTier _lodTier = PhantomLodManager.LodTier.MICRO;
 	private long _sessionUntil;
 	private long _townAfkUntil;
+	/** Start of the current town trip (arrival in town); 0 when not in town. */
+	private long _townTripSince;
+	/** End of the short flavour pause after the town errands; 0 until the errands are done. */
+	private long _townPauseUntil;
 	private long _lootReadyAt;
 	private long _nextKiteAt;
 	private long _restStandAt;
@@ -850,6 +853,8 @@ public class PhantomBrain
 		_errands.clear();
 		_errandKinds.clear();
 		_errandNpcs.clear();
+		_errandActions.clear();
+		_errandNpcIds.clear();
 		_walker.clear();
 		return goFarm(now);
 	}
@@ -1233,13 +1238,14 @@ public class PhantomBrain
 		_state = State.TOWN;
 		_stateUntil = now + (seconds * 1000L);
 		_townAfkUntil = 0;
+		_townTripSince = now;
+		_townPauseUntil = 0;
 		_errands.clear();
 		_errandKinds.clear();
 		_errandNpcs.clear();
 		_errandActions.clear();
 		_errandNpcIds.clear();
 		_routeQueued = true;
-		_townTripStarted = now;
 		_prepared = false;
 		// Errands like a real player returning to town: visit nearby Merchant/Grocer/Blacksmith, Warehouse, Class Master / Guide.
 		final boolean npcTrade = npcTrade();
@@ -1755,10 +1761,9 @@ public class PhantomBrain
 		{
 			PhantomGearProgression.buySoloBuffItems(_player);
 		}
-		else if (_townTripStarted > 0)
+		else if (_townTripSince > 0)
 		{
-			LOGGER.info("Phantom town trip " + _player.getName() + ": " + ((System.currentTimeMillis() - _townTripStarted) / 1000) + "s");
-			_townTripStarted = 0;
+			LOGGER.info("Phantom town trip " + _player.getName() + ": " + ((System.currentTimeMillis() - _townTripSince) / 1000) + "s");
 		}
 		_player.setCurrentHpMp(_player.getMaxHp(), _player.getMaxMp());
 		_player.setCurrentCp(_player.getMaxCp());
@@ -1859,10 +1864,49 @@ public class PhantomBrain
 			thinkFarm(now);
 			return;
 		}
+		if (_townTripSince == 0)
+		{
+			_townTripSince = now;
+		}
+		final boolean tripCapped = (now - _townTripSince) >= (PhantomConfig.TOWN_TRIP_MAX_SEC * 1000L);
 		if (_teleportTo != null)
 		{
 			thinkGatekeeper(now);
 			return;
+		}
+		if (tripCapped && (_task == null) && (_pendingTask == null))
+		{
+			// Whole town trip is capped (TownTripMaxSec, default 180 s): drop the remaining errands and pauses and go hunting.
+			_errands.clear();
+			_errandKinds.clear();
+			_errandNpcs.clear();
+			_errandActions.clear();
+			_errandNpcIds.clear();
+			_walker.clear();
+			_townAfkUntil = 0;
+			if (_player.isSitting())
+			{
+				_player.standUp();
+			}
+			if (!_prepared)
+			{
+				prepareInTown();
+			}
+			if (goFarm(now))
+			{
+				if ((_state == State.TOWN) && (_teleportTo == null) && (_task == null) && (_pendingTask == null))
+				{
+					if (_spot != null)
+					{
+						startTravel(now); // a spot was chosen but nothing started: travel there
+					}
+					else
+					{
+						_townTripSince = now; // nothing started: retry on the next cap window instead of spinning
+					}
+				}
+				return;
+			}
 		}
 		if (PhantomPartyRecruiter.getInstance().shouldWaitAtCatacomb(_player, now))
 		{
@@ -1909,7 +1953,8 @@ public class PhantomBrain
 		if (npcTrade() && !_routeQueued && !_walker.isActive())
 		{
 			_routeQueued = true;
-			_townTripStarted = now;
+			_townTripSince = now;
+			_townPauseUntil = 0;
 			_prepared = false;
 			// Shopping first, then whatever was already queued (e.g. the newbie guide buff).
 			final java.util.List<Location> e0 = new java.util.ArrayList<>(_errands);
@@ -1964,68 +2009,66 @@ public class PhantomBrain
 				return;
 			}
 		}
-		if (now > _stateUntil)
+		// Town dwell = the errands themselves + a short flavour pause (TownPauseMinSec..TownPauseMaxSec, default 5..15 s).
+		// The old random TownMinSec..TownMaxSec (30..150 s) of standing around after the errands was town-AFK.
+		if (_townPauseUntil == 0)
 		{
-			if (canShop() && (Rnd.get(100) < (_farmer ? 40 : 85)) && PhantomStores.open(this))
+			_townPauseUntil = now + (Rnd.get(PhantomConfig.TOWN_PAUSE_MIN_SEC, PhantomConfig.TOWN_PAUSE_MAX_SEC) * 1000L);
+		}
+		final boolean waiting = waitingInTownForPartyOrBuffer();
+		if (now < _townPauseUntil)
+		{
+			return;
+		}
+		if (waiting && !tripCapped)
+		{
+			// Waiting for the party or the buffer is a reason to stay, but only up to the trip cap.
+			return;
+		}
+		if (!waiting && canShop() && (Rnd.get(100) < (_farmer ? 40 : 85)) && PhantomStores.open(this))
+		{
+			_state = State.SHOP;
+			_stateUntil = now + (Rnd.get(PhantomConfig.SHOP_MIN_MINUTES, PhantomConfig.SHOP_MAX_MINUTES) * 60_000L);
+			_shopAdena = _player.getAdena();
+			_shopStacks = stacks();
+			return;
+		}
+		if (goFarm(now))
+		{
+			if ((_state == State.TOWN) && (_teleportTo == null) && (_task == null) && (_pendingTask == null))
 			{
-				_state = State.SHOP;
-				_stateUntil = now + (Rnd.get(PhantomConfig.SHOP_MIN_MINUTES, PhantomConfig.SHOP_MAX_MINUTES) * 60_000L);
-				_shopAdena = _player.getAdena();
-				_shopStacks = stacks();
-				return;
-			}
-			// A levelling phantom that hunts with a buffer (party buffer or its own companion) goes back to the farm after
-			// every town trip; the 25% town-dweller roll kept such parties idle in town for many minutes.
-			if (_farmer || (_player.getLevel() < PhantomConfig.MAIN_TOWN_LEVEL) || wantsToHuntWithBuffer() || (Rnd.get(100) < 25))
-			{
-				if (goFarm(now))
-				{
-					if ((_state == State.TOWN) && (_teleportTo == null) && (_task == null) && (_pendingTask == null))
-					{
-						// Reported success but nothing was started: do not idle, retry shortly.
-						_stateUntil = now + 10_000L;
-					}
-					return;
-				}
-			}
-			_stateUntil = now + (Rnd.get(PhantomConfig.TOWN_MIN_SEC, PhantomConfig.TOWN_MAX_SEC) * 1000L);
-			// A town dweller goes over to another NPC now and then (one trip, then it stands there).
-			if (!_farmer && (Rnd.get(100) < 50))
-			{
-				final PhantomWorld.Poi kind = Rnd.nextBoolean() ? PhantomWorld.Poi.SHOP : (Rnd.nextBoolean() ? PhantomWorld.Poi.WAREHOUSE : PhantomWorld.Poi.GATEKEEPER);
-				final java.util.List<Location> list = PhantomWorld.pois(_homeTown, kind);
-				if (!list.isEmpty())
-				{
-					addErrand(list.get(Rnd.get(list.size())), kind);
-				}
+				// Reported success but nothing was started: do not idle, retry shortly.
+				_townPauseUntil = now + 10_000L;
 			}
 			return;
 		}
-		// Natural AFK / rest pause in town (20-90s jittered block based on persona afkTendency).
-		if (_townAfkUntil > 0)
-		{
-			if (now >= _townAfkUntil)
-			{
-				_townAfkUntil = 0;
-				if (_player.isSitting())
-				{
-					_player.standUp();
-				}
-			}
-			return;
-		}
-		if (!_player.isMoving() && (Rnd.nextDouble() < (_persona.afkTendency() * 0.12)))
-		{
-			_townAfkUntil = now + PhantomPersona.humanDelayMs(PhantomConfig.TOWN_AFK_MIN_SEC * 1000L, PhantomConfig.TOWN_AFK_MAX_SEC * 1000L);
-			if (!_player.isSitting() && (Rnd.get(100) < 70))
-			{
-				_player.sitDown();
-			}
-		}
+		// No spot found: short pause, then try again.
+		_townPauseUntil = now + (Rnd.get(PhantomConfig.TOWN_PAUSE_MIN_SEC, PhantomConfig.TOWN_PAUSE_MAX_SEC) * 1000L);
+		return;
 	}
-	
+
 	/** Standing at the gatekeeper: after a short pause, the teleport. */
 	private long _gkIdleSince;
+	private int _gkLastX;
+	private int _gkLastY;
+	private long _gkProgressAt;
+
+	/** True when the phantom has not changed position by more than 100 units for 20 s (walker active but stuck). */
+	private boolean gkNoProgress(long now)
+	{
+		if ((Math.abs(_player.getX() - _gkLastX) + Math.abs(_player.getY() - _gkLastY)) > 100)
+		{
+			_gkLastX = _player.getX();
+			_gkLastY = _player.getY();
+			_gkProgressAt = now;
+			return false;
+		}
+		if (_gkProgressAt == 0)
+		{
+			_gkProgressAt = now;
+		}
+		return (now - _gkProgressAt) > 20_000L;
+	}
 
 	private void thinkGatekeeper(long now)
 	{
@@ -2035,7 +2078,7 @@ public class PhantomBrain
 		{
 			_gkIdleSince = now;
 		}
-		else if (((now - _gkIdleSince) > 20_000L) && !_player.isMoving() && (_teleportTo != null))
+		else if (((now - _gkIdleSince) > 20_000L) && (_teleportTo != null) && (!_player.isMoving() || gkNoProgress(now)))
 		{
 			final Location to = _teleportTo;
 			_teleportTo = null;
@@ -2091,6 +2134,40 @@ public class PhantomBrain
 		startTravel(now);
 	}
 	
+	/**
+	 * A reason to stay in town after the errands: the buffer companion / main is not with us yet, or a levelling
+	 * phantom has no buffer source at all. Capped by TownTripMaxSec.
+	 */
+	private boolean waitingInTownForPartyOrBuffer()
+	{
+		if (!PhantomConfig.BUFF_SYSTEM_ENABLED)
+		{
+			return false;
+		}
+		final int altId = _player.getVariables().getInt(PhantomBuffEngine.VAR_BUFFER_ALT, 0);
+		if ((altId > 0) && !PhantomBuffEngine.isCompanion(_player))
+		{
+			final Player alt = org.l2jmobius.gameserver.entity.World.getPlayer(altId);
+			// Run 9: the companion stayed behind farming while the main returned to town; waiting for it kept the main
+			// in town until the trip cap. Wait only for a companion that is itself in town or on its way there.
+			final PhantomBrain ab = (alt != null) ? PhantomManager.getInstance().getBrain(alt) : null;
+			final boolean altComing = (ab != null) && ((ab.getState() == State.TOWN) || (ab.getState() == State.RETURN) || (ab.getState() == State.SHOP) || alt.isInsideZone(ZoneId.PEACE));
+			if ((alt != null) && !alt.isDead() && altComing && ((_player.getParty() == null) || (_player.getParty() != alt.getParty()) || (_player.calculateDistance2D(alt) > 3000)))
+			{
+				return true;
+			}
+		}
+		if (PhantomBuffEngine.isCompanion(_player))
+		{
+			final Player main = org.l2jmobius.gameserver.entity.World.getPlayer(_player.getVariables().getInt(PhantomBuffEngine.VAR_BUFFER_MAIN, 0));
+			if ((main != null) && !main.isDead() && ((_player.getParty() == null) || (_player.getParty() != main.getParty())))
+			{
+				return true;
+			}
+		}
+		return (_player.getLevel() >= PhantomConfig.MAIN_TOWN_LEVEL) && PhantomBuffEngine.getInstance().waitingForBuffer(_player) && !_player.isInParty();
+	}
+
 	/** Levelling phantom (lv20+) that has a buffer source in its party or owns a buffer companion. */
 	private boolean wantsToHuntWithBuffer()
 	{
@@ -2101,6 +2178,33 @@ public class PhantomBrain
 		final boolean ownsCompanion = _player.getVariables().getInt(PhantomBuffEngine.VAR_BUFFER_ALT, 0) > 0;
 		final boolean partyBuffer = _player.isInParty() && (PhantomBuffEngine.getInstance().partyHasBuffer(_player) || PhantomBuffEngine.isBufferClass(_player.getPlayerClass()));
 		return ownsCompanion || partyBuffer;
+	}
+
+	/** QA telemetry: a follower in town that is moving, or whose leader is moving or doing errands, is busy, not idle. */
+	public boolean followBusyInTown()
+	{
+		if ((_state != State.FOLLOW) || (_leader == null))
+		{
+			return false;
+		}
+		if (_player.isMoving() || _leader.isMoving())
+		{
+			return true;
+		}
+		final PhantomBrain lb = PhantomManager.getInstance().getBrain(_leader);
+		return (lb != null) && lb.townErrandInProgress();
+	}
+
+	/** QA telemetry: a town errand is queued, being walked, or paused at the NPC. */
+	public boolean townErrandInProgress()
+	{
+		return (_state == State.TOWN) && (!_errands.isEmpty() || _walker.isActive() || (System.currentTimeMillis() < _errandWaitUntil) || (_buffGuide != null));
+	}
+
+	/** QA telemetry: seconds since this town trip started, or -1 when not in town. */
+	public long townTripSeconds()
+	{
+		return ((_state != State.TOWN) && (_state != State.SHOP)) || (_townTripSince == 0) ? -1 : (System.currentTimeMillis() - _townTripSince) / 1000;
 	}
 
 	/** Short description of why a phantom is in town / idle, for QA telemetry. */
@@ -2115,6 +2219,8 @@ public class PhantomBrain
 		sb.append(" huntWithBuffer=").append(wantsToHuntWithBuffer());
 		sb.append(" stateUntilIn=").append((_stateUntil - System.currentTimeMillis()) / 1000).append("s");
 		sb.append(" errands=").append(_errands.size()).append(" sitting=").append(_player.isSitting());
+		sb.append(" townTrip=").append(_townTripSince == 0 ? -1 : (System.currentTimeMillis() - _townTripSince) / 1000).append("s");
+		sb.append(" townPauseIn=").append(_townPauseUntil == 0 ? -1 : (_townPauseUntil - System.currentTimeMillis()) / 1000).append("s");
 		return sb.toString();
 	}
 
@@ -2332,6 +2438,8 @@ public class PhantomBrain
 	
 	private void startTravel(long now)
 	{
+		_townTripSince = 0;
+		_townPauseUntil = 0;
 		_state = State.TRAVEL;
 		_stateUntil = now + 480_000;
 		if (_spot != null)
@@ -2686,6 +2794,14 @@ public class PhantomBrain
 		}
 
 		final double dist = _player.calculateDistance2D(leader);
+		// Buffer companion far from its own main regroups even while fighting (run 9: Verasta kept farming alone
+		// 31k away from its main, which had returned to town).
+		if ((dist > 4000) && PhantomBuffEngine.isCompanion(_player) && (_player.getVariables().getInt(PhantomBuffEngine.VAR_BUFFER_MAIN, 0) == leader.getObjectId()) && (_player.getParty() != null) && _player.getParty().containsPlayer(leader) && !_player.isCastingNow())
+		{
+			releaseTarget();
+			teleportNear(leader);
+			return;
+		}
 		if (dist > 4000)
 		{
 			// Phase 10: No cheat blink-teleport directly onto party leader (e.g. deep in Catacombs).
@@ -2718,6 +2834,13 @@ public class PhantomBrain
 						_walker.walkTo(leaderLoc);
 						_walker.update();
 					}
+				}
+				else if (PhantomBuffEngine.isCompanion(_player) && (_player.getVariables().getInt(PhantomBuffEngine.VAR_BUFFER_MAIN, 0) == leader.getObjectId()) && (_player.getParty() != null) && _player.getParty().containsPlayer(leader))
+				{
+					// Buffer companion far from its own main (e.g. the main party is led by someone else, or the companion
+					// walked home without a Scroll of Escape): regroup with the main instead of leaving the party.
+					// Run 7: Verasta left the party here and the pair stayed split for about 6 min while the main farmed unbuffered.
+					teleportNear(leader);
 				}
 				else
 				{

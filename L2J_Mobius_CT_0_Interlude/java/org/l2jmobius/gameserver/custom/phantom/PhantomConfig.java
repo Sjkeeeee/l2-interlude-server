@@ -136,6 +136,9 @@ public final class PhantomConfig
 	public static int TOWN_RADIUS;
 	public static int TOWN_MIN_SEC;
 	public static int TOWN_MAX_SEC;
+	public static int TOWN_PAUSE_MIN_SEC = 5;
+	public static int TOWN_PAUSE_MAX_SEC = 15;
+	public static int TOWN_TRIP_MAX_SEC = 180;
 	public static int FARM_MIN_MINUTES;
 	public static int FARM_MAX_MINUTES;
 	public static int FARM_RADIUS;
@@ -508,6 +511,9 @@ public final class PhantomConfig
 		TOWN_RADIUS = c.getInt("TownRadius", 700);
 		TOWN_MIN_SEC = c.getInt("TownMinSec", 30);
 		TOWN_MAX_SEC = Math.max(TOWN_MIN_SEC + 1, c.getInt("TownMaxSec", 150));
+		TOWN_PAUSE_MIN_SEC = Math.max(1, c.getInt("TownPauseMinSec", 5));
+		TOWN_PAUSE_MAX_SEC = Math.max(TOWN_PAUSE_MIN_SEC, Math.min(30, c.getInt("TownPauseMaxSec", 15)));
+		TOWN_TRIP_MAX_SEC = Math.max(60, c.getInt("TownTripMaxSec", 180));
 		FARM_MIN_MINUTES = c.getInt("FarmMinMinutes", 15);
 		FARM_MAX_MINUTES = Math.max(FARM_MIN_MINUTES + 1, c.getInt("FarmMaxMinutes", 45));
 		FARM_RADIUS = c.getInt("FarmRadius", 1400);
