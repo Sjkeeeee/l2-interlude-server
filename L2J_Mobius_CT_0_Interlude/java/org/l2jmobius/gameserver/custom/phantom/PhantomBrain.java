@@ -3041,6 +3041,27 @@ public class PhantomBrain
 				+ " task=" + (_task != null) + " party=" + _player.isInParty() + " pos=" + x + "," + y + "," + _player.getZ());
 		}
 		// Recovery: standing still for over 60s outside rest/AFK: drop the target and head back to town, where the normal flow restarts.
+		// A follower standing still while its leader stands still: get its own Newbie Guide buffs if it needs them.
+		if ((still >= 60_000L) && (_state == State.FOLLOW) && (_leader != null) && !_leader.isMoving() && !_leader.isInCombat()
+			&& PhantomBuffEngine.getInstance().needsNewbieBuff(_player) && !_player.isInCombat())
+		{
+			final org.l2jmobius.gameserver.entity.actor.Npc guide = PhantomBuffEngine.getInstance().findNearbyGuide(_player, 4000);
+			if (guide != null)
+			{
+				if (_player.calculateDistance2D(guide) > 200)
+				{
+					if (!_walker.isActive())
+					{
+						_walker.walkTo(PhantomWorld.standNear(guide.getLocation()));
+					}
+					_walker.update();
+				}
+				else
+				{
+					PhantomBuffEngine.getInstance().requestNewbieSupport(_player, guide);
+				}
+			}
+		}
 		if ((still >= 60_000L) && (_state == State.FARM))
 		{
 			releaseTarget();

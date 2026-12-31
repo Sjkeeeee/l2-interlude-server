@@ -244,7 +244,6 @@ public final class Lv1AndClassQuestsLive
 			// SETUP (test-only, same as the main's test levelling above): the main was jumped to lv40, so its buffer companion
 			// (created at lv1) is brought to a matching level and its buffer class the same way. The buff gate is NOT bypassed:
 			// the companion still has to join the party and cast its real buffs before the main may pull.
-			setupMatchingBuffer(f, 40, PlayerClass.PROPHET);
 			
 			final long killsBeforeC = PhantomClassQuestEngine.getInstance().questMobKills.get();
 			final long feesBeforeC = PhantomClassQuestEngine.getInstance().gkFeesPaid.get();
@@ -262,6 +261,9 @@ public final class Lv1AndClassQuestsLive
 			}
 			System.out.println("  [METRIC] Proof C plan start: started=" + planCStarted + " state=" + fighterBrain.getState() + " class=" + f.getPlayerClass() + " lv=" + f.getLevel());
 			require("Started real GLADIATOR 2nd-class plan (starts with Q00211)", planCStarted);
+			// SETUP (test-only, same as the main's test levelling): after the plan is assigned (a main already in a party with its
+			// buffer cannot be offered a new task), bring its companion to a matching level and buffer class. Buff gate NOT bypassed.
+			setupMatchingBuffer(f, 40, PlayerClass.PROPHET);
 			
 			boolean q211Started = false;
 			boolean q211MarkEarned = false;
