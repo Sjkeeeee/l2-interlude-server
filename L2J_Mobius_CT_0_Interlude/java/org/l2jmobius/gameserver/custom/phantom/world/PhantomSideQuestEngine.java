@@ -229,6 +229,18 @@ public final class PhantomSideQuestEngine
 	 * Starts or resumes a side quest task when one is due and no class quest is pending.
 	 * @return true if a side quest task is assigned
 	 */
+	/** True if a lv6 or lv9-12 newbie shot quest (Q257/260/265/273/293 or Q101-108) is due for this phantom. */
+	public boolean hasDueNewbieShotQuest(Player player, long now)
+	{
+		final int qid = chooseQuest(player, now);
+		if (qid == 0)
+		{
+			return false;
+		}
+		final SideQuestDef def = PhantomSideQuestData.get(qid);
+		return (def != null) && ((def.kind() == Kind.SHOTS_LV6) || (def.kind() == Kind.SHOTS_LV10));
+	}
+
 	public boolean startIfDue(PhantomBrain brain, long now)
 	{
 		if ((brain == null) || !PhantomConfig.SIDE_QUESTS_ENABLED)

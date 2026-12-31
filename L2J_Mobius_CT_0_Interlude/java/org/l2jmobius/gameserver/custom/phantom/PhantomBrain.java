@@ -140,6 +140,8 @@ public class PhantomBrain
 	private int _lastLevel;
 	private int _lastClassLevel = -1;
 	private boolean _wantTown;
+	private boolean _wantQuestTown;
+	private long _nextQuestTripAt;
 	private long _nextUtilityEvalAt;
 	/** Buff system: walking to the Newbie Guide for support magic before a hunting trip. */
 	private Npc _buffGuide;
@@ -648,11 +650,17 @@ public class PhantomBrain
 	 */
 	public synchronized boolean offerTask(PhantomTask task)
 	{
+		final boolean questOrCoupon = (task != null) && (isQuestTask(task) || "weapon_coupons".equals(task.name()));
+		if (questOrCoupon && (_player.getLevel() < 20) && _player.isInParty() && !keepBuffPartyOnTownReturn())
+		{
+			PhantomParty.leave(_player, false);
+		}
 		if (!isFree())
 		{
 			return false;
 		}
-		if ((_state == State.TOWN) && (_townTripSince > 0) && ((System.currentTimeMillis() - _townTripSince) > 40_000L))
+		final long townLimitMs = questOrCoupon ? 90_000L : 40_000L;
+		if ((_state == State.TOWN) && (_townTripSince > 0) && ((System.currentTimeMillis() - _townTripSince) > townLimitMs))
 		{
 			return false;
 		}
@@ -1074,9 +1082,15 @@ public class PhantomBrain
 				}
 				final int[] oldBand = PhantomConfig.gearFor(PhantomGear.kind(_player), _lastLevel);
 				final int[] newBand = PhantomConfig.gearFor(PhantomGear.kind(_player), level);
-				if ((oldBand != newBand) || (level == PhantomConfig.CLASS_CHANGE_SECOND_LEVEL) || (level == PhantomConfig.CLASS_CHANGE_THIRD_LEVEL) || (PhantomConfig.REAL_CLASS_QUESTS_ENABLED && org.l2jmobius.gameserver.custom.phantom.world.PhantomClassQuestEngine.getInstance().needsClassQuest(_player)))
+				final boolean dueNewbieQuest = needsNewbieQuestTownTrip(now);
+				if ((oldBand != newBand) || dueNewbieQuest || (level == PhantomConfig.CLASS_CHANGE_SECOND_LEVEL) || (level == PhantomConfig.CLASS_CHANGE_THIRD_LEVEL) || (PhantomConfig.REAL_CLASS_QUESTS_ENABLED && org.l2jmobius.gameserver.custom.phantom.world.PhantomClassQuestEngine.getInstance().needsClassQuest(_player)))
 				{
 					_wantTown = true;
+					if (dueNewbieQuest)
+					{
+						_wantQuestTown = true;
+						_nextQuestTripAt = now + 180_000L;
+					}
 				}
 				else if ((_state == State.FARM) && (_spot != null) && (level > _spot.maxLevel()) && (_task == null) && (_pendingTask == null) && (_leader == null))
 				{
@@ -1934,7 +1948,7 @@ public class PhantomBrain
 			thinkGatekeeper(now);
 			return;
 		}
-		if (_spotForGatekeeper && (_task == null) && (_pendingTask == null) && !PhantomBuffEngine.getInstance().needsNewbieBuff(_player) && !PhantomLootRoutine.shouldReturnToTown(_player))
+		if ((_spotForGatekeeper || _wantQuestTown) && (_task == null) && (_pendingTask == null) && !PhantomBuffEngine.getInstance().needsNewbieBuff(_player) && !PhantomLootRoutine.shouldReturnToTown(_player))
 		{
 			_errands.clear();
 			_errandKinds.clear();
@@ -2301,8 +2315,20 @@ public class PhantomBrain
 		return sb.toString();
 	}
 
+	private boolean needsNewbieQuestTownTrip(long now)
+	{
+		if ((_player.getLevel() < 6) || (_player.getLevel() >= 20) || (_task != null) || (_pendingTask != null) || (_leader != null))
+		{
+			return false;
+		}
+		final boolean couponDue = PhantomConfig.NEWBIE_COUPONS_ENABLED && (org.l2jmobius.gameserver.custom.phantom.world.PhantomWeaponCoupons.pending(_player) != null);
+		final boolean shotsDue = PhantomConfig.SIDE_QUESTS_ENABLED && org.l2jmobius.gameserver.custom.phantom.world.PhantomSideQuestEngine.getInstance().hasDueNewbieShotQuest(_player, now);
+		return couponDue || shotsDue;
+	}
+
 	private boolean goFarm(long now)
 	{
+		_wantQuestTown = false;
 		// Minimum kit gate (Dot min kit): restock first; if broke, take a cheaper spot. Never stay idle in town.
 		final boolean cheaperSpot = PhantomGearProgression.checkKitBeforeFarm(_player) == PhantomGearProgression.KitDecision.CHEAPER_SPOT;
 		// A new trip starts after leaving a knowledge-base dungeon.
@@ -3140,6 +3166,13 @@ public class PhantomBrain
 				_wantTown = true;
 			}
 		}
+		if (!_wantTown && (now >= _nextQuestTripAt) && (attacker == null) && !_player.isInCombat() && needsNewbieQuestTownTrip(now))
+		{
+			_wantTown = true;
+			_wantQuestTown = true;
+			_nextQuestTripAt = now + 180_000L;
+		}
+		PhantomGear.enableBestAutoShot(_player);
 		final boolean needTown = _wantTown || !_player.isInventoryUnder80(false) || PhantomLootRoutine.shouldReturnToTown(_player);
 		if (((now > _farmUntil) || needTown) && (attacker == null) && !_player.isInCombat())
 		{

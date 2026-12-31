@@ -1160,11 +1160,19 @@ public final class PhantomBuffEngine
 		return n;
 	}
 
-	/** Expected shot id for the equipped weapon grade. */
+	/** Expected shot id for the equipped weapon grade (uses beginner 5789/5790 when NG and carried). */
 	public static int expectedShot(Player p)
 	{
 		final var w = p.getActiveWeaponItem();
 		final int grade = (w == null) ? 0 : shotGradeIndex(w.getCrystalType().name());
+		if (grade == 0)
+		{
+			final int beginner = p.getPlayerClass().isMage() ? PhantomGear.NEWBIE_SPIRITSHOT : PhantomGear.NEWBIE_SOULSHOT;
+			if (PhantomEconomy.count(p, beginner) > 0)
+			{
+				return beginner;
+			}
+		}
 		return shotForGrade(grade, p.getPlayerClass().isMage());
 	}
 
@@ -1175,7 +1183,16 @@ public final class PhantomBuffEngine
 			return true;
 		}
 		final int shot = expectedShot(p);
-		return (PhantomEconomy.count(p, shot) > 0) && p.getAutoSoulShot().contains(shot);
+		if (PhantomEconomy.count(p, shot) <= 0)
+		{
+			return false;
+		}
+		if (!p.getAutoSoulShot().contains(shot))
+		{
+			p.addAutoSoulShot(shot);
+			p.rechargeShots(true, true);
+		}
+		return p.getAutoSoulShot().contains(shot);
 	}
 
 	public static boolean potionsOk(Player p)

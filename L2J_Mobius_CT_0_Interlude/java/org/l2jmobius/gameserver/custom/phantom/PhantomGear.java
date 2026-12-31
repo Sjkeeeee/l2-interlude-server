@@ -66,9 +66,42 @@ public final class PhantomGear
 	
 	private static final int[][] FARM_SUPPLY_GROUPS = { SOULSHOTS, BLESSED_SPIRITSHOTS, ARROWS, HP_POTIONS };
 
+	public static final int NEWBIE_SOULSHOT = 5789;
+	public static final int NEWBIE_SPIRITSHOT = 5790;
+
+	public static int preferredShotFor(Player player, int grade)
+	{
+		final boolean mystic = player.getPlayerClass().isMage();
+		if (grade == 0)
+		{
+			final int beginner = mystic ? NEWBIE_SPIRITSHOT : NEWBIE_SOULSHOT;
+			if (player.getInventory().getItemByItemId(beginner) != null)
+			{
+				return beginner;
+			}
+		}
+		return mystic ? BLESSED_SPIRITSHOTS[grade] : SOULSHOTS[grade];
+	}
+
+	public static void enableBestAutoShot(Player player)
+	{
+		if (!PhantomConfig.USE_SHOTS || (player == null))
+		{
+			return;
+		}
+		final int grade = gradeIndex(player);
+		final int shot = preferredShotFor(player, grade);
+		if ((player.getInventory().getItemByItemId(shot) != null) && !player.getAutoSoulShot().contains(shot))
+		{
+			player.getAutoSoulShot().clear();
+			player.addAutoSoulShot(shot);
+			player.rechargeShots(true, true);
+		}
+	}
+
 	static boolean isFarmSupply(int itemId)
 	{
-		if (itemId == SOE)
+		if ((itemId == SOE) || (itemId == NEWBIE_SOULSHOT) || (itemId == NEWBIE_SPIRITSHOT))
 		{
 			return true;
 		}
@@ -439,11 +472,15 @@ public final class PhantomGear
 		if (PhantomConfig.USE_SHOTS)
 		{
 			player.getAutoSoulShot().clear();
-			final int shot = mystic ? BLESSED_SPIRITSHOTS[grade] : SOULSHOTS[grade];
-			topUp(player, shot, PhantomConfig.SUPPLY_SHOTS);
-			if (player.getInventory().getItemByItemId(shot) != null)
+			final int pref = preferredShotFor(player, grade);
+			if ((pref != NEWBIE_SOULSHOT) && (pref != NEWBIE_SPIRITSHOT))
 			{
-				player.addAutoSoulShot(shot);
+				topUp(player, pref, PhantomConfig.SUPPLY_SHOTS);
+			}
+			if (player.getInventory().getItemByItemId(pref) != null)
+			{
+				player.addAutoSoulShot(pref);
+				player.rechargeShots(true, true);
 			}
 		}
 		final Weapon weapon = player.getActiveWeaponItem();
@@ -616,10 +653,11 @@ public final class PhantomGear
 		if (PhantomConfig.USE_SHOTS)
 		{
 			player.getAutoSoulShot().clear();
-			final Item shot = player.getInventory().getItemByItemId(player.getPlayerClass().isMage() ? BLESSED_SPIRITSHOTS[grade] : SOULSHOTS[grade]);
+			final Item shot = player.getInventory().getItemByItemId(preferredShotFor(player, grade));
 			if (shot != null)
 			{
 				player.addAutoSoulShot(shot.getId());
+				player.rechargeShots(true, true);
 			}
 		}
 		final Weapon weapon = player.getActiveWeaponItem();

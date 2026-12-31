@@ -44,6 +44,8 @@ public class PhantomLiveMonitorTest
 		check("TRAVEL = travel", PhantomLiveMonitor.classify(obs(1, 0, "TRAVEL", false)) == PhantomLiveMonitor.Bucket.TRAVEL);
 		check("TOWN = town", PhantomLiveMonitor.classify(obs(1, 0, "TOWN", true)) == PhantomLiveMonitor.Bucket.TOWN);
 		check("SHOP = town", PhantomLiveMonitor.classify(obs(1, 0, "SHOP", true)) == PhantomLiveMonitor.Bucket.TOWN);
+		check("TASK outside peace = farm (quest objective)", PhantomLiveMonitor.classify(obs(1, 0, "TASK", false)) == PhantomLiveMonitor.Bucket.FARM);
+		check("TASK inside peace = town (quest NPC talk)", PhantomLiveMonitor.classify(obs(1, 0, "TASK", true)) == PhantomLiveMonitor.Bucket.TOWN);
 		final PhantomLiveMonitor.Obs dead = obs(1, 0, "FARM", false);
 		dead.dead = true;
 		check("dead = dead", PhantomLiveMonitor.classify(dead) == PhantomLiveMonitor.Bucket.DEAD);
