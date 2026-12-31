@@ -40,7 +40,7 @@ public final class PhantomLiveMonitor
 		public boolean abortOnPartyWipe = true;
 		public boolean requirePositiveAdena = true;
 		public boolean requireGear = true;
-		public double minProgressionXpPerMinX1 = 220.0;
+		public double minProgressionXpPerMinX1 = 160.0;
 		
 		public static Config fromProperties(java.util.Properties p)
 		{
