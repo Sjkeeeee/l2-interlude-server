@@ -88,7 +88,7 @@ public final class PhantomSideQuestsTest
 				allCovered = false;
 			}
 		}
-		check("15 side quests registered (5 lv6, 8 lv9-12, 2 adena)", n == 15);
+		check("17 side quests registered (5 lv6, 8 lv9-12, 2 lv21 one-time adena, 2 optional repeatable adena)", n == 17);
 		check("Scripted steps cover every cond used by each real side quest script", allCovered);
 		
 		// 2. Script facts: start NPC, min level and race checks match the registry.
@@ -141,15 +141,58 @@ public final class PhantomSideQuestsTest
 		check("lv19+ no new shot quest", PhantomSideQuestData.choose(Race.HUMAN, PlayerClass.FIGHTER, 19, 0, 0, Set.of(), false) == 0);
 		
 		// 4. Adena quests.
-		check("lv21 Dark Elf -> Q324 Sweetest Venom", PhantomSideQuestData.choose(Race.DARK_ELF, PlayerClass.DARK_FIGHTER, 21, 0, 2, Set.of(), true) == 324);
-		check("lv21 Human -> Q317 Catch the Wind", PhantomSideQuestData.choose(Race.HUMAN, PlayerClass.FIGHTER, 21, 0, 2, Set.of(), true) == 317);
-		check("lv21 Elf -> Q317 Catch the Wind", PhantomSideQuestData.choose(Race.ELF, PlayerClass.ELVEN_FIGHTER, 21, 0, 2, Set.of(), true) == 317);
-		check("lv21 Orc -> Q317", PhantomSideQuestData.choose(Race.ORC, PlayerClass.ORC_FIGHTER, 21, 0, 2, Set.of(), true) == 317);
-		check("lv21 Dwarf -> Q317", PhantomSideQuestData.choose(Race.DWARF, PlayerClass.DWARVEN_FIGHTER, 21, 0, 2, Set.of(), true) == 317);
+		check("lv21 Dark Elf -> Q170 Dangerous Seduction", PhantomSideQuestData.choose(Race.DARK_ELF, PlayerClass.DARK_FIGHTER, 21, 0, 2, Set.of(), true) == 170);
+		check("lv21 Human -> Q164 Blood Fiend", PhantomSideQuestData.choose(Race.HUMAN, PlayerClass.FIGHTER, 21, 0, 2, Set.of(), true) == 164);
+		check("lv21 Elf -> Q164 Blood Fiend", PhantomSideQuestData.choose(Race.ELF, PlayerClass.ELVEN_FIGHTER, 21, 0, 2, Set.of(), true) == 164);
+		check("lv21 Orc -> Q164", PhantomSideQuestData.choose(Race.ORC, PlayerClass.ORC_FIGHTER, 21, 0, 2, Set.of(), true) == 164);
+		check("lv21 Dwarf -> Q164", PhantomSideQuestData.choose(Race.DWARF, PlayerClass.DWARVEN_FIGHTER, 21, 0, 2, Set.of(), true) == 164);
 		check("lv20 no adena quest yet", PhantomSideQuestData.choose(Race.HUMAN, PlayerClass.FIGHTER, 20, 0, 2, Set.of(), true) == 0);
-		check("lv31 adena quest no longer pays", PhantomSideQuestData.choose(Race.DARK_ELF, PlayerClass.DARK_FIGHTER, 31, 0, 2, Set.of(), true) == 0);
-		check("adena session not allowed -> no adena quest", PhantomSideQuestData.choose(Race.HUMAN, PlayerClass.FIGHTER, 24, 0, 2, Set.of(), false) == 0);
-		check("started side quest is resumed first", PhantomSideQuestData.choose(Race.HUMAN, PlayerClass.FIGHTER, 22, 317, 2, Set.of(), false) == 317);
+		check("lv20 Dark Elf no adena quest yet", PhantomSideQuestData.choose(Race.DARK_ELF, PlayerClass.DARK_FIGHTER, 20, 0, 2, Set.of(), true) == 0);
+		check("lv31 unfinished one-time reward is still worth doing", PhantomSideQuestData.choose(Race.DARK_ELF, PlayerClass.DARK_FIGHTER, 31, 0, 2, Set.of(), true) == 170);
+		check("one-time Q164 is taken even when a repeatable adena session is not allowed", PhantomSideQuestData.choose(Race.HUMAN, PlayerClass.FIGHTER, 24, 0, 2, Set.of(), false) == 164);
+		check("completed Q164 is not repeated; optional Q317 stays off", PhantomSideQuestData.choose(Race.HUMAN, PlayerClass.FIGHTER, 24, 0, 2, Set.of(164, 170), true) == 0);
+		check("completed Q170 is not repeated; optional Q324 stays off", PhantomSideQuestData.choose(Race.DARK_ELF, PlayerClass.DARK_FIGHTER, 24, 0, 2, Set.of(164, 170), true) == 0);
+		check("started Q164 is resumed first", PhantomSideQuestData.choose(Race.HUMAN, PlayerClass.FIGHTER, 22, 164, 2, Set.of(), false) == 164);
+		check("started disabled Q317 is not resumed", PhantomSideQuestData.choose(Race.HUMAN, PlayerClass.FIGHTER, 22, 317, 2, Set.of(), false) == 164);
+		{
+			final SideQuestDef q164 = PhantomSideQuestData.get(164);
+			final SideQuestDef q170 = PhantomSideQuestData.get(170);
+			final String src164 = Files.readString(qd.resolve(q164.questName()).resolve(q164.questName() + ".java"), StandardCharsets.UTF_8);
+			final String src170 = Files.readString(qd.resolve(q170.questName()).resolve(q170.questName() + ".java"), StandardCharsets.UTF_8);
+			check("Q164 script refuses Dark Elves", src164.contains("player.getRace() == Race.DARK_ELF") && q164.race() == null);
+			check("Q170 script is Dark Elf only", src170.contains("player.getRace() != Race.DARK_ELF") && (q170.race() == Race.DARK_ELF));
+			check("Q164 and Q170 are one-time in the scripts and registry", src164.contains("exitQuest(false, true)") && src170.contains("exitQuest(false, true)") && (q164.kind() == Kind.ADENA_ONCE) && (q170.kind() == Kind.ADENA_ONCE));
+			boolean races = true;
+			for (Race race : new Race[] { Race.HUMAN, Race.ELF, Race.DARK_ELF, Race.ORC, Race.DWARF })
+			{
+				races &= PhantomSideQuestData.eligible(q164, race, PlayerClass.FIGHTER, 21, false) == (race != Race.DARK_ELF);
+				races &= PhantomSideQuestData.eligible(q170, race, PlayerClass.FIGHTER, 21, false) == (race == Race.DARK_ELF);
+				races &= !PhantomSideQuestData.eligible(q164, race, PlayerClass.FIGHTER, 20, false);
+				races &= !PhantomSideQuestData.eligible(q170, race, PlayerClass.FIGHTER, 20, false);
+			}
+			check("Q164/Q170 race and level eligibility for every race", races);
+			final QuestStep[] s164 = PhantomSideQuestData.stepsOf(164);
+			final QuestStep[] s170 = PhantomSideQuestData.stepsOf(170);
+			check("Q164: kill Kirunak 27021, return to Creamees 30149", (s164.length == 2) && !s164[0].talk() && (s164[0].cond() == 1) && (s164[0].targetId() == 27021) && s164[1].talk() && (s164[1].cond() == 2) && (s164[1].targetId() == 30149) && src164.contains("addKillId(27021)") && src164.contains("giveAdena(player, 42130, true)"));
+			check("Q170: kill Merkenis 27022, return to Vellior 30305", (s170.length == 2) && !s170[0].talk() && (s170[0].cond() == 1) && (s170[0].targetId() == 27022) && s170[1].talk() && (s170[1].cond() == 2) && (s170[1].targetId() == 30305) && src170.contains("addKillId(27022)") && src170.contains("giveAdena(player, 102680, true)"));
+			check("Q164 accept dialog", PhantomSideQuestEngine.extractQuestEvents(Files.readString(qd.resolve(q164.questName()).resolve("30149-03.htm"), StandardCharsets.UTF_8), q164.questName(), q164.quitEvents()).contains("30149-04.htm"));
+			check("Q170 accept dialog", PhantomSideQuestEngine.extractQuestEvents(Files.readString(qd.resolve(q170.questName()).resolve("30305-03.htm"), StandardCharsets.UTF_8), q170.questName(), q170.quitEvents()).contains("30305-04.htm"));
+
+			PhantomConfig.SIDE_QUEST_TOGGLES.put(164, false);
+			check("disabled Q164 -> no default fallback", PhantomSideQuestData.choose(Race.HUMAN, PlayerClass.FIGHTER, 21, 0, 2, Set.of(), true) == 0);
+			PhantomConfig.SIDE_QUEST_TOGGLES.remove(164);
+
+			PhantomConfig.SIDE_QUEST_TOGGLES.put(317, true);
+			PhantomConfig.SIDE_QUEST_TOGGLES.put(324, true);
+			check("optional repeatables never precede the one-time quests", PhantomSideQuestData.choose(Race.HUMAN, PlayerClass.FIGHTER, 21, 0, 2, Set.of(), true) == 164);
+			check("optional Q317 Human", PhantomSideQuestData.choose(Race.HUMAN, PlayerClass.FIGHTER, 22, 0, 2, Set.of(164), true) == 317);
+			check("optional Q324 Dark Elf", PhantomSideQuestData.choose(Race.DARK_ELF, PlayerClass.DARK_FIGHTER, 22, 0, 2, Set.of(170), true) == 324);
+			check("lv31 repeatable adena quest no longer pays", PhantomSideQuestData.choose(Race.DARK_ELF, PlayerClass.DARK_FIGHTER, 31, 0, 2, Set.of(170), true) == 0);
+			check("adena session not allowed -> no repeatable adena quest", PhantomSideQuestData.choose(Race.HUMAN, PlayerClass.FIGHTER, 24, 0, 2, Set.of(164), false) == 0);
+			check("started enabled repeatable side quest is resumed first", PhantomSideQuestData.choose(Race.HUMAN, PlayerClass.FIGHTER, 22, 317, 2, Set.of(), false) == 317);
+			PhantomConfig.SIDE_QUEST_TOGGLES.remove(317);
+			PhantomConfig.SIDE_QUEST_TOGGLES.remove(324);
+		}
 		
 		// 5. Adena session limits.
 		final long now = 10_000_000_000L;
@@ -187,9 +230,15 @@ public final class PhantomSideQuestsTest
 		boolean toggles = true;
 		for (SideQuestDef d : PhantomSideQuestData.all())
 		{
-			toggles &= PhantomConfig.sideQuestEnabled(d.questId());
+			final boolean optional = (d.questId() == 317) || (d.questId() == 324);
+			toggles &= PhantomConfig.sideQuestEnabled(d.questId()) != optional;
 		}
-		check("every per-quest toggle defaults True", toggles);
+		check("every per-quest toggle defaults True except optional Q317/Q324", toggles);
+		{
+			final Path actual = qd.toAbsolutePath().normalize().getParent().getParent().getParent().resolve("config/Custom/Phantom.ini");
+			final List<String> lines = Files.readAllLines(actual, StandardCharsets.UTF_8);
+			check("Phantom.ini defaults: Q164/Q170 on, Q317/Q324 off", lines.contains("SideQuest164Enabled = True") && lines.contains("SideQuest170Enabled = True") && lines.contains("SideQuest317Enabled = False") && lines.contains("SideQuest324Enabled = False"));
+		}
 		check("adena window default 21..30", (PhantomConfig.SIDE_QUEST_ADENA_MIN_LEVEL == 21) && (PhantomConfig.SIDE_QUEST_ADENA_MAX_LEVEL == 30));
 		
 		// 8. Q317 turn-in step only with 10+ shards; otherwise hunt.
