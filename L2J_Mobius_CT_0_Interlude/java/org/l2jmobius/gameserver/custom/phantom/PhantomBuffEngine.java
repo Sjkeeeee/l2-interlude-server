@@ -1847,10 +1847,20 @@ public final class PhantomBuffEngine
 		// A companion that can buff and is not lagging must stay with its main: when the main travels or teleports far
 		// (class quest NPCs in other towns), the companion follows it there instead of idling in the old town.
 		if (!a.isDead() && alt.isFollowing() && (a.getParty() == f.getParty()) && companionCanBuff(a.getLevel(), isBufferClass(a.getPlayerClass()), f.getLevel())
-			&& (f.calculateDistance2D(a) > 3000) && !a.isInCombat() && !a.isCastingNow())
+			&& (f.calculateDistance2D(a) > 3000) && !a.isCastingNow())
 		{
-			alt.teleportNear(f);
-			COMPANION_REGROUPS.incrementAndGet();
+			regroupCompanion(alt, f);
 		}
+	}
+
+	/** Bring a buffer companion back to its own main without blinking ordinary party followers. */
+	public static void regroupCompanion(PhantomBrain alt, Player main)
+	{
+		if ((alt == null) || (main == null) || !isCompanion(alt.getPlayer()))
+		{
+			return;
+		}
+		alt.teleportNear(main);
+		COMPANION_REGROUPS.incrementAndGet();
 	}
 }

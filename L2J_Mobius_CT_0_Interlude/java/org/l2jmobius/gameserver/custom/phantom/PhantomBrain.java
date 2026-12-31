@@ -2799,7 +2799,7 @@ public class PhantomBrain
 		if ((dist > 4000) && PhantomBuffEngine.isCompanion(_player) && (_player.getVariables().getInt(PhantomBuffEngine.VAR_BUFFER_MAIN, 0) == leader.getObjectId()) && (_player.getParty() != null) && _player.getParty().containsPlayer(leader) && !_player.isCastingNow())
 		{
 			releaseTarget();
-			teleportNear(leader);
+			PhantomBuffEngine.regroupCompanion(this, leader);
 			return;
 		}
 		if (dist > 4000)
@@ -2840,7 +2840,7 @@ public class PhantomBrain
 					// Buffer companion far from its own main (e.g. the main party is led by someone else, or the companion
 					// walked home without a Scroll of Escape): regroup with the main instead of leaving the party.
 					// Run 7: Verasta left the party here and the pair stayed split for about 6 min while the main farmed unbuffered.
-					teleportNear(leader);
+					PhantomBuffEngine.regroupCompanion(this, leader);
 				}
 				else
 				{
