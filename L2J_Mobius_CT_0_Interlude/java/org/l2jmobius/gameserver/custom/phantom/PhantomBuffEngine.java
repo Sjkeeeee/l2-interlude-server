@@ -1452,6 +1452,7 @@ public final class PhantomBuffEngine
 	public static final int PARTY_XP_MAX_LEVEL_GAP = 20;
 	public static final int COMPANION_CATCHUP_GAP = 5;
 	public static final java.util.concurrent.atomic.AtomicLong COMPANION_CATCHUP_HUNTS = new java.util.concurrent.atomic.AtomicLong();
+	public static final java.util.concurrent.atomic.AtomicLong COMPANION_REGROUPS = new java.util.concurrent.atomic.AtomicLong();
 	
 	/** A lagging companion that is idle in town and not following must be sent to hunt on its own. */
 	public static boolean companionShouldHuntAlone(boolean inTown, boolean resting, boolean following, boolean dead)
@@ -1647,6 +1648,14 @@ public final class PhantomBuffEngine
 			joinAsFollower(fb, alt);
 			_bufferOf.put(f.getObjectId(), a.getObjectId());
 			_clientOf.put(a.getObjectId(), f.getObjectId());
+		}
+		// A companion that can buff and is not lagging must stay with its main: when the main travels or teleports far
+		// (class quest NPCs in other towns), the companion follows it there instead of idling in the old town.
+		if (!a.isDead() && alt.isFollowing() && (a.getParty() == f.getParty()) && companionCanBuff(a.getLevel(), isBufferClass(a.getPlayerClass()), f.getLevel())
+			&& (f.calculateDistance2D(a) > 3000) && !a.isInCombat() && !a.isCastingNow())
+		{
+			alt.teleportNear(f);
+			COMPANION_REGROUPS.incrementAndGet();
 		}
 	}
 }

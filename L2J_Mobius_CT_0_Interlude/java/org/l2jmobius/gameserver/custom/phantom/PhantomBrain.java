@@ -978,10 +978,30 @@ public class PhantomBrain
 			{
 				return false;
 			}
-			final Npc guide = buffs.findNearbyGuide(_player, 4000);
+			Npc guide = buffs.findNearbyGuide(_player, 4000);
 			if (guide == null)
 			{
-				return false;
+				// Guide exists in this town but is outside the visible range: walk toward its known position first.
+				final String town = PhantomWorld.nearestTown(_player.getRace(), _player.getLevel(), _player.getX(), _player.getY());
+				final Location gp = PhantomWorld.closest(town, PhantomWorld.Poi.GUIDE, _player.getX(), _player.getY());
+				if ((gp == null) || (_player.calculateDistance2D(gp) > 12000))
+				{
+					return false;
+				}
+				if (_player.calculateDistance2D(gp) > 300)
+				{
+					if (!_walker.isActive())
+					{
+						_walker.walkTo(PhantomWorld.standNear(gp));
+					}
+					_walker.update();
+					return true;
+				}
+				guide = buffs.findNearbyGuide(_player, 1000);
+				if (guide == null)
+				{
+					return false;
+				}
 			}
 			_buffGuide = guide;
 			_buffGuideSince = now;
@@ -1348,6 +1368,23 @@ public class PhantomBrain
 	
 	private boolean goFarm(long now)
 	{
+		// Never leave town for a hunt while the Newbie Guide buffs are missing and a guide stands in this town.
+		if (PhantomBuffEngine.getInstance().needsNewbieBuff(_player) && !_player.isInCombat())
+		{
+			final String town = PhantomWorld.nearestTown(_player.getRace(), _player.getLevel(), _player.getX(), _player.getY());
+			final Location gp = PhantomWorld.closest(town, PhantomWorld.Poi.GUIDE, _player.getX(), _player.getY());
+			if ((gp != null) && (_player.calculateDistance2D(gp) <= 12000))
+			{
+				if (visitNewbieGuideForBuffs(now))
+				{
+					return true;
+				}
+				if (PhantomBuffEngine.getInstance().needsNewbieBuff(_player))
+				{
+					return true; // stay in town and retry the guide instead of hunting unbuffed
+				}
+			}
+		}
 		if (PhantomConfig.REAL_CLASS_QUESTS_ENABLED && org.l2jmobius.gameserver.custom.phantom.world.PhantomClassQuestEngine.getInstance().needsClassQuest(_player))
 		{
 			if (org.l2jmobius.gameserver.custom.phantom.world.PhantomClassQuestEngine.getInstance().startOrResume(this))
