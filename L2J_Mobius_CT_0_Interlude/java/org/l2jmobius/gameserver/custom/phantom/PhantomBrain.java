@@ -651,9 +651,13 @@ public class PhantomBrain
 	public synchronized boolean offerTask(PhantomTask task)
 	{
 		final boolean questOrCoupon = (task != null) && (isQuestTask(task) || "weapon_coupons".equals(task.name()));
-		if (questOrCoupon && (_player.getLevel() < 20) && _player.isInParty() && !keepBuffPartyOnTownReturn())
+		if (questOrCoupon && (_player.getLevel() < 20) && !keepBuffPartyOnTownReturn())
 		{
-			PhantomParty.leave(_player, false);
+			if (_player.isInParty())
+			{
+				PhantomParty.leave(_player, false);
+			}
+			_groupLeader = false;
 		}
 		if (!isFree())
 		{
@@ -3777,8 +3781,10 @@ public class PhantomBrain
 		final long restElapsedMs = now - _restStartedAt;
 		final double mpPct = (_player.getMaxMp() > 0) ? ((_player.getCurrentMp() * 100.0) / _player.getMaxMp()) : 100.0;
 		final double hpPct = (_player.getMaxHp() > 0) ? ((_player.getCurrentHp() * 100.0) / _player.getMaxHp()) : 100.0;
-		final boolean mpOk = (_player.getLevel() < 10) || !mystic || (mpPct >= restUntil) || ((restElapsedMs >= 25_000L) && (mpPct >= 35.0)) || (restElapsedMs >= 35_000L);
-		final boolean hpOk = (hpPct >= restUntil) || ((restElapsedMs >= 25_000L) && (hpPct >= 50.0)) || (restElapsedMs >= 35_000L);
+		final long softCapMs = (_player.getLevel() < 10) ? 16_000L : 25_000L;
+		final long hardCapMs = (_player.getLevel() < 10) ? 22_000L : 35_000L;
+		final boolean mpOk = (_player.getLevel() < 10) || !mystic || (mpPct >= restUntil) || ((restElapsedMs >= softCapMs) && (mpPct >= 35.0)) || (restElapsedMs >= hardCapMs);
+		final boolean hpOk = (hpPct >= restUntil) || ((restElapsedMs >= softCapMs) && (hpPct >= 50.0)) || (restElapsedMs >= hardCapMs);
 		if (attacker != null)
 		{
 			_restStandAt = 0;
