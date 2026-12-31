@@ -157,7 +157,8 @@ public final class Lv1AndClassQuestsLive
 				for (int w = 0; (w < 40) && (PhantomManager.getInstance().getActive().size() < 15); w++) Thread.sleep(200);
 				for (PhantomBrain b : new ArrayList<>(PhantomManager.getInstance().getActive()))
 				{
-					if ((fighterBrain == null) && (b.getPlayer().getPlayerClass() == PlayerClass.FIGHTER))
+					if ((fighterBrain == null) && (b.getPlayer().getPlayerClass() == PlayerClass.FIGHTER)
+						&& !org.l2jmobius.gameserver.custom.phantom.PhantomBuffEngine.isCompanion(b.getPlayer()) && !b.isFollowing() && !b.getPlayer().isInParty())
 					{
 						fighterBrain = b;
 					}
