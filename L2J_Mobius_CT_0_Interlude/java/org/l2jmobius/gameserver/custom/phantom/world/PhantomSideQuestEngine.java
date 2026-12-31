@@ -324,6 +324,39 @@ public final class PhantomSideQuestEngine
 		return true;
 	}
 
+	/** A town-trip stop at the side quest's NPC: use the same dialog walk and counters as the side quest task. */
+	public void townInteract(Player player, SideQuestDef def, Quest quest, Npc npc)
+	{
+		if ((player == null) || (def == null) || (quest == null) || (npc == null) || (player.calculateDistance3D(npc) > PhantomQuestTurnIns.INTERACT_RANGE))
+		{
+			return;
+		}
+		final boolean wasStarted = isStarted(player, def);
+		final long adena = player.getAdena();
+		final SideQuestTask task = new SideQuestTask(def, System.currentTimeMillis());
+		face(player, npc);
+		task.interact(player, quest, npc);
+		final boolean isNowStarted = isStarted(player, def);
+		if (!wasStarted && isNowStarted)
+		{
+			questsStarted.incrementAndGet();
+		}
+		if (wasStarted && (player.getAdena() > adena) && (def.kind() == Kind.ADENA))
+		{
+			adenaTurnIns.incrementAndGet();
+			adenaEarned.addAndGet(player.getAdena() - adena);
+		}
+	}
+
+	static void markTownTurnInDone(Player player, SideQuestDef def)
+	{
+		if (!player.getVariables().getBoolean(VAR_DONE + def.questId(), false))
+		{
+			player.getVariables().set(VAR_DONE + def.questId(), true);
+			getInstance().shotQuestsDone.incrementAndGet();
+		}
+	}
+
 	public boolean hasActiveTask(int objectId)
 	{
 		return _activeTasks.containsKey(objectId);

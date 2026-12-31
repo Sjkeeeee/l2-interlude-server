@@ -1251,6 +1251,7 @@ public class PhantomBrain
 		}
 		else
 		{
+			queueQuestTurnIns();
 			if (!queueTownNpcErrand(PhantomWorld.Poi.SHOP))
 			{
 				prepareInTown();
@@ -1455,10 +1456,35 @@ public class PhantomBrain
 		return PhantomConfig.GEAR_NPC_TRADE_ENABLED && PhantomConfig.GEAR_PROGRESSION_ENABLED;
 	}
 	
+	private void addActionErrand(Location loc, int action, int id)
+	{
+		addErrand(loc, PhantomWorld.Poi.SHOP, null);
+		_errandActions.pollLast();
+		_errandNpcIds.pollLast();
+		_errandActions.addLast(action);
+		_errandNpcIds.addLast(id);
+	}
+
+	/** Quest turn-ins go first: their adena pays for shopping, and the items are handed in before any warehouse visit. */
+	private void queueQuestTurnIns()
+	{
+		for (org.l2jmobius.gameserver.custom.phantom.world.PhantomQuestTurnIns.Visit v : org.l2jmobius.gameserver.custom.phantom.world.PhantomQuestTurnIns.plan(_player))
+		{
+			final Npc live = org.l2jmobius.gameserver.custom.phantom.world.PhantomQuestTurnIns.liveNpc(_player, v.npc().npcId());
+			final Location loc = ((live != null) && org.l2jmobius.gameserver.custom.phantom.world.PhantomQuestTurnIns.sameTown(_player.getX(), _player.getY(), live.getX(), live.getY()))
+				? live.getLocation() : new Location(v.npc().x(), v.npc().y(), v.npc().z());
+			addActionErrand(new Location(loc.getX(), loc.getY(), loc.getZ()), PhantomTownRoute.QUEST, v.questId());
+		}
+	}
+
 	/** Queue sell stop, optional warehouse right after it, buy stops and the class trainer. */
 	private void queueShoppingRoute(boolean warehouse)
 	{
-		final java.util.List<PhantomTownRoute.Stop> stops = PhantomTownRoute.plan(_player, PhantomGearProgression.plannedPurchases(_player), 3, 6000);
+		final java.util.List<Integer> wanted = PhantomGearProgression.plannedPurchases(_player);
+		final java.util.List<PhantomTownRoute.Stop> stops = PhantomTownRoute.plan(_player, wanted, 3, 6000);
+		final java.util.List<Integer> scrolls = PhantomLootRoutine.plannedEnchantScrolls(_player);
+		PhantomTownRoute.addEnchantStops(_player, stops, scrolls, 6000);
+		queueQuestTurnIns();
 		boolean wh = false;
 		for (PhantomTownRoute.Stop st : stops)
 		{
@@ -1478,11 +1504,118 @@ public class PhantomBrain
 		{
 			queueTownNpcErrand(PhantomWorld.Poi.WAREHOUSE);
 		}
+		final java.util.Set<Integer> covered = new java.util.HashSet<>();
+		for (int scroll : PhantomLootRoutine.neededEnchantScrolls(_player))
+		{
+			if (scrolls.contains(scroll) && PhantomTownRoute.covered(stops, scroll))
+			{
+				covered.add(scroll);
+			}
+		}
+		final Player store = PhantomLootRoutine.enchantStore(_player, covered);
+		if (store != null)
+		{
+			addActionErrand(new Location(store.getX(), store.getY(), store.getZ()), PhantomTownRoute.ENCHANT_STORE, store.getObjectId());
+		}
+	}
+
+	/** After selling loot the phantom may afford an enchant scroll that it could not afford when the trip was planned. */
+	private void addEnchantStopsAfterSale()
+	{
+		if (PhantomLootRoutine.neededEnchantScrolls(_player).isEmpty())
+		{
+			return;
+		}
+		final java.util.List<PhantomTownRoute.Stop> remaining = new java.util.ArrayList<>();
+		final java.util.Iterator<Integer> a = _errandActions.iterator();
+		final java.util.Iterator<Integer> ids = _errandNpcIds.iterator();
+		final java.util.Iterator<Location> locs = _errands.iterator();
+		boolean storeQueued = false;
+		int at = -1;
+		int i = 0;
+		while (a.hasNext() && ids.hasNext() && locs.hasNext())
+		{
+			final int action = a.next();
+			final int id = ids.next();
+			final Location l = locs.next();
+			if (action == PhantomTownRoute.TRAIN)
+			{
+				if (at < 0)
+				{
+					at = i;
+				}
+			}
+			else if ((action == PhantomTownRoute.BUY) || (action == PhantomTownRoute.SELL))
+			{
+				remaining.add(new PhantomTownRoute.Stop(action, new PhantomNpcShops.SpawnPoint(id, l.getX(), l.getY(), l.getZ())));
+			}
+			else if (action == PhantomTownRoute.ENCHANT_STORE)
+			{
+				storeQueued = true;
+			}
+			i++;
+		}
+		final int before = remaining.size();
+		final java.util.List<Integer> scrolls = PhantomLootRoutine.plannedEnchantScrolls(_player);
+		PhantomTownRoute.addEnchantStops(_player, remaining, scrolls, 6000);
+		final java.util.List<PhantomTownRoute.Stop> extra = new java.util.ArrayList<>(remaining.subList(before, remaining.size()));
+		final java.util.Set<Integer> covered = new java.util.HashSet<>();
+		for (int scroll : scrolls)
+		{
+			if (PhantomTownRoute.covered(remaining, scroll))
+			{
+				covered.add(scroll);
+			}
+		}
+		if (!storeQueued)
+		{
+			final Player store = PhantomLootRoutine.enchantStore(_player, covered);
+			if (store != null)
+			{
+				extra.add(new PhantomTownRoute.Stop(PhantomTownRoute.ENCHANT_STORE, new PhantomNpcShops.SpawnPoint(store.getObjectId(), store.getX(), store.getY(), store.getZ())));
+			}
+		}
+		if (extra.isEmpty())
+		{
+			return;
+		}
+		final java.util.List<Location> el = new java.util.ArrayList<>(_errands);
+		final java.util.List<PhantomWorld.Poi> kl = new java.util.ArrayList<>(_errandKinds);
+		final java.util.List<Npc> nl = new java.util.ArrayList<>(_errandNpcs);
+		final java.util.List<Integer> al = new java.util.ArrayList<>(_errandActions);
+		final java.util.List<Integer> il = new java.util.ArrayList<>(_errandNpcIds);
+		int pos = at < 0 ? el.size() : at;
+		for (PhantomTownRoute.Stop st : extra)
+		{
+			final PhantomNpcShops.SpawnPoint sp = st.npc();
+			el.add(pos, PhantomWorld.standNear(new Location(sp.x(), sp.y(), sp.z())));
+			kl.add(pos, PhantomWorld.Poi.SHOP);
+			nl.add(pos, null);
+			al.add(pos, st.action());
+			il.add(pos, sp.npcId());
+			pos++;
+		}
+		_errands.clear(); _errands.addAll(el);
+		_errandKinds.clear(); _errandKinds.addAll(kl);
+		_errandNpcs.clear(); _errandNpcs.addAll(nl);
+		_errandActions.clear(); _errandActions.addAll(al);
+		_errandNpcIds.clear(); _errandNpcIds.addAll(il);
 	}
 	
 	/** At a shop or trainer the phantom walked to: trade only with that NPC, only while standing next to it. */
 	private void doShoppingStop(int action, int npcId)
 	{
+		if (action == PhantomTownRoute.QUEST)
+		{
+			org.l2jmobius.gameserver.custom.phantom.world.PhantomQuestTurnIns.visit(_player, npcId);
+			return;
+		}
+		org.l2jmobius.gameserver.custom.phantom.world.PhantomQuestTurnIns.turnInNearby(_player);
+		if (action == PhantomTownRoute.ENCHANT_STORE)
+		{
+			PhantomLootRoutine.buyEnchantAtStore(_player, npcId);
+			return;
+		}
 		if (action == PhantomTownRoute.TRAIN)
 		{
 			if (PhantomNpcShops.liveTrainer(_player, _player.getPlayerClass().getId()) != null)
@@ -1542,10 +1675,23 @@ public class PhantomBrain
 				// Replaced gear after equipping the new pieces.
 				PhantomGear.equipForLevel(_player, true);
 			}
+			// Buy planned enchant scrolls at this merchant (only if it sells them) and enchant safely.
+			for (int scroll : PhantomLootRoutine.plannedEnchantScrolls(_player))
+			{
+				if (PhantomNpcShops.npcSells(m.getId(), scroll))
+				{
+					PhantomLootRoutine.safeEnchant(_player);
+					break;
+				}
+			}
 		}
 		finally
 		{
 			PhantomGearProgression.setCurrentMerchant(null);
+		}
+		if (action == PhantomTownRoute.SELL)
+		{
+			addEnchantStopsAfterSale();
 		}
 	}
 	
@@ -1598,6 +1744,7 @@ public class PhantomBrain
 			PhantomBuffEngine.getInstance().buyBuffPotions(_player);
 		}
 		PhantomCrafting.onTownVisit(_player);
+		org.l2jmobius.gameserver.custom.phantom.world.PhantomQuestTurnIns.turnInNearby(_player);
 		// Dot budget: safe enchant up to +3 with real scrolls, after gear and supplies are bought.
 		PhantomLootRoutine.safeEnchant(_player);
 		if (PhantomLootRoutine.enabled() && PhantomConfig.LOOT_WAREHOUSE_ENABLED && (PhantomLootRoutine.nearbyWarehouse(_player) != null))

@@ -17,6 +17,8 @@ public final class PhantomTownRoute
 	public static final int SELL = 1;
 	public static final int BUY = 2;
 	public static final int TRAIN = 3;
+	public static final int QUEST = 4;
+	public static final int ENCHANT_STORE = 5;
 	
 	public record Stop(int action, PhantomNpcShops.SpawnPoint npc)
 	{
@@ -120,5 +122,86 @@ public final class PhantomTownRoute
 			}
 			}
 		return out;
+	}
+
+	/**
+	 * The batched plan stops after a few shops. If an enchant scroll is still not covered, add the shop in this town that sells it,
+	 * before the class trainer, so the phantom actually walks to that seller.
+	 */
+	public static void addEnchantStops(Player player, List<Stop> stops, List<Integer> scrolls, int maxDistance)
+	{
+		if ((player == null) || scrolls.isEmpty())
+		{
+			return;
+		}
+		int added = 0;
+		for (int scroll : scrolls)
+		{
+			if (covered(stops, scroll) || (added >= 2))
+			{
+				continue;
+			}
+			final int fromX = player.getX();
+			final int fromY = player.getY();
+			PhantomNpcShops.SpawnPoint best = null;
+			double bestD = Double.MAX_VALUE;
+			for (int npc : PhantomNpcShops.merchantIds())
+			{
+				if (!PhantomNpcShops.npcSells(npc, scroll))
+				{
+					continue;
+				}
+				boolean already = false;
+				for (Stop st : stops)
+				{
+					if ((st.action() != TRAIN) && (st.npc().npcId() == npc))
+					{
+						already = true;
+					}
+				}
+				if (already)
+				{
+					continue;
+				}
+				for (PhantomNpcShops.SpawnPoint p : PhantomNpcShops.spawnsOf(npc))
+				{
+					final double d = Math.hypot(p.x() - fromX, p.y() - fromY);
+					if ((d <= maxDistance) && (d < bestD) && (org.l2jmobius.gameserver.custom.phantom.world.PhantomQuestTurnIns.sameTown(fromX, fromY, p.x(), p.y()) || (PhantomConfig.TOWNS.isEmpty())))
+					{
+						best = p;
+						bestD = d;
+					}
+				}
+			}
+			if (best != null)
+			{
+				int at = stops.size();
+				for (int i = 0; i < stops.size(); i++)
+				{
+					if (stops.get(i).action() == TRAIN)
+					{
+						at = i;
+						break;
+					}
+				}
+				stops.add(at, new Stop(BUY, best));
+				added++;
+			}
+		}
+	}
+
+	public static boolean covered(List<Stop> stops, int itemId)
+	{
+		for (Stop st : stops)
+		{
+			if ((st.action() == SELL) || (st.action() == BUY))
+			{
+				if (PhantomNpcShops.npcSells(st.npc().npcId(), itemId))
+				{
+					return true;
+				}
+			}
+		}
+		return false;
 	}
 }

@@ -380,6 +380,10 @@ public final class PhantomLootRoutine
 					continue;
 				}
 				final Action a = decide(p, item, false);
+				if ((a == Action.QUEST) && org.l2jmobius.gameserver.custom.phantom.world.PhantomQuestTurnIns.isTurnInItem(item.getId()))
+				{
+					continue; // keep quest turn-ins in the bag for the quest NPC in the next suitable town
+				}
 				final boolean keep = (a == Action.STORE) || (a == Action.QUEST) || ((a == Action.KEEP) && !isSupply(item.getId())
 					&& (PhantomLootKb.getInstance().rule(item.getId()) != null) && (PhantomLootKb.getInstance().rule(item.getId()).decision() != PhantomLootKb.Decision.HERB));
 				if (!keep || (p.getAdena() < WAREHOUSE_FEE) || !warehouse.validateCapacity(1))
@@ -631,33 +635,11 @@ public final class PhantomLootRoutine
 			int guard = 0;
 			while ((item.getEnchantLevel() < SAFE_ENCHANT) && (guard++ < SAFE_ENCHANT))
 			{
-				Item scroll = p.getInventory().getItemByItemId(scrollId);
-				if (scroll == null)
-				{
-					if (PhantomGearProgression.buyFromNpc(p, scrollId, 1, reserve) <= 0)
-					{
-						break;
-					}
-					ENCHANT_SCROLLS_BOUGHT.incrementAndGet();
-					scroll = p.getInventory().getItemByItemId(scrollId);
-					if (scroll == null)
-					{
-						break;
-					}
-				}
-				final EnchantScroll st = EnchantItemData.getInstance().getEnchantScroll(scroll);
-				if ((st == null) || !st.isValid(item) || (st.getChance(p, item) < 100.0))
-				{
-					break; // not safe: never risk the gear
-				}
-				if (p.getInventory().destroyItem(ItemProcessType.FEE, scroll.getObjectId(), 1, p, item) == null)
+				if (!enchantOne(p, item, scrollId, true, reserve))
 				{
 					break;
 				}
-				item.setEnchantLevel(item.getEnchantLevel() + 1);
-				item.updateDatabase();
 				done++;
-				ENCHANTS.incrementAndGet();
 			}
 		}
 		if (done > 0)
@@ -666,7 +648,225 @@ public final class PhantomLootRoutine
 		}
 		return done;
 	}
-	
+
+	private static int enchantScrollFor(Item item)
+	{
+		if ((item == null) || !item.isEquipped() || !item.isEnchantable() || item.isShadowItem() || (item.getEnchantLevel() >= SAFE_ENCHANT))
+		{
+			return 0;
+		}
+		final boolean weapon = item.isWeapon();
+		if (!weapon && !item.isArmor())
+		{
+			return 0;
+		}
+		final int grade = item.getTemplate().getCrystalType().getLevel();
+		if ((grade < 1) || (grade > 4))
+		{
+			return 0;
+		}
+		return weapon ? WEAPON_SCROLLS[grade] : ARMOR_SCROLLS[grade];
+	}
+
+	/** Enchant scrolls the worn gear needs and the bag does not have. */
+	public static Set<Integer> neededEnchantScrolls(Player p)
+	{
+		final Set<Integer> out = new java.util.LinkedHashSet<>();
+		if ((p == null) || !enabled() || !PhantomConfig.LOOT_ENCHANT_ENABLED || (p.getLevel() < 20))
+		{
+			return out;
+		}
+		for (Item item : p.getInventory().getItems())
+		{
+			final int id = enchantScrollFor(item);
+			if ((id > 0) && (p.getInventory().getItemByItemId(id) == null))
+			{
+				out.add(id);
+			}
+		}
+		return out;
+	}
+
+	/** Needed enchant scrolls an NPC sells that the phantom can pay for above the reserve. */
+	public static List<Integer> plannedEnchantScrolls(Player p)
+	{
+		final List<Integer> out = new ArrayList<>();
+		final Set<Integer> need = neededEnchantScrolls(p);
+		if (need.isEmpty())
+		{
+			return out;
+		}
+		long left = p.getAdena() - (PhantomGearProgression.consumableReserveAdena(p) + nextGradeSavings(p));
+		for (int id : need)
+		{
+			if (!PhantomNpcShops.soldByAnyNpc(id) || org.l2jmobius.gameserver.custom.stage.ServerStage.isItemLocked(id) || org.l2jmobius.gameserver.custom.stage.ServerStage.isShopLocked(id, false))
+			{
+				continue;
+			}
+			final long price = PhantomGearProgression.price(id);
+			if ((price > 0) && (left >= price))
+			{
+				out.add(id);
+				left -= price;
+			}
+		}
+		return out;
+	}
+
+	private static boolean usableStore(Player p, Player store)
+	{
+		return (store != null) && (store != p) && PhantomManager.isPhantom(store) && !store.isDead() && store.isSpawned()
+			&& (store.getInstanceId() == p.getInstanceId()) && (store.getPrivateStoreType() == PrivateStoreType.SELL)
+			&& (store.getSellList() != null) && !store.getSellList().isPackaged();
+	}
+
+	private static boolean affordableStoreItem(TradeItem ti, int id, long available)
+	{
+		return (ti != null) && (ti.getItem() != null) && (ti.getItem().getId() == id) && (ti.getCount() >= 1)
+			&& (ti.getPrice() > 0) && (ti.getPrice() <= available);
+	}
+
+	/**
+	 * Most enchant scrolls are not sold by town NPCs (retail x1): find a phantom private store in this town selling a needed scroll
+	 * that no planned NPC stop covers.
+	 */
+	public static Player enchantStore(Player p, Set<Integer> npcCovered)
+	{
+		final Set<Integer> need = neededEnchantScrolls(p);
+		need.removeAll(npcCovered);
+		if (need.isEmpty())
+		{
+			return null;
+		}
+		final long available = p.getAdena() - (PhantomGearProgression.consumableReserveAdena(p) + nextGradeSavings(p));
+		if (available <= 0)
+		{
+			return null;
+		}
+		Player best = null;
+		double bestD = Double.MAX_VALUE;
+		for (Player store : World.getPlayers())
+		{
+			if (!usableStore(p, store) || !org.l2jmobius.gameserver.custom.phantom.world.PhantomQuestTurnIns.sameTown(p.getX(), p.getY(), store.getX(), store.getY()))
+			{
+				continue;
+			}
+			final double d = p.calculateDistance2D(store);
+			if (d >= bestD)
+			{
+				continue;
+			}
+			for (TradeItem ti : store.getSellList().getItems())
+			{
+				if ((ti.getItem() != null) && need.contains(ti.getItem().getId()) && affordableStoreItem(ti, ti.getItem().getId(), available)
+					&& !org.l2jmobius.gameserver.custom.stage.ServerStage.isItemLocked(ti.getItem().getId()))
+				{
+					best = store;
+					bestD = d;
+					break;
+				}
+			}
+		}
+		return best;
+	}
+
+	/** Buy needed enchant scrolls from the private store the phantom walked to, then enchant safely. */
+	public static int buyEnchantAtStore(Player p, int storeId)
+	{
+		if (p == null)
+		{
+			return 0;
+		}
+		final Player store = World.getPlayer(storeId);
+		if (!usableStore(p, store) || (p.calculateDistance3D(store) > 250))
+		{
+			return 0;
+		}
+		int bought = 0;
+		final long reserve = PhantomGearProgression.consumableReserveAdena(p) + nextGradeSavings(p);
+		for (Item item : new ArrayList<>(p.getInventory().getItems()))
+		{
+			final int id = enchantScrollFor(item);
+			if ((id == 0) || org.l2jmobius.gameserver.custom.stage.ServerStage.isItemLocked(id))
+			{
+				continue;
+			}
+			while (usableStore(p, store) && (item.getEnchantLevel() < SAFE_ENCHANT))
+			{
+				if (p.getInventory().getItemByItemId(id) == null)
+				{
+					TradeItem offer = null;
+					for (TradeItem ti : store.getSellList().getItems())
+					{
+						if (affordableStoreItem(ti, id, p.getAdena() - reserve))
+						{
+							offer = ti;
+							break;
+						}
+					}
+					if (offer == null)
+					{
+						break;
+					}
+					final Set<RequestTrade> req = new HashSet<>();
+					req.add(new RequestTrade(offer.getObjectId(), 1, offer.getPrice()));
+					if (store.getSellList().privateStoreBuy(p, req) != 0)
+					{
+						break;
+					}
+					bought++;
+					ENCHANT_SCROLLS_BOUGHT.incrementAndGet();
+				}
+				final int before = item.getEnchantLevel();
+				enchantOne(p, item, id, false, reserve);
+				if (item.getEnchantLevel() == before)
+				{
+					break;
+				}
+				if (!usableStore(p, store))
+				{
+					break;
+				}
+			}
+		}
+		if (bought > 0)
+		{
+			p.broadcastUserInfo();
+		}
+		return bought;
+	}
+
+	private static boolean enchantOne(Player p, Item item, int scrollId, boolean buy, long reserve)
+	{
+		Item scroll = p.getInventory().getItemByItemId(scrollId);
+		if (scroll == null)
+		{
+			if (!buy || (PhantomGearProgression.buyFromNpc(p, scrollId, 1, reserve) <= 0))
+			{
+				return false;
+			}
+			ENCHANT_SCROLLS_BOUGHT.incrementAndGet();
+			scroll = p.getInventory().getItemByItemId(scrollId);
+			if (scroll == null)
+			{
+				return false;
+			}
+		}
+		final EnchantScroll st = EnchantItemData.getInstance().getEnchantScroll(scroll);
+		if ((st == null) || !st.isValid(item) || (st.getChance(p, item) < 100.0))
+		{
+			return false; // not safe: never risk the gear
+		}
+		if (p.getInventory().destroyItem(ItemProcessType.FEE, scroll.getObjectId(), 1, p, item) == null)
+		{
+			return false;
+		}
+		item.setEnchantLevel(item.getEnchantLevel() + 1);
+		item.updateDatabase();
+		ENCHANTS.incrementAndGet();
+		return true;
+	}
+
 	// ------------------------------------------------------------------ spot income prior
 	
 	private static final Map<String, double[]> MEASURED = new ConcurrentHashMap<>(); // spot key -> {net per hour, samples}

@@ -29,6 +29,8 @@ Only rows marked `matched` in `validation.csv` are loaded (`PhantomLootKb`). A r
 - return to town at 50% weight, 80% inventory slots, or when shots/potions are gone;
 - warehouse deposits of keep-items and surplus adena above the operating reserve, paying the 30 adena fee;
 - budget: savings toward the next gear grade, buy order weapon/armor, gear from cheaper phantom stores, safe enchant to +3 with real scrolls;
+- quest turn-ins: at the start of a town trip the phantom hands kept QUEST_TURNIN items to the quest NPC in that town (through the side-quest engine for Q260/Q324, otherwise the quest script); items for NPCs in other towns stay in the bag. It also accepts one eligible collection quest in that town so that the items can drop;
+- enchant scrolls are part of the batched shopping plan: the route goes to an NPC selling the scroll or, when no NPC there sells it, to a phantom private store;
 - spot picker: income prior from the income tab; measured income (`recordMeasuredIncome`, file `data/phantom/state/phantom_spot_income.csv`) overrides it.
 
 "?" market prices are not stored. Prices use the x1 price chain of the craft/economy import (Dot x1 price table, then NPC price x fallback factor).

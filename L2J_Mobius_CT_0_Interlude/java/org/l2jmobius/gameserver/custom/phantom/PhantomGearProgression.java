@@ -1210,9 +1210,10 @@ public final class PhantomGearProgression
 				}
 			}
 		}
+		out.addAll(PhantomLootRoutine.plannedEnchantScrolls(player));
 		return new ArrayList<>(out);
 	}
-	
+
 	/** Buy the missing books of skills this phantom can learn now, at the merchant it is standing at (if that merchant sells them). */
 	public static int buyMissingBooks(Player player)
 	{
