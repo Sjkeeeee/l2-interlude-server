@@ -1718,6 +1718,13 @@ public class PhantomBrain
 			}
 			releaseTarget();
 		}
+		// Quest kill credit (and script spawns such as Actea/Luell in Q00217) goes only to the killer: a buffer companion
+		// must not attack while its leader is doing a real class quest, otherwise it steals the kills.
+		if ((target != null) && PhantomBuffEngine.isCompanion(_player) && PhantomConfig.REAL_CLASS_QUESTS_ENABLED
+			&& org.l2jmobius.gameserver.custom.phantom.world.PhantomClassQuestEngine.getInstance().needsClassQuest(leader))
+		{
+			target = null;
+		}
 		if (target != null)
 		{
 			if (target != _target)
