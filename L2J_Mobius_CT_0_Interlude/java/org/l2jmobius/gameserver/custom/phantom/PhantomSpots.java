@@ -374,7 +374,7 @@ public final class PhantomSpots
 		{
 			for (WorldObject obj : reg.getVisibleObjects())
 			{
-				if (!(obj instanceof Monster mob) || mob.isDead() || mob.isRaid() || mob.isRaidMinion() || !mob.isSpawned() || !mob.isTargetable())
+				if (!(obj instanceof Monster mob) || mob.isDead() || mob.isRaid() || mob.isRaidMinion() || !mob.isSpawned() || !mob.isTargetable() || (mob.getTarget() != null) || (mob.getCurrentHp() < mob.getMaxHp()))
 				{
 					continue;
 				}

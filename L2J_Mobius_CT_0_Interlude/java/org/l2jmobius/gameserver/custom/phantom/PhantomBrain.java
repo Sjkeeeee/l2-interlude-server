@@ -116,6 +116,7 @@ public class PhantomBrain
 	private long _teleportAt;
 	private long _noPreySince;
 	private int _emptySpotSwitches;
+	private boolean _spotForGatekeeper;
 	private long _lastAttackOrder;
 	private int _travelFails;
 	/** Places checked recently while looking for monsters (cell -> until). */
@@ -1930,6 +1931,23 @@ public class PhantomBrain
 			thinkGatekeeper(now);
 			return;
 		}
+		if (_spotForGatekeeper && (_task == null) && (_pendingTask == null) && !PhantomBuffEngine.getInstance().needsNewbieBuff(_player) && !PhantomLootRoutine.shouldReturnToTown(_player))
+		{
+			_errands.clear();
+			_errandKinds.clear();
+			_errandNpcs.clear();
+			_errandActions.clear();
+			_errandNpcIds.clear();
+			_walker.clear();
+			if (!_prepared)
+			{
+				prepareInTown();
+			}
+			if (goFarm(now))
+			{
+				return;
+			}
+		}
 		if (tripCapped && (_task == null) && (_pendingTask == null))
 		{
 			// Whole town trip is capped (TownTripMaxSec, default 180 s): drop the remaining errands and pauses and go hunting.
@@ -2267,7 +2285,7 @@ public class PhantomBrain
 	public String idleReason()
 	{
 		final StringBuilder sb = new StringBuilder();
-		sb.append("state=").append(_state).append(" farmer=").append(_farmer);
+		sb.append("state=").append(_state).append(" spot=").append(_spot != null ? _spot.key() : "-").append(" farmer=").append(_farmer);
 		sb.append(" gate=").append(PhantomBuffEngine.getInstance().checkBeforePull(_player));
 		sb.append(" teleportPending=").append(_teleportTo != null).append(" walker=").append(_walker.isActive());
 		sb.append(" task=").append(_task == null ? "-" : _task.name()).append(" pendingTask=").append(_pendingTask != null);
@@ -2331,9 +2349,10 @@ public class PhantomBrain
 		final int level = _player.getLevel();
 		PhantomSpots.Spot spot = null;
 		final int maxPerSpot = level < 10 ? PhantomConfig.NEWBIE_SPOT_MAX_PHANTOMS : PhantomConfig.SPOT_MAX_PHANTOMS;
-		if ((_spot != null) && !"local".equals(_spot.key()) && (level >= _spot.minLevel()) && (level <= _spot.maxLevel()))
+		if (_spotForGatekeeper && (_spot != null) && (level >= _spot.minLevel()) && (level <= _spot.maxLevel()))
 		{
 			spot = _spot;
+			_spotForGatekeeper = false;
 		}
 		else if (PhantomConfig.SPOT_INTELLIGENCE_ENABLED)
 		{
@@ -3606,10 +3625,12 @@ public class PhantomBrain
 				if ((remote != null) && PhantomManager.getInstance().joinSpot(this, remote, level < 10 ? PhantomConfig.NEWBIE_SPOT_MAX_PHANTOMS : PhantomConfig.SPOT_MAX_PHANTOMS))
 				{
 					_spot = remote;
+					_spotForGatekeeper = true;
 				}
 				else
 				{
-					_spot = old;
+					_spot = null;
+					_spotForGatekeeper = false;
 				}
 				startReturn(now);
 				return;
@@ -3630,6 +3651,7 @@ public class PhantomBrain
 			}
 			if (_player.calculateDistance2D(_spot.anchor()) > ((level < 10) ? Math.min(PhantomConfig.WALK_MAX_DISTANCE, 5500) : PhantomConfig.WALK_MAX_DISTANCE))
 			{
+				_spotForGatekeeper = true;
 				startReturn(now); // far: via town and the gatekeeper
 				return;
 			}
