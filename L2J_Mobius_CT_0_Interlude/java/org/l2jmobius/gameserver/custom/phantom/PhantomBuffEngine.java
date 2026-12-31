@@ -1184,24 +1184,45 @@ public final class PhantomBuffEngine
 		return (PhantomEconomy.count(p, hp) > 0) && (PhantomEconomy.count(p, PhantomGear.SOE) > 0);
 	}
 
-	static boolean canAffordSupplies(Player p)
+	static long suppliesCost(Player p)
 	{
 		final int shot = expectedShot(p);
-		final long need = ((long) PhantomEconomy.basePrice(shot) * 50) + ((long) PhantomEconomy.basePrice(PhantomGear.potionFor(p)) * 5) + PhantomEconomy.basePrice(PhantomGear.SOE);
-		return p.getAdena() >= need;
+		return ((long) PhantomEconomy.basePrice(shot) * 50) + ((long) PhantomEconomy.basePrice(PhantomGear.potionFor(p)) * 5) + PhantomEconomy.basePrice(PhantomGear.SOE);
 	}
 
-	/** True if the phantom carries loot that can be sold to an NPC for adena. */
-	static boolean hasSellableLoot(Player p)
+	static boolean canAffordSupplies(Player p)
 	{
+		return (p.getAdena() + sellableLootValue(p)) >= suppliesCost(p);
+	}
+
+	/** Pure check: adena plus expected NPC sale value of sellable loot covers basic supplies. */
+	public static boolean canCoverSupplies(long adena, long sellableLootAdena, long suppliesCost)
+	{
+		return (adena + sellableLootAdena) >= suppliesCost;
+	}
+
+	/** Expected NPC sale value (adena) of loot items that sellLoot() would actually sell. */
+	static long sellableLootValue(Player p)
+	{
+		long total = 0;
 		for (Item item : p.getInventory().getItems())
 		{
-			if ((item != null) && item.isSellable() && !item.isEquipped() && (item.getId() != PhantomGear.ADENA) && !PhantomGear.keepEndgameCurrency(item.getId()) && (item.getReferencePrice() > 0) && !item.isQuestItem() && !PhantomGear.isFarmSupply(item.getId()) && (item.getEtcItem() != null))
+			if ((item != null) && item.isSellable() && !item.isEquipped() && (item.getId() != PhantomGear.ADENA)
+				&& !PhantomGear.keepEndgameCurrency(item.getId()) && (item.getReferencePrice() > 0) && !item.isQuestItem()
+				&& !PhantomGear.isFarmSupply(item.getId()) && (item.getEtcItem() != null)
+				&& !org.l2jmobius.gameserver.custom.phantom.world.PhantomWeaponCoupons.protect(p, item)
+				&& !PhantomCrafting.keepMaterial(p, item.getId()) && (item.getId() != 5588))
 			{
-				return true;
+				total += (item.getReferencePrice() / 2L) * item.getCount();
 			}
 		}
-		return false;
+		return total;
+	}
+
+	/** True if the phantom carries loot worth enough to cover basic supplies. */
+	static boolean hasSellableLoot(Player p)
+	{
+		return sellableLootValue(p) >= suppliesCost(p);
 	}
 
 	/** Required buff set check for the phantom's source. */

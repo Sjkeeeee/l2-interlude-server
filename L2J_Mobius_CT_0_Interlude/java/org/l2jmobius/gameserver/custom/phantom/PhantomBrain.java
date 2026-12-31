@@ -1783,6 +1783,49 @@ public class PhantomBrain
 	}
 	
 	/** @return true while errands keep the phantom busy */
+	private void completeCurrentErrand(long now)
+	{
+		// Arrived (or could not get there): face the NPC, do the errand, and pause naturally (2-5s for NPC trade stops).
+		final PhantomWorld.Poi kind = _errandKinds.pollFirst();
+		_errands.pollFirst();
+		final Npc npcObj = _errandNpcs.pollFirst();
+		final Integer actionI = _errandActions.pollFirst();
+		final Integer npcIdI = _errandNpcIds.pollFirst();
+		final int action = actionI == null ? 0 : actionI;
+		if (npcObj != null)
+		{
+			faceCreature(npcObj);
+		}
+		if (action != 0)
+		{
+			doShoppingStop(action, npcIdI == null ? 0 : npcIdI);
+		}
+		else if ((kind == PhantomWorld.Poi.SHOP) && !_prepared && !npcTrade())
+		{
+			prepareInTown();
+		}
+		if (kind == PhantomWorld.Poi.WAREHOUSE)
+		{
+			// Dot routine: deposit keep-items and surplus adena at the warehouse keeper.
+			PhantomLootRoutine.warehouseVisit(_player);
+		}
+		if (kind == PhantomWorld.Poi.GUIDE)
+		{
+			final PhantomBuffEngine buffs = PhantomBuffEngine.getInstance();
+			Npc guide = ((npcObj != null) && PhantomBuffEngine.isNewbieGuide(npcObj.getId())) ? npcObj : buffs.findNearbyGuide(_player, 300);
+			if ((guide != null) && buffs.needsNewbieBuff(_player))
+			{
+				faceCreature(guide);
+				buffs.requestNewbieSupport(_player, guide);
+			}
+		}
+		// Shopping stops are short (2-5s) so the whole town trip stays within about 3 minutes.
+		final boolean shortStop = (action != 0) || (npcTrade() && (kind != PhantomWorld.Poi.GATEKEEPER));
+		final long waitMin = kind == PhantomWorld.Poi.GATEKEEPER ? 3_000L : (shortStop ? 2_000L : (PhantomConfig.TOWN_ERRAND_WAIT_MIN_SEC * 1000L));
+		final long waitMax = kind == PhantomWorld.Poi.GATEKEEPER ? 8_000L : (shortStop ? 5_000L : (PhantomConfig.TOWN_ERRAND_WAIT_MAX_SEC * 1000L));
+		_errandWaitUntil = now + PhantomPersona.humanDelayMs(waitMin, waitMax);
+	}
+
 	private boolean doErrands(long now)
 	{
 		if (_walker.isActive())
@@ -1792,45 +1835,7 @@ public class PhantomBrain
 			{
 				return true;
 			}
-			// Arrived (or could not get there): face the NPC, do the errand, and pause naturally (8-35s, or 3-8s at Gatekeeper).
-			final PhantomWorld.Poi kind = _errandKinds.pollFirst();
-			_errands.pollFirst();
-			final Npc npcObj = _errandNpcs.pollFirst();
-			final Integer actionI = _errandActions.pollFirst();
-			final Integer npcIdI = _errandNpcIds.pollFirst();
-			final int action = actionI == null ? 0 : actionI;
-			if (npcObj != null)
-			{
-				faceCreature(npcObj);
-			}
-			if (action != 0)
-			{
-				doShoppingStop(action, npcIdI == null ? 0 : npcIdI);
-			}
-			else if ((kind == PhantomWorld.Poi.SHOP) && !_prepared && !npcTrade())
-			{
-				prepareInTown();
-			}
-			if (kind == PhantomWorld.Poi.WAREHOUSE)
-			{
-				// Dot routine: deposit keep-items and surplus adena at the warehouse keeper.
-				PhantomLootRoutine.warehouseVisit(_player);
-			}
-			if (kind == PhantomWorld.Poi.GUIDE)
-			{
-				final PhantomBuffEngine buffs = PhantomBuffEngine.getInstance();
-				Npc guide = ((npcObj != null) && PhantomBuffEngine.isNewbieGuide(npcObj.getId())) ? npcObj : buffs.findNearbyGuide(_player, 300);
-				if ((guide != null) && buffs.needsNewbieBuff(_player))
-				{
-					faceCreature(guide);
-					buffs.requestNewbieSupport(_player, guide);
-				}
-			}
-			// Shopping stops are short (2-5s) so the whole town trip stays within about 3 minutes.
-				final boolean shortStop = (action != 0) || (npcTrade() && (kind != PhantomWorld.Poi.GATEKEEPER));
-		final long waitMin = kind == PhantomWorld.Poi.GATEKEEPER ? 3_000L : (shortStop ? 2_000L : (PhantomConfig.TOWN_ERRAND_WAIT_MIN_SEC * 1000L));
-			final long waitMax = kind == PhantomWorld.Poi.GATEKEEPER ? 8_000L : (shortStop ? 5_000L : (PhantomConfig.TOWN_ERRAND_WAIT_MAX_SEC * 1000L));
-			_errandWaitUntil = now + PhantomPersona.humanDelayMs(waitMin, waitMax);
+			completeCurrentErrand(now);
 			return true;
 		}
 		if (now < _errandWaitUntil)
@@ -1840,7 +1845,12 @@ public class PhantomBrain
 		if (!_errands.isEmpty())
 		{
 			_walker.walkTo(_errands.peekFirst());
-			_walker.update();
+			// If already at the NPC (ARRIVED) or unreachable (FAILED), walker clears itself immediately:
+			// complete the errand now instead of re-queuing the same walkTo forever.
+			if (_walker.update() != PhantomWalker.Status.MOVING)
+			{
+				completeCurrentErrand(now);
+			}
 			return true;
 		}
 		if (!_prepared)

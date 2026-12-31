@@ -113,6 +113,10 @@ public final class PhantomBuffGateRegressionTest
 
 				check("pending gatekeeper teleport cannot wait forever", read(base + "PhantomBrain.java").contains("a pending gatekeeper teleport must not wait forever".replace("a","a")) || read(base + "PhantomBrain.java").contains("pending gatekeeper teleport must not wait forever"));
 
+		check("lv1 phantom with 0 adena and trivial starter item cannot cover supplies", !PhantomBuffEngine.canCoverSupplies(0, 5, 1000));
+		check("phantom with enough sellable loot can cover supplies", PhantomBuffEngine.canCoverSupplies(100, 1200, 1000));
+		check("doErrands completes immediately when walker arrives or fails on first update", brain4.contains("completeCurrentErrand(now)") && brain4.contains("if (_walker.update() != PhantomWalker.Status.MOVING)"));
+
 		System.out.println("PhantomBuffGateRegressionTest: passed=" + passed + " failed=" + failed);
 		System.exit(failed == 0 ? 0 : 1);
 	}
