@@ -25,6 +25,7 @@ import java.util.Queue;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.logging.Logger;
 
 import org.l2jmobius.commons.network.buffer.ReadBuffer;
 import org.l2jmobius.commons.network.buffer.WriteBuffer;
@@ -33,6 +34,7 @@ import org.l2jmobius.commons.network.handler.WriteHandler;
 import org.l2jmobius.commons.network.packet.ClientPacketQueue;
 import org.l2jmobius.commons.network.packet.WritablePacket;
 import org.l2jmobius.commons.network.pool.ResourcePool;
+import org.l2jmobius.commons.threads.ThreadPool;
 
 /**
  * Abstract client entity that owns a {@link Connection} and manages packet I/O.<br>
@@ -53,6 +55,7 @@ public abstract class Client<T extends Connection<?>>
 	private static final ConcurrentLinkedQueue<Client<?>> PENDING_CLIENTS = new ConcurrentLinkedQueue<>();
 	
 	private final T _connection;
+	private final PacketFloodGuard _packetFlood = ClientProtection.settings().createPacketGuard();
 	private final Queue<WritablePacket<? extends Client<T>>> _packetsToWrite = new ConcurrentLinkedQueue<>();
 	private final AtomicBoolean _writing = new AtomicBoolean();
 	private final AtomicBoolean _disconnecting = new AtomicBoolean();
@@ -350,6 +353,26 @@ public abstract class Client<T extends Connection<?>>
 				_connection.close();
 			}
 		}
+	}
+
+	public boolean acceptPacketOpcode(int opcode)
+	{
+		if (_packetFlood == null)
+		{
+			return true;
+		}
+		return switch (_packetFlood.receive(opcode, System.nanoTime()))
+		{
+			case ALLOW -> true;
+			case DROP -> false;
+			case KICK ->
+			{
+				Logger.getLogger(Client.class.getName()).warning("Отключение за превышение лимита входящих пакетов: " + getClass().getSimpleName()
+					+ ", адрес " + getHostAddress() + ", пакет " + ClientProtection.formatOpcode(opcode));
+				ThreadPool.execute(this::disconnect);
+				yield false;
+			}
+		};
 	}
 	
 	/**

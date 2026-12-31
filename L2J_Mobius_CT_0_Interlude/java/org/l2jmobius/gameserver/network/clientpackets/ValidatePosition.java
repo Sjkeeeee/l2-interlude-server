@@ -69,6 +69,11 @@ public class ValidatePosition extends ClientPacket
 		{
 			return; // Disable validations during fall to avoid "jumping".
 		}
+
+		if (!player.isDead() && !player.isFlying() && !player.isInsideZone(ZoneId.WATER) && !player.isBlinkActive())
+		{
+			getClient().observePosition((long) _x - realX, (long) _y - player.getY(), (_z < -20000) || (_z > 20000));
+		}
 		
 		// Abnormal z read from client.
 		if ((_z < -20000) || (_z > 20000))

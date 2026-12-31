@@ -25,6 +25,8 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 
 import org.l2jmobius.commons.database.DatabaseFactory;
+import org.l2jmobius.commons.network.ClientBehavior;
+import org.l2jmobius.commons.network.ClientProtection;
 import org.l2jmobius.commons.network.Client;
 import org.l2jmobius.commons.network.buffer.ReadBuffer;
 import org.l2jmobius.commons.network.buffer.WriteBuffer;
@@ -65,6 +67,7 @@ public class GameClient extends Client<org.l2jmobius.commons.network.Connection<
 	private String _accountName;
 	private SessionKey _sessionKey;
 	private Player _player;
+	private volatile ClientBehavior _behavior;
 	private ClientHardwareInfoHolder _hardwareInfo;
 	private List<CharacterInfoHolder> _charSlotMapping = null;
 	private volatile boolean _isDetached = false;
@@ -160,7 +163,54 @@ public class GameClient extends Client<org.l2jmobius.commons.network.Connection<
 	
 	public void setPlayer(Player player)
 	{
+		if (_player != player)
+		{
+			_behavior = player == null ? null : ClientProtection.settings().createBehavior();
+		}
 		_player = player;
+	}
+
+	void observeAction(ClientPackets packet)
+	{
+		final ClientBehavior behavior = _behavior;
+		if (behavior == null)
+		{
+			return;
+		}
+		switch (packet)
+		{
+			case MOVE_TO_LOCATION, ACTION, ATTACK_REQUEST, REQUEST_MAGIC_SKILL_USE, REQUEST_ACTION_USE, USE_ITEM ->
+			{
+				if (behavior.observeAction(System.nanoTime()))
+				{
+					logBehavior("нетипичная частота действий");
+				}
+			}
+		}
+	}
+
+	public void observePosition(long dx, long dy, boolean invalidHeight)
+	{
+		final ClientBehavior behavior = _behavior;
+		if ((behavior != null) && behavior.observePosition(System.nanoTime(), dx, dy, invalidHeight))
+		{
+			logBehavior("повторное расхождение с серверной позицией");
+		}
+	}
+
+	public static int getBehaviorFlags(GameClient client)
+	{
+		final ClientBehavior behavior = client == null ? null : client._behavior;
+		return behavior == null ? 0 : behavior.getFlags();
+	}
+
+	private void logBehavior(String reason)
+	{
+		final Player player = _player;
+		if (player != null)
+		{
+			LOGGER.warning("Сигнал для GM, персонаж " + player.getObjectId() + ": " + reason);
+		}
 	}
 	
 	public ReentrantLock getPlayerLock()
