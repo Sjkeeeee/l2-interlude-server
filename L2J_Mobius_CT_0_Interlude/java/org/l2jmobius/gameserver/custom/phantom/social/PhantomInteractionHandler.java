@@ -301,6 +301,18 @@ public final class PhantomInteractionHandler
 			final String section = (dec == Decision.DECLINE_HOSTILE) ? "relationship_rival_taunt" : "interaction_party_decline";
 			sayInteractionLine(phantom, requestor, section, "сори, ща занят");
 		}, delay);
+		if (PhantomConfig.PERSONAS_ENABLED && PhantomConfig.EVENT_CHAT_ENABLED)
+		{
+			final boolean accepted = Decision.ACCEPT == dec;
+			ThreadPool.schedule(() ->
+			{
+				if (requestor.isOnline() && phantom.isOnline())
+				{
+					org.l2jmobius.gameserver.custom.phantom.chat.PhantomPersonas.getInstance().onEvent(phantom, requestor, accepted ? org.l2jmobius.gameserver.custom.phantom.chat.PhantomPersonaData.Event.PARTY_INVITE : org.l2jmobius.gameserver.custom.phantom.chat.PhantomPersonaData.Event.PARTY_REFUSED);
+				}
+			}, delay + 500);
+			return;
+		}
 		PhantomChatRouter.getInstance().direct(new ChatEvent(ChatEvent.Kind.PARTY_INVITE, phantom, requestor, legacyCode));
 	}
 	
@@ -387,6 +399,10 @@ public final class PhantomInteractionHandler
 	 */
 	public static void onTradeRequest(Player requestor, Player phantom)
 	{
+		if (PhantomConfig.PERSONAS_ENABLED && PhantomConfig.EVENT_CHAT_ENABLED && (requestor != null) && (phantom != null) && PhantomManager.isPhantom(phantom))
+		{
+			org.l2jmobius.gameserver.custom.phantom.chat.PhantomPersonas.getInstance().onEvent(phantom, requestor, org.l2jmobius.gameserver.custom.phantom.chat.PhantomPersonaData.Event.TRADE_REQUEST);
+		}
 		if (!PhantomConfig.ENABLED || !PhantomConfig.INTERACTIONS_ENABLED || (requestor == null) || (phantom == null) || !PhantomManager.isPhantom(phantom))
 		{
 			return;
@@ -577,6 +593,11 @@ public final class PhantomInteractionHandler
 	
 	private static void sayInteractionLine(Player phantom, Player requestor, String section, String fallback)
 	{
+		if (PhantomConfig.PERSONAS_ENABLED && PhantomConfig.EVENT_CHAT_ENABLED && (section.startsWith("interaction_party") || section.startsWith("interaction_trade") || section.equals("relationship_rival_taunt")))
+		{
+			// Persona event chat answers party/trade requests itself (party or whisper, not general chat).
+			return;
+		}
 		if (!PhantomConfig.CHAT_ENABLED || !phantom.isSpawned() || phantom.isDead())
 		{
 			return;
