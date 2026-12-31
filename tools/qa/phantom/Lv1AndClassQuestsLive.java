@@ -377,7 +377,7 @@ public final class Lv1AndClassQuestsLive
 				{
 					lastLogC2 = System.currentTimeMillis();
 					final org.l2jmobius.gameserver.entity.actor.Creature tc2 = (w.getTarget() instanceof org.l2jmobius.gameserver.entity.actor.Creature c) ? c : null;
-					System.out.println("  [METRIC] C2 tick: Q00217 cond=" + c217 + " Q00222 cond=" + c222 + " kills=" + (PhantomClassQuestEngine.getInstance().questMobKills.get() - killsBeforeC2) + " active=" + PhantomClassQuestEngine.getInstance().hasActiveTask(w.getObjectId()) + " state=" + reloadedBrain.getState() + " hp=" + (int) w.getCurrentHp() + "/" + w.getMaxHp() + " buffs=" + org.l2jmobius.gameserver.custom.phantom.PhantomBuffEngine.buffCount(w) + " target=" + (tc2 != null ? tc2.getId() + (tc2.isDead() ? "(dead)" : "") : "-") + " pos=" + w.getX() + "," + w.getY() + "," + w.getZ());
+					System.out.println("  [METRIC] C2 tick: Q00217 cond=" + c217 + " Q00222 cond=" + c222 + " kills=" + (PhantomClassQuestEngine.getInstance().questMobKills.get() - killsBeforeC2) + " active=" + PhantomClassQuestEngine.getInstance().hasActiveTask(w.getObjectId()) + " state=" + reloadedBrain.getState() + " hp=" + (int) w.getCurrentHp() + "/" + w.getMaxHp() + " buffs=" + org.l2jmobius.gameserver.custom.phantom.PhantomBuffEngine.buffCount(w) + " target=" + (tc2 != null ? tc2.getId() + (tc2.isDead() ? "(dead)" : "") : "-") + " pos=" + w.getX() + "," + w.getY() + "," + w.getZ() + " spawnedNearby=" + org.l2jmobius.gameserver.entity.World.getVisibleObjectsInRange(w, org.l2jmobius.gameserver.entity.actor.instance.Monster.class, 3000).stream().filter(m -> (m.getId() == 27121) || (m.getId() == 27120)).count() + " compTarget=" + companionTarget(w));
 					if (!PhantomClassQuestEngine.getInstance().hasActiveTask(w.getObjectId()) && (w.getPlayerClass() == PlayerClass.WARRIOR))
 					{
 						PhantomClassQuestEngine.getInstance().startSpecificPlan(reloadedBrain, PlayerClass.GLADIATOR);
@@ -553,6 +553,16 @@ public final class Lv1AndClassQuestsLive
 		System.out.println("  [METRIC] Buff check end: gotBuff=" + gotBuff + " huntedBuffed=" + huntedBuffed + " effects=" + org.l2jmobius.gameserver.custom.phantom.PhantomBuffEngine.buffCount(p) + " state=" + target.getState() + " " + org.l2jmobius.gameserver.custom.phantom.PhantomBuffEngine.stats());
 		System.out.println(gotBuff && huntedBuffed ? "  [LIVE PASS] Fresh phantom got Newbie Guide support magic via the NPC and hunted buffed" : "  [LIVE FAIL] Newbie Guide buff check");
 		return gotBuff && huntedBuffed;
+	}
+
+
+	static String companionTarget(Player main)
+	{
+		final int altId = main.getVariables().getInt(org.l2jmobius.gameserver.custom.phantom.PhantomBuffEngine.VAR_BUFFER_ALT, 0);
+		final Player a = altId > 0 ? org.l2jmobius.gameserver.entity.World.getPlayer(altId) : null;
+		if (a == null) return "none";
+		final var t = a.getTarget();
+		return a.getName() + "@" + a.getX() + "," + a.getY() + " attacking=" + a.isAttackingNow() + " target=" + (t instanceof org.l2jmobius.gameserver.entity.actor.Creature c ? c.getId() : -1) + " party=" + (a.getParty() == main.getParty());
 	}
 
 	static String buffDiag(Player p)

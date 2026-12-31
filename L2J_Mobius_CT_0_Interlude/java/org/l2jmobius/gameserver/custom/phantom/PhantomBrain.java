@@ -1255,6 +1255,28 @@ public class PhantomBrain
 			thinkGatekeeper(now);
 			return;
 		}
+		// Needs Newbie Guide buffs in town and standing still: walk straight to the guide (covers errands that never start walking).
+		if (PhantomBuffEngine.getInstance().needsNewbieBuff(_player) && !_player.isInCombat() && !_player.isMoving() && !_walker.isActive())
+		{
+			final Npc fg = PhantomBuffEngine.getInstance().findNearbyGuide(_player, 12000);
+			if (fg != null)
+			{
+				if (_player.calculateDistance2D(fg) <= 240)
+				{
+					if (_player.isSitting())
+					{
+						_player.standUp();
+					}
+					PhantomBuffEngine.getInstance().requestNewbieSupport(_player, fg);
+					return;
+				}
+				if (_player.isSitting())
+				{
+					_player.standUp();
+				}
+				moveTo(PhantomWorld.standNear(fg.getLocation()));
+			}
+		}
 		// Needs Newbie Guide buffs while in town: make sure a guide visit is queued (also when the phantom was already in town,
 		// e.g. levelled up past 8 there), resolved from live spawns even if the guide is not visible.
 		if (_errands.isEmpty() && !_walker.isActive() && PhantomBuffEngine.getInstance().needsNewbieBuff(_player) && !_player.isInCombat())
@@ -1724,6 +1746,13 @@ public class PhantomBrain
 			&& org.l2jmobius.gameserver.custom.phantom.world.PhantomClassQuestEngine.getInstance().needsClassQuest(leader))
 		{
 			target = null;
+			if (_player.isAttackingNow() || _player.isCastingNow() || (_target != null))
+			{
+				releaseTarget();
+				_player.abortAttack();
+				_player.abortCast();
+				_player.getAI().setIntentionIdle();
+			}
 		}
 		if (target != null)
 		{
