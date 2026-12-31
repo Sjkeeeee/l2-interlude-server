@@ -41,11 +41,11 @@ public class RequestItemList extends ClientPacket
 			return;
 		}
 		
-		if (player.isInventoryDisabled())
+		if (player.isInventoryDisabled() || !getClient().canRequestItemList())
 		{
 			return;
 		}
 		
-		player.sendItemList(true);
+		player.requestItemList();
 	}
 }

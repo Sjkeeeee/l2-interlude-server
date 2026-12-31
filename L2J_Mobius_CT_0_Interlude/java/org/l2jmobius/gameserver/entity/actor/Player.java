@@ -14322,6 +14322,11 @@ public class Player extends Playable
 		sendPacket(_inventoryUpdate);
 	}
 	
+	public void requestItemList()
+	{
+		sendPacket(new ItemList(this, true));
+	}
+
 	public void sendItemList(boolean open)
 	{
 		if (_itemListTask != null)

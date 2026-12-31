@@ -58,6 +58,7 @@ public class GameClient extends Client<org.l2jmobius.commons.network.Connection<
 	private static final Logger LOGGER_ACCOUNTING = Logger.getLogger("accounting");
 	
 	private final FloodProtectors _floodProtectors = new FloodProtectors(this);
+	private final ItemListRequestGate _itemListRequests = new ItemListRequestGate(System.nanoTime());
 	private final ReentrantLock _playerLock = new ReentrantLock();
 	private volatile ConnectionState _connectionState = ConnectionState.CONNECTED;
 	private Encryption _encryption = null;
@@ -171,6 +172,11 @@ public class GameClient extends Client<org.l2jmobius.commons.network.Connection<
 	public FloodProtectors getFloodProtectors()
 	{
 		return _floodProtectors;
+	}
+
+	public boolean canRequestItemList()
+	{
+		return _itemListRequests.tryAcquire(System.nanoTime());
 	}
 	
 	public void setGameGuardOk(boolean value)
