@@ -47,11 +47,13 @@ public final class Registration {
     private final RateLimit apiLimit = new RateLimit(90);
     private final SiteData data;
     private final Captcha captcha;
+    private final GmPanel gm;
 
-    private Registration(Settings settings, SiteData data, Captcha captcha) throws IOException {
+    private Registration(Settings settings, SiteData data, Captcha captcha, GmPanel gm) throws IOException {
         this.settings = settings;
         this.data = data;
         this.captcha = captcha;
+        this.gm = gm;
         page = Files.readString(Path.of("index.html"))
                 .replace("{{site-key}}", settings.captchaSiteKey())
                 .replace("{{captcha-script}}", settings.captchaSiteKey().isEmpty() ? ""
@@ -70,12 +72,16 @@ public final class Registration {
         var env = System.getenv();
         var settings = Settings.from(env);
         var captcha = new SiteCaptcha(settings.captchaSecret(), settings.origin().getHost());
-        listen(settings, new SiteData(env), captcha::verify);
+        listen(settings, new SiteData(env), captcha::verify, GmPanel.from(settings, env));
         System.out.println("Сайт L2Dex открыт по адресу " + settings.origin());
     }
 
     static HttpServer listen(Settings settings, SiteData data, Captcha captcha) throws IOException {
-        var registration = new Registration(settings, data, captcha);
+        return listen(settings, data, captcha, null);
+    }
+
+    static HttpServer listen(Settings settings, SiteData data, Captcha captcha, GmPanel gm) throws IOException {
+        var registration = new Registration(settings, data, captcha, gm);
         System.setProperty("jdk.httpserver.maxConnections", "64");
         System.setProperty("sun.net.httpserver.maxReqHeaderSize", "16384");
         System.setProperty("sun.net.httpserver.maxReqTime", "10");
@@ -104,7 +110,12 @@ public final class Registration {
                 return;
             }
             String method = exchange.getRequestMethod();
-            switch (exchange.getRequestURI().getRawPath()) {
+            String path = exchange.getRequestURI().getRawPath();
+            if (gm != null && (path.equals("/gm") || path.equals("/gm.js") || path.startsWith("/gm/api/"))) {
+                gm.handle(exchange, address(exchange));
+                return;
+            }
+            switch (path) {
                 case "/", "/news", "/rankings", "/downloads", "/rules" -> {
                     switch (method) {
                         case "GET" -> render(exchange, 200, "");
@@ -351,7 +362,7 @@ public final class Registration {
         return "";
     }
 
-    private static Map<String, String> readForm(byte[] body) {
+    static Map<String, String> readForm(byte[] body) {
         Map<String, String> values = new HashMap<>();
         for (String pair : new String(body, StandardCharsets.UTF_8).split("&", -1)) {
             String[] parts = pair.split("=", 2);
@@ -375,22 +386,22 @@ public final class Registration {
         }
     }
 
-    private static void methodNotAllowed(HttpExchange exchange, String allow) throws IOException {
+    static void methodNotAllowed(HttpExchange exchange, String allow) throws IOException {
         exchange.getResponseHeaders().set("Allow", allow);
         sendText(exchange, 405, "Метод не поддерживается.");
     }
 
-    private static void sendText(HttpExchange exchange, int status, String message) throws IOException {
+    static void sendText(HttpExchange exchange, int status, String message) throws IOException {
         send(exchange, status, "text/plain; charset=UTF-8", message.getBytes(StandardCharsets.UTF_8));
     }
 
-    private static void send(HttpExchange exchange, int status, String contentType, byte[] body) throws IOException {
+    static void send(HttpExchange exchange, int status, String contentType, byte[] body) throws IOException {
         exchange.getResponseHeaders().set("Content-Type", contentType);
         exchange.sendResponseHeaders(status, body.length);
         exchange.getResponseBody().write(body);
     }
 
-    private static String randomToken() {
+    static String randomToken() {
         byte[] bytes = new byte[32];
         RANDOM.nextBytes(bytes);
         return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
@@ -420,7 +431,7 @@ public final class Registration {
         }
     }
 
-    private static final class RateLimit {
+    static final class RateLimit {
         private final int maxAttempts;
         private final Map<String, Integer> counts = new HashMap<>();
         private long minute = -1;

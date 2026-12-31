@@ -9,6 +9,8 @@ services:
       REGISTRATION_PORT: "8080"
       REGISTRATION_ORIGIN: https://${SITE_DOMAIN:?Укажите SITE_DOMAIN}
       REGISTRATION_TRUSTED_PROXY: 172.30.90.2
+      GM_CREDENTIALS_FILE: /run/l2dex/gm-users
+      GM_ITEM_LOG_DIR: /app/item-log
     extra_hosts:
       - host.docker.internal:host-gateway
     restart: unless-stopped
@@ -19,6 +21,18 @@ services:
       - no-new-privileges:true
     volumes:
       - account_events:/app/events
+      - type: bind
+        source: ${GM_USERS_FILE:-./gm-users.example}
+        target: /run/l2dex/gm-users
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${GM_GAME_LOG_PATH:-./gm-empty-log}
+        target: /app/item-log
+        read_only: true
+        bind:
+          create_host_path: false
     networks:
       - site
   proxy:

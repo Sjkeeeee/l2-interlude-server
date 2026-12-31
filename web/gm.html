@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Панель GM · L2Dex</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/gm.js" defer></script>
+</head>
+<body>
+<main class="container">
+  <h1>Панель GM</h1>
+  <p id="notice" role="status" aria-live="polite"></p>
+  <form id="login" hidden>
+    <label>Имя GM <input name="login" autocomplete="username" maxlength="32" required></label>
+    <label>Пароль <input name="password" type="password" autocomplete="current-password" maxlength="128" required></label>
+    <label>Код приложения <input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></label>
+    <button>Войти</button>
+  </form>
+
+  <div id="panel" hidden>
+    <p>Вы вошли как <strong id="gm"></strong></p>
+    <button type="button" id="logout">Выйти</button>
+    <section>
+      <h2>Онлайн</h2>
+      <p id="online">—</p>
+      <button type="button" id="refresh">Обновить онлайн</button>
+    </section>
+    <section>
+      <h2>Персонажи</h2>
+      <form id="search">
+        <label>Имя или часть имени <input name="name" maxlength="32" required></label>
+        <button>Найти</button>
+      </form>
+      <div id="characters"></div>
+      <h3 id="inventoryTitle" hidden>Инвентарь</h3>
+      <div id="inventory"></div>
+    </section>
+    <section>
+      <h2>Журнал предметов</h2>
+      <form id="log">
+        <label>Фильтр по тексту <input name="query" maxlength="64"></label>
+        <button>Показать последние записи</button>
+      </form>
+      <pre id="logOutput"></pre>
+    </section>
+    <section>
+      <h2>Блокировка аккаунта</h2>
+      <form id="moderation">
+        <label>Аккаунт <input name="account" maxlength="45" required></label>
+        <label>Причина <input name="reason" maxlength="240" required></label>
+        <button name="decision" value="ban">Заблокировать</button>
+        <button name="decision" value="unban">Разблокировать</button>
+      </form>
+    </section>
+    <section>
+      <h2>Действия GM</h2>
+      <button type="button" id="audit">Обновить журнал</button>
+      <div id="history"></div>
+    </section>
+  </div>
+</main>
+</body>
+</html>

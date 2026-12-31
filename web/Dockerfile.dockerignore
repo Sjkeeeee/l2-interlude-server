@@ -4,6 +4,10 @@ web/**
 !web/Registration.java
 !web/SiteCaptcha.java
 !web/SiteData.java
+!web/Gm*.java
+!web/fetch-gm-deps.sh
+!web/gm.html
+!web/gm.js
 !web/index.html
 !web/style.css
 !web/site.js

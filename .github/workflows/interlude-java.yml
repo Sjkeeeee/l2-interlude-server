@@ -59,3 +59,17 @@ jobs:
           java -cp "$classes:build/dist/libs/*" RetailBoatDockProbe121 candidate
       - name: Verify rotation of the LoginServer and GameServer log profiles
         run: python3 tools/qa/stage12/ops/check_log_rotation.py L2J_Mobius_CT_0_Interlude/dist
+      - name: Проверить сайт и панель GM
+        if: hashFiles('web/GmChecks.java') != ''
+        shell: bash
+        run: |
+          set -euo pipefail
+          libs="$RUNNER_TEMP/gm-libs"
+          classes="$RUNNER_TEMP/gm-classes"
+          driver="$GITHUB_WORKSPACE/L2J_Mobius_CT_0_Interlude/dist/libs/mysql-connector-j-9.5.0.jar"
+          cd web
+          sh fetch-gm-deps.sh "$libs"
+          javac --release 25 -encoding UTF-8 -cp "$libs/*:$driver" -d "$classes" Registration.java Site*.java Gm*.java
+          java -cp "$classes:$libs/*:$driver" SiteChecks
+          java -cp "$classes:$libs/*:$driver" GmChecks
+          node --check gm.js
