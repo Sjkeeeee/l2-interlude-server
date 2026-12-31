@@ -59,8 +59,12 @@ jobs:
         shell: pwsh
         run: |
           $path = Join-Path $env:RUNNER_TEMP 'l2dex-installer-smoke'
-          $setup = Start-Process -FilePath "$env:RUNNER_TEMP\setup\L2Dex-Setup.exe" -ArgumentList @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/NOICONS',('/DIR="{0}"' -f $path)) -WindowStyle Hidden -Wait -PassThru
-          if ($setup.ExitCode -ne 0) { throw 'L2Dex clean installation failed.' }
+          $log = Join-Path $env:RUNNER_TEMP 'l2dex-setup.log'
+          $setup = Start-Process -FilePath "$env:RUNNER_TEMP\setup\L2Dex-Setup.exe" -ArgumentList @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/NOICONS',('/DIR="{0}"' -f $path),('/LOG="{0}"' -f $log)) -WindowStyle Hidden -Wait -PassThru
+          if ($setup.ExitCode -ne 0 -or !(Test-Path -LiteralPath "$path\runtime\db.port")) {
+            if (Test-Path -LiteralPath $log) { Get-Content -LiteralPath $log -Tail 32 }
+            throw "L2Dex clean installation failed ($($setup.ExitCode))."
+          }
           powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File windows-package/installer/check-installed.ps1 -Directory $path
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           $uninstaller = (Get-ChildItem -LiteralPath $path -Filter 'unins*.exe' | Select-Object -First 1).FullName

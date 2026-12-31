@@ -23,6 +23,7 @@ SolidCompression=yes
 CloseApplications=no
 RestartApplications=no
 WizardStyle=modern
+SetupLogging=yes
 
 [Languages]
 Name: "russian"; MessagesFile: "compiler:Languages\Russian.isl"
@@ -43,6 +44,9 @@ Name: "{group}\Остановить сервер"; Filename: "{app}\stop_all.bat
 Name: "{userdesktop}\Панель управления L2Dex"; Filename: "{app}\control_panel.bat"; WorkingDir: "{app}"; Tasks: desktop
 
 [Code]
+var
+  Provisioned: Boolean;
+
 function DirectoryIsEmpty(const Directory: String): Boolean;
 var
   Found: TFindRec;
@@ -86,10 +90,10 @@ end;
 function RunPowerShell(const Script, Arguments: String; var ExitCode: Integer): Boolean;
 begin
   ExitCode := -1;
-  Result := Exec(ExpandConstant('{sys}\WindowsPowerShell\v1.0\powershell.exe'),
+  Result := ExecAndLogOutput(ExpandConstant('{sys}\WindowsPowerShell\v1.0\powershell.exe'),
     '-NoProfile -NonInteractive -ExecutionPolicy Bypass -File "' +
     ExpandConstant('{app}\' + Script) + '" ' + Arguments,
-    ExpandConstant('{app}'), SW_HIDE, ewWaitUntilTerminated, ExitCode) and (ExitCode = 0);
+    ExpandConstant('{app}'), SW_HIDE, ewWaitUntilTerminated, ExitCode, nil) and (ExitCode = 0);
 end;
 
 procedure CurStepChanged(Step: TSetupStep);
@@ -99,16 +103,26 @@ begin
   if Step = ssPostInstall then begin
     if not SaveStringToFile(ExpandConstant('{app}\.l2dex-installer'), 'L2Dex Windows Setup', False) then
       RaiseException('Не удалось записать признак установленного L2Dex.');
-    if not RunPowerShell('install.ps1', '-GenerateDbPassword', Code) then
+    Provisioned := RunPowerShell('install.ps1', '-GenerateDbPassword', Code) and
+      FileExists(ExpandConstant('{app}\runtime\db.port')) and DirExists(ExpandConstant('{app}\runtime\data\mysql'));
+    if not Provisioned then
       RaiseException('Не удалось инициализировать Java и MariaDB. Проверьте доступ к загрузкам и журнал установки. Код ' + IntToStr(Code) + '.');
   end;
+end;
+
+function GetCustomSetupExitCode(): Integer;
+begin
+  Result := 0;
+  if not Provisioned then
+    Result := 10;
 end;
 
 function InitializeUninstall(): Boolean;
 var
   Code: Integer;
 begin
-  if not FileExists(ExpandConstant('{app}\.l2dex-installer')) then begin
+  if not FileExists(ExpandConstant('{app}\.l2dex-installer')) or
+    not FileExists(ExpandConstant('{app}\runtime\db.port')) then begin
     Result := True;
     Exit;
   end;
