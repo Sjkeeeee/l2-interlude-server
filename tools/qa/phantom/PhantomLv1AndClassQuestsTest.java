@@ -1,6 +1,7 @@
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -314,6 +315,243 @@ public final class PhantomLv1AndClassQuestsTest
 			check("TOWN state queues a Newbie Guide visit when buffs are needed", thinkTown.contains("needsNewbieBuff") && thinkTown.contains("Poi.GUIDE"));
 			final String buffs = Files.readString(Path.of("L2J_Mobius_CT_0_Interlude/java/org/l2jmobius/gameserver/custom/phantom/PhantomBuffEngine.java"), StandardCharsets.UTF_8);
 			check("guide lookup falls back to the spawn table", buffs.contains("best = findSpawnedGuide(player, radius);"));
+		}
+		
+		// 9. Cross-check fixes vs datapack quest scripts (codex/phantom-quest-crosscheck).
+		{
+			final java.util.function.BiFunction<Integer, Integer, java.util.List<PhantomClassQuestData.QuestStep>> at = (qid, cond) ->
+			{
+				final java.util.List<PhantomClassQuestData.QuestStep> out = new ArrayList<>();
+				for (PhantomClassQuestData.QuestStep st : PhantomClassQuestData.stepsOf(qid))
+				{
+					if (st.cond() == cond)
+					{
+						out.add(st);
+					}
+				}
+				return out;
+			};
+			final java.util.function.BiPredicate<int[], Integer> has = (arr, id) ->
+			{
+				for (int v : arr)
+				{
+					if (v == id)
+					{
+						return true;
+					}
+				}
+				return false;
+			};
+			// Q00217 cond 6: gates are the collected items 2754/2753/2752, not the scrolls 2740-2742.
+			final var q217c6 = at.apply(217, 6);
+			boolean q217c6Ok = q217c6.size() == 3;
+			for (var st : q217c6)
+			{
+				q217c6Ok &= !has.test(st.lacksItems(), 2740) && !has.test(st.lacksItems(), 2741) && !has.test(st.lacksItems(), 2742);
+			}
+			q217c6Ok &= has.test(q217c6.get(0).lacksItems(), 2754) && has.test(q217c6.get(1).lacksItems(), 2753) && has.test(q217c6.get(2).lacksItems(), 2752);
+			q217c6Ok &= has.test(q217c6.get(0).targetIds(), 20157) && has.test(q217c6.get(1).targetIds(), 20082);
+			check("Q00217 cond 6 switches collection by Stakato Ichor / Honey Dew / Basilik Plasma and knows all drop mobs", q217c6Ok);
+			final var q217c2 = at.apply(217, 2);
+			check("Q00217 cond 2 keeps Actea/Luell as second target and adds Dryad/Lirein spawners", (q217c2.size() == 2) && (q217c2.get(0).targetIds()[1] == 27121) && has.test(q217c2.get(0).targetIds(), 20013) && (q217c2.get(1).targetIds()[1] == 27120) && has.test(q217c2.get(1).targetIds(), 20036));
+			final var q217c12 = at.apply(217, 12);
+			check("Q00217 cond 12 talks to Kakai (30565) without impossible item gates", (q217c12.size() == 1) && q217c12.get(0).talk() && (q217c12.get(0).targetId() == 30565) && (q217c12.get(0).hasItems().length == 0));
+			
+			// Q00216 cond 5: Duning Keys from Breka, materials mapped to the right mobs.
+			boolean keys = false;
+			boolean bone = false;
+			boolean yarn = false;
+			boolean pigment = false;
+			boolean duningReturn = false;
+			for (var st : at.apply(216, 5))
+			{
+				if (!st.talk() && (st.countItem() == 3128))
+				{
+					keys = has.test(st.targetIds(), 20267) && !has.test(st.targetIds(), 20079);
+				}
+				if (!st.talk() && (st.countItem() == 3130))
+				{
+					bone = has.test(st.targetIds(), 20200) && !has.test(st.targetIds(), 20168);
+				}
+				if (!st.talk() && (st.countItem() == 3133))
+				{
+					yarn = has.test(st.targetIds(), 20168) && !has.test(st.targetIds(), 20267);
+				}
+				if (!st.talk() && (st.countItem() == 3132))
+				{
+					pigment = (st.targetIds().length == 1) && (st.targetId() == 20202);
+				}
+				if (st.talk() && (st.targetId() == 30688) && (st.countItem() == 3128) && (st.countMin() == 30))
+				{
+					duningReturn = true;
+				}
+			}
+			check("Q00216 cond 5 hunts Breka Orcs for Duning Keys and returns 30 keys to Duning", keys && duningReturn);
+			check("Q00216 cond 5 material steps target the mobs that drop them (3130 Strain/Ghoul, 3132 Dead Seeker, 3133 Silenos)", bone && pigment && yarn);
+			
+			// Q00226: spirits are spawned by Mystery Dark Elf 30661.
+			check("Q00226 cond 13/15/17 talk to Mystery Dark Elf 30661 to spawn the spirits", (at.apply(226, 13).get(0).targetId() == 30661) && (at.apply(226, 15).get(0).targetId() == 30661) && (at.apply(226, 17).get(0).targetId() == 30661));
+			
+			// Q00228 cond 5: Rukal and Gauen branches collect every required item and stop when done.
+			boolean rukalLegs = false;
+			boolean rukalSkulls = false;
+			boolean rukalBlood = false;
+			int gauen = 0;
+			for (var st : at.apply(228, 5))
+			{
+				if (st.talk() || !has.test(st.hasItems(), 2861) && !has.test(st.hasItems(), 2863))
+				{
+					continue;
+				}
+				if (has.test(st.hasItems(), 2861))
+				{
+					rukalBlood |= (st.countItem() == 2850) && (st.countMax() == 19);
+					rukalLegs |= has.test(st.targetIds(), 20176) && (st.countItem() == 2851);
+					rukalSkulls |= has.test(st.targetIds(), 20553) && (st.countItem() == 2852);
+				}
+				if (has.test(st.hasItems(), 2863) && (st.countItem() >= 2853) && (st.countItem() <= 2855))
+				{
+					gauen++;
+				}
+			}
+			check("Q00228 cond 5 Rukal branch collects Blood, Legs and Skulls and hands in afterwards", rukalBlood && rukalLegs && rukalSkulls);
+			check("Q00228 cond 5 Gauen branch is count-gated for all three crystals", gauen == 3);
+			
+			// Q00405 / Q00219: kill steps stop once the drop is collected.
+			boolean cleric = false;
+			for (var st : at.apply(405, 1))
+			{
+				if (!st.talk() && has.test(st.hasItems(), 1199))
+				{
+					cleric = has.test(st.lacksItems(), 1198);
+				}
+			}
+			check("Q00405 cond 1 stops hunting once the Zombie Lord item (1198) dropped", cleric);
+			boolean fate = false;
+			for (var st : at.apply(219, 17))
+			{
+				if (!st.talk() && (st.targetId() == 27079))
+				{
+					fate = has.test(st.lacksItems(), 3200);
+				}
+			}
+			check("Q00219 cond 17 stops hunting the guardian once 3200 dropped", fate);
+			
+			// Q00227 cond 7: talk to the spawned Ol Mahum Pilgrim.
+			final var q227c7 = at.apply(227, 7);
+			check("Q00227 cond 7 talks to the Ol Mahum Pilgrim 30732", (q227c7.size() == 1) && q227c7.get(0).talk() && (q227c7.get(0).targetId() == 30732));
+			
+			// Q00230: Lara lists drive the material hunt at cond 2 and 3.
+			int lara2 = 0;
+			int lara3 = 0;
+			for (var st : at.apply(230, 2))
+			{
+				if (!st.talk() && (st.hasItems().length == 1) && (st.hasItems()[0] >= 3347) && (st.hasItems()[0] <= 3351))
+				{
+					lara2++;
+				}
+			}
+			for (var st : at.apply(230, 3))
+			{
+				if (!st.talk() && (st.hasItems().length == 1) && (st.hasItems()[0] >= 3347) && (st.hasItems()[0] <= 3351))
+				{
+					lara3++;
+				}
+			}
+			check("Q00230 cond 2 and 3 collect Lara's list materials (5 lists each)", (lara2 == 10) && (lara3 == 10));
+			
+			// Q00232 cond 1: kill steps for the chief branches.
+			boolean breka = false;
+			boolean timak = false;
+			boolean spider = false;
+			boolean eye = false;
+			for (var st : at.apply(232, 1))
+			{
+				if (st.talk())
+				{
+					continue;
+				}
+				breka |= has.test(st.targetIds(), 20269) && (st.countItem() == 3398);
+				timak |= has.test(st.targetIds(), 20583) && (st.countItem() == 3403);
+				spider |= (st.targetId() == 20233);
+				eye |= (st.targetId() == 20564) && (st.countItem() == 3410);
+			}
+			check("Q00232 cond 1 has kill steps for Breka fangs, Timak skulls, Marsh Spiders and Monstereye corneas", breka && timak && spider && eye);
+			
+			// Q00233: correct mobs per branch and Somak for cond 2/4.
+			boolean tonar = false;
+			boolean medusa = false;
+			boolean braki = false;
+			boolean kiruna = false;
+			for (var st : at.apply(233, 1))
+			{
+				if (st.talk())
+				{
+					continue;
+				}
+				tonar |= has.test(st.targetIds(), 20581) && has.test(st.hasItems(), 2888);
+				medusa |= (st.targetId() == 20158) && has.test(st.hasItems(), 2895);
+				braki |= (st.targetId() == 20213) && has.test(st.hasItems(), 2883);
+				kiruna |= has.test(st.targetIds(), 20089) && has.test(st.hasItems(), 2904);
+			}
+			check("Q00233 cond 1 hunts the right mobs for Braki, Kiruna, Tonar and Hermodt", tonar && medusa && braki && kiruna);
+			// Q00231: branch progress lives in bCond/aCond/fCond; Arin branch goes to Toma 30556, Filaur branch hunts 20229/20233/20225.
+			boolean toma = false;
+			boolean oldTomaGate = false;
+			boolean jailer = false;
+			boolean needle = false;
+			boolean web = false;
+			boolean blood = false;
+			boolean eyeLordStop = false;
+			for (var st : at.apply(231, 1))
+			{
+				if (st.talk() && (st.targetId() == 30556))
+				{
+					toma = true;
+					oldTomaGate |= has.test(st.hasItems(), 2868);
+				}
+				jailer |= st.talk() && (st.targetId() == 30672);
+				if (!st.talk())
+				{
+					needle |= (st.targetId() == 20229) && (st.countItem() == 2876);
+					web |= (st.targetId() == 20233) && (st.countItem() == 2877);
+					blood |= (st.targetId() == 20225) && (st.countItem() == 2878);
+					eyeLordStop |= (st.targetId() == 27133) && has.test(st.lacksItems(), 2870);
+				}
+			}
+			check("Q00231 cond 1 Arin branch talks to Master Toma 30556 (not gated on Balanki letter 2868) and never sends to jailer Dubabah 30672", toma && !oldTomaGate && !jailer);
+			check("Q00231 cond 1 Filaur branch hunts Needles/Webs/Blood and Evil Eye Lord hunt stops at Necklace 2870", needle && web && blood && eyeLordStop);
+			check("Q00233 cond 2 and 4 return to Seer Somak 30510", (at.apply(233, 2).get(0).targetId() == 30510) && (at.apply(233, 4).get(0).targetId() == 30510));
+			
+			// Grand Master lists per plan equal the village master script NPC lists.
+			final Path vmScriptsDir = Path.of("L2J_Mobius_CT_0_Interlude/dist/game/data/scripts/village_master");
+			boolean vmOk = true;
+			int vmChecked = 0;
+			for (TransferPlan plan : PhantomClassQuestData.allTransferPlans().values())
+			{
+				final Path f = vmScriptsDir.resolve(plan.villageMasterScript()).resolve(plan.villageMasterScript() + ".java");
+				final String src = Files.readString(f, StandardCharsets.UTF_8);
+				final int a = src.indexOf("NPCS");
+				final String block = src.substring(src.indexOf('{', a) + 1, src.indexOf('}', a));
+				final Set<Integer> ids = new HashSet<>();
+				final java.util.regex.Matcher mm = java.util.regex.Pattern.compile("\\b(\\d{5})\\b").matcher(block.replaceAll("//[^\\n]*", ""));
+				while (mm.find())
+				{
+					ids.add(Integer.parseInt(mm.group(1)));
+				}
+				final Set<Integer> ours = new HashSet<>();
+				for (int id : plan.villageMasterNpcIds())
+				{
+					ours.add(id);
+				}
+				vmChecked++;
+				if (!ids.equals(ours))
+				{
+					vmOk = false;
+					System.err.println("Village master mismatch for " + plan.targetClass() + ": script " + ids + " vs plan " + ours);
+				}
+			}
+			check("Every class transfer plan uses exactly the village master NPCs of its script (" + vmChecked + " plans)", vmOk && (vmChecked == 49));
 		}
 		
 		System.out.println("=== Lv1 & Class Quests Summary: " + _passed + " passed, " + _failed + " failed ===");
