@@ -31,6 +31,12 @@ public abstract class PhantomTask
 	{
 		end(brain);
 	}
+
+	/** Tasks that keep running after the phantom dies and revives (class quests). */
+	public boolean survivesDeath()
+	{
+		return false;
+	}
 	
 	/** Clean up (leave the party, unregister...). Called once. */
 	public void end(PhantomBrain brain)

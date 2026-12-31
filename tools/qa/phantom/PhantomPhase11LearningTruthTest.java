@@ -317,10 +317,10 @@ public final class PhantomPhase11LearningTruthTest
 		final String fakeIni = Files.readString(Path.of("L2J_Mobius_CT_0_Interlude/dist/game/config/Custom/FakePlayers.ini"), StandardCharsets.UTF_8);
 		final String ratesIni = Files.readString(Path.of("L2J_Mobius_CT_0_Interlude/dist/game/config/Rates.ini"), StandardCharsets.UTF_8);
 		final String stageIni = Files.readString(Path.of("L2J_Mobius_CT_0_Interlude/dist/game/config/Custom/ServerStage.ini"), StandardCharsets.UTF_8);
-		check("Default-ON Phantom.ini: Enabled=True, AutoSpawnCount=60, PopulationPreset=stage_living, StrictX1Economy=True",
+		check("Default-ON Phantom.ini: Enabled=True, AutoSpawnCount=60, PopulationPreset=starter, StrictX1Economy=True",
 			phantomIni.contains("Enabled = True")
 				&& phantomIni.contains("AutoSpawnCount = 60")
-				&& phantomIni.contains("PopulationPreset = stage_living")
+				&& phantomIni.contains("PopulationPreset = starter")
 				&& phantomIni.contains("StrictX1Economy = True"),
 			"Phantom.ini defaults mismatch");
 		check("Production safety invariants preserved (FakePlayers=False, template, empty GrokApiKey, PoliticsAllowWarOnLiveClans=False, x1, Stage D)",

@@ -127,6 +127,10 @@ public class PhantomBrain
 	private int _lastLevel;
 	private boolean _wantTown;
 	private long _nextUtilityEvalAt;
+	/** Buff system: walking to the Newbie Guide for support magic before a hunting trip. */
+	private Npc _buffGuide;
+	private long _buffGuideSince;
+	private long _buffGuideRequestedAt;
 	
 	// Store.
 	private long _shopAdena;
@@ -604,6 +608,50 @@ public class PhantomBrain
 	}
 	
 	/** Gatekeeper-style teleport next to another player. */
+	/** Stop following the party leader but stay in the party (buffer companion doing its own class quest or catching up). */
+	public void stopFollowingKeepParty()
+	{
+		_leader = null;
+		releaseTarget();
+		_walker.clear();
+		_prepared = false;
+		_state = State.TOWN;
+		_stateUntil = System.currentTimeMillis() + 3000L;
+	}
+
+	/**
+	 * A buffer companion that fell far behind its main must level on its own: if it is idle in town (or resting),
+	 * send it to a level-appropriate hunting spot now instead of letting it sit in TOWN.
+	 * @return true if a hunt was started
+	 */
+	public synchronized boolean huntToCatchUp(long now)
+	{
+		if (!_running || _player.isDead() || (_leader != null) || (_task != null) || (_pendingTask != null) || _player.isInCombat() || _player.isTeleporting())
+		{
+			return false;
+		}
+		if ((_state != State.TOWN) && (_state != State.REST))
+		{
+			return false; // travelling, farming, returning or busy: already doing something
+		}
+		if (_player.isSitting())
+		{
+			_player.standUp();
+		}
+		_townAfkUntil = 0;
+		_errands.clear();
+		_errandKinds.clear();
+		_errandNpcs.clear();
+		_walker.clear();
+		return goFarm(now);
+	}
+	
+	/** @return true when the brain is idle in town (used by tests/metrics). */
+	public static boolean isIdleTownState(State s)
+	{
+		return (s == State.TOWN) || (s == State.REST);
+	}
+	
 	public void teleportNear(Player target)
 	{
 		_player.broadcastPacket(new MagicSkillUse(_player, _player, 2036, 1, 0, 0));
@@ -687,6 +735,7 @@ public class PhantomBrain
 	/** Called by the shared tick. */
 	synchronized void tick(long now)
 	{
+		watchStuck(now);
 		if (!_running)
 		{
 			return;
@@ -733,7 +782,8 @@ public class PhantomBrain
 		{
 			delay *= 2;
 		}
-		if (!_walker.isActive())
+		final boolean activeTimedTask = (_state == State.TASK) && (_task != null) && (_task.thinkDelayMs() > 0);
+		if (!_walker.isActive() && !activeTimedTask)
 		{
 			if (PhantomConfig.PSYCHOLOGY_ENABLED)
 			{
@@ -746,6 +796,9 @@ public class PhantomBrain
 		_nextThink = now + delay + PhantomTuringGuard.getInstance().recordDecisionAndDesyncMs(now);
 	}
 	
+	private long _nextShadowWeaponCheck;
+	private long _nextWeaponCouponCheck;
+
 	private void think(long now)
 	{
 		if (_player.isTeleporting())
@@ -759,7 +812,13 @@ public class PhantomBrain
 			thinkDead(now);
 			return;
 		}
-		
+
+		if (PhantomConfig.SHADOW_WEAPONS_ENABLED && (now >= _nextShadowWeaponCheck))
+		{
+			_nextShadowWeaponCheck = now + 3000L;
+			org.l2jmobius.gameserver.custom.phantom.world.PhantomWeaponCoupons.maintain(_player);
+		}
+
 		final int level = _player.getLevel();
 		if (level != _lastLevel)
 		{
@@ -769,7 +828,7 @@ public class PhantomBrain
 				ambient("levelup", "amb_levelup", PhantomConfig.CHAT_EVENT_PERCENT);
 				final int[] oldBand = PhantomConfig.gearFor(PhantomGear.kind(_player), _lastLevel);
 				final int[] newBand = PhantomConfig.gearFor(PhantomGear.kind(_player), level);
-				if ((oldBand != newBand) || (level == PhantomConfig.CLASS_CHANGE_SECOND_LEVEL) || (level == PhantomConfig.CLASS_CHANGE_THIRD_LEVEL))
+				if ((oldBand != newBand) || (level == PhantomConfig.CLASS_CHANGE_SECOND_LEVEL) || (level == PhantomConfig.CLASS_CHANGE_THIRD_LEVEL) || (PhantomConfig.REAL_CLASS_QUESTS_ENABLED && org.l2jmobius.gameserver.custom.phantom.world.PhantomClassQuestEngine.getInstance().needsClassQuest(_player)))
 				{
 					_wantTown = true;
 				}
@@ -893,10 +952,109 @@ public class PhantomBrain
 		{
 			queueTownNpcErrand(PhantomWorld.Poi.WAREHOUSE);
 		}
-		if (Rnd.get(100) < 25)
+		if (PhantomBuffEngine.getInstance().needsNewbieBuff(_player))
+		{
+			queueNewbieGuideBuffErrand();
+		}
+		else if (Rnd.get(100) < 25)
 		{
 			queueTownNpcErrand(PhantomWorld.Poi.GUIDE);
 		}
+	}
+
+	/** Queue a visit to a real Newbie Guide (30598-30602, 31076, 31077) to get support magic. */
+	private boolean queueNewbieGuideBuffErrand()
+	{
+		final Npc guide = PhantomBuffEngine.getInstance().findNearbyGuide(_player, 4000);
+		if (guide != null)
+		{
+			addErrand(new Location(guide.getX(), guide.getY(), guide.getZ()), PhantomWorld.Poi.GUIDE, guide);
+			return true;
+		}
+		return false;
+	}
+
+	/**
+	 * Before a hunting trip: if the Newbie Guide buffs are missing and the guide is reachable in this town, walk to it first.
+	 * @return true while the visit keeps the phantom busy
+	 */
+	private boolean visitNewbieGuideForBuffs(long now)
+	{
+		final PhantomBuffEngine buffs = PhantomBuffEngine.getInstance();
+		if (_buffGuide == null)
+		{
+			if (!buffs.needsNewbieBuff(_player) || _player.isInCombat())
+			{
+				return false;
+			}
+			Npc guide = buffs.findNearbyGuide(_player, 4000);
+			if (guide == null)
+			{
+				// Guide exists in this town but is outside the visible range: walk toward its known position first.
+				final String town = PhantomWorld.nearestTown(_player.getRace(), _player.getLevel(), _player.getX(), _player.getY());
+				final Location gp = PhantomWorld.closest(town, PhantomWorld.Poi.GUIDE, _player.getX(), _player.getY());
+				if ((gp == null) || (_player.calculateDistance2D(gp) > 12000))
+				{
+					return false;
+				}
+				if (_player.calculateDistance2D(gp) > 300)
+				{
+					if (!_walker.isActive())
+					{
+						_walker.walkTo(PhantomWorld.standNear(gp));
+					}
+					_walker.update();
+					return true;
+				}
+				guide = buffs.findNearbyGuide(_player, 1000);
+				if (guide == null)
+				{
+					return false;
+				}
+			}
+			_buffGuide = guide;
+			_buffGuideSince = now;
+			_buffGuideRequestedAt = 0;
+		}
+		if ((now - _buffGuideSince) > 120_000L)
+		{
+			// Could not get there: go hunting anyway.
+			_buffGuide = null;
+			_walker.clear();
+			return false;
+		}
+		if (_buffGuideRequestedAt > 0)
+		{
+			// Wait for the guide's casts to land.
+			if ((now - _buffGuideRequestedAt) < 6000L)
+			{
+				return true;
+			}
+			buffs.noteGuideResult(_player);
+			_buffGuide = null;
+			return false;
+		}
+		if (_player.calculateDistance2D(_buffGuide) > 200)
+		{
+			if (!_walker.isActive())
+			{
+				_walker.walkTo(PhantomWorld.standNear(_buffGuide.getLocation()));
+			}
+			if (_walker.update() == PhantomWalker.Status.MOVING)
+			{
+				return true;
+			}
+			if (_player.calculateDistance2D(_buffGuide) > 240)
+			{
+				_buffGuide = null;
+				return false;
+			}
+		}
+		_walker.clear();
+		faceCreature(_buffGuide);
+		buffs.requestNewbieSupport(_player, _buffGuide);
+		_buffGuideRequestedAt = now;
+		return true;
 	}
 	
 	private boolean queueTownNpcErrand(PhantomWorld.Poi kind)
@@ -987,7 +1145,14 @@ public class PhantomBrain
 	{
 		_prepared = true;
 		PhantomGear.sellLoot(_player, _merchant);
-		if (PhantomConfig.PROGRESSION_CEREMONY_ENABLED)
+		if (PhantomConfig.REAL_CLASS_QUESTS_ENABLED)
+		{
+			if (org.l2jmobius.gameserver.custom.phantom.world.PhantomClassQuestEngine.getInstance().needsClassQuest(_player))
+			{
+				org.l2jmobius.gameserver.custom.phantom.world.PhantomClassQuestEngine.getInstance().startOrResume(this);
+			}
+		}
+		else if (PhantomConfig.PROGRESSION_CEREMONY_ENABLED)
 		{
 			org.l2jmobius.gameserver.custom.phantom.world.PhantomProgressionEngine.getInstance().scheduleOrAdvance(_player, _homeTown);
 		}
@@ -1013,6 +1178,7 @@ public class PhantomBrain
 			PhantomGear.restock(_player);
 		}
 		PhantomSupplyManager.getInstance().ensureSuppliesAndEnableAutoShots(_player, true);
+		PhantomBuffEngine.getInstance().buyBuffPotions(_player);
 		_player.setCurrentHpMp(_player.getMaxHp(), _player.getMaxMp());
 		_player.setCurrentCp(_player.getMaxCp());
 		_wantTown = false;
@@ -1052,6 +1218,16 @@ public class PhantomBrain
 			{
 				prepareInTown();
 			}
+			if (kind == PhantomWorld.Poi.GUIDE)
+			{
+				final PhantomBuffEngine buffs = PhantomBuffEngine.getInstance();
+				Npc guide = ((npcObj != null) && PhantomBuffEngine.isNewbieGuide(npcObj.getId())) ? npcObj : buffs.findNearbyGuide(_player, 300);
+				if ((guide != null) && buffs.needsNewbieBuff(_player))
+				{
+					faceCreature(guide);
+					buffs.requestNewbieSupport(_player, guide);
+				}
+			}
 			final long waitMin = kind == PhantomWorld.Poi.GATEKEEPER ? 3_000L : (PhantomConfig.TOWN_ERRAND_WAIT_MIN_SEC * 1000L);
 			final long waitMax = kind == PhantomWorld.Poi.GATEKEEPER ? 8_000L : (PhantomConfig.TOWN_ERRAND_WAIT_MAX_SEC * 1000L);
 			_errandWaitUntil = now + PhantomPersona.humanDelayMs(waitMin, waitMax);
@@ -1088,9 +1264,72 @@ public class PhantomBrain
 			thinkGatekeeper(now);
 			return;
 		}
+		// Needs Newbie Guide buffs in town and standing still: walk straight to the guide (covers errands that never start walking).
+		if (PhantomBuffEngine.getInstance().needsNewbieBuff(_player) && !_player.isInCombat() && !_player.isMoving() && !_walker.isActive())
+		{
+			final Npc fg = PhantomBuffEngine.getInstance().findNearbyGuide(_player, 12000);
+			if (fg != null)
+			{
+				if (_player.calculateDistance2D(fg) <= 240)
+				{
+					if (_player.isSitting())
+					{
+						_player.standUp();
+					}
+					PhantomBuffEngine.getInstance().requestNewbieSupport(_player, fg);
+					return;
+				}
+				if (_player.isSitting())
+				{
+					_player.standUp();
+				}
+				moveTo(PhantomWorld.standNear(fg.getLocation()));
+			}
+		}
+		// Needs Newbie Guide buffs while in town: make sure a guide visit is queued (also when the phantom was already in town,
+		// e.g. levelled up past 8 there), resolved from live spawns even if the guide is not visible.
+		if (_errands.isEmpty() && !_walker.isActive() && PhantomBuffEngine.getInstance().needsNewbieBuff(_player) && !_player.isInCombat())
+		{
+			final Npc guideNpc = PhantomBuffEngine.getInstance().findNearbyGuide(_player, 12000);
+			if (guideNpc != null)
+			{
+				addErrand(new Location(guideNpc.getX(), guideNpc.getY(), guideNpc.getZ()), PhantomWorld.Poi.GUIDE, guideNpc);
+			}
+		}
 		if (doErrands(now))
 		{
 			return;
+		}
+		if (visitNewbieGuideForBuffs(now))
+		{
+			return;
+		}
+		// Waiting for a buffer source: do something useful in town (sell loot) instead of sitting AFK for long.
+		if (PhantomBuffEngine.getInstance().waitingForBuffer(_player) && !_player.isInCombat())
+		{
+			if (_player.isSitting())
+			{
+				_player.standUp();
+			}
+			_townAfkUntil = 0;
+			final PhantomBuffEngine.WaitFallback fb = PhantomBuffEngine.getInstance().chooseWaitFallback(_player);
+			if (fb == PhantomBuffEngine.WaitFallback.SAFE_FARM)
+			{
+				// Short safe activity: farm mobs 5+ levels below with own self-buffs and potions while the buffer is found.
+				if (goFarm(now))
+				{
+					return;
+				}
+			}
+			else if ((fb == PhantomBuffEngine.WaitFallback.SELL) && PhantomBuffEngine.getInstance().doWaitingTownActivity(_player))
+			{
+				_stateUntil = now + 5_000L;
+				return;
+			}
+			else if ((fb == PhantomBuffEngine.WaitFallback.CRAFT) && openLivingShop(now))
+			{
+				return;
+			}
 		}
 		if (now > _stateUntil)
 		{
@@ -1170,6 +1409,43 @@ public class PhantomBrain
 	
 	private boolean goFarm(long now)
 	{
+		// Never leave town for a hunt while the Newbie Guide buffs are missing and a guide stands in this town.
+		if (PhantomBuffEngine.getInstance().needsNewbieBuff(_player) && !_player.isInCombat())
+		{
+			final String town = PhantomWorld.nearestTown(_player.getRace(), _player.getLevel(), _player.getX(), _player.getY());
+			final Location gp = PhantomWorld.closest(town, PhantomWorld.Poi.GUIDE, _player.getX(), _player.getY());
+			if ((gp != null) && (_player.calculateDistance2D(gp) <= 12000))
+			{
+				if (visitNewbieGuideForBuffs(now))
+				{
+					return true;
+				}
+				if (PhantomBuffEngine.getInstance().needsNewbieBuff(_player))
+				{
+					return true; // stay in town and retry the guide instead of hunting unbuffed
+				}
+			}
+		}
+		if (PhantomConfig.REAL_CLASS_QUESTS_ENABLED && org.l2jmobius.gameserver.custom.phantom.world.PhantomClassQuestEngine.getInstance().needsClassQuest(_player))
+		{
+			if (org.l2jmobius.gameserver.custom.phantom.world.PhantomClassQuestEngine.getInstance().startOrResume(this))
+			{
+				return true;
+			}
+		}
+		// Weapon coupons are independent of side quests; class quests still go first.
+		if (org.l2jmobius.gameserver.custom.phantom.world.PhantomSideQuestEngine.getInstance().startWeaponCouponsIfDue(this, now))
+		{
+			return true;
+		}
+		// Side quests (newbie shot quests at lv6/lv9-12, village adena quests from lv21) only when no class quest is pending.
+		if (PhantomConfig.SIDE_QUESTS_ENABLED && !org.l2jmobius.gameserver.custom.phantom.world.PhantomClassQuestEngine.getInstance().needsClassQuest(_player))
+		{
+			if (org.l2jmobius.gameserver.custom.phantom.world.PhantomSideQuestEngine.getInstance().startIfDue(this, now))
+			{
+				return true;
+			}
+		}
 		final String archetype = PhantomGear.archetype(_player);
 		final int level = _player.getLevel();
 		PhantomSpots.Spot spot = null;
@@ -1357,6 +1633,29 @@ public class PhantomBrain
 	
 	private void thinkFollow(long now)
 	{
+		if (PhantomConfig.BUFF_SYSTEM_ENABLED && !_player.isCastingNow())
+		{
+			PhantomBuffEngine.getInstance().tickPartyBuffs(_player, now);
+			// Followers (e.g. a young buffer companion) take the Newbie Helper buffs too while a guide is close.
+			final PhantomBuffEngine nb = PhantomBuffEngine.getInstance();
+			if (nb.needsNewbieBuff(_player) && !_player.isInCombat())
+			{
+				final org.l2jmobius.gameserver.entity.actor.Npc guide = nb.findNearbyGuide(_player, 300);
+				if (guide != null)
+				{
+					nb.requestNewbieSupport(_player, guide);
+				}
+				else if (!_player.isInCombat() && (nb.findNearbyGuide(_player, 4000) != null))
+				{
+					// Guide is in this town but not next to us: walk over to it (a follower whose leader idles never gets buffs otherwise).
+					if (visitNewbieGuideForBuffs(now))
+					{
+						return;
+					}
+				}
+			}
+			nb.maintainSelfBuffs(_player);
+		}
 		final Player leader = _leader;
 		final org.l2jmobius.gameserver.entity.groups.Party party = _player.getParty();
 		if ((leader == null) || !leader.isOnline() || (party == null) || !party.containsPlayer(leader))
@@ -1462,6 +1761,20 @@ public class PhantomBrain
 				_lootReadyAt = now + computeLootDelayMs();
 			}
 			releaseTarget();
+		}
+		// Quest kill credit (and script spawns such as Actea/Luell in Q00217) goes only to the killer: a buffer companion
+		// must not attack while its leader is doing a real class quest, otherwise it steals the kills.
+		if ((target != null) && PhantomBuffEngine.isCompanion(_player) && PhantomConfig.REAL_CLASS_QUESTS_ENABLED
+			&& org.l2jmobius.gameserver.custom.phantom.world.PhantomClassQuestEngine.getInstance().needsClassQuest(leader))
+		{
+			target = null;
+			if (_player.isAttackingNow() || _player.isCastingNow() || (_target != null))
+			{
+				releaseTarget();
+				_player.abortAttack();
+				_player.abortCast();
+				_player.getAI().setIntentionIdle();
+			}
 		}
 		if (target != null)
 		{
@@ -1623,6 +1936,14 @@ public class PhantomBrain
 			return;
 		}
 		
+		if ((attacker == null) && !_player.isInCombat() && (now >= _nextWeaponCouponCheck))
+		{
+			_nextWeaponCouponCheck = now + 30_000L;
+			if (org.l2jmobius.gameserver.custom.phantom.world.PhantomSideQuestEngine.getInstance().startWeaponCouponsIfDue(this, now))
+			{
+				return;
+			}
+		}
 		final boolean holdLimitHeal = PhantomTrainFarmer.getInstance().shouldHoldHealForLimitPrep(_player);
 		final double hp = _player.getCurrentHp() / _player.getMaxHp();
 		if (!holdLimitHeal && ((hp * 100) < PhantomConfig.POTION_HP_PERCENT))
@@ -1719,6 +2040,44 @@ public class PhantomBrain
 			{
 				return;
 			}
+			if (PhantomConfig.BUFF_SYSTEM_ENABLED && (attacker == null) && !_player.isInCombat())
+			{
+				final PhantomBuffEngine buffs = PhantomBuffEngine.getInstance();
+				// Buffs ran out (anywhere, also far from town): go back and get them before the next pull.
+				final PhantomBuffEngine.PullBlock block = buffs.checkBeforePull(_player);
+				if ((block == PhantomBuffEngine.PullBlock.BUFFS) || (block == PhantomBuffEngine.PullBlock.NO_BUFFER))
+				{
+					if (buffs.tickPartyBuffs(_player, now) || buffs.maintainSelfBuffs(_player))
+					{
+						return;
+					}
+					buffs.useBuffPotionIfUseful(_player, now);
+					if ((buffs.checkBeforePull(_player) == PhantomBuffEngine.PullBlock.BUFFS) || (buffs.checkBeforePull(_player) == PhantomBuffEngine.PullBlock.NO_BUFFER))
+					{
+						if (buffs.sourceOf(_player) == PhantomBuffEngine.BuffSource.NEWBIE_GUIDE)
+						{
+							startReturn(now);
+						}
+						else if (!_player.isInParty() && !buffs.isSafeFallback(_player))
+						{
+							// No buffer source: wait in town for a buffer partner (pairing) instead of hunting unbuffed.
+							startReturn(now);
+						}
+						return;
+					}
+				}
+				if ((block == PhantomBuffEngine.PullBlock.SHOTS) || (block == PhantomBuffEngine.PullBlock.POTIONS))
+				{
+					// Supplies missing but affordable (or loot to sell): restock in town first.
+					startReturn(now);
+					return;
+				}
+				if (buffs.tickPartyBuffs(_player, now) || buffs.maintainSelfBuffs(_player))
+				{
+					return;
+				}
+				buffs.useBuffPotionIfUseful(_player, now);
+			}
 			final Skill buff = PhantomGear.missingSelfBuff(_player);
 			if ((buff != null) && !_player.isCastingNow())
 			{
@@ -1763,6 +2122,12 @@ public class PhantomBrain
 	
 	private void attack(org.l2jmobius.gameserver.entity.actor.Creature mob, boolean mystic)
 	{
+		// Pre-pull gate: never start a fight unbuffed / without shots or potions (defending against an attacker is allowed).
+		if ((mob instanceof Monster gateMob) && !gateMob.isAttackingNow() && (gateMob.getTarget() != _player) && !_player.isInCombat() && !safeFallbackPullAllowed(gateMob))
+		{
+			releaseTarget();
+			return;
+		}
 		if (_player.isSitting())
 		{
 			_player.standUp();
@@ -1952,6 +2317,9 @@ public class PhantomBrain
 		_ignore.values().removeIf(t -> t < now);
 		Monster best = null;
 		double bestDist = Double.MAX_VALUE;
+		// Broke and without shots/potions: farm cheaper (not above own level) mobs until supplies can be bought.
+		final boolean careful = PhantomConfig.BUFF_SYSTEM_ENABLED && PhantomConfig.NEVER_FIGHT_UNBUFFED && (!PhantomBuffEngine.shotsOk(_player) || !PhantomBuffEngine.potionsOk(_player));
+		final boolean safeFallback = PhantomBuffEngine.getInstance().isSafeFallback(_player);
 		for (Monster mob : World.getVisibleObjectsInRange(_player, Monster.class, radius))
 		{
 			if (mob.isDead() || mob.isRaid() || mob.isRaidMinion() || !mob.isTargetable() || !mob.isAutoAttackable(_player) || _ignore.containsKey(mob.getObjectId()))
@@ -1959,6 +2327,14 @@ public class PhantomBrain
 				continue;
 			}
 			final int ml = mob.getLevel();
+			if (safeFallback && !PhantomBuffEngine.safeFallbackMob(ml, level))
+			{
+				continue;
+			}
+			if (careful && (ml > level))
+			{
+				continue;
+			}
 				if ((ml > (level + PhantomConfig.FARM_LEVEL_ABOVE)) || (ml < (level - PhantomConfig.FARM_LEVEL_BELOW - 2)))
 			{
 				continue;
@@ -2159,6 +2535,19 @@ public class PhantomBrain
 	
 	// ------------------------------------------------------------------ return / death
 	
+	/** Pre-pull gate, with the waiting safe fallback: low mobs (5+ levels below) when self-buffs and potions are up. */
+	private boolean safeFallbackPullAllowed(Monster mob)
+	{
+		final PhantomBuffEngine buffs = PhantomBuffEngine.getInstance();
+		final PhantomBuffEngine.PullBlock block = buffs.checkBeforePull(_player);
+		if (block == PhantomBuffEngine.PullBlock.NONE)
+		{
+			return true;
+		}
+		return ((block == PhantomBuffEngine.PullBlock.BUFFS) || (block == PhantomBuffEngine.PullBlock.NO_BUFFER)) && buffs.isSafeFallback(_player)
+			&& PhantomBuffEngine.safeFallbackMob(mob.getLevel(), _player.getLevel()) && buffs.selfBuffsAndPotionsOk(_player);
+	}
+
 	private void startReturn(long now)
 	{
 		releaseTarget();
@@ -2238,8 +2627,14 @@ public class PhantomBrain
 	{
 		if (_state != State.DEAD)
 		{
-			final PhantomTask task = _task;
+			PhantomTask task = _task;
 			_task = null;
+			if ((task != null) && task.survivesDeath())
+			{
+				// A class quest survives death: keep the task so the quest continues after revival.
+				_task = task;
+				task = null;
+			}
 			if (task != null)
 			{
 				task.onDeath(this);
@@ -2312,7 +2707,11 @@ public class PhantomBrain
 			teleport(PhantomManager.randomPointNear(town, PhantomConfig.TOWN_RADIUS / 2));
 		}
 		enterTown(now, Rnd.get(PhantomConfig.TOWN_MIN_SEC, PhantomConfig.TOWN_MAX_SEC));
-		if (_leader != null)
+		if ((_task != null) && _task.survivesDeath())
+		{
+			_state = State.TASK; // resume the class quest after revival
+		}
+		else if (_leader != null)
 		{
 			_state = State.FOLLOW; // back to the live party leader
 		}
@@ -2322,6 +2721,22 @@ public class PhantomBrain
 	
 	private void thinkTask(long now)
 	{
+		// Buffs before quest hunting: self-buffs, party buffs, buff potions; at the Newbie Guide, ask for support magic.
+		if (PhantomConfig.BUFF_SYSTEM_ENABLED && !_player.isInCombat() && !_player.isCastingNow())
+		{
+			final PhantomBuffEngine buffs = PhantomBuffEngine.getInstance();
+			if (buffs.needsNewbieBuff(_player))
+			{
+				final Npc guide = buffs.findNearbyGuide(_player, 200);
+				if (guide != null)
+				{
+					buffs.requestNewbieSupport(_player, guide);
+				}
+			}
+			buffs.maintainSelfBuffs(_player);
+			buffs.tickPartyBuffs(_player, now);
+			buffs.useBuffPotionIfUseful(_player, now);
+		}
 		final PhantomTask task = _task;
 		boolean go = false;
 		try
@@ -2699,4 +3114,85 @@ public class PhantomBrain
 			_player.onTeleported();
 		}
 	}
+
+	// ------------------------------------------------------------------ stuck watchdog
+	private int _watchX;
+	private int _watchY;
+	private long _watchSince;
+	private long _watchWarnedAt;
+	public static final java.util.concurrent.atomic.AtomicLong STUCK_WARNINGS = new java.util.concurrent.atomic.AtomicLong();
+	
+	/**
+	 * A phantom that is not resting/AFK must not stand still for long. Pure rule for tests.
+	 */
+	public static boolean stuckCandidate(State state, boolean moving, boolean sitting, boolean dead, boolean inCombat, boolean casting)
+	{
+		if (moving || sitting || dead || inCombat || casting)
+		{
+			return false;
+		}
+		return (state == State.FARM) || (state == State.TRAVEL) || (state == State.RETURN) || (state == State.TASK) || (state == State.FOLLOW);
+	}
+	
+	private void watchStuck(long now)
+	{
+		final int x = _player.getX();
+		final int y = _player.getY();
+		final boolean candidate = stuckCandidate(_state, _player.isMoving(), _player.isSitting(), _player.isDead(), _player.isInCombat(), _player.isCastingNow())
+			&& (Math.abs(x - _watchX) < 30) && (Math.abs(y - _watchY) < 30);
+		if (!candidate)
+		{
+			_watchX = x;
+			_watchY = y;
+			_watchSince = now;
+			return;
+		}
+		if (_watchSince == 0)
+		{
+			_watchSince = now;
+			return;
+		}
+		final long still = now - _watchSince;
+		if ((still >= 120_000L) && ((now - _watchWarnedAt) >= 120_000L))
+		{
+			_watchWarnedAt = now;
+			STUCK_WARNINGS.incrementAndGet();
+			final PhantomBuffEngine buffs = PhantomBuffEngine.getInstance();
+			LOGGER.warning("Phantoms: " + _player.getName() + " stuck " + (still / 1000) + "s state=" + _state + " lv" + _player.getLevel()
+				+ " gate=" + buffs.checkBeforePull(_player) + " src=" + buffs.sourceOf(_player) + " teleporting=" + _player.isTeleporting()
+				+ " walker=" + _walker.isActive() + " target=" + (_target == null ? -1 : _target.getId()) + " leader=" + (_leader != null)
+				+ " task=" + (_task != null) + " party=" + _player.isInParty() + " pos=" + x + "," + y + "," + _player.getZ());
+		}
+		// Recovery: standing still for over 60s outside rest/AFK: drop the target and head back to town, where the normal flow restarts.
+		// A follower standing still while its leader stands still: get its own Newbie Guide buffs if it needs them.
+		if ((still >= 60_000L) && (_state == State.FOLLOW) && (_leader != null) && !_leader.isMoving() && !_leader.isInCombat()
+			&& PhantomBuffEngine.getInstance().needsNewbieBuff(_player) && !_player.isInCombat())
+		{
+			final org.l2jmobius.gameserver.entity.actor.Npc guide = PhantomBuffEngine.getInstance().findNearbyGuide(_player, 4000);
+			if (guide != null)
+			{
+				if (_player.calculateDistance2D(guide) > 200)
+				{
+					if (!_walker.isActive())
+					{
+						_walker.walkTo(PhantomWorld.standNear(guide.getLocation()));
+					}
+					_walker.update();
+				}
+				else
+				{
+					PhantomBuffEngine.getInstance().requestNewbieSupport(_player, guide);
+				}
+			}
+		}
+		if ((still >= 60_000L) && (_state == State.FARM))
+		{
+			releaseTarget();
+			_walker.clear();
+			startReturn(now);
+			_watchSince = now;
+		}
+	}
+	
+
 }

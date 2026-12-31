@@ -59,6 +59,11 @@ public final class PhantomWorldPopulator
 		return "stage_living".equalsIgnoreCase(PhantomConfig.POPULATION_PRESET);
 	}
 	
+	public static boolean isStarterPreset()
+	{
+		return !isStageLivingPreset();
+	}
+	
 	/**
 	 * Plans a stage-aware living world population for {@code count} phantoms.
 	 * Strictly clamps every spawned level to {@code <= effectiveCap}.
