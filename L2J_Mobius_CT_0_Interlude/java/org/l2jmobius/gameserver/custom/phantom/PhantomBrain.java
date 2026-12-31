@@ -2597,8 +2597,14 @@ public class PhantomBrain
 	{
 		if (_state != State.DEAD)
 		{
-			final PhantomTask task = _task;
+			PhantomTask task = _task;
 			_task = null;
+			if ((task != null) && task.survivesDeath())
+			{
+				// A class quest survives death: keep the task so the quest continues after revival.
+				_task = task;
+				task = null;
+			}
 			if (task != null)
 			{
 				task.onDeath(this);
@@ -2671,7 +2677,11 @@ public class PhantomBrain
 			teleport(PhantomManager.randomPointNear(town, PhantomConfig.TOWN_RADIUS / 2));
 		}
 		enterTown(now, Rnd.get(PhantomConfig.TOWN_MIN_SEC, PhantomConfig.TOWN_MAX_SEC));
-		if (_leader != null)
+		if ((_task != null) && _task.survivesDeath())
+		{
+			_state = State.TASK; // resume the class quest after revival
+		}
+		else if (_leader != null)
 		{
 			_state = State.FOLLOW; // back to the live party leader
 		}

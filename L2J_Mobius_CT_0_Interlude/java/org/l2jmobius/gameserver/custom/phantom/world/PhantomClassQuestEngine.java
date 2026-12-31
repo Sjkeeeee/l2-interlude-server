@@ -559,6 +559,11 @@ public final class PhantomClassQuestEngine
 	
 	private final class ClassQuestTask extends PhantomTask
 	{
+		@Override
+		public boolean survivesDeath()
+		{
+			return true;
+		}
 		private final TransferPlan _plan;
 		private PhantomWalker _walker;
 		private Location _walkDest;
@@ -602,9 +607,15 @@ public final class PhantomClassQuestEngine
 		public boolean think(PhantomBrain brain, long now)
 		{
 			final Player player = brain.getPlayer();
-			if ((player == null) || player.isDead())
+			if (player == null)
 			{
 				return false;
+			}
+			if (player.isDead())
+			{
+				// Death must not abandon the class quest: keep the task, the brain revives and returns to town.
+				_currentTarget = null;
+				return true;
 			}
 			if (_walker == null)
 			{
