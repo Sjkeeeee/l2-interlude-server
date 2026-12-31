@@ -175,7 +175,13 @@ public final class PhantomSpotIntelligence
 				ucbBonus = Math.max(-0.35, Math.min(0.35, le.computeSpotUcbScore("ANY", bracket, spotKey, totalVisits) * 0.15));
 			}
 		}
-		return levelFit + yieldBonus + ucbBonus - crowdingPenalty - pkPenalty;
+		double episodeBonus = 0.0;
+		if (PhantomConfig.EPISODE_LEARNING_ENABLED && (spotKey != null))
+		{
+			final int bracket = PhantomLearningEngine.levelBracket(phantomLevel);
+			episodeBonus = Math.max(-1.20, Math.min(0.60, PhantomTacticEvolution.getInstance().scoreSpotOption(phantomId, "ANY", bracket, "ANY", spotKey, null, now) * 0.25));
+		}
+		return levelFit + yieldBonus + ucbBonus + episodeBonus - crowdingPenalty - pkPenalty;
 	}
 	
 	/**
@@ -237,6 +243,10 @@ public final class PhantomSpotIntelligence
 			if (PhantomConfig.LEARNING_ENABLED)
 			{
 				sc += le.computeSpotUcbScore(archetype, bracket, s.id(), totalVisits) * 0.25;
+			}
+			if (PhantomConfig.EPISODE_LEARNING_ENABLED)
+			{
+				sc += PhantomTacticEvolution.getInstance().scoreSpotOption(phantomId, archetype, bracket, "ANY", s.id(), null, now) * 0.22;
 			}
 			if ((archetype != null) && (archetype.equalsIgnoreCase(s.preferredArchetype()) || "ANY".equals(s.preferredArchetype())))
 			{

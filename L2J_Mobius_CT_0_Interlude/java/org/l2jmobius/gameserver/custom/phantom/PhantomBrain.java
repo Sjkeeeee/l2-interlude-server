@@ -14,7 +14,9 @@ import org.l2jmobius.gameserver.ai.Intention;
 import org.l2jmobius.gameserver.custom.phantom.chat.ChatEvent;
 import org.l2jmobius.gameserver.custom.phantom.visual.PhantomSpatialChoreography;
 import org.l2jmobius.gameserver.custom.phantom.chat.PhantomChatRouter;
+import org.l2jmobius.gameserver.custom.phantom.ai.PhantomEpisodeJournal;
 import org.l2jmobius.gameserver.custom.phantom.ai.PhantomLearningEngine;
+import org.l2jmobius.gameserver.custom.phantom.ai.PhantomTacticEvolution;
 import org.l2jmobius.gameserver.custom.phantom.ai.PhantomPeerLearning;
 import org.l2jmobius.gameserver.custom.phantom.ai.PhantomPsychologyEngine;
 import org.l2jmobius.gameserver.custom.phantom.ai.PhantomSpotIntelligence;
@@ -160,6 +162,11 @@ public class PhantomBrain
 	private int _spotSessionKills;
 	private long _spotSpentAdena;
 	private long _spotLootValueAdena;
+	private int _spotPotionsSpent;
+	private int _spotShotsSpent;
+	private final java.util.Set<Integer> _spotMobIds = new java.util.LinkedHashSet<>();
+	private String _spotRouteKey = "DIRECT";
+	private long _pvpStartMs;
 	private long _peerVisit;
 	private PhantomPeerLearning.Context _peerFarmContext;
 	private java.util.Set<Integer> _peerWitnesses = java.util.Set.of();
@@ -211,9 +218,17 @@ public class PhantomBrain
 	/** Charge supplies when consumed, never when bought; restocking cannot double-debit a sample. */
 	synchronized void recordFarmSupplyConsumed(int itemId, int count)
 	{
-		if (PhantomConfig.LEARNING_ENABLED && (_spotSessionKey != null) && (count > 0) && PhantomGear.isFarmSupply(itemId))
+		if ((PhantomConfig.LEARNING_ENABLED || PhantomConfig.EPISODE_LEARNING_ENABLED) && (_spotSessionKey != null) && (count > 0) && PhantomGear.isFarmSupply(itemId))
 		{
 			_spotSpentAdena += (long) Math.max(0, PhantomEconomy.basePrice(itemId)) * count;
+			if ((itemId == 1060) || (itemId == 1061) || (itemId == 1539) || (itemId == 1540) || (itemId == 728) || (itemId == 5591) || (itemId == 5592))
+			{
+				_spotPotionsSpent += count;
+			}
+			else
+			{
+				_spotShotsSpent += count;
+			}
 		}
 	}
 
@@ -232,6 +247,10 @@ public class PhantomBrain
 		_spotSessionKills = 0;
 		_spotSpentAdena = 0L;
 		_spotLootValueAdena = 0L;
+		_spotPotionsSpent = 0;
+		_spotShotsSpent = 0;
+		_spotMobIds.clear();
+		_spotRouteKey = PhantomConfig.EPISODE_LEARNING_ENABLED ? PhantomTacticEvolution.getInstance().chooseRoute(_player.getObjectId(), PhantomLearningEngine.resolveArchetype(_player), _player.getLevel(), _player.isInParty() ? "PARTY" : "SOLO", (spot.via() != null && !spot.via().isEmpty()) ? java.util.List.of("VIA_WAYPOINTS", "DIRECT", "TELEPORT_GK") : java.util.List.of("DIRECT", "TELEPORT_GK", "SAFE_DETOUR"), _persona, now) : "DIRECT";
 		_peerFarmContext = null;
 		_peerWitnesses = java.util.Set.of();
 		if (PhantomConfig.PEER_LEARNING_OBSERVATIONS_ENABLED)
@@ -321,6 +340,12 @@ public class PhantomBrain
 		final int bracket = PhantomLearningEngine.levelBracket(_player.getLevel());
 		le.recordSpotOutcome(arch, bracket, _spotSessionKey, sample.xpPerMin(), sample.netAdenaPerMin(), died);
 		le.recordSpotOutcome("ANY", bracket, _spotSessionKey, sample.xpPerMin(), sample.netAdenaPerMin(), died);
+		if (PhantomConfig.EPISODE_LEARNING_ENABLED)
+		{
+			final PhantomEpisodeJournal.EpisodeContext epCtx = buildEpisodeContext(_spotSessionKey, _spot != null ? _spot.nameRu() : _spotSessionKey, formatMobIds(_spotMobIds), _spotRouteKey, PhantomTacticEvolution.getInstance().getActiveRotationProfile(_player.getObjectId()));
+			final PhantomEpisodeJournal.EpisodeOutcome epOut = new PhantomEpisodeJournal.EpisodeOutcome(sample.xpPerMin() * 60.0, sample.netAdenaPerMin() * 60.0, died ? 1 : 0, _spotPotionsSpent, _spotShotsSpent, elapsedMs, !died && (_spotSessionKills > 0), died ? resolveDeathCause() : "");
+			PhantomEpisodeJournal.getInstance().record(_player.getObjectId(), PhantomEpisodeJournal.EpisodeType.HUNTING_SESSION, epCtx, epOut, now);
+		}
 		// Reset window for continued farming on the same spot.
 		_spotSessionStartMs = now;
 		_spotEarnedExp = 0L;
@@ -328,6 +353,94 @@ public class PhantomBrain
 		_spotSessionKills = 0;
 		_spotSpentAdena = 0L;
 		_spotLootValueAdena = 0L;
+		_spotPotionsSpent = 0;
+		_spotShotsSpent = 0;
+		_spotMobIds.clear();
+	}
+	
+	private PhantomEpisodeJournal.EpisodeContext buildEpisodeContext(String spotKey, String zoneName, String mobIds, String routeKey, String tacticProfile)
+	{
+		final int lvl = _player.getLevel();
+		final String arch = PhantomLearningEngine.resolveArchetype(_player);
+		final int bracket = PhantomLearningEngine.levelBracket(lvl);
+		final var w = _player.getActiveWeaponItem();
+		final String grade = (w != null && w.getCrystalType() != null) ? w.getCrystalType().name() : "NG";
+		final int buffCount = _player.getBuffCount();
+		final var party = _player.getParty();
+		final var members = (party != null) ? party.getMembers() : null;
+		final int partySize = (party != null) ? Math.max(1, party.getMemberCount()) : 1;
+		boolean bufferPresent = false;
+		final StringBuilder comp = new StringBuilder();
+		if ((members != null) && !members.isEmpty())
+		{
+			for (Player m : members)
+			{
+				if (m == null)
+				{
+					continue;
+				}
+				if (comp.length() > 0)
+				{
+					comp.append('+');
+				}
+				comp.append(PhantomLearningEngine.resolveArchetype(m));
+				if ((m.getPlayerClass() != null) && PhantomBuffEngine.isBufferClass(m.getPlayerClass()))
+				{
+					bufferPresent = true;
+				}
+			}
+		}
+		if (comp.length() == 0)
+		{
+			comp.append("SOLO");
+			bufferPresent = (_player.getPlayerClass() != null) && PhantomBuffEngine.isBufferClass(_player.getPlayerClass());
+		}
+		final int hour = java.time.LocalTime.now().getHour();
+		final String tod = (hour >= 18 && hour <= 23) ? "PRIME" : (hour < 6 ? "NIGHT" : (hour < 12 ? "MORNING" : "DAY"));
+		final var visible = World.getVisibleObjectsInRange(_player, Player.class, 1200);
+		final int nearby = visible != null ? visible.size() : 0;
+		final int classId = _player.getPlayerClass() != null ? _player.getPlayerClass().getId() : 0;
+		return new PhantomEpisodeJournal.EpisodeContext(lvl, bracket, classId, arch, grade, buffCount, bufferPresent, "buffs=" + buffCount, partySize, comp.toString(), spotKey == null ? "" : spotKey, zoneName == null ? "" : zoneName, mobIds == null ? "" : mobIds, routeKey == null ? "DIRECT" : routeKey, tacticProfile == null ? "BALANCED" : tacticProfile, tod, nearby);
+	}
+	
+	private String resolveDeathCause()
+	{
+		if (_pvpAttacker != null)
+		{
+			return "PK:" + _pvpAttacker.getName();
+		}
+		if (_target != null)
+		{
+			return "MOB:" + _target.getId();
+		}
+		if (!_spotMobIds.isEmpty())
+		{
+			return "MOB:" + formatMobIds(_spotMobIds);
+		}
+		return "UNKNOWN";
+	}
+	
+	private static String formatMobIds(java.util.Set<Integer> ids)
+	{
+		if ((ids == null) || ids.isEmpty())
+		{
+			return "";
+		}
+		final StringBuilder sb = new StringBuilder();
+		int count = 0;
+		for (Integer id : ids)
+		{
+			if (++count > 5)
+			{
+				break;
+			}
+			if (sb.length() > 0)
+			{
+				sb.append(',');
+			}
+			sb.append(id);
+		}
+		return sb.toString();
 	}
 	
 	/**
@@ -719,6 +832,7 @@ public class PhantomBrain
 		PhantomConstantPartyManager.getInstance().removePhantom(_player.getObjectId());
 		PhantomTuringGuard.getInstance().removePhantom(_player.getObjectId());
 		PhantomLearningEngine.getInstance().forgetPhantom(_player.getObjectId());
+		PhantomTacticEvolution.getInstance().forgetPhantom(_player.getObjectId());
 		_leader = null;
 	}
 	
@@ -2302,6 +2416,10 @@ public class PhantomBrain
 						beginSpotSession(_spot, now);
 					}
 					_spotSessionKills++;
+					if (_spotMobIds.size() < 8)
+					{
+						_spotMobIds.add(_target.getId());
+					}
 				}
 				if (PhantomConfig.SPOT_INTELLIGENCE_ENABLED && (_spot != null))
 				{
@@ -2985,6 +3103,14 @@ public class PhantomBrain
 					PhantomSpotIntelligence.getInstance().recordPkDanger(_spot.key(), _player.getObjectId(), 1.2, now);
 				}
 			}
+			if (PhantomConfig.EPISODE_LEARNING_ENABLED)
+			{
+				final String sKey = _spot != null ? _spot.key() : _homeTown;
+				final String sZone = _spot != null ? _spot.nameRu() : _homeTown;
+				final PhantomEpisodeJournal.EpisodeContext deathCtx = buildEpisodeContext(sKey, sZone, formatMobIds(_spotMobIds), _spotRouteKey, PhantomTacticEvolution.getInstance().getActiveRotationProfile(_player.getObjectId()));
+				final PhantomEpisodeJournal.EpisodeOutcome deathOut = new PhantomEpisodeJournal.EpisodeOutcome(0.0, 0.0, 1, _spotPotionsSpent, _spotShotsSpent, _spotSessionStartMs > 0L ? Math.max(0L, now - _spotSessionStartMs) : 0L, false, resolveDeathCause());
+				PhantomEpisodeJournal.getInstance().record(_player.getObjectId(), PhantomEpisodeJournal.EpisodeType.DEATH, deathCtx, deathOut, now);
+			}
 			_walker.clear();
 			_teleportTo = null;
 			final Player leader = _leader;
@@ -3269,6 +3395,10 @@ public class PhantomBrain
 			return;
 		}
 		final long now = System.currentTimeMillis();
+		if (_pvpAttacker == null)
+		{
+			_pvpStartMs = now;
+		}
 		_pvpAttacker = attacker;
 		_pvpAttackerUntil = now + 15_000L;
 		if (PhantomConfig.RELATIONSHIP_ENABLED)
@@ -3318,8 +3448,15 @@ public class PhantomBrain
 		final Player attacker = _pvpAttacker;
 		if ((attacker == null) || (now > _pvpAttackerUntil) || attacker.isDead() || !attacker.isOnline() || _player.isInsideZone(ZoneId.PEACE) || (_player.calculateDistance2D(attacker) > 1200))
 		{
-			if ((attacker != null) && (now > _pvpAttackerUntil))
+			if ((attacker != null) && ((now > _pvpAttackerUntil) || attacker.isDead()))
 			{
+				if (PhantomConfig.EPISODE_LEARNING_ENABLED && (_pvpStartMs > 0L))
+				{
+					final PhantomEpisodeJournal.EpisodeContext pvpCtx = buildEpisodeContext(_spot != null ? _spot.key() : _homeTown, _spot != null ? _spot.nameRu() : _homeTown, "PVP:" + attacker.getName(), _spotRouteKey, PhantomTacticEvolution.getInstance().getActiveRotationProfile(_player.getObjectId()));
+					final PhantomEpisodeJournal.EpisodeOutcome pvpOut = new PhantomEpisodeJournal.EpisodeOutcome(0.0, 0.0, 0, 0, 0, Math.max(1000L, now - _pvpStartMs), attacker.isDead() || !_player.isDead(), "");
+					PhantomEpisodeJournal.getInstance().record(_player.getObjectId(), PhantomEpisodeJournal.EpisodeType.PVP_FIGHT, pvpCtx, pvpOut, now);
+					_pvpStartMs = 0L;
+				}
 				_pvpAttacker = null;
 			}
 			return false;
@@ -3352,6 +3489,13 @@ public class PhantomBrain
 			final PhantomThreatAssessor.Assessment threat = PhantomThreatAssessor.getInstance().assess(_player, focusTarget, _persona);
 			if (threat.verdict() == PhantomThreatAssessor.Verdict.DISENGAGE_RETREAT)
 			{
+				if (PhantomConfig.EPISODE_LEARNING_ENABLED)
+				{
+					final PhantomEpisodeJournal.EpisodeContext retCtx = buildEpisodeContext(_spot != null ? _spot.key() : _homeTown, _spot != null ? _spot.nameRu() : _homeTown, "PVP:" + focusTarget.getName(), _spotRouteKey, PhantomTacticEvolution.getInstance().getActiveRotationProfile(_player.getObjectId()));
+					final PhantomEpisodeJournal.EpisodeOutcome retOut = new PhantomEpisodeJournal.EpisodeOutcome(0.0, 0.0, 0, 0, 0, _pvpStartMs > 0L ? Math.max(1000L, now - _pvpStartMs) : 1000L, true, "");
+					PhantomEpisodeJournal.getInstance().record(_player.getObjectId(), PhantomEpisodeJournal.EpisodeType.RETREAT, retCtx, retOut, now);
+					_pvpStartMs = 0L;
+				}
 				_pvpAttacker = null;
 				final Location flee = computeKiteLocation(_player, focusTarget, 450);
 				if (flee != null)

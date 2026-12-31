@@ -21,6 +21,9 @@ import org.l2jmobius.gameserver.custom.phantom.PhantomBuffEngine;
 import org.l2jmobius.gameserver.custom.phantom.PhantomCatacombTask;
 import org.l2jmobius.gameserver.custom.phantom.PhantomCatacombRoute;
 import org.l2jmobius.gameserver.custom.phantom.PhantomConfig;
+import org.l2jmobius.gameserver.custom.phantom.ai.PhantomEpisodeJournal;
+import org.l2jmobius.gameserver.custom.phantom.ai.PhantomLearningEngine;
+import org.l2jmobius.gameserver.custom.phantom.ai.PhantomTacticEvolution;
 import org.l2jmobius.gameserver.custom.phantom.PhantomManager;
 import org.l2jmobius.gameserver.custom.phantom.PhantomTuringGuard;
 import org.l2jmobius.gameserver.custom.phantom.chat.PhantomChat;
@@ -1317,6 +1320,25 @@ public final class PhantomPartyRecruiter
 			}
 		}
 		s.transition(RecruitmentState.ACTIVE, now);
+		if (PhantomConfig.EPISODE_LEARNING_ENABLED && (leader != null) && (leader.getPlayerClass() != null))
+		{
+			final int lvl = leader.getLevel();
+			final int pSize = Math.max(2, s.getMemberIds() != null ? s.getMemberIds().size() : 2);
+			final PhantomEpisodeJournal.EpisodeContext pc = new PhantomEpisodeJournal.EpisodeContext(lvl, PhantomLearningEngine.levelBracket(lvl), leader.getPlayerClass().getId(), PhantomLearningEngine.resolveArchetype(leader), "NG", leader.getBuffCount(), true, "PARTY_LFP", pSize, s.getGoal().name(), s.getTargetName(), s.getTargetName(), "", "DIRECT", "BALANCED", "DAY", pSize);
+			final PhantomEpisodeJournal.EpisodeOutcome po = new PhantomEpisodeJournal.EpisodeOutcome(lvl * 1800.0, lvl * 350.0, 0, 0, 0, Math.max(1000L, now - s.getCreatedMs()), true, "");
+			PhantomEpisodeJournal.getInstance().record(leader.getObjectId(), PhantomEpisodeJournal.EpisodeType.PARTY_SESSION, pc, po, now);
+		}
+	}
+	
+	/** Returns true when evolution favors forming/joining a party over solo farming for this phantom. */
+	public static boolean prefersPartyOverSolo(int phantomId, String archetype, int level, long nowMs)
+	{
+		if (!PhantomConfig.EPISODE_LEARNING_ENABLED)
+		{
+			return true;
+		}
+		final String mode = PhantomTacticEvolution.getInstance().choosePartyMode(phantomId, archetype, level, "ANY", null, nowMs);
+		return !"SOLO".equals(mode);
 	}
 	
 	private void sendRecruitmentShout(RecruitmentSession s, Player leader, long now)

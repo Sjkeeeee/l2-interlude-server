@@ -12,6 +12,8 @@ import org.l2jmobius.gameserver.custom.phantom.PhantomInspector;
 import org.l2jmobius.gameserver.custom.phantom.PhantomManager;
 import org.l2jmobius.gameserver.network.serverpackets.NpcHtmlMessage;
 import org.l2jmobius.gameserver.custom.phantom.PhantomStage;
+import org.l2jmobius.gameserver.custom.phantom.ai.PhantomEpisodeJournal;
+import org.l2jmobius.gameserver.custom.phantom.ai.PhantomTacticEvolution;
 import org.l2jmobius.gameserver.custom.phantom.chat.PhantomChat;
 import org.l2jmobius.gameserver.entity.World;
 import org.l2jmobius.gameserver.entity.actor.Player;
@@ -36,6 +38,7 @@ public class AdminPhantom implements IAdminCommandHandler
 		"admin_phantom_telemetry",
 		"admin_phantom_inspect",
 		"admin_phantom_learning",
+		"admin_phantom_learn",
 		"admin_phantom_mind",
 		"admin_phantom_psychology",
 		"admin_phantom_spawn",
@@ -87,6 +90,10 @@ public class AdminPhantom implements IAdminCommandHandler
 				{
 					sendHtml(activeChar, PhantomInspector.buildLearningHtml());
 				}
+				else if ("learn".equals(sub))
+				{
+					handleLearnCommand(activeChar, st);
+				}
 				else if ("mind".equals(sub) || "psychology".equals(sub))
 				{
 					final Player target = st.hasMoreTokens() ? World.getPlayer(st.nextToken()) : null;
@@ -106,6 +113,11 @@ public class AdminPhantom implements IAdminCommandHandler
 			case "admin_phantom_learning":
 			{
 				sendHtml(activeChar, PhantomInspector.buildLearningHtml());
+				break;
+			}
+			case "admin_phantom_learn":
+			{
+				handleLearnCommand(activeChar, st);
 				break;
 			}
 			case "admin_phantom_mind":
@@ -279,6 +291,44 @@ public class AdminPhantom implements IAdminCommandHandler
 		catch (NumberFormatException e)
 		{
 			return def;
+		}
+	}
+	
+	private static void handleLearnCommand(Player activeChar, StringTokenizer st)
+	{
+		final String action = st.hasMoreTokens() ? st.nextToken().toLowerCase() : "stats";
+		switch (action)
+		{
+			case "stats":
+			{
+				sendHtml(activeChar, PhantomInspector.buildEpisodeLearnStatsHtml());
+				activeChar.sendSysMessage("Phantom Learn: " + PhantomEpisodeJournal.getInstance().stats() + " " + PhantomTacticEvolution.getInstance().stats());
+				break;
+			}
+			case "reset":
+			{
+				PhantomEpisodeJournal.getInstance().reset(true);
+				activeChar.sendSysMessage("Phantom episode journal, rolled-up aggregates, bandit arms, and avoidances have been reset.");
+				break;
+			}
+			case "export":
+			{
+				try
+				{
+					final java.nio.file.Path out = PhantomEpisodeJournal.getInstance().exportToFile(null);
+					activeChar.sendSysMessage("Exported phantom episode journal to " + out.toAbsolutePath() + " (" + PhantomEpisodeJournal.getInstance().stats() + ")");
+				}
+				catch (Exception e)
+				{
+					activeChar.sendSysMessage("Failed to export phantom episode journal: " + e.getMessage());
+				}
+				break;
+			}
+			default:
+			{
+				activeChar.sendSysMessage("Usage: //phantom learn stats | reset | export");
+				break;
+			}
 		}
 	}
 	
