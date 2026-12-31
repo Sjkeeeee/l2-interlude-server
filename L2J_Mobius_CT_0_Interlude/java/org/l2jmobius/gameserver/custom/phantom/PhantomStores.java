@@ -85,8 +85,8 @@ public final class PhantomStores
 		{
 			return false;
 		}
-		// Dot trader rules: stores in the trade towns (Giran, Dion, Gludio, Gludin).
-		if (!PhantomEconomyKb.storeTownAllowed(brain.getHomeTown()))
+		// Dot trader rules: stores mainly in the trade towns (Giran, Dion, Gludio, Gludin); elsewhere at StoreOtherTownPercent.
+		if (!PhantomEconomyKb.storeTownRoll(brain.getHomeTown(), Rnd.get(100)))
 		{
 			return false;
 		}

@@ -67,6 +67,12 @@ public final class PhantomConfig
 	public static int ECONOMY_BUY_PRICE_PERCENT = 80;
 	public static int CRAFT_SHOT_RESERVE = 300;
 	public static int CRAFT_MAX_PER_VISIT = 7;
+	// A dwarf crafter in a party hands its crafted/spare shots to party members who are low (native trade, reserve kept).
+	public static boolean CRAFT_PARTY_SHOT_SHARE_ENABLED = true;
+	// Shots a party member gets from the crafter when it is low (topped up to this count).
+	public static int CRAFT_PARTY_SHOT_TARGET = 200;
+	// Chance (percent) that a phantom opens a private store in a town other than the trade towns (Giran, Dion, Gludio, Gludin).
+	public static int STORE_OTHER_TOWN_PERCENT = 25;
 	// Dot leveling plan (config/phantom/kb/leveling): validated rows only.
 	public static boolean LEVELING_PLAN_ENABLED = true;
 	public static boolean LEVELING_PLAN_SPOTS_ENABLED = true;
@@ -395,6 +401,9 @@ public final class PhantomConfig
 		ECONOMY_BUY_PRICE_PERCENT = Math.max(10, Math.min(100, c.getInt("EconomyBuyPricePercent", 80)));
 		CRAFT_SHOT_RESERVE = Math.max(0, c.getInt("CraftShotReserve", 300));
 		CRAFT_MAX_PER_VISIT = Math.max(1, Math.min(50, c.getInt("CraftMaxPerVisit", 7)));
+		CRAFT_PARTY_SHOT_SHARE_ENABLED = c.getBoolean("CraftPartyShotShareEnabled", true);
+		CRAFT_PARTY_SHOT_TARGET = Math.max(1, c.getInt("CraftPartyShotTarget", 200));
+		STORE_OTHER_TOWN_PERCENT = Math.max(0, Math.min(100, c.getInt("StoreOtherTownPercent", 25)));
 		LEVELING_PLAN_ENABLED = c.getBoolean("LevelingPlanEnabled", true);
 		LEVELING_PLAN_SPOTS_ENABLED = c.getBoolean("LevelingPlanSpotsEnabled", true);
 		LEVELING_PLAN_COMBAT_META_ENABLED = c.getBoolean("LevelingPlanCombatMetaEnabled", true);

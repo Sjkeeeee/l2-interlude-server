@@ -479,12 +479,28 @@ public final class PhantomEconomyKb
 	 */
 	public static boolean storeTownAllowed(String town)
 	{
+		return storeTownChancePercent(town) >= 100;
+	}
+	
+	/**
+	 * Chance (percent) that a store attempt in this town may open a store: 100 in the trade towns (Giran, Dion, Gludio, Gludin),
+	 * {@code StoreOtherTownPercent} in the other towns.
+	 */
+	public static int storeTownChancePercent(String town)
+	{
 		if (!PhantomConfig.CRAFT_ECONOMY_ENABLED || !PhantomConfig.TRADER_BEHAVIOR_ENABLED || (town == null) || town.isBlank())
 		{
-			return true;
+			return 100;
 		}
 		final Set<String> towns = getInstance().traderTowns();
-		return towns.isEmpty() || towns.contains(town.toLowerCase(Locale.ROOT));
+		return (towns.isEmpty() || towns.contains(town.toLowerCase(Locale.ROOT))) ? 100 : PhantomConfig.STORE_OTHER_TOWN_PERCENT;
+	}
+	
+	/** Rolls {@link #storeTownChancePercent(String)} against a 0..99 roll. */
+	public static boolean storeTownRoll(String town, int roll0to99)
+	{
+		final int chance = storeTownChancePercent(town);
+		return (chance >= 100) || (roll0to99 < chance);
 	}
 	
 	/** Materials the trader rules name as in demand (bones, varnish, ore, coal, SOP, CBP). */

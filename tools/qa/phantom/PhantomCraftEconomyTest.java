@@ -156,7 +156,33 @@ public class PhantomCraftEconomyTest
 		final Set<String> towns = g.traderTowns();
 		check("trader towns: giran, dion, gludio, gludin " + towns, towns.containsAll(Set.of("giran", "dion", "gludio", "gludin")) && (towns.size() == 4));
 		check("store allowed in Giran", PhantomEconomyKb.storeTownAllowed("giran"));
-		check("store not allowed in Aden", !PhantomEconomyKb.storeTownAllowed("aden"));
+		check("Aden is not a trade town (lower store chance)", !PhantomEconomyKb.storeTownAllowed("aden"));
+		// Stores outside the trade towns are restored at a lower, configurable chance.
+		PhantomConfig.STORE_OTHER_TOWN_PERCENT = 25;
+		check("trade towns keep 100% store chance", (PhantomEconomyKb.storeTownChancePercent("giran") == 100) && (PhantomEconomyKb.storeTownChancePercent("Gludin") == 100));
+		check("other towns (Aden, Oren, Heine) get StoreOtherTownPercent=25", (PhantomEconomyKb.storeTownChancePercent("aden") == 25) && (PhantomEconomyKb.storeTownChancePercent("oren") == 25) && (PhantomEconomyKb.storeTownChancePercent("heine") == 25));
+		check("other town opens on roll 24, not on 25", PhantomEconomyKb.storeTownRoll("aden", 24) && !PhantomEconomyKb.storeTownRoll("aden", 25));
+		check("trade town opens on any roll", PhantomEconomyKb.storeTownRoll("dion", 99));
+		PhantomConfig.STORE_OTHER_TOWN_PERCENT = 0;
+		check("StoreOtherTownPercent=0 -> no stores outside trade towns", !PhantomEconomyKb.storeTownRoll("aden", 0) && PhantomEconomyKb.storeTownRoll("giran", 0));
+		PhantomConfig.STORE_OTHER_TOWN_PERCENT = 100;
+		check("StoreOtherTownPercent=100 -> stores everywhere", PhantomEconomyKb.storeTownRoll("aden", 99));
+		PhantomConfig.STORE_OTHER_TOWN_PERCENT = 25;
+		final String ini = Files.readString(dist.resolve("config/Custom/Phantom.ini"), StandardCharsets.UTF_8);
+		check("Phantom.ini has StoreOtherTownPercent = 25", ini.matches("(?s).*\nStoreOtherTownPercent\s*=\s*25\s*\n.*"));
+		check("Phantom.ini has CraftPartyShotShareEnabled = True", ini.matches("(?s).*\nCraftPartyShotShareEnabled\s*=\s*True\s*\n.*"));
+		
+		// Party shot sharing rules.
+		check("fighter dwarf crafts soulshots, mage dwarf blessed spiritshots", (PhantomCrafting.shotTable(false)[1] == 1463) && (PhantomCrafting.shotTable(true)[1] == 3948));
+		check("recipes: SS D/C/B = 20/21/22, BSpS D/C/B = 323/324/325", (PhantomCrafting.recipeForShot(1463) == 20) && (PhantomCrafting.recipeForShot(1464) == 21) && (PhantomCrafting.recipeForShot(1465) == 22) && (PhantomCrafting.recipeForShot(3948) == 323) && (PhantomCrafting.recipeForShot(3949) == 324) && (PhantomCrafting.recipeForShot(3950) == 325));
+		check("NG shots have no dwarven recipe", PhantomCrafting.recipeForShot(1835) == 0);
+		check("low threshold = reserve/3 (300 -> 100)", PhantomCrafting.lowThreshold(300) == 100);
+		check("member with 20 SS, crafter has 1000 own SS, reserve 300 -> gives 180 (to target 200)", PhantomCrafting.shareAmount(20, 1000, PhantomCrafting.reserveKept(1463, 1463, 300), 100, 200) == 180);
+		check("crafter keeps its reserve: 350 own SS -> gives only 50", PhantomCrafting.shareAmount(20, 350, 300, 100, 200) == 50);
+		check("crafter at reserve -> gives nothing", PhantomCrafting.shareAmount(20, 300, 300, 100, 200) == 0);
+		check("member not low (150 >= 100) -> nothing", PhantomCrafting.shareAmount(150, 1000, 300, 100, 200) == 0);
+		check("BSpS for a mage member from a fighter crafter: no reserve kept of BSpS", (PhantomCrafting.reserveKept(3948, 1463, 300) == 0) && (PhantomCrafting.shareAmount(0, 150, 0, 100, 200) == 150));
+		check("member with 0 gets at most the spare", PhantomCrafting.shareAmount(0, 80, 0, 100, 200) == 80);
 		check("demanded materials include varnish and animal bone", g.demandedMaterials().containsAll(Set.of(1865, 1872)));
 		final List<Ad> ads = g.tradeAds();
 		final long sell = ads.stream().filter(a -> a.kind() == AdKind.SELL).count();

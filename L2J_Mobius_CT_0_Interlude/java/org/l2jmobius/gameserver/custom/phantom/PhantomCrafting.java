@@ -691,6 +691,17 @@ public final class PhantomCrafting
 			{
 				tryCraft(p, plan);
 			}
+			// Party members short of the other shot type (e.g. mages needing blessed spiritshots from a fighter dwarf):
+			// craft that type too, once the crafter has its own reserve.
+			if (PhantomConfig.CRAFT_PARTY_SHOT_SHARE_ENABLED && (count(p, shotId) >= PhantomConfig.CRAFT_SHOT_RESERVE))
+			{
+				final int need = partyShotNeeded(p);
+				if ((need > 0) && (need != shotId))
+				{
+					tryCraft(p, new Plan(Goal.SHOTS_PARTY, recipeForShot(need), need, 1));
+				}
+			}
+			sharePartyShots(p);
 		}
 		catch (Exception e)
 		{
@@ -731,6 +742,205 @@ public final class PhantomCrafting
 		}
 	}
 	
+	
+	// ------------------------------------------------------------------
+	// Party shot sharing
+	// ------------------------------------------------------------------
+	
+	public static final AtomicLong PARTY_SHOTS_TRADED = new AtomicLong();
+	public static final AtomicLong PARTY_SHOT_TRADES = new AtomicLong();
+	private static final Map<Integer, Long> LAST_SHARE = new ConcurrentHashMap<>();
+	
+	/** Shot kind a class uses: soulshots for fighters, blessed spiritshots for mages (what the phantom supply logic buys). */
+	public static int[] shotTable(boolean mage)
+	{
+		return mage ? PhantomGear.BLESSED_SPIRITSHOTS : PhantomGear.SOULSHOTS;
+	}
+	
+	/** Dwarven recipe for a shot item, or 0 when it is not a craftable D/C/B shot. */
+	public static int recipeForShot(int shotId)
+	{
+		for (int g = 1; g <= 3; g++)
+		{
+			if (PhantomGear.SOULSHOTS[g] == shotId)
+			{
+				return SOULSHOT_RECIPES[g];
+			}
+			if (PhantomGear.BLESSED_SPIRITSHOTS[g] == shotId)
+			{
+				return BLESSED_SPIRITSHOT_RECIPES[g];
+			}
+		}
+		return 0;
+	}
+	
+	/** A party member is low when it has less than a third of the crafter reserve (at least 1) of its own shots. */
+	public static int lowThreshold(int reserve)
+	{
+		return Math.max(1, reserve / 3);
+	}
+	
+	/**
+	 * How many shots the crafter hands to one member (pure rule, unit-tested).
+	 * @param memberShots shots of its own grade/type the member has
+	 * @param crafterShots shots of that id the crafter has
+	 * @param reserveKept shots of that id the crafter keeps (its reserve when it uses the same shot itself, else 0)
+	 * @param lowBelow member is low below this count
+	 * @param target member is topped up to this count
+	 */
+	public static int shareAmount(int memberShots, int crafterShots, int reserveKept, int lowBelow, int target)
+	{
+		if (memberShots >= lowBelow)
+		{
+			return 0;
+		}
+		final int spare = Math.max(0, crafterShots - Math.max(0, reserveKept));
+		return Math.max(0, Math.min(spare, target - memberShots));
+	}
+	
+	/** Reserve the crafter keeps of a shot id: its own reserve for the shot it uses itself, nothing for other shots. */
+	public static int reserveKept(int shotId, int ownShotId, int reserve)
+	{
+		return (shotId == ownShotId) ? reserve : 0;
+	}
+	
+	private static int ownShot(Player p)
+	{
+		final int g = gradeIndex(p);
+		return mystic(p) ? PhantomGear.BLESSED_SPIRITSHOTS[g] : PhantomGear.SOULSHOTS[g];
+	}
+	
+	private static int memberShot(Player m)
+	{
+		final int s = PhantomBuffEngine.expectedShot(m);
+		if (s > 0)
+		{
+			return s;
+		}
+		final int g = gradeIndex(m);
+		return mystic(m) ? PhantomGear.BLESSED_SPIRITSHOTS[g] : PhantomGear.SOULSHOTS[g];
+	}
+	
+	/**
+	 * Hands crafted or spare shots to party members that are low, each member getting the shot of its own grade and type.
+	 * The transfer goes through the native player trade ({@link Player#startTrade}, trade list, both sides confirm), so no item
+	 * is created; the crafter keeps its reserve of its own shots.
+	 * @return shots handed over
+	 */
+	public static int sharePartyShots(Player p)
+	{
+		int given = 0;
+		try
+		{
+			if (!enabled() || !PhantomConfig.CRAFT_PARTY_SHOT_SHARE_ENABLED || !isCrafter(p) || p.isDead() || p.isInStoreMode() || (p.getParty() == null) || p.isInCombat())
+			{
+				return 0;
+			}
+			final long now = System.currentTimeMillis();
+			final Long last = LAST_SHARE.get(p.getObjectId());
+			if ((last != null) && ((now - last) < 5_000L))
+			{
+				return 0;
+			}
+			LAST_SHARE.put(p.getObjectId(), now);
+			final int own = ownShot(p);
+			final int low = lowThreshold(PhantomConfig.CRAFT_SHOT_RESERVE);
+			for (Player m : p.getParty().getMembers())
+			{
+				if ((m == p) || (m == null) || !PhantomManager.isPhantom(m) || m.isDead() || m.isInStoreMode() || (m.getActiveTradeList() != null) || (p.calculateDistance3D(m) > 150))
+				{
+					continue;
+				}
+				final int shot = memberShot(m);
+				final int n = shareAmount(count(m, shot), count(p, shot), reserveKept(shot, own, PhantomConfig.CRAFT_SHOT_RESERVE), low, Math.max(low, PhantomConfig.CRAFT_PARTY_SHOT_TARGET));
+				if ((n > 0) && tradeShots(p, m, shot, n))
+				{
+					given += n;
+					if (!m.getAutoSoulShot().contains(shot))
+					{
+						m.addAutoSoulShot(shot);
+					}
+				}
+			}
+		}
+		catch (Exception e)
+		{
+			LOGGER.warning("Phantom crafting: party shot share: " + e);
+		}
+		return given;
+	}
+	
+	/** Native trade of {@code n} shots from one phantom to another: open trade, put the shots in, both confirm. */
+	static boolean tradeShots(Player from, Player to, int shotId, int n)
+	{
+		if ((from.getActiveTradeList() != null) || (to.getActiveTradeList() != null) || (n <= 0))
+		{
+			return false;
+		}
+		final Item item = from.getInventory().getItemByItemId(shotId);
+		if ((item == null) || (item.getCount() < n))
+		{
+			return false;
+		}
+		final int before = count(to, shotId);
+		try
+		{
+			from.startTrade(to);
+			final TradeList list = from.getActiveTradeList();
+			if ((list == null) || (list.addItem(item.getObjectId(), n) == null))
+			{
+				return false;
+			}
+			list.confirm();
+			final TradeList other = to.getActiveTradeList();
+			if (other == null)
+			{
+				return false;
+			}
+			other.confirm();
+		}
+		finally
+		{
+			if (from.getActiveTradeList() != null)
+			{
+				from.cancelActiveTrade();
+			}
+			if (to.getActiveTradeList() != null)
+			{
+				to.cancelActiveTrade();
+			}
+		}
+		final int moved = count(to, shotId) - before;
+		if (moved > 0)
+		{
+			PARTY_SHOTS_TRADED.addAndGet(moved);
+			PARTY_SHOT_TRADES.incrementAndGet();
+		}
+		return moved > 0;
+	}
+	
+	/** Shot a party member is low on and the crafter should craft for the party, or 0. */
+	private static int partyShotNeeded(Player p)
+	{
+		if (p.getParty() == null)
+		{
+			return 0;
+		}
+		final int low = lowThreshold(PhantomConfig.CRAFT_SHOT_RESERVE);
+		for (Player m : p.getParty().getMembers())
+		{
+			if ((m == p) || (m == null))
+			{
+				continue;
+			}
+			final int shot = memberShot(m);
+			if ((recipeForShot(shot) > 0) && (count(m, shot) < low) && (count(p, shot) < (PhantomConfig.CRAFT_PARTY_SHOT_TARGET + reserveKept(shot, ownShot(p), PhantomConfig.CRAFT_SHOT_RESERVE))))
+			{
+				return shot;
+			}
+		}
+		return 0;
+	}
 	/** Materials this crafter still needs (kept when selling loot). */
 	public static boolean keepMaterial(Player p, int itemId)
 	{
@@ -744,6 +954,6 @@ public final class PhantomCrafting
 	
 	public static String stats()
 	{
-		return "craft[learnedItem=" + RECIPES_LEARNED_FROM_ITEM.get() + " boughtRecipes=" + RECIPES_BOUGHT.get() + " attempts=" + CRAFT_ATTEMPTS.get() + " success=" + CRAFT_SUCCESS.get() + " quest=" + QUEST_CRAFTS.get() + " matsNpc=" + MATERIALS_BOUGHT_NPC.get() + " matsStores=" + MATERIALS_BOUGHT_STORES.get() + " crystallized=" + CRYSTALLIZED.get() + "]";
+		return "craft[learnedItem=" + RECIPES_LEARNED_FROM_ITEM.get() + " boughtRecipes=" + RECIPES_BOUGHT.get() + " attempts=" + CRAFT_ATTEMPTS.get() + " success=" + CRAFT_SUCCESS.get() + " quest=" + QUEST_CRAFTS.get() + " matsNpc=" + MATERIALS_BOUGHT_NPC.get() + " matsStores=" + MATERIALS_BOUGHT_STORES.get() + " crystallized=" + CRYSTALLIZED.get() + " partyShotTrades=" + PARTY_SHOT_TRADES.get() + " partyShotsTraded=" + PARTY_SHOTS_TRADED.get() + "]";
 	}
 }
