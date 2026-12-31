@@ -115,6 +115,7 @@ public class PhantomBrain
 	private Location _teleportTo;
 	private long _teleportAt;
 	private long _noPreySince;
+	private int _emptySpotSwitches;
 	private long _lastAttackOrder;
 	private int _travelFails;
 	/** Places checked recently while looking for monsters (cell -> until). */
@@ -3301,6 +3302,7 @@ public class PhantomBrain
 	
 	private void setTarget(Monster mob, long now)
 	{
+		_emptySpotSwitches = 0;
 		_target = mob;
 		_targetSince = now;
 		_targetHp = mob.getCurrentHp();
@@ -3587,15 +3589,31 @@ public class PhantomBrain
 		final int level = _player.getLevel();
 		if ((now - _noPreySince) > Rnd.get(25_000, 45_000))
 		{
-			// Area empty (or we outlevelled it): next spot nearby, without going to town.
+			// Area empty (or we outlevelled it): next spot nearby, or escape to a remote hunting zone via Gatekeeper after 2 empty switches.
 			_noPreySince = 0;
+			_emptySpotSwitches++;
 			PhantomManager.getInstance().leaveSpot(this);
 			final PhantomSpots.Spot old = _spot;
 			_spot = null;
+			if (_emptySpotSwitches >= 2)
+			{
+				_emptySpotSwitches = 0;
+				final PhantomSpots.Spot remote = PhantomSpots.pickRemote(_homeTown, level, PhantomGear.archetype(_player), _player.getX(), _player.getY(), 0);
+				if ((remote != null) && PhantomManager.getInstance().joinSpot(this, remote, level < 10 ? PhantomConfig.NEWBIE_SPOT_MAX_PHANTOMS : PhantomConfig.SPOT_MAX_PHANTOMS))
+				{
+					_spot = remote;
+				}
+				else
+				{
+					_spot = old;
+				}
+				startReturn(now);
+				return;
+			}
 			for (int i = 1; (i < 5) && (_spot == null); i++)
 			{
 				final PhantomSpots.Spot s = PhantomSpots.pickNear(_homeTown, level, PhantomGear.archetype(_player), _player.getX(), _player.getY(), _player.getZ(), i);
-				if ((s != null) && PhantomManager.getInstance().joinSpot(this, s, level < 10 ? PhantomConfig.NEWBIE_SPOT_MAX_PHANTOMS : PhantomConfig.SPOT_MAX_PHANTOMS))
+				if ((s != null) && ((old == null) || (Math.hypot(s.anchor().getX() - old.anchor().getX(), s.anchor().getY() - old.anchor().getY()) > 900)) && PhantomManager.getInstance().joinSpot(this, s, level < 10 ? PhantomConfig.NEWBIE_SPOT_MAX_PHANTOMS : PhantomConfig.SPOT_MAX_PHANTOMS))
 				{
 					_spot = s;
 				}

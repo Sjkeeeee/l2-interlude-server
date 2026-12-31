@@ -269,6 +269,21 @@ public final class PhantomSpots
 		}
 		return spot;
 	}
+
+	/** Pick a remote hunting zone (route -> nearestZone -> pick), skipping local() pockets. */
+	public static Spot pickRemote(String town, int level, String archetype, int x, int y, int attempt)
+	{
+		Spot spot = route(town, level, attempt);
+		if (spot == null)
+		{
+			spot = nearestZone(level, archetype, x, y, 30000, attempt);
+		}
+		if (spot == null)
+		{
+			spot = pick(level, archetype);
+		}
+		return spot;
+	}
 	
 	/** A zone of the home village's levelling route (routes.tsv) for the level. */
 	private static Spot route(String town, int level, int attempt)
@@ -351,7 +366,11 @@ public final class PhantomSpots
 				final long dy = mob.getY() - y;
 				if (((dx * dx) + (dy * dy)) <= r2)
 				{
-					return true;
+					final boolean inPeace = org.l2jmobius.gameserver.managers.ZoneManager.getInstance().getZones(mob.getX(), mob.getY(), mob.getZ()).stream().anyMatch(zo -> zo instanceof org.l2jmobius.gameserver.entity.zone.type.PeaceZone);
+					if (!inPeace && org.l2jmobius.gameserver.geoengine.GeoEngine.getInstance().canSeeTarget(x, y, z, mob.getX(), mob.getY(), mob.getZ()) && org.l2jmobius.gameserver.geoengine.GeoEngine.getInstance().canMoveToTarget(x, y, z, mob.getX(), mob.getY(), mob.getZ(), 0))
+					{
+						return true;
+					}
 				}
 			}
 		}
