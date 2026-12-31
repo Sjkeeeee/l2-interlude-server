@@ -233,7 +233,7 @@ public final class PhantomPhase12PsychologyTest
 		final String ini = Files.readString(Path.of("L2J_Mobius_CT_0_Interlude/dist/game/config/Custom/Phantom.ini"), StandardCharsets.UTF_8);
 		check("Phantom.ini enables PsychologyEnabled = True", ini.contains("PsychologyEnabled = True"), "missing PsychologyEnabled");
 		check("Phantom.ini preserves Enabled = True & AutoSpawnCount = 60", ini.contains("Enabled = True") && ini.contains("AutoSpawnCount = 60"), "default-ON invariant");
-		check("Phantom.ini preserves StrictX1Economy = True & PopulationPreset = stage_living", ini.contains("StrictX1Economy = True") && ini.contains("PopulationPreset = stage_living"), "x1/stage_living invariant");
+		check("Phantom.ini preserves StrictX1Economy = True & PopulationPreset = starter", ini.contains("StrictX1Economy = True") && ini.contains("PopulationPreset = starter"), "x1/starter invariant");
 		check("Phantom.ini preserves PoliticsAllowWarOnLiveClans = False & ChatBrain = template", ini.contains("PoliticsAllowWarOnLiveClans = False") && ini.contains("ChatBrain = template"), "safety invariant");
 		
 		System.out.println("============================================================");

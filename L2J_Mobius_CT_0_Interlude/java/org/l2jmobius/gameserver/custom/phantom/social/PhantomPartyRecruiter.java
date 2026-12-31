@@ -17,6 +17,7 @@ import java.util.concurrent.atomic.AtomicLong;
 
 import org.l2jmobius.commons.util.Rnd;
 import org.l2jmobius.gameserver.custom.phantom.PhantomBrain;
+import org.l2jmobius.gameserver.custom.phantom.PhantomBuffEngine;
 import org.l2jmobius.gameserver.custom.phantom.PhantomCatacombTask;
 import org.l2jmobius.gameserver.custom.phantom.PhantomBrandedRoute;
 import org.l2jmobius.gameserver.custom.phantom.PhantomConfig;
@@ -62,7 +63,9 @@ public final class PhantomPartyRecruiter
 	public enum RecruitmentGoal
 	{
 		RAID_BOSS,
-		CATACOMB_TRAIN
+		CATACOMB_TRAIN,
+		/** Levelling party gathered by a phantom looking for a buffer (LFP). */
+		LEVELING
 	}
 	
 	public enum RecruitmentState
@@ -365,6 +368,11 @@ public final class PhantomPartyRecruiter
 		public synchronized boolean hasCoreComposition()
 		{
 			final boolean hasHealer = _filledRoles.getOrDefault(PartyRole.HEALER, 0) >= 1;
+		if (_goal == RecruitmentGoal.LEVELING)
+		{
+			// A levelling party is viable as soon as it has a buffer.
+			return (_memberIds.size() >= 2) && (_filledRoles.getOrDefault(PartyRole.BUFFER, 0) >= 1);
+		}
 			if (_goal == RecruitmentGoal.RAID_BOSS)
 			{
 				final boolean hasTank = _filledRoles.getOrDefault(PartyRole.TANK, 0) >= 1;
@@ -419,6 +427,15 @@ public final class PhantomPartyRecruiter
 		return slots;
 	}
 	
+	/** Levelling LFP party: 1 buffer and up to 3 DD/tank. */
+	public static Map<PartyRole, Integer> defaultLevelingSlots()
+	{
+		final Map<PartyRole, Integer> slots = new EnumMap<>(PartyRole.class);
+		slots.put(PartyRole.BUFFER, 1);
+		slots.put(PartyRole.DD, 3);
+		return slots;
+	}
+
 	/** Default role template for a Catacomb AoE Train party (1 Puller, 1 Healer, 1 Buffer, 2 DD). */
 	public static Map<PartyRole, Integer> defaultCatacombSlots()
 	{
@@ -575,6 +592,14 @@ public final class PhantomPartyRecruiter
 		{
 			roles.append(russian ? "+дд" : "+dd");
 		}
+		if (session.getGoal() == RecruitmentGoal.LEVELING)
+		{
+			if (russian)
+			{
+				return "LFP " + session.getLeaderLevel() + "+ кач, нужны " + roles + ", пишите + в чат!";
+			}
+			return "LFP " + session.getLeaderLevel() + "+ leveling party: need " + roles + ", type +";
+		}
 		if (session.getGoal() == RecruitmentGoal.RAID_BOSS)
 		{
 			if (russian)
@@ -616,7 +641,7 @@ public final class PhantomPartyRecruiter
 	/** Creates a recruitment session directly (used by both live logic and unit tests). */
 	public RecruitmentSession openSession(RecruitmentGoal goal, int leaderId, String leaderName, int leaderLevel, PartyRole leaderRole, String targetName, int targetLevel, BossCandidate boss, Location targetLocation, long nowMs)
 	{
-		final Map<PartyRole, Integer> slots = (goal == RecruitmentGoal.RAID_BOSS) ? defaultRaidSlots() : defaultCatacombSlots();
+		final Map<PartyRole, Integer> slots = (goal == RecruitmentGoal.RAID_BOSS) ? defaultRaidSlots() : (goal == RecruitmentGoal.LEVELING) ? defaultLevelingSlots() : defaultCatacombSlots();
 		final RecruitmentSession session = new RecruitmentSession(_nextSessionId.getAndIncrement(), goal, leaderId, leaderName, leaderLevel, leaderRole, targetName, targetLevel, boss, targetLocation, slots, nowMs);
 		_sessions.put(session.getSessionId(), session);
 		sessionsOpened.incrementAndGet();
@@ -975,6 +1000,28 @@ public final class PhantomPartyRecruiter
 				s.removeMemberInternal(memberId);
 			}
 		}
+		// Levelling LFP: phantoms that are already in the leader's real party (e.g. a buffer paired by the buff engine,
+		// which makes them no longer "free" for recruitment) count as session members, so the session can launch.
+		if ((s.getGoal() == RecruitmentGoal.LEVELING) && (party != null) && (leader != null) && party.isLeader(leader))
+		{
+			for (Player m : party.getMembers())
+			{
+				if ((m == null) || (m == leader) || !m.isOnline() || m.isDead() || !PhantomManager.isPhantom(m) || s.hasMember(m.getObjectId()))
+				{
+					continue;
+				}
+				PartyRole role = classifyRole(m.getPlayerClass(), s.getGoal());
+				if ((role == PartyRole.BUFFER) && !((PhantomBuffEngine.isBufferClass(m.getPlayerClass())) && (m.getLevel() >= 20)))
+				{
+					role = PartyRole.DD;
+				}
+				if (role != PartyRole.BUFFER)
+				{
+					role = PartyRole.DD;
+				}
+				s.addMemberInternal(m.getObjectId(), role, false);
+			}
+		}
 	}
 	
 	/** Periodic supervisor tick wired into {@link PhantomManager}. */
@@ -1119,7 +1166,30 @@ public final class PhantomPartyRecruiter
 			{
 				continue;
 			}
-			final PartyRole role = classifyRole(cand.getPlayerClass(), s.getGoal());
+			PartyRole role = classifyRole(cand.getPlayerClass(), s.getGoal());
+			if (s.getGoal() == RecruitmentGoal.LEVELING)
+			{
+				if (PhantomBuffEngine.isCompanion(cand) || b.isMerchant())
+				{
+					continue;
+				}
+				final boolean canBuff = PhantomBuffEngine.isBufferClass(cand.getPlayerClass()) && (cand.getLevel() >= 20);
+				if (role == PartyRole.BUFFER)
+				{
+					if (!canBuff)
+					{
+						continue;
+					}
+				}
+				else if (s.missingCountFor(PartyRole.BUFFER) > 0)
+				{
+					continue; // buffer first
+				}
+				else if (role != PartyRole.BUFFER)
+				{
+					role = PartyRole.DD;
+				}
+			}
 			if (!s.needsRole(role))
 			{
 				continue;
@@ -1144,6 +1214,10 @@ public final class PhantomPartyRecruiter
 					if (s.getGoal() == RecruitmentGoal.CATACOMB_TRAIN)
 					{
 						b.followLeader(leader, now + 5 * 60_000L);
+					}
+					else if (s.getGoal() == RecruitmentGoal.LEVELING)
+					{
+						b.followLeader(leader, Long.MAX_VALUE);
 					}
 					if (PhantomConfig.RELATIONSHIP_ENABLED)
 					{
@@ -1174,6 +1248,22 @@ public final class PhantomPartyRecruiter
 				s.transition(RecruitmentState.CANCELLED, now);
 				sessionsCancelled.incrementAndGet();
 				return;
+			}
+		}
+		if (s.getGoal() == RecruitmentGoal.LEVELING)
+		{
+			// Levelling party: the leader keeps farming with its followers; the buff engine pairs the buffer.
+			final Party party = (leader != null) ? leader.getParty() : null;
+			if (party != null)
+			{
+				for (Player m : party.getMembers())
+				{
+					final PhantomBrain mb = (m != leader) ? PhantomManager.getInstance().getBrain(m) : null;
+					if (mb != null)
+					{
+						mb.followLeader(leader, Long.MAX_VALUE);
+					}
+				}
 			}
 		}
 		s.transition(RecruitmentState.LAUNCHING, now);
@@ -1275,5 +1365,42 @@ public final class PhantomPartyRecruiter
 	private static class SingletonHolder
 	{
 		protected static final PhantomPartyRecruiter INSTANCE = new PhantomPartyRecruiter();
+	}
+
+	/** Opens (or returns the existing) levelling LFP session for a phantom that needs a buffer. */
+	public RecruitmentSession openLevelingSession(Player leader, long nowMs)
+	{
+		if (!PhantomConfig.DYNAMIC_LFP_ENABLED || (leader == null) || !leader.isOnline() || leader.isDead() || leader.isInParty())
+		{
+			return null;
+		}
+		for (RecruitmentSession existing : _sessions.values())
+		{
+			if ((existing.getLeaderId() == leader.getObjectId()) && (existing.getState() != RecruitmentState.CANCELLED))
+			{
+				return existing;
+			}
+		}
+		if (_sessions.size() >= Math.max(1, PhantomConfig.DYNAMIC_LFP_MAX_OPEN))
+		{
+			return null;
+		}
+		final RecruitmentSession session = new RecruitmentSession(_nextSessionId.getAndIncrement(), RecruitmentGoal.LEVELING, leader.getObjectId(), leader.getName(), leader.getLevel(), classifyRole(leader.getPlayerClass(), RecruitmentGoal.LEVELING), "levelling", leader.getLevel(), null, leader.getLocation(), defaultLevelingSlots(), nowMs);
+		_sessions.put(session.getSessionId(), session);
+		sessionsOpened.incrementAndGet();
+		return session;
+	}
+
+	/** @return true if the player leads or belongs to a live levelling LFP session. */
+	public boolean isInLevelingSession(int objectId)
+	{
+		for (RecruitmentSession s : _sessions.values())
+		{
+			if ((s.getGoal() == RecruitmentGoal.LEVELING) && (s.getState() != RecruitmentState.CANCELLED) && s.hasMember(objectId))
+			{
+				return true;
+			}
+		}
+		return false;
 	}
 }

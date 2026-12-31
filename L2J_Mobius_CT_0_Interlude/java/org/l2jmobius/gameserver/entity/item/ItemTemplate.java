@@ -618,6 +618,22 @@ public abstract class ItemTemplate extends ListenersContainer
 	 * @param creature : Creature pointing out the player
 	 * @return the list of functions
 	 */
+	/** @return the template's base value for a stat, without enchantments. */
+	public double getBaseStat(org.l2jmobius.gameserver.mechanics.stats.Stat stat)
+	{
+		if (_funcTemplates != null)
+		{
+			for (FuncTemplate t : _funcTemplates)
+			{
+				if (t.getStat() == stat)
+				{
+					return t.getValue();
+				}
+			}
+		}
+		return 0;
+	}
+
 	public List<AbstractFunction> getStatFuncs(Item item, Creature creature)
 	{
 		if ((_funcTemplates == null) || _funcTemplates.isEmpty())

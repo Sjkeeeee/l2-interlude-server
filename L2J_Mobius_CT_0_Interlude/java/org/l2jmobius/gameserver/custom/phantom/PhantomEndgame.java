@@ -718,6 +718,12 @@ public final class PhantomEndgame
 				}
 			}
 			final boolean mainTank = p == g.tank();
+			// Full buff set is mandatory before engaging a raid/epic: hold the pull while a member is unbuffed (buffers keep casting).
+			if ((g.engageAt > 0) && (now >= g.engageAt) && (now < (g.engageAt + 90_000L)) && !org.l2jmobius.gameserver.custom.phantom.PhantomBuffEngine.getInstance().raidBuffsReady(p))
+			{
+				org.l2jmobius.gameserver.custom.phantom.PhantomBuffEngine.getInstance().tickPartyBuffs(p, now);
+				return true;
+			}
 			if ((now < g.engageAt) && !mainTank && (b.attackerMob() == null))
 			{
 				return true;

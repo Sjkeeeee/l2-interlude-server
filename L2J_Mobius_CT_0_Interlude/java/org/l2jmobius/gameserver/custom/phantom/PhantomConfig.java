@@ -40,6 +40,23 @@ public final class PhantomConfig
 	public static final Map<org.l2jmobius.gameserver.entity.actor.enums.creature.Race, Integer> RACE_WEIGHTS = new LinkedHashMap<>();
 	public static int MYSTIC_PERCENT;
 	public static int GUIDE_VISIT_PERCENT;
+	// Buff system.
+	public static boolean BUFF_SYSTEM_ENABLED = true;
+	public static boolean NEWBIE_HELPER_BUFFS_ENABLED = true;
+	public static boolean NEWBIE_HELPER_TREAT_PHANTOMS_AS_NOVICES = true;
+	public static boolean SELF_BUFFS_ENABLED = true;
+	public static boolean PARTY_BUFFS_ENABLED = true;
+	public static boolean BUFF_POTIONS_ENABLED = true;
+	public static int BUFF_REFRESH_SECONDS = 120;
+	public static int BUFF_TOWN_RADIUS = 3000;
+	public static int BUFF_POTION_STOCK = 3;
+	public static long BUFF_POTION_RESERVE_ADENA = 2000;
+	public static boolean NEVER_FIGHT_UNBUFFED = true;
+	public static boolean BUFFER_PAIRING_ENABLED = true;
+	public static boolean BUFFER_ALTS_ENABLED = true;
+	public static boolean BUFFER_ALTS_COUNT_TOWARD_POPULATION = true;
+	public static boolean BUFFER_LFP_ENABLED = true;
+	public static int BUFFER_ALT_CREATE_LEVEL = 15;
 	public static int MAIN_TOWN_LEVEL;
 	public static int WALK_MAX_DISTANCE;
 	public static int NEWBIE_SPOT_MAX_PHANTOMS;
@@ -53,6 +70,9 @@ public final class PhantomConfig
 	public static int TOWN_RADIUS;
 	public static int TOWN_MIN_SEC;
 	public static int TOWN_MAX_SEC;
+	public static int TOWN_PAUSE_MIN_SEC = 5;
+	public static int TOWN_PAUSE_MAX_SEC = 15;
+	public static int TOWN_TRIP_MAX_SEC = 180;
 	public static int FARM_MIN_MINUTES;
 	public static int FARM_MAX_MINUTES;
 	public static int FARM_RADIUS;
@@ -223,7 +243,33 @@ public final class PhantomConfig
 	public static int UTILITY_COMMITMENT_SEC = 90;
 	public static boolean TACTICAL_PVP_FOCUS_ENABLED = true;
 	public static boolean SPOT_INTELLIGENCE_ENABLED = true;
-	public static String POPULATION_PRESET = "stage_living";
+	public static String POPULATION_PRESET = "starter";
+	public static boolean REAL_CLASS_QUESTS_ENABLED = true;
+
+	// Side quests: newbie shot quests (lv6, lv9-12) and repeatable village adena quests (lv21-30).
+	public static boolean SIDE_QUESTS_ENABLED = true;
+	public static final java.util.Map<Integer, Boolean> SIDE_QUEST_TOGGLES = new java.util.HashMap<>();
+	public static int SIDE_QUEST_ADENA_MIN_LEVEL = 21;
+	public static int SIDE_QUEST_ADENA_MAX_LEVEL = 30;
+	public static long SIDE_QUEST_ADENA_LOW_ADENA = 20000;
+	public static int SIDE_QUEST_ADENA_INTERVAL_MIN = 40;
+	public static int SIDE_QUEST_ADENA_TURNINS_PER_SESSION = 3;
+	public static int SIDE_QUEST_ADENA_COOLDOWN_MIN = 20;
+	
+	public static boolean NEWBIE_COUPONS_ENABLED = true;
+	public static boolean SHADOW_WEAPONS_ENABLED = true;
+
+	/** Q317 and Q324 are optional fallbacks; both races already have their lv21 one-time adena quest. */
+	public static boolean sideQuestDefault(int questId)
+	{
+		return (questId != 317) && (questId != 324);
+	}
+	
+	public static boolean sideQuestEnabled(int questId)
+	{
+		final Boolean b = SIDE_QUEST_TOGGLES.get(questId);
+		return (b == null) ? sideQuestDefault(questId) : b.booleanValue();
+	}
 	
 	// Phase 7: Action-driven chat, live /trade negotiation & 3D spatial choreography.
 	public static boolean CHAT_ACTIONS_ENABLED = true;
@@ -302,6 +348,22 @@ public final class PhantomConfig
 		}
 		MYSTIC_PERCENT = c.getInt("MysticPercent", 40);
 		GUIDE_VISIT_PERCENT = c.getInt("NewbieGuidePercent", 35);
+		BUFF_SYSTEM_ENABLED = c.getBoolean("BuffSystemEnabled", true);
+		NEWBIE_HELPER_BUFFS_ENABLED = c.getBoolean("NewbieHelperBuffsEnabled", true);
+		NEWBIE_HELPER_TREAT_PHANTOMS_AS_NOVICES = c.getBoolean("NewbieHelperTreatPhantomsAsNovices", true);
+		SELF_BUFFS_ENABLED = c.getBoolean("SelfBuffsEnabled", true);
+		PARTY_BUFFS_ENABLED = c.getBoolean("PartyBuffsEnabled", true);
+		BUFF_POTIONS_ENABLED = c.getBoolean("BuffPotionsEnabled", true);
+		BUFF_REFRESH_SECONDS = c.getInt("BuffRefreshSeconds", 120);
+		BUFF_TOWN_RADIUS = c.getInt("BuffTownRadius", 3000);
+		BUFF_POTION_STOCK = c.getInt("BuffPotionStock", 3);
+		BUFF_POTION_RESERVE_ADENA = c.getLong("BuffPotionReserveAdena", 2000);
+		NEVER_FIGHT_UNBUFFED = c.getBoolean("NeverFightUnbuffed", true);
+		BUFFER_PAIRING_ENABLED = c.getBoolean("BufferPairingEnabled", true);
+		BUFFER_ALTS_ENABLED = c.getBoolean("BufferAltsEnabled", true);
+		BUFFER_ALTS_COUNT_TOWARD_POPULATION = c.getBoolean("BufferAltsCountTowardPopulation", true);
+		BUFFER_LFP_ENABLED = c.getBoolean("BufferLfpEnabled", true);
+		BUFFER_ALT_CREATE_LEVEL = c.getInt("BufferAltCreateLevel", 15);
 		MAIN_TOWN_LEVEL = c.getInt("MainTownLevel", 20);
 		WALK_MAX_DISTANCE = c.getInt("WalkMaxDistance", 9000);
 		NEWBIE_SPOT_MAX_PHANTOMS = c.getInt("NewbieSpotMaxPhantoms", 10);
@@ -314,6 +376,9 @@ public final class PhantomConfig
 		TOWN_RADIUS = c.getInt("TownRadius", 700);
 		TOWN_MIN_SEC = c.getInt("TownMinSec", 30);
 		TOWN_MAX_SEC = Math.max(TOWN_MIN_SEC + 1, c.getInt("TownMaxSec", 150));
+		TOWN_PAUSE_MIN_SEC = Math.max(1, c.getInt("TownPauseMinSec", 5));
+		TOWN_PAUSE_MAX_SEC = Math.max(TOWN_PAUSE_MIN_SEC, Math.min(30, c.getInt("TownPauseMaxSec", 15)));
+		TOWN_TRIP_MAX_SEC = Math.max(60, c.getInt("TownTripMaxSec", 180));
 		FARM_MIN_MINUTES = c.getInt("FarmMinMinutes", 15);
 		FARM_MAX_MINUTES = Math.max(FARM_MIN_MINUTES + 1, c.getInt("FarmMaxMinutes", 45));
 		FARM_RADIUS = c.getInt("FarmRadius", 1400);
@@ -547,7 +612,22 @@ public final class PhantomConfig
 		UTILITY_COMMITMENT_SEC = Math.max(15, c.getInt("UtilityCommitmentSec", 90));
 		TACTICAL_PVP_FOCUS_ENABLED = c.getBoolean("TacticalPvpFocusEnabled", true);
 		SPOT_INTELLIGENCE_ENABLED = c.getBoolean("SpotIntelligenceEnabled", true);
-		POPULATION_PRESET = c.getString("PopulationPreset", "stage_living").trim().toLowerCase();
+		POPULATION_PRESET = c.getString("PopulationPreset", "starter").trim().toLowerCase();
+		REAL_CLASS_QUESTS_ENABLED = c.getBoolean("RealClassQuestsEnabled", true);
+		SIDE_QUESTS_ENABLED = c.getBoolean("SideQuestsEnabled", true);
+		NEWBIE_COUPONS_ENABLED = c.getBoolean("NewbieCouponsEnabled", true);
+		SHADOW_WEAPONS_ENABLED = c.getBoolean("ShadowWeaponsEnabled", true);
+		SIDE_QUEST_TOGGLES.clear();
+		for (int qid : new int[] { 257, 260, 265, 273, 293, 101, 102, 103, 104, 105, 106, 107, 108, 164, 170, 317, 324 })
+		{
+			SIDE_QUEST_TOGGLES.put(qid, c.getBoolean("SideQuest" + qid + "Enabled", sideQuestDefault(qid)));
+		}
+		SIDE_QUEST_ADENA_MIN_LEVEL = c.getInt("SideQuestAdenaMinLevel", 21);
+		SIDE_QUEST_ADENA_MAX_LEVEL = c.getInt("SideQuestAdenaMaxLevel", 30);
+		SIDE_QUEST_ADENA_LOW_ADENA = c.getLong("SideQuestAdenaLowAdena", 20000L);
+		SIDE_QUEST_ADENA_INTERVAL_MIN = Math.max(1, c.getInt("SideQuestAdenaIntervalMin", 40));
+		SIDE_QUEST_ADENA_TURNINS_PER_SESSION = Math.max(1, c.getInt("SideQuestAdenaTurnInsPerSession", 3));
+		SIDE_QUEST_ADENA_COOLDOWN_MIN = Math.max(0, c.getInt("SideQuestAdenaCooldownMin", 20));
 		CHAT_ACTIONS_ENABLED = c.getBoolean("ChatActionsEnabled", true);
 		TRADE_NEGOTIATOR_ENABLED = c.getBoolean("TradeNegotiatorEnabled", true);
 		TRADE_NEGOTIATOR_MAX_ADENA_PER_DEAL = Math.max(1_000L, c.getLong("TradeNegotiatorMaxAdenaPerDeal", 500_000L));

@@ -241,7 +241,7 @@ public final class PhantomProgressionEngine
 	 */
 	public boolean scheduleOrAdvance(Player phantom, String homeTown)
 	{
-		if (!PhantomConfig.PROGRESSION_CEREMONY_ENABLED || (phantom == null) || phantom.isDead())
+		if (PhantomConfig.REAL_CLASS_QUESTS_ENABLED || !PhantomConfig.PROGRESSION_CEREMONY_ENABLED || (phantom == null) || phantom.isDead())
 		{
 			return false;
 		}

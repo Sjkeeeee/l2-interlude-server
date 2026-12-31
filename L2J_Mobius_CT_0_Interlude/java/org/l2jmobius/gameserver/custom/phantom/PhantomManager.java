@@ -175,6 +175,7 @@ public final class PhantomManager
 		{
 			return;
 		}
+		despawn(-1);
 		PhantomMemoryPersistence.getInstance().flushIfEnabled();
 	}
 	
@@ -247,6 +248,7 @@ public final class PhantomManager
 		}
 		
 		LOGGER.info("Phantoms: enabled, " + _stored.size() + " stored phantom characters (account " + PhantomConfig.ACCOUNT + ").");
+		PhantomBuffEngine.getInstance().selfCheckNewbieGuides();
 		if (PhantomConfig.AUTO_SPAWN_COUNT > 0)
 		{
 			ThreadPool.schedule(() -> openingWave(PhantomConfig.AUTO_SPAWN_COUNT), PhantomConfig.AUTO_SPAWN_DELAY_SEC * 1000L);
@@ -512,6 +514,152 @@ public final class PhantomManager
 		}
 	}
 
+	/**
+	 * Buffer companion ("second window"): a new level 1 character of the given mystic base class on the phantom account, made exactly like a
+	 * fresh player character (no level, gear or adena boosts). It levels by itself and through real class quests.
+	 * @return the brain of the new companion, or null
+	 */
+	public PhantomBrain createBufferCompanion(PlayerClass base)
+	{
+		if (_active.size() >= PhantomConfig.MAX_COUNT)
+		{
+			return null;
+		}
+		final PlayerTemplate template = PlayerTemplateData.getInstance().getTemplate(base);
+		if (template == null)
+		{
+			return null;
+		}
+		final String name = generateName();
+		if (name == null)
+		{
+			return null;
+		}
+		final boolean female = Rnd.nextBoolean();
+		final PlayerAppearance app = new PlayerAppearance((byte) Rnd.get(3), (byte) Rnd.get(4), (byte) Rnd.get(female ? 7 : 5), female);
+		final Player player;
+		synchronized (CharInfoTable.getInstance())
+		{
+			if (CharInfoTable.getInstance().doesCharNameExist(name))
+			{
+				return null;
+			}
+			player = Player.create(template, PhantomConfig.ACCOUNT, name, app);
+		}
+		if (player == null)
+		{
+			return null;
+		}
+		World.addObject(player);
+		final Location creation = template.getCreationPoint();
+		player.setXYZInvisible(creation.getX(), creation.getY(), creation.getZ());
+		final Collection<InitialEquipment> equipment = InitialEquipmentData.getInstance().getClassEquipment(player.getPlayerClass());
+		if (equipment != null)
+		{
+			for (InitialEquipment eq : equipment)
+			{
+				if (eq.getCount() > 0)
+				{
+					final Item item = player.getInventory().addItem(ItemProcessType.REWARD, eq.getId(), eq.getCount(), player, null);
+					if ((item != null) && item.isEquipable() && eq.isEquipped())
+					{
+						player.getInventory().equipItem(item);
+					}
+				}
+			}
+		}
+		player.setCurrentHpMp(player.getMaxHp(), player.getMaxMp());
+		player.getVariables().set(GEN_VAR, 2);
+		_created.incrementAndGet();
+		// Same as create(): the character is in the world after Player.create/addObject, so store it, leave the world and
+		// log in again from the database; otherwise enterWorld's spawnMe adds it a second time and World disconnects both copies.
+		final int objectId = player.getObjectId();
+		player.setOnlineStatus(true, false);
+		Disconnection.of(player).storeAndDelete();
+		final Player loaded = Player.load(objectId);
+		if (loaded == null)
+		{
+			return null;
+		}
+		final String home = PhantomWorld.nearestTown(loaded.getRace(), loaded.getLevel(), loaded.getX(), loaded.getY());
+		enterWorld(loaded, home, true);
+		LOGGER.info("Phantoms: buffer companion " + loaded.getName() + " (" + base + ", lv1) created.");
+		return getBrain(loaded);
+	}
+
+	/**
+	 * Brings a stored phantom character back into the world (used to restore a buffer companion after a restart).
+	 * @return its brain, or null
+	 */
+	private final Set<Integer> _restoring = ConcurrentHashMap.newKeySet();
+	
+	public PhantomBrain restoreStoredPhantom(int objectId)
+	{
+		final PhantomBrain online = _active.get(objectId);
+		if (online != null)
+		{
+			return online;
+		}
+		if (!PhantomConfig.RESUME_STORED || (_active.size() >= PhantomConfig.MAX_COUNT))
+		{
+			return null;
+		}
+		// Already in the world (e.g. spawned by the normal stored-phantom resume): never load it a second time,
+		// otherwise World disconnects both copies ("Duplicate character") and the phantom disappears.
+		final Player alreadyOnline = org.l2jmobius.gameserver.entity.World.getPlayer(objectId);
+		if (alreadyOnline != null)
+		{
+			synchronized (_stored)
+			{
+				_stored.remove(Integer.valueOf(objectId));
+			}
+			return getBrain(alreadyOnline);
+		}
+		boolean stored;
+		synchronized (_stored)
+		{
+			stored = _stored.remove(Integer.valueOf(objectId));
+		}
+		if (!stored)
+		{
+			return null;
+		}
+		if (!_restoring.add(objectId))
+		{
+			return null; // another thread is already loading this character
+		}
+		final Player player;
+		try
+		{
+			final Player nowOnline = World.getPlayer(objectId);
+			if (nowOnline != null)
+			{
+				return getBrain(nowOnline);
+			}
+			player = Player.load(objectId);
+			if (player == null)
+			{
+				return null;
+			}
+			_restored.incrementAndGet();
+			final String home = PhantomWorld.nearestTown(player.getRace(), player.getLevel(), player.getX(), player.getY());
+			enterWorld(player, home, false);
+		}
+		finally
+		{
+			_restoring.remove(objectId);
+		}
+		return getBrain(player);
+	}
+
+	public boolean isStoredPhantom(int objectId)
+	{
+		synchronized (_stored)
+		{
+			return _stored.contains(objectId);
+		}
+	}
+
 	public PhantomBrain getBrain(Player player)
 	{
 		return player == null ? null : _active.get(player.getObjectId());
@@ -697,10 +845,21 @@ public final class PhantomManager
 		boolean fresh = false;
 		if (storedId != null)
 		{
-			player = Player.load(storedId);
-			if (player != null)
+			if (_restoring.add(storedId))
 			{
-				_restored.incrementAndGet();
+				player = (World.getPlayer(storedId) == null) ? Player.load(storedId) : null;
+				if (player != null)
+				{
+					_restored.incrementAndGet();
+				}
+				else
+				{
+					_restoring.remove(storedId);
+				}
+			}
+			if ((player == null) && (World.getPlayer(storedId) != null))
+			{
+				return; // restored concurrently as a buffer companion
 			}
 		}
 		if (player == null)
@@ -716,7 +875,17 @@ public final class PhantomManager
 		}
 		// Logs in where the character is (a new one at its race start point), home is the nearest town it may use.
 		final String home = PhantomWorld.nearestTown(player.getRace(), player.getLevel(), player.getX(), player.getY());
-		enterWorld(player, home, fresh);
+		try
+		{
+			enterWorld(player, home, fresh);
+		}
+		finally
+		{
+			if (storedId != null)
+			{
+				_restoring.remove(storedId);
+			}
+		}
 	}
 	
 	private static String randomTown()
@@ -847,8 +1016,8 @@ public final class PhantomManager
 			}
 			else
 			{
-				PhantomGear.changeClassIfDue(player);
-				PhantomGear.changeClassIfDue(player);
+				PhantomGear.changeClassForBootstrap(player);
+				PhantomGear.changeClassForBootstrap(player);
 			}
 			PhantomGear.learnSkills(player);
 			PhantomGear.equipForLevel(player, false);
@@ -938,6 +1107,7 @@ public final class PhantomManager
 		player.setRunning();
 		player.standUp();
 		player.spawnMe(player.getX(), player.getY(), player.getZ());
+		org.l2jmobius.gameserver.mechanics.script.Quest.playerEnter(player);
 		player.setOnlineStatus(true, true);
 		// Like EnterWorld.notifyClanMembers: the clan sees the member online (leader actions, online lists, clan chat).
 		final org.l2jmobius.gameserver.entity.clan.Clan clan = player.getClan();
@@ -995,6 +1165,7 @@ public final class PhantomManager
 		PhantomSpatialChoreography.getInstance().forget(p.getObjectId());
 		PhantomLodManager.getInstance().remove(p.getObjectId());
 		PhantomCombatEngine.getInstance().remove(p.getObjectId());
+		PhantomBuffEngine.getInstance().remove(p.getObjectId());
 		PhantomUtilityPlanner.getInstance().forget(p.getObjectId());
 		PhantomThreatAssessor.getInstance().forget(p.getObjectId());
 		try
