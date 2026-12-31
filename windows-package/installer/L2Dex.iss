@@ -73,7 +73,7 @@ begin
     Exit;
   end;
   for Index := 1 to Length(Root) do begin
-    if not ((Root[Index] in ['A'..'Z', 'a'..'z', '0'..'9', '_', '.', '-', '\']) or
+    if not ((Pos(Root[Index], 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_.-\') > 0) or
       ((Index = 2) and (Root[Index] = ':'))) then begin
       Result := 'Укажите папку без пробелов и кириллицы, например C:\L2Dex.';
       Exit;
