@@ -3,6 +3,8 @@
  */
 package org.l2jmobius.gameserver.custom.phantom.ai;
 
+import org.l2jmobius.gameserver.custom.phantom.PhantomLevelingPlan;
+
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -203,7 +205,7 @@ public final class PhantomSpotIntelligence
 			{
 				continue;
 			}
-			final double score = scoreSpot(phantomId, phantomLevel, s.key(), s.minLevel(), s.maxLevel(), -1, now);
+			final double score = scoreSpot(phantomId, phantomLevel, s.key(), s.minLevel(), s.maxLevel(), -1, now) + PhantomLevelingPlan.getInstance().crowdAdjustment(s.key(), s.anchor());
 			if (getDecayedDanger(s.key(), now) >= 0.8)
 			{
 				skippedHot = true;

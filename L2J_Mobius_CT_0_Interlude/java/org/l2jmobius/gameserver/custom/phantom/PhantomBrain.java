@@ -1466,6 +1466,23 @@ public class PhantomBrain
 					candidates.add(s);
 				}
 			}
+			// Dot leveling plan: validated spots for this class and level band join the candidates (tuned spots stay).
+			if (PhantomConfig.LEVELING_PLAN_ENABLED && PhantomConfig.LEVELING_PLAN_SPOTS_ENABLED)
+			{
+				int added = 0;
+				for (PhantomSpots.Spot s : PhantomLevelingPlan.getInstance().candidateSpots(_player.getPlayerClass(), level))
+				{
+					if (added >= PhantomConfig.LEVELING_PLAN_MAX_SPOT_CANDIDATES)
+					{
+						break;
+					}
+					if (candidates.stream().noneMatch(c -> c.key().equals(s.key())))
+					{
+						candidates.add(s);
+						added++;
+					}
+				}
+			}
 			PhantomSpots.Spot preferred = PhantomSpotIntelligence.getInstance().selectBestSpot(_player.getObjectId(), level, candidates, now);
 			if (PhantomConfig.PEER_LEARNING_TRIALS_ENABLED && (preferred != null))
 			{
