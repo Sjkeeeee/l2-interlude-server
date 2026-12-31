@@ -461,16 +461,49 @@ public final class PhantomGear
 	 */
 	public static int sellLoot(Player player, boolean keepMaterials)
 	{
-		if ((player != null) && PhantomConfig.GEAR_NPC_TRADE_ENABLED && PhantomGearProgression.gearProgressionOn())
-		{
-			final org.l2jmobius.gameserver.entity.actor.instance.Merchant m = PhantomGearProgression.nearbyMerchant(player);
-			return m == null ? 0 : sellLootTo(player, keepMaterials, m);
-		}
 		return sellLootTo(player, keepMaterials, null);
 	}
 	
 	private static int sellLootTo(Player player, boolean keepMaterials, org.l2jmobius.gameserver.entity.actor.instance.Merchant merchant)
 	{
+		if ((player != null) && PhantomLootRoutine.decisionsEnabled())
+		{
+			// Dot loot decisions: sell NPC loot, keep craft/quest/store items, discard worthless junk when overloaded.
+			// With NPC trade on, the sale goes through the merchant next to the phantom.
+			if (PhantomConfig.GEAR_NPC_TRADE_ENABLED && PhantomGearProgression.gearProgressionOn())
+			{
+				final org.l2jmobius.gameserver.entity.actor.instance.Merchant near = PhantomGearProgression.nearbyMerchant(player);
+				if (near == null)
+				{
+					return 0;
+				}
+				merchant = near;
+			}
+			final org.l2jmobius.gameserver.entity.actor.instance.Merchant shop = merchant;
+			return PhantomLootRoutine.sellDecided(player, keepMaterials, item ->
+			{
+				if (!item.isSellable())
+				{
+					return false;
+				}
+				if (shop != null)
+				{
+					return PhantomNpcShops.sell(player, shop, item, item.getCount());
+				}
+				final long gain = ((long) item.getReferencePrice() * item.getCount() * PhantomConfig.SELL_LOOT_PERCENT) / 200;
+				if (player.getInventory().destroyItem(ItemProcessType.SELL, item, player, null) == null)
+				{
+					return false;
+				}
+				if (gain > 0)
+				{
+					final int g = (int) Math.min(gain, 50_000_000);
+					player.getInventory().addItem(ItemProcessType.SELL, ADENA, g, player, null);
+					PhantomEconomy.ADENA_EARNED_NPC.addAndGet(g);
+				}
+				return true;
+			});
+		}
 		final Set<Integer> keep = new HashSet<>();
 		for (int[] list : new int[][]
 		{

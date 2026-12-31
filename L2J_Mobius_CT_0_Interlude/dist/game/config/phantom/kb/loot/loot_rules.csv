@@ -1,0 +1,1945 @@
+item_id,name,kind,decision,npc_sell,store_ok,sellable,tradeable,droppable,destroyable,depositable,quest_item,craft_use,quest_ids,recipe_ids,source_row
+1,Short Sword,Weapon,GEAR,384.0,1,1,1,1,1,1,0,,,,2
+2,Long Sword,Weapon,GEAR,68000.0,1,1,1,1,1,1,0,,,,3
+3,Broadsword,Weapon,GEAR,6250.0,1,1,1,1,1,1,0,,,,4
+4,Club,Weapon,GEAR,384.0,1,1,1,1,1,1,0,,,,5
+5,Mace,Weapon,GEAR,6250.0,1,1,1,1,1,1,0,,,,6
+7,Apprentice's Rod,Weapon,GEAR,384.0,1,1,1,1,1,1,0,,,,7
+8,Willow Staff,Weapon,GEAR,6250.0,1,1,1,1,1,1,0,,,,8
+9,Cedar Staff,Weapon,GEAR,27050.0,1,1,1,1,1,1,0,,,,9
+11,Bone Dagger,Weapon,GEAR,384.0,1,1,1,1,1,1,0,,,,10
+12,Knife,Weapon,GEAR,6250.0,1,1,1,1,1,1,0,,,,11
+13,Short Bow,Weapon,GEAR,384.0,1,1,1,1,1,1,0,,,,12
+14,Bow,Weapon,GEAR,6250.0,1,1,1,1,1,1,0,,,,13
+15,Short Spear,Weapon,GEAR,68000.0,1,1,1,1,1,1,0,,,,14
+16,Great Spear,Weapon,GEAR,122000.0,1,1,1,1,1,1,0,,,,15
+17,Wooden Arrow,EtcItem/ARROW,CONSUMABLE,1.0,1,1,1,1,1,1,0,,,,16
+18,Leather Shield,Armor,GEAR,15.0,1,1,1,1,1,1,0,,,,17
+19,Small Shield,Armor,GEAR,319.0,1,1,1,1,1,1,0,,,,18
+20,Buckler,Armor,GEAR,1390.0,1,1,1,1,1,1,0,,,,19
+21,Shirt,Armor,GEAR,73.0,1,1,1,1,1,1,0,,,,20
+22,Leather Shirt,Armor,GEAR,1215.0,1,1,1,1,1,1,0,,,,21
+23,Wooden Breastplate,Armor,GEAR,3980.0,1,1,1,1,1,1,0,,,,22
+24,Bone Breastplate,Armor,GEAR,10150.0,1,1,1,1,1,1,0,,,,23
+25,Piece Bone Breastplate,Armor,GEAR,15900.0,1,1,1,1,1,1,0,,,,24
+26,Bronze Breastplate,Armor,GEAR,24600.0,1,1,1,1,1,1,0,,,,25
+27,Hard Leather Shirt,Armor,GEAR,18450.0,1,1,1,1,1,1,0,,,,26
+28,Pants,Armor,GEAR,46.0,1,1,1,1,1,1,0,,,,27
+29,Leather Pants,Armor,GEAR,760.0,1,1,1,1,1,1,0,,,,28
+30,Hard Leather Pants,Armor,GEAR,2485.0,1,1,1,1,1,1,0,,,,29
+31,Bone Gaiters,Armor,GEAR,6350.0,1,1,1,1,1,1,0,,,,30
+32,Piece Bone Gaiters,Armor,GEAR,9950.0,1,1,1,1,1,1,0,,,,31
+33,Hard Leather Gaiters,Armor,GEAR,11500.0,1,1,1,1,1,1,0,,,,32
+34,Bronze Gaiters,Armor,GEAR,15350.0,1,1,1,1,1,1,0,,,,33
+35,Cloth Shoes,Armor,GEAR,18.0,1,1,1,1,1,1,0,,,,34
+36,Leather Sandals,Armor,GEAR,18.0,1,1,1,1,1,1,0,,,,35
+37,Leather Shoes,Armor,GEAR,1325.0,1,1,1,1,1,1,0,,,,36
+38,Low Boots,Armor,GEAR,3385.0,1,1,1,1,1,1,0,,,,37
+39,Boots,Armor,GEAR,6150.0,1,1,1,1,1,1,0,,,,38
+40,Leather Boots,Armor,GEAR,10450.0,1,1,1,1,1,1,0,,,,39
+41,Cloth Cap,Armor,GEAR,27.0,1,1,1,1,1,1,0,,,,40
+42,Leather Cap,Armor,GEAR,455.0,1,1,1,1,1,1,0,,,,41
+43,Wooden Helmet,Armor,GEAR,1990.0,1,1,1,1,1,1,0,,,,42
+44,Leather Helmet,Armor,GEAR,5100.0,1,1,1,1,1,1,0,,,,43
+45,Bone Helmet,Armor,GEAR,15650.0,1,1,1,1,1,1,0,,,,44
+46,Bronze Helmet,Armor,GEAR,25000.0,1,1,1,1,1,1,0,,,,45
+47,Helmet,Armor,GEAR,38100.0,1,1,1,1,1,1,0,,,,46
+48,Short Gloves,Armor,GEAR,18.0,1,1,1,1,1,1,0,,,,47
+49,Gloves,Armor,GEAR,1325.0,1,1,1,1,1,1,0,,,,48
+50,Leather Gloves,Armor,GEAR,3385.0,1,1,1,1,1,1,0,,,,49
+51,Bracer,Armor,GEAR,6150.0,1,1,1,1,1,1,0,,,,50
+57,Adena,EtcItem,ADENA,,0,0,1,1,1,1,0,,,,51
+58,Mithril Breastplate,Armor,GEAR,91500.0,1,1,1,1,1,1,0,,,,52
+59,Mithril Gaiters,Armor,GEAR,63500.0,1,1,1,1,1,1,0,,,,53
+60,Composite Armor,Armor,GEAR,720000.0,1,1,1,1,1,1,0,,,,54
+61,Mithril Plate Gloves,Armor,GEAR,48900.0,1,1,1,1,1,1,0,,,,55
+62,Reinforced Mithril Boots,Armor,GEAR,63000.0,1,1,1,1,1,1,0,,,,56
+63,Gauntlets,Armor,GEAR,25400.0,1,1,1,1,1,1,0,,,,57
+64,Composite Boots,Armor,GEAR,122500.0,1,1,1,1,1,1,0,,,,58
+66,Gladius,Weapon,GEAR,27050.0,1,1,1,1,1,1,0,,,,59
+68,Falchion,Weapon,GEAR,122000.0,1,1,1,1,1,1,0,,,,60
+69,Bastard Sword,Weapon,GEAR,322000.0,1,1,1,1,1,1,0,,,,61
+70,Claymore,Weapon,GEAR,900000.0,1,1,1,1,1,1,0,,,,62
+71,Flamberge,Weapon,GEAR,1145000.0,1,1,1,1,1,1,0,,,,63
+72,Stormbringer,Weapon,GEAR,1145000.0,1,1,1,1,1,1,0,,,,64
+73,Shamshir,Weapon,GEAR,1435000.0,1,1,1,1,1,1,0,,,,65
+74,Katana,Weapon,GEAR,1435000.0,1,1,1,1,1,1,0,,,,66
+75,Caliburs,Weapon,GEAR,2150000.0,1,1,1,1,1,1,0,,,,67
+76,Sword of Delusion,Weapon,GEAR,2150000.0,1,1,1,1,1,1,0,,,,68
+77,Tsurugi,Weapon,GEAR,2150000.0,1,1,1,1,1,1,0,,,,69
+78,Great Sword,Weapon,GEAR,4340000.0,1,1,1,1,1,1,0,,,,70
+79,Sword of Damascus,Weapon,GEAR,6550000.0,1,1,1,1,1,1,0,,,,71
+80,Tallum Blade,Weapon,GEAR,9150000.0,1,1,1,1,1,1,0,,,,72
+81,Dragon Slayer,Weapon,GEAR,13500000.0,1,1,1,1,1,1,0,,,,73
+83,Sword of Magic,Weapon,GEAR,358000.0,1,1,1,1,1,1,0,,,,74
+84,Homunkulus's Sword,Weapon,GEAR,2150000.0,1,1,1,1,1,1,0,,,,75
+86,Tomahawk,Weapon,GEAR,322000.0,1,1,1,1,1,1,0,,,,76
+87,Iron Hammer,Weapon,GEAR,122000.0,1,1,1,1,1,1,0,,,,77
+88,Morning Star,Weapon,GEAR,700000.0,1,1,1,1,1,1,0,,,,78
+89,Big Hammer,Weapon,GEAR,1145000.0,1,1,1,1,1,1,0,,,,79
+90,Goat Head Staff,Weapon,GEAR,700000.0,1,1,1,1,1,1,0,,,,80
+91,Heavy War Axe,Weapon,GEAR,4340000.0,1,1,1,1,1,1,0,,,,81
+92,Sprite's Staff,Weapon,GEAR,4340000.0,1,1,1,1,1,1,0,,,,82
+93,Winged Spear,Weapon,GEAR,700000.0,1,1,1,1,1,1,0,,,,83
+94,Bec de Corbin,Weapon,GEAR,1435000.0,1,1,1,1,1,1,0,,,,84
+96,Scythe,Weapon,GEAR,1145000.0,1,1,1,1,1,1,0,,,,85
+97,Lance,Weapon,GEAR,6550000.0,1,1,1,1,1,1,0,,,,86
+98,Halberd,Weapon,GEAR,9150000.0,1,1,1,1,1,1,0,,,,87
+99,Apprentice's Spellbook,Weapon,GEAR,6250.0,1,1,1,1,1,1,0,,,,88
+101,Scroll of Wisdom,Weapon,GEAR,204500.0,1,1,1,1,1,1,0,,,,89
+102,Round Shield,Armor,GEAR,3555.0,1,1,1,1,1,1,0,,,,90
+103,Tower Shield,Armor,GEAR,129000.0,1,1,1,1,1,1,0,,,,91
+107,Composite Shield,Armor,GEAR,129000.0,1,1,1,1,1,1,0,,,,92
+110,Doom Shield,Armor,GEAR,422500.0,1,1,1,1,1,1,0,,,,93
+112,Apprentice's Earring,Armor,GEAR,24.0,1,1,1,1,1,1,0,,,,94
+113,Mystic's Earring,Armor,GEAR,405.0,1,1,1,1,1,1,0,,,,95
+114,Earring of Strength,Armor,GEAR,1755.0,1,1,1,1,1,1,0,,,,96
+115,Earring of Wisdom,Armor,GEAR,1755.0,1,1,1,1,1,1,0,,,,97
+116,Magic Ring,Armor,GEAR,16.0,1,1,1,1,1,1,0,,,,98
+118,Necklace of Magic,Armor,GEAR,33.0,1,1,1,1,1,1,0,,,,99
+119,Necklace of Seal,Armor,GEAR,282500.0,1,1,1,1,1,1,0,,,,100
+120,Sword of Reflection,Weapon,GEAR,68000.0,1,1,1,1,1,1,0,,,,101
+121,Sword of Watershadow,Weapon,GEAR,68000.0,1,1,1,1,1,1,0,,,,102
+123,Saber,Weapon,GEAR,204500.0,1,1,1,1,1,1,0,,,,103
+124,Two-Handed Sword,Weapon,GEAR,483500.0,1,1,1,1,1,1,0,,,,104
+125,Spinebone Sword,Weapon,GEAR,322000.0,1,1,1,1,1,1,0,,,,105
+126,Artisan's Sword,Weapon,GEAR,322000.0,1,1,1,1,1,1,0,,,,106
+127,Crimson Sword,Weapon,GEAR,483500.0,1,1,1,1,1,1,0,,,,107
+128,Knight's Sword,Weapon,GEAR,322000.0,1,1,1,1,1,1,0,,,,108
+129,Sword of Revolution,Weapon,GEAR,700000.0,1,1,1,1,1,1,0,,,,109
+130,Elven Sword,Weapon,GEAR,483500.0,1,1,1,1,1,1,0,,,,110
+131,Spirit Sword,Weapon,GEAR,1435000.0,1,1,1,1,1,1,0,,,,111
+133,Raid Sword,Weapon,GEAR,1435000.0,1,1,1,1,1,1,0,,,,112
+134,Sword of Nightmare,Weapon,GEAR,2150000.0,1,1,1,1,1,1,0,,,,113
+135,Samurai Longsword,Weapon,GEAR,3065000.0,1,1,1,1,1,1,0,,,,114
+142,Keshanberk,Weapon,GEAR,4340000.0,1,1,1,1,1,1,0,,,,115
+144,Sword of Occult,Weapon,GEAR,358000.0,1,1,1,1,1,1,0,,,,116
+145,Sword of Whispering Death,Weapon,GEAR,2150000.0,1,1,1,1,1,1,0,,,,117
+148,Sword of Valhalla,Weapon,GEAR,4340000.0,1,1,1,1,1,1,0,,,,118
+150,Elemental Sword,Weapon,GEAR,9150000.0,1,1,1,1,1,1,0,,,,119
+151,Sword of Miracles,Weapon,GEAR,13500000.0,1,1,1,1,1,1,0,,,,120
+152,Heavy Chisel,Weapon,GEAR,4035.0,1,1,1,1,1,1,0,,,,121
+154,Dwarven Mace,Weapon,GEAR,27050.0,1,1,1,1,1,1,0,,,,122
+155,Flanged Mace,Weapon,GEAR,122000.0,1,1,1,1,1,1,0,,,,123
+156,Hand Axe,Weapon,GEAR,204500.0,1,1,1,1,1,1,0,,,,124
+157,Spiked Club,Weapon,GEAR,483500.0,1,1,1,1,1,1,0,,,,125
+158,Tarbar,Weapon,GEAR,700000.0,1,1,1,1,1,1,0,,,,126
+159,Bonebreaker,Weapon,GEAR,900000.0,1,1,1,1,1,1,0,,,,127
+160,Battle Axe,Weapon,GEAR,1145000.0,1,1,1,1,1,1,0,,,,128
+161,Silver Axe,Weapon,GEAR,1145000.0,1,1,1,1,1,1,0,,,,129
+162,War Axe,Weapon,GEAR,2150000.0,1,1,1,1,1,1,0,,,,130
+164,Elysian,Weapon,GEAR,13500000.0,1,1,1,1,1,1,0,,,,131
+167,Scalpel,Weapon,GEAR,204500.0,1,1,1,1,1,1,0,,,,132
+169,Skull Breaker,Weapon,GEAR,700000.0,1,1,1,1,1,1,0,,,,133
+171,Deadman's Glory,Weapon,GEAR,6550000.0,1,1,1,1,1,1,0,,,,134
+172,Heavy Bone Club,Weapon,GEAR,700000.0,1,1,1,1,1,1,0,,,,135
+173,Skull Graver,Weapon,GEAR,1145000.0,1,1,1,1,1,1,0,,,,136
+174,Nirvana Axe,Weapon,GEAR,2150000.0,1,1,1,1,1,1,0,,,,137
+175,Art of Battle Axe,Weapon,GEAR,6550000.0,1,1,1,1,1,1,0,,,,138
+176,Apprentice's Staff,Weapon,GEAR,68000.0,1,1,1,1,1,1,0,,,,139
+177,Mage Staff,Weapon,GEAR,122000.0,1,1,1,1,1,1,0,,,,140
+178,Bone Staff,Weapon,GEAR,204500.0,1,1,1,1,1,1,0,,,,141
+179,Mace of Prayer,Weapon,GEAR,322000.0,1,1,1,1,1,1,0,,,,142
+180,Mace of Judgment,Weapon,GEAR,322000.0,1,1,1,1,1,1,0,,,,143
+181,Mace of Miracle,Weapon,GEAR,322000.0,1,1,1,1,1,1,0,,,,144
+182,Doom Hammer,Weapon,GEAR,322000.0,1,1,1,1,1,1,0,,,,145
+183,Mystic Staff,Weapon,GEAR,322000.0,1,1,1,1,1,1,0,,,,146
+184,Conjuror's Staff,Weapon,GEAR,322000.0,1,1,1,1,1,1,0,,,,147
+185,Staff of Mana,Weapon,GEAR,322000.0,1,1,1,1,1,1,0,,,,148
+186,Staff of Magic,Weapon,GEAR,483500.0,1,1,1,1,1,1,0,,,,149
+187,Atuba Hammer,Weapon,GEAR,900000.0,1,1,1,1,1,1,0,,,,150
+188,Ghost Staff,Weapon,GEAR,900000.0,1,1,1,1,1,1,0,,,,151
+189,Staff of Life,Weapon,GEAR,900000.0,1,1,1,1,1,1,0,,,,152
+190,Atuba Mace,Weapon,GEAR,900000.0,1,1,1,1,1,1,0,,,,153
+191,Heavy Doom Hammer,Weapon,GEAR,1145000.0,1,1,1,1,1,1,0,,,,154
+192,Crystal Staff,Weapon,GEAR,1145000.0,1,1,1,1,1,1,0,,,,155
+193,Stick of Faith,Weapon,GEAR,1145000.0,1,1,1,1,1,1,0,,,,156
+194,Heavy Doom Axe,Weapon,GEAR,1145000.0,1,1,1,1,1,1,0,,,,157
+195,Cursed Staff,Weapon,GEAR,1435000.0,1,1,1,1,1,1,0,,,,158
+196,Stick of Eternity,Weapon,GEAR,2150000.0,1,1,1,1,1,1,0,,,,159
+197,Paradia Staff,Weapon,GEAR,2150000.0,1,1,1,1,1,1,0,,,,160
+199,Pa'agrian Hammer,Weapon,GEAR,2150000.0,1,1,1,1,1,1,0,,,,161
+200,Sage's Staff,Weapon,GEAR,2150000.0,1,1,1,1,1,1,0,,,,162
+201,Club of Nature,Weapon,GEAR,2150000.0,1,1,1,1,1,1,0,,,,163
+202,Mace of Underworld,Weapon,GEAR,2150000.0,1,1,1,1,1,1,0,,,,164
+203,Pa'agrian Axe,Weapon,GEAR,2390000.0,1,1,1,1,1,1,0,,,,165
+204,Deadman's Staff,Weapon,GEAR,3065000.0,1,1,1,1,1,1,0,,,,166
+205,Ghoul's Staff,Weapon,GEAR,3065000.0,1,1,1,1,1,1,0,,,,167
+206,Demon's Staff,Weapon,GEAR,3065000.0,1,1,1,1,1,1,0,,,,168
+210,Staff of Evil Spirits,Weapon,GEAR,6550000.0,1,1,1,1,1,1,0,,,,169
+212,Dasparion's Staff,Weapon,GEAR,9150000.0,1,1,1,1,1,1,0,,,,170
+213,Branch of the Mother Tree,Weapon,GEAR,13500000.0,1,1,1,1,1,1,0,,,,171
+215,Doom Dagger,Weapon,GEAR,6250.0,1,1,1,1,1,1,0,,,,172
+216,Dirk,Weapon,GEAR,27050.0,1,1,1,1,1,1,0,,,,173
+217,Shining Knife,Weapon,GEAR,68000.0,1,1,1,1,1,1,0,,,,174
+218,Throwing Knife,Weapon,GEAR,68000.0,1,1,1,1,1,1,0,,,,175
+219,Sword Breaker,Weapon,GEAR,122000.0,1,1,1,1,1,1,0,,,,176
+220,Crafted Dagger,Weapon,GEAR,204500.0,1,1,1,1,1,1,0,,,,177
+222,Poniard Dagger,Weapon,GEAR,322000.0,1,1,1,1,1,1,0,,,,178
+223,Kukuri,Weapon,GEAR,483500.0,1,1,1,1,1,1,0,,,,179
+224,Maingauche,Weapon,GEAR,700000.0,1,1,1,1,1,1,0,,,,180
+225,Mithril Dagger,Weapon,GEAR,900000.0,1,1,1,1,1,1,0,,,,181
+226,Cursed Dagger,Weapon,GEAR,1145000.0,1,1,1,1,1,1,0,,,,182
+227,Stiletto,Weapon,GEAR,1435000.0,1,1,1,1,1,1,0,,,,183
+228,Crystal Dagger,Weapon,GEAR,3065000.0,1,1,1,1,1,1,0,,,,184
+229,Kris,Weapon,GEAR,4340000.0,1,1,1,1,1,1,0,,,,185
+231,Grace Dagger,Weapon,GEAR,2150000.0,1,1,1,1,1,1,0,,,,186
+232,Dark Elven Dagger,Weapon,GEAR,1145000.0,1,1,1,1,1,1,0,,,,187
+233,Dark Screamer,Weapon,GEAR,2150000.0,1,1,1,1,1,1,0,,,,188
+234,Demon's Dagger,Weapon,GEAR,6550000.0,1,1,1,1,1,1,0,,,,189
+235,Bloody Orchid,Weapon,GEAR,9150000.0,1,1,1,1,1,1,0,,,,190
+236,Soul Separator,Weapon,GEAR,13500000.0,1,1,1,1,1,1,0,,,,191
+238,Dagger of Mana,Weapon,GEAR,483500.0,1,1,1,1,1,1,0,,,,192
+239,Mystic Knife,Weapon,GEAR,483500.0,1,1,1,1,1,1,0,,,,193
+241,Shilen Knife,Weapon,GEAR,483500.0,1,1,1,1,1,1,0,,,,194
+242,Soulfire Dirk,Weapon,GEAR,1435000.0,1,1,1,1,1,1,0,,,,195
+243,Hell Knife,Weapon,GEAR,4340000.0,1,1,1,1,1,1,0,,,,196
+253,Spiked Gloves,Weapon,GEAR,384.0,1,1,1,1,1,1,0,,,,197
+254,Iron Gloves,Weapon,GEAR,6250.0,1,1,1,1,1,1,0,,,,198
+255,Fox Claw Gloves,Weapon,GEAR,27050.0,1,1,1,1,1,1,0,,,,199
+256,Cestus,Weapon,GEAR,68000.0,1,1,1,1,1,1,0,,,,200
+257,Viper Fang,Weapon,GEAR,122000.0,1,1,1,1,1,1,0,,,,201
+258,Bagh-Nakh,Weapon,GEAR,204500.0,1,1,1,1,1,1,0,,,,202
+259,Single-Edged Jamadhr,Weapon,GEAR,322000.0,1,1,1,1,1,1,0,,,,203
+260,Triple-Edged Jamadhr,Weapon,GEAR,483500.0,1,1,1,1,1,1,0,,,,204
+261,Bich'Hwa,Weapon,GEAR,700000.0,1,1,1,1,1,1,0,,,,205
+262,Scallop Jamadhr,Weapon,GEAR,900000.0,1,1,1,1,1,1,0,,,,206
+263,Chakram,Weapon,GEAR,1145000.0,1,1,1,1,1,1,0,,,,207
+265,Fisted Blade,Weapon,GEAR,2150000.0,1,1,1,1,1,1,0,,,,208
+266,Great Pata,Weapon,GEAR,3065000.0,1,1,1,1,1,1,0,,,,209
+267,Arthro Nail,Weapon,GEAR,4340000.0,1,1,1,1,1,1,0,,,,210
+268,Bellion Cestus,Weapon,GEAR,6550000.0,1,1,1,1,1,1,0,,,,211
+269,Blood Tornado,Weapon,GEAR,9150000.0,1,1,1,1,1,1,0,,,,212
+270,Dragon Grinder,Weapon,GEAR,13500000.0,1,1,1,1,1,1,0,,,,213
+271,Hunting Bow,Weapon,GEAR,27050.0,1,1,1,1,1,1,0,,,,214
+272,Forest Bow,Weapon,GEAR,68000.0,1,1,1,1,1,1,0,,,,215
+273,Composite Bow,Weapon,GEAR,122000.0,1,1,1,1,1,1,0,,,,216
+274,Reinforced Bow,Weapon,GEAR,204500.0,1,1,1,1,1,1,0,,,,217
+275,Long Bow,Weapon,GEAR,322000.0,1,1,1,1,1,1,0,,,,218
+276,Elven Bow,Weapon,GEAR,322000.0,1,1,1,1,1,1,0,,,,219
+278,Gastraphetes,Weapon,GEAR,483500.0,1,1,1,1,1,1,0,,,,220
+279,Reinforced Long Bow,Weapon,GEAR,700000.0,1,1,1,1,1,1,0,,,,221
+280,Light Crossbow,Weapon,GEAR,900000.0,1,1,1,1,1,1,0,,,,222
+281,Crystallized Ice Bow,Weapon,GEAR,1145000.0,1,1,1,1,1,1,0,,,,223
+282,Elemental Bow,Weapon,GEAR,1435000.0,1,1,1,1,1,1,0,,,,224
+283,Akat Long Bow,Weapon,GEAR,2150000.0,1,1,1,1,1,1,0,,,,225
+284,Dark Elven Long Bow,Weapon,GEAR,4340000.0,1,1,1,1,1,1,0,,,,226
+285,Noble Elven Bow,Weapon,GEAR,1435000.0,1,1,1,1,1,1,0,,,,227
+286,Eminence Bow,Weapon,GEAR,3065000.0,1,1,1,1,1,1,0,,,,228
+287,Bow of Peril,Weapon,GEAR,6550000.0,1,1,1,1,1,1,0,,,,229
+288,Carnage Bow,Weapon,GEAR,9150000.0,1,1,1,1,1,1,0,,,,230
+289,Soul Bow,Weapon,GEAR,13500000.0,1,1,1,1,1,1,0,,,,231
+291,Trident,Weapon,GEAR,204500.0,1,1,1,1,1,1,0,,,,232
+292,Pike,Weapon,GEAR,322000.0,1,1,1,1,1,1,0,,,,233
+293,War Hammer,Weapon,GEAR,483500.0,1,1,1,1,1,1,0,,,,234
+294,War Pick,Weapon,GEAR,700000.0,1,1,1,1,1,1,0,,,,235
+296,Dwarven Pike,Weapon,GEAR,483500.0,1,1,1,1,1,1,0,,,,236
+297,Glaive,Weapon,GEAR,900000.0,1,1,1,1,1,1,0,,,,237
+298,Orcish Glaive,Weapon,GEAR,1145000.0,1,1,1,1,1,1,0,,,,238
+299,Orcish Poleaxe,Weapon,GEAR,3065000.0,1,1,1,1,1,1,0,,,,239
+300,Great Axe,Weapon,GEAR,4340000.0,1,1,1,1,1,1,0,,,,240
+301,Scorpion,Weapon,GEAR,2390000.0,1,1,1,1,1,1,0,,,,241
+302,Body Slasher,Weapon,GEAR,1145000.0,1,1,1,1,1,1,0,,,,242
+303,Widow Maker,Weapon,GEAR,2390000.0,1,1,1,1,1,1,0,,,,243
+305,Tallum Glaive,Weapon,GEAR,13500000.0,1,1,1,1,1,1,0,,,,244
+308,Buffalo's Horn,Weapon,GEAR,3000.0,1,1,1,1,1,1,0,,,,245
+309,Tears of Eva,Weapon,GEAR,68000.0,1,1,1,1,1,1,0,,,,246
+310,Relic of the Saints,Weapon,GEAR,68000.0,1,1,1,1,1,1,0,,,,247
+312,Branch of Life,Weapon,GEAR,204500.0,1,1,1,1,1,1,0,,,,248
+313,Temptation of Abyss,Weapon,GEAR,204500.0,1,1,1,1,1,1,0,,,,249
+314,Proof of Revenge,Weapon,GEAR,204500.0,1,1,1,1,1,1,0,,,,250
+315,Divine Tome,Weapon,GEAR,322000.0,1,1,1,1,1,1,0,,,,251
+316,Sage's Blood,Weapon,GEAR,483500.0,1,1,1,1,1,1,0,,,,252
+317,Tome of Blood,Weapon,GEAR,483500.0,1,1,1,1,1,1,0,,,,253
+318,Crucifix of Blood,Weapon,GEAR,700000.0,1,1,1,1,1,1,0,,,,254
+325,Horn of Glory,Weapon,GEAR,1435000.0,1,1,1,1,1,1,0,,,,255
+326,Heathen's Book,Weapon,GEAR,2150000.0,1,1,1,1,1,1,0,,,,256
+347,Ring Mail Breastplate,Armor,GEAR,41750.0,1,1,1,1,1,1,0,,,,257
+348,Scale Mail,Armor,GEAR,66500.0,1,1,1,1,1,1,0,,,,258
+349,Compound Scale Mail,Armor,GEAR,91500.0,1,1,1,1,1,1,0,,,,259
+350,Dwarven Scale Mail,Armor,GEAR,91500.0,1,1,1,1,1,1,0,,,,260
+351,Blast Plate,Armor,GEAR,101500.0,1,1,1,1,1,1,0,,,,261
+352,Brigandine Tunic,Armor,GEAR,149500.0,1,1,1,1,1,1,0,,,,262
+353,Half Plate Armor,Armor,GEAR,195500.0,1,1,1,1,1,1,0,,,,263
+354,Chain Mail Shirt,Armor,GEAR,252500.0,1,1,1,1,1,1,0,,,,264
+355,Dwarven Chain Mail Shirt,Armor,GEAR,322000.0,1,1,1,1,1,1,0,,,,265
+356,Full Plate Armor,Armor,GEAR,1045000.0,1,1,1,1,1,1,0,,,,266
+357,Zubei's Breastplate,Armor,GEAR,1040000.0,1,1,1,1,1,1,0,,,,267
+358,Blue Wolf Breastplate,Armor,GEAR,1610000.0,1,1,1,1,1,1,0,,,,268
+376,Iron Plate Gaiters,Armor,GEAR,26100.0,1,1,1,1,1,1,0,,,,269
+377,Scale Gaiters,Armor,GEAR,41650.0,1,1,1,1,1,1,0,,,,270
+378,Compound Scale Gaiters,Armor,GEAR,63500.0,1,1,1,1,1,1,0,,,,271
+379,Dwarven Scale Gaiters,Armor,GEAR,63500.0,1,1,1,1,1,1,0,,,,272
+380,Plate Gaiters,Armor,GEAR,122000.0,1,1,1,1,1,1,0,,,,273
+381,Chain Gaiters,Armor,GEAR,158000.0,1,1,1,1,1,1,0,,,,274
+382,Dwarven Chain Gaiters,Armor,GEAR,201500.0,1,1,1,1,1,1,0,,,,275
+383,Zubei's Gaiters,Armor,GEAR,650000.0,1,1,1,1,1,1,0,,,,276
+390,Cotton Shirt,Armor,GEAR,10150.0,1,1,1,1,1,1,0,,,,277
+391,Puma Skin Shirt,Armor,GEAR,31300.0,1,1,1,1,1,1,0,,,,278
+392,Lion Skin Shirt,Armor,GEAR,49950.0,1,1,1,1,1,1,0,,,,279
+393,Mithril Banded Mail,Armor,GEAR,76000.0,1,1,1,1,1,1,0,,,,280
+394,Reinforced Leather Shirt,Armor,GEAR,76000.0,1,1,1,1,1,1,0,,,,281
+395,Manticore Skin Shirt,Armor,GEAR,112000.0,1,1,1,1,1,1,0,,,,282
+396,Salamander Skin Mail,Armor,GEAR,214500.0,1,1,1,1,1,1,0,,,,283
+397,Mithril Shirt,Armor,GEAR,189500.0,1,1,1,1,1,1,0,,,,284
+398,Plated Leather,Armor,GEAR,223000.0,1,1,1,1,1,1,0,,,,285
+399,Rind Leather Armor,Armor,GEAR,241500.0,1,1,1,1,1,1,0,,,,286
+400,Theca Leather Armor,Armor,GEAR,412500.0,1,1,1,1,1,1,0,,,,287
+401,Drake Leather Armor,Armor,GEAR,785000.0,1,1,1,1,1,1,0,,,,288
+412,Cotton Pants,Armor,GEAR,6350.0,1,1,1,1,1,1,0,,,,289
+413,Puma Skin Gaiters,Armor,GEAR,19550.0,1,1,1,1,1,1,0,,,,290
+414,Lion Skin Gaiters,Armor,GEAR,31250.0,1,1,1,1,1,1,0,,,,291
+415,Mithril Banded Gaiters,Armor,GEAR,47600.0,1,1,1,1,1,1,0,,,,292
+416,Reinforced Leather Gaiters,Armor,GEAR,47600.0,1,1,1,1,1,1,0,,,,293
+417,Manticore Skin Gaiters,Armor,GEAR,70000.0,1,1,1,1,1,1,0,,,,294
+418,Plated Leather Gaiters,Armor,GEAR,139500.0,1,1,1,1,1,1,0,,,,295
+419,Rind Leather Gaiters,Armor,GEAR,151000.0,1,1,1,1,1,1,0,,,,296
+420,Theca Leather Gaiters,Armor,GEAR,258000.0,1,1,1,1,1,1,0,,,,297
+426,Tunic,Armor,GEAR,73.0,1,1,1,1,1,1,0,,,,298
+428,Feriotic Tunic,Armor,GEAR,1215.0,1,1,1,1,1,1,0,,,,299
+429,Leather Tunic,Armor,GEAR,3980.0,1,1,1,1,1,1,0,,,,300
+432,Cursed Tunic,Armor,GEAR,31300.0,1,1,1,1,1,1,0,,,,301
+433,Elven Tunic,Armor,GEAR,49950.0,1,1,1,1,1,1,0,,,,302
+434,White Tunic,Armor,GEAR,49950.0,1,1,1,1,1,1,0,,,,303
+435,Mystic's Tunic,Armor,GEAR,49950.0,1,1,1,1,1,1,0,,,,304
+436,Tunic of Knowledge,Armor,GEAR,76000.0,1,1,1,1,1,1,0,,,,305
+437,Mithril Tunic,Armor,GEAR,112000.0,1,1,1,1,1,1,0,,,,306
+438,Sage's Rag,Armor,GEAR,214500.0,1,1,1,1,1,1,0,,,,307
+439,Karmian Tunic,Armor,GEAR,189500.0,1,1,1,1,1,1,0,,,,308
+440,Robe of Seal,Armor,GEAR,353500.0,1,1,1,1,1,1,0,,,,309
+441,Demon's Tunic,Armor,GEAR,368000.0,1,1,1,1,1,1,0,,,,310
+442,Divine Tunic,Armor,GEAR,535000.0,1,1,1,1,1,1,0,,,,311
+462,Stockings,Armor,GEAR,46.0,1,1,1,1,1,1,0,,,,312
+463,Feriotic Stockings,Armor,GEAR,760.0,1,1,1,1,1,1,0,,,,313
+464,Leather Stockings,Armor,GEAR,2485.0,1,1,1,1,1,1,0,,,,314
+465,Cursed Stockings,Armor,GEAR,19550.0,1,1,1,1,1,1,0,,,,315
+466,Elven Stockings,Armor,GEAR,31250.0,1,1,1,1,1,1,0,,,,316
+467,Dark Stockings,Armor,GEAR,31250.0,1,1,1,1,1,1,0,,,,317
+468,Mystic's Stockings,Armor,GEAR,31250.0,1,1,1,1,1,1,0,,,,318
+469,Stockings of Knowledge,Armor,GEAR,47600.0,1,1,1,1,1,1,0,,,,319
+470,Mithril Stockings,Armor,GEAR,70000.0,1,1,1,1,1,1,0,,,,320
+471,Karmian Stockings,Armor,GEAR,118500.0,1,1,1,1,1,1,0,,,,321
+472,Demon's Stockings,Armor,GEAR,230000.0,1,1,1,1,1,1,0,,,,322
+473,Divine Stockings,Armor,GEAR,335500.0,1,1,1,1,1,1,0,,,,323
+500,Great Helmet,Armor,GEAR,121000.0,1,1,1,1,1,1,0,,,,324
+503,Zubei's Helmet,Armor,GEAR,389000.0,1,1,1,1,1,1,0,,,,325
+517,Composite Helmet,Armor,GEAR,184000.0,1,1,1,1,1,1,0,,,,326
+553,Iron Boots,Armor,GEAR,25400.0,1,1,1,1,1,1,0,,,,327
+554,Sealed Zubei's Boots,Armor,GEAR,259500.0,1,1,1,1,1,1,0,,,,328
+600,Sealed Avadon Boots,Armor,GEAR,259500.0,1,1,1,1,1,1,0,,,,329
+601,Sealed Doom Boots,Armor,GEAR,402000.0,1,1,1,1,1,1,0,,,,330
+604,Crafted Leather Gloves,Armor,GEAR,10450.0,1,1,1,1,1,1,0,,,,331
+605,Leather Gauntlets,Armor,GEAR,16650.0,1,1,1,1,1,1,0,,,,332
+606,Rip Gauntlets,Armor,GEAR,37350.0,1,1,1,1,1,1,0,,,,333
+607,Ogre Power Gauntlets,Armor,GEAR,48900.0,1,1,1,1,1,1,0,,,,334
+608,Mithril Gauntlets,Armor,GEAR,122500.0,1,1,1,1,1,1,0,,,,335
+612,Sealed Zubei's Gauntlets,Armor,GEAR,259500.0,1,1,1,1,1,1,0,,,,336
+625,Bone Shield,Armor,GEAR,6450.0,1,1,1,1,1,1,0,,,,337
+626,Bronze Shield,Armor,GEAR,10950.0,1,1,1,1,1,1,0,,,,338
+627,Aspis,Armor,GEAR,17500.0,1,1,1,1,1,1,0,,,,339
+628,Hoplon,Armor,GEAR,26650.0,1,1,1,1,1,1,0,,,,340
+629,Kite Shield,Armor,GEAR,39200.0,1,1,1,1,1,1,0,,,,341
+630,Square Shield,Armor,GEAR,51500.0,1,1,1,1,1,1,0,,,,342
+631,Eldarake,Armor,GEAR,66500.0,1,1,1,1,1,1,0,,,,343
+632,Knight's Shield,Armor,GEAR,84500.0,1,1,1,1,1,1,0,,,,344
+633,Zubei's Shield,Armor,GEAR,272500.0,1,1,1,1,1,1,0,,,,345
+673,Avadon Shield,Armor,GEAR,272500.0,1,1,1,1,1,1,0,,,,346
+729,Scroll: Enchant Weapon (Grade A),EtcItem/SCRL_ENCHANT_WP,ENCHANT_SCROLL,900000.0,1,1,1,1,1,1,0,,,,347
+730,Scroll: Enchant Armor (Grade A),EtcItem/SCRL_ENCHANT_AM,ENCHANT_SCROLL,120000.0,1,1,1,1,1,1,0,,,,348
+734,Haste Potion,EtcItem/POTION,CONSUMABLE,600.0,1,1,1,1,1,1,0,,,,349
+735,Potion of Alacrity,EtcItem/POTION,CONSUMABLE,1200.0,1,1,1,1,1,1,0,,,,350
+736,Scroll of Escape,EtcItem/SCROLL,CONSUMABLE,200.0,1,1,1,1,1,1,0,,,,351
+737,Scroll of Resurrection,EtcItem/SCROLL,CONSUMABLE,1000.0,1,1,1,1,1,1,0,,,,352
+845,Cat's Eye Earring,Armor,GEAR,4445.0,1,1,1,1,1,1,0,,,,353
+846,Coral Earring,Armor,GEAR,8000.0,1,1,1,1,1,1,0,,,,354
+847,Red Crescent Earring,Armor,GEAR,13450.0,1,1,1,1,1,1,0,,,,355
+848,Enchanted Earring,Armor,GEAR,21300.0,1,1,1,1,1,1,0,,,,356
+849,Tiger's Eye Earring,Armor,GEAR,32150.0,1,1,1,1,1,1,0,,,,357
+850,Elven Earring,Armor,GEAR,46700.0,1,1,1,1,1,1,0,,,,358
+851,Omen Beast's Eye Earring,Armor,GEAR,60500.0,1,1,1,1,1,1,0,,,,359
+852,Moonstone Earring,Armor,GEAR,77500.0,1,1,1,1,1,1,0,,,,360
+853,Earring of Protection,Armor,GEAR,98000.0,1,1,1,1,1,1,0,,,,361
+854,Earring of Seal,Armor,GEAR,147500.0,1,1,1,1,1,1,0,,,,362
+855,Nassen's Earring,Armor,GEAR,212000.0,1,1,1,1,1,1,0,,,,363
+856,Adamantite Earring,Armor,GEAR,303000.0,1,1,1,1,1,1,0,,,,364
+864,Earring of Black Ore,Armor,GEAR,462000.0,1,1,1,1,1,1,0,,,,365
+875,Ring of Knowledge,Armor,GEAR,270.0,1,1,1,1,1,1,0,,,,366
+876,Ring of Anguish,Armor,GEAR,1170.0,1,1,1,1,1,1,0,,,,367
+877,Ring of Wisdom,Armor,GEAR,2960.0,1,1,1,1,1,1,0,,,,368
+878,Blue Coral Ring,Armor,GEAR,5350.0,1,1,1,1,1,1,0,,,,369
+879,Enchanted Ring,Armor,GEAR,14200.0,1,1,1,1,1,1,0,,,,370
+880,Black Pearl Ring,Armor,GEAR,21400.0,1,1,1,1,1,1,0,,,,371
+881,Elven Ring,Armor,GEAR,31150.0,1,1,1,1,1,1,0,,,,372
+882,Mithril Ring,Armor,GEAR,40400.0,1,1,1,1,1,1,0,,,,373
+883,Aquastone Ring,Armor,GEAR,51500.0,1,1,1,1,1,1,0,,,,374
+884,Ring of Protection,Armor,GEAR,65000.0,1,1,1,1,1,1,0,,,,375
+885,Ring of Ages,Armor,GEAR,98000.0,1,1,1,1,1,1,0,,,,376
+886,Ring of Seal,Armor,GEAR,141000.0,1,1,1,1,1,1,0,,,,377
+887,Adamantite Ring,Armor,GEAR,202000.0,1,1,1,1,1,1,0,,,,378
+890,Ring of Devotion,Armor,GEAR,9000.0,1,1,1,1,1,1,0,,,,379
+895,Ring of Black Ore,Armor,GEAR,308000.0,1,1,1,1,1,1,0,,,,380
+906,Necklace of Knowledge,Armor,GEAR,540.0,1,1,1,1,1,1,0,,,,381
+907,Necklace of Anguish,Armor,GEAR,2340.0,1,1,1,1,1,1,0,,,,382
+908,Necklace of Wisdom,Armor,GEAR,5950.0,1,1,1,1,1,1,0,,,,383
+909,Blue Diamond Necklace,Armor,GEAR,10650.0,1,1,1,1,1,1,0,,,,384
+910,Necklace of Devotion,Armor,GEAR,17950.0,1,1,1,1,1,1,0,,,,385
+911,Enchanted Necklace,Armor,GEAR,28400.0,1,1,1,1,1,1,0,,,,386
+912,Near Forest Necklace,Armor,GEAR,42850.0,1,1,1,1,1,1,0,,,,387
+913,Elven Necklace,Armor,GEAR,62500.0,1,1,1,1,1,1,0,,,,388
+914,Necklace of Darkness,Armor,GEAR,81000.0,1,1,1,1,1,1,0,,,,389
+915,Aquastone Necklace,Armor,GEAR,103500.0,1,1,1,1,1,1,0,,,,390
+916,Necklace of Protection,Armor,GEAR,130500.0,1,1,1,1,1,1,0,,,,391
+917,Necklace of Mermaid,Armor,GEAR,196500.0,1,1,1,1,1,1,0,,,,392
+918,Adamantite Necklace,Armor,GEAR,404000.0,1,1,1,1,1,1,0,,,,393
+926,Necklace of Black Ore,Armor,GEAR,615000.0,1,1,1,1,1,1,0,,,,394
+945,Skeleton Buckler,Armor,GEAR,1720.0,1,1,1,1,1,1,0,,,,395
+947,Scroll: Enchant Weapon (Grade B),EtcItem/SCRL_ENCHANT_WP,ENCHANT_SCROLL,250000.0,1,1,1,1,1,1,0,,,,396
+948,Scroll: Enchant Armor (Grade B),EtcItem/SCRL_ENCHANT_AM,ENCHANT_SCROLL,40000.0,1,1,1,1,1,1,0,,,,397
+951,Scroll: Enchant Weapon (Grade C),EtcItem/SCRL_ENCHANT_WP,ENCHANT_SCROLL,55000.0,1,1,1,1,1,1,0,,,,398
+952,Scroll: Enchant Armor (Grade C),EtcItem/SCRL_ENCHANT_AM,ENCHANT_SCROLL,7500.0,1,1,1,1,1,1,0,,,,399
+955,Scroll: Enchant Weapon (Grade D),EtcItem/SCRL_ENCHANT_WP,ENCHANT_SCROLL,25000.0,1,1,1,1,1,1,0,,,,400
+956,Scroll: Enchant Armor (Grade D),EtcItem/SCRL_ENCHANT_AM,ENCHANT_SCROLL,3000.0,1,1,1,1,1,1,0,,,,401
+959,Scroll: Enchant Weapon (Grade S),EtcItem/SCRL_ENCHANT_WP,ENCHANT_SCROLL,2500000.0,1,1,1,1,1,1,0,,,,402
+960,Scroll: Enchant Armor (Grade S),EtcItem/SCRL_ENCHANT_AM,ENCHANT_SCROLL,250000.0,1,1,1,1,1,1,0,,,,403
+1060,Lesser Healing Potion,EtcItem/POTION,CONSUMABLE,45.0,1,1,1,1,1,1,0,,,,404
+1061,Healing Potion,EtcItem/POTION,CONSUMABLE,165.0,1,1,1,1,1,1,0,,,,405
+1100,Cotton Tunic,Armor,GEAR,1215.0,1,1,1,1,1,1,0,,,,406
+1101,Tunic of Devotion,Armor,GEAR,10150.0,1,1,1,1,1,1,0,,,,407
+1102,Tunic of Magic,Armor,GEAR,18450.0,1,1,1,1,1,1,0,,,,408
+1103,Cotton Stockings,Armor,GEAR,760.0,1,1,1,1,1,1,0,,,,409
+1104,Stockings of Devotion,Armor,GEAR,6350.0,1,1,1,1,1,1,0,,,,410
+1105,Stockings of Magic,Armor,GEAR,11500.0,1,1,1,1,1,1,0,,,,411
+1119,Short Leather Gloves,Armor,GEAR,303.0,1,1,1,1,1,1,0,,,,412
+1121,Apprentice's Shoes,Armor,GEAR,3.0,1,1,1,1,1,1,0,,,,413
+1122,Cotton Shoes,Armor,GEAR,303.0,1,1,1,1,1,1,0,,,,414
+1123,Blue Buckskin Boots,Armor,GEAR,16650.0,1,1,1,1,1,1,0,,,,415
+1124,Boots of Power,Armor,GEAR,37350.0,1,1,1,1,1,1,0,,,,416
+1125,Assault Boots,Armor,GEAR,48900.0,1,1,1,1,1,1,0,,,,417
+1126,Crimson Boots,Armor,GEAR,80500.0,1,1,1,1,1,1,0,,,,418
+1129,Crude Leather Shoes,Armor,GEAR,303.0,1,1,1,1,1,1,0,,,,419
+1148,Hard Leather Helmet,Armor,GEAR,9200.0,1,1,1,1,1,1,0,,,,420
+1149,Shining Circlet,Armor,GEAR,184000.0,1,1,1,1,1,1,0,,,,421
+1333,Brandish,Weapon,GEAR,27050.0,1,1,1,1,1,1,0,,,,422
+1341,Bone Arrow,EtcItem/ARROW,CONSUMABLE,1.0,1,1,1,1,1,1,0,,,,423
+1342,Fine Steel Arrow,EtcItem/ARROW,CONSUMABLE,2.0,1,1,1,1,1,1,0,,,,424
+1343,Silver Arrow,EtcItem/ARROW,CONSUMABLE,3.0,1,1,1,1,1,1,0,,,,425
+1344,Mithril Arrow,EtcItem/ARROW,CONSUMABLE,4.0,1,1,1,1,1,1,0,,,,426
+1419,Blood Mark,EtcItem,CLAN,0.0,1,1,1,1,1,1,0,,,,427
+1539,Greater Healing Potion,EtcItem/POTION,CONSUMABLE,450.0,1,1,1,1,1,1,0,,,,428
+1660,Cursed Maingauche,Weapon,GEAR,700000.0,1,1,1,1,1,1,0,,,,429
+1661,Thief Key,EtcItem,OTHER,500.0,1,1,1,1,1,1,0,,,,430
+1666,Recipe: Wooden Arrow,EtcItem/RECIPE,RECIPE,300.0,1,1,1,1,1,1,0,,,1666,431
+1786,Recipe: Broad Sword,EtcItem/RECIPE,RECIPE,125.0,1,1,1,1,1,1,0,,,1786,432
+1787,Recipe: Willow Staff,EtcItem/RECIPE,RECIPE,125.0,1,1,1,1,1,1,0,,,1787,433
+1788,Recipe: Bow,EtcItem/RECIPE,RECIPE,125.0,1,1,1,1,1,1,0,,,1788,434
+1789,Recipe: Cedar Staff,EtcItem/RECIPE,RECIPE,541.0,1,1,1,1,1,1,0,,,1789,435
+1790,Recipe: Dirk,EtcItem/RECIPE,RECIPE,541.0,1,1,1,1,1,1,0,,,1790,436
+1791,Recipe: Brandish,EtcItem/RECIPE,RECIPE,541.0,1,1,1,1,1,1,0,,,1791,437
+1792,Recipe: Short Spear,EtcItem/RECIPE,RECIPE,1360.0,1,1,1,1,1,1,0,,,1792,438
+1793,Recipe: Sword of Reflection,EtcItem/RECIPE,RECIPE,1360.0,1,1,1,1,1,1,0,,,1793,439
+1794,Recipe: Forest Bow,EtcItem/RECIPE,RECIPE,1360.0,1,1,1,1,1,1,0,,,1794,440
+1795,Recipe:Leather Shoes,EtcItem/RECIPE,RECIPE,26.0,1,1,1,1,1,1,0,,,1795,441
+1796,Recipe: Leather Tunic,EtcItem/RECIPE,RECIPE,79.0,1,1,1,1,1,1,0,,,1796,442
+1797,Recipe: Leather Stockings,EtcItem/RECIPE,RECIPE,49.0,1,1,1,1,1,1,0,,,1797,443
+1798,Recipe: Leather Helmet,EtcItem/RECIPE,RECIPE,102.0,1,1,1,1,1,1,0,,,1798,444
+1799,Recipe: Leather Gloves,EtcItem/RECIPE,RECIPE,67.0,1,1,1,1,1,1,0,,,1799,445
+1800,Recipe: Piece Bone Breastplate,EtcItem/RECIPE,RECIPE,318.0,1,1,1,1,1,1,0,,,1800,446
+1801,Recipe: Piece Bone Gaiters,EtcItem/RECIPE,RECIPE,198.0,1,1,1,1,1,1,0,,,1801,447
+1802,Recipe: Necklace of Anguish,EtcItem/RECIPE,RECIPE,46.0,1,1,1,1,1,1,0,,,1802,448
+1803,Recipe: Necklace of Wisdom,EtcItem/RECIPE,RECIPE,119.0,1,1,1,1,1,1,0,,,1803,449
+1804,Recipe: Soulshot: D-Grade,EtcItem/RECIPE,RECIPE,2500.0,1,1,1,1,1,1,0,,,1804,450
+1805,Recipe: Soulshot: C-Grade,EtcItem/RECIPE,RECIPE,30000.0,1,1,1,1,1,1,0,,,1805,451
+1806,Recipe: Soulshot: B-Grade,EtcItem/RECIPE,RECIPE,50000.0,1,1,1,1,1,1,0,,,1806,452
+1807,Recipe: Soulshot: A-Grade,EtcItem/RECIPE,RECIPE,75000.0,1,1,1,1,1,1,0,,,1807,453
+1808,Recipe: Soulshot: S Grade,EtcItem/RECIPE,RECIPE,225000.0,1,1,1,1,1,1,0,,,1808,454
+1814,Recipe: Leather,EtcItem/RECIPE,RECIPE,190.0,1,1,1,1,1,1,0,,,1814,455
+1817,Recipe: Cord,EtcItem/RECIPE,RECIPE,500.0,1,1,1,1,1,1,0,,,1817,456
+1825,Recipe: Oriharukon,EtcItem/RECIPE,RECIPE,1400.0,1,1,1,1,1,1,0,,,1825,457
+1829,Scroll of Escape: Clan Hall,EtcItem/SCROLL,CONSUMABLE,250.0,1,1,1,1,1,1,0,,,,458
+1830,Scroll of Escape: Castle,EtcItem/SCROLL,CONSUMABLE,250.0,1,1,1,1,1,1,0,,,,459
+1831,Antidote,EtcItem/POTION,CONSUMABLE,37.0,1,1,1,1,1,1,0,,,,460
+1832,Greater Antidote,EtcItem/POTION,CONSUMABLE,90.0,1,1,1,1,1,1,0,,,,461
+1833,Bandage,EtcItem/POTION,CONSUMABLE,37.0,1,1,1,1,1,1,0,,,,462
+1834,Emergency Dressing,EtcItem/POTION,CONSUMABLE,90.0,1,1,1,1,1,1,0,,,,463
+1864,Stem,EtcItem/MATERIAL,CRAFT_MATERIAL,50.0,1,1,1,1,1,1,0,ingredient,,,464
+1865,Varnish,EtcItem/MATERIAL,CRAFT_MATERIAL,100.0,1,1,1,1,1,1,0,ingredient,,,465
+1866,Suede,EtcItem/MATERIAL,CRAFT_MATERIAL,150.0,1,1,1,1,1,1,0,ingredient,,,466
+1867,Animal Skin,EtcItem/MATERIAL,CRAFT_MATERIAL,75.0,1,1,1,1,1,1,0,ingredient,,,467
+1868,Thread,EtcItem/MATERIAL,CRAFT_MATERIAL,50.0,1,1,1,1,1,1,0,ingredient,,,468
+1869,Iron Ore,EtcItem/MATERIAL,CRAFT_MATERIAL,100.0,1,1,1,1,1,1,0,ingredient,,,469
+1870,Coal,EtcItem/MATERIAL,CRAFT_MATERIAL,100.0,1,1,1,1,1,1,0,ingredient,,,470
+1871,Charcoal,EtcItem/MATERIAL,CRAFT_MATERIAL,100.0,1,1,1,1,1,1,0,ingredient,,,471
+1872,Animal Bone,EtcItem/MATERIAL,CRAFT_MATERIAL,75.0,1,1,1,1,1,1,0,ingredient,,,472
+1873,Silver Nugget,EtcItem/MATERIAL,CRAFT_MATERIAL,250.0,1,1,1,1,1,1,0,ingredient,,,473
+1874,Oriharukon Ore,EtcItem/MATERIAL,CRAFT_MATERIAL,1500.0,1,1,1,1,1,1,0,ingredient,,,474
+1875,Stone of Purity,EtcItem/MATERIAL,CRAFT_MATERIAL,1500.0,1,1,1,1,1,1,0,ingredient,,,475
+1876,Mithril Ore,EtcItem/MATERIAL,CRAFT_MATERIAL,500.0,1,1,1,1,1,1,0,ingredient,,,476
+1877,Adamantite Nugget,EtcItem/MATERIAL,CRAFT_MATERIAL,2500.0,1,1,1,1,1,1,0,ingredient,,,477
+1878,Braided Hemp,EtcItem/MATERIAL,CRAFT_MATERIAL,250.0,1,1,1,1,1,1,0,ingredient,,,478
+1879,Cokes,EtcItem/MATERIAL,CRAFT_MATERIAL,600.0,1,1,1,1,1,1,0,ingredient,,,479
+1880,Steel,EtcItem/MATERIAL,CRAFT_MATERIAL,1000.0,1,1,1,1,1,1,0,ingredient,,,480
+1881,Coarse Bone Powder,EtcItem/MATERIAL,CRAFT_MATERIAL,750.0,1,1,1,1,1,1,0,ingredient,,,481
+1882,Leather,EtcItem/MATERIAL,CRAFT_MATERIAL,450.0,1,1,1,1,1,1,0,ingredient,,,482
+1884,Cord,EtcItem/MATERIAL,CRAFT_MATERIAL,162.0,1,1,1,1,1,1,0,ingredient,,,483
+1885,High Grade Suede,EtcItem/MATERIAL,CRAFT_MATERIAL,1200.0,1,1,1,1,1,1,0,ingredient,,,484
+1889,Compound Braid,EtcItem/MATERIAL,CRAFT_MATERIAL,1500.0,1,1,1,1,1,1,0,ingredient,,,485
+1894,Crafted Leather,EtcItem/MATERIAL,CRAFT_MATERIAL,2850.0,1,1,1,1,1,1,0,ingredient,,,486
+1895,Metallic Fiber,EtcItem/MATERIAL,CRAFT_MATERIAL,350.0,1,1,1,1,1,1,0,ingredient,,,487
+1896,Necklace of Anguish Chain,EtcItem/MATERIAL,CRAFT_MATERIAL,236.0,1,1,1,1,1,1,0,ingredient,,,488
+1897,Necklace of Wisdom Chain,EtcItem/MATERIAL,CRAFT_MATERIAL,420.0,1,1,1,1,1,1,0,ingredient,,,489
+1898,Blue Diamond Necklace Gem,EtcItem/MATERIAL,CRAFT_MATERIAL,973.0,1,1,1,1,1,1,0,ingredient,,,490
+1899,Necklace of Devotion Chain,EtcItem/MATERIAL,CRAFT_MATERIAL,640.0,1,1,1,1,1,1,0,ingredient,,,491
+1900,Enchanted Necklace Chain,EtcItem/MATERIAL,CRAFT_MATERIAL,914.0,1,1,1,1,1,1,0,ingredient,,,492
+1901,Tiger's Eye Earring Stone,EtcItem/MATERIAL,CRAFT_MATERIAL,724.0,1,1,1,1,1,1,0,ingredient,,,493
+1902,Elven Earring Beads,EtcItem/MATERIAL,CRAFT_MATERIAL,987.0,1,1,1,1,1,1,0,ingredient,,,494
+1903,Elven Ring Piece,EtcItem/MATERIAL,CRAFT_MATERIAL,599.0,1,1,1,1,1,1,0,ingredient,,,495
+1904,Elven Necklace Beads,EtcItem/MATERIAL,CRAFT_MATERIAL,1071.0,1,1,1,1,1,1,0,ingredient,,,496
+1905,Omen Beast's Eye Earring Gemstone,EtcItem/MATERIAL,CRAFT_MATERIAL,1028.0,1,1,1,1,1,1,0,ingredient,,,497
+1906,Mithril Ring Wire,EtcItem/MATERIAL,CRAFT_MATERIAL,727.0,1,1,1,1,1,1,0,ingredient,,,498
+1907,Necklace of Darkness Gem,EtcItem/MATERIAL,CRAFT_MATERIAL,1437.0,1,1,1,1,1,1,0,ingredient,,,499
+1908,Moonstone Earring Wire,EtcItem/MATERIAL,CRAFT_MATERIAL,1056.0,1,1,1,1,1,1,0,ingredient,,,500
+1909,Aquastone Ring Wire,EtcItem/MATERIAL,CRAFT_MATERIAL,740.0,1,1,1,1,1,1,0,ingredient,,,501
+1910,Aquastone Necklace Chain,EtcItem/MATERIAL,CRAFT_MATERIAL,1328.0,1,1,1,1,1,1,0,ingredient,,,502
+1911,Earring of Protection Gemstone,EtcItem/MATERIAL,CRAFT_MATERIAL,1344.0,1,1,1,1,1,1,0,ingredient,,,503
+1912,Ring of Protection Gemstone,EtcItem/MATERIAL,CRAFT_MATERIAL,928.0,1,1,1,1,1,1,0,ingredient,,,504
+1913,Necklace of Protection Gemstone,EtcItem/MATERIAL,CRAFT_MATERIAL,1644.0,1,1,1,1,1,1,0,ingredient,,,505
+1914,Earring of Binding Gemstone,EtcItem/MATERIAL,CRAFT_MATERIAL,1780.0,1,1,1,1,1,1,0,ingredient,,,506
+1915,Ring of Ages Gemstone,EtcItem/MATERIAL,CRAFT_MATERIAL,1135.0,1,1,1,1,1,1,0,ingredient,,,507
+1916,Necklace of Mermaid Teardrop,EtcItem/MATERIAL,CRAFT_MATERIAL,2350.0,1,1,1,1,1,1,0,ingredient,,,508
+1918,Nassen's Earring Gemstone,EtcItem/MATERIAL,CRAFT_MATERIAL,2309.0,1,1,1,1,1,1,0,ingredient,,,509
+1920,Necklace of Binding Chain,EtcItem/MATERIAL,CRAFT_MATERIAL,2922.0,1,1,1,1,1,1,0,ingredient,,,510
+1921,Leather Shoes Texture,EtcItem/MATERIAL,CRAFT_MATERIAL,155.0,1,1,1,1,1,1,0,ingredient,,,511
+1922,Leather Tunic Pattern,EtcItem/MATERIAL,CRAFT_MATERIAL,392.0,1,1,1,1,1,1,0,ingredient,,,512
+1923,Leather Stocking Pattern,EtcItem/MATERIAL,CRAFT_MATERIAL,244.0,1,1,1,1,1,1,0,ingredient,,,513
+1924,Leather Helmet Design,EtcItem/MATERIAL,CRAFT_MATERIAL,310.0,1,1,1,1,1,1,0,ingredient,,,514
+1925,Leather Gloves Lining,EtcItem/MATERIAL,CRAFT_MATERIAL,152.0,1,1,1,1,1,1,0,ingredient,,,515
+1926,Piece Bone Breastplate Fragment,EtcItem/MATERIAL,CRAFT_MATERIAL,990.0,1,1,1,1,1,1,0,ingredient,,,516
+1927,Hard Leather Shirt Pattern,EtcItem/MATERIAL,CRAFT_MATERIAL,1253.0,1,1,1,1,1,1,0,ingredient,,,517
+1928,Piece Bone Gaiters Fragment,EtcItem/MATERIAL,CRAFT_MATERIAL,686.0,1,1,1,1,1,1,0,ingredient,,,518
+1929,Hard Leather Gaiters Material,EtcItem/MATERIAL,CRAFT_MATERIAL,775.0,1,1,1,1,1,1,0,ingredient,,,519
+1930,Boot Lining,EtcItem/MATERIAL,CRAFT_MATERIAL,390.0,1,1,1,1,1,1,0,ingredient,,,520
+1931,Leather Boot Lining,EtcItem/MATERIAL,CRAFT_MATERIAL,765.0,1,1,1,1,1,1,0,ingredient,,,521
+1932,Bone Helmet Design,EtcItem/MATERIAL,CRAFT_MATERIAL,630.0,1,1,1,1,1,1,0,ingredient,,,522
+1933,Dark Stocking Fabric,EtcItem/MATERIAL,CRAFT_MATERIAL,850.0,1,1,1,1,1,1,0,ingredient,,,523
+1934,Crafted Leather Gloves Lining,EtcItem/MATERIAL,CRAFT_MATERIAL,765.0,1,1,1,1,1,1,0,ingredient,,,524
+1935,Scale Mail Fragment,EtcItem/MATERIAL,CRAFT_MATERIAL,1790.0,1,1,1,1,1,1,0,ingredient,,,525
+1936,White Tunic Pattern,EtcItem/MATERIAL,CRAFT_MATERIAL,1222.0,1,1,1,1,1,1,0,ingredient,,,526
+1937,Scale Gaiters Fragment,EtcItem/MATERIAL,CRAFT_MATERIAL,1164.0,1,1,1,1,1,1,0,ingredient,,,527
+1938,Mithril Banded Mail Material,EtcItem/MATERIAL,CRAFT_MATERIAL,1487.0,1,1,1,1,1,1,0,ingredient,,,528
+1939,Mithril Banded Gaiters Material,EtcItem/MATERIAL,CRAFT_MATERIAL,1138.0,1,1,1,1,1,1,0,ingredient,,,529
+1940,Iron Boots Design,EtcItem/MATERIAL,CRAFT_MATERIAL,670.0,1,1,1,1,1,1,0,ingredient,,,530
+1941,Brigandine Temper,EtcItem/MATERIAL,CRAFT_MATERIAL,2514.0,1,1,1,1,1,1,0,ingredient,,,531
+1942,Manticore Skin Shirt Texture,EtcItem/MATERIAL,CRAFT_MATERIAL,1960.0,1,1,1,1,1,1,0,ingredient,,,532
+1943,Manticore Skin Gaiters Pattern,EtcItem/MATERIAL,CRAFT_MATERIAL,1259.0,1,1,1,1,1,1,0,ingredient,,,533
+1944,Mithril Tunic Fabric,EtcItem/MATERIAL,CRAFT_MATERIAL,1960.0,1,1,1,1,1,1,0,ingredient,,,534
+1945,Mithril Stocking Design,EtcItem/MATERIAL,CRAFT_MATERIAL,1259.0,1,1,1,1,1,1,0,ingredient,,,535
+1946,Rip Gauntlets Pattern,EtcItem/MATERIAL,CRAFT_MATERIAL,740.0,1,1,1,1,1,1,0,ingredient,,,536
+1947,Kite Shield Fragment,EtcItem/MATERIAL,CRAFT_MATERIAL,694.0,1,1,1,1,1,1,0,ingredient,,,537
+1948,Boots of Power Pattern,EtcItem/MATERIAL,CRAFT_MATERIAL,740.0,1,1,1,1,1,1,0,ingredient,,,538
+1949,Mithril Gloves Design,EtcItem/MATERIAL,CRAFT_MATERIAL,896.0,1,1,1,1,1,1,0,ingredient,,,539
+1950,Half Plate Temper,EtcItem/MATERIAL,CRAFT_MATERIAL,3081.0,1,1,1,1,1,1,0,ingredient,,,540
+1951,Plate Gaiters Part,EtcItem/MATERIAL,CRAFT_MATERIAL,1981.0,1,1,1,1,1,1,0,ingredient,,,541
+1952,Salamander Skin Mail Texture,EtcItem/MATERIAL,CRAFT_MATERIAL,3122.0,1,1,1,1,1,1,0,ingredient,,,542
+1953,Sage's Rag Lining,EtcItem/MATERIAL,CRAFT_MATERIAL,3122.0,1,1,1,1,1,1,0,ingredient,,,543
+1954,Karmian Stocking Design,EtcItem/MATERIAL,CRAFT_MATERIAL,1881.0,1,1,1,1,1,1,0,ingredient,,,544
+1956,Square Shield Fragment,EtcItem/MATERIAL,CRAFT_MATERIAL,881.0,1,1,1,1,1,1,0,ingredient,,,545
+1957,Assault Boots Part,EtcItem/MATERIAL,CRAFT_MATERIAL,896.0,1,1,1,1,1,1,0,ingredient,,,546
+1958,Mithril Boots Design,EtcItem/MATERIAL,CRAFT_MATERIAL,1112.0,1,1,1,1,1,1,0,ingredient,,,547
+1959,Chain Mail Shirt Material,EtcItem/MATERIAL,CRAFT_MATERIAL,3712.0,1,1,1,1,1,1,0,ingredient,,,548
+1960,Chain Gaiters Part,EtcItem/MATERIAL,CRAFT_MATERIAL,1825.0,1,1,1,1,1,1,0,ingredient,,,549
+1961,Mithril Shirt Fabric,EtcItem/MATERIAL,CRAFT_MATERIAL,3125.0,1,1,1,1,1,1,0,ingredient,,,550
+1962,Karmian Tunic Pattern,EtcItem/MATERIAL,CRAFT_MATERIAL,3125.0,1,1,1,1,1,1,0,ingredient,,,551
+1963,Ogre Power Gauntlets Part,EtcItem/MATERIAL,CRAFT_MATERIAL,896.0,1,1,1,1,1,1,0,ingredient,,,552
+1964,Eldarake Temper,EtcItem/MATERIAL,CRAFT_MATERIAL,1237.0,1,1,1,1,1,1,0,ingredient,,,553
+1966,Plated Leather Fragment,EtcItem/MATERIAL,CRAFT_MATERIAL,2739.0,1,1,1,1,1,1,0,ingredient,,,554
+1967,Plated Leather Gaiters Material,EtcItem/MATERIAL,CRAFT_MATERIAL,1833.0,1,1,1,1,1,1,0,ingredient,,,555
+1968,Dwarven Chain Mail Shirt Material,EtcItem/MATERIAL,CRAFT_MATERIAL,4150.0,1,1,1,1,1,1,0,ingredient,,,556
+1969,Dwarven Chain Gaiters Material,EtcItem/MATERIAL,CRAFT_MATERIAL,2616.0,1,1,1,1,1,1,0,ingredient,,,557
+1970,Robe of Seal Fabric,EtcItem/MATERIAL,CRAFT_MATERIAL,4478.0,1,1,1,1,1,1,0,ingredient,,,558
+1971,Great Helmet Material,EtcItem/MATERIAL,CRAFT_MATERIAL,1633.0,1,1,1,1,1,1,0,ingredient,,,559
+1972,Knight's Shield Fragment,EtcItem/MATERIAL,CRAFT_MATERIAL,1250.0,1,1,1,1,1,1,0,ingredient,,,560
+1974,Crimson Boot Fabric,EtcItem/MATERIAL,CRAFT_MATERIAL,1189.0,1,1,1,1,1,1,0,ingredient,,,561
+1975,Rind Leather Armor Design,EtcItem/MATERIAL,CRAFT_MATERIAL,3044.0,1,1,1,1,1,1,0,ingredient,,,562
+1976,Rind Leather Gaiters Material,EtcItem/MATERIAL,CRAFT_MATERIAL,1644.0,1,1,1,1,1,1,0,ingredient,,,563
+1977,Composite Armor Temper,EtcItem/MATERIAL,CRAFT_MATERIAL,6760.0,1,1,1,1,1,1,0,ingredient,,,564
+1978,Tower Shield Fragment,EtcItem/MATERIAL,CRAFT_MATERIAL,1560.0,1,1,1,1,1,1,0,ingredient,,,565
+1981,Mithril Gauntlets Design,EtcItem/MATERIAL,CRAFT_MATERIAL,1700.0,1,1,1,1,1,1,0,ingredient,,,566
+1983,Shining Circlet Pattern,EtcItem/MATERIAL,CRAFT_MATERIAL,2280.0,1,1,1,1,1,1,0,ingredient,,,567
+1984,Theca Leather Armor Pattern,EtcItem/MATERIAL,CRAFT_MATERIAL,4665.0,1,1,1,1,1,1,0,ingredient,,,568
+1985,Theca Leather Gaiters Pattern,EtcItem/MATERIAL,CRAFT_MATERIAL,2900.0,1,1,1,1,1,1,0,ingredient,,,569
+1986,Full Plate Armor Temper,EtcItem/MATERIAL,CRAFT_MATERIAL,9463.0,1,1,1,1,1,1,0,ingredient,,,570
+1987,Drake Leather Armor Texture,EtcItem/MATERIAL,CRAFT_MATERIAL,6554.0,1,1,1,1,1,1,0,ingredient,,,571
+1988,Divine Tunic Fabric,EtcItem/MATERIAL,CRAFT_MATERIAL,5204.0,1,1,1,1,1,1,0,ingredient,,,572
+1989,Divine Stocking Pattern,EtcItem/MATERIAL,CRAFT_MATERIAL,3318.0,1,1,1,1,1,1,0,ingredient,,,573
+2005,Broadsword Blade,EtcItem/MATERIAL,CRAFT_MATERIAL,1400.0,1,1,1,1,1,1,0,ingredient,,,574
+2006,Willow Staff Head,EtcItem/MATERIAL,CRAFT_MATERIAL,1400.0,1,1,1,1,1,1,0,ingredient,,,575
+2007,Bow Shaft,EtcItem/MATERIAL,CRAFT_MATERIAL,1400.0,1,1,1,1,1,1,0,ingredient,,,576
+2008,Cedar Staff Head,EtcItem/MATERIAL,CRAFT_MATERIAL,2570.0,1,1,1,1,1,1,0,ingredient,,,577
+2009,Dirk Blade,EtcItem/MATERIAL,CRAFT_MATERIAL,2820.0,1,1,1,1,1,1,0,ingredient,,,578
+2010,Brandish Blade,EtcItem/MATERIAL,CRAFT_MATERIAL,2570.0,1,1,1,1,1,1,0,ingredient,,,579
+2011,Short Spear Edge,EtcItem/MATERIAL,CRAFT_MATERIAL,4383.0,1,1,1,1,1,1,0,ingredient,,,580
+2012,Sword of Reflection Blade,EtcItem/MATERIAL,CRAFT_MATERIAL,4800.0,1,1,1,1,1,1,0,ingredient,,,581
+2013,Forest Bow Shaft,EtcItem/MATERIAL,CRAFT_MATERIAL,4633.0,1,1,1,1,1,1,0,ingredient,,,582
+2014,Iron Hammer Head,EtcItem/MATERIAL,CRAFT_MATERIAL,8700.0,1,1,1,1,1,1,0,ingredient,,,583
+2015,Sword Breaker Edge,EtcItem/MATERIAL,CRAFT_MATERIAL,8200.0,1,1,1,1,1,1,0,ingredient,,,584
+2016,Composition Bow Shaft,EtcItem/MATERIAL,CRAFT_MATERIAL,8533.0,1,1,1,1,1,1,0,ingredient,,,585
+2017,Saber Blade,EtcItem/MATERIAL,CRAFT_MATERIAL,7525.0,1,1,1,1,1,1,0,ingredient,,,586
+2018,Assassin Knife Edge,EtcItem/MATERIAL,CRAFT_MATERIAL,7525.0,1,1,1,1,1,1,0,ingredient,,,587
+2019,Trident Edge,EtcItem/MATERIAL,CRAFT_MATERIAL,4650.0,1,1,1,1,1,1,0,ingredient,,,588
+2020,Temptation of Abyss Piece,EtcItem/MATERIAL,CRAFT_MATERIAL,5712.0,1,1,1,1,1,1,0,ingredient,,,589
+2021,Spinebone Sword Blade,EtcItem/MATERIAL,CRAFT_MATERIAL,7920.0,1,1,1,1,1,1,0,ingredient,,,590
+2022,Mace of Judgment Head,EtcItem/MATERIAL,CRAFT_MATERIAL,6420.0,1,1,1,1,1,1,0,ingredient,,,591
+2023,Conjuror's Staff Head,EtcItem/MATERIAL,CRAFT_MATERIAL,8070.0,1,1,1,1,1,1,0,ingredient,,,592
+2024,Elven Bow Shaft,EtcItem/MATERIAL,CRAFT_MATERIAL,7020.0,1,1,1,1,1,1,0,ingredient,,,593
+2025,Dwarven Trident Edge,EtcItem/MATERIAL,CRAFT_MATERIAL,7220.0,1,1,1,1,1,1,0,ingredient,,,594
+2026,Two-Handed Sword Edge,EtcItem/MATERIAL,CRAFT_MATERIAL,8308.0,1,1,1,1,1,1,0,ingredient,,,595
+2027,Spiked Club Head,EtcItem/MATERIAL,CRAFT_MATERIAL,7633.0,1,1,1,1,1,1,0,ingredient,,,596
+2028,Shilen Knife Edge,EtcItem/MATERIAL,CRAFT_MATERIAL,8416.0,1,1,1,1,1,1,0,ingredient,,,597
+2029,Gastraphetes Shaft,EtcItem/MATERIAL,CRAFT_MATERIAL,8383.0,1,1,1,1,1,1,0,ingredient,,,598
+2030,Tome of Blood Page,EtcItem/MATERIAL,CRAFT_MATERIAL,8550.0,1,1,1,1,1,1,0,ingredient,,,599
+2031,Morning Star Head,EtcItem/MATERIAL,CRAFT_MATERIAL,9878.0,1,1,1,1,1,1,0,ingredient,,,600
+2032,Goat Head Staff Head,EtcItem/MATERIAL,CRAFT_MATERIAL,10821.0,1,1,1,1,1,1,0,ingredient,,,601
+2033,Winged Spear Blade,EtcItem/MATERIAL,CRAFT_MATERIAL,8964.0,1,1,1,1,1,1,0,ingredient,,,602
+2034,Sword of Revolution Blade,EtcItem/MATERIAL,CRAFT_MATERIAL,9464.0,1,1,1,1,1,1,0,ingredient,,,603
+2035,Tarbar Head,EtcItem/MATERIAL,CRAFT_MATERIAL,9878.0,1,1,1,1,1,1,0,ingredient,,,604
+2036,Skull Breaker Head,EtcItem/MATERIAL,CRAFT_MATERIAL,9878.0,1,1,1,1,1,1,0,ingredient,,,605
+2037,Heavy Bone Club Head,EtcItem/MATERIAL,CRAFT_MATERIAL,9878.0,1,1,1,1,1,1,0,ingredient,,,606
+2038,Maingauche Edge,EtcItem/MATERIAL,CRAFT_MATERIAL,9464.0,1,1,1,1,1,1,0,ingredient,,,607
+2039,Bich'Hwa Edge,EtcItem/MATERIAL,CRAFT_MATERIAL,9878.0,1,1,1,1,1,1,0,ingredient,,,608
+2040,Strengthened Long Bow Shaft,EtcItem/MATERIAL,CRAFT_MATERIAL,8643.0,1,1,1,1,1,1,0,ingredient,,,609
+2041,War Pick Head,EtcItem/MATERIAL,CRAFT_MATERIAL,8964.0,1,1,1,1,1,1,0,ingredient,,,610
+2042,Crucifix of Blood Piece,EtcItem/MATERIAL,CRAFT_MATERIAL,10821.0,1,1,1,1,1,1,0,ingredient,,,611
+2044,Cursed Maingauche Edge,EtcItem/MATERIAL,CRAFT_MATERIAL,9464.0,1,1,1,1,1,1,0,ingredient,,,612
+2047,Claymore Blade,EtcItem/MATERIAL,CRAFT_MATERIAL,11375.0,1,1,1,1,1,1,0,ingredient,,,613
+2048,Bonebreaker Head,EtcItem/MATERIAL,CRAFT_MATERIAL,12094.0,1,1,1,1,1,1,0,ingredient,,,614
+2049,Atuba Hammer Head,EtcItem/MATERIAL,CRAFT_MATERIAL,12094.0,1,1,1,1,1,1,0,ingredient,,,615
+2050,Ghost Staff Head,EtcItem/MATERIAL,CRAFT_MATERIAL,11406.0,1,1,1,1,1,1,0,ingredient,,,616
+2051,Staff of Life Shaft,EtcItem/MATERIAL,CRAFT_MATERIAL,11406.0,1,1,1,1,1,1,0,ingredient,,,617
+2052,Mithril Dagger Blade,EtcItem/MATERIAL,CRAFT_MATERIAL,11531.0,1,1,1,1,1,1,0,ingredient,,,618
+2053,Scallop Jamadhr Edge,EtcItem/MATERIAL,CRAFT_MATERIAL,12094.0,1,1,1,1,1,1,0,ingredient,,,619
+2054,Light Crossbow Shaft,EtcItem/MATERIAL,CRAFT_MATERIAL,11750.0,1,1,1,1,1,1,0,ingredient,,,620
+2055,Glaive Edge,EtcItem/MATERIAL,CRAFT_MATERIAL,12094.0,1,1,1,1,1,1,0,ingredient,,,621
+2058,Atuba Mace Head,EtcItem/MATERIAL,CRAFT_MATERIAL,12094.0,1,1,1,1,1,1,0,ingredient,,,622
+2059,Flamberge Blade,EtcItem/MATERIAL,CRAFT_MATERIAL,13462.0,1,1,1,1,1,1,0,ingredient,,,623
+2060,Stormbringer Blade,EtcItem/MATERIAL,CRAFT_MATERIAL,12594.0,1,1,1,1,1,1,0,ingredient,,,624
+2061,Big Hammer Head,EtcItem/MATERIAL,CRAFT_MATERIAL,12937.0,1,1,1,1,1,1,0,ingredient,,,625
+2062,Scythe Edge,EtcItem/MATERIAL,CRAFT_MATERIAL,12750.0,1,1,1,1,1,1,0,ingredient,,,626
+2063,Battle Axe Head,EtcItem/MATERIAL,CRAFT_MATERIAL,12937.0,1,1,1,1,1,1,0,ingredient,,,627
+2064,Silver Axe Head,EtcItem/MATERIAL,CRAFT_MATERIAL,12937.0,1,1,1,1,1,1,0,ingredient,,,628
+2065,Skull Graver Head,EtcItem/MATERIAL,CRAFT_MATERIAL,12937.0,1,1,1,1,1,1,0,ingredient,,,629
+2066,Heavy Doom Hammer Head,EtcItem/MATERIAL,CRAFT_MATERIAL,12750.0,1,1,1,1,1,1,0,ingredient,,,630
+2067,Crystal Staff Head,EtcItem/MATERIAL,CRAFT_MATERIAL,13875.0,1,1,1,1,1,1,0,ingredient,,,631
+2068,Stick of Faith Shaft,EtcItem/MATERIAL,CRAFT_MATERIAL,13875.0,1,1,1,1,1,1,0,ingredient,,,632
+2069,Heavy Doom Axe Blade,EtcItem/MATERIAL,CRAFT_MATERIAL,12750.0,1,1,1,1,1,1,0,ingredient,,,633
+2070,Cursed Dagger Blade,EtcItem/MATERIAL,CRAFT_MATERIAL,12594.0,1,1,1,1,1,1,0,ingredient,,,634
+2072,Dark Elven Dagger Edge,EtcItem/MATERIAL,CRAFT_MATERIAL,12594.0,1,1,1,1,1,1,0,ingredient,,,635
+2073,Chakram Edge,EtcItem/MATERIAL,CRAFT_MATERIAL,12937.0,1,1,1,1,1,1,0,ingredient,,,636
+2074,Crystallized Ice Bow Shaft,EtcItem/MATERIAL,CRAFT_MATERIAL,14119.0,1,1,1,1,1,1,0,ingredient,,,637
+2075,Orcish Glaive Blade,EtcItem/MATERIAL,CRAFT_MATERIAL,12750.0,1,1,1,1,1,1,0,ingredient,,,638
+2076,Body Slasher Blade,EtcItem/MATERIAL,CRAFT_MATERIAL,12750.0,1,1,1,1,1,1,0,ingredient,,,639
+2077,Shamshir Blade,EtcItem/MATERIAL,CRAFT_MATERIAL,15050.0,1,1,1,1,1,1,0,ingredient,,,640
+2078,Katana Blade,EtcItem/MATERIAL,CRAFT_MATERIAL,15050.0,1,1,1,1,1,1,0,ingredient,,,641
+2079,Bec De Corbin Blade,EtcItem/MATERIAL,CRAFT_MATERIAL,14555.0,1,1,1,1,1,1,0,ingredient,,,642
+2080,Spirit Sword Blade,EtcItem/MATERIAL,CRAFT_MATERIAL,15050.0,1,1,1,1,1,1,0,ingredient,,,643
+2081,Raid Sword Blade,EtcItem/MATERIAL,CRAFT_MATERIAL,15050.0,1,1,1,1,1,1,0,ingredient,,,644
+2082,Cursed Staff Head,EtcItem/MATERIAL,CRAFT_MATERIAL,14189.0,1,1,1,1,1,1,0,ingredient,,,645
+2083,Stiletto Edge,EtcItem/MATERIAL,CRAFT_MATERIAL,15050.0,1,1,1,1,1,1,0,ingredient,,,646
+2084,Soulfire Dirk Blade,EtcItem/MATERIAL,CRAFT_MATERIAL,15050.0,1,1,1,1,1,1,0,ingredient,,,647
+2085,Crossbow Shaft,EtcItem/MATERIAL,CRAFT_MATERIAL,14455.0,1,1,1,1,1,1,0,ingredient,,,648
+2086,Elven Bow of Nobility Shaft,EtcItem/MATERIAL,CRAFT_MATERIAL,14455.0,1,1,1,1,1,1,0,ingredient,,,649
+2088,Horn of Glory Fragment,EtcItem/MATERIAL,CRAFT_MATERIAL,14189.0,1,1,1,1,1,1,0,ingredient,,,650
+2089,Caliburs Edge,EtcItem/MATERIAL,CRAFT_MATERIAL,18350.0,1,1,1,1,1,1,0,ingredient,,,651
+2090,Delusional Blade,EtcItem/MATERIAL,CRAFT_MATERIAL,18350.0,1,1,1,1,1,1,0,ingredient,,,652
+2091,Tsurugi Blade,EtcItem/MATERIAL,CRAFT_MATERIAL,18350.0,1,1,1,1,1,1,0,ingredient,,,653
+2092,Homunkulus's Sword Blade,EtcItem/MATERIAL,CRAFT_MATERIAL,18350.0,1,1,1,1,1,1,0,ingredient,,,654
+2095,Sword of Nightmare Blade,EtcItem/MATERIAL,CRAFT_MATERIAL,18350.0,1,1,1,1,1,1,0,ingredient,,,655
+2096,Sword of Whispering Death Blade,EtcItem/MATERIAL,CRAFT_MATERIAL,18350.0,1,1,1,1,1,1,0,ingredient,,,656
+2097,War Axe Blade,EtcItem/MATERIAL,CRAFT_MATERIAL,18670.0,1,1,1,1,1,1,0,ingredient,,,657
+2098,Nirvana Axe Blade,EtcItem/MATERIAL,CRAFT_MATERIAL,18670.0,1,1,1,1,1,1,0,ingredient,,,658
+2099,Stick of Eternity Shaft,EtcItem/MATERIAL,CRAFT_MATERIAL,17740.0,1,1,1,1,1,1,0,ingredient,,,659
+2100,Paradia Staff Head,EtcItem/MATERIAL,CRAFT_MATERIAL,17740.0,1,1,1,1,1,1,0,ingredient,,,660
+2102,Pa'agrian Hammer Head,EtcItem/MATERIAL,CRAFT_MATERIAL,18400.0,1,1,1,1,1,1,0,ingredient,,,661
+2103,Sage's Staff Head,EtcItem/MATERIAL,CRAFT_MATERIAL,17740.0,1,1,1,1,1,1,0,ingredient,,,662
+2104,Club of Nature Head,EtcItem/MATERIAL,CRAFT_MATERIAL,17740.0,1,1,1,1,1,1,0,ingredient,,,663
+2105,Mace of The Underworld Head,EtcItem/MATERIAL,CRAFT_MATERIAL,18670.0,1,1,1,1,1,1,0,ingredient,,,664
+2106,Grace Dagger Edge,EtcItem/MATERIAL,CRAFT_MATERIAL,18350.0,1,1,1,1,1,1,0,ingredient,,,665
+2107,Dark Screamer Edge,EtcItem/MATERIAL,CRAFT_MATERIAL,18350.0,1,1,1,1,1,1,0,ingredient,,,666
+2108,Fisted Blade Piece,EtcItem/MATERIAL,CRAFT_MATERIAL,18670.0,1,1,1,1,1,1,0,ingredient,,,667
+2109,Akat Longbow Shaft,EtcItem/MATERIAL,CRAFT_MATERIAL,17835.0,1,1,1,1,1,1,0,ingredient,,,668
+2110,Heathen's Book Page,EtcItem/MATERIAL,CRAFT_MATERIAL,17740.0,1,1,1,1,1,1,0,ingredient,,,669
+2112,Pa'agrian Axe Blade,EtcItem/MATERIAL,CRAFT_MATERIAL,20650.0,1,1,1,1,1,1,0,ingredient,,,670
+2113,Scorpion Blade,EtcItem/MATERIAL,CRAFT_MATERIAL,20650.0,1,1,1,1,1,1,0,ingredient,,,671
+2114,Widowmaker Head,EtcItem/MATERIAL,CRAFT_MATERIAL,20650.0,1,1,1,1,1,1,0,ingredient,,,672
+2115,Samurai Longsword Blade,EtcItem/MATERIAL,CRAFT_MATERIAL,21827.0,1,1,1,1,1,1,0,ingredient,,,673
+2116,Deadman's Staff Head,EtcItem/MATERIAL,CRAFT_MATERIAL,21254.0,1,1,1,1,1,1,0,ingredient,,,674
+2117,Ghoul's Staff Head,EtcItem/MATERIAL,CRAFT_MATERIAL,21254.0,1,1,1,1,1,1,0,ingredient,,,675
+2118,Demon's Staff Head,EtcItem/MATERIAL,CRAFT_MATERIAL,21254.0,1,1,1,1,1,1,0,ingredient,,,676
+2119,Crystal Dagger Blade,EtcItem/MATERIAL,CRAFT_MATERIAL,21945.0,1,1,1,1,1,1,0,ingredient,,,677
+2120,Great Pata Blade,EtcItem/MATERIAL,CRAFT_MATERIAL,20818.0,1,1,1,1,1,1,0,ingredient,,,678
+2121,Eminence Bow Shaft,EtcItem/MATERIAL,CRAFT_MATERIAL,21745.0,1,1,1,1,1,1,0,ingredient,,,679
+2122,Orcish Poleaxe Blade,EtcItem/MATERIAL,CRAFT_MATERIAL,21909.0,1,1,1,1,1,1,0,ingredient,,,680
+2135,Recipe: Braided Hemp,EtcItem/RECIPE,RECIPE,340.0,1,1,1,1,1,1,0,,,2135,681
+2136,Recipe: Cokes,EtcItem/RECIPE,RECIPE,340.0,1,1,1,1,1,1,0,,,2136,682
+2137,Recipe: Steel,EtcItem/RECIPE,RECIPE,340.0,1,1,1,1,1,1,0,,,2137,683
+2138,Recipe: Coarse Bone Powder (100%),EtcItem/RECIPE,RECIPE,340.0,1,1,1,1,1,1,0,,,2138,684
+2139,Recipe: Steel Mold,EtcItem/RECIPE,RECIPE,500.0,1,1,1,1,1,1,0,,,2139,685
+2140,Recipe: High Grade Suede,EtcItem/RECIPE,RECIPE,500.0,1,1,1,1,1,1,0,,,2140,686
+2141,Recipe: Silver Mold,EtcItem/RECIPE,RECIPE,500.0,1,1,1,1,1,1,0,,,2141,687
+2142,Recipe: Varnish of Purity,EtcItem/RECIPE,RECIPE,500.0,1,1,1,1,1,1,0,,,2142,688
+2143,Recipe: Synthetic Cokes,EtcItem/RECIPE,RECIPE,500.0,1,1,1,1,1,1,0,,,2143,689
+2144,Recipe: Compound Braid,EtcItem/RECIPE,RECIPE,500.0,1,1,1,1,1,1,0,,,2144,690
+2145,Recipe: Mithril Alloy,EtcItem/RECIPE,RECIPE,1400.0,1,1,1,1,1,1,0,,,2145,691
+2146,Recipe: Artisan's frame,EtcItem/RECIPE,RECIPE,1400.0,1,1,1,1,1,1,0,,,2146,692
+2147,Recipe: Blacksmith's frame,EtcItem/RECIPE,RECIPE,1400.0,1,1,1,1,1,1,0,,,2147,693
+2148,Recipe: Crafted Leather,EtcItem/RECIPE,RECIPE,1400.0,1,1,1,1,1,1,0,,,2148,694
+2149,Recipe: Metallic Fiber,EtcItem/RECIPE,RECIPE,1400.0,1,1,1,1,1,1,0,,,2149,695
+2150,Recipe: Blue Diamond Necklace,EtcItem/RECIPE,RECIPE,213.0,1,1,1,1,1,1,0,,,2150,696
+2151,Recipe: Necklace of Devotion,EtcItem/RECIPE,RECIPE,359.0,1,1,1,1,1,1,0,,,2151,697
+2152,Recipe: Enchanted Necklace,EtcItem/RECIPE,RECIPE,568.0,1,1,1,1,1,1,0,,,2152,698
+2153,Recipe: Tiger's Eye Earring,EtcItem/RECIPE,RECIPE,643.0,1,1,1,1,1,1,0,,,2153,699
+2154,Recipe: Elven Earring,EtcItem/RECIPE,RECIPE,934.0,1,1,1,1,1,1,0,,,2154,700
+2155,Recipe: Elven Ring,EtcItem/RECIPE,RECIPE,623.0,1,1,1,1,1,1,0,,,2155,701
+2156,Recipe: Elven Necklace,EtcItem/RECIPE,RECIPE,1250.0,1,1,1,1,1,1,0,,,2156,702
+2157,Recipe: Omen Beast's Eye Earring,EtcItem/RECIPE,RECIPE,1210.0,1,1,1,1,1,1,0,,,2157,703
+2158,Recipe: Mithril Ring,EtcItem/RECIPE,RECIPE,808.0,1,1,1,1,1,1,0,,,2158,704
+2159,Recipe: Necklace of Darkness,EtcItem/RECIPE,RECIPE,1620.0,1,1,1,1,1,1,0,,,2159,705
+2160,Recipe: Moonstone Earring,EtcItem/RECIPE,RECIPE,1550.0,1,1,1,1,1,1,0,,,2160,706
+2161,Recipe: Aquastone Ring,EtcItem/RECIPE,RECIPE,1030.0,1,1,1,1,1,1,0,,,2161,707
+2162,Recipe: Aquastone Necklace,EtcItem/RECIPE,RECIPE,2070.0,1,1,1,1,1,1,0,,,2162,708
+2163,Recipe: Earring of Protection,EtcItem/RECIPE,RECIPE,1960.0,1,1,1,1,1,1,0,,,2163,709
+2164,Recipe: Ring of Protection,EtcItem/RECIPE,RECIPE,1300.0,1,1,1,1,1,1,0,,,2164,710
+2165,Recipe: Necklace of Protection,EtcItem/RECIPE,RECIPE,2610.0,1,1,1,1,1,1,0,,,2165,711
+2166,Recipe: Earrings of Binding (100%),EtcItem/RECIPE,RECIPE,2950.0,1,1,1,1,1,1,0,,,2166,712
+2167,Recipe: Ring of Ages,EtcItem/RECIPE,RECIPE,1960.0,1,1,1,1,1,1,0,,,2167,713
+2168,Recipe: Necklace of Mermaid,EtcItem/RECIPE,RECIPE,3930.0,1,1,1,1,1,1,0,,,2168,714
+2169,Recipe: Necklace of Binding,EtcItem/RECIPE,RECIPE,5650.0,1,1,1,1,1,1,0,,,2169,715
+2170,Recipe: Nassen's Earring,EtcItem/RECIPE,RECIPE,4240.0,1,1,1,1,1,1,0,,,2170,716
+2173,Recipe: Hard Leather Shirt,EtcItem/RECIPE,RECIPE,369.0,1,1,1,1,1,1,0,,,2173,717
+2174,Recipe: Hard Leather Gaiters,EtcItem/RECIPE,RECIPE,230.0,1,1,1,1,1,1,0,,,2174,718
+2175,Recipe: Boots,EtcItem/RECIPE,RECIPE,123.0,1,1,1,1,1,1,0,,,2175,719
+2176,Recipe: Leather Boots,EtcItem/RECIPE,RECIPE,209.0,1,1,1,1,1,1,0,,,2176,720
+2177,Recipe: Bone Helmet,EtcItem/RECIPE,RECIPE,313.0,1,1,1,1,1,1,0,,,2177,721
+2178,Recipe: Dark Stockings,EtcItem/RECIPE,RECIPE,625.0,1,1,1,1,1,1,0,,,2178,722
+2179,Recipe: Crafted Leather Gloves,EtcItem/RECIPE,RECIPE,209.0,1,1,1,1,1,1,0,,,2179,723
+2180,Recipe: Scale Mail,EtcItem/RECIPE,RECIPE,1330.0,1,1,1,1,1,1,0,,,2180,724
+2181,Recipe: White Tunic,EtcItem/RECIPE,RECIPE,999.0,1,1,1,1,1,1,0,,,2181,725
+2182,Recipe: Scale Gaiters,EtcItem/RECIPE,RECIPE,833.0,1,1,1,1,1,1,0,,,2182,726
+2183,Recipe: Mithril Banded Mail,EtcItem/RECIPE,RECIPE,1520.0,1,1,1,1,1,1,0,,,2183,727
+2184,Recipe: Mithril Banded Gaiters,EtcItem/RECIPE,RECIPE,952.0,1,1,1,1,1,1,0,,,2184,728
+2185,Recipe: Iron Boots,EtcItem/RECIPE,RECIPE,508.0,1,1,1,1,1,1,0,,,2185,729
+2186,Recipe: Brigandine Tunic,EtcItem/RECIPE,RECIPE,2990.0,1,1,1,1,1,1,0,,,2186,730
+2187,Recipe: Manticore Skin Shirt,EtcItem/RECIPE,RECIPE,2240.0,1,1,1,1,1,1,0,,,2187,731
+2188,Recipe: Manticore Skin Gaiters,EtcItem/RECIPE,RECIPE,1400.0,1,1,1,1,1,1,0,,,2188,732
+2189,Recipe: Mithril Tunic,EtcItem/RECIPE,RECIPE,2240.0,1,1,1,1,1,1,0,,,2189,733
+2190,Recipe: Mithril Stockings,EtcItem/RECIPE,RECIPE,1400.0,1,1,1,1,1,1,0,,,2190,734
+2191,Recipe: RIP Gauntlets,EtcItem/RECIPE,RECIPE,747.0,1,1,1,1,1,1,0,,,2191,735
+2192,Recipe: Kite Shield,EtcItem/RECIPE,RECIPE,784.0,1,1,1,1,1,1,0,,,2192,736
+2193,Recipe: Boots of Power,EtcItem/RECIPE,RECIPE,747.0,1,1,1,1,1,1,0,,,2193,737
+2194,Recipe: Mithril Gloves,EtcItem/RECIPE,RECIPE,978.0,1,1,1,1,1,1,0,,,2194,738
+2195,Recipe: Half Plate Armor,EtcItem/RECIPE,RECIPE,3910.0,1,1,1,1,1,1,0,,,2195,739
+2196,Recipe: Plate Gaiters,EtcItem/RECIPE,RECIPE,2440.0,1,1,1,1,1,1,0,,,2196,740
+2197,Recipe: Salamander Skin Mail,EtcItem/RECIPE,RECIPE,4770.0,1,1,1,1,1,1,0,,,2197,741
+2198,Recipe: Sage's Rag,EtcItem/RECIPE,RECIPE,4770.0,1,1,1,1,1,1,0,,,2198,742
+2199,Recipe: Karmian Stockings,EtcItem/RECIPE,RECIPE,2370.0,1,1,1,1,1,1,0,,,2199,743
+2201,Recipe: Square Shield,EtcItem/RECIPE,RECIPE,1030.0,1,1,1,1,1,1,0,,,2201,744
+2202,Recipe: Assault Boots,EtcItem/RECIPE,RECIPE,978.0,1,1,1,1,1,1,0,,,2202,745
+2203,Recipe: Mithril Boots,EtcItem/RECIPE,RECIPE,459.0,1,1,1,1,1,1,0,,,2203,746
+2204,Recipe: Chain Mail Shirt,EtcItem/RECIPE,RECIPE,5050.0,1,1,1,1,1,1,0,,,2204,747
+2205,Recipe: Chain Gaiters,EtcItem/RECIPE,RECIPE,3160.0,1,1,1,1,1,1,0,,,2205,748
+2206,Recipe: Mithril Shirt,EtcItem/RECIPE,RECIPE,3790.0,1,1,1,1,1,1,0,,,2206,749
+2207,Recipe: Karmian Tunic,EtcItem/RECIPE,RECIPE,3790.0,1,1,1,1,1,1,0,,,2207,750
+2208,Recipe: Ogre Power Gauntlets,EtcItem/RECIPE,RECIPE,978.0,1,1,1,1,1,1,0,,,2208,751
+2209,Recipe: Eldarake,EtcItem/RECIPE,RECIPE,1330.0,1,1,1,1,1,1,0,,,2209,752
+2211,Recipe: Plated Leather Armor,EtcItem/RECIPE,RECIPE,4460.0,1,1,1,1,1,1,0,,,2211,753
+2212,Recipe: Plated Leather Gaiters,EtcItem/RECIPE,RECIPE,2790.0,1,1,1,1,1,1,0,,,2212,754
+2213,Recipe: Dwarven Chain Mail Shirt,EtcItem/RECIPE,RECIPE,6440.0,1,1,1,1,1,1,0,,,2213,755
+2214,Recipe: Dwarven Chain Gaiters,EtcItem/RECIPE,RECIPE,4030.0,1,1,1,1,1,1,0,,,2214,756
+2215,Recipe: Robe of Seal,EtcItem/RECIPE,RECIPE,7850.0,1,1,1,1,1,1,0,,,2215,757
+2216,Recipe: Great Helmet,EtcItem/RECIPE,RECIPE,2420.0,1,1,1,1,1,1,0,,,2216,758
+2217,Recipe: Knight's Shield,EtcItem/RECIPE,RECIPE,1690.0,1,1,1,1,1,1,0,,,2217,759
+2219,Recipe: Crimson Boots,EtcItem/RECIPE,RECIPE,1610.0,1,1,1,1,1,1,0,,,2219,760
+2220,Recipe: Rind Leather Armor,EtcItem/RECIPE,RECIPE,4830.0,1,1,1,1,1,1,0,,,2220,761
+2221,Recipe: Rind Leather Gaiters,EtcItem/RECIPE,RECIPE,3020.0,1,1,1,1,1,1,0,,,2221,762
+2222,Recipe: Composite Armor,EtcItem/RECIPE,RECIPE,16000.0,1,1,1,1,1,1,0,,,2222,763
+2223,Recipe: Tower Shield,EtcItem/RECIPE,RECIPE,2580.0,1,1,1,1,1,1,0,,,2223,764
+2224,Recipe: Demon's Tunic,EtcItem/RECIPE,RECIPE,7360.0,1,1,1,1,1,1,0,,,2224,765
+2225,Recipe: Demon's Stockings,EtcItem/RECIPE,RECIPE,4600.0,1,1,1,1,1,1,0,,,2225,766
+2226,Recipe: Mithril Gauntlets,EtcItem/RECIPE,RECIPE,2450.0,1,1,1,1,1,1,0,,,2226,767
+2228,Recipe: Shining Circlet,EtcItem/RECIPE,RECIPE,3680.0,1,1,1,1,1,1,0,,,2228,768
+2229,Recipe: Theca Leather Armor,EtcItem/RECIPE,RECIPE,8250.0,1,1,1,1,1,1,0,,,2229,769
+2230,Recipe: Theca Leather Gaiters,EtcItem/RECIPE,RECIPE,5160.0,1,1,1,1,1,1,0,,,2230,770
+2231,Recipe: Full Plate Armor,EtcItem/RECIPE,RECIPE,23200.0,1,1,1,1,1,1,0,,,2231,771
+2232,Recipe: Drake Leather Armor,EtcItem/RECIPE,RECIPE,17400.0,1,1,1,1,1,1,0,,,2232,772
+2233,Recipe: Divine Tunic,EtcItem/RECIPE,RECIPE,10700.0,1,1,1,1,1,1,0,,,2233,773
+2234,Recipe: Divine Stockings,EtcItem/RECIPE,RECIPE,6710.0,1,1,1,1,1,1,0,,,2234,774
+2250,Recipe: Bone Arrow,EtcItem/RECIPE,RECIPE,400.0,1,1,1,1,1,1,0,,,2250,775
+2251,Recipe: Steel Arrow,EtcItem/RECIPE,RECIPE,600.0,1,1,1,1,1,1,0,,,2251,776
+2252,Recipe: Iron Hammer,EtcItem/RECIPE,RECIPE,2440.0,1,1,1,1,1,1,0,,,2252,777
+2253,Recipe: Sword Breaker,EtcItem/RECIPE,RECIPE,2440.0,1,1,1,1,1,1,0,,,2253,778
+2254,Recipe: Composition Bow,EtcItem/RECIPE,RECIPE,2440.0,1,1,1,1,1,1,0,,,2254,779
+2255,Recipe: Saber,EtcItem/RECIPE,RECIPE,4090.0,1,1,1,1,1,1,0,,,2255,780
+2256,Recipe: Assassin Knife,EtcItem/RECIPE,RECIPE,4090.0,1,1,1,1,1,1,0,,,2256,781
+2257,Recipe: Trident,EtcItem/RECIPE,RECIPE,4090.0,1,1,1,1,1,1,0,,,2257,782
+2258,Recipe: Temptation of Abyss,EtcItem/RECIPE,RECIPE,4090.0,1,1,1,1,1,1,0,,,2258,783
+2259,Recipe: Spinebone Sword,EtcItem/RECIPE,RECIPE,6440.0,1,1,1,1,1,1,0,,,2259,784
+2260,Recipe: Mace of Judgment,EtcItem/RECIPE,RECIPE,6440.0,1,1,1,1,1,1,0,,,2260,785
+2261,Recipe: Conjuror's Staff,EtcItem/RECIPE,RECIPE,6440.0,1,1,1,1,1,1,0,,,2261,786
+2262,Recipe: Elven Bow,EtcItem/RECIPE,RECIPE,6440.0,1,1,1,1,1,1,0,,,2262,787
+2263,Recipe: Dwarven Trident,EtcItem/RECIPE,RECIPE,6440.0,1,1,1,1,1,1,0,,,2263,788
+2264,Recipe: Two-handed Sword,EtcItem/RECIPE,RECIPE,9670.0,1,1,1,1,1,1,0,,,2264,789
+2265,Recipe: Spiked Club,EtcItem/RECIPE,RECIPE,9670.0,1,1,1,1,1,1,0,,,2265,790
+2266,Recipe: Shilen Knife,EtcItem/RECIPE,RECIPE,9670.0,1,1,1,1,1,1,0,,,2266,791
+2267,Recipe: Gastraphetes,EtcItem/RECIPE,RECIPE,9670.0,1,1,1,1,1,1,0,,,2267,792
+2268,Recipe: Tome of Blood,EtcItem/RECIPE,RECIPE,9670.0,1,1,1,1,1,1,0,,,2268,793
+2269,Recipe: Morning Star,EtcItem/RECIPE,RECIPE,14000.0,1,1,1,1,1,1,0,,,2269,794
+2270,Recipe: Goat Head Staff,EtcItem/RECIPE,RECIPE,14000.0,1,1,1,1,1,1,0,,,2270,795
+2271,Recipe: Winged Spear,EtcItem/RECIPE,RECIPE,14000.0,1,1,1,1,1,1,0,,,2271,796
+2272,Recipe: Sword of Revolution,EtcItem/RECIPE,RECIPE,14000.0,1,1,1,1,1,1,0,,,2272,797
+2273,Recipe: Tarbar,EtcItem/RECIPE,RECIPE,14000.0,1,1,1,1,1,1,0,,,2273,798
+2274,Recipe: Skull Breaker,EtcItem/RECIPE,RECIPE,14000.0,1,1,1,1,1,1,0,,,2274,799
+2275,Recipe: Heavy Bone Club,EtcItem/RECIPE,RECIPE,14000.0,1,1,1,1,1,1,0,,,2275,800
+2276,Recipe: Maingauche,EtcItem/RECIPE,RECIPE,14000.0,1,1,1,1,1,1,0,,,2276,801
+2277,Recipe: Bich'hwa,EtcItem/RECIPE,RECIPE,14000.0,1,1,1,1,1,1,0,,,2277,802
+2278,Recipe: Strengthened Long Bow,EtcItem/RECIPE,RECIPE,14000.0,1,1,1,1,1,1,0,,,2278,803
+2279,Recipe: War Pick,EtcItem/RECIPE,RECIPE,14000.0,1,1,1,1,1,1,0,,,2279,804
+2280,Recipe: Crucifix of Blood,EtcItem/RECIPE,RECIPE,14000.0,1,1,1,1,1,1,0,,,2280,805
+2282,Recipe: Cursed Maingauche,EtcItem/RECIPE,RECIPE,14000.0,1,1,1,1,1,1,0,,,2282,806
+2285,Recipe: Claymore,EtcItem/RECIPE,RECIPE,18000.0,1,1,1,1,1,1,0,,,2285,807
+2286,Recipe: Bonebreaker,EtcItem/RECIPE,RECIPE,18000.0,1,1,1,1,1,1,0,,,2286,808
+2287,Recipe: Atuba Hammer,EtcItem/RECIPE,RECIPE,18000.0,1,1,1,1,1,1,0,,,2287,809
+2288,Recipe: Ghost Staff,EtcItem/RECIPE,RECIPE,18000.0,1,1,1,1,1,1,0,,,2288,810
+2289,Recipe: Staff of Life,EtcItem/RECIPE,RECIPE,18000.0,1,1,1,1,1,1,0,,,2289,811
+2290,Recipe: Mithril Dagger,EtcItem/RECIPE,RECIPE,18000.0,1,1,1,1,1,1,0,,,2290,812
+2291,Recipe: Scallop Jamadhr,EtcItem/RECIPE,RECIPE,18000.0,1,1,1,1,1,1,0,,,2291,813
+2292,Recipe: Light Crossbow,EtcItem/RECIPE,RECIPE,18000.0,1,1,1,1,1,1,0,,,2292,814
+2293,Recipe: Glaive,EtcItem/RECIPE,RECIPE,18000.0,1,1,1,1,1,1,0,,,2293,815
+2296,Recipe: Atuba Mace,EtcItem/RECIPE,RECIPE,18000.0,1,1,1,1,1,1,0,,,2296,816
+2297,Recipe: Flamberge,EtcItem/RECIPE,RECIPE,22900.0,1,1,1,1,1,1,0,,,2297,817
+2298,Recipe: Stormbringer,EtcItem/RECIPE,RECIPE,22900.0,1,1,1,1,1,1,0,,,2298,818
+2299,Recipe: Big Hammer,EtcItem/RECIPE,RECIPE,22900.0,1,1,1,1,1,1,0,,,2299,819
+2300,Recipe: Scythe,EtcItem/RECIPE,RECIPE,22900.0,1,1,1,1,1,1,0,,,2300,820
+2301,Recipe: Battle Axe,EtcItem/RECIPE,RECIPE,22900.0,1,1,1,1,1,1,0,,,2301,821
+2302,Recipe: Silver Axe,EtcItem/RECIPE,RECIPE,22900.0,1,1,1,1,1,1,0,,,2302,822
+2303,Recipe: Skull Graver,EtcItem/RECIPE,RECIPE,22900.0,1,1,1,1,1,1,0,,,2303,823
+2304,Recipe: Heavy Doom Hammer,EtcItem/RECIPE,RECIPE,22900.0,1,1,1,1,1,1,0,,,2304,824
+2305,Recipe: Crystal Staff,EtcItem/RECIPE,RECIPE,22900.0,1,1,1,1,1,1,0,,,2305,825
+2306,Recipe: Stick of Faith,EtcItem/RECIPE,RECIPE,22900.0,1,1,1,1,1,1,0,,,2306,826
+2307,Recipe: Heavy Doom Axe,EtcItem/RECIPE,RECIPE,22900.0,1,1,1,1,1,1,0,,,2307,827
+2308,Recipe: Cursed Dagger,EtcItem/RECIPE,RECIPE,22900.0,1,1,1,1,1,1,0,,,2308,828
+2310,Recipe: Dark Elven Dagger,EtcItem/RECIPE,RECIPE,22900.0,1,1,1,1,1,1,0,,,2310,829
+2311,Recipe: Chakram,EtcItem/RECIPE,RECIPE,22900.0,1,1,1,1,1,1,0,,,2311,830
+2312,Recipe: Crystallized Ice Bow,EtcItem/RECIPE,RECIPE,22900.0,1,1,1,1,1,1,0,,,2312,831
+2313,Recipe: Orcish Glaive,EtcItem/RECIPE,RECIPE,22900.0,1,1,1,1,1,1,0,,,2313,832
+2314,Recipe: Body Slasher,EtcItem/RECIPE,RECIPE,22900.0,1,1,1,1,1,1,0,,,2314,833
+2315,Recipe: Shamshir,EtcItem/RECIPE,RECIPE,28700.0,1,1,1,1,1,1,0,,,2315,834
+2316,Recipe: Katana,EtcItem/RECIPE,RECIPE,28700.0,1,1,1,1,1,1,0,,,2316,835
+2317,Recipe: Bec de Corbin,EtcItem/RECIPE,RECIPE,28700.0,1,1,1,1,1,1,0,,,2317,836
+2318,Recipe: Spirit Sword,EtcItem/RECIPE,RECIPE,28700.0,1,1,1,1,1,1,0,,,2318,837
+2319,Recipe: Raid Sword,EtcItem/RECIPE,RECIPE,28700.0,1,1,1,1,1,1,0,,,2319,838
+2320,Recipe: Cursed Staff,EtcItem/RECIPE,RECIPE,28700.0,1,1,1,1,1,1,0,,,2320,839
+2321,Recipe: Stiletto,EtcItem/RECIPE,RECIPE,28700.0,1,1,1,1,1,1,0,,,2321,840
+2322,Recipe: Soulfire Dirk,EtcItem/RECIPE,RECIPE,28700.0,1,1,1,1,1,1,0,,,2322,841
+2323,Recipe: Elemental Bow,EtcItem/RECIPE,RECIPE,28700.0,1,1,1,1,1,1,0,,,2323,842
+2324,Recipe: Elven Bow of Nobility,EtcItem/RECIPE,RECIPE,28700.0,1,1,1,1,1,1,0,,,2324,843
+2326,Recipe: Horn of Glory,EtcItem/RECIPE,RECIPE,28700.0,1,1,1,1,1,1,0,,,2326,844
+2327,Recipe: Caliburs,EtcItem/RECIPE,RECIPE,43000.0,1,1,1,1,1,1,0,,,2327,845
+2328,Recipe: Sword of Delusion,EtcItem/RECIPE,RECIPE,43000.0,1,1,1,1,1,1,0,,,2328,846
+2329,Recipe: Tsurugi,EtcItem/RECIPE,RECIPE,43000.0,1,1,1,1,1,1,0,,,2329,847
+2330,Recipe: Homunkulus's Sword,EtcItem/RECIPE,RECIPE,43000.0,1,1,1,1,1,1,0,,,2330,848
+2333,Recipe: Sword of Nightmare,EtcItem/RECIPE,RECIPE,43000.0,1,1,1,1,1,1,0,,,2333,849
+2334,Recipe: Sword of Whispering Death,EtcItem/RECIPE,RECIPE,43000.0,1,1,1,1,1,1,0,,,2334,850
+2335,Recipe: War Axe,EtcItem/RECIPE,RECIPE,43000.0,1,1,1,1,1,1,0,,,2335,851
+2336,Recipe: Nirvana Axe,EtcItem/RECIPE,RECIPE,43000.0,1,1,1,1,1,1,0,,,2336,852
+2337,Recipe: Stick of Eternity,EtcItem/RECIPE,RECIPE,43000.0,1,1,1,1,1,1,0,,,2337,853
+2338,Recipe: Paradia Staff,EtcItem/RECIPE,RECIPE,43000.0,1,1,1,1,1,1,0,,,2338,854
+2340,Recipe: Pa'agrian Hammer,EtcItem/RECIPE,RECIPE,43000.0,1,1,1,1,1,1,0,,,2340,855
+2341,Recipe: Sage's Staff,EtcItem/RECIPE,RECIPE,43000.0,1,1,1,1,1,1,0,,,2341,856
+2342,Recipe: Club of Nature,EtcItem/RECIPE,RECIPE,43000.0,1,1,1,1,1,1,0,,,2342,857
+2343,Recipe: Mace of the Underworld,EtcItem/RECIPE,RECIPE,43000.0,1,1,1,1,1,1,0,,,2343,858
+2344,Recipe: Grace Dagger,EtcItem/RECIPE,RECIPE,43000.0,1,1,1,1,1,1,0,,,2344,859
+2345,Recipe: Dark Screamer,EtcItem/RECIPE,RECIPE,43000.0,1,1,1,1,1,1,0,,,2345,860
+2346,Recipe: Fisted Blade,EtcItem/RECIPE,RECIPE,43000.0,1,1,1,1,1,1,0,,,2346,861
+2347,Recipe: Akat Long Bow,EtcItem/RECIPE,RECIPE,43000.0,1,1,1,1,1,1,0,,,2347,862
+2348,Recipe: Heathen's Book,EtcItem/RECIPE,RECIPE,43000.0,1,1,1,1,1,1,0,,,2348,863
+2350,Recipe: Pa'agrian Axe,EtcItem/RECIPE,RECIPE,47800.0,1,1,1,1,1,1,0,,,2350,864
+2351,Recipe: Scorpion,EtcItem/RECIPE,RECIPE,47800.0,1,1,1,1,1,1,0,,,2351,865
+2352,Recipe: Widow Maker,EtcItem/RECIPE,RECIPE,47800.0,1,1,1,1,1,1,0,,,2352,866
+2353,Recipe: Samurai Longsword,EtcItem/RECIPE,RECIPE,61300.0,1,1,1,1,1,1,0,,,2353,867
+2354,Recipe: Deadman's Staff,EtcItem/RECIPE,RECIPE,61300.0,1,1,1,1,1,1,0,,,2354,868
+2355,Recipe: Ghoul's Staff,EtcItem/RECIPE,RECIPE,61300.0,1,1,1,1,1,1,0,,,2355,869
+2356,Recipe: Demon's Staff,EtcItem/RECIPE,RECIPE,61300.0,1,1,1,1,1,1,0,,,2356,870
+2357,Recipe: Crystal Dagger,EtcItem/RECIPE,RECIPE,61300.0,1,1,1,1,1,1,0,,,2357,871
+2358,Recipe: Great Pata,EtcItem/RECIPE,RECIPE,61300.0,1,1,1,1,1,1,0,,,2358,872
+2359,Recipe: Eminence Bow,EtcItem/RECIPE,RECIPE,61300.0,1,1,1,1,1,1,0,,,2359,873
+2360,Recipe: Orcish Poleaxe,EtcItem/RECIPE,RECIPE,61300.0,1,1,1,1,1,1,0,,,2360,874
+2371,Fist of Butcher,Weapon,GEAR,12750.0,1,1,1,1,1,1,0,,,,875
+2376,Avadon Breastplate,Armor,GEAR,1040000.0,1,1,1,1,1,1,0,,,,876
+2377,Mithril Scale Gaiters,Armor,GEAR,93500.0,1,1,1,1,1,1,0,,,,877
+2378,Brigandine Gaiters,Armor,GEAR,93500.0,1,1,1,1,1,1,0,,,,878
+2379,Avadon Gaiters,Armor,GEAR,650000.0,1,1,1,1,1,1,0,,,,879
+2380,Blue Wolf Gaiters,Armor,GEAR,1005000.0,1,1,1,1,1,1,0,,,,880
+2381,Doom Plate Armor,Armor,GEAR,2355000.0,1,1,1,1,1,1,0,,,,881
+2384,Zubei's Leather Shirt,Armor,GEAR,780000.0,1,1,1,1,1,1,0,,,,882
+2386,Wooden Gaiters,Armor,GEAR,2485.0,1,1,1,1,1,1,0,,,,883
+2387,Reinforced Mithril Gaiters,Armor,GEAR,118500.0,1,1,1,1,1,1,0,,,,884
+2388,Zubei's Leather Gaiters,Armor,GEAR,486500.0,1,1,1,1,1,1,0,,,,885
+2390,Avadon Leather Armor,Armor,GEAR,1140000.0,1,1,1,1,1,1,0,,,,886
+2391,Blue Wolf Leather Armor,Armor,GEAR,1765000.0,1,1,1,1,1,1,0,,,,887
+2392,Leather Armor of Doom,Armor,GEAR,1765000.0,1,1,1,1,1,1,0,,,,888
+2397,Tunic of Zubei,Armor,GEAR,780000.0,1,1,1,1,1,1,0,,,,889
+2398,Blue Wolf Tunic,Armor,GEAR,1205000.0,1,1,1,1,1,1,0,,,,890
+2399,Tunic of Doom,Armor,GEAR,1205000.0,1,1,1,1,1,1,0,,,,891
+2402,Stockings of Zubei,Armor,GEAR,486500.0,1,1,1,1,1,1,0,,,,892
+2403,Blue Wolf Stockings,Armor,GEAR,755000.0,1,1,1,1,1,1,0,,,,893
+2404,Stockings of Doom,Armor,GEAR,755000.0,1,1,1,1,1,1,0,,,,894
+2406,Avadon Robe,Armor,GEAR,1140000.0,1,1,1,1,1,1,0,,,,895
+2411,Brigandine Helmet,Armor,GEAR,56000.0,1,1,1,1,1,1,0,,,,896
+2412,Plate Helmet,Armor,GEAR,73500.0,1,1,1,1,1,1,0,,,,897
+2413,Chain Hood,Armor,GEAR,94500.0,1,1,1,1,1,1,0,,,,898
+2414,Full Plate Helmet,Armor,GEAR,268000.0,1,1,1,1,1,1,0,,,,899
+2415,Avadon Circlet,Armor,GEAR,389000.0,1,1,1,1,1,1,0,,,,900
+2416,Blue Wolf Helmet,Armor,GEAR,605000.0,1,1,1,1,1,1,0,,,,901
+2417,Doom Helmet,Armor,GEAR,605000.0,1,1,1,1,1,1,0,,,,902
+2422,Reinforced Leather Boots,Armor,GEAR,25400.0,1,1,1,1,1,1,0,,,,903
+2423,Boots of Knowledge,Armor,GEAR,25400.0,1,1,1,1,1,1,0,,,,904
+2424,Manticore Skin Boots,Armor,GEAR,37350.0,1,1,1,1,1,1,0,,,,905
+2425,Brigandine Boots,Armor,GEAR,37350.0,1,1,1,1,1,1,0,,,,906
+2426,Elven Mithril Boots,Armor,GEAR,37350.0,1,1,1,1,1,1,0,,,,907
+2427,Salamander Skin Boots,Armor,GEAR,48900.0,1,1,1,1,1,1,0,,,,908
+2428,Plate Boots,Armor,GEAR,48900.0,1,1,1,1,1,1,0,,,,909
+2429,Chain Boots,Armor,GEAR,63000.0,1,1,1,1,1,1,0,,,,910
+2430,Karmian Boots,Armor,GEAR,63000.0,1,1,1,1,1,1,0,,,,911
+2431,Plated Leather Boots,Armor,GEAR,63000.0,1,1,1,1,1,1,0,,,,912
+2432,Dwarven Chain Boots,Armor,GEAR,63000.0,1,1,1,1,1,1,0,,,,913
+2433,Boots of Seal,Armor,GEAR,63000.0,1,1,1,1,1,1,0,,,,914
+2434,Rind Leather Boots,Armor,GEAR,80500.0,1,1,1,1,1,1,0,,,,915
+2435,Demon's Boots,Armor,GEAR,122500.0,1,1,1,1,1,1,0,,,,916
+2436,Theca Leather Boots,Armor,GEAR,137500.0,1,1,1,1,1,1,0,,,,917
+2437,Drake Leather Boots,Armor,GEAR,179000.0,1,1,1,1,1,1,0,,,,918
+2438,Full Plate Boots,Armor,GEAR,179000.0,1,1,1,1,1,1,0,,,,919
+2439,Sealed Blue Wolf Boots,Armor,GEAR,402000.0,1,1,1,1,1,1,0,,,,920
+2446,Reinforced Leather Gloves,Armor,GEAR,25400.0,1,1,1,1,1,1,0,,,,921
+2447,Gloves of Knowledge,Armor,GEAR,25400.0,1,1,1,1,1,1,0,,,,922
+2448,Manticore Skin Gloves,Armor,GEAR,37350.0,1,1,1,1,1,1,0,,,,923
+2449,Brigandine Gauntlets,Armor,GEAR,37350.0,1,1,1,1,1,1,0,,,,924
+2450,Mithril Gloves,Armor,GEAR,37350.0,1,1,1,1,1,1,0,,,,925
+2451,Sage's Worn Gloves,Armor,GEAR,48900.0,1,1,1,1,1,1,0,,,,926
+2452,Reinforced Mithril Gloves,Armor,GEAR,63000.0,1,1,1,1,1,1,0,,,,927
+2453,Chain Gloves,Armor,GEAR,63000.0,1,1,1,1,1,1,0,,,,928
+2454,Karmian Gloves,Armor,GEAR,63000.0,1,1,1,1,1,1,0,,,,929
+2455,Plated Leather Gloves,Armor,GEAR,74500.0,1,1,1,1,1,1,0,,,,930
+2456,Dwarven Chain Gloves,Armor,GEAR,80500.0,1,1,1,1,1,1,0,,,,931
+2457,Gloves of Seal,Armor,GEAR,80500.0,1,1,1,1,1,1,0,,,,932
+2458,Rind Leather Gloves,Armor,GEAR,80500.0,1,1,1,1,1,1,0,,,,933
+2459,Demon's Gloves,Armor,GEAR,122500.0,1,1,1,1,1,1,0,,,,934
+2460,Theca Leather Gloves,Armor,GEAR,137500.0,1,1,1,1,1,1,0,,,,935
+2461,Drake Leather Gloves,Armor,GEAR,179000.0,1,1,1,1,1,1,0,,,,936
+2462,Full Plate Gauntlets,Armor,GEAR,179000.0,1,1,1,1,1,1,0,,,,937
+2463,Divine Gloves,Armor,GEAR,179000.0,1,1,1,1,1,1,0,,,,938
+2464,Sealed Avadon Gloves,Armor,GEAR,259500.0,1,1,1,1,1,1,0,,,,939
+2475,Sealed Doom Gloves,Armor,GEAR,402000.0,1,1,1,1,1,1,0,,,,940
+2487,Sealed Blue Wolf Gloves,Armor,GEAR,402000.0,1,1,1,1,1,1,0,,,,941
+2493,Brigandine Shield,Armor,GEAR,39200.0,1,1,1,1,1,1,0,,,,942
+2494,Plate Shield,Armor,GEAR,51500.0,1,1,1,1,1,1,0,,,,943
+2495,Chain Shield,Armor,GEAR,66500.0,1,1,1,1,1,1,0,,,,944
+2496,Dwarven Chain Shield,Armor,GEAR,78000.0,1,1,1,1,1,1,0,,,,945
+2497,Full Plate Shield,Armor,GEAR,187500.0,1,1,1,1,1,1,0,,,,946
+2499,Elven Long Sword,Weapon,GEAR,900000.0,1,1,1,1,1,1,0,,,,947
+2500,Dark Legion's Edge,Weapon,GEAR,13500000.0,1,1,1,1,1,1,0,,,,948
+2501,Bone Club,Weapon,GEAR,68000.0,1,1,1,1,1,1,0,,,,949
+2502,Dwarven War Hammer,Weapon,GEAR,1435000.0,1,1,1,1,1,1,0,,,,950
+2503,Yaksa Mace,Weapon,GEAR,3065000.0,1,1,1,1,1,1,0,,,,951
+2504,Meteor Shower,Weapon,GEAR,9150000.0,1,1,1,1,1,1,0,,,,952
+2508,Cursed Bone,EtcItem/MATERIAL,CRAFT_MATERIAL,120.0,1,1,1,1,1,1,0,,,,953
+2917,Ring of Binding Gemstone,EtcItem/MATERIAL,CRAFT_MATERIAL,1741.0,1,1,1,1,1,1,0,ingredient,,,954
+2918,Mithril Scale Gaiters Material,EtcItem/MATERIAL,CRAFT_MATERIAL,1685.0,1,1,1,1,1,1,0,ingredient,,,955
+2919,Brigandine Gaiters Material,EtcItem/MATERIAL,CRAFT_MATERIAL,1685.0,1,1,1,1,1,1,0,ingredient,,,956
+2922,Brigandine Helmet Design,EtcItem/MATERIAL,CRAFT_MATERIAL,2596.0,1,1,1,1,1,1,0,ingredient,,,957
+2923,Manticore Skin Boot Lining,EtcItem/MATERIAL,CRAFT_MATERIAL,740.0,1,1,1,1,1,1,0,ingredient,,,958
+2924,Brigandine Boots Design,EtcItem/MATERIAL,CRAFT_MATERIAL,740.0,1,1,1,1,1,1,0,ingredient,,,959
+2925,Elven Mithril Boots Design,EtcItem/MATERIAL,CRAFT_MATERIAL,740.0,1,1,1,1,1,1,0,ingredient,,,960
+2926,Manticore Skin Gloves Lining,EtcItem/MATERIAL,CRAFT_MATERIAL,740.0,1,1,1,1,1,1,0,ingredient,,,961
+2927,Brigandine Gauntlets Pattern,EtcItem/MATERIAL,CRAFT_MATERIAL,740.0,1,1,1,1,1,1,0,ingredient,,,962
+2928,Elven Mithril Gloves Design,EtcItem/MATERIAL,CRAFT_MATERIAL,740.0,1,1,1,1,1,1,0,ingredient,,,963
+2929,Brigandine Shield Fragment,EtcItem/MATERIAL,CRAFT_MATERIAL,694.0,1,1,1,1,1,1,0,ingredient,,,964
+2930,Plate Helmet Design,EtcItem/MATERIAL,CRAFT_MATERIAL,1240.0,1,1,1,1,1,1,0,ingredient,,,965
+2931,Salamander Skin Boot Lining,EtcItem/MATERIAL,CRAFT_MATERIAL,896.0,1,1,1,1,1,1,0,ingredient,,,966
+2932,Plate Boots Design,EtcItem/MATERIAL,CRAFT_MATERIAL,896.0,1,1,1,1,1,1,0,ingredient,,,967
+2933,Sage's Worn Gloves Lining,EtcItem/MATERIAL,CRAFT_MATERIAL,896.0,1,1,1,1,1,1,0,ingredient,,,968
+2934,Plate Shield Fragment,EtcItem/MATERIAL,CRAFT_MATERIAL,881.0,1,1,1,1,1,1,0,ingredient,,,969
+2935,Tempered Mithril Gaiters Fragment,EtcItem/MATERIAL,CRAFT_MATERIAL,1881.0,1,1,1,1,1,1,0,ingredient,,,970
+2936,Chain Hood Pattern,EtcItem/MATERIAL,CRAFT_MATERIAL,1362.0,1,1,1,1,1,1,0,ingredient,,,971
+2937,Chain Boots Part,EtcItem/MATERIAL,CRAFT_MATERIAL,1112.0,1,1,1,1,1,1,0,ingredient,,,972
+2938,Karmian Boots Fabric,EtcItem/MATERIAL,CRAFT_MATERIAL,1112.0,1,1,1,1,1,1,0,ingredient,,,973
+2939,Plate Leather Boot Lining,EtcItem/MATERIAL,CRAFT_MATERIAL,1112.0,1,1,1,1,1,1,0,ingredient,,,974
+2940,Dwarven Chain Boots Part,EtcItem/MATERIAL,CRAFT_MATERIAL,1112.0,1,1,1,1,1,1,0,ingredient,,,975
+2941,Boots of Seal Pattern,EtcItem/MATERIAL,CRAFT_MATERIAL,1112.0,1,1,1,1,1,1,0,ingredient,,,976
+2942,Reinforced Mithril Gloves Design,EtcItem/MATERIAL,CRAFT_MATERIAL,1112.0,1,1,1,1,1,1,0,ingredient,,,977
+2943,Chain Gloves Design,EtcItem/MATERIAL,CRAFT_MATERIAL,1112.0,1,1,1,1,1,1,0,ingredient,,,978
+2944,Karmian Gloves Fabric,EtcItem/MATERIAL,CRAFT_MATERIAL,1112.0,1,1,1,1,1,1,0,ingredient,,,979
+2945,Chain Shield Fragment,EtcItem/MATERIAL,CRAFT_MATERIAL,1237.0,1,1,1,1,1,1,0,ingredient,,,980
+2946,Plate Leather Gloves Design,EtcItem/MATERIAL,CRAFT_MATERIAL,1789.0,1,1,1,1,1,1,0,ingredient,,,981
+2947,Dwarven Chain Shield Fragment,EtcItem/MATERIAL,CRAFT_MATERIAL,1400.0,1,1,1,1,1,1,0,ingredient,,,982
+2948,Rind Leather Boot Lining,EtcItem/MATERIAL,CRAFT_MATERIAL,1189.0,1,1,1,1,1,1,0,ingredient,,,983
+2949,Dwarven Chain Gloves Design,EtcItem/MATERIAL,CRAFT_MATERIAL,1189.0,1,1,1,1,1,1,0,ingredient,,,984
+2950,Gloves of Seal Pattern,EtcItem/MATERIAL,CRAFT_MATERIAL,1189.0,1,1,1,1,1,1,0,ingredient,,,985
+2951,Rind Leather Gloves Design,EtcItem/MATERIAL,CRAFT_MATERIAL,1189.0,1,1,1,1,1,1,0,ingredient,,,986
+2954,Theca Leather Boots Texture,EtcItem/MATERIAL,CRAFT_MATERIAL,1580.0,1,1,1,1,1,1,0,ingredient,,,987
+2955,Theca Leather Gloves Texture,EtcItem/MATERIAL,CRAFT_MATERIAL,1580.0,1,1,1,1,1,1,0,ingredient,,,988
+2956,Composite Boots Part,EtcItem/MATERIAL,CRAFT_MATERIAL,1700.0,1,1,1,1,1,1,0,ingredient,,,989
+2957,Composite Helmet Design,EtcItem/MATERIAL,CRAFT_MATERIAL,2280.0,1,1,1,1,1,1,0,ingredient,,,990
+2959,Full Plate Helmet Design,EtcItem/MATERIAL,CRAFT_MATERIAL,2891.0,1,1,1,1,1,1,0,ingredient,,,991
+2960,Drake Leather Boots Design,EtcItem/MATERIAL,CRAFT_MATERIAL,1836.0,1,1,1,1,1,1,0,ingredient,,,992
+2961,Full Plate Boots Part,EtcItem/MATERIAL,CRAFT_MATERIAL,1836.0,1,1,1,1,1,1,0,ingredient,,,993
+2962,Drake Leather Gloves Design,EtcItem/MATERIAL,CRAFT_MATERIAL,1836.0,1,1,1,1,1,1,0,ingredient,,,994
+2963,Full Plate Gauntlets Part,EtcItem/MATERIAL,CRAFT_MATERIAL,1836.0,1,1,1,1,1,1,0,ingredient,,,995
+2964,Divine Gloves Pattern,EtcItem/MATERIAL,CRAFT_MATERIAL,1836.0,1,1,1,1,1,1,0,ingredient,,,996
+2966,Full Plate Shield Fragment,EtcItem/MATERIAL,CRAFT_MATERIAL,1827.0,1,1,1,1,1,1,0,ingredient,,,997
+2967,Elven Long Sword Blade,EtcItem/MATERIAL,CRAFT_MATERIAL,11531.0,1,1,1,1,1,1,0,ingredient,,,998
+2968,Dwarven Warhammer Head,EtcItem/MATERIAL,CRAFT_MATERIAL,14822.0,1,1,1,1,1,1,0,ingredient,,,999
+2969,Yaksa Mace Head,EtcItem/MATERIAL,CRAFT_MATERIAL,20818.0,1,1,1,1,1,1,0,ingredient,,,1000
+2970,Recipe: Ring of Binding,EtcItem/RECIPE,RECIPE,2820.0,1,1,1,1,1,1,0,,,2970,1001
+2971,Recipe: Mithril Scale Gaiters,EtcItem/RECIPE,RECIPE,1870.0,1,1,1,1,1,1,0,,,2971,1002
+2972,Recipe: Brigandine Gaiters,EtcItem/RECIPE,RECIPE,1870.0,1,1,1,1,1,1,0,,,2972,1003
+2975,Recipe: Brigandine Helmet,EtcItem/RECIPE,RECIPE,1120.0,1,1,1,1,1,1,0,,,2975,1004
+2976,Recipe: Manticore Skin Boots,EtcItem/RECIPE,RECIPE,747.0,1,1,1,1,1,1,0,,,2976,1005
+2977,Recipe: Brigandine Boots,EtcItem/RECIPE,RECIPE,747.0,1,1,1,1,1,1,0,,,2977,1006
+2978,Recipe: Elven Mithril Boots,EtcItem/RECIPE,RECIPE,747.0,1,1,1,1,1,1,0,,,2978,1007
+2979,Recipe: Manticore Skin Gloves,EtcItem/RECIPE,RECIPE,747.0,1,1,1,1,1,1,0,,,2979,1008
+2980,Recipe: Brigandine Gauntlets,EtcItem/RECIPE,RECIPE,747.0,1,1,1,1,1,1,0,,,2980,1009
+2981,Recipe: Elven Mithril Gloves,EtcItem/RECIPE,RECIPE,747.0,1,1,1,1,1,1,0,,,2981,1010
+2982,Recipe: Brigandine Shield,EtcItem/RECIPE,RECIPE,784.0,1,1,1,1,1,1,0,,,2982,1011
+2983,Recipe: Plate Helmet,EtcItem/RECIPE,RECIPE,1470.0,1,1,1,1,1,1,0,,,2983,1012
+2984,Recipe: Salamander Skin Boots,EtcItem/RECIPE,RECIPE,978.0,1,1,1,1,1,1,0,,,2984,1013
+2985,Recipe: Plate Boots,EtcItem/RECIPE,RECIPE,978.0,1,1,1,1,1,1,0,,,2985,1014
+2986,Recipe: Sage's Worn Gloves,EtcItem/RECIPE,RECIPE,978.0,1,1,1,1,1,1,0,,,2986,1015
+2987,Recipe: Plate Shield,EtcItem/RECIPE,RECIPE,1030.0,1,1,1,1,1,1,0,,,2987,1016
+2988,Recipe: Tempered Mithril Gaiters,EtcItem/RECIPE,RECIPE,2370.0,1,1,1,1,1,1,0,,,2988,1017
+2989,Recipe: Chain Hood,EtcItem/RECIPE,RECIPE,1890.0,1,1,1,1,1,1,0,,,2989,1018
+2990,Recipe: Chain Boots,EtcItem/RECIPE,RECIPE,1260.0,1,1,1,1,1,1,0,,,2990,1019
+2991,Recipe: Karmian Boots,EtcItem/RECIPE,RECIPE,1260.0,1,1,1,1,1,1,0,,,2991,1020
+2992,Recipe: Plated Leather Boots,EtcItem/RECIPE,RECIPE,1260.0,1,1,1,1,1,1,0,,,2992,1021
+2993,Recipe: Dwarven Chain Boots,EtcItem/RECIPE,RECIPE,1260.0,1,1,1,1,1,1,0,,,2993,1022
+2994,Recipe: Boots of Seal,EtcItem/RECIPE,RECIPE,1260.0,1,1,1,1,1,1,0,,,2994,1023
+2995,Recipe: Reinforced Mithril Gloves,EtcItem/RECIPE,RECIPE,1260.0,1,1,1,1,1,1,0,,,2995,1024
+2996,Recipe: Chain Gloves,EtcItem/RECIPE,RECIPE,1260.0,1,1,1,1,1,1,0,,,2996,1025
+2997,Recipe: Karmian Gloves,EtcItem/RECIPE,RECIPE,1260.0,1,1,1,1,1,1,0,,,2997,1026
+2998,Recipe: Chain Shield,EtcItem/RECIPE,RECIPE,1330.0,1,1,1,1,1,1,0,,,2998,1027
+2999,Recipe: Plated Leather Gloves,EtcItem/RECIPE,RECIPE,1490.0,1,1,1,1,1,1,0,,,2999,1028
+3000,Recipe: Dwarven Chain Shield,EtcItem/RECIPE,RECIPE,1560.0,1,1,1,1,1,1,0,,,3000,1029
+3001,Recipe: Rind Leather Boots,EtcItem/RECIPE,RECIPE,1610.0,1,1,1,1,1,1,0,,,3001,1030
+3002,Recipe: Dwarven Chain Gloves,EtcItem/RECIPE,RECIPE,1610.0,1,1,1,1,1,1,0,,,3002,1031
+3003,Recipe: Gloves of Seal,EtcItem/RECIPE,RECIPE,1610.0,1,1,1,1,1,1,0,,,3003,1032
+3004,Recipe: Rind Leather Gloves,EtcItem/RECIPE,RECIPE,1610.0,1,1,1,1,1,1,0,,,3004,1033
+3005,Recipe: Demon's Boots,EtcItem/RECIPE,RECIPE,2450.0,1,1,1,1,1,1,0,,,3005,1034
+3006,Recipe: Demon's Gloves,EtcItem/RECIPE,RECIPE,2450.0,1,1,1,1,1,1,0,,,3006,1035
+3007,Recipe: Theca Leather Boots,EtcItem/RECIPE,RECIPE,2750.0,1,1,1,1,1,1,0,,,3007,1036
+3008,Recipe: Theca Leather Gloves,EtcItem/RECIPE,RECIPE,2750.0,1,1,1,1,1,1,0,,,3008,1037
+3009,Recipe: Composite Boots,EtcItem/RECIPE,RECIPE,2450.0,1,1,1,1,1,1,0,,,3009,1038
+3010,Recipe: Composite Helmet,EtcItem/RECIPE,RECIPE,3680.0,1,1,1,1,1,1,0,,,3010,1039
+3012,Recipe: Full Plate Helmet,EtcItem/RECIPE,RECIPE,5360.0,1,1,1,1,1,1,0,,,3012,1040
+3013,Recipe: Drake Leather Boots,EtcItem/RECIPE,RECIPE,3580.0,1,1,1,1,1,1,0,,,3013,1041
+3014,Recipe: Full Plate Boots,EtcItem/RECIPE,RECIPE,3580.0,1,1,1,1,1,1,0,,,3014,1042
+3015,Recipe: Drake Leather Gloves,EtcItem/RECIPE,RECIPE,3580.0,1,1,1,1,1,1,0,,,3015,1043
+3016,Recipe: Full Plate Gauntlets,EtcItem/RECIPE,RECIPE,3580.0,1,1,1,1,1,1,0,,,3016,1044
+3017,Recipe: Divine Gloves,EtcItem/RECIPE,RECIPE,3580.0,1,1,1,1,1,1,0,,,3017,1045
+3019,Recipe: Full Plate Shield,EtcItem/RECIPE,RECIPE,3750.0,1,1,1,1,1,1,0,,,3019,1046
+3020,Recipe: Elven Long Sword,EtcItem/RECIPE,RECIPE,18000.0,1,1,1,1,1,1,0,,,3020,1047
+3021,Recipe: Dwarven War Hammer,EtcItem/RECIPE,RECIPE,28700.0,1,1,1,1,1,1,0,,,3021,1048
+3022,Recipe: Yaksa Mace,EtcItem/RECIPE,RECIPE,61300.0,1,1,1,1,1,1,0,,,3022,1049
+3032,Recipe: Spiritshot D,EtcItem/RECIPE,RECIPE,2500.0,1,1,1,1,1,1,0,,,3032,1050
+3033,Recipe: Spiritshot C,EtcItem/RECIPE,RECIPE,30000.0,1,1,1,1,1,1,0,,,3033,1051
+3034,Recipe: Spiritshot B,EtcItem/RECIPE,RECIPE,50000.0,1,1,1,1,1,1,0,,,3034,1052
+3035,Recipe: Spiritshot A,EtcItem/RECIPE,RECIPE,75000.0,1,1,1,1,1,1,0,,,3035,1053
+3036,Recipe: Spiritshot S,EtcItem/RECIPE,RECIPE,225000.0,1,1,1,1,1,1,0,,,3036,1054
+3039,Spellbook: Summon Storm Cubic,EtcItem,SPELLBOOK,1600.0,1,1,1,1,1,1,0,,,,1055
+3040,Spellbook: Summon Vampiric Cubic,EtcItem,SPELLBOOK,1850.0,1,1,1,1,1,1,0,,,,1056
+3041,Spellbook: Summon Phantom Cubic,EtcItem,SPELLBOOK,1600.0,1,1,1,1,1,1,0,,,,1057
+3042,Spellbook: Life Scavenge,EtcItem,SPELLBOOK,1600.0,1,1,1,1,1,1,0,,,,1058
+3043,Spellbook: Holy Strike,EtcItem,SPELLBOOK,2125.0,1,1,1,1,1,1,0,,,,1059
+3044,Spellbook: Horror,EtcItem,SPELLBOOK,2125.0,1,1,1,1,1,1,0,,,,1060
+3045,Spellbook: Summon Life Cubic,EtcItem,SPELLBOOK,1850.0,1,1,1,1,1,1,0,,,,1061
+3046,Spellbook: Sacrifice,EtcItem,SPELLBOOK,2700.0,1,1,1,1,1,1,0,,,,1062
+3047,Spellbook: Iron Will,EtcItem,SPELLBOOK,1850.0,1,1,1,1,1,1,0,,,,1063
+3048,Spellbook: Reflect Damage,EtcItem,SPELLBOOK,1600.0,1,1,1,1,1,1,0,,,,1064
+3049,Spellbook: Corpse Plague,EtcItem,SPELLBOOK,2125.0,1,1,1,1,1,1,0,,,,1065
+3050,Spellbook: Hex,EtcItem,SPELLBOOK,1600.0,1,1,1,1,1,1,0,,,,1066
+3051,Spellbook: Spirit Barrier,EtcItem,SPELLBOOK,1600.0,1,1,1,1,1,1,0,,,,1067
+3052,Spellbook: Hamstring,EtcItem,SPELLBOOK,1850.0,1,1,1,1,1,1,0,,,,1068
+3053,Spellbook: Holy Blessing,EtcItem,SPELLBOOK,1600.0,1,1,1,1,1,1,0,,,,1069
+3054,Spellbook: Summon Viper Cubic,EtcItem,SPELLBOOK,2400.0,1,1,1,1,1,1,0,,,,1070
+3055,Spellbook: Lightning Strike,EtcItem,SPELLBOOK,3375.0,1,1,1,1,1,1,0,,,,1071
+3056,Spellbook: Summon Dark Panther,EtcItem,SPELLBOOK,1600.0,1,1,1,1,1,1,0,,,,1072
+3057,Spellbook: Summon Reanimated Man,EtcItem,SPELLBOOK,1925.0,1,1,1,1,1,1,0,,,,1073
+3058,Spellbook: Summon Corrupted Man,EtcItem,SPELLBOOK,1600.0,1,1,1,1,1,1,0,,,,1074
+3059,Spellbook: Corpse Burst,EtcItem,SPELLBOOK,2300.0,1,1,1,1,1,1,0,,,,1075
+3060,Spellbook: Forget,EtcItem,SPELLBOOK,1925.0,1,1,1,1,1,1,0,,,,1076
+3061,Spellbook: Curse Discord,EtcItem,SPELLBOOK,1600.0,1,1,1,1,1,1,0,,,,1077
+3062,Spellbook: Curse Fear,EtcItem,SPELLBOOK,1600.0,1,1,1,1,1,1,0,,,,1078
+3063,Spellbook: Anchor,EtcItem,SPELLBOOK,1925.0,1,1,1,1,1,1,0,,,,1079
+3064,Spellbook: Silence,EtcItem,SPELLBOOK,1600.0,1,1,1,1,1,1,0,,,,1080
+3065,Spellbook: Death Spike,EtcItem,SPELLBOOK,1925.0,1,1,1,1,1,1,0,,,,1081
+3066,Spellbook: Curse Death Link,EtcItem,SPELLBOOK,2700.0,1,1,1,1,1,1,0,,,,1082
+3067,Spellbook: Vampiric Claw,EtcItem,SPELLBOOK,1600.0,1,1,1,1,1,1,0,,,,1083
+3068,Spellbook: Vitalize,EtcItem,SPELLBOOK,2300.0,1,1,1,1,1,1,0,,,,1084
+3069,Spellbook: Repose,EtcItem,SPELLBOOK,1925.0,1,1,1,1,1,1,0,,,,1085
+3070,Spellbook: Hold Undead,EtcItem,SPELLBOOK,2300.0,1,1,1,1,1,1,0,,,,1086
+3071,Spellbook: Requiem,EtcItem,SPELLBOOK,1600.0,1,1,1,1,1,1,0,,,,1087
+3072,Spellbook: Purify,EtcItem,SPELLBOOK,1925.0,1,1,1,1,1,1,0,,,,1088
+3073,Spellbook: Might of Heaven,EtcItem,SPELLBOOK,1600.0,1,1,1,1,1,1,0,,,,1089
+3074,Spellbook: Surrender to Wind,EtcItem,SPELLBOOK,1600.0,1,1,1,1,1,1,0,,,,1090
+3075,Spellbook: Blazing Circle,EtcItem,SPELLBOOK,1600.0,1,1,1,1,1,1,0,,,,1091
+3076,Spellbook: Prominence,EtcItem,SPELLBOOK,1600.0,1,1,1,1,1,1,0,,,,1092
+3077,Spellbook: Blazing Skin,EtcItem,SPELLBOOK,1600.0,1,1,1,1,1,1,0,,,,1093
+3078,Spellbook: Decay,EtcItem,SPELLBOOK,2300.0,1,1,1,1,1,1,0,,,,1094
+3079,Spellbook: Cancel,EtcItem,SPELLBOOK,2300.0,1,1,1,1,1,1,0,,,,1095
+3080,Spellbook: Sleeping Cloud,EtcItem,SPELLBOOK,1925.0,1,1,1,1,1,1,0,,,,1096
+3081,Spellbook: Aura Flare,EtcItem,SPELLBOOK,1600.0,1,1,1,1,1,1,0,,,,1097
+3082,Spellbook: Surrender to Water,EtcItem,SPELLBOOK,1600.0,1,1,1,1,1,1,0,,,,1098
+3083,Spellbook: Frost Wall,EtcItem,SPELLBOOK,2700.0,1,1,1,1,1,1,0,,,,1099
+3084,Spellbook: Freezing Shackle,EtcItem,SPELLBOOK,1925.0,1,1,1,1,1,1,0,,,,1100
+3085,Spellbook: Hydro Blast,EtcItem,SPELLBOOK,1600.0,1,1,1,1,1,1,0,,,,1101
+3086,Spellbook: Frost Bolt,EtcItem,SPELLBOOK,1600.0,1,1,1,1,1,1,0,,,,1102
+3087,Spellbook: Ice Dagger,EtcItem,SPELLBOOK,1925.0,1,1,1,1,1,1,0,,,,1103
+3088,Spellbook: Freezing Skin,EtcItem,SPELLBOOK,1600.0,1,1,1,1,1,1,0,,,,1104
+3089,Spellbook: Tempest,EtcItem,SPELLBOOK,2300.0,1,1,1,1,1,1,0,,,,1105
+3090,Spellbook: Hurricane,EtcItem,SPELLBOOK,1600.0,1,1,1,1,1,1,0,,,,1106
+3091,Spellbook: Servitor Magic Shield,EtcItem,SPELLBOOK,1925.0,1,1,1,1,1,1,0,,,,1107
+3092,Spellbook: Servitor Physical Shield,EtcItem,SPELLBOOK,1600.0,1,1,1,1,1,1,0,,,,1108
+3093,Spellbook: Servitor Haste,EtcItem,SPELLBOOK,1925.0,1,1,1,1,1,1,0,,,,1109
+3094,Spellbook: Invigor,EtcItem,SPELLBOOK,1600.0,1,1,1,1,1,1,0,,,,1110
+3095,Spellbook: Magic Barrier,EtcItem,SPELLBOOK,1925.0,1,1,1,1,1,1,0,,,,1111
+3096,Spellbook: Blessed Body,EtcItem,SPELLBOOK,1925.0,1,1,1,1,1,1,0,,,,1112
+3097,Spellbook: Blessed Soul,EtcItem,SPELLBOOK,1925.0,1,1,1,1,1,1,0,,,,1113
+3098,Spellbook: Return,EtcItem,SPELLBOOK,1600.0,1,1,1,1,1,1,0,,,,1114
+3099,Spellbook: Haste,EtcItem,SPELLBOOK,1925.0,1,1,1,1,1,1,0,,,,1115
+3100,Spellbook: Guidance,EtcItem,SPELLBOOK,1600.0,1,1,1,1,1,1,0,,,,1116
+3101,Spellbook: Death Whisper,EtcItem,SPELLBOOK,1600.0,1,1,1,1,1,1,0,,,,1117
+3102,Spellbook: Bless Shield,EtcItem,SPELLBOOK,1600.0,1,1,1,1,1,1,0,,,,1118
+3103,Amulet: Pa'agrio's Wisdom,EtcItem,SPELLBOOK,1600.0,1,1,1,1,1,1,0,,,,1119
+3104,Amulet: Pa'agrio's Glory,EtcItem,SPELLBOOK,1600.0,1,1,1,1,1,1,0,,,,1120
+3105,Amulet: Seal of Winter,EtcItem,SPELLBOOK,1600.0,1,1,1,1,1,1,0,,,,1121
+3106,Amulet: Seal of Flame,EtcItem,SPELLBOOK,2300.0,1,1,1,1,1,1,0,,,,1122
+3107,Amulet: Seal of Gloom,EtcItem,SPELLBOOK,1925.0,1,1,1,1,1,1,0,,,,1123
+3108,Amulet: Seal of Mirage,EtcItem,SPELLBOOK,1925.0,1,1,1,1,1,1,0,,,,1124
+3109,Amulet: Seal of Silence,EtcItem,SPELLBOOK,2300.0,1,1,1,1,1,1,0,,,,1125
+3110,Amulet: Seal of Scourge,EtcItem,SPELLBOOK,1600.0,1,1,1,1,1,1,0,,,,1126
+3111,Amulet: Seal of Suspension,EtcItem,SPELLBOOK,2300.0,1,1,1,1,1,1,0,,,,1127
+3112,Amulet: Pa'agrio's Vision,EtcItem,SPELLBOOK,1925.0,1,1,1,1,1,1,0,,,,1128
+3113,Amulet: Pa'agrio's Protection,EtcItem,SPELLBOOK,1600.0,1,1,1,1,1,1,0,,,,1129
+3114,Amulet: Steal Essence,EtcItem,SPELLBOOK,1600.0,1,1,1,1,1,1,0,,,,1130
+3115,Amulet: Freezing Flame,EtcItem,SPELLBOOK,1600.0,1,1,1,1,1,1,0,,,,1131
+3116,Amulet: Chant of Fury,EtcItem,SPELLBOOK,2300.0,1,1,1,1,1,1,0,,,,1132
+3117,Amulet: Chant of Evasion,EtcItem,SPELLBOOK,1600.0,1,1,1,1,1,1,0,,,,1133
+3118,Amulet: Chant of Rage,EtcItem,SPELLBOOK,1925.0,1,1,1,1,1,1,0,,,,1134
+3429,Spellbook: Greater Heal,EtcItem,SPELLBOOK,1600.0,1,1,1,1,1,1,0,,,,1135
+3430,Spellbook: Greater Battle Heal,EtcItem,SPELLBOOK,1600.0,1,1,1,1,1,1,0,,,,1136
+3431,Spellbook: Greater Group Heal,EtcItem,SPELLBOOK,1600.0,1,1,1,1,1,1,0,,,,1137
+3432,Spellbook: Remedy,EtcItem,SPELLBOOK,1600.0,1,1,1,1,1,1,0,,,,1138
+3936,Blessed Scroll of Resurrection,EtcItem/SCROLL,CONSUMABLE,200000.0,1,1,1,1,1,1,0,,,,1139
+3940,Blueprint: Summon Siege Golem,EtcItem,SPELLBOOK,2400.0,1,1,1,1,1,1,0,,,,1140
+3941,Spellbook: Mass Resurrection,EtcItem,SPELLBOOK,2300.0,1,1,1,1,1,1,0,,,,1141
+3942,Spellbook: Party Return,EtcItem,SPELLBOOK,2300.0,1,1,1,1,1,1,0,,,,1142
+3953,Recipe: Blessed Spiritshot D,EtcItem/RECIPE,RECIPE,2500.0,1,1,1,1,1,1,0,,,3953,1143
+3954,Recipe: Blessed Spiritshot C,EtcItem/RECIPE,RECIPE,30000.0,1,1,1,1,1,1,0,,,3954,1144
+3955,Recipe: Blessed Spiritshot B,EtcItem/RECIPE,RECIPE,50000.0,1,1,1,1,1,1,0,,,3955,1145
+3956,Recipe: Blessed Spiritshot A,EtcItem/RECIPE,RECIPE,75000.0,1,1,1,1,1,1,0,,,3956,1146
+3957,Recipe: Blessed Spiritshot S,EtcItem/RECIPE,RECIPE,225000.0,1,1,1,1,1,1,0,,,3957,1147
+4039,Mold Glue,EtcItem/MATERIAL,CRAFT_MATERIAL,3000.0,1,1,1,1,1,1,0,ingredient,,,1148
+4040,Mold Lubricant,EtcItem/MATERIAL,CRAFT_MATERIAL,5000.0,1,1,1,1,1,1,0,ingredient,,,1149
+4041,Mold Hardener,EtcItem/MATERIAL,CRAFT_MATERIAL,11500.0,1,1,1,1,1,1,0,ingredient,,,1150
+4042,Enria,EtcItem/MATERIAL,CRAFT_MATERIAL,6000.0,1,1,1,1,1,1,0,ingredient,,,1151
+4043,Asofe,EtcItem/MATERIAL,CRAFT_MATERIAL,3000.0,1,1,1,1,1,1,0,ingredient,,,1152
+4044,Thons,EtcItem/MATERIAL,CRAFT_MATERIAL,3000.0,1,1,1,1,1,1,0,ingredient,,,1153
+4049,Adamantite Earring Gemstone,EtcItem/MATERIAL,CRAFT_MATERIAL,1906.0,1,1,1,1,1,1,0,ingredient,,,1154
+4050,Adamantite Ring Wire,EtcItem/MATERIAL,CRAFT_MATERIAL,1614.0,1,1,1,1,1,1,0,ingredient,,,1155
+4051,Adamantite Necklace Chain,EtcItem/MATERIAL,CRAFT_MATERIAL,2578.0,1,1,1,1,1,1,0,ingredient,,,1156
+4052,Earring of Black Ore Piece,EtcItem/MATERIAL,CRAFT_MATERIAL,2824.0,1,1,1,1,1,1,0,ingredient,,,1157
+4053,Ring of Black Ore Gemstone,EtcItem/MATERIAL,CRAFT_MATERIAL,2333.0,1,1,1,1,1,1,0,ingredient,,,1158
+4054,Necklace of Black Ore Beads,EtcItem/MATERIAL,CRAFT_MATERIAL,5077.0,1,1,1,1,1,1,0,ingredient,,,1159
+4055,Composite Shield Fragment,EtcItem/MATERIAL,CRAFT_MATERIAL,1560.0,1,1,1,1,1,1,0,ingredient,,,1160
+4056,Zubei's Breastplate Part,EtcItem/MATERIAL,CRAFT_MATERIAL,5525.0,1,1,1,1,1,1,0,ingredient,,,1161
+4057,Zubei's Gaiter Material,EtcItem/MATERIAL,CRAFT_MATERIAL,3575.0,1,1,1,1,1,1,0,ingredient,,,1162
+4064,Avadon Breastplate Part,EtcItem/MATERIAL,CRAFT_MATERIAL,5525.0,1,1,1,1,1,1,0,ingredient,,,1163
+4065,Avadon Gaiters Material,EtcItem/MATERIAL,CRAFT_MATERIAL,3575.0,1,1,1,1,1,1,0,ingredient,,,1164
+4066,Zubei's Leather Shirt Fabric,EtcItem/MATERIAL,CRAFT_MATERIAL,4241.0,1,1,1,1,1,1,0,ingredient,,,1165
+4067,Zubei's Leather Gaiter Texture,EtcItem/MATERIAL,CRAFT_MATERIAL,2793.0,1,1,1,1,1,1,0,ingredient,,,1166
+4068,Avadon Leather Armor Lining,EtcItem/MATERIAL,CRAFT_MATERIAL,5521.0,1,1,1,1,1,1,0,ingredient,,,1167
+4069,Tunic of Zubei Fabric,EtcItem/MATERIAL,CRAFT_MATERIAL,4241.0,1,1,1,1,1,1,0,ingredient,,,1168
+4070,Stockings of Zubei Fabric,EtcItem/MATERIAL,CRAFT_MATERIAL,2793.0,1,1,1,1,1,1,0,ingredient,,,1169
+4071,Avadon Robe Fabric,EtcItem/MATERIAL,CRAFT_MATERIAL,5521.0,1,1,1,1,1,1,0,ingredient,,,1170
+4072,Avadon Circlet Pattern,EtcItem/MATERIAL,CRAFT_MATERIAL,2226.0,1,1,1,1,1,1,0,ingredient,,,1171
+4073,Avadon Gloves Part,EtcItem/MATERIAL,CRAFT_MATERIAL,1921.0,1,1,1,1,1,1,0,ingredient,,,1172
+4077,Doom Shield Fragment,EtcItem/MATERIAL,CRAFT_MATERIAL,2223.0,1,1,1,1,1,1,0,ingredient,,,1173
+4078,Blue Wolf Breastplate Part,EtcItem/MATERIAL,CRAFT_MATERIAL,6846.0,1,1,1,1,1,1,0,ingredient,,,1174
+4080,Blue Wolf Gaiters Material,EtcItem/MATERIAL,CRAFT_MATERIAL,4861.0,1,1,1,1,1,1,0,ingredient,,,1175
+4081,Doom Plate Armor Temper,EtcItem/MATERIAL,CRAFT_MATERIAL,10146.0,1,1,1,1,1,1,0,ingredient,,,1176
+4082,Blue Wolf Leather Armor Texture,EtcItem/MATERIAL,CRAFT_MATERIAL,8850.0,1,1,1,1,1,1,0,ingredient,,,1177
+4083,Leather Armor of Doom Design,EtcItem/MATERIAL,CRAFT_MATERIAL,8850.0,1,1,1,1,1,1,0,ingredient,,,1178
+4084,Blue Wolf Tunic Fabric,EtcItem/MATERIAL,CRAFT_MATERIAL,5754.0,1,1,1,1,1,1,0,ingredient,,,1179
+4085,Tunic of Doom Pattern,EtcItem/MATERIAL,CRAFT_MATERIAL,5754.0,1,1,1,1,1,1,0,ingredient,,,1180
+4086,Blue Wolf Stockings Pattern,EtcItem/MATERIAL,CRAFT_MATERIAL,4261.0,1,1,1,1,1,1,0,ingredient,,,1181
+4087,Stockings of Doom Pattern,EtcItem/MATERIAL,CRAFT_MATERIAL,4261.0,1,1,1,1,1,1,0,ingredient,,,1182
+4088,Blue Wolf Helmet Design,EtcItem/MATERIAL,CRAFT_MATERIAL,2646.0,1,1,1,1,1,1,0,ingredient,,,1183
+4089,Doom Helmet Pattern,EtcItem/MATERIAL,CRAFT_MATERIAL,2646.0,1,1,1,1,1,1,0,ingredient,,,1184
+4090,Blue Wolf Boots Design,EtcItem/MATERIAL,CRAFT_MATERIAL,2227.0,1,1,1,1,1,1,0,ingredient,,,1185
+4091,Doom Gloves Part,EtcItem/MATERIAL,CRAFT_MATERIAL,2227.0,1,1,1,1,1,1,0,ingredient,,,1186
+4096,Blue Wolf Gloves Fabric,EtcItem/MATERIAL,CRAFT_MATERIAL,2227.0,1,1,1,1,1,1,0,ingredient,,,1187
+4097,Zubei's Boots Design,EtcItem/MATERIAL,CRAFT_MATERIAL,1921.0,1,1,1,1,1,1,0,ingredient,,,1188
+4098,Avadon Boots Design,EtcItem/MATERIAL,CRAFT_MATERIAL,1921.0,1,1,1,1,1,1,0,ingredient,,,1189
+4099,Doom Boots Part,EtcItem/MATERIAL,CRAFT_MATERIAL,2227.0,1,1,1,1,1,1,0,ingredient,,,1190
+4100,Zubei's Gauntlets Part,EtcItem/MATERIAL,CRAFT_MATERIAL,1921.0,1,1,1,1,1,1,0,ingredient,,,1191
+4101,Zubei's Shield Fragment,EtcItem/MATERIAL,CRAFT_MATERIAL,1725.0,1,1,1,1,1,1,0,ingredient,,,1192
+4102,Zubei's Helmet Design,EtcItem/MATERIAL,CRAFT_MATERIAL,2226.0,1,1,1,1,1,1,0,ingredient,,,1193
+4104,Great Sword Blade,EtcItem/MATERIAL,CRAFT_MATERIAL,17475.0,1,1,1,1,1,1,0,ingredient,,,1194
+4105,Heavy War Axe Head,EtcItem/MATERIAL,CRAFT_MATERIAL,17475.0,1,1,1,1,1,1,0,ingredient,,,1195
+4106,Sprite's Staff Head,EtcItem/MATERIAL,CRAFT_MATERIAL,17766.0,1,1,1,1,1,1,0,ingredient,,,1196
+4107,Keshanberk Blade,EtcItem/MATERIAL,CRAFT_MATERIAL,17750.0,1,1,1,1,1,1,0,ingredient,,,1197
+4108,Sword of Valhalla Blade,EtcItem/MATERIAL,CRAFT_MATERIAL,17750.0,1,1,1,1,1,1,0,ingredient,,,1198
+4109,Kris Edge,EtcItem/MATERIAL,CRAFT_MATERIAL,17750.0,1,1,1,1,1,1,0,ingredient,,,1199
+4110,Hell Knife Edge,EtcItem/MATERIAL,CRAFT_MATERIAL,17750.0,1,1,1,1,1,1,0,ingredient,,,1200
+4111,Arthro Nail Blade,EtcItem/MATERIAL,CRAFT_MATERIAL,17475.0,1,1,1,1,1,1,0,ingredient,,,1201
+4112,Dark Elven Longbow Shaft,EtcItem/MATERIAL,CRAFT_MATERIAL,17662.0,1,1,1,1,1,1,0,ingredient,,,1202
+4113,Great Axe Head,EtcItem/MATERIAL,CRAFT_MATERIAL,19433.0,1,1,1,1,1,1,0,ingredient,,,1203
+4114,Sword of Damascus Blade,EtcItem/MATERIAL,CRAFT_MATERIAL,22846.0,1,1,1,1,1,1,0,ingredient,,,1204
+4115,Lance Blade,EtcItem/MATERIAL,CRAFT_MATERIAL,22923.0,1,1,1,1,1,1,0,ingredient,,,1205
+4116,Deadman's Glory Stone,EtcItem/MATERIAL,CRAFT_MATERIAL,22884.0,1,1,1,1,1,1,0,ingredient,,,1206
+4117,Art of Battle Axe Blade,EtcItem/MATERIAL,CRAFT_MATERIAL,22884.0,1,1,1,1,1,1,0,ingredient,,,1207
+4118,Evil Spirit Head,EtcItem/MATERIAL,CRAFT_MATERIAL,24154.0,1,1,1,1,1,1,0,ingredient,,,1208
+4119,Demon Dagger Edge,EtcItem/MATERIAL,CRAFT_MATERIAL,22846.0,1,1,1,1,1,1,0,ingredient,,,1209
+4120,Bellion Cestus Edge,EtcItem/MATERIAL,CRAFT_MATERIAL,22884.0,1,1,1,1,1,1,0,ingredient,,,1210
+4121,Bow of Peril Shaft,EtcItem/MATERIAL,CRAFT_MATERIAL,22961.0,1,1,1,1,1,1,0,ingredient,,,1211
+4122,Recipe: Maestro Holder,EtcItem/RECIPE,RECIPE,2250.0,1,1,1,1,1,1,0,,,4122,1212
+4123,Recipe: Maestro Anvil Lock,EtcItem/RECIPE,RECIPE,2250.0,1,1,1,1,1,1,0,,,4123,1213
+4124,Recipe: Craftsman Mold,EtcItem/RECIPE,RECIPE,2250.0,1,1,1,1,1,1,0,,,4124,1214
+4125,Recipe: Maestro Mold,EtcItem/RECIPE,RECIPE,2250.0,1,1,1,1,1,1,0,,,4125,1215
+4126,Recipe: Adamantite Earrings,EtcItem/RECIPE,RECIPE,6060.0,1,1,1,1,1,1,0,,,4126,1216
+4127,Recipe: Adamantite Ring,EtcItem/RECIPE,RECIPE,4040.0,1,1,1,1,1,1,0,,,4127,1217
+4128,Recipe: Adamantite Necklace,EtcItem/RECIPE,RECIPE,8080.0,1,1,1,1,1,1,0,,,4128,1218
+4129,Recipe: Earrings of Black Ore,EtcItem/RECIPE,RECIPE,9240.0,1,1,1,1,1,1,0,,,4129,1219
+4130,Recipe: Ring of Black Ore,EtcItem/RECIPE,RECIPE,6160.0,1,1,1,1,1,1,0,,,4130,1220
+4131,Recipe: Necklace of Black Ore,EtcItem/RECIPE,RECIPE,12300.0,1,1,1,1,1,1,0,,,4131,1221
+4132,Recipe: Composite Shield,EtcItem/RECIPE,RECIPE,2580.0,1,1,1,1,1,1,0,,,4132,1222
+4133,Recipe: Zubei's Breastplate,EtcItem/RECIPE,RECIPE,20800.0,1,1,1,1,1,1,0,,,4133,1223
+4134,Recipe: Zubei's Gaiters,EtcItem/RECIPE,RECIPE,13000.0,1,1,1,1,1,1,0,,,4134,1224
+4141,Recipe: Avadon Breastplate,EtcItem/RECIPE,RECIPE,20800.0,1,1,1,1,1,1,0,,,4141,1225
+4142,Recipe: Avadon Gaiters,EtcItem/RECIPE,RECIPE,13000.0,1,1,1,1,1,1,0,,,4142,1226
+4143,Recipe: Zubei's Leather Shirt,EtcItem/RECIPE,RECIPE,15600.0,1,1,1,1,1,1,0,,,4143,1227
+4144,Recipe: Zubei's Leather Gaiters,EtcItem/RECIPE,RECIPE,9730.0,1,1,1,1,1,1,0,,,4144,1228
+4145,Recipe: Avadon Leather Armor,EtcItem/RECIPE,RECIPE,22800.0,1,1,1,1,1,1,0,,,4145,1229
+4146,Recipe: Tunic of Zubei,EtcItem/RECIPE,RECIPE,15600.0,1,1,1,1,1,1,0,,,4146,1230
+4147,Recipe: Stockings of Zubei,EtcItem/RECIPE,RECIPE,9730.0,1,1,1,1,1,1,0,,,4147,1231
+4148,Recipe: Avadon Robe,EtcItem/RECIPE,RECIPE,22800.0,1,1,1,1,1,1,0,,,4148,1232
+4149,Recipe: Avadon Circlet,EtcItem/RECIPE,RECIPE,7780.0,1,1,1,1,1,1,0,,,4149,1233
+4150,Recipe: Avadon Gloves,EtcItem/RECIPE,RECIPE,5190.0,1,1,1,1,1,1,0,,,4150,1234
+4154,Recipe: Doom Shield,EtcItem/RECIPE,RECIPE,8450.0,1,1,1,1,1,1,0,,,4154,1235
+4155,Recipe: Blue Wolf Breastplate,EtcItem/RECIPE,RECIPE,32200.0,1,1,1,1,1,1,0,,,4155,1236
+4157,Recipe: Blue Wolf Gaiters,EtcItem/RECIPE,RECIPE,20100.0,1,1,1,1,1,1,0,,,4157,1237
+4158,Recipe: Doom Plate Armor,EtcItem/RECIPE,RECIPE,47100.0,1,1,1,1,1,1,0,,,4158,1238
+4159,Recipe: Blue Wolf Leather Armor,EtcItem/RECIPE,RECIPE,35300.0,1,1,1,1,1,1,0,,,4159,1239
+4160,Recipe: Leather Armor of Doom,EtcItem/RECIPE,RECIPE,35300.0,1,1,1,1,1,1,0,,,4160,1240
+4161,Recipe: Blue Wolf Tunic,EtcItem/RECIPE,RECIPE,24100.0,1,1,1,1,1,1,0,,,4161,1241
+4162,Recipe: Tunic of Doom,EtcItem/RECIPE,RECIPE,24100.0,1,1,1,1,1,1,0,,,4162,1242
+4163,Recipe: Blue Wolf Stockings,EtcItem/RECIPE,RECIPE,15100.0,1,1,1,1,1,1,0,,,4163,1243
+4164,Recipe: Stockings of Doom,EtcItem/RECIPE,RECIPE,15100.0,1,1,1,1,1,1,0,,,4164,1244
+4165,Recipe: Blue Wolf Helmet,EtcItem/RECIPE,RECIPE,12100.0,1,1,1,1,1,1,0,,,4165,1245
+4166,Recipe: Doom Helmet,EtcItem/RECIPE,RECIPE,12100.0,1,1,1,1,1,1,0,,,4166,1246
+4167,Recipe: Blue Wolf Boots,EtcItem/RECIPE,RECIPE,8040.0,1,1,1,1,1,1,0,,,4167,1247
+4168,Recipe: Doom Gloves,EtcItem/RECIPE,RECIPE,8040.0,1,1,1,1,1,1,0,,,4168,1248
+4173,Recipe: Blue Wolf Gloves,EtcItem/RECIPE,RECIPE,8040.0,1,1,1,1,1,1,0,,,4173,1249
+4174,Recipe: Zubei's Boots,EtcItem/RECIPE,RECIPE,5190.0,1,1,1,1,1,1,0,,,4174,1250
+4175,Recipe: Avadon Boots,EtcItem/RECIPE,RECIPE,5190.0,1,1,1,1,1,1,0,,,4175,1251
+4176,Recipe: Doom Boots,EtcItem/RECIPE,RECIPE,8040.0,1,1,1,1,1,1,0,,,4176,1252
+4177,Recipe: Zubei's Gauntlets,EtcItem/RECIPE,RECIPE,5190.0,1,1,1,1,1,1,0,,,4177,1253
+4178,Recipe: Zubei's Shield (100%),EtcItem/RECIPE,RECIPE,5450.0,1,1,1,1,1,1,0,,,4178,1254
+4179,Recipe: Zubei's Helmet,EtcItem/RECIPE,RECIPE,7780.0,1,1,1,1,1,1,0,,,4179,1255
+4180,Recipe: Silver Arrow,EtcItem/RECIPE,RECIPE,900.0,1,1,1,1,1,1,0,,,4180,1256
+4182,Recipe: Great Sword,EtcItem/RECIPE,RECIPE,86800.0,1,1,1,1,1,1,0,,,4182,1257
+4183,Recipe: Heavy War Axe,EtcItem/RECIPE,RECIPE,86800.0,1,1,1,1,1,1,0,,,4183,1258
+4184,Recipe: Sprite's Staff,EtcItem/RECIPE,RECIPE,86800.0,1,1,1,1,1,1,0,,,4184,1259
+4185,Recipe: Keshanberk,EtcItem/RECIPE,RECIPE,86800.0,1,1,1,1,1,1,0,,,4185,1260
+4186,Recipe: Sword of Valhalla,EtcItem/RECIPE,RECIPE,86800.0,1,1,1,1,1,1,0,,,4186,1261
+4187,Recipe: Kris,EtcItem/RECIPE,RECIPE,86800.0,1,1,1,1,1,1,0,,,4187,1262
+4188,Recipe: Hell Knife,EtcItem/RECIPE,RECIPE,86800.0,1,1,1,1,1,1,0,,,4188,1263
+4189,Recipe: Arthro Nail,EtcItem/RECIPE,RECIPE,86800.0,1,1,1,1,1,1,0,,,4189,1264
+4190,Recipe: Dark Elven Long Bow,EtcItem/RECIPE,RECIPE,86800.0,1,1,1,1,1,1,0,,,4190,1265
+4191,Recipe: Great Axe,EtcItem/RECIPE,RECIPE,86800.0,1,1,1,1,1,1,0,,,4191,1266
+4192,Recipe: Sword of Damascus,EtcItem/RECIPE,RECIPE,131000.0,1,1,1,1,1,1,0,,,4192,1267
+4193,Recipe: Lance,EtcItem/RECIPE,RECIPE,131000.0,1,1,1,1,1,1,0,,,4193,1268
+4194,Recipe: Deadman's Glory,EtcItem/RECIPE,RECIPE,131000.0,1,1,1,1,1,1,0,,,4194,1269
+4195,Recipe: Art of Battle Axe,EtcItem/RECIPE,RECIPE,131000.0,1,1,1,1,1,1,0,,,4195,1270
+4196,Recipe: Staff of Evil Spirits,EtcItem/RECIPE,RECIPE,131000.0,1,1,1,1,1,1,0,,,4196,1271
+4197,Recipe: Demon Dagger,EtcItem/RECIPE,RECIPE,131000.0,1,1,1,1,1,1,0,,,4197,1272
+4198,Recipe: Bellion Cestus,EtcItem/RECIPE,RECIPE,131000.0,1,1,1,1,1,1,0,,,4198,1273
+4199,Recipe: Bow of Peril,EtcItem/RECIPE,RECIPE,131000.0,1,1,1,1,1,1,0,,,4199,1274
+4200,Spellbook: Restore Life,EtcItem,SPELLBOOK,1925.0,1,1,1,1,1,1,0,,,,1275
+4201,Spellbook: Resist Shock,EtcItem,SPELLBOOK,1600.0,1,1,1,1,1,1,0,,,,1276
+4203,Spellbook: Life Leech,EtcItem,SPELLBOOK,1600.0,1,1,1,1,1,1,0,,,,1277
+4204,Amulet: Pa'agrio's Tact,EtcItem,SPELLBOOK,1600.0,1,1,1,1,1,1,0,,,,1278
+4205,Amulet: Pa'agrio's Rage,EtcItem,SPELLBOOK,1925.0,1,1,1,1,1,1,0,,,,1279
+4206,Spellbook: Transfer Pain,EtcItem,SPELLBOOK,1600.0,1,1,1,1,1,1,0,,,,1280
+4207,Spellbook: Mana Regeneration,EtcItem,SPELLBOOK,1600.0,1,1,1,1,1,1,0,,,,1281
+4208,Spellbook: Curse Gloom,EtcItem,SPELLBOOK,1925.0,1,1,1,1,1,1,0,,,,1282
+4233,Knuckle Duster,Weapon,GEAR,1435000.0,1,1,1,1,1,1,0,,,,1283
+4401,Green Dimensional Stone,EtcItem,OTHER,50000.0,1,1,1,1,1,1,0,,,,1284
+4402,Blue Dimensional Stone,EtcItem,OTHER,50000.0,1,1,1,1,1,1,0,,,,1285
+4403,Red Dimensional Stone,EtcItem,OTHER,50000.0,1,1,1,1,1,1,0,,,,1286
+4438,Knuckle Duster Edge,EtcItem/MATERIAL,CRAFT_MATERIAL,14022.0,1,1,1,1,1,1,0,ingredient,,,1287
+4439,Avadon Shield Fragment,EtcItem/MATERIAL,CRAFT_MATERIAL,1450.0,1,1,1,1,1,1,0,ingredient,,,1288
+4440,Recipe: Knuckle Duster,EtcItem/RECIPE,RECIPE,28700.0,1,1,1,1,1,1,0,,,4440,1289
+4441,Recipe: Avadon Shield,EtcItem/RECIPE,RECIPE,5450.0,1,1,1,1,1,1,0,,,4441,1290
+4469,Dye of STR (Str+1 Con-1),EtcItem/DYE,OTHER,17500.0,1,1,1,1,1,1,0,,,,1291
+4470,Dye of STR (Str+1 Dex-1),EtcItem/DYE,OTHER,17500.0,1,1,1,1,1,1,0,,,,1292
+4472,Dye of CON (Con+1 Dex-1),EtcItem/DYE,OTHER,17500.0,1,1,1,1,1,1,0,,,,1293
+4553,Greater Dye of STR (Str+1 Con-1),EtcItem/DYE,OTHER,2500.0,1,1,1,1,1,1,0,,,,1294
+4554,Greater Dye of STR (Str+1 Dex-1),EtcItem/DYE,OTHER,2500.0,1,1,1,1,1,1,0,,,,1295
+4555,Greater Dye of CON (Con+1 Str-1),EtcItem/DYE,OTHER,2500.0,1,1,1,1,1,1,0,,,,1296
+4556,Greater Dye of CON (Con+1 Dex-1),EtcItem/DYE,OTHER,2500.0,1,1,1,1,1,1,0,,,,1297
+4557,Greater Dye of DEX (Dex+1 Str-1),EtcItem/DYE,OTHER,2500.0,1,1,1,1,1,1,0,,,,1298
+4558,Greater Dye of DEX (Dex+1 Con-1),EtcItem/DYE,OTHER,2500.0,1,1,1,1,1,1,0,,,,1299
+4559,Greater Dye of INT (Int+1 Men-1),EtcItem/DYE,OTHER,2500.0,1,1,1,1,1,1,0,,,,1300
+4560,Greater Dye of INT (Int+1 Wit-1),EtcItem/DYE,OTHER,2500.0,1,1,1,1,1,1,0,,,,1301
+4561,Greater Dye of MEN (Men+1 Int-1),EtcItem/DYE,OTHER,2500.0,1,1,1,1,1,1,0,,,,1302
+4562,Greater Dye of MEN (Men+1 Wit-1),EtcItem/DYE,OTHER,2500.0,1,1,1,1,1,1,0,,,,1303
+4563,Greater Dye of WIT (Wit+1 Int-1),EtcItem/DYE,OTHER,2500.0,1,1,1,1,1,1,0,,,,1304
+4564,Greater Dye of WIT (Wit+1 Men-1),EtcItem/DYE,OTHER,2500.0,1,1,1,1,1,1,0,,,,1305
+4589,Greater Dye of STR (Str+2 Con-2),EtcItem/DYE,OTHER,3000.0,1,1,1,1,1,1,0,,,,1306
+4590,Greater Dye of STR (Str+2 Dex-2),EtcItem/DYE,OTHER,3000.0,1,1,1,1,1,1,0,,,,1307
+4591,Greater Dye of CON (Con+2 Str-2),EtcItem/DYE,OTHER,3000.0,1,1,1,1,1,1,0,,,,1308
+4592,Greater Dye of CON (Con+2 Dex-2),EtcItem/DYE,OTHER,3000.0,1,1,1,1,1,1,0,,,,1309
+4593,Greater Dye of DEX (Dex+2 Str-2),EtcItem/DYE,OTHER,3000.0,1,1,1,1,1,1,0,,,,1310
+4594,Greater Dye of DEX (Dex+2 Con-2),EtcItem/DYE,OTHER,3000.0,1,1,1,1,1,1,0,,,,1311
+4595,Greater Dye of INT (Int+2 Men-2),EtcItem/DYE,OTHER,3000.0,1,1,1,1,1,1,0,,,,1312
+4596,Greater Dye of INT (Int+2 Wit-2),EtcItem/DYE,OTHER,3000.0,1,1,1,1,1,1,0,,,,1313
+4597,Greater Dye of MEN (Men+2 Int-2),EtcItem/DYE,OTHER,3000.0,1,1,1,1,1,1,0,,,,1314
+4598,Greater Dye of MEN (Men+2 Wit-2),EtcItem/DYE,OTHER,3000.0,1,1,1,1,1,1,0,,,,1315
+4599,Greater Dye of WIT (Wit+2 Int-2),EtcItem/DYE,OTHER,3000.0,1,1,1,1,1,1,0,,,,1316
+4600,Greater Dye of WIT (Wit+2 Men-2),EtcItem/DYE,OTHER,3000.0,1,1,1,1,1,1,0,,,,1317
+4601,Greater Dye of STR (Str+3 Con-3),EtcItem/DYE,OTHER,4500.0,1,1,1,1,1,1,0,,,,1318
+4602,Greater Dye of STR (Str+3 Dex-3),EtcItem/DYE,OTHER,4500.0,1,1,1,1,1,1,0,,,,1319
+4603,Greater Dye of CON (Con+3 Str-3),EtcItem/DYE,OTHER,4500.0,1,1,1,1,1,1,0,,,,1320
+4604,Greater Dye of CON (Con+3 Dex-3),EtcItem/DYE,OTHER,4500.0,1,1,1,1,1,1,0,,,,1321
+4605,Greater Dye of DEX (Dex+3 Str-3),EtcItem/DYE,OTHER,4500.0,1,1,1,1,1,1,0,,,,1322
+4606,Greater Dye of DEX (Dex+3 Con-3),EtcItem/DYE,OTHER,4500.0,1,1,1,1,1,1,0,,,,1323
+4607,Greater Dye of INT (Int+3 Men-3),EtcItem/DYE,OTHER,4500.0,1,1,1,1,1,1,0,,,,1324
+4608,Greater Dye of INT (Int+3 Wit-3),EtcItem/DYE,OTHER,4500.0,1,1,1,1,1,1,0,,,,1325
+4609,Greater Dye of MEN (Men+3 Int-3),EtcItem/DYE,OTHER,4500.0,1,1,1,1,1,1,0,,,,1326
+4610,Greater Dye of MEN (Men+3 Wit-3),EtcItem/DYE,OTHER,4500.0,1,1,1,1,1,1,0,,,,1327
+4611,Greater Dye of WIT (Wit+3 Int-3),EtcItem/DYE,OTHER,4500.0,1,1,1,1,1,1,0,,,,1328
+4612,Greater Dye of WIT (Wit+3 Men-3),EtcItem/DYE,OTHER,4500.0,1,1,1,1,1,1,0,,,,1329
+4613,Greater Dye of STR (Str+4 Con-4),EtcItem/DYE,OTHER,7250.0,1,1,1,1,1,1,0,,,,1330
+4614,Greater Dye of STR (Str+4 Dex-4),EtcItem/DYE,OTHER,7250.0,1,1,1,1,1,1,0,,,,1331
+4615,Greater Dye of CON (Con+4 Str-4),EtcItem/DYE,OTHER,7250.0,1,1,1,1,1,1,0,,,,1332
+4616,Greater Dye of CON (Con+4 Dex-4),EtcItem/DYE,OTHER,7250.0,1,1,1,1,1,1,0,,,,1333
+4617,Greater Dye of DEX (Dex+4 Str-4),EtcItem/DYE,OTHER,7250.0,1,1,1,1,1,1,0,,,,1334
+4618,Greater Dye of DEX (Dex+4 Con-4),EtcItem/DYE,OTHER,7250.0,1,1,1,1,1,1,0,,,,1335
+4619,Greater Dye of INT (Int+4 Men-4),EtcItem/DYE,OTHER,7250.0,1,1,1,1,1,1,0,,,,1336
+4620,Greater Dye of INT (Int+4 Wit-4),EtcItem/DYE,OTHER,7250.0,1,1,1,1,1,1,0,,,,1337
+4621,Greater Dye of MEN (Men+4 Int-4),EtcItem/DYE,OTHER,7250.0,1,1,1,1,1,1,0,,,,1338
+4622,Greater Dye of MEN (Men+4 Wit-4),EtcItem/DYE,OTHER,7250.0,1,1,1,1,1,1,0,,,,1339
+4623,Greater Dye of WIT (Wit+4 Int-4),EtcItem/DYE,OTHER,7250.0,1,1,1,1,1,1,0,,,,1340
+4624,Greater Dye of WIT (Wit+4 Men-4),EtcItem/DYE,OTHER,7250.0,1,1,1,1,1,1,0,,,,1341
+4907,Spellbook: Solar Flare,EtcItem,SPELLBOOK,1600.0,1,1,1,1,1,1,0,,,,1342
+4909,Spellbook: Shadow Flare,EtcItem,SPELLBOOK,1600.0,1,1,1,1,1,1,0,,,,1343
+4911,Spellbook: Curse Disease,EtcItem,SPELLBOOK,3375.0,1,1,1,1,1,1,0,,,,1344
+4912,Spellbook: Benediction,EtcItem,SPELLBOOK,4350.0,1,1,1,1,1,1,0,,,,1345
+4913,Spellbook: Word of Fear,EtcItem,SPELLBOOK,1925.0,1,1,1,1,1,1,0,,,,1346
+4914,Spellbook: Serenade of Eva,EtcItem,SPELLBOOK,1925.0,1,1,1,1,1,1,0,,,,1347
+4915,Blueprint: Summon Wild Hog Cannon,EtcItem,SPELLBOOK,3375.0,1,1,1,1,1,1,0,,,,1348
+4917,Spellbook: Aura Bolt,EtcItem,SPELLBOOK,1600.0,1,1,1,1,1,1,0,,,,1349
+4918,Spellbook: Summon Kai the Cat,EtcItem,SPELLBOOK,1600.0,1,1,1,1,1,1,0,,,,1350
+4919,Spellbook: Summon Merrow the Unicorn,EtcItem,SPELLBOOK,1600.0,1,1,1,1,1,1,0,,,,1351
+4920,Spellbook: Summon Soulless,EtcItem,SPELLBOOK,1600.0,1,1,1,1,1,1,0,,,,1352
+4921,Blueprint: Summon Big Boom,EtcItem,SPELLBOOK,3375.0,1,1,1,1,1,1,0,,,,1353
+4922,Spellbook: Summon Binding Cubic,EtcItem,SPELLBOOK,1600.0,1,1,1,1,1,1,0,,,,1354
+4923,Spellbook: Summon Aqua Cubic,EtcItem,SPELLBOOK,1600.0,1,1,1,1,1,1,0,,,,1355
+4924,Spellbook: Summon Spark Cubic,EtcItem,SPELLBOOK,1600.0,1,1,1,1,1,1,0,,,,1356
+4925,Amulet: Pa'agrio's Haste,EtcItem,SPELLBOOK,3375.0,1,1,1,1,1,1,0,,,,1357
+4926,Amulet: Soul Guard,EtcItem,SPELLBOOK,1925.0,1,1,1,1,1,1,0,,,,1358
+4927,Amulet: Chant of Revenge,EtcItem,SPELLBOOK,3850.0,1,1,1,1,1,1,0,,,,1359
+4928,Spellbook: Seed of Fire,EtcItem,SPELLBOOK,3600.0,1,1,1,1,1,1,0,,,,1360
+4929,Spellbook: Seed of Water,EtcItem,SPELLBOOK,3600.0,1,1,1,1,1,1,0,,,,1361
+4930,Spellbook: Seed of Wind,EtcItem,SPELLBOOK,3600.0,1,1,1,1,1,1,0,,,,1362
+4931,Spellbook: Aura Symphony,EtcItem,SPELLBOOK,3600.0,1,1,1,1,1,1,0,,,,1363
+4932,Spellbook: Inferno,EtcItem,SPELLBOOK,3600.0,1,1,1,1,1,1,0,,,,1364
+4933,Spellbook: Blizzard,EtcItem,SPELLBOOK,3600.0,1,1,1,1,1,1,0,,,,1365
+4934,Spellbook: Demon Wind,EtcItem,SPELLBOOK,3600.0,1,1,1,1,1,1,0,,,,1366
+4936,Recipe: Avadon Shield (60%),EtcItem/RECIPE,RECIPE,5450.0,1,1,1,1,1,1,0,,,4936,1367
+4937,Recipe: Adamantite Earrings (70%),EtcItem/RECIPE,RECIPE,6060.0,1,1,1,1,1,1,0,,,4937,1368
+4938,Recipe: Adamantite Ring (70%),EtcItem/RECIPE,RECIPE,4040.0,1,1,1,1,1,1,0,,,4938,1369
+4939,Recipe: Adamantite Necklace (70%),EtcItem/RECIPE,RECIPE,8080.0,1,1,1,1,1,1,0,,,4939,1370
+4940,Recipe: Zubei's Breastplate (60%),EtcItem/RECIPE,RECIPE,20800.0,1,1,1,1,1,1,0,,,4940,1371
+4941,Recipe: Zubei's Gaiters (60%),EtcItem/RECIPE,RECIPE,13000.0,1,1,1,1,1,1,0,,,4941,1372
+4944,Recipe: Avadon Breastplate (60%),EtcItem/RECIPE,RECIPE,20800.0,1,1,1,1,1,1,0,,,4944,1373
+4945,Recipe: Avadon Gaiters (60%),EtcItem/RECIPE,RECIPE,13000.0,1,1,1,1,1,1,0,,,4945,1374
+4946,Recipe: Zubei's Leather Shirt (60%),EtcItem/RECIPE,RECIPE,15600.0,1,1,1,1,1,1,0,,,4946,1375
+4947,Recipe: Zubei's Leather Gaiters (60%),EtcItem/RECIPE,RECIPE,9730.0,1,1,1,1,1,1,0,,,4947,1376
+4948,Recipe: Avadon Leather Armor (60%),EtcItem/RECIPE,RECIPE,22800.0,1,1,1,1,1,1,0,,,4948,1377
+4949,Recipe: Tunic of Zubei (60%),EtcItem/RECIPE,RECIPE,15600.0,1,1,1,1,1,1,0,,,4949,1378
+4950,Recipe: Stockings of Zubei (60%),EtcItem/RECIPE,RECIPE,9730.0,1,1,1,1,1,1,0,,,4950,1379
+4951,Recipe: Avadon Robe (60%),EtcItem/RECIPE,RECIPE,22800.0,1,1,1,1,1,1,0,,,4951,1380
+4952,Recipe: Avadon Circlet (60%),EtcItem/RECIPE,RECIPE,7780.0,1,1,1,1,1,1,0,,,4952,1381
+4953,Recipe: Avadon Gloves (60%),EtcItem/RECIPE,RECIPE,5190.0,1,1,1,1,1,1,0,,,4953,1382
+4958,Recipe: Zubei's Boots (60%),EtcItem/RECIPE,RECIPE,5190.0,1,1,1,1,1,1,0,,,4958,1383
+4959,Recipe: Avadon Boots (60%),EtcItem/RECIPE,RECIPE,5190.0,1,1,1,1,1,1,0,,,4959,1384
+4960,Recipe: Zubei's Gauntlets (60%),EtcItem/RECIPE,RECIPE,5190.0,1,1,1,1,1,1,0,,,4960,1385
+4961,Recipe: Zubei's Shield (60%),EtcItem/RECIPE,RECIPE,5450.0,1,1,1,1,1,1,0,,,4961,1386
+4962,Recipe: Zubei's Helmet (60%),EtcItem/RECIPE,RECIPE,7780.0,1,1,1,1,1,1,0,,,4962,1387
+4963,Recipe: Great Sword (60%),EtcItem/RECIPE,RECIPE,86800.0,1,1,1,1,1,1,0,,,4963,1388
+4964,Recipe: Heavy War Axe (60%),EtcItem/RECIPE,RECIPE,86800.0,1,1,1,1,1,1,0,,,4964,1389
+4965,Recipe: Sprite's Staff (60%),EtcItem/RECIPE,RECIPE,86800.0,1,1,1,1,1,1,0,,,4965,1390
+4966,Recipe: Keshanberk (60%),EtcItem/RECIPE,RECIPE,86800.0,1,1,1,1,1,1,0,,,4966,1391
+4967,Recipe: Sword of Valhalla (60%),EtcItem/RECIPE,RECIPE,86800.0,1,1,1,1,1,1,0,,,4967,1392
+4968,Recipe: Kris (60%),EtcItem/RECIPE,RECIPE,86800.0,1,1,1,1,1,1,0,,,4968,1393
+4969,Recipe: Hell Knife (60%),EtcItem/RECIPE,RECIPE,86800.0,1,1,1,1,1,1,0,,,4969,1394
+4970,Recipe: Arthro Nail (60%),EtcItem/RECIPE,RECIPE,86800.0,1,1,1,1,1,1,0,,,4970,1395
+4971,Recipe: Dark Elven Long Bow (60%),EtcItem/RECIPE,RECIPE,86800.0,1,1,1,1,1,1,0,,,4971,1396
+4972,Recipe: Great Axe (60%),EtcItem/RECIPE,RECIPE,86800.0,1,1,1,1,1,1,0,,,4972,1397
+4973,Recipe: Earring of Black Ore (70%),EtcItem/RECIPE,RECIPE,9240.0,1,1,1,1,1,1,0,,,4973,1398
+4974,Recipe: Ring of Black Ore (70%),EtcItem/RECIPE,RECIPE,6160.0,1,1,1,1,1,1,0,,,4974,1399
+4975,Recipe: Necklace of Black Ore (70%),EtcItem/RECIPE,RECIPE,12300.0,1,1,1,1,1,1,0,,,4975,1400
+4980,Recipe: Doom Shield (60%),EtcItem/RECIPE,RECIPE,8450.0,1,1,1,1,1,1,0,,,4980,1401
+4981,Recipe: Blue Wolf Breastplate (60%),EtcItem/RECIPE,RECIPE,32200.0,1,1,1,1,1,1,0,,,4981,1402
+4982,Recipe: Blue Wolf Gaiters (60%),EtcItem/RECIPE,RECIPE,20100.0,1,1,1,1,1,1,0,,,4982,1403
+4983,Recipe: Doom Plate Armor (60%),EtcItem/RECIPE,RECIPE,47100.0,1,1,1,1,1,1,0,,,4983,1404
+4984,Recipe: Blue Wolf Leather Armor (60%),EtcItem/RECIPE,RECIPE,35300.0,1,1,1,1,1,1,0,,,4984,1405
+4985,Recipe: Leather Armor of Doom (60%),EtcItem/RECIPE,RECIPE,35300.0,1,1,1,1,1,1,0,,,4985,1406
+4986,Recipe: Blue Wolf Tunic (60%),EtcItem/RECIPE,RECIPE,24100.0,1,1,1,1,1,1,0,,,4986,1407
+4987,Recipe: Tunic of Doom (60%),EtcItem/RECIPE,RECIPE,24100.0,1,1,1,1,1,1,0,,,4987,1408
+4988,Recipe: Blue Wolf Stockings (60%),EtcItem/RECIPE,RECIPE,15100.0,1,1,1,1,1,1,0,,,4988,1409
+4989,Recipe: Stockings of Doom (60%),EtcItem/RECIPE,RECIPE,15100.0,1,1,1,1,1,1,0,,,4989,1410
+4990,Recipe: Blue Wolf Helmet (60%),EtcItem/RECIPE,RECIPE,12100.0,1,1,1,1,1,1,0,,,4990,1411
+4991,Recipe: Doom Helmet (60%),EtcItem/RECIPE,RECIPE,12100.0,1,1,1,1,1,1,0,,,4991,1412
+4992,Recipe: Blue Wolf Boots (60%),EtcItem/RECIPE,RECIPE,8040.0,1,1,1,1,1,1,0,,,4992,1413
+4993,Recipe: Doom Gloves (60%),EtcItem/RECIPE,RECIPE,8040.0,1,1,1,1,1,1,0,,,4993,1414
+4998,Recipe: Blue Wolf Gloves (60%),EtcItem/RECIPE,RECIPE,8040.0,1,1,1,1,1,1,0,,,4998,1415
+4999,Recipe: Doom Boots (60%),EtcItem/RECIPE,RECIPE,8040.0,1,1,1,1,1,1,0,,,4999,1416
+5000,Recipe: Sword of Damascus (60%),EtcItem/RECIPE,RECIPE,131000.0,1,1,1,1,1,1,0,,,5000,1417
+5001,Recipe: Lance (60%),EtcItem/RECIPE,RECIPE,131000.0,1,1,1,1,1,1,0,,,5001,1418
+5002,Recipe: Deadman's Glory (60%),EtcItem/RECIPE,RECIPE,131000.0,1,1,1,1,1,1,0,,,5002,1419
+5003,Recipe: Art of Battle Axe (60%),EtcItem/RECIPE,RECIPE,131000.0,1,1,1,1,1,1,0,,,5003,1420
+5004,Recipe: Staff of Evil Spirits (60%),EtcItem/RECIPE,RECIPE,131000.0,1,1,1,1,1,1,0,,,5004,1421
+5005,Recipe: Demon Dagger (60%),EtcItem/RECIPE,RECIPE,131000.0,1,1,1,1,1,1,0,,,5005,1422
+5006,Recipe: Bellion Cestus (60%),EtcItem/RECIPE,RECIPE,131000.0,1,1,1,1,1,1,0,,,5006,1423
+5013,Spellbook: Elemental Assault,EtcItem,SPELLBOOK,3600.0,1,1,1,1,1,1,0,,,,1424
+5014,Spellbook: Elemental Symphony,EtcItem,SPELLBOOK,3600.0,1,1,1,1,1,1,0,,,,1425
+5015,Spellbook: Elemental Storm,EtcItem,SPELLBOOK,3600.0,1,1,1,1,1,1,0,,,,1426
+5153,Recipe: Soulshot (D) Compressed Package (100%),EtcItem/RECIPE,RECIPE,2500.0,1,1,1,1,1,1,0,,,5153,1427
+5154,Recipe: Soulshot (C) Compressed Package (100%),EtcItem/RECIPE,RECIPE,30000.0,1,1,1,1,1,1,0,,,5154,1428
+5155,Recipe: Soulshot (B) Compressed Package (100%),EtcItem/RECIPE,RECIPE,50000.0,1,1,1,1,1,1,0,,,5155,1429
+5156,Recipe: Soulshot (A) Compressed Package (100%),EtcItem/RECIPE,RECIPE,75000.0,1,1,1,1,1,1,0,,,5156,1430
+5157,Recipe: Soulshot (S) Compressed Package (100%),EtcItem/RECIPE,RECIPE,225000.0,1,1,1,1,1,1,0,,,5157,1431
+5158,Recipe: Spiritshot (D) Compressed Package (100%),EtcItem/RECIPE,RECIPE,2500.0,1,1,1,1,1,1,0,,,5158,1432
+5159,Recipe: Spiritshot (C) Compressed Package (100%),EtcItem/RECIPE,RECIPE,30000.0,1,1,1,1,1,1,0,,,5159,1433
+5160,Recipe: Spiritshot (B) Compressed Package (100%),EtcItem/RECIPE,RECIPE,50000.0,1,1,1,1,1,1,0,,,5160,1434
+5161,Recipe: Spiritshot (A) Compressed Package (100%),EtcItem/RECIPE,RECIPE,75000.0,1,1,1,1,1,1,0,,,5161,1435
+5162,Recipe: Spiritshot (S) Compressed Package (100%),EtcItem/RECIPE,RECIPE,225000.0,1,1,1,1,1,1,0,,,5162,1436
+5163,Recipe: Blessed Spiritshot (D) Compressed Package (100%),EtcItem/RECIPE,RECIPE,2500.0,1,1,1,1,1,1,0,,,5163,1437
+5164,Recipe: Blessed Spiritshot (C) Compressed Package (100%),EtcItem/RECIPE,RECIPE,30000.0,1,1,1,1,1,1,0,,,5164,1438
+5165,Recipe: Blessed Spiritshot (B) Compressed Package (100%),EtcItem/RECIPE,RECIPE,50000.0,1,1,1,1,1,1,0,,,5165,1439
+5166,Recipe: Blessed Spiritshot (A) Compressed Package (100%),EtcItem/RECIPE,RECIPE,75000.0,1,1,1,1,1,1,0,,,5166,1440
+5167,Recipe: Blessed Spiritshot (S) Compressed Package (100%),EtcItem/RECIPE,RECIPE,225000.0,1,1,1,1,1,1,0,,,5167,1441
+5220,Metal Hardener,EtcItem/MATERIAL,CRAFT_MATERIAL,2500.0,1,1,1,1,1,1,0,ingredient,,,1442
+5230,Recipe: Mithril Arrow (100%),EtcItem/RECIPE,RECIPE,75000.0,1,1,1,1,1,1,0,,,5230,1443
+5231,Recipe: Metal Hardener (100%),EtcItem/RECIPE,RECIPE,1400.0,1,1,1,1,1,1,0,,,5231,1444
+5268,Recipe: Greater Soulshot (D) Compressed Package (100%),EtcItem/RECIPE,RECIPE,2500.0,1,1,1,1,1,1,0,,,5268,1445
+5269,Recipe: Greater Soulshot (C) Compressed Package(100%),EtcItem/RECIPE,RECIPE,30000.0,1,1,1,1,1,1,0,,,5269,1446
+5270,Recipe: Greater Soulshot (B) Compressed Package(100%),EtcItem/RECIPE,RECIPE,50000.0,1,1,1,1,1,1,0,,,5270,1447
+5271,Recipe: Greater Soulshot (A) Compressed Package(100%),EtcItem/RECIPE,RECIPE,75000.0,1,1,1,1,1,1,0,,,5271,1448
+5272,Recipe: Greater Soulshot (S) Compressed Package(100%),EtcItem/RECIPE,RECIPE,225000.0,1,1,1,1,1,1,0,,,5272,1449
+5273,Recipe: Greater Spiritshot (D) Compressed Package(100%),EtcItem/RECIPE,RECIPE,2500.0,1,1,1,1,1,1,0,,,5273,1450
+5274,Recipe: Greater Spiritshot (C) Compressed Package(100%),EtcItem/RECIPE,RECIPE,30000.0,1,1,1,1,1,1,0,,,5274,1451
+5275,Recipe: Greater Spiritshot (B) Compressed Package(100%),EtcItem/RECIPE,RECIPE,50000.0,1,1,1,1,1,1,0,,,5275,1452
+5276,Recipe: Greater Spiritshot (A) Compressed Package(100%),EtcItem/RECIPE,RECIPE,75000.0,1,1,1,1,1,1,0,,,5276,1453
+5277,Recipe: Greater Spiritshot (S) Compressed Package(100%),EtcItem/RECIPE,RECIPE,225000.0,1,1,1,1,1,1,0,,,5277,1454
+5278,Recipe: Greater Blessed Spiritshot (D) Compressed Package(100%),EtcItem/RECIPE,RECIPE,2500.0,1,1,1,1,1,1,0,,,5278,1455
+5279,Recipe: Greater Blessed Spiritshot (C) Compressed Package(100%),EtcItem/RECIPE,RECIPE,30000.0,1,1,1,1,1,1,0,,,5279,1456
+5280,Recipe: Greater Blessed Spiritshot (B) Compressed Package(100%),EtcItem/RECIPE,RECIPE,50000.0,1,1,1,1,1,1,0,,,5280,1457
+5281,Recipe: Greater Blessed Spiritshot (A) Compressed Package(100%),EtcItem/RECIPE,RECIPE,75000.0,1,1,1,1,1,1,0,,,5281,1458
+5282,Recipe: Greater Blessed Spiritshot (S) Compressed Package(100%),EtcItem/RECIPE,RECIPE,225000.0,1,1,1,1,1,1,0,,,5282,1459
+5284,Zweihander,Weapon,GEAR,122000.0,1,1,1,1,1,1,0,,,,1460
+5285,Heavy Sword,Weapon,GEAR,204500.0,1,1,1,1,1,1,0,,,,1461
+5286,Berserker Blade,Weapon,GEAR,3065000.0,1,1,1,1,1,1,0,,,,1462
+5287,Sealed Dark Crystal breastplate,Armor,GEAR,2315000.0,1,1,1,1,1,1,0,,,,1463
+5288,Sealed Dark Crystal Gaiters,Armor,GEAR,1445000.0,1,1,1,1,1,1,0,,,,1464
+5289,Sealed Dark Crystal Helmet,Armor,GEAR,870000.0,1,1,1,1,1,1,0,,,,1465
+5290,Sealed Dark Crystal Gloves,Armor,GEAR,580000.0,1,1,1,1,1,1,0,,,,1466
+5291,Sealed Dark Crystal Boots,Armor,GEAR,580000.0,1,1,1,1,1,1,0,,,,1467
+5292,Sealed Dark Crystal Shield,Armor,GEAR,610000.0,1,1,1,1,1,1,0,,,,1468
+5293,Sealed Tallum Plate Armor,Armor,GEAR,3385000.0,1,1,1,1,1,1,0,,,,1469
+5294,Sealed Tallum Helmet,Armor,GEAR,870000.0,1,1,1,1,1,1,0,,,,1470
+5295,Sealed Tallum Gloves,Armor,GEAR,580000.0,1,1,1,1,1,1,0,,,,1471
+5296,Sealed Tallum Boots,Armor,GEAR,580000.0,1,1,1,1,1,1,0,,,,1472
+5297,Sealed Dark Crystal Leather Armor,Armor,GEAR,1735000.0,1,1,1,1,1,1,0,,,,1473
+5298,Sealed Dark Crystal Leggings,Armor,GEAR,1085000.0,1,1,1,1,1,1,0,,,,1474
+5301,Sealed Tallum Leather Armor,Armor,GEAR,2540000.0,1,1,1,1,1,1,0,,,,1475
+5304,Sealed Tallum Tunic,Armor,GEAR,1735000.0,1,1,1,1,1,1,0,,,,1476
+5305,Sealed Tallum Stockings,Armor,GEAR,1085000.0,1,1,1,1,1,1,0,,,,1477
+5308,Sealed Dark Crystal Robe,Armor,GEAR,2540000.0,1,1,1,1,1,1,0,,,,1478
+5311,Sealed Armor of Nightmare,Armor,GEAR,5150000.0,1,1,1,1,1,1,0,,,,1479
+5312,Sealed Helm of Nightmare,Armor,GEAR,1320000.0,1,1,1,1,1,1,0,,,,1480
+5313,Sealed Gauntlets of Nightmare,Armor,GEAR,880000.0,1,1,1,1,1,1,0,,,,1481
+5314,Sealed Boots of Nightmare,Armor,GEAR,880000.0,1,1,1,1,1,1,0,,,,1482
+5315,Sealed Shield of Nightmare,Armor,GEAR,925000.0,1,1,1,1,1,1,0,,,,1483
+5316,Sealed Majestic Plate Armor,Armor,GEAR,5150000.0,1,1,1,1,1,1,0,,,,1484
+5317,Sealed Majestic Circlet,Armor,GEAR,1320000.0,1,1,1,1,1,1,0,,,,1485
+5318,Sealed Majestic Gauntlets,Armor,GEAR,880000.0,1,1,1,1,1,1,0,,,,1486
+5319,Sealed Majestic Boots,Armor,GEAR,880000.0,1,1,1,1,1,1,0,,,,1487
+5320,Sealed Leather Armor of Nightmare,Armor,GEAR,3865000.0,1,1,1,1,1,1,0,,,,1488
+5323,Sealed Majestic Leather Armor,Armor,GEAR,3865000.0,1,1,1,1,1,1,0,,,,1489
+5326,Sealed Robe of Nightmare,Armor,GEAR,3865000.0,1,1,1,1,1,1,0,,,,1490
+5329,Sealed Majestic Robe,Armor,GEAR,3865000.0,1,1,1,1,1,1,0,,,,1491
+5332,Recipe: Sealed Dark Crystal Leather Armor(60%),EtcItem/RECIPE,RECIPE,34700.0,1,1,1,1,1,1,0,,,5332,1492
+5336,Recipe: Sealed Leather Armor of Nightmare(60%),EtcItem/RECIPE,RECIPE,77300.0,1,1,1,1,1,1,0,,,5336,1493
+5338,Recipe: Sealed Majestic Leather Armor(60%),EtcItem/RECIPE,RECIPE,77300.0,1,1,1,1,1,1,0,,,5338,1494
+5340,Recipe: Sealed Dark Crystal Leggings(60%),EtcItem/RECIPE,RECIPE,21700.0,1,1,1,1,1,1,0,,,5340,1495
+5346,Recipe: Sealed Tallum Tunic(60%),EtcItem/RECIPE,RECIPE,34700.0,1,1,1,1,1,1,0,,,5346,1496
+5348,Recipe: Sealed Dark Crystal Robe(60%),EtcItem/RECIPE,RECIPE,50800.0,1,1,1,1,1,1,0,,,5348,1497
+5350,Recipe: Sealed Nightmare Robe(60%),EtcItem/RECIPE,RECIPE,77300.0,1,1,1,1,1,1,0,,,5350,1498
+5352,Recipe: Sealed Majestic Robe(60%),EtcItem/RECIPE,RECIPE,77300.0,1,1,1,1,1,1,0,,,5352,1499
+5354,Recipe: Sealed Tallum Stockings(60%),EtcItem/RECIPE,RECIPE,21700.0,1,1,1,1,1,1,0,,,5354,1500
+5364,Recipe: Sealed Dark Crystal Shield(60%),EtcItem/RECIPE,RECIPE,12200.0,1,1,1,1,1,1,0,,,5364,1501
+5366,Recipe: Sealed Shield of Nightmare(60%),EtcItem/RECIPE,RECIPE,18500.0,1,1,1,1,1,1,0,,,5366,1502
+5368,Recipe: Sealed Dark Crystal Boots(60%),EtcItem/RECIPE,RECIPE,11600.0,1,1,1,1,1,1,0,,,5368,1503
+5370,Recipe: Sealed Tallum Boots(60%),EtcItem/RECIPE,RECIPE,11600.0,1,1,1,1,1,1,0,,,5370,1504
+5380,Recipe: Sealed Boots of Nightmare(60%),EtcItem/RECIPE,RECIPE,17600.0,1,1,1,1,1,1,0,,,5380,1505
+5382,Recipe: Sealed Majestic Boots(60%),EtcItem/RECIPE,RECIPE,17600.0,1,1,1,1,1,1,0,,,5382,1506
+5392,Recipe: Sealed Dark Crystal Gloves(60%),EtcItem/RECIPE,RECIPE,11600.0,1,1,1,1,1,1,0,,,5392,1507
+5394,Recipe: Sealed Tallum Gloves(60%),EtcItem/RECIPE,RECIPE,11600.0,1,1,1,1,1,1,0,,,5394,1508
+5404,Recipe: Sealed Gauntlets of Nightmare(60%),EtcItem/RECIPE,RECIPE,17600.0,1,1,1,1,1,1,0,,,5404,1509
+5406,Recipe: Sealed Majestic Gauntlets(60%),EtcItem/RECIPE,RECIPE,17600.0,1,1,1,1,1,1,0,,,5406,1510
+5416,Recipe: Sealed Dark Crystal Breastplate(60%),EtcItem/RECIPE,RECIPE,46300.0,1,1,1,1,1,1,0,,,5416,1511
+5418,Recipe: Sealed Tallum Plate Armor(60%),EtcItem/RECIPE,RECIPE,67700.0,1,1,1,1,1,1,0,,,5418,1512
+5420,Recipe: Sealed Armor of Nightmare(60%),EtcItem/RECIPE,RECIPE,103000.0,1,1,1,1,1,1,0,,,5420,1513
+5422,Recipe: Sealed Majestic Plate Armor(60%),EtcItem/RECIPE,RECIPE,103000.0,1,1,1,1,1,1,0,,,5422,1514
+5424,Recipe: Sealed Dark Crystal Gaiters(60%),EtcItem/RECIPE,RECIPE,28900.0,1,1,1,1,1,1,0,,,5424,1515
+5426,Recipe: Sealed Dark Crystal Helmet(60%),EtcItem/RECIPE,RECIPE,17400.0,1,1,1,1,1,1,0,,,5426,1516
+5428,Recipe: Sealed Tallum Helmet(60%),EtcItem/RECIPE,RECIPE,17400.0,1,1,1,1,1,1,0,,,5428,1517
+5430,Recipe: Sealed Helm of Nightmare(60%),EtcItem/RECIPE,RECIPE,26400.0,1,1,1,1,1,1,0,,,5430,1518
+5432,Recipe: Sealed Majestic Circlet(60%),EtcItem/RECIPE,RECIPE,26400.0,1,1,1,1,1,1,0,,,5432,1519
+5434,Recipe: Dragon Slayer(60%),EtcItem/RECIPE,RECIPE,270000.0,1,1,1,1,1,1,0,,,5434,1520
+5436,Recipe: Berserker Blade(100%),EtcItem/RECIPE,RECIPE,61300.0,1,1,1,1,1,1,0,,,5436,1521
+5437,Recipe: Heavy Sword(100%),EtcItem/RECIPE,RECIPE,4090.0,1,1,1,1,1,1,0,,,5437,1522
+5438,Recipe: Meteor Shower(60%),EtcItem/RECIPE,RECIPE,183000.0,1,1,1,1,1,1,0,,,5438,1523
+5440,Recipe: Elysian(60%),EtcItem/RECIPE,RECIPE,270000.0,1,1,1,1,1,1,0,,,5440,1524
+5442,Recipe: Soul Bow(60%),EtcItem/RECIPE,RECIPE,270000.0,1,1,1,1,1,1,0,,,5442,1525
+5444,Recipe: Carnage Bow(60%),EtcItem/RECIPE,RECIPE,183000.0,1,1,1,1,1,1,0,,,5444,1526
+5446,Recipe: Bloody Orchid(60%),EtcItem/RECIPE,RECIPE,183000.0,1,1,1,1,1,1,0,,,5446,1527
+5448,Recipe: Soul Separator(60%),EtcItem/RECIPE,RECIPE,270000.0,1,1,1,1,1,1,0,,,5448,1528
+5450,Recipe: Dragon Grinder(60%),EtcItem/RECIPE,RECIPE,270000.0,1,1,1,1,1,1,0,,,5450,1529
+5452,Recipe: Blood Tornado(60%),EtcItem/RECIPE,RECIPE,183000.0,1,1,1,1,1,1,0,,,5452,1530
+5456,Recipe: Tallum Glaive(60%),EtcItem/RECIPE,RECIPE,270000.0,1,1,1,1,1,1,0,,,5456,1531
+5458,Recipe: Halberd(60%),EtcItem/RECIPE,RECIPE,183000.0,1,1,1,1,1,1,0,,,5458,1532
+5460,Recipe: Dasparion's Staff(60%),EtcItem/RECIPE,RECIPE,183000.0,1,1,1,1,1,1,0,,,5460,1533
+5462,Recipe: Branch of The Mother Tree(60%),EtcItem/RECIPE,RECIPE,270000.0,1,1,1,1,1,1,0,,,5462,1534
+5464,Recipe: Dark Legion's Edge(60%),EtcItem/RECIPE,RECIPE,270000.0,1,1,1,1,1,1,0,,,5464,1535
+5466,Recipe: Sword of Miracles(60%),EtcItem/RECIPE,RECIPE,270000.0,1,1,1,1,1,1,0,,,5466,1536
+5468,Recipe: Elemental Sword(60%),EtcItem/RECIPE,RECIPE,183000.0,1,1,1,1,1,1,0,,,5468,1537
+5470,Recipe: Tallum Blade(60%),EtcItem/RECIPE,RECIPE,183000.0,1,1,1,1,1,1,0,,,5470,1538
+5472,Recipe: Metallic Thread(100%),EtcItem/RECIPE,RECIPE,1400.0,1,1,1,1,1,1,0,,,5472,1539
+5473,Recipe: Durable Metal Plate(100%),EtcItem/RECIPE,RECIPE,1400.0,1,1,1,1,1,1,0,,,5473,1540
+5478,Sealed Dark Crystal Leather Armor Pattern,EtcItem/MATERIAL,CRAFT_MATERIAL,11892.0,1,1,1,1,1,1,0,ingredient,,,1541
+5479,Sealed Tallum Leather Armor Pattern,EtcItem/MATERIAL,CRAFT_MATERIAL,16900.0,1,1,1,1,1,1,0,ingredient,,,1542
+5480,Sealed Leather Armor of Nightmare Fabric,EtcItem/MATERIAL,CRAFT_MATERIAL,22285.0,1,1,1,1,1,1,0,ingredient,,,1543
+5481,Sealed Majestic Leather Armor Fabric,EtcItem/MATERIAL,CRAFT_MATERIAL,22285.0,1,1,1,1,1,1,0,ingredient,,,1544
+5482,Sealed Dark Crystal Leggings Design,EtcItem/MATERIAL,CRAFT_MATERIAL,7576.0,1,1,1,1,1,1,0,ingredient,,,1545
+5485,Sealed Tallum Tunic Texture,EtcItem/MATERIAL,CRAFT_MATERIAL,11892.0,1,1,1,1,1,1,0,ingredient,,,1546
+5486,Sealed Dark Crystal Robe Fabric,EtcItem/MATERIAL,CRAFT_MATERIAL,16900.0,1,1,1,1,1,1,0,ingredient,,,1547
+5487,Sealed Nightmare Robe Fabric,EtcItem/MATERIAL,CRAFT_MATERIAL,22207.0,1,1,1,1,1,1,0,ingredient,,,1548
+5488,Sealed Majestic Robe Fabric,EtcItem/MATERIAL,CRAFT_MATERIAL,22207.0,1,1,1,1,1,1,0,ingredient,,,1549
+5489,Sealed Tallum Stockings Fabric,EtcItem/MATERIAL,CRAFT_MATERIAL,7576.0,1,1,1,1,1,1,0,ingredient,,,1550
+5494,Sealed Dark Crystal Shield Fragment,EtcItem/MATERIAL,CRAFT_MATERIAL,4761.0,1,1,1,1,1,1,0,ingredient,,,1551
+5495,Sealed Shield of Nightmare Fragment,EtcItem/MATERIAL,CRAFT_MATERIAL,6585.0,1,1,1,1,1,1,0,ingredient,,,1552
+5496,Sealed Dark Crystal Boots Lining,EtcItem/MATERIAL,CRAFT_MATERIAL,4265.0,1,1,1,1,1,1,0,ingredient,,,1553
+5497,Sealed Tallum Boots Lining,EtcItem/MATERIAL,CRAFT_MATERIAL,4265.0,1,1,1,1,1,1,0,ingredient,,,1554
+5502,Sealed Boots of Nightmare Lining,EtcItem/MATERIAL,CRAFT_MATERIAL,5921.0,1,1,1,1,1,1,0,ingredient,,,1555
+5503,Sealed Majestic Boots Lining,EtcItem/MATERIAL,CRAFT_MATERIAL,5921.0,1,1,1,1,1,1,0,ingredient,,,1556
+5508,Sealed Dark Crystal Gloves Design,EtcItem/MATERIAL,CRAFT_MATERIAL,4265.0,1,1,1,1,1,1,0,ingredient,,,1557
+5509,Sealed Tallum Gloves Design,EtcItem/MATERIAL,CRAFT_MATERIAL,4265.0,1,1,1,1,1,1,0,ingredient,,,1558
+5514,Sealed Gauntlets of Nightmare Design,EtcItem/MATERIAL,CRAFT_MATERIAL,5921.0,1,1,1,1,1,1,0,ingredient,,,1559
+5515,Sealed Majestic Gauntlets Design,EtcItem/MATERIAL,CRAFT_MATERIAL,5921.0,1,1,1,1,1,1,0,ingredient,,,1560
+5520,Sealed Dark Crystal Breastplate Pattern,EtcItem/MATERIAL,CRAFT_MATERIAL,15507.0,1,1,1,1,1,1,0,ingredient,,,1561
+5521,Sealed Tallum Plate Armor Pattern,EtcItem/MATERIAL,CRAFT_MATERIAL,21976.0,1,1,1,1,1,1,0,ingredient,,,1562
+5522,Sealed Armor of Nightmare Pattern,EtcItem/MATERIAL,CRAFT_MATERIAL,29364.0,1,1,1,1,1,1,0,ingredient,,,1563
+5523,Sealed Majestic Plate Armor Pattern,EtcItem/MATERIAL,CRAFT_MATERIAL,29364.0,1,1,1,1,1,1,0,ingredient,,,1564
+5524,Sealed Dark Crystal Gaiters Pattern,EtcItem/MATERIAL,CRAFT_MATERIAL,10146.0,1,1,1,1,1,1,0,ingredient,,,1565
+5525,Sealed Dark Crystal Helmet Design,EtcItem/MATERIAL,CRAFT_MATERIAL,6469.0,1,1,1,1,1,1,0,ingredient,,,1566
+5526,Sealed Tallum Helm Design,EtcItem/MATERIAL,CRAFT_MATERIAL,6469.0,1,1,1,1,1,1,0,ingredient,,,1567
+5527,Sealed Helm of Nightmare Design,EtcItem/MATERIAL,CRAFT_MATERIAL,8364.0,1,1,1,1,1,1,0,ingredient,,,1568
+5528,Sealed Majestic Circlet Design,EtcItem/MATERIAL,CRAFT_MATERIAL,8364.0,1,1,1,1,1,1,0,ingredient,,,1569
+5529,Dragon Slayer Edge,EtcItem/MATERIAL,CRAFT_MATERIAL,36450.0,1,1,1,1,1,1,0,ingredient,,,1570
+5530,Berserker Blade Edge,EtcItem/MATERIAL,CRAFT_MATERIAL,21800.0,1,1,1,1,1,1,0,ingredient,,,1571
+5531,Heavy Sword Edge,EtcItem/MATERIAL,CRAFT_MATERIAL,5956.0,1,1,1,1,1,1,0,ingredient,,,1572
+5532,Meteor Shower Head,EtcItem/MATERIAL,CRAFT_MATERIAL,29654.0,1,1,1,1,1,1,0,ingredient,,,1573
+5533,Elysian Head,EtcItem/MATERIAL,CRAFT_MATERIAL,36457.0,1,1,1,1,1,1,0,ingredient,,,1574
+5534,Soul Bow Stave,EtcItem/MATERIAL,CRAFT_MATERIAL,36425.0,1,1,1,1,1,1,0,ingredient,,,1575
+5535,Carnage Bow Stave,EtcItem/MATERIAL,CRAFT_MATERIAL,29307.0,1,1,1,1,1,1,0,ingredient,,,1576
+5536,Bloody Orchid Head,EtcItem/MATERIAL,CRAFT_MATERIAL,29392.0,1,1,1,1,1,1,0,ingredient,,,1577
+5537,Soul Separator Head,EtcItem/MATERIAL,CRAFT_MATERIAL,36450.0,1,1,1,1,1,1,0,ingredient,,,1578
+5538,Dragon Grinder Edge,EtcItem/MATERIAL,CRAFT_MATERIAL,36457.0,1,1,1,1,1,1,0,ingredient,,,1579
+5539,Blood Tornado Edge,EtcItem/MATERIAL,CRAFT_MATERIAL,29654.0,1,1,1,1,1,1,0,ingredient,,,1580
+5541,Tallum Glaive Edge,EtcItem/MATERIAL,CRAFT_MATERIAL,36464.0,1,1,1,1,1,1,0,ingredient,,,1581
+5542,Halberd Edge,EtcItem/MATERIAL,CRAFT_MATERIAL,29654.0,1,1,1,1,1,1,0,ingredient,,,1582
+5543,Dasparion's Staff Edge,EtcItem/MATERIAL,CRAFT_MATERIAL,29377.0,1,1,1,1,1,1,0,ingredient,,,1583
+5544,Branch of The Mother Tree Head,EtcItem/MATERIAL,CRAFT_MATERIAL,36493.0,1,1,1,1,1,1,0,ingredient,,,1584
+5545,Dark Legion's Edge Blade,EtcItem/MATERIAL,CRAFT_MATERIAL,36450.0,1,1,1,1,1,1,0,ingredient,,,1585
+5546,Sword of Miracles Edge,EtcItem/MATERIAL,CRAFT_MATERIAL,33184.0,1,1,1,1,1,1,0,ingredient,,,1586
+5547,Elemental Sword Edge,EtcItem/MATERIAL,CRAFT_MATERIAL,29392.0,1,1,1,1,1,1,0,ingredient,,,1587
+5548,Tallum Blade Edge,EtcItem/MATERIAL,CRAFT_MATERIAL,29392.0,1,1,1,1,1,1,0,ingredient,,,1588
+5549,Metallic Thread,EtcItem/MATERIAL,CRAFT_MATERIAL,1000.0,1,1,1,1,1,1,0,ingredient,,,1589
+5550,Durable Metal Plate,EtcItem/MATERIAL,CRAFT_MATERIAL,7500.0,1,1,1,1,1,1,0,ingredient,,,1590
+5809,Spellbook: Aqua Splash,EtcItem,SPELLBOOK,3375.0,1,1,1,1,1,1,0,,,,1591
+5810,Spellbook: Rain of Fire,EtcItem,SPELLBOOK,3375.0,1,1,1,1,1,1,0,,,,1592
+5811,Spellbook: Mass Slow,EtcItem,SPELLBOOK,3850.0,1,1,1,1,1,1,0,,,,1593
+5812,Spellbook: Servitor Empowerment,EtcItem,SPELLBOOK,2700.0,1,1,1,1,1,1,0,,,,1594
+5813,Spellbook: Servitor Cure,EtcItem,SPELLBOOK,1600.0,1,1,1,1,1,1,0,,,,1595
+5814,Spellbook: Servitor Blessing,EtcItem,SPELLBOOK,3850.0,1,1,1,1,1,1,0,,,,1596
+5815,Spellbook: Wild Magic,EtcItem,SPELLBOOK,3850.0,1,1,1,1,1,1,0,,,,1597
+5816,Spellbook: Advanced Block,EtcItem,SPELLBOOK,3375.0,1,1,1,1,1,1,0,,,,1598
+6035,Magic Haste Potion,EtcItem/POTION,CONSUMABLE,1200.0,1,1,1,1,1,1,0,,,,1599
+6036,Greater Magic Haste Potion,EtcItem/POTION,CONSUMABLE,3000.0,1,1,1,1,1,1,0,,,,1600
+6037,Waking Scroll,EtcItem/SCROLL,CONSUMABLE,50.0,1,1,1,1,1,1,0,,,,1601
+6323,Sealed Phoenix Necklace,Armor,GEAR,870000.0,1,1,1,1,1,1,0,,,,1602
+6324,Sealed Phoenix Earring,Armor,GEAR,655000.0,1,1,1,1,1,1,0,,,,1603
+6325,Sealed Phoenix Ring,Armor,GEAR,435500.0,1,1,1,1,1,1,0,,,,1604
+6326,Sealed Majestic Necklace,Armor,GEAR,1300000.0,1,1,1,1,1,1,0,,,,1605
+6327,Sealed Majestic Earring,Armor,GEAR,975000.0,1,1,1,1,1,1,0,,,,1606
+6328,Sealed Majestic Ring,Armor,GEAR,650000.0,1,1,1,1,1,1,0,,,,1607
+6329,Recipe: Sealed Phoenix Necklace(70%),EtcItem/RECIPE,RECIPE,17400.0,1,1,1,1,1,1,0,,,6329,1608
+6331,Recipe: Sealed Phoenix Earring(70%),EtcItem/RECIPE,RECIPE,13100.0,1,1,1,1,1,1,0,,,6331,1609
+6333,Recipe: Sealed Phoenix Ring(70%),EtcItem/RECIPE,RECIPE,8710.0,1,1,1,1,1,1,0,,,6333,1610
+6335,Recipe: Sealed Majestic Necklace(70%),EtcItem/RECIPE,RECIPE,26000.0,1,1,1,1,1,1,0,,,6335,1611
+6337,Recipe: Sealed Majestic Earring(70%),EtcItem/RECIPE,RECIPE,19500.0,1,1,1,1,1,1,0,,,6337,1612
+6339,Recipe: Sealed Majestic Ring(70%),EtcItem/RECIPE,RECIPE,13000.0,1,1,1,1,1,1,0,,,6339,1613
+6341,Sealed Phoenix Earring Gemstone,EtcItem/MATERIAL,CRAFT_MATERIAL,3615.0,1,1,1,1,1,1,0,ingredient,,,1614
+6342,Sealed Majestic Earring Gemstone,EtcItem/MATERIAL,CRAFT_MATERIAL,4414.0,1,1,1,1,1,1,0,ingredient,,,1615
+6343,Sealed Phoenix Necklace Beads,EtcItem/MATERIAL,CRAFT_MATERIAL,4677.0,1,1,1,1,1,1,0,ingredient,,,1616
+6344,Sealed Majestic Necklace Beads,EtcItem/MATERIAL,CRAFT_MATERIAL,6821.0,1,1,1,1,1,1,0,ingredient,,,1617
+6345,Sealed Phoenix Ring Gemstone,EtcItem/MATERIAL,CRAFT_MATERIAL,2614.0,1,1,1,1,1,1,0,ingredient,,,1618
+6346,Sealed Majestic Ring Gemstone,EtcItem/MATERIAL,CRAFT_MATERIAL,3071.0,1,1,1,1,1,1,0,ingredient,,,1619
+6350,Amulet: Pa'agrio's Honor,EtcItem,SPELLBOOK,4350.0,1,1,1,1,1,1,0,,,,1620
+6351,Amulet: Ritual of Life,EtcItem,SPELLBOOK,4100.0,1,1,1,1,1,1,0,,,,1621
+6352,Spellbook: Prayer,EtcItem,SPELLBOOK,4350.0,1,1,1,1,1,1,0,,,,1622
+6360,Blue Seal Stone,EtcItem,CURRENCY,1.0,1,1,1,1,1,1,0,,,,1623
+6361,Green Seal Stone,EtcItem,CURRENCY,2.0,1,1,1,1,1,1,0,,,,1624
+6362,Red Seal Stone,EtcItem,CURRENCY,5.0,1,1,1,1,1,1,0,,,,1625
+6364,Forgotten Blade,Weapon,GEAR,24400000.0,1,1,1,1,1,1,0,,,,1626
+6365,Basalt Battlehammer,Weapon,GEAR,24400000.0,1,1,1,1,1,1,0,,,,1627
+6366,Imperial Staff,Weapon,GEAR,24400000.0,1,1,1,1,1,1,0,,,,1628
+6367,Angel Slayer,Weapon,GEAR,24400000.0,1,1,1,1,1,1,0,,,,1629
+6369,Dragon Hunter Axe,Weapon,GEAR,24400000.0,1,1,1,1,1,1,0,,,,1630
+6370,Saint Spear,Weapon,GEAR,24400000.0,1,1,1,1,1,1,0,,,,1631
+6371,Demon Splinter,Weapon,GEAR,24400000.0,1,1,1,1,1,1,0,,,,1632
+6372,Heaven's Divider,Weapon,GEAR,24400000.0,1,1,1,1,1,1,0,,,,1633
+6387,Blessed Scroll of Resurrection for Pets,EtcItem/SCROLL,CONSUMABLE,2500.0,1,1,1,1,1,1,0,,,,1634
+6395,Amulet: Chant of Predator,EtcItem,SPELLBOOK,2300.0,1,1,1,1,1,1,0,,,,1635
+6396,Amulet: Chant of Eagle,EtcItem,SPELLBOOK,2300.0,1,1,1,1,1,1,0,,,,1636
+6397,Amulet: Chant of Vampire,EtcItem,SPELLBOOK,1925.0,1,1,1,1,1,1,0,,,,1637
+6398,Spellbook: Body of Avatar,EtcItem,SPELLBOOK,2300.0,1,1,1,1,1,1,0,,,,1638
+6519,Green Colored Lure - Low Grade,EtcItem/LURE,OTHER,50.0,1,1,1,1,1,1,0,,,,1639
+6520,Green Colored Lure,EtcItem/LURE,OTHER,60.0,1,1,1,1,1,1,0,,,,1640
+6521,Green Colored Lure - High Grade,EtcItem/LURE,OTHER,75.0,1,1,1,1,1,1,0,,,,1641
+6522,Purple Colored Lure - Low Grade,EtcItem/LURE,OTHER,75.0,1,1,1,1,1,1,0,,,,1642
+6523,Purple Colored Lure,EtcItem/LURE,OTHER,90.0,1,1,1,1,1,1,0,,,,1643
+6524,Purple Colored Lure - High Grade,EtcItem/LURE,OTHER,100.0,1,1,1,1,1,1,0,,,,1644
+6525,Yellow Colored Lure - Low Grade,EtcItem/LURE,OTHER,60.0,1,1,1,1,1,1,0,,,,1645
+6526,Yellow Colored Lure,EtcItem/LURE,OTHER,75.0,1,1,1,1,1,1,0,,,,1646
+6527,Yellow Colored Lure - High Grade,EtcItem/LURE,OTHER,90.0,1,1,1,1,1,1,0,,,,1647
+6529,Baby Duck Rod,Weapon,GEAR,15000.0,1,1,1,1,1,1,0,,,,1648
+6530,Albatross Rod,Weapon,GEAR,50000.0,1,1,1,1,1,1,0,,,,1649
+6531,Pelican Rod,Weapon,GEAR,200000.0,1,1,1,1,1,1,0,,,,1650
+6532,KingFisher Rod,Weapon,GEAR,600000.0,1,1,1,1,1,1,0,,,,1651
+6533,Cygnus Pole,Weapon,GEAR,2000000.0,1,1,1,1,1,1,0,,,,1652
+6534,Triton Pole,Weapon,GEAR,5000000.0,1,1,1,1,1,1,0,,,,1653
+6535,Fishing Shot: non-grade,EtcItem,OTHER,1.0,1,1,1,1,1,1,0,,,,1654
+6536,Fishing Shot: D-grade,EtcItem,OTHER,2.0,1,1,1,1,1,1,0,,,,1655
+6537,Fishing Shot: C-grade,EtcItem,OTHER,3.0,1,1,1,1,1,1,0,,,,1656
+6538,Fishing Shot: B-grade,EtcItem,OTHER,12.0,1,1,1,1,1,1,0,,,,1657
+6539,Fishing Shot: A-grade,EtcItem,OTHER,20.0,1,1,1,1,1,1,0,,,,1658
+6540,Fishing Shot: S-grade,EtcItem,OTHER,25.0,1,1,1,1,1,1,0,,,,1659
+6569,Blessed Scroll: Enchant Weapon (Grade A),EtcItem/BLESS_SCRL_ENCHANT_WP,ENCHANT_SCROLL,7500000.0,1,1,1,1,1,1,0,,,,1660
+6570,Blessed Scroll: Enchant Armor (Grade A),EtcItem/BLESS_SCRL_ENCHANT_AM,ENCHANT_SCROLL,900000.0,1,1,1,1,1,1,0,,,,1661
+6571,Blessed Scroll: Enchant Weapon (Grade B),EtcItem/BLESS_SCRL_ENCHANT_WP,ENCHANT_SCROLL,3500000.0,1,1,1,1,1,1,0,,,,1662
+6572,Blessed Scroll: Enchant Armor (Grade B),EtcItem/BLESS_SCRL_ENCHANT_AM,ENCHANT_SCROLL,375000.0,1,1,1,1,1,1,0,,,,1663
+6573,Blessed Scroll: Enchant Weapon (Grade C),EtcItem/BLESS_SCRL_ENCHANT_WP,ENCHANT_SCROLL,1500000.0,1,1,1,1,1,1,0,,,,1664
+6574,Blessed Scroll: Enchant Armor (Grade C),EtcItem/BLESS_SCRL_ENCHANT_AM,ENCHANT_SCROLL,175000.0,1,1,1,1,1,1,0,,,,1665
+6575,Blessed Scroll: Enchant Weapon (Grade D),EtcItem/BLESS_SCRL_ENCHANT_WP,ENCHANT_SCROLL,450000.0,1,1,1,1,1,1,0,,,,1666
+6576,Blessed Scroll: Enchant Armor (Grade D),EtcItem/BLESS_SCRL_ENCHANT_AM,ENCHANT_SCROLL,50000.0,1,1,1,1,1,1,0,,,,1667
+6577,Blessed Scroll: Enchant Weapon (Grade S),EtcItem/BLESS_SCRL_ENCHANT_WP,ENCHANT_SCROLL,15000000.0,1,1,1,1,1,1,0,,,,1668
+6578,Blessed Scroll: Enchant Armor (Grade S),EtcItem/BLESS_SCRL_ENCHANT_AM,ENCHANT_SCROLL,2250000.0,1,1,1,1,1,1,0,,,,1669
+6579,Arcana Mace,Weapon,GEAR,24400000.0,1,1,1,1,1,1,0,,,,1670
+6580,Tallum Blade*Dark Legion's Edge,Weapon,GEAR,24400000.0,1,1,1,1,1,1,0,,,,1671
+6658,Ring of Baium,Armor,GEAR,865000.0,1,1,1,1,1,1,0,,,,1672
+6659,Earring of Zaken,Armor,GEAR,1295000.0,1,1,1,1,1,1,0,,,,1673
+6660,Ring of Queen Ant,Armor,GEAR,308000.0,1,1,1,1,1,1,0,,,,1674
+6661,Earring of Orfen,Armor,GEAR,650000.0,1,1,1,1,1,1,0,,,,1675
+6662,Ring of Core,Armor,GEAR,435000.0,1,1,1,1,1,1,0,,,,1676
+6666,Deluxe Chest Key - Grade 2,EtcItem,OTHER,100.0,1,1,1,1,1,1,0,,,,1677
+6667,Deluxe Chest Key - Grade 3,EtcItem,OTHER,160.0,1,1,1,1,1,1,0,,,,1678
+6668,Deluxe Chest Key - Grade 4,EtcItem,OTHER,280.0,1,1,1,1,1,1,0,,,,1679
+6669,Deluxe Chest Key - Grade 5,EtcItem,OTHER,430.0,1,1,1,1,1,1,0,,,,1680
+6670,Deluxe Chest Key - Grade 6,EtcItem,OTHER,600.0,1,1,1,1,1,1,0,,,,1681
+6671,Deluxe Chest Key - Grade 7,EtcItem,OTHER,900.0,1,1,1,1,1,1,0,,,,1682
+6672,Deluxe Chest Key - Grade 8,EtcItem,OTHER,1200.0,1,1,1,1,1,1,0,,,,1683
+6674,Sealed Imperial Crusader Breastplate,Armor,GEAR,7150000.0,1,1,1,1,1,1,0,,,,1684
+6675,Sealed Imperial Crusader Gaiters,Armor,GEAR,4480000.0,1,1,1,1,1,1,0,,,,1685
+6676,Sealed Imperial Crusader Gauntlet,Armor,GEAR,1790000.0,1,1,1,1,1,1,0,,,,1686
+6677,Sealed Imperial Crusader Boots,Armor,GEAR,1790000.0,1,1,1,1,1,1,0,,,,1687
+6678,Sealed Imperial Crusader Shield,Armor,GEAR,1880000.0,1,1,1,1,1,1,0,,,,1688
+6679,Sealed Imperial Crusader Helmet,Armor,GEAR,2685000.0,1,1,1,1,1,1,0,,,,1689
+6680,Sealed Draconic Leather Armor,Armor,GEAR,8700000.0,1,1,1,1,1,1,0,,,,1690
+6681,Sealed Draconic Leather Glove,Armor,GEAR,1790000.0,1,1,1,1,1,1,0,,,,1691
+6682,Sealed Draconic Leather Boots,Armor,GEAR,1790000.0,1,1,1,1,1,1,0,,,,1692
+6683,Sealed Draconic Leather Helmet,Armor,GEAR,2685000.0,1,1,1,1,1,1,0,,,,1693
+6684,Sealed Major Arcana Robe,Armor,GEAR,8700000.0,1,1,1,1,1,1,0,,,,1694
+6685,Sealed Major Arcana Glove,Armor,GEAR,1790000.0,1,1,1,1,1,1,0,,,,1695
+6686,Sealed Major Arcana Boots,Armor,GEAR,1790000.0,1,1,1,1,1,1,0,,,,1696
+6687,Sealed Major Arcana Circlet,Armor,GEAR,2685000.0,1,1,1,1,1,1,0,,,,1697
+6688,Forgotten Blade Edge,EtcItem/MATERIAL,CRAFT_MATERIAL,46264.0,1,1,1,1,1,1,0,ingredient,,,1698
+6689,Basalt Battlehammer Head,EtcItem/MATERIAL,CRAFT_MATERIAL,47153.0,1,1,1,1,1,1,0,ingredient,,,1699
+6690,Imperial Staff Head,EtcItem/MATERIAL,CRAFT_MATERIAL,46176.0,1,1,1,1,1,1,0,ingredient,,,1700
+6691,Angel Slayer Blade,EtcItem/MATERIAL,CRAFT_MATERIAL,46264.0,1,1,1,1,1,1,0,ingredient,,,1701
+6693,Dragon Hunter Axe Blade,EtcItem/MATERIAL,CRAFT_MATERIAL,45441.0,1,1,1,1,1,1,0,ingredient,,,1702
+6694,Saint Spear Blade,EtcItem/MATERIAL,CRAFT_MATERIAL,45441.0,1,1,1,1,1,1,0,ingredient,,,1703
+6695,Demon Splinter Blade,EtcItem/MATERIAL,CRAFT_MATERIAL,47153.0,1,1,1,1,1,1,0,ingredient,,,1704
+6696,Heavens Divider Edge,EtcItem/MATERIAL,CRAFT_MATERIAL,45541.0,1,1,1,1,1,1,0,ingredient,,,1705
+6697,Arcana Mace Head,EtcItem/MATERIAL,CRAFT_MATERIAL,47153.0,1,1,1,1,1,1,0,ingredient,,,1706
+6698,Sealed Tateossian Earring Part,EtcItem/MATERIAL,CRAFT_MATERIAL,5091.0,1,1,1,1,1,1,0,ingredient,,,1707
+6699,Sealed Tateossian Ring Gem,EtcItem/MATERIAL,CRAFT_MATERIAL,4588.0,1,1,1,1,1,1,0,ingredient,,,1708
+6700,Sealed Tateossian Necklace Chain,EtcItem/MATERIAL,CRAFT_MATERIAL,8353.0,1,1,1,1,1,1,0,ingredient,,,1709
+6701,Sealed Imperial Crusader Breastplate Part,EtcItem/MATERIAL,CRAFT_MATERIAL,18782.0,1,1,1,1,1,1,0,ingredient,,,1710
+6702,Sealed Imperial Crusader Gaiters Pattern,EtcItem/MATERIAL,CRAFT_MATERIAL,14591.0,1,1,1,1,1,1,0,ingredient,,,1711
+6703,Sealed Imperial Crusader Gauntlets Design,EtcItem/MATERIAL,CRAFT_MATERIAL,7023.0,1,1,1,1,1,1,0,ingredient,,,1712
+6704,Sealed Imperial Crusader Boots Design,EtcItem/MATERIAL,CRAFT_MATERIAL,7023.0,1,1,1,1,1,1,0,ingredient,,,1713
+6705,Sealed Imperial Crusader Shield Part,EtcItem/MATERIAL,CRAFT_MATERIAL,7170.0,1,1,1,1,1,1,0,ingredient,,,1714
+6706,Sealed Imperial Crusader Helmet Pattern,EtcItem/MATERIAL,CRAFT_MATERIAL,6164.0,1,1,1,1,1,1,0,ingredient,,,1715
+6707,Sealed Draconic Leather Armor Part,EtcItem/MATERIAL,CRAFT_MATERIAL,20182.0,1,1,1,1,1,1,0,ingredient,,,1716
+6708,Sealed Draconic Leather Gloves Fabric,EtcItem/MATERIAL,CRAFT_MATERIAL,7023.0,1,1,1,1,1,1,0,ingredient,,,1717
+6709,Sealed Draconic Leather Boots Design,EtcItem/MATERIAL,CRAFT_MATERIAL,7023.0,1,1,1,1,1,1,0,ingredient,,,1718
+6710,Sealed Draconic Leather Helmet Pattern,EtcItem/MATERIAL,CRAFT_MATERIAL,6164.0,1,1,1,1,1,1,0,ingredient,,,1719
+6711,Sealed Major Arcana Robe Part,EtcItem/MATERIAL,CRAFT_MATERIAL,20182.0,1,1,1,1,1,1,0,ingredient,,,1720
+6712,Sealed Major Arcana Gloves fabric,EtcItem/MATERIAL,CRAFT_MATERIAL,7023.0,1,1,1,1,1,1,0,ingredient,,,1721
+6713,Sealed Major Arcana Boots Design,EtcItem/MATERIAL,CRAFT_MATERIAL,7023.0,1,1,1,1,1,1,0,ingredient,,,1722
+6714,Sealed Major Arcana Circlet Pattern,EtcItem/MATERIAL,CRAFT_MATERIAL,6164.0,1,1,1,1,1,1,0,ingredient,,,1723
+6724,Sealed Tateossian Earring,Armor,GEAR,1850000.0,1,1,1,1,1,1,0,,,,1724
+6725,Sealed Tateossian Ring,Armor,GEAR,1235000.0,1,1,1,1,1,1,0,,,,1725
+6726,Sealed Tateossian Necklace,Armor,GEAR,2470000.0,1,1,1,1,1,1,0,,,,1726
+6901,Recipe: Shining Arrow (100%),EtcItem/RECIPE,RECIPE,100000.0,1,1,1,1,1,1,0,,,6901,1727
+7575,Draconic Bow,Weapon,GEAR,24400000.0,1,1,1,1,1,1,0,,,,1728
+7579,Draconic Bow Shaft,EtcItem/MATERIAL,CRAFT_MATERIAL,45735.0,1,1,1,1,1,1,0,ingredient,,,1729
+7638,Spellbook - Mass Summon Storm Cubic,EtcItem,SPELLBOOK,1600.0,1,1,1,1,1,1,0,,,,1730
+7639,Spellbook - Mass Summon Aqua Cubic,EtcItem,SPELLBOOK,1600.0,1,1,1,1,1,1,0,,,,1731
+7640,Spellbook - Mass Summon Phantom Cubic,EtcItem,SPELLBOOK,1600.0,1,1,1,1,1,1,0,,,,1732
+7641,Spellbook - Summon Feline Queen,EtcItem,SPELLBOOK,1600.0,1,1,1,1,1,1,0,,,,1733
+7642,Spellbook - Summon Unicorn Seraphim,EtcItem,SPELLBOOK,1600.0,1,1,1,1,1,1,0,,,,1734
+7643,Spellbook - Summon Nightshade,EtcItem,SPELLBOOK,1600.0,1,1,1,1,1,1,0,,,,1735
+7644,Spellbook - Summon Cursed Man,EtcItem,SPELLBOOK,1600.0,1,1,1,1,1,1,0,,,,1736
+7645,Spellbook - Balance Life,EtcItem,SPELLBOOK,5800.0,1,1,1,1,1,1,0,,,,1737
+7646,Spellbook - Curse of Doom,EtcItem,SPELLBOOK,5800.0,1,1,1,1,1,1,0,,,,1738
+7647,Spellbook - Curse of Abyss,EtcItem,SPELLBOOK,5800.0,1,1,1,1,1,1,0,,,,1739
+7648,Spellbook - Arcane Chaos,EtcItem,SPELLBOOK,5800.0,1,1,1,1,1,1,0,,,,1740
+7649,Spellbook - Fire Vortex,EtcItem,SPELLBOOK,5800.0,1,1,1,1,1,1,0,,,,1741
+7650,Spellbook - Ice Vortex,EtcItem,SPELLBOOK,5800.0,1,1,1,1,1,1,0,,,,1742
+7651,Spellbook - Wind Vortex,EtcItem,SPELLBOOK,5800.0,1,1,1,1,1,1,0,,,,1743
+7652,Spellbook - Light Vortex,EtcItem,SPELLBOOK,5800.0,1,1,1,1,1,1,0,,,,1744
+7653,Spellbook - Dark Vortex,EtcItem,SPELLBOOK,5800.0,1,1,1,1,1,1,0,,,,1745
+7654,Spellbook - Mass Warrior Bane,EtcItem,SPELLBOOK,5800.0,1,1,1,1,1,1,0,,,,1746
+7655,Spellbook - Mass Mage Bane,EtcItem,SPELLBOOK,5800.0,1,1,1,1,1,1,0,,,,1747
+7660,Spellbook - Warrior Bane,EtcItem,SPELLBOOK,5800.0,1,1,1,1,1,1,0,,,,1748
+7661,Spellbook - Mage Bane,EtcItem,SPELLBOOK,5800.0,1,1,1,1,1,1,0,,,,1749
+7672,Amulet - Chant of Spirit,EtcItem,SPELLBOOK,5800.0,1,1,1,1,1,1,0,,,,1750
+7673,Amulet - Chant of Victory,EtcItem,SPELLBOOK,5800.0,1,1,1,1,1,1,0,,,,1751
+7883,Guardian Sword,Weapon,GEAR,6559410.0,1,1,1,1,1,1,0,,,,1752
+7884,Infernal Master,Weapon,GEAR,9163700.0,1,1,1,1,1,1,0,,,,1753
+7888,Ecliptic Sword,Weapon,GEAR,3063775.0,1,1,1,1,1,1,0,,,,1754
+7889,Wizard's Tear,Weapon,GEAR,6559410.0,1,1,1,1,1,1,0,,,,1755
+7892,Spell Breaker,Weapon,GEAR,4342325.0,1,1,1,1,1,1,0,,,,1756
+7893,Kaim Vanul's Bones,Weapon,GEAR,6559410.0,1,1,1,1,1,1,0,,,,1757
+7894,Spiritual Eye,Weapon,GEAR,9163700.0,1,1,1,1,1,1,0,,,,1758
+7899,Destroyer Hammer,Weapon,GEAR,9163700.0,1,1,1,1,1,1,0,,,,1759
+7900,Ice Storm Hammer,Weapon,GEAR,4342325.0,1,1,1,1,1,1,0,,,,1760
+7901,Star Buster,Weapon,GEAR,6559410.0,1,1,1,1,1,1,0,,,,1761
+8158,Skull of the Dead: C-Grade,EtcItem,OTHER,5000.0,1,1,1,1,1,1,0,,,,1762
+8159,Skull of the Dead: B-Grade,EtcItem,OTHER,10000.0,1,1,1,1,1,1,0,,,,1763
+8160,Skull of the Dead: A-Grade,EtcItem,SPELLBOOK,25000.0,1,1,1,1,1,1,0,,,,1764
+8161,Dragon's Heart: C-Grade,EtcItem,OTHER,5000.0,1,1,1,1,1,1,0,,,,1765
+8162,Dragon's Heart: B-Grade,EtcItem,OTHER,10000.0,1,1,1,1,1,1,0,,,,1766
+8163,Dragon's Heart: A-Grade,EtcItem,SPELLBOOK,25000.0,1,1,1,1,1,1,0,,,,1767
+8164,Egg of Earth: C-Grade,EtcItem,OTHER,5000.0,1,1,1,1,1,1,0,,,,1768
+8165,Egg of Earth: B-Grade,EtcItem,OTHER,10000.0,1,1,1,1,1,1,0,,,,1769
+8166,Egg of Earth: A-Grade,EtcItem,SPELLBOOK,25000.0,1,1,1,1,1,1,0,,,,1770
+8167,False Nucleus of Life: C-Grade,EtcItem,OTHER,5000.0,1,1,1,1,1,1,0,,,,1771
+8168,False Nucleus of Life: B-Grade,EtcItem,OTHER,10000.0,1,1,1,1,1,1,0,,,,1772
+8169,False Nucleus of Life: A-Grade,EtcItem,SPELLBOOK,25000.0,1,1,1,1,1,1,0,,,,1773
+8170,Angel's Soul: C-Grade,EtcItem,OTHER,5000.0,1,1,1,1,1,1,0,,,,1774
+8171,Angel's Soul: B-Grade,EtcItem,OTHER,10000.0,1,1,1,1,1,1,0,,,,1775
+8172,Angel's Soul: A-Grade,EtcItem,SPELLBOOK,25000.0,1,1,1,1,1,1,0,,,,1776
+8176,Destruction Tombstone,EtcItem,SPELLBOOK,5000.0,1,1,1,1,1,1,0,,,,1777
+8180,Circlet of Ice Fairy Sirra,Armor,GEAR,250000.0,1,1,1,1,1,1,0,,,,1778
+8294,Recipe: Steel Sword (100%),EtcItem/RECIPE,RECIPE,4090.0,1,1,1,1,1,1,0,,,8294,1779
+8295,Recipe: Titan Sword (100%),EtcItem/RECIPE,RECIPE,14000.0,1,1,1,1,1,1,0,,,8295,1780
+8296,Recipe: Pa'agrian Sword (100%),EtcItem/RECIPE,RECIPE,43000.0,1,1,1,1,1,1,0,,,8296,1781
+8297,Recipe: Guardian's Sword (100%),EtcItem/RECIPE,RECIPE,131000.0,1,1,1,1,1,1,0,,,8297,1782
+8298,Recipe: Guardian's Sword (60%),EtcItem/RECIPE,RECIPE,131000.0,1,1,1,1,1,1,0,,,8298,1783
+8300,Recipe: Infernal Master (60%),EtcItem/RECIPE,RECIPE,183000.0,1,1,1,1,1,1,0,,,8300,1784
+8301,Recipe: Priest Sword (100%),EtcItem/RECIPE,RECIPE,4090.0,1,1,1,1,1,1,0,,,8301,1785
+8302,Recipe: Sword of Magic Fog (100%),EtcItem/RECIPE,RECIPE,14000.0,1,1,1,1,1,1,0,,,8302,1786
+8305,Recipe: Wizard's Tear (100%),EtcItem/RECIPE,RECIPE,131000.0,1,1,1,1,1,1,0,,,8305,1787
+8306,Recipe: Wizard's Tear (60%),EtcItem/RECIPE,RECIPE,131000.0,1,1,1,1,1,1,0,,,8306,1788
+8307,Recipe: Priest Mace (100%),EtcItem/RECIPE,RECIPE,14000.0,1,1,1,1,1,1,0,,,8307,1789
+8308,Recipe: Ecliptic Axe (100%),EtcItem/RECIPE,RECIPE,61300.0,1,1,1,1,1,1,0,,,8308,1790
+8309,Recipe: Spell Breaker (100%),EtcItem/RECIPE,RECIPE,86800.0,1,1,1,1,1,1,0,,,8309,1791
+8310,Recipe: Spell Breaker (60%),EtcItem/RECIPE,RECIPE,86800.0,1,1,1,1,1,1,0,,,8310,1792
+8311,Recipe: Kaim Vanul's Bones (100%),EtcItem/RECIPE,RECIPE,131000.0,1,1,1,1,1,1,0,,,8311,1793
+8312,Recipe: Kaim Vanul's Bones (60%),EtcItem/RECIPE,RECIPE,131000.0,1,1,1,1,1,1,0,,,8312,1794
+8314,Recipe: Spiritual Eye (60%),EtcItem/RECIPE,RECIPE,183000.0,1,1,1,1,1,1,0,,,8314,1795
+8316,Recipe: Flaming Dragon Skull (60%),EtcItem/RECIPE,RECIPE,270000.0,1,1,1,1,1,1,0,,,8316,1796
+8317,Recipe: Titan Hammer (100%),EtcItem/RECIPE,RECIPE,14000.0,1,1,1,1,1,1,0,,,8317,1797
+8318,Recipe: Dwarven Hammer (100%),EtcItem/RECIPE,RECIPE,61300.0,1,1,1,1,1,1,0,,,8318,1798
+8321,Recipe: Ice Storm Hammer (100%),EtcItem/RECIPE,RECIPE,86800.0,1,1,1,1,1,1,0,,,8321,1799
+8322,Recipe: Ice Storm Hammer (60%),EtcItem/RECIPE,RECIPE,86800.0,1,1,1,1,1,1,0,,,8322,1800
+8323,Recipe: Star Buster (100%),EtcItem/RECIPE,RECIPE,183000.0,1,1,1,1,1,1,0,,,8323,1801
+8324,Recipe: Star Buster (60%),EtcItem/RECIPE,RECIPE,183000.0,1,1,1,1,1,1,0,,,8324,1802
+8326,Recipe: Doom Crusher (60%),EtcItem/RECIPE,RECIPE,270000.0,1,1,1,1,1,1,0,,,8326,1803
+8327,Steel Sword Blade,EtcItem/MATERIAL,CRAFT_MATERIAL,5956.0,1,1,1,1,1,1,0,ingredient,,,1804
+8328,Titan Sword Blade,EtcItem/MATERIAL,CRAFT_MATERIAL,10475.0,1,1,1,1,1,1,0,ingredient,,,1805
+8329,Pa'agrian Sword Blade,EtcItem/MATERIAL,CRAFT_MATERIAL,19210.0,1,1,1,1,1,1,0,ingredient,,,1806
+8330,Guardian Sword Blade,EtcItem/MATERIAL,CRAFT_MATERIAL,22884.0,1,1,1,1,1,1,0,ingredient,,,1807
+8331,Infernal Master Blade,EtcItem/MATERIAL,CRAFT_MATERIAL,29307.0,1,1,1,1,1,1,0,ingredient,,,1808
+8333,Sword of Magic Fog Blade,EtcItem/MATERIAL,CRAFT_MATERIAL,10150.0,1,1,1,1,1,1,0,ingredient,,,1809
+8335,Ecliptic Sword Blade,EtcItem/MATERIAL,CRAFT_MATERIAL,21945.0,1,1,1,1,1,1,0,ingredient,,,1810
+8336,Blade of the Wizard's Tear,EtcItem/MATERIAL,CRAFT_MATERIAL,22846.0,1,1,1,1,1,1,0,ingredient,,,1811
+8338,Axe of Eclipse Head,EtcItem/MATERIAL,CRAFT_MATERIAL,20818.0,1,1,1,1,1,1,0,ingredient,,,1812
+8339,Spell Breaker Head,EtcItem/MATERIAL,CRAFT_MATERIAL,17475.0,1,1,1,1,1,1,0,ingredient,,,1813
+8340,Bones Head of Kaim Vanul,EtcItem/MATERIAL,CRAFT_MATERIAL,22884.0,1,1,1,1,1,1,0,ingredient,,,1814
+8341,Spiritual Eye Piece,EtcItem/MATERIAL,CRAFT_MATERIAL,29692.0,1,1,1,1,1,1,0,ingredient,,,1815
+8344,Dwarven Hammer Piece,EtcItem/MATERIAL,CRAFT_MATERIAL,21827.0,1,1,1,1,1,1,0,ingredient,,,1816
+8346,Hammer Piece of Destroyer,EtcItem/MATERIAL,CRAFT_MATERIAL,29654.0,1,1,1,1,1,1,0,ingredient,,,1817
+8347,Ice Storm Hammer Head,EtcItem/MATERIAL,CRAFT_MATERIAL,19433.0,1,1,1,1,1,1,0,ingredient,,,1818
+8348,Star Buster Head,EtcItem/MATERIAL,CRAFT_MATERIAL,22923.0,1,1,1,1,1,1,0,ingredient,,,1819
+8380,Spellbook: Betray,EtcItem,SPELLBOOK,3125.0,1,1,1,1,1,1,0,,,,1820
+8381,Spellbook: Mass Curse Fear,EtcItem,SPELLBOOK,3375.0,1,1,1,1,1,1,0,,,,1821
+8382,Spellbook: Mass Curse Gloom,EtcItem,SPELLBOOK,3375.0,1,1,1,1,1,1,0,,,,1822
+8383,Spellbook: Mass Surrender to Fire,EtcItem,SPELLBOOK,3375.0,1,1,1,1,1,1,0,,,,1823
+8384,Spellbook: Mass Surrender to Water,EtcItem,SPELLBOOK,3375.0,1,1,1,1,1,1,0,,,,1824
+8385,Spellbook: Mass Surrender to Wind,EtcItem,SPELLBOOK,3375.0,1,1,1,1,1,1,0,,,,1825
+8386,Spellbook - Arcane Disruption,EtcItem,SPELLBOOK,3125.0,1,1,1,1,1,1,0,,,,1826
+8387,Spellbook - Summon Cursed Bones,EtcItem,SPELLBOOK,3600.0,1,1,1,1,1,1,0,,,,1827
+8388,Spellbook: Greater Might,EtcItem,SPELLBOOK,3375.0,1,1,1,1,1,1,0,,,,1828
+8389,Spellbook: Greater Shield,EtcItem,SPELLBOOK,3375.0,1,1,1,1,1,1,0,,,,1829
+8390,Amulet: War Chant,EtcItem,SPELLBOOK,3375.0,1,1,1,1,1,1,0,,,,1830
+8391,Amulet: Earth Chant,EtcItem,SPELLBOOK,3375.0,1,1,1,1,1,1,0,,,,1831
+8392,Spellbook: Holy Resistance,EtcItem,SPELLBOOK,3375.0,1,1,1,1,1,1,0,,,,1832
+8393,Spellbook: Unholy Resistance,EtcItem,SPELLBOOK,3375.0,1,1,1,1,1,1,0,,,,1833
+8394,Spellbook: Trance,EtcItem,SPELLBOOK,3125.0,1,1,1,1,1,1,0,,,,1834
+8395,Spellbook: Erase,EtcItem,SPELLBOOK,3125.0,1,1,1,1,1,1,0,,,,1835
+8396,Spellbook: Magical Backfire,EtcItem,SPELLBOOK,3125.0,1,1,1,1,1,1,0,,,,1836
+8397,Spellbook: Clarity,EtcItem,SPELLBOOK,3375.0,1,1,1,1,1,1,0,,,,1837
+8398,Spellbook: Mana Burn,EtcItem,SPELLBOOK,3125.0,1,1,1,1,1,1,0,,,,1838
+8399,Spellbook: Mana Storm,EtcItem,SPELLBOOK,3375.0,1,1,1,1,1,1,0,,,,1839
+8400,Spellbook: Turn Undead,EtcItem,SPELLBOOK,3125.0,1,1,1,1,1,1,0,,,,1840
+8401,Spellbook: Major Heal,EtcItem,SPELLBOOK,3125.0,1,1,1,1,1,1,0,,,,1841
+8402,Spellbook: Major Group Heal,EtcItem,SPELLBOOK,3375.0,1,1,1,1,1,1,0,,,,1842
+8487,Recipe: Destroyer Hammer (60%),EtcItem/RECIPE,RECIPE,183000.0,1,1,1,1,1,1,0,,,8487,1843
+8600,Herb of Life,EtcItem,HERB,,0,1,1,1,1,0,0,,,,1844
+8601,Greater Herb of Life,EtcItem,HERB,,0,1,1,1,1,0,0,,,,1845
+8602,Superior Herb of Life,EtcItem,HERB,,0,1,1,1,1,0,0,,,,1846
+8603,Herb of Mana,EtcItem,HERB,,0,1,1,1,1,0,0,,,,1847
+8604,Greater Herb of Mana,EtcItem,HERB,,0,1,1,1,1,0,0,,,,1848
+8605,Superior Herb of Mana,EtcItem,HERB,,0,1,1,1,1,0,0,,,,1849
+8606,Herb of Power,EtcItem,HERB,,0,1,1,1,1,0,0,,,,1850
+8607,Herb of Magic,EtcItem,HERB,,0,1,1,1,1,0,0,,,,1851
+8608,Herb of Atk. Spd.,EtcItem,HERB,,0,1,1,1,1,0,0,,,,1852
+8609,Herb of Casting Spd.,EtcItem,HERB,,0,1,1,1,1,0,0,,,,1853
+8610,Herb of Critical Attack.,EtcItem,HERB,,0,1,1,1,1,0,0,,,,1854
+8611,Herb of Speed,EtcItem,HERB,,0,1,1,1,1,0,0,,,,1855
+8612,Herb of the Warrior,EtcItem,HERB,,0,1,1,1,1,0,0,,,,1856
+8613,Herb of the Mystic,EtcItem,HERB,,0,1,1,1,1,0,0,,,,1857
+8614,Herb of Recovery,EtcItem,HERB,,0,1,1,1,1,0,0,,,,1858
+8616,Spellbook: Summon Friend,EtcItem,SPELLBOOK,3125.0,1,1,1,1,1,1,0,,,,1859
+8619,Ancient Book - Divine Inspiration (Original Language Version),EtcItem,SPELLBOOK,250000.0,1,1,1,1,1,1,0,,,,1860
+8620,Ancient Book - Divine Inspiration (Manuscript),EtcItem,SPELLBOOK,500000.0,1,1,1,1,1,1,0,,,,1861
+8723,Life Stone: level 46,EtcItem,OTHER,2500.0,1,1,1,1,1,1,0,,,,1862
+8724,Life Stone: level 49,EtcItem,OTHER,3000.0,1,1,1,1,1,1,0,,,,1863
+8725,Life Stone: level 52,EtcItem,OTHER,3600.0,1,1,1,1,1,1,0,,,,1864
+8726,Life Stone: level 55,EtcItem,OTHER,4320.0,1,1,1,1,1,1,0,,,,1865
+8727,Life Stone: level 58,EtcItem,OTHER,5000.0,1,1,1,1,1,1,0,,,,1866
+8728,Life Stone: level 61,EtcItem,OTHER,6000.0,1,1,1,1,1,1,0,,,,1867
+8729,Life Stone: level 64,EtcItem,OTHER,7500.0,1,1,1,1,1,1,0,,,,1868
+8730,Life Stone: level 67,EtcItem,OTHER,9000.0,1,1,1,1,1,1,0,,,,1869
+8731,Life Stone: level 70,EtcItem,OTHER,10800.0,1,1,1,1,1,1,0,,,,1870
+8732,Life Stone: level 76,EtcItem,OTHER,12000.0,1,1,1,1,1,1,0,,,,1871
+8733,Mid-Grade Life Stone: level 46,EtcItem,OTHER,10000.0,1,1,1,1,1,1,0,,,,1872
+8734,Mid-Grade Life Stone: level 49,EtcItem,OTHER,12000.0,1,1,1,1,1,1,0,,,,1873
+8735,Mid-Grade Life Stone: level 52,EtcItem,OTHER,14400.0,1,1,1,1,1,1,0,,,,1874
+8736,Mid-Grade Life Stone: level 55,EtcItem,OTHER,17280.0,1,1,1,1,1,1,0,,,,1875
+8737,Mid-Grade Life Stone: level 58,EtcItem,OTHER,20000.0,1,1,1,1,1,1,0,,,,1876
+8738,Mid-Grade Life Stone: level 61,EtcItem,OTHER,24000.0,1,1,1,1,1,1,0,,,,1877
+8739,Mid-Grade Life Stone: level 64,EtcItem,OTHER,30000.0,1,1,1,1,1,1,0,,,,1878
+8740,Mid-Grade Life Stone: level 67,EtcItem,OTHER,36000.0,1,1,1,1,1,1,0,,,,1879
+8741,Mid-Grade Life Stone: level 70,EtcItem,OTHER,43200.0,1,1,1,1,1,1,0,,,,1880
+8742,Mid-Grade Life Stone: level 76,EtcItem,OTHER,48000.0,1,1,1,1,1,1,0,,,,1881
+8743,High-Grade Life Stone: level 46,EtcItem,OTHER,100000.0,1,1,1,1,1,1,0,,,,1882
+8744,High-Grade Life Stone: level 49,EtcItem,OTHER,120000.0,1,1,1,1,1,1,0,,,,1883
+8745,High-Grade Life Stone: level 52,EtcItem,OTHER,144000.0,1,1,1,1,1,1,0,,,,1884
+8746,High-Grade Life Stone: level 55,EtcItem,OTHER,172800.0,1,1,1,1,1,1,0,,,,1885
+8747,High-Grade Life Stone: level 58,EtcItem,OTHER,200000.0,1,1,1,1,1,1,0,,,,1886
+8748,High-Grade Life Stone: level 61,EtcItem,OTHER,240000.0,1,1,1,1,1,1,0,,,,1887
+8749,High-Grade Life Stone: level 64,EtcItem,OTHER,300000.0,1,1,1,1,1,1,0,,,,1888
+8750,High-Grade Life Stone: level 67,EtcItem,OTHER,360000.0,1,1,1,1,1,1,0,,,,1889
+8751,High-Grade Life Stone: level 70,EtcItem,OTHER,432000.0,1,1,1,1,1,1,0,,,,1890
+8752,High-Grade Life Stone: level 76,EtcItem,OTHER,480000.0,1,1,1,1,1,1,0,,,,1891
+8753,Top-Grade Life Stone: level 46,EtcItem,OTHER,500000.0,1,1,1,1,1,1,0,,,,1892
+8754,Top-Grade Life Stone: level 49,EtcItem,OTHER,600000.0,1,1,1,1,1,1,0,,,,1893
+8755,Top-Grade Life Stone: level 52,EtcItem,OTHER,720000.0,1,1,1,1,1,1,0,,,,1894
+8756,Top-Grade Life Stone: level 55,EtcItem,OTHER,864000.0,1,1,1,1,1,1,0,,,,1895
+8757,Top-Grade Life Stone: level 58,EtcItem,OTHER,1000000.0,1,1,1,1,1,1,0,,,,1896
+8758,Top-Grade Life Stone: level 61,EtcItem,OTHER,1200000.0,1,1,1,1,1,1,0,,,,1897
+8759,Top-Grade Life Stone: level 64,EtcItem,OTHER,1500000.0,1,1,1,1,1,1,0,,,,1898
+8760,Top-Grade Life Stone: level 67,EtcItem,OTHER,1800000.0,1,1,1,1,1,1,0,,,,1899
+8761,Top-Grade Life Stone: level 70,EtcItem,OTHER,2160000.0,1,1,1,1,1,1,0,,,,1900
+8762,Top-Grade Life Stone: level 76,EtcItem,OTHER,2400000.0,1,1,1,1,1,1,0,,,,1901
+8890,Spellbook: Summon Attractive Cubic,EtcItem,OTHER,3850.0,1,1,1,1,1,1,0,,,,1902
+8909,Blueprint: Summon Swoop Cannon,EtcItem,SPELLBOOK,4800.0,1,1,1,1,1,1,0,,,,1903
+8922,Pirate Hat,Armor,GEAR,1000000.0,1,1,1,1,1,1,0,,,,1904
+8945,Spellbook: Celestial Shield,EtcItem,SPELLBOOK,4050.0,1,1,1,1,1,1,0,,,,1905
+8946,Spellbook: Invocation,EtcItem,SPELLBOOK,3125.0,1,1,1,1,1,1,0,,,,1906
+9142,Apiga,EtcItem,EVENT,0.0,1,1,1,1,1,1,0,,,,1907
+9144,Pirate's Booty,EtcItem,EVENT,0.0,1,1,1,1,1,1,0,,,,1908
+9162,Red Philosopher's Stone Transmutation Circle,EtcItem/RECIPE,RECIPE,0.0,1,1,1,1,1,1,0,,,9162,1909
+9163,Blue Philosopher's Stone Transmutation Circle,EtcItem/RECIPE,RECIPE,0.0,1,1,1,1,1,1,0,,,9163,1910
+9164,Orange Philosopher's Stone Transmutation Circle,EtcItem/RECIPE,RECIPE,0.0,1,1,1,1,1,1,0,,,9164,1911
+9165,Black Philosopher's Stone Transmutation Circle,EtcItem/RECIPE,RECIPE,0.0,1,1,1,1,1,1,0,,,9165,1912
+9166,White Philosopher's Stone Transmutation Circle,EtcItem/RECIPE,RECIPE,0.0,1,1,1,1,1,1,0,,,9166,1913
+9167,Green Philosopher's Stone Transmutation Circle,EtcItem/RECIPE,RECIPE,0.0,1,1,1,1,1,1,0,,,9167,1914
+9168,Philosopher's Stone Ore,EtcItem/MATERIAL,CRAFT_MATERIAL,0.0,1,1,1,1,1,1,0,ingredient,,,1915
+9169,Philosopher's Stone Conversion Formula,EtcItem/MATERIAL,CRAFT_MATERIAL,0.0,1,1,1,1,1,1,0,ingredient,,,1916
+9170,Magic Reagents,EtcItem/MATERIAL,CRAFT_MATERIAL,0.0,1,1,1,1,1,1,0,ingredient,,,1917
+1114,Orc Amulet,EtcItem,QUEST_TURNIN,,0,0,0,0,1,0,1,,260,,1918
+1115,Orc's Necklace,EtcItem,QUEST_TURNIN,,0,0,0,0,1,0,1,,260,,1919
+1087,Giant Spider Leg,EtcItem,QUEST_TURNIN,,0,0,0,0,1,0,1,,261,,1920
+707,Spore Sac,EtcItem,QUEST_TURNIN,,0,0,0,0,1,0,1,,262,,1921
+963,Orcish Arrowhead,EtcItem,QUEST_TURNIN,,0,0,0,0,1,0,1,,303,,1922
+1118,Spore Sac,EtcItem,QUEST_TURNIN,,0,0,0,0,1,0,1,,313,,1923
+809,Bone Fragment,EtcItem,QUEST_TURNIN,,0,0,0,0,1,0,1,,320,,1924
+1077,Venom Sac,EtcItem,QUEST_TURNIN,,0,0,0,0,1,0,1,,324,,1925
+1359,Red Cross Badge,EtcItem,QUEST_TURNIN,,0,0,0,0,1,0,1,,326,,1926
+1360,Blue Cross Badge,EtcItem,QUEST_TURNIN,,0,0,0,0,1,0,1,,326,,1927
+1361,Black Cross Badge,EtcItem,QUEST_TURNIN,,0,0,0,0,1,0,1,,326,,1928
+1366,Monster Eye's Lens,EtcItem,QUEST_TURNIN,,0,0,0,0,1,0,1,,328,,1929
+1347,Monster Eye Carcass,EtcItem,QUEST_TURNIN,,0,0,0,0,1,0,1,,328,,1930
+1348,Basilisk's Gizzard,EtcItem,QUEST_TURNIN,,0,0,0,0,1,0,1,,328,,1931
+1346,Golem's Stoneheart,EtcItem,QUEST_TURNIN,,0,0,0,0,1,0,1,,329,,1932
+1365,Broken Stoneheart,EtcItem,QUEST_TURNIN,,0,0,0,0,1,0,1,,329,,1933
+1452,Harpy Feather,EtcItem,QUEST_TURNIN,,0,0,0,0,1,0,1,,331,,1934
+1453,Medusa Venom,EtcItem,QUEST_TURNIN,,0,0,0,0,1,0,1,,331,,1935
+1454,Wyrm's Tooth,EtcItem,QUEST_TURNIN,,0,0,0,0,1,0,1,,331,,1936
+4337,Alligator Leather,EtcItem,QUEST_TURNIN,,0,0,0,0,1,0,1,,338,,1937
+4259,Bear Skin,EtcItem,QUEST_TURNIN,,0,0,0,0,1,0,1,,341,,1938
+4252,GalfRedo Romer's Bust,EtcItem,QUEST_TURNIN,,0,0,0,0,1,0,1,,355,,1939
+5865,Carnivore Spore,EtcItem,QUEST_TURNIN,,0,0,0,0,1,0,1,,356,,1940
+5866,Herbivorous Spore,EtcItem,QUEST_TURNIN,,0,0,0,0,1,0,1,,356,,1941
+5867,Jade Crystal,EtcItem,QUEST_TURNIN,,0,0,0,0,1,0,1,,357,,1942
+5872,Supply Items,EtcItem,QUEST_TURNIN,,0,0,0,0,1,0,1,,360,,1943
+5871,Suspicious Document Piece,EtcItem,QUEST_TURNIN,,0,0,0,0,1,0,1,,360,,1944
+5870,Receipt of Supply,EtcItem,QUEST_TURNIN,,0,0,0,0,1,0,1,,360,,1945

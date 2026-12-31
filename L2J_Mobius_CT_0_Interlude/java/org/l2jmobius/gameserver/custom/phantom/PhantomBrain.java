@@ -1539,6 +1539,12 @@ public class PhantomBrain
 			PhantomBuffEngine.getInstance().buyBuffPotions(_player);
 		}
 		PhantomCrafting.onTownVisit(_player);
+		// Dot budget: safe enchant up to +3 with real scrolls, after gear and supplies are bought.
+		PhantomLootRoutine.safeEnchant(_player);
+		if (PhantomLootRoutine.enabled() && PhantomConfig.LOOT_WAREHOUSE_ENABLED && (PhantomLootRoutine.nearbyWarehouse(_player) != null))
+		{
+			PhantomLootRoutine.warehouseVisit(_player);
+		}
 		if (!npcTrade())
 		{
 			PhantomGearProgression.buySoloBuffItems(_player);
@@ -1593,6 +1599,11 @@ public class PhantomBrain
 			else if ((kind == PhantomWorld.Poi.SHOP) && !_prepared && !npcTrade())
 			{
 				prepareInTown();
+			}
+			if (kind == PhantomWorld.Poi.WAREHOUSE)
+			{
+				// Dot routine: deposit keep-items and surplus adena at the warehouse keeper.
+				PhantomLootRoutine.warehouseVisit(_player);
 			}
 			if (kind == PhantomWorld.Poi.GUIDE)
 			{
@@ -2344,7 +2355,7 @@ public class PhantomBrain
 				_wantTown = true;
 			}
 		}
-		final boolean needTown = _wantTown || !_player.isInventoryUnder80(false);
+		final boolean needTown = _wantTown || !_player.isInventoryUnder80(false) || PhantomLootRoutine.shouldReturnToTown(_player);
 		if (((now > _farmUntil) || needTown) && (attacker == null) && !_player.isInCombat())
 		{
 			startReturn(now);
