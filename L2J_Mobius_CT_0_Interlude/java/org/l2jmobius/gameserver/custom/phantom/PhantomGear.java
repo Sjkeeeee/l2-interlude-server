@@ -455,7 +455,21 @@ public final class PhantomGear
 	 * @param keepMaterials true to keep materials (store keepers)
 	 * @return how many stacks were sold
 	 */
+	/**
+	 * Sell loot like a player: only to a merchant next to the phantom (GearNpcTradeEnabled), at the NPC sell price.
+	 * @return how many stacks were sold
+	 */
 	public static int sellLoot(Player player, boolean keepMaterials)
+	{
+		if ((player != null) && PhantomConfig.GEAR_NPC_TRADE_ENABLED && PhantomGearProgression.gearProgressionOn())
+		{
+			final org.l2jmobius.gameserver.entity.actor.instance.Merchant m = PhantomGearProgression.nearbyMerchant(player);
+			return m == null ? 0 : sellLootTo(player, keepMaterials, m);
+		}
+		return sellLootTo(player, keepMaterials, null);
+	}
+	
+	private static int sellLootTo(Player player, boolean keepMaterials, org.l2jmobius.gameserver.entity.actor.instance.Merchant merchant)
 	{
 		final Set<Integer> keep = new HashSet<>();
 		for (int[] list : new int[][]
@@ -497,6 +511,14 @@ public final class PhantomGear
 			if (item.isEquipped() || keep.contains(item.getId()) || item.isQuestItem() || PhantomCrafting.keepMaterial(player, item.getId()) || (keepMaterials && (PhantomEconomy.category(item.getId()) != PhantomEconomy.Category.OTHER)))
 			{
 				continue; // store stock: materials and gear
+			}
+			if (merchant != null)
+			{
+				if (PhantomNpcShops.sell(player, merchant, item, item.getCount()))
+				{
+					sold++;
+				}
+				continue;
 			}
 			gain += ((long) item.getReferencePrice() * item.getCount() * PhantomConfig.SELL_LOOT_PERCENT) / 200;
 			player.getInventory().destroyItem(ItemProcessType.SELL, item, player, null);

@@ -90,6 +90,11 @@ public class PhantomBrain
 	private final Deque<Location> _errands = new ArrayDeque<>();
 	private final Deque<PhantomWorld.Poi> _errandKinds = new ArrayDeque<>();
 	private final Deque<Npc> _errandNpcs = new java.util.LinkedList<>();
+	/** Shopping action of each errand (0 none, PhantomTownRoute SELL/BUY/TRAIN) and the NPC id to trade with. */
+	private final Deque<Integer> _errandActions = new java.util.LinkedList<>();
+	private final Deque<Integer> _errandNpcIds = new java.util.LinkedList<>();
+	private boolean _routeQueued = false;
+	private long _townTripStarted = 0;
 	private final PhantomPersona _persona;
 	private volatile PhantomLodManager.LodTier _lodTier = PhantomLodManager.LodTier.MICRO;
 	private long _sessionUntil;
@@ -1192,15 +1197,29 @@ public class PhantomBrain
 		_errands.clear();
 		_errandKinds.clear();
 		_errandNpcs.clear();
+		_errandActions.clear();
+		_errandNpcIds.clear();
+		_routeQueued = true;
+		_townTripStarted = now;
 		_prepared = false;
 		// Errands like a real player returning to town: visit nearby Merchant/Grocer/Blacksmith, Warehouse, Class Master / Guide.
-		if (!queueTownNpcErrand(PhantomWorld.Poi.SHOP))
+		final boolean npcTrade = npcTrade();
+		final boolean warehouse = Rnd.get(100) < (_persona.archetype() == PhantomPersona.Archetype.TRADER_CRAFTER ? 60 : 35);
+		if (npcTrade)
 		{
-			prepareInTown();
+			// Like a player: sell loot at the nearest merchant, warehouse, buy consumables/gear/books at the shops that sell them, learn at the trainer.
+			queueShoppingRoute(warehouse);
 		}
-		if (Rnd.get(100) < (_persona.archetype() == PhantomPersona.Archetype.TRADER_CRAFTER ? 60 : 35))
+		else
 		{
-			queueTownNpcErrand(PhantomWorld.Poi.WAREHOUSE);
+			if (!queueTownNpcErrand(PhantomWorld.Poi.SHOP))
+			{
+				prepareInTown();
+			}
+			if (warehouse)
+			{
+				queueTownNpcErrand(PhantomWorld.Poi.WAREHOUSE);
+			}
 		}
 		if (PhantomBuffEngine.getInstance().needsNewbieBuff(_player))
 		{
@@ -1368,13 +1387,117 @@ public class PhantomBrain
 		_errands.addLast(PhantomWorld.standNear(npc));
 		_errandKinds.addLast(kind);
 		_errandNpcs.addLast(npcObj);
+		_errandActions.addLast(0);
+		_errandNpcIds.addLast(npcObj == null ? 0 : npcObj.getId());
+	}
+	
+	private static boolean npcTrade()
+	{
+		return PhantomConfig.GEAR_NPC_TRADE_ENABLED && PhantomConfig.GEAR_PROGRESSION_ENABLED;
+	}
+	
+	/** Queue sell stop, optional warehouse right after it, buy stops and the class trainer. */
+	private void queueShoppingRoute(boolean warehouse)
+	{
+		final java.util.List<PhantomTownRoute.Stop> stops = PhantomTownRoute.plan(_player, PhantomGearProgression.plannedPurchases(_player), 3, 6000);
+		boolean wh = false;
+		for (PhantomTownRoute.Stop st : stops)
+		{
+			final PhantomNpcShops.SpawnPoint p = st.npc();
+			addErrand(new Location(p.x(), p.y(), p.z()), PhantomWorld.Poi.SHOP, null);
+			_errandActions.pollLast();
+			_errandNpcIds.pollLast();
+			_errandActions.addLast(st.action());
+			_errandNpcIds.addLast(p.npcId());
+			if (warehouse && !wh && (st.action() == PhantomTownRoute.SELL))
+			{
+				queueTownNpcErrand(PhantomWorld.Poi.WAREHOUSE);
+				wh = true;
+			}
+		}
+		if (warehouse && !wh)
+		{
+			queueTownNpcErrand(PhantomWorld.Poi.WAREHOUSE);
+		}
+	}
+	
+	/** At a shop or trainer the phantom walked to: trade only with that NPC, only while standing next to it. */
+	private void doShoppingStop(int action, int npcId)
+	{
+		if (action == PhantomTownRoute.TRAIN)
+		{
+			if (PhantomNpcShops.liveTrainer(_player, _player.getPlayerClass().getId()) != null)
+			{
+				// Books bought earlier at the shops are used here; a trainer that also sells books can sell the rest.
+				final org.l2jmobius.gameserver.entity.actor.instance.Merchant tm = PhantomNpcShops.liveMerchant(_player, npcId);
+				PhantomGearProgression.setCurrentMerchant(tm);
+				try
+				{
+					PhantomGear.learnSkills(_player);
+				}
+				finally
+				{
+					PhantomGearProgression.setCurrentMerchant(null);
+				}
+			}
+			return;
+		}
+		org.l2jmobius.gameserver.entity.actor.instance.Merchant m = PhantomNpcShops.liveMerchant(_player, npcId);
+		if ((m == null) && (action == PhantomTownRoute.SELL))
+		{
+			m = PhantomNpcShops.liveAnyMerchant(_player);
+		}
+		if (m == null)
+		{
+			return;
+		}
+		PhantomGearProgression.setCurrentMerchant(m);
+		try
+		{
+			if (action == PhantomTownRoute.SELL)
+			{
+				PhantomGear.sellLoot(_player, _merchant);
+			}
+			// Buy what this shop sells: consumables, gear, skill books, buff items.
+			if (PhantomConfig.LIFE_GOALS_ENABLED)
+			{
+				PhantomGear.restock(_player);
+				final PhantomLifeGoals.Goal goal = PhantomLifeGoals.getInstance().planWeapon(_player, System.currentTimeMillis());
+				if ((goal == null) || !goal.active())
+				{
+					PhantomGear.equipOwnedGoalWeapon(_player, goal);
+					PhantomGear.equipForLevel(_player, true);
+				}
+			}
+			else
+			{
+				PhantomGear.equipForLevel(_player, true);
+				PhantomGear.restock(_player);
+			}
+			PhantomSupplyManager.getInstance().ensureSuppliesAndEnableAutoShots(_player, true);
+			PhantomGearProgression.buyMissingBooks(_player);
+			PhantomBuffEngine.getInstance().buyBuffPotions(_player);
+			PhantomGearProgression.buySoloBuffItems(_player);
+			if (action == PhantomTownRoute.SELL)
+			{
+				// Replaced gear after equipping the new pieces.
+				PhantomGear.equipForLevel(_player, true);
+			}
+		}
+		finally
+		{
+			PhantomGearProgression.setCurrentMerchant(null);
+		}
 	}
 	
 	/** What a player does at the shop between hunts: sell, new class and skills, gear for the level, supplies. */
 	private void prepareInTown()
 	{
 		_prepared = true;
-		PhantomGear.sellLoot(_player, _merchant);
+		if (!npcTrade())
+		{
+			PhantomGear.sellLoot(_player, _merchant);
+		}
 		if (PhantomConfig.REAL_CLASS_QUESTS_ENABLED)
 		{
 			if (org.l2jmobius.gameserver.custom.phantom.world.PhantomClassQuestEngine.getInstance().needsClassQuest(_player))
@@ -1390,8 +1513,11 @@ public class PhantomBrain
 		{
 			PhantomGear.changeClassIfDue(_player);
 		}
-		PhantomGear.learnSkills(_player);
-		if (PhantomConfig.LIFE_GOALS_ENABLED)
+		if (!npcTrade())
+		{
+			PhantomGear.learnSkills(_player);
+		}
+		if (!npcTrade() && PhantomConfig.LIFE_GOALS_ENABLED)
 		{
 			PhantomGear.restock(_player);
 			final PhantomLifeGoals.Goal goal = PhantomLifeGoals.getInstance().planWeapon(_player, System.currentTimeMillis());
@@ -1402,15 +1528,26 @@ public class PhantomBrain
 			}
 			// While saving, keep the current kit instead of instantiating the sought weapon.
 		}
-		else
+		else if (!npcTrade())
 		{
 			PhantomGear.equipForLevel(_player, true);
 			PhantomGear.restock(_player);
 		}
-		PhantomSupplyManager.getInstance().ensureSuppliesAndEnableAutoShots(_player, true);
-		PhantomBuffEngine.getInstance().buyBuffPotions(_player);
+		if (!npcTrade())
+		{
+			PhantomSupplyManager.getInstance().ensureSuppliesAndEnableAutoShots(_player, true);
+			PhantomBuffEngine.getInstance().buyBuffPotions(_player);
+		}
 		PhantomCrafting.onTownVisit(_player);
-		PhantomGearProgression.buySoloBuffItems(_player);
+		if (!npcTrade())
+		{
+			PhantomGearProgression.buySoloBuffItems(_player);
+		}
+		else if (_townTripStarted > 0)
+		{
+			LOGGER.info("Phantom town trip " + _player.getName() + ": " + ((System.currentTimeMillis() - _townTripStarted) / 1000) + "s");
+			_townTripStarted = 0;
+		}
 		_player.setCurrentHpMp(_player.getMaxHp(), _player.getMaxMp());
 		_player.setCurrentCp(_player.getMaxCp());
 		_wantTown = false;
@@ -1442,11 +1579,18 @@ public class PhantomBrain
 			final PhantomWorld.Poi kind = _errandKinds.pollFirst();
 			_errands.pollFirst();
 			final Npc npcObj = _errandNpcs.pollFirst();
+			final Integer actionI = _errandActions.pollFirst();
+			final Integer npcIdI = _errandNpcIds.pollFirst();
+			final int action = actionI == null ? 0 : actionI;
 			if (npcObj != null)
 			{
 				faceCreature(npcObj);
 			}
-			if ((kind == PhantomWorld.Poi.SHOP) && !_prepared)
+			if (action != 0)
+			{
+				doShoppingStop(action, npcIdI == null ? 0 : npcIdI);
+			}
+			else if ((kind == PhantomWorld.Poi.SHOP) && !_prepared && !npcTrade())
 			{
 				prepareInTown();
 			}
@@ -1460,8 +1604,10 @@ public class PhantomBrain
 					buffs.requestNewbieSupport(_player, guide);
 				}
 			}
-			final long waitMin = kind == PhantomWorld.Poi.GATEKEEPER ? 3_000L : (PhantomConfig.TOWN_ERRAND_WAIT_MIN_SEC * 1000L);
-			final long waitMax = kind == PhantomWorld.Poi.GATEKEEPER ? 8_000L : (PhantomConfig.TOWN_ERRAND_WAIT_MAX_SEC * 1000L);
+			// Shopping stops are short (2-5s) so the whole town trip stays within about 3 minutes.
+				final boolean shortStop = (action != 0) || (npcTrade() && (kind != PhantomWorld.Poi.GATEKEEPER));
+		final long waitMin = kind == PhantomWorld.Poi.GATEKEEPER ? 3_000L : (shortStop ? 2_000L : (PhantomConfig.TOWN_ERRAND_WAIT_MIN_SEC * 1000L));
+			final long waitMax = kind == PhantomWorld.Poi.GATEKEEPER ? 8_000L : (shortStop ? 5_000L : (PhantomConfig.TOWN_ERRAND_WAIT_MAX_SEC * 1000L));
 			_errandWaitUntil = now + PhantomPersona.humanDelayMs(waitMin, waitMax);
 			return true;
 		}
@@ -1500,6 +1646,30 @@ public class PhantomBrain
 		{
 			thinkGatekeeper(now);
 			return;
+		}
+		// A fresh phantom starts in town without a town entry: do the shopping trip before the first hunt.
+		if (npcTrade() && !_routeQueued && !_walker.isActive())
+		{
+			_routeQueued = true;
+			_townTripStarted = now;
+			_prepared = false;
+			// Shopping first, then whatever was already queued (e.g. the newbie guide buff).
+			final java.util.List<Location> e0 = new java.util.ArrayList<>(_errands);
+			final java.util.List<PhantomWorld.Poi> k0 = new java.util.ArrayList<>(_errandKinds);
+			final java.util.List<Npc> n0 = new java.util.ArrayList<>(_errandNpcs);
+			final java.util.List<Integer> a0 = new java.util.ArrayList<>(_errandActions);
+			final java.util.List<Integer> i0 = new java.util.ArrayList<>(_errandNpcIds);
+			_errands.clear();
+			_errandKinds.clear();
+			_errandNpcs.clear();
+			_errandActions.clear();
+			_errandNpcIds.clear();
+			queueShoppingRoute(false);
+			_errands.addAll(e0);
+			_errandKinds.addAll(k0);
+			_errandNpcs.addAll(n0);
+			_errandActions.addAll(a0);
+			_errandNpcIds.addAll(i0);
 		}
 		if (doErrands(now))
 		{
