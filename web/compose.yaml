@@ -1,0 +1,63 @@
+services:
+  site:
+    build:
+      context: ..
+      dockerfile: web/Dockerfile
+    env_file: .env
+    environment:
+      REGISTRATION_BIND: 0.0.0.0
+      REGISTRATION_PORT: "8080"
+      REGISTRATION_ORIGIN: https://${SITE_DOMAIN:?Укажите SITE_DOMAIN}
+      REGISTRATION_TRUSTED_PROXY: 172.30.90.2
+      GM_CREDENTIALS_FILE: /run/l2dex/gm-users
+      GM_ITEM_LOG_DIR: /app/item-log
+    extra_hosts:
+      - host.docker.internal:host-gateway
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    volumes:
+      - account_events:/app/events
+      - type: bind
+        source: ${GM_USERS_FILE:-./gm-users.example}
+        target: /run/l2dex/gm-users
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${GM_GAME_LOG_PATH:-./gm-empty-log}
+        target: /app/item-log
+        read_only: true
+        bind:
+          create_host_path: false
+    networks:
+      - site
+  proxy:
+    image: caddy:2-alpine
+    environment:
+      SITE_DOMAIN: ${SITE_DOMAIN:?Укажите SITE_DOMAIN}
+    ports:
+      - "80:80"
+      - "443:443"
+    restart: unless-stopped
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - certificates:/data
+      - proxy_config:/config
+    networks:
+      site:
+        ipv4_address: 172.30.90.2
+
+networks:
+  site:
+    ipam:
+      config:
+        - subnet: 172.30.90.0/28
+volumes:
+  certificates:
+  proxy_config:
+  account_events:
+    name: l2dex_account_events

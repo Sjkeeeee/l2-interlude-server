@@ -1,0 +1,2 @@
+# TSV: логин, роль GM, соль hex, хеш PBKDF2 hex, ключ TOTP hex
+# Добавьте строку командой python create_gm_user.py /путь/вне/репозитория логин
