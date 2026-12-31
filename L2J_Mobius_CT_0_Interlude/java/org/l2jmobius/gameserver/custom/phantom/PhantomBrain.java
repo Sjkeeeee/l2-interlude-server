@@ -1410,6 +1410,7 @@ public class PhantomBrain
 		PhantomSupplyManager.getInstance().ensureSuppliesAndEnableAutoShots(_player, true);
 		PhantomBuffEngine.getInstance().buyBuffPotions(_player);
 		PhantomCrafting.onTownVisit(_player);
+		PhantomGearProgression.buySoloBuffItems(_player);
 		_player.setCurrentHpMp(_player.getMaxHp(), _player.getMaxMp());
 		_player.setCurrentCp(_player.getMaxCp());
 		_wantTown = false;
@@ -1638,6 +1639,8 @@ public class PhantomBrain
 	
 	private boolean goFarm(long now)
 	{
+		// Minimum kit gate (Dot min kit): restock first; if broke, take a cheaper spot. Never stay idle in town.
+		final boolean cheaperSpot = PhantomGearProgression.checkKitBeforeFarm(_player) == PhantomGearProgression.KitDecision.CHEAPER_SPOT;
 		// A new trip starts after leaving a knowledge-base dungeon.
 		if (_endgameDungeon != null)
 		{
@@ -1696,6 +1699,14 @@ public class PhantomBrain
 				}
 			}
 			PhantomSpots.Spot preferred = PhantomSpotIntelligence.getInstance().selectBestSpot(_player.getObjectId(), level, candidates, now);
+			if (cheaperSpot)
+			{
+				final PhantomSpots.Spot cheaper = PhantomGearProgression.cheaperSpot(_player, candidates);
+				if (cheaper != null)
+				{
+					preferred = cheaper;
+				}
+			}
 			if (PhantomConfig.PEER_LEARNING_TRIALS_ENABLED && (preferred != null))
 			{
 				final var decision = PhantomPeerLearning.getInstance().compare(_player.getObjectId(), peerContext(_player), preferred.key(),

@@ -245,6 +245,11 @@ public final class PhantomGear
 	/** Learn every skill available for the level (as if bought at the trainer). */
 	public static void learnSkills(Player player)
 	{
+		if (PhantomGearProgression.skillLearningEnabled())
+		{
+			PhantomGearProgression.learnSkills(player);
+			return;
+		}
 		player.giveAvailableSkills(false, true, true);
 	}
 	
@@ -277,6 +282,10 @@ public final class PhantomGear
 	 */
 	public static boolean equipForLevel(Player player, boolean pay)
 	{
+		if (pay && PhantomGearProgression.gearEnabled())
+		{
+			return PhantomGearProgression.upgradeGear(player, true);
+		}
 		// Items above the grade of the server stage are never bought or worn.
 		final int[] band = java.util.Arrays.stream(PhantomConfig.gearFor(kind(player), player.getLevel())).filter(id -> !org.l2jmobius.gameserver.custom.stage.ServerStage.isItemLocked(id)).toArray();
 		if (band.length == 0)
@@ -405,6 +414,11 @@ public final class PhantomGear
 	/** Potions, escape scrolls, shots and arrows, bought in town with adena. Shots are put on auto use. */
 	public static void restock(Player player)
 	{
+		if (PhantomGearProgression.consumablesEnabled())
+		{
+			PhantomGearProgression.restock(player);
+			return;
+		}
 		final int grade = gradeIndex(player);
 		final boolean mystic = player.getPlayerClass().isMage();
 		// Potions and escape scrolls first (they matter most), then shots and arrows.
