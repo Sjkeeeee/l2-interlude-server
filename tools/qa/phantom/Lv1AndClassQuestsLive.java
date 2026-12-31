@@ -498,7 +498,8 @@ public final class Lv1AndClassQuestsLive
 		for (PhantomBrain b : brains)
 		{
 			if ((b != null) && (b.getPlayer() != null) && !b.getPlayer().isDead() && (b.getPlayer().getLevel() < 20)
-					&& !org.l2jmobius.gameserver.custom.phantom.PhantomBuffEngine.isCompanion(b.getPlayer()))
+					&& !org.l2jmobius.gameserver.custom.phantom.PhantomBuffEngine.isCompanion(b.getPlayer())
+					&& !b.isFollowing())
 			{
 				target = b;
 				break;

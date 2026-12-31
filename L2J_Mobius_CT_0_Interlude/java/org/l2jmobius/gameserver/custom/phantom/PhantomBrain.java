@@ -1554,6 +1554,14 @@ public class PhantomBrain
 				{
 					nb.requestNewbieSupport(_player, guide);
 				}
+				else if (!_player.isInCombat() && (nb.findNearbyGuide(_player, 4000) != null))
+				{
+					// Guide is in this town but not next to us: walk over to it (a follower whose leader idles never gets buffs otherwise).
+					if (visitNewbieGuideForBuffs(now))
+					{
+						return;
+					}
+				}
 			}
 			nb.maintainSelfBuffs(_player);
 		}
