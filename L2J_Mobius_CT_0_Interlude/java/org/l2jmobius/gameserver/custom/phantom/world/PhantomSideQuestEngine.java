@@ -271,6 +271,52 @@ public final class PhantomSideQuestEngine
 		return true;
 	}
 	
+	private final Map<Integer, Long> _couponRetryAfter = new ConcurrentHashMap<>();
+
+	/** Start a trip to collect and exchange weapon coupons. Class quests have priority. */
+	public boolean startWeaponCouponsIfDue(PhantomBrain brain, long now)
+	{
+		if ((brain == null) || (!PhantomConfig.NEWBIE_COUPONS_ENABLED && !PhantomConfig.SHADOW_WEAPONS_ENABLED))
+		{
+			return false;
+		}
+		final Player player = brain.getPlayer();
+		if ((player == null) || player.isDead() || _activeTasks.containsKey(player.getObjectId()))
+		{
+			return false;
+		}
+		final Long retry = _couponRetryAfter.get(player.getObjectId());
+		if ((retry != null) && (now < retry))
+		{
+			return false;
+		}
+		if (PhantomClassQuestEngine.getInstance().needsClassQuest(player) || PhantomClassQuestEngine.getInstance().hasActiveTask(player.getObjectId()))
+		{
+			return false;
+		}
+		final PhantomWeaponCoupons.Exchange ex = PhantomWeaponCoupons.pending(player);
+		if (ex == null)
+		{
+			return false;
+		}
+		final Npc npc = PhantomWeaponCoupons.findNpc(player, ex);
+		if (npc == null)
+		{
+			_couponRetryAfter.put(player.getObjectId(), now + 5 * 60_000L);
+			return false;
+		}
+		final SideQuestTask task = new SideQuestTask(ex, npc, now);
+		_activeTasks.put(player.getObjectId(), task);
+		if (!brain.offerTask(task))
+		{
+			_activeTasks.remove(player.getObjectId());
+			_couponRetryAfter.put(player.getObjectId(), now + 30_000L);
+			return false;
+		}
+		LOGGER.info("Phantoms: " + player.getName() + " going to NPC " + npc.getId() + " for weapon coupon " + ex.coupon() + ".");
+		return true;
+	}
+
 	public boolean hasActiveTask(int objectId)
 	{
 		return _activeTasks.containsKey(objectId);
@@ -440,6 +486,93 @@ public final class PhantomSideQuestEngine
 			_lastProgressMs = now;
 		}
 		
+		private boolean _couponErrand;
+		private PhantomWeaponCoupons.Exchange _coupon;
+		private Npc _couponNpc;
+		private double _couponBestDist = Double.MAX_VALUE;
+
+		SideQuestTask(PhantomWeaponCoupons.Exchange ex, Npc npc, long now)
+		{
+			this((SideQuestDef) null, now);
+			_couponErrand = true;
+			_coupon = ex;
+			_couponNpc = npc;
+		}
+
+		private boolean couponTimeout(Player player, long now)
+		{
+			if ((now - _lastProgressMs) <= NO_PROGRESS_MS)
+			{
+				return true;
+			}
+			_couponRetryAfter.put(player.getObjectId(), now + RETRY_AFTER_GIVE_UP_MS);
+			LOGGER.info("Phantoms: " + player.getName() + " could not finish weapon coupon exchange; retrying later.");
+			return false;
+		}
+
+		private boolean thinkCoupons(Player player, long now)
+		{
+			final PhantomWeaponCoupons.Exchange ex = PhantomWeaponCoupons.pending(player);
+			if (ex == null)
+			{
+				return false;
+			}
+			if ((ex != _coupon) || (_couponNpc == null) || _couponNpc.isDead() || !_couponNpc.isSpawned() || !PhantomWeaponCoupons.npcAllowed(ex, _couponNpc.getId()))
+			{
+				if (ex != _coupon)
+				{
+					_lastProgressMs = now;
+				}
+				_coupon = ex;
+				_couponNpc = PhantomWeaponCoupons.findNpc(player, ex);
+				_couponBestDist = Double.MAX_VALUE;
+				_walker.clear();
+				_walkDest = null;
+				if (_couponNpc == null)
+				{
+					_couponRetryAfter.put(player.getObjectId(), now + 5 * 60_000L);
+					return false;
+				}
+			}
+			final Npc npc = _couponNpc;
+			final double dist = player.calculateDistance2D(npc);
+			if (dist < (_couponBestDist - 300))
+			{
+				_couponBestDist = dist;
+				_lastProgressMs = now;
+			}
+			if ((dist > NPC_INTERACT_DIST) || (Math.abs(player.getZ() - npc.getZ()) > 200))
+			{
+				travelTo(player, PhantomWorld.standNear(npc.getLocation()), false, now);
+				return couponTimeout(player, now);
+			}
+			_walker.clear();
+			face(player, npc);
+			if (player.isSitting())
+			{
+				player.standUp();
+				return couponTimeout(player, now);
+			}
+			if (!npc.canInteract(player))
+			{
+				// A big height difference should not hold the phantom: step closer.
+				if (dist > 60)
+				{
+					travelTo(player, npc.getLocation(), false, now);
+				}
+				return couponTimeout(player, now);
+			}
+			if (!PhantomWeaponCoupons.visit(player, npc, ex))
+			{
+				_couponRetryAfter.put(player.getObjectId(), now + RETRY_AFTER_GIVE_UP_MS);
+				LOGGER.info("Phantoms: " + player.getName() + " did not exchange weapon coupon " + ex.coupon() + " at NPC " + npc.getId() + "; retrying later.");
+				return false;
+			}
+			_lastProgressMs = now;
+			// Continue with another coupon (for example traveller and shadow coupons after the first transfer).
+			return PhantomWeaponCoupons.pending(player) != null;
+		}
+
 		@Override
 		public boolean survivesDeath()
 		{
@@ -449,7 +582,7 @@ public final class PhantomSideQuestEngine
 		@Override
 		public String name()
 		{
-			return "side_quest:" + _def.questName();
+			return _couponErrand ? "weapon_coupons" : "side_quest:" + _def.questName();
 		}
 		
 		@Override
@@ -471,7 +604,7 @@ public final class PhantomSideQuestEngine
 				_currentTarget = null;
 				return true;
 			}
-			if (!PhantomSideQuestData.enabled(_def))
+			if (_couponErrand ? !PhantomWeaponCoupons.enabled(_coupon) : !PhantomSideQuestData.enabled(_def))
 			{
 				return false;
 			}
@@ -500,6 +633,10 @@ public final class PhantomSideQuestEngine
 				}
 			}
 			
+			if (_couponErrand)
+			{
+				return thinkCoupons(player, now);
+			}
 			final Quest quest = quest(_def);
 			if (quest == null)
 			{
@@ -670,6 +807,12 @@ public final class PhantomSideQuestEngine
 				// lv6 quests stay started after a turn-in; lv9-12 quests exit as completed.
 				if ((after != null) && after.isCompleted())
 				{
+					if (_def.kind() == Kind.ADENA_ONCE)
+					{
+						adenaTurnIns.incrementAndGet();
+						adenaEarned.addAndGet(player.getAdena() - adenaBefore);
+						LOGGER.info("Phantoms: " + player.getName() + " turned in " + _def.questName() + " for " + (player.getAdena() - adenaBefore) + " adena.");
+					}
 					finishShotQuest(player);
 					return nextShotQuestOrEnd(player, now);
 				}
@@ -948,7 +1091,7 @@ public final class PhantomSideQuestEngine
 			{
 				_activeTasks.remove(p.getObjectId());
 				restoreWeapon(p);
-				if ((_def.kind() == Kind.ADENA) && !PhantomClassQuestEngine.getInstance().needsClassQuest(p))
+				if (!_couponErrand && (_def.kind() == Kind.ADENA) && !PhantomClassQuestEngine.getInstance().needsClassQuest(p))
 				{
 					// Session over (turn-in budget, level out of window, gave up): cooldown starts now.
 					p.getVariables().set(VAR_ADENA_ACTIVE, false);

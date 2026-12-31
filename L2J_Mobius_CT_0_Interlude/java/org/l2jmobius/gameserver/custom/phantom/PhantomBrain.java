@@ -796,6 +796,9 @@ public class PhantomBrain
 		_nextThink = now + delay + PhantomTuringGuard.getInstance().recordDecisionAndDesyncMs(now);
 	}
 	
+	private long _nextShadowWeaponCheck;
+	private long _nextWeaponCouponCheck;
+
 	private void think(long now)
 	{
 		if (_player.isTeleporting())
@@ -809,7 +812,13 @@ public class PhantomBrain
 			thinkDead(now);
 			return;
 		}
-		
+
+		if (PhantomConfig.SHADOW_WEAPONS_ENABLED && (now >= _nextShadowWeaponCheck))
+		{
+			_nextShadowWeaponCheck = now + 3000L;
+			org.l2jmobius.gameserver.custom.phantom.world.PhantomWeaponCoupons.maintain(_player);
+		}
+
 		final int level = _player.getLevel();
 		if (level != _lastLevel)
 		{
@@ -1424,6 +1433,11 @@ public class PhantomBrain
 				return true;
 			}
 		}
+		// Weapon coupons are independent of side quests; class quests still go first.
+		if (org.l2jmobius.gameserver.custom.phantom.world.PhantomSideQuestEngine.getInstance().startWeaponCouponsIfDue(this, now))
+		{
+			return true;
+		}
 		// Side quests (newbie shot quests at lv6/lv9-12, village adena quests from lv21) only when no class quest is pending.
 		if (PhantomConfig.SIDE_QUESTS_ENABLED && !org.l2jmobius.gameserver.custom.phantom.world.PhantomClassQuestEngine.getInstance().needsClassQuest(_player))
 		{
@@ -1922,6 +1936,14 @@ public class PhantomBrain
 			return;
 		}
 		
+		if ((attacker == null) && !_player.isInCombat() && (now >= _nextWeaponCouponCheck))
+		{
+			_nextWeaponCouponCheck = now + 30_000L;
+			if (org.l2jmobius.gameserver.custom.phantom.world.PhantomSideQuestEngine.getInstance().startWeaponCouponsIfDue(this, now))
+			{
+				return;
+			}
+		}
 		final boolean holdLimitHeal = PhantomTrainFarmer.getInstance().shouldHoldHealForLimitPrep(_player);
 		final double hp = _player.getCurrentHp() / _player.getMaxHp();
 		if (!holdLimitHeal && ((hp * 100) < PhantomConfig.POTION_HP_PERCENT))

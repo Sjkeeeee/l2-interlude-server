@@ -253,10 +253,19 @@ public final class PhantomConfig
 	public static int SIDE_QUEST_ADENA_TURNINS_PER_SESSION = 3;
 	public static int SIDE_QUEST_ADENA_COOLDOWN_MIN = 20;
 	
+	public static boolean NEWBIE_COUPONS_ENABLED = true;
+	public static boolean SHADOW_WEAPONS_ENABLED = true;
+
+	/** Q317 and Q324 are optional fallbacks; both races already have their lv21 one-time adena quest. */
+	public static boolean sideQuestDefault(int questId)
+	{
+		return (questId != 317) && (questId != 324);
+	}
+	
 	public static boolean sideQuestEnabled(int questId)
 	{
 		final Boolean b = SIDE_QUEST_TOGGLES.get(questId);
-		return (b == null) || b.booleanValue();
+		return (b == null) ? sideQuestDefault(questId) : b.booleanValue();
 	}
 	
 	// Phase 7: Action-driven chat, live /trade negotiation & 3D spatial choreography.
@@ -600,10 +609,12 @@ public final class PhantomConfig
 		POPULATION_PRESET = c.getString("PopulationPreset", "starter").trim().toLowerCase();
 		REAL_CLASS_QUESTS_ENABLED = c.getBoolean("RealClassQuestsEnabled", true);
 		SIDE_QUESTS_ENABLED = c.getBoolean("SideQuestsEnabled", true);
+		NEWBIE_COUPONS_ENABLED = c.getBoolean("NewbieCouponsEnabled", true);
+		SHADOW_WEAPONS_ENABLED = c.getBoolean("ShadowWeaponsEnabled", true);
 		SIDE_QUEST_TOGGLES.clear();
-		for (int qid : new int[] { 257, 260, 265, 273, 293, 101, 102, 103, 104, 105, 106, 107, 108, 317, 324 })
+		for (int qid : new int[] { 257, 260, 265, 273, 293, 101, 102, 103, 104, 105, 106, 107, 108, 164, 170, 317, 324 })
 		{
-			SIDE_QUEST_TOGGLES.put(qid, c.getBoolean("SideQuest" + qid + "Enabled", true));
+			SIDE_QUEST_TOGGLES.put(qid, c.getBoolean("SideQuest" + qid + "Enabled", sideQuestDefault(qid)));
 		}
 		SIDE_QUEST_ADENA_MIN_LEVEL = c.getInt("SideQuestAdenaMinLevel", 21);
 		SIDE_QUEST_ADENA_MAX_LEVEL = c.getInt("SideQuestAdenaMaxLevel", 30);

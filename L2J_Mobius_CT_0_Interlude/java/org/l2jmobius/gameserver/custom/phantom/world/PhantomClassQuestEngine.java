@@ -276,6 +276,12 @@ public final class PhantomClassQuestEngine
 			+ " gkFees=" + gkFeesPaid.get() + "]";
 	}
 	
+	/** Fix the next class plan before choosing a coupon weapon, so the weapon and the later transfer agree. */
+	void savePlanForWeapon(Player player)
+	{
+		resolvePlanForPlayer(player, true);
+	}
+
 	private TransferPlan resolvePlanForPlayer(Player player, boolean persist)
 	{
 		final int savedId = player.getVariables().getInt(TARGET_CLASS_VAR, -1);

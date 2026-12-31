@@ -284,11 +284,17 @@ public final class PhantomGear
 			return false;
 		}
 		final Set<Integer> wanted = new HashSet<>();
+		final Set<Integer> preserved = new HashSet<>();
 		final List<Integer> missing = new ArrayList<>();
 		long cost = 0;
 		for (int id : band)
 		{
 			wanted.add(id);
+			if (org.l2jmobius.gameserver.custom.phantom.world.PhantomWeaponCoupons.keepCurrentWeapon(player, id))
+			{
+				preserved.add(id);
+				continue;
+			}
 			final Item item = player.getInventory().getItemByItemId(id);
 			if ((item == null) || !item.isEquipped())
 			{
@@ -315,6 +321,10 @@ public final class PhantomGear
 		boolean changed = false;
 		for (int id : band)
 		{
+			if (preserved.contains(id))
+			{
+				continue;
+			}
 			Item item = player.getInventory().getItemByItemId(id);
 			if ((item != null) && item.isEquipped())
 			{
@@ -336,7 +346,7 @@ public final class PhantomGear
 			// Old gear that is no longer worn is sold to an NPC.
 			for (Item item : new ArrayList<>(player.getInventory().getItems()))
 			{
-				if (item.isEquipable() && !item.isEquipped() && !wanted.contains(item.getId()) && !item.isStackable())
+				if (item.isEquipable() && !item.isEquipped() && !wanted.contains(item.getId()) && !item.isStackable() && !org.l2jmobius.gameserver.custom.phantom.world.PhantomWeaponCoupons.protect(player, item))
 				{
 					final long gain = item.getReferencePrice() / 2;
 					player.getInventory().destroyItem(ItemProcessType.SELL, item, player, null);
@@ -468,7 +478,7 @@ public final class PhantomGear
 		int sold = 0;
 		for (Item item : new ArrayList<>(player.getInventory().getItems()))
 		{
-			if (item.isEquipped() || keep.contains(item.getId()) || item.isQuestItem() || (keepMaterials && (PhantomEconomy.category(item.getId()) != PhantomEconomy.Category.OTHER)))
+			if (item.isEquipped() || keep.contains(item.getId()) || item.isQuestItem() || org.l2jmobius.gameserver.custom.phantom.world.PhantomWeaponCoupons.protect(player, item) || (keepMaterials && (PhantomEconomy.category(item.getId()) != PhantomEconomy.Category.OTHER)))
 			{
 				continue; // store stock: materials and gear
 			}
@@ -498,6 +508,36 @@ public final class PhantomGear
 		{
 			player.getInventory().equipItem(item);
 			player.broadcastUserInfo();
+		}
+	}
+
+	public static int weaponGrade(Object itemOrTemplate)
+	{
+		final org.l2jmobius.gameserver.entity.item.ItemTemplate t = (itemOrTemplate instanceof Item it) ? it.getTemplate() : (org.l2jmobius.gameserver.entity.item.ItemTemplate) itemOrTemplate;
+		return gradeOf(t.getCrystalType());
+	}
+
+	/** After changing weapons, use the shots and arrows already owned for the new weapon. */
+	public static void refreshWeaponAmmo(Player player)
+	{
+		final int grade = gradeIndex(player);
+		if (PhantomConfig.USE_SHOTS)
+		{
+			player.getAutoSoulShot().clear();
+			final Item shot = player.getInventory().getItemByItemId(player.getPlayerClass().isMage() ? BLESSED_SPIRITSHOTS[grade] : SOULSHOTS[grade]);
+			if (shot != null)
+			{
+				player.addAutoSoulShot(shot.getId());
+			}
+		}
+		final Weapon weapon = player.getActiveWeaponItem();
+		if ((weapon != null) && (weapon.getItemType() == WeaponType.BOW))
+		{
+			final Item arrows = player.getInventory().getItemByItemId(ARROWS[grade]);
+			if ((arrows != null) && !arrows.isEquipped())
+			{
+				player.getInventory().equipItem(arrows);
+			}
 		}
 	}
 

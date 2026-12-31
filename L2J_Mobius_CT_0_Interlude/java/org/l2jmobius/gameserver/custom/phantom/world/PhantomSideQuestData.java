@@ -35,7 +35,8 @@ public final class PhantomSideQuestData
 	{
 		SHOTS_LV6,
 		SHOTS_LV10,
-		ADENA
+		ADENA,
+		ADENA_ONCE
 	}
 	
 	/**
@@ -164,6 +165,14 @@ public final class PhantomSideQuestData
 			T(1, 30132), T(2, 30144), K(3, 20455, 20517, 20518), T(4, 30144), T(5, 30132), K(6, 20015, 20020), T(7, 30132), T(8, 30307),
 		});
 		
+		// ---- one-time lv21 adena quests: kill one named quest monster and return its drop.
+		def(new SideQuestDef(164, "Q00164_BloodFiend", Kind.ADENA_ONCE, 30149, 21, Integer.MAX_VALUE, null, false, false, new int[] { 30149 }, new int[] { 27021 }, NONE, new int[0]), new QuestStep[] {
+			K(1, 27021), T(2, 30149),
+		});
+		def(new SideQuestDef(170, "Q00170_DangerousSeduction", Kind.ADENA_ONCE, 30305, 21, Integer.MAX_VALUE, Race.DARK_ELF, false, false, new int[] { 30305 }, new int[] { 27022 }, NONE, new int[0]), new QuestStep[] {
+			K(1, 27022), T(2, 30305),
+		});
+
 		// ---- repeatable village adena quests (script minimum lv18)
 		// Q00324 Sweetest Venom: Astaron 30351, Dark Elf Village; 10 poison sacs (1077) from Prowlers/Poison Spiders/Arachnid Trackers -> cond 2 -> 5810 adena, quest exits repeatable.
 		def(new SideQuestDef(324, "Q00324_SweetestVenom", Kind.ADENA, 30351, 18, ADENA_MAX_LEVEL, null, false, false, new int[] { 30351 }, new int[] { 20034, 20038, 20043 }, NONE, new int[0]), new QuestStep[] {
@@ -225,6 +234,10 @@ public final class PhantomSideQuestData
 		{
 			return false;
 		}
+		if ((d.questId() == 164) && (race == Race.DARK_ELF)) // Creamees refuses Dark Elves.
+		{
+			return false;
+		}
 		if (d.mageOnly() && !pc.isMage())
 		{
 			return false;
@@ -280,6 +293,14 @@ public final class PhantomSideQuestData
 				{
 					return d.questId();
 				}
+			}
+		}
+		// One-time lv21 bounty: do it as soon as the level is reached, regardless of current adena.
+		for (SideQuestDef d : DEFS)
+		{
+			if ((d.kind() == Kind.ADENA_ONCE) && enabled(d) && !done.contains(d.questId()) && eligible(d, race, pc, level, false))
+			{
+				return d.questId();
 			}
 		}
 		if (adenaSessionAllowed)
