@@ -90,6 +90,12 @@ public final class PhantomBuffGateRegressionTest
 		check("companion reunite implemented", read(base + "PhantomBuffEngine.java").contains("COMPANION_REUNITES.incrementAndGet()"));
 		check("random groups skip companion-bound phantoms", read(base + "PhantomParty.java").contains("boundToCompanion"));
 
+		
+		final String rec = read("L2J_Mobius_CT_0_Interlude/java/org/l2jmobius/gameserver/custom/phantom/social/PhantomPartyRecruiter.java");
+		check("levelling LFP counts phantoms already in the leader party (paired buffer)", rec.contains("Levelling LFP: phantoms that are already in the leader's real party"));
+		check("levelling LFP party sync only when leader leads the party", rec.contains("(s.getGoal() == RecruitmentGoal.LEVELING) && (party != null) && (leader != null) && party.isLeader(leader)"));
+		check("levelling LFP party sync skips members already in session", rec.contains("s.hasMember(m.getObjectId())"));
+
 		System.out.println("PhantomBuffGateRegressionTest: passed=" + passed + " failed=" + failed);
 		System.exit(failed == 0 ? 0 : 1);
 	}

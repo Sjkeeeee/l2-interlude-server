@@ -1000,6 +1000,28 @@ public final class PhantomPartyRecruiter
 				s.removeMemberInternal(memberId);
 			}
 		}
+		// Levelling LFP: phantoms that are already in the leader's real party (e.g. a buffer paired by the buff engine,
+		// which makes them no longer "free" for recruitment) count as session members, so the session can launch.
+		if ((s.getGoal() == RecruitmentGoal.LEVELING) && (party != null) && (leader != null) && party.isLeader(leader))
+		{
+			for (Player m : party.getMembers())
+			{
+				if ((m == null) || (m == leader) || !m.isOnline() || m.isDead() || !PhantomManager.isPhantom(m) || s.hasMember(m.getObjectId()))
+				{
+					continue;
+				}
+				PartyRole role = classifyRole(m.getPlayerClass(), s.getGoal());
+				if ((role == PartyRole.BUFFER) && !((PhantomBuffEngine.isBufferClass(m.getPlayerClass())) && (m.getLevel() >= 20)))
+				{
+					role = PartyRole.DD;
+				}
+				if (role != PartyRole.BUFFER)
+				{
+					role = PartyRole.DD;
+				}
+				s.addMemberInternal(m.getObjectId(), role, false);
+			}
+		}
 	}
 	
 	/** Periodic supervisor tick wired into {@link PhantomManager}. */
