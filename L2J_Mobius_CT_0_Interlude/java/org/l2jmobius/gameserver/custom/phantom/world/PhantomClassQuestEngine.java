@@ -1176,6 +1176,13 @@ public final class PhantomClassQuestEngine
 					if ((block == org.l2jmobius.gameserver.custom.phantom.PhantomBuffEngine.PullBlock.SHOTS) || (block == org.l2jmobius.gameserver.custom.phantom.PhantomBuffEngine.PullBlock.POTIONS))
 					{
 						org.l2jmobius.gameserver.custom.phantom.ai.PhantomSupplyManager.getInstance().ensureSuppliesAndEnableAutoShots(player, false);
+						if (buffs.checkBeforePull(player) != org.l2jmobius.gameserver.custom.phantom.PhantomBuffEngine.PullBlock.NONE)
+						{
+							// Out of shots/potions and out of adena, but carrying sellable loot (the gate only blocks when supplies are
+							// affordable OR loot can be sold). A player sells the loot and buys supplies; do the same instead of waiting forever.
+							org.l2jmobius.gameserver.custom.phantom.PhantomGear.sellLoot(player, false);
+							org.l2jmobius.gameserver.custom.phantom.ai.PhantomSupplyManager.getInstance().ensureSuppliesAndEnableAutoShots(player, false);
+						}
 					}
 					if (buffs.checkBeforePull(player) != org.l2jmobius.gameserver.custom.phantom.PhantomBuffEngine.PullBlock.NONE)
 					{
