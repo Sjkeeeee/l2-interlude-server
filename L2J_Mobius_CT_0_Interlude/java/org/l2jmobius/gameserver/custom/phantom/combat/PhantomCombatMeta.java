@@ -448,6 +448,14 @@ public final class PhantomCombatMeta
 		return 0;
 	}
 	
+	/** Qualitative Olympiad hint for this opponent; does not register phantoms for the Olympiad or change combat rules. */
+	public org.l2jmobius.gameserver.custom.phantom.PhantomEndgameKb.Matchup getOlympiadMatchup(PlayerClass own, PlayerClass opponent)
+	{
+		final org.l2jmobius.gameserver.custom.phantom.PhantomEndgameKb kb = org.l2jmobius.gameserver.custom.phantom.PhantomEndgameKb.getInstance();
+		kb.ensureLoaded();
+		return kb.matchup(own, opponent);
+	}
+
 	public List<SpotMeta> getAllSpotsMeta()
 	{
 		ensureLoaded();

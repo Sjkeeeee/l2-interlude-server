@@ -1,0 +1,177 @@
+Раздел,Объект / локация,Уровень / период,Правило / действие,Выгода / награда,Риск / оговорка,Статус,Источники,source_urls
+Цикл,Seven Signs — соревнование,Неделя 1,Регистрация Priest of Dawn/Dusk → одна печать → сбор/сдача камней → Festival.,Очки фракции + доступ.,Одна сторона/печать на цикл; не менять в течение цикла.,C6 + native,"1. legacy-lineage2.com: sevensigns_1.html
+2. L2Dex: SevenSigns.java","https://legacy-lineage2.com/Knowledge/sevensigns_1.html
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/java/org/l2jmobius/gameserver/mechanics/sevensigns/SevenSigns.java"
+Цикл,L2Dex расписание,"Пн, 18:00 серверное",15 мин инициализации; соревнование до следующего Пн 18:00; 15 мин подсчёта; действие печатей с 18:15 до следующего Пн 18:00.,Планировать заранее.,Часовой пояс сервера ?.,Native 627e8c50,1. L2Dex: SevenSigns.java,https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/java/org/l2jmobius/gameserver/mechanics/sevensigns/SevenSigns.java
+Регистрация,Dawn,После 1-й профы,"Priest of Dawn; после второй профы владелец замка/член клана-владельца — без платы, прочие сертификат либо 50000 аден.",Возможность участвовать в Dawn.,"В L2Dex проверяется свой клан, не весь альянс.",C6 + native,"1. legacy-lineage2.com: sevensigns_1.html
+2. L2Dex: SignsPriest.java","https://legacy-lineage2.com/Knowledge/sevensigns_1.html
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/java/org/l2jmobius/gameserver/entity/actor/instance/SignsPriest.java"
+Регистрация,Dusk,После 1-й профы,"Priest of Dusk, игроки без замка бесплатно.",Бесплатная регистрация.,L2Dex не допускает клан-владельца замка; правила до второй профы отличаются в старых гайдах.,C6 + native,"1. legacy-lineage2.com: sevensigns_1.html
+2. L2Dex: SignsPriest.java","https://legacy-lineage2.com/Knowledge/sevensigns_1.html
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/java/org/l2jmobius/gameserver/entity/actor/instance/SignsPriest.java"
+Регистрация,Certificate of Approval 6388,Неделя соревнования,Лорд замка до 300 сертификатов за цикл; при наличии вступление Dawn без взноса.,Экономия 50000 аден.,L2Dex 1000 аден за сертификат; пакеты 10.,C6 + native,"1. legacy-lineage2.com: sevensigns_1.html
+2. L2Dex: SevenSigns.java","https://legacy-lineage2.com/Knowledge/sevensigns_1.html
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/java/org/l2jmobius/gameserver/mechanics/sevensigns/SevenSigns.java"
+Доступ,Катакомбы/некрополи,Неделя 1,Вход через Ziggurat для зарегистрированных обеих сторон.,"EXP/SP, камни, spoil.","StrictSevenSigns=True в L2Dex, без регистрации не допущен.",Native,"1. L2Dex: DungeonGatekeeper.java
+2. L2Dex: Feature.ini","https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/java/org/l2jmobius/gameserver/entity/actor/instance/DungeonGatekeeper.java
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/config/Feature.ini"
+Доступ,Катакомбы/некрополи,Неделя 2,"Проверить общую победу и владельца печати: Gnosis (каты), Avarice (некрополи).",Доступ победителей.,Проигравших обычно выводят; ничья обрабатывается отдельно; не путать право владения с доступом.,Native,"1. L2Dex: DungeonGatekeeper.java
+2. L2Dex: SevenSigns.java","https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/java/org/l2jmobius/gameserver/entity/actor/instance/DungeonGatekeeper.java
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/java/org/l2jmobius/gameserver/mechanics/sevensigns/SevenSigns.java"
+Камни,Blue Seal Stone 6360,Соревнование,Сдать Priest.,3 очка вклада и 3 AA за камень при победе в L2Dex.,"Старый официальный текст противоречив 1/3, код L2Dex 3.",Конфликт / native,"1. legacy-lineage2.com: sevensigns_1.html
+2. L2Dex: SevenSigns.java","https://legacy-lineage2.com/Knowledge/sevensigns_1.html
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/java/org/l2jmobius/gameserver/mechanics/sevensigns/SevenSigns.java"
+Камни,Green Seal Stone 6361,Соревнование,Сдать Priest.,5 очков вклада и 5 AA при победе.,Не путать зелёный камень с аденой.,C6 + native,"1. legacy-lineage2.com: sevensigns_1.html
+2. L2Dex: SevenSigns.java","https://legacy-lineage2.com/Knowledge/sevensigns_1.html
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/java/org/l2jmobius/gameserver/mechanics/sevensigns/SevenSigns.java"
+Камни,Red Seal Stone 6362,Соревнование,Сдать Priest.,10 очков вклада и 10 AA при победе.,Резерв камней для Festival.,C6 + native,"1. legacy-lineage2.com: sevensigns_1.html
+2. L2Dex: SevenSigns.java","https://legacy-lineage2.com/Knowledge/sevensigns_1.html
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/java/org/l2jmobius/gameserver/mechanics/sevensigns/SevenSigns.java"
+Подсчёт,Камни,Конец соревнования,"Округление 500 × вклад фракции / общий вклад. Если общий вклад 0, знаменатель1.",До 500 очков за камни.,Очки вклада не тот же итоговый счёт.,Native,1. L2Dex: SevenSigns.java,https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/java/org/l2jmobius/gameserver/mechanics/sevensigns/SevenSigns.java
+Подсчёт,Festival и победа,Конец соревнования,Доля камней + лучшие результаты по 5 категориям Festival.,До500 очков Festival.,Ничья отдельно; не считать Dawn победителем по умолчанию.,Native,"1. L2Dex: SevenSigns.java
+2. L2Dex: SevenSignsFestival.java","https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/java/org/l2jmobius/gameserver/mechanics/sevensigns/SevenSigns.java
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/java/org/l2jmobius/gameserver/mechanics/sevensigns/SevenSignsFestival.java"
+Печати,Захват и удержание,Конец соревнования,"Победителю для новой печати ≥35% голосов своих; для удержания прежней ≥10%. Native может оставить печать прежнему владельцу при его 10%, если противоположный победитель не набрал35%; при ничьей прежний владелец 10%.",Владение печатью и её бонусы.,Победа не даёт автоматически все печати; право входа проверять отдельно.,C6 + native,"1. legacy-lineage2.com: sevensigns_1.html
+2. L2Dex: SevenSigns.java","https://legacy-lineage2.com/Knowledge/sevensigns_1.html
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/java/org/l2jmobius/gameserver/mechanics/sevensigns/SevenSigns.java"
+Печати,Seal of Avarice,Неделя действия,"Доступ к 8 некрополям, Merchant of Mammon; возможности Disciples.",Товары Merchant; Lilith/Anakim при условиях.,"Нужна также общая победа, Mammon при соответствующей печати.",C6 + native,"1. legacy-lineage2.com: sevensigns_1.html
+2. L2Dex: SevenSigns.java","https://legacy-lineage2.com/Knowledge/sevensigns_1.html
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/java/org/l2jmobius/gameserver/mechanics/sevensigns/SevenSigns.java"
+Печати,Seal of Gnosis,Неделя действия,"6 катакомб, Blacksmith of Mammon; Orator of Revelations благословляет победителей, Preacher of Doom проклинает проигравших.","Обмен/улучшение D/C, распечатка, SA по таблицам.",Не путать Merchant с Blacksmith; цены multisell проверить.,C6,"1. legacy-lineage2.com: sevensigns_1.html
+2. la2wiki.com: seven-signs","https://legacy-lineage2.com/Knowledge/sevensigns_1.html
+https://la2wiki.com/interlude/guide/seven-signs"
+Печати,Strife: Dawn,Неделя действия,"Усиление укреплений, элитные наёмники, условия налогов.",Предел налога 25%; L2Dex gate/wall P.Def/M.Def ×1.1.,Проверять владение перед осадой.,C6 + конфиг,"1. legacy-lineage2.com: sevensigns_1.html
+2. L2Dex: Feature.ini","https://legacy-lineage2.com/Knowledge/sevensigns_1.html
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/config/Feature.ini"
+Печати,Strife: Dusk,Неделя действия,Ослабляет укрепления и ограничивает владельцев замков.,Предел налога5%; L2Dex gate/wall P.Def/M.Def ×0.8.,Не переносить параметры H5.,C6 + конфиг,"1. legacy-lineage2.com: sevensigns_1.html
+2. L2Dex: Feature.ini","https://legacy-lineage2.com/Knowledge/sevensigns_1.html
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/config/Feature.ini"
+Печати,Strife C6,Осада,"Если Dawn владеет печатью, Dusk запрещены Siege Golem, Wild Hog Cannon и Swoop Cannon.",Преимущество Dawn.,"Проверять фактическую печать, не только фракцию.",C6 patch,1. legacy-lineage2.com: interlude_14.html,https://www.legacy-lineage2.com/news/interlude_14.html
+Festival,Oracle и вход,Неделя 1,Priest → Oracle фракции; ≥5 зарегистрированных одной стороны; лидер платит камнями одного цвета.,Участие Festival of Darkness.,"Уровень всей пати в категории, реальные навыки, состав.",C6 + native,"1. legacy-lineage2.com: sevensigns_1.html
+2. L2Dex: FestivalGuide.java
+3. L2Dex: Feature.ini","https://legacy-lineage2.com/Knowledge/sevensigns_1.html
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/java/org/l2jmobius/gameserver/entity/actor/instance/FestivalGuide.java
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/config/Feature.ini"
+Festival,Категория I,≤31,Вход 900 Blue / 540 Green / 270 Red.,60 очков за лучший результат категории.,Вторичный гайд 520 Green; official и L2Dex 540.,C6 + native,"1. legacy-lineage2.com: sevensigns_1.html
+2. L2Dex: FestivalGuide.java
+3. L2Dex: SevenSignsFestival.java","https://legacy-lineage2.com/Knowledge/sevensigns_1.html
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/java/org/l2jmobius/gameserver/entity/actor/instance/FestivalGuide.java
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/java/org/l2jmobius/gameserver/mechanics/sevensigns/SevenSignsFestival.java"
+Festival,Категория II,≤42,Вход 1500 Blue / 900 Green / 450 Red.,70 очков.,"Взнос за пати, не каждого.",C6 + native,"1. legacy-lineage2.com: sevensigns_1.html
+2. L2Dex: FestivalGuide.java
+3. L2Dex: SevenSignsFestival.java","https://legacy-lineage2.com/Knowledge/sevensigns_1.html
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/java/org/l2jmobius/gameserver/entity/actor/instance/FestivalGuide.java
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/java/org/l2jmobius/gameserver/mechanics/sevensigns/SevenSignsFestival.java"
+Festival,Категория III,≤53,Вход 3000 Blue / 1800 Green / 900 Red.,100 очков.,Уровни всей пати.,C6 + native,"1. legacy-lineage2.com: sevensigns_1.html
+2. L2Dex: FestivalGuide.java
+3. L2Dex: SevenSignsFestival.java","https://legacy-lineage2.com/Knowledge/sevensigns_1.html
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/java/org/l2jmobius/gameserver/entity/actor/instance/FestivalGuide.java
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/java/org/l2jmobius/gameserver/mechanics/sevensigns/SevenSignsFestival.java"
+Festival,Категория IV,≤64,4500 Blue / 2700 Green / 1350 Red.,120 очков.,Уровни всей пати.,C6 + native,"1. legacy-lineage2.com: sevensigns_1.html
+2. L2Dex: FestivalGuide.java
+3. L2Dex: SevenSignsFestival.java","https://legacy-lineage2.com/Knowledge/sevensigns_1.html
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/java/org/l2jmobius/gameserver/entity/actor/instance/FestivalGuide.java
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/java/org/l2jmobius/gameserver/mechanics/sevensigns/SevenSignsFestival.java"
+Festival,Категория V,Без ограничения,6000 Blue / 3600 Green / 1800 Red.,150 очков.,Самая дорогая категория.,C6 + native,"1. legacy-lineage2.com: sevensigns_1.html
+2. L2Dex: FestivalGuide.java
+3. L2Dex: SevenSignsFestival.java","https://legacy-lineage2.com/Knowledge/sevensigns_1.html
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/java/org/l2jmobius/gameserver/entity/actor/instance/FestivalGuide.java
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/java/org/l2jmobius/gameserver/mechanics/sevensigns/SevenSignsFestival.java"
+Festival,Раунд L2Dex,"18 мин боя,38 мин цикл","20 мин ожидания +18 активности; волны 2/5/9/12 мин, сундуки15, конец18.",Предсказуемые волны для MP и AoE.,Некоторые гайды пишут о 20-мин цикле; не переносить в Native.,Native,"1. L2Dex: SevenSignsFestival.java
+2. L2Dex: Feature.ini","https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/java/org/l2jmobius/gameserver/mechanics/sevensigns/SevenSignsFestival.java
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/config/Feature.ini"
+Festival,Бой/восстановление,18 мин,Хилеры вне фокуса лучников; зона восстановления MP в центре; лидер может повысить сложность или вывести группу.,Blood Offerings за убийства.,Питомцы могут уменьшать получение по старому руководству; внешние бафы L2Dex ?.,C6 совет,"1. legacy-lineage2.com: sevensigns_1.html
+2. la2wiki.com: seven-signs","https://legacy-lineage2.com/Knowledge/sevensigns_1.html
+https://la2wiki.com/interlude/guide/seven-signs"
+Festival,Blood Offering 5901,После раунда,Лидер сдаёт Festival Guide; в L2Dex 1 Blood Offering =5 очков результата.,Таблица рекордов.,"Сдать сразу; official срок40 мин, точный отдельный таймер сдачи L2Dex ?.",C6 + native,"1. legacy-lineage2.com: sevensigns_1.html
+2. L2Dex: FestivalGuide.java","https://legacy-lineage2.com/Knowledge/sevensigns_1.html
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/java/org/l2jmobius/gameserver/entity/actor/instance/FestivalGuide.java"
+Festival,Приз,Неделя 2,Лучшие группы категорий общей победившей фракции получают часть взносов в AA.,Приз только за подтверждённое первое место.,"Забрать до нового соревнования, не повторять выдачу.",C6 + native,"1. legacy-lineage2.com: sevensigns_1.html
+2. L2Dex: SevenSignsFestival.java","https://legacy-lineage2.com/Knowledge/sevensigns_1.html
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/java/org/l2jmobius/gameserver/mechanics/sevensigns/SevenSignsFestival.java"
+Экономика,Получение AA,Неделя действия,При победе обратиться к Priest и забрать накопленную награду за вклад.,AA для Mammon и обменов.,Проигрыш не даёт немедленной выплаты; накопленный вклад в L2Dex хранится отдельно от текущих очков.,C6 + native,"1. legacy-lineage2.com: sevensigns_1.html
+2. L2Dex: SevenSigns.java","https://legacy-lineage2.com/Knowledge/sevensigns_1.html
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/java/org/l2jmobius/gameserver/mechanics/sevensigns/SevenSigns.java"
+Экономика,Black Marketeer of Mammon,Доступный период,Обмен AA → обычная адена 1:1 по официальному руководству.,Базовая оценка обмена.,Обратный обмен/рыночный курс и актуальный multisell L2Dex ?.,Retail,1. legacy-lineage2.com: sevensigns_1.html,https://legacy-lineage2.com/Knowledge/sevensigns_1.html
+Экономика,Record of Seven Signs,Любой период,"Priest: запись за500 аден, сведения о соревновании и печатях.",Планировать вход/фарм.,"Проверять счёт, а не историю других серверов.",Retail,1. legacy-lineage2.com: sevensigns_1.html,https://legacy-lineage2.com/Knowledge/sevensigns_1.html
+Квесты,Yoke of the Past,SSQ подземелья,"Взять у Ziggurat, добывать Ancient Scroll of Magic, обмен на Blank Scroll.",Blank Scroll для товаров Mammon.,Цена/доход в час x1 ?.,C6 guide,1. la2wiki.com: yoke-of-the-past,https://la2wiki.com/interlude/quest/yoke-of-the-past
+Квесты,In Search of Fragments of Dimension,SSQ,"Взять у Dimension Keeper, собирать Dimension Fragments.",Dimensional Rift.,Не путать fragments/Seal Stones.,C6 guide,1. la2wiki.com: in-search-of-fragments-of-dimension,https://la2wiki.com/interlude/quest/in-search-of-fragments-of-dimension
+Некрополи,Necropolis of Sacrifice,20–30,"Gludin → Langk Lizardmen Dwellings; Hallowed Watchman 21208(20), Gigant Slave21187(21), Lith Scout21166(21), Lith Guard21169(30).","Seal Stones, EXP/SP; Catacomb Serpent21141(28) spoil Coarse Bone Powder16.9543% XML.",Начать с первых комнат; социальный агр.,C6 + pinned XML,"1. la2wiki.com: necropolis-of-sacrifice
+2. L2Dex: NecropolisOfSacrifice.xml
+3. L2Dex: 21100-21199.xml","https://la2wiki.com/interlude/location/necropolis-of-sacrifice
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/data/spawns/Catacombs/NecropolisOfSacrifice.xml
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/data/stats/npcs/21100-21199.xml"
+Некрополи,Pilgrim’s Necropolis,32–40 native; номинально30–40,"Dion → Fortress of Resistance/Partisan’s Hideaway; Hallowed Monk21213(32), Gigant Cleric21191(33), Lith Medium21170(33).","Камни, EXP/SP; Grave Keeper Dark Horror21146(40) — Summon Nightshade (гайд).",Глубокие комнаты выше уровня.,C6 + pinned XML,"1. la2wiki.com: the-pilgrims-necropolis
+2. L2Dex: NecropolisOfThePilgrims.xml
+3. L2Dex: 21100-21199.xml","https://la2wiki.com/interlude/location/the-pilgrims-necropolis
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/data/spawns/Catacombs/NecropolisOfThePilgrims.xml
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/data/stats/npcs/21100-21199.xml"
+Некрополи,Necropolis of Worship,42–51 native; 40–50 номинально,"Heine → Alligator Island; Hallowed Priest21217(42), Catacomb Gargoyle21147(43), Catacomb Liviona21148(44).","Камни/книги; Liviona Iron Ore1–5, 91.2739%; Steel27.3822% (spoil XML).","Контроль, стан/Cancel в глубоких комнатах; фактический состав проверить.",C6 + XML,"1. la2wiki.com: necropolis-of-worship
+2. L2Dex: NecropolisOfWorship.xml
+3. L2Dex: 21100-21199.xml","https://la2wiki.com/interlude/location/necropolis-of-worship
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/data/spawns/Catacombs/NecropolisOfWorship.xml
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/data/stats/npcs/21100-21199.xml"
+Некрополи,Patriot’s Necropolis,52–60 native;50–60 номинально,"Dark Elf Village→Neutral Zone, севернее Gludio; Sepulcher Inquisitor21221(52), Nephilim Swordsman21198(54), Lilim Knight Errant21177(54).",Камни/EXP/SP; квестовые ресурсы/Greater Dye STR среди spoil (гайд).,"Drain, Cancel, яд, контролировать состав пачки.",C6 + XML,"1. la2wiki.com: the-patriots-necropolis
+2. L2Dex: NecropolisOfThePatriots.xml","https://la2wiki.com/interlude/location/the-patriots-necropolis
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/data/spawns/Catacombs/NecropolisOfThePatriots.xml"
+Некрополи,Necropolis of Devotion (Ascetic’s),60–67 native;60–70 номинально,"Dark Elf Village→Spider Nest/Altar of Rites; Lilim Priest21179(60), Nephilim Bishop21200(60), Sepulcher Guardian21224(60).",Камни/EXP/SP; B weapon enchant и красители среди добычи высоких комнат по гайду.,Purgatory Shadow и маги; не тянуть неподготовленные большие пачки.,C6 + XML,"1. la2wiki.com: necropolis-of-devotion
+2. L2Dex: NecropolisOfDevotion.xml","https://la2wiki.com/interlude/location/necropolis-of-devotion
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/data/spawns/Catacombs/NecropolisOfDevotion.xml"
+Некрополи,Necropolis of Martyrdom,65–72 native;60–70 номинально,"Giran→Giran Castle/Gorgon Flower Garden; Sepulcher Guardian21226(65), Lilim Assassin21181(66), Nephilim Scout21202(66).","Purgatory Gargoyle68 spoil Oriharukon Ore47.9284% XML; DC/Tallum, камни.","Stun, drain, Cancel; большие пачки только при устойчивом хиле.",C6 + XML,"1. la2wiki.com: necropolis-of-martyrdom
+2. L2Dex: NecropolisOfMartyrdom.xml
+3. L2Dex: 21100-21199.xml","https://la2wiki.com/interlude/location/necropolis-of-martyrdom
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/data/spawns/Catacombs/NecropolisOfMartyrdom.xml
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/data/stats/npcs/21100-21199.xml"
+Некрополи,Saint’s Necropolis,70–78 native;70–80 номинально,"Heine→Field of Whispers; Sepulcher Guard21228(70), Lilim Knight Banneret21183(72), Nephilim Praetorian21204(72).","Высокий SP/EXP, камни, пати.","Slow/sleep/drain в поздних комнатах, проверить NPC.",C6 + XML,"1. la2wiki.com: the-saints-necropolis
+2. L2Dex: NecropolisOfTheSaints.xml","https://la2wiki.com/interlude/location/the-saints-necropolis
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/data/spawns/Catacombs/NecropolisOfTheSaints.xml"
+Некрополи,Disciple’s Necropolis,70–80,"Aden→Fields of Massacre/Devastated Castle; Sepulcher Guard21228(70), Lilim Knight Banneret21183(72), Nephilim Praetorian21204(72).",Камни; Sepulcher Preacher21231(77) spoil EWA0.0995% XML; Lilith/Anakim при Avarice.,Lesser Ancient Warrior; высокий риск Cancel/массового стана; эпик с условиями.,C6 + XML,"1. la2wiki.com: the-disciples-necropolis
+2. L2Dex: NecropolisOfTheDisciples.xml
+3. L2Dex: 21200-21299.xml","https://la2wiki.com/interlude/location/the-disciples-necropolis
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/data/spawns/Catacombs/NecropolisOfTheDisciples.xml
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/data/stats/npcs/21200-21299.xml"
+Катакомбы,Catacomb of the Heretic,30–40,"Dion→Execution Grounds; Gigant Footman21190(30), Barrow Sentinel21236(30), Lith Guard21169(30).","Catacomb Scavenger Bat21143(31) spoil Animal Bone1–3 93.4937%, Stone of Purity9.3494%, EWD0.561% XML.","Пати, малые комнаты вначале.",C6 + XML,"1. la2wiki.com: catacomb-of-the-heretic
+2. L2Dex: CatacombOfTheHeretic.xml
+3. L2Dex: 21100-21199.xml","https://la2wiki.com/interlude/location/catacomb-of-the-heretic
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/data/spawns/Catacombs/CatacombOfTheHeretic.xml
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/data/stats/npcs/21100-21199.xml"
+Катакомбы,Catacomb of the Branded,40–51 native;40–50 номинально,"Giran Harbor, вход на возвышенности; Barrow Overlord21240(40), Barrow Priest21241(42), Gigant Confessor21194(42).","Barrow Priest: рецепт Soulshot C spoil0.8318%; Gigant Confessor: Coarse Bone Powder34.108%, Stone of Purity17.054%.",Контроль/Cancel в глубине; расход C-grade shots.,C6 + XML,"1. la2wiki.com: catacomb-of-the-branded
+2. L2Dex: CatacombOfTheBranded.xml
+3. L2Dex: 21100-21199.xml
+4. L2Dex: 21200-21299.xml","https://la2wiki.com/interlude/location/catacomb-of-the-branded
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/data/spawns/Catacombs/CatacombOfTheBranded.xml
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/data/stats/npcs/21100-21199.xml
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/data/stats/npcs/21200-21299.xml"
+Катакомбы,Catacomb of the Apostate,50–60,"Oren→Plains of the Lizardmen; Crypt Archon21244(50), Lilim Magus21176(51), Nephilim Priest21197(51).","Камни, Crypt Inquisitor52 рецепт Spell Breaker; Tomb Inquisitor57 рецепт Blue Wolf Gloves (100%-ный рецепт); Hell Keeper Medusa книга Advanced Block (гайд).","Drain, Cancel, sleep; состав пачки.",C6 + XML,"1. la2wiki.com: catacomb-of-the-apostate
+2. L2Dex: CatacombOfTheApostate.xml","https://la2wiki.com/interlude/location/catacomb-of-the-apostate
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/data/spawns/Catacombs/CatacombOfTheApostate.xml"
+Катакомбы,Catacomb of the Witch,60–72 native;60–70 номинально,"Aden/Hunters→Forest of Mirrors; Crypt Guardian21248(60), Lilim Priest21179(60), Nephilim Bishop21200(60).","Камни; Crypt Sage62 Wild Magic book; Purgatory Gargoyle68 Oriharukon Ore, Doom Crusher recipe (гайд).","Глубокие комнаты Cancel/стан/яд, подготовить antidote.",C6 + XML,"1. la2wiki.com: catacomb-of-the-witch
+2. L2Dex: CatacombOfTheWitch.xml","https://la2wiki.com/interlude/location/catacomb-of-the-witch
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/data/spawns/Catacombs/CatacombOfTheWitch.xml"
+Катакомбы,Catacomb of Dark Omens,72–80 native;70–80 номинально,"Dark Elf Village→Dark Forest; Crypt Preacher21253(72), Lesser Ancient Scout21162(74), Nephilim Royal Guard21205(75).","Камни, SP, A armor enchant из spoil (гайд).","Глубина: сильный Cancel Lesser Ancient Warrior80, drain, AoE стан.",C6 + XML,"1. la2wiki.com: catacomb-of-dark-omens
+2. L2Dex: CatacombOfDarkOmens.xml","https://la2wiki.com/interlude/location/catacomb-of-dark-omens
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/data/spawns/Catacombs/CatacombOfDarkOmens.xml"
+Катакомбы,Catacomb of the Forbidden Path,75–80 native;70–80 номинально,"Hunters Village→западные ворота→Hunters Valley, спуск; Tomb Guard21254(75), Lesser Ancient Shaman21163(76), Tomb Preacher21255(77).","Guardian Spirit79 — материалы Majestic jewelry spoil, A armor enchant в таблицах отдельных NPC; камни.","Cancel/контроль, неразведанный спуск и большие пачки.",C6 + XML,"1. la2wiki.com: catacomb-of-the-forbidden-path
+2. L2Dex: CatacombOfTheForbiddenPath.xml","https://la2wiki.com/interlude/location/catacomb-of-the-forbidden-path
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/data/spawns/Catacombs/CatacombOfTheForbiddenPath.xml"
+Фарм,Цели AA,20–80,"В соревнование Lith/Gigant и Lilim/Nephilim с реальным дропом камней, сверить NPC.",Камни/вклад фракции.,Не все нейтральные мобы дают камни; считать реальный дроп.,C6 + XML,"1. la2wiki.com: catacombs
+2. L2Dex: 21100-21199.xml","https://la2wiki.com/interlude/guide/catacombs
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/data/stats/npcs/21100-21199.xml"
+Фарм,Lith Guard 21169,30,"XML EXP4532/SP248; Blue128–259 @70%, Red24–44 @70%.",Ожидание 644.35 AA/моб при победе до штрафов/расходов; 0.7×(3×193.5+10×34).,Не измеренный AA/ч; не учитывать как полученные AA до выплаты.,XML расчёт,"1. la2wiki.com: lith-guard
+2. L2Dex: 21100-21199.xml
+3. L2Dex: SevenSigns.java","https://la2wiki.com/interlude/npc/lith-guard
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/data/stats/npcs/21100-21199.xml
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/java/org/l2jmobius/gameserver/mechanics/sevensigns/SevenSigns.java"
+Фарм,Nephilim Commander 21207,80,"XML EXP39789/SP4696; Green805–1610 @70%, Red14–28 @70%.",Ожидание 4373.25 AA/моб при победе; spoil EAA 1.0564%.,"Не сравнивать без времени убийства, смерти, затрат.",XML расчёт,"1. la2wiki.com: nephilim-commander
+2. L2Dex: 21200-21299.xml
+3. L2Dex: SevenSigns.java","https://la2wiki.com/interlude/npc/nephilim-commander
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/data/stats/npcs/21200-21299.xml
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/java/org/l2jmobius/gameserver/mechanics/sevensigns/SevenSigns.java"
+Фарм,Группы/агро,30–80,"AoE: WL/Destroyer с пикой, хил и поддержка; начать с одной комнаты, увеличить после стабильного HP/MP.","Плотность, групповой EXP/SP и камни.",Социальность даже у нейтральных; религиозные не всегда безопасны; Stun/Cancel особенно опасен.,Совет C6,"1. la2wiki.com: catacombs
+2. legacy-lineage2.com: sevensigns_1.html","https://la2wiki.com/interlude/guide/catacombs
+https://legacy-lineage2.com/Knowledge/sevensigns_1.html"
+Фарм,Учёт эффективности фантома,20–80,"Фактические XP/SP, стоимость камней и spoil, бой+реген+путь, расходы shots/TP; при слабом фарме менять комнату.",Чистая доходность и безопасная скорость.,"Универсальные цены x1, XP/AA в час ?; не считать оценку фактом.",Рекомендация,"1. la2wiki.com: seven-signs
+2. la2wiki.com: catacombs
+3. L2Dex: PhantomSevenSignsManor.java","https://la2wiki.com/interlude/guide/seven-signs
+https://la2wiki.com/interlude/guide/catacombs
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/java/org/l2jmobius/gameserver/custom/phantom/endgame/PhantomSevenSignsManor.java"
