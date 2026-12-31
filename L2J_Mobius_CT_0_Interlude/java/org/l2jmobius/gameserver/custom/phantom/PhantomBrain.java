@@ -2134,7 +2134,7 @@ public class PhantomBrain
 		{
 			_gkIdleSince = now;
 		}
-		else if (((now - _gkIdleSince) > 20_000L) && (_teleportTo != null) && (!_player.isMoving() || gkNoProgress(now)))
+		else if ((_teleportTo != null) && ((((now - _gkIdleSince) > 20_000L) && (!_player.isMoving() || gkNoProgress(now))) || ((now - _gkIdleSince) > 25_000L) || ((_townTripSince > 0) && ((now - _townTripSince) > 55_000L))))
 		{
 			final Location to = _teleportTo;
 			_teleportTo = null;
@@ -3798,6 +3798,11 @@ public class PhantomBrain
 			_player.standUp();
 		}
 		_homeTown = PhantomWorld.nearestTown(_player.getRace(), _player.getLevel(), _player.getX(), _player.getY());
+		if (_player.isInsideZone(org.l2jmobius.gameserver.entity.zone.ZoneId.PEACE))
+		{
+			enterTown(now, Rnd.get(PhantomConfig.TOWN_MIN_SEC, PhantomConfig.TOWN_MAX_SEC));
+			return;
+		}
 		final Location town = PhantomConfig.TOWNS.get(_homeTown);
 		final Item soe = _player.getInventory().getItemByItemId(PhantomGear.SOE);
 		_state = State.RETURN;
