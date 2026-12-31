@@ -387,6 +387,29 @@ public final class PhantomSpots
 		return ZONES.get(key);
 	}
 	
+	/** Returns the nearest known hunting zone to (x, y), or null if zones are not loaded. */
+	public static Zone nearestZoneByCoords(int x, int y)
+	{
+		Zone best = null;
+		double bestDistSq = Double.MAX_VALUE;
+		for (Zone z : ZONES.values())
+		{
+			if ((z == null) || (z.center() == null))
+			{
+				continue;
+			}
+			final double dx = z.center().getX() - x;
+			final double dy = z.center().getY() - y;
+			final double d2 = (dx * dx) + (dy * dy);
+			if (d2 < bestDistSq)
+			{
+				bestDistSq = d2;
+				best = z;
+			}
+		}
+		return best;
+	}
+	
 	private static List<int[]> anchorsFor(Zone zone, int level)
 	{
 		final List<int[]> all = ANCHORS.computeIfAbsent(zone.key(), k -> scan(zone));
