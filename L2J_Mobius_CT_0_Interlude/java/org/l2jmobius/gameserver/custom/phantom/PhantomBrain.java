@@ -3559,7 +3559,8 @@ public class PhantomBrain
 				continue;
 			}
 			final int minPreyLv = ((level >= 4) && !safeFallback) ? (level - 2) : (level - PhantomConfig.FARM_LEVEL_BELOW - 2);
-			if ((ml > (level + PhantomConfig.FARM_LEVEL_ABOVE)) || (ml < minPreyLv))
+			final int maxPreyLv = (_player.getPlayerClass().isMage() && (level < PhantomBuffEngine.NEWBIE_BUFF_MIN_LEVEL)) ? level : (level + PhantomConfig.FARM_LEVEL_ABOVE);
+			if ((ml > maxPreyLv) || (ml < minPreyLv))
 			{
 				continue;
 			}
