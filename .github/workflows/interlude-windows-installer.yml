@@ -1,0 +1,81 @@
+name: Установщик L2Dex для Windows
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/interlude-windows-installer.yml'
+      - 'windows-package/**'
+      - 'L2J_Mobius_CT_0_Interlude/**'
+      - 'tools/server-control-panel/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  installer:
+    runs-on: windows-2025
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11'
+      - name: Установить инструменты сборки
+        shell: pwsh
+        run: |
+          function Download-Verified($Url, $File, $Expected) {
+            & curl.exe --fail --silent --show-error --location --retry 3 $Url --output $File
+            if ($LASTEXITCODE -ne 0 -or (Get-FileHash -Algorithm SHA256 -LiteralPath $File).Hash -ine $Expected) {
+              throw "Download verification failed: $File"
+            }
+          }
+          $jdk = Join-Path $env:RUNNER_TEMP 'temurin.zip'
+          Download-Verified 'https://github.com/adoptium/temurin27-binaries/releases/download/jdk-27.0.1.1%2B4/OpenJDK27U-jdk_x64_windows_hotspot_27.0.1.1_4.zip' $jdk 'e3e9ac4d0f9213ae8b79021063bcfe3111aabf42b94b9a28e836fe75e719fd87'
+          $jdkDir = Join-Path $env:RUNNER_TEMP 'jdk'
+          Expand-Archive -LiteralPath $jdk -DestinationPath $jdkDir
+          $javaHome = (Get-ChildItem -LiteralPath $jdkDir -Directory | Select-Object -First 1).FullName
+          "JAVA_HOME=$javaHome" >> $env:GITHUB_ENV
+          "$javaHome\bin" >> $env:GITHUB_PATH
+          $compiler = Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6\ISCC.exe'
+          if (!(Test-Path -LiteralPath $compiler)) { throw 'Inno Setup 6 is missing from the Windows image.' }
+          "ISCC=$compiler" >> $env:GITHUB_ENV
+      - name: Собрать Java 27 и штатный ZIP
+        shell: pwsh
+        run: |
+          python tools/ci/check_server_defaults.py
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          ant -f L2J_Mobius_CT_0_Interlude/build.xml jar
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $sha = git rev-parse HEAD
+          python windows-package/build-packages.py --out "$env:RUNNER_TEMP\zip" --source-commit $sha
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python windows-package/installer/build_installer.py --zip "$env:RUNNER_TEMP\zip\L2Mobius-Interlude-Server.zip" --source-commit $sha --iscc $env:ISCC --out "$env:RUNNER_TEMP\setup"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Проверить установку и сохранение базы при удалении
+        shell: pwsh
+        run: |
+          $path = Join-Path $env:RUNNER_TEMP 'l2dex-installer-smoke'
+          $log = Join-Path $env:RUNNER_TEMP 'l2dex-setup.log'
+          $setup = Start-Process -FilePath "$env:RUNNER_TEMP\setup\L2Dex-Setup.exe" -ArgumentList @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/NOICONS',('/DIR="{0}"' -f $path),('/LOG="{0}"' -f $log)) -WindowStyle Hidden -Wait -PassThru
+          if ($setup.ExitCode -ne 0 -or !(Test-Path -LiteralPath "$path\runtime\db.port")) {
+            if (Test-Path -LiteralPath $log) { Get-Content -LiteralPath $log -Tail 32 }
+            throw "L2Dex clean installation failed ($($setup.ExitCode))."
+          }
+          powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File windows-package/installer/check-installed.ps1 -Directory $path
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $uninstaller = (Get-ChildItem -LiteralPath $path -Filter 'unins*.exe' | Select-Object -First 1).FullName
+          $uninstall = Start-Process -FilePath $uninstaller -ArgumentList @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART') -WindowStyle Hidden -Wait -PassThru
+          if ($uninstall.ExitCode -ne 0 -or !(Test-Path -LiteralPath "$path\runtime\data\mysql")) {
+            throw 'Silent uninstallation did not preserve the database.'
+          }
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: l2dex-windows-installer
+          path: |
+            ${{ runner.temp }}/setup/L2Dex-Setup.exe
+            ${{ runner.temp }}/setup/L2Dex-Setup.exe.sha256
+          if-no-files-found: error

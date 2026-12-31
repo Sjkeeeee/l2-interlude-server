@@ -63,13 +63,14 @@ if (Test-Path -LiteralPath $pf) { $port = [int]([IO.File]::ReadAllText($pf).Trim
 
 # 1) close the helper cmd windows first, so they do not wait for a key press
 Get-CimInstance Win32_Process -Filter "Name='cmd.exe'" | Where-Object {
-    $_.CommandLine -and ($_.CommandLine -like '*start_login.bat*' -or $_.CommandLine -like '*start_game.bat*') -and $_.CommandLine -like "*$Root*"
+    $_.CommandLine -and ($_.CommandLine.IndexOf((Join-Path $Root 'start_login.bat'), [StringComparison]::OrdinalIgnoreCase) -ge 0 -or
+        $_.CommandLine.IndexOf((Join-Path $Root 'start_game.bat'), [StringComparison]::OrdinalIgnoreCase) -ge 0)
 } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
 
 # 2) Give each JVM a chance to run its shutdown hooks before forcing a stop.
 foreach ($jar in @('GameServer.jar', 'LoginServer.jar')) {
     $procs = @(Get-CimInstance Win32_Process | Where-Object {
-        $_.Name -like 'java*.exe' -and $_.CommandLine -like "*$jar*" -and $_.ExecutablePath -like "$Root*"
+        $_.ExecutablePath -ieq (Join-Path $Root 'runtime\java\bin\java.exe') -and $_.CommandLine -like "*$jar*"
     })
     foreach ($pi in $procs) {
         Write-Host "Stopping $jar (pid $($pi.ProcessId)) ..."
@@ -94,7 +95,9 @@ if ($listener) {
         exit 1
     }
     Write-Host 'Stopping MariaDB ...'
-    & $adm --protocol=tcp '--host=127.0.0.1' "--port=$port" '--user=root' shutdown 2>$null
+    $admin = Join-Path $Root 'runtime\db-admin.cnf'
+    $defaults = if (Test-Path -LiteralPath $admin -PathType Leaf) { "--defaults-file=$admin" } else { '--no-defaults' }
+    & $adm $defaults --protocol=tcp '--host=127.0.0.1' "--port=$port" '--user=root' shutdown 2>$null
     if ($LASTEXITCODE -ne 0) {
         Write-Error "Could not shut down MariaDB on 127.0.0.1:$port."
         exit 1
