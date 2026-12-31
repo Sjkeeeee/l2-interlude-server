@@ -198,6 +198,10 @@ public final class PhantomManager
 		PhantomSpots.load();
 		org.l2jmobius.gameserver.custom.phantom.combat.PhantomCombatMeta.getInstance().load();
 		PhantomChat.load();
+		if (PhantomConfig.PERSONAS_ENABLED)
+		{
+			org.l2jmobius.gameserver.custom.phantom.chat.PhantomPersonaData.getInstance().load(java.nio.file.Paths.get(org.l2jmobius.gameserver.custom.phantom.chat.PhantomPersonaData.DEFAULT_DIR));
+		}
 		PhantomEconomy.load();
 		loadStored();
 		purgeLegacy();
@@ -516,6 +520,10 @@ public final class PhantomManager
 			if (brain != null)
 			{
 				brain.recordConfirmedFarmReceipt(itemId, count);
+			}
+			if (PhantomConfig.PERSONAS_ENABLED && PhantomConfig.EVENT_CHAT_ENABLED && org.l2jmobius.gameserver.custom.phantom.chat.PhantomPersonas.isRareDrop(itemId))
+			{
+				org.l2jmobius.gameserver.custom.phantom.chat.PhantomPersonas.getInstance().onEvent(player, null, org.l2jmobius.gameserver.custom.phantom.chat.PhantomPersonaData.Event.RARE_DROP);
 			}
 		}
 	}
