@@ -297,30 +297,59 @@ public final class PhantomSpots
 	}
 	
 	/** Monsters of the level around the point: a random one of the nearest few is the anchor (phantoms spread over the area). */
+	/** True if (tx,ty,tz) is on a similar elevation and has a walkable PathFinding route within maxPathLen. */
+	public static boolean isShortReachablePath(int x, int y, int z, int tx, int ty, int tz, double maxPathLen)
+	{
+		if ((Math.abs(tz - z) > 450) || (Math.hypot(tx - x, ty - y) > maxPathLen))
+		{
+			return false;
+		}
+		final List<org.l2jmobius.gameserver.geoengine.pathfinding.GeoLocation> path = org.l2jmobius.gameserver.geoengine.pathfinding.PathFinding.getInstance().findPath(x, y, z, tx, ty, tz, 0, true);
+		if ((path == null) || path.isEmpty())
+		{
+			return false;
+		}
+		double len = 0;
+		int px = x;
+		int py = y;
+		for (org.l2jmobius.gameserver.geoengine.pathfinding.GeoLocation g : path)
+		{
+			len += Math.hypot(g.getX() - px, g.getY() - py);
+			if (len > maxPathLen)
+			{
+				return false;
+			}
+			px = g.getX();
+			py = g.getY();
+		}
+		return true;
+	}
+
 	private static Spot local(int level, int minLv, int maxLv, int x, int y, int z, int attempt)
 	{
-		final int[] radii =
-		{
-			3000,
-			5500,
-			9000,
-			14000
-		};
+		final int[] radii = (level < 10)
+			? new int[] { 2500, 4500, 6500 }
+			: new int[] { 3000, 5500, 9000, 14000 };
+		final double maxPathLen = (level < 10) ? 7000.0 : (PhantomConfig.WALK_MAX_DISTANCE * 1.25);
 		for (int i = Math.min(attempt, radii.length - 1); i < radii.length; i++)
 		{
 			final List<PhantomWorld.Mob> mobs = PhantomWorld.mobsNear(x, y, z, radii[i], minLv, maxLv);
-			mobs.removeIf(m -> PhantomWorld.isBad(m.x(), m.y()) || org.l2jmobius.gameserver.managers.ZoneManager.getInstance().getZones(m.x(), m.y(), m.z()).stream().anyMatch(zo -> zo instanceof org.l2jmobius.gameserver.entity.zone.type.PeaceZone));
+			mobs.removeIf(m -> PhantomWorld.isBad(m.x(), m.y()) || (Math.abs(m.z() - z) > 450) || org.l2jmobius.gameserver.managers.ZoneManager.getInstance().getZones(m.x(), m.y(), m.z()).stream().anyMatch(zo -> zo instanceof org.l2jmobius.gameserver.entity.zone.type.PeaceZone));
 			if (mobs.size() < 4)
 			{
 				continue;
 			}
-			final PhantomWorld.Mob m = mobs.get(Rnd.get(Math.min(mobs.size(), 12 + (attempt * 6))));
-			final Location anchor = new Location(m.x(), m.y(), m.z());
-			if (!pointOpen(anchor))
+			final int pool = Math.min(mobs.size(), 12 + (attempt * 6));
+			for (int tries = 0; tries < Math.min(6, pool); tries++)
 			{
-				continue;
+				final PhantomWorld.Mob m = mobs.get(Rnd.get(pool));
+				final Location anchor = new Location(m.x(), m.y(), m.z());
+				if (!pointOpen(anchor) || !isShortReachablePath(x, y, z, m.x(), m.y(), m.z(), maxPathLen))
+				{
+					continue;
+				}
+				return new Spot("local", null, anchor, Math.max(minLv, m.level() - 1), Math.max(m.level(), m.level() + 1));
 			}
-			return new Spot("local", null, anchor, Math.max(minLv, m.level() - 1), Math.max(m.level(), m.level() + 1));
 		}
 		return null;
 	}

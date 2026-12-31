@@ -136,6 +136,9 @@ public final class PhantomBuffGateRegressionTest
 		check("level-up moves phantom out of outleveled farm spot immediately", read(base + "PhantomBrain.java").contains("level > _spot.maxLevel()"));
 		check("PhantomSpots.pickNear tightens minLv at lv3+ so newbies leave lv1 Gremlins", read(base + "PhantomSpots.java").contains("(level >= 3) ? Math.max(1, level - 1)"));
 
+		check("PhantomSpots.local verifies short reachable PathFinding path and elevation delta for lv<10", read(base + "PhantomSpots.java").contains("isShortReachablePath(x, y, z, m.x(), m.y(), m.z(), maxPathLen)"));
+		check("PhantomBrain caps lv<10 travel duration at 75s and direct walk distance at 5500", read(base + "PhantomBrain.java").contains("(_player.getLevel() < 10) ? 75_000L : 480_000L") && read(base + "PhantomBrain.java").contains("Math.min(PhantomConfig.WALK_MAX_DISTANCE, 5500)"));
+
 		System.out.println("PhantomBuffGateRegressionTest: passed=" + passed + " failed=" + failed);
 		System.exit(failed == 0 ? 0 : 1);
 	}

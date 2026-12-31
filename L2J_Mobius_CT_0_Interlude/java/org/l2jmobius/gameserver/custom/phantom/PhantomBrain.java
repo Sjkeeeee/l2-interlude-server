@@ -1083,7 +1083,8 @@ public class PhantomBrain
 					for (int attempt = 0; (attempt < 4) && (nextSpot == null); attempt++)
 					{
 						final PhantomSpots.Spot s = PhantomSpots.pickNear(_homeTown, level, PhantomGear.archetype(_player), _player.getX(), _player.getY(), _player.getZ(), attempt);
-						if ((s != null) && (s.maxLevel() >= level) && (_player.calculateDistance2D(s.anchor()) <= PhantomConfig.WALK_MAX_DISTANCE) && PhantomManager.getInstance().joinSpot(this, s, level < 10 ? PhantomConfig.NEWBIE_SPOT_MAX_PHANTOMS : PhantomConfig.SPOT_MAX_PHANTOMS))
+						final int maxSwitchWalk = (level < 10) ? Math.min(PhantomConfig.WALK_MAX_DISTANCE, 5500) : PhantomConfig.WALK_MAX_DISTANCE;
+						if ((s != null) && (s.maxLevel() >= level) && (_player.calculateDistance2D(s.anchor()) <= maxSwitchWalk) && PhantomManager.getInstance().joinSpot(this, s, level < 10 ? PhantomConfig.NEWBIE_SPOT_MAX_PHANTOMS : PhantomConfig.SPOT_MAX_PHANTOMS))
 						{
 							nextSpot = s;
 						}
@@ -2495,7 +2496,7 @@ public class PhantomBrain
 		_townTripSince = 0;
 		_townPauseUntil = 0;
 		_state = State.TRAVEL;
-		_stateUntil = now + 480_000;
+		_stateUntil = now + ((_player.getLevel() < 10) ? 75_000L : 480_000L);
 		if (_spot != null)
 		{
 			_walker.walkVia(_spot.via(), _spot.anchor());
@@ -3605,7 +3606,7 @@ public class PhantomBrain
 				startReturn(now);
 				return;
 			}
-			if (_player.calculateDistance2D(_spot.anchor()) > PhantomConfig.WALK_MAX_DISTANCE)
+			if (_player.calculateDistance2D(_spot.anchor()) > ((level < 10) ? Math.min(PhantomConfig.WALK_MAX_DISTANCE, 5500) : PhantomConfig.WALK_MAX_DISTANCE))
 			{
 				startReturn(now); // far: via town and the gatekeeper
 				return;
