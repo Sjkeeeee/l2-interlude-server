@@ -944,6 +944,22 @@ public final class PhantomClassQuestEngine
 				{
 					return huntQuestMob(player, def, mob, now);
 				}
+				// Q00226 cond 14/16/18: the Leto spirits despawn after 300s; talking to Mystery Dark Elf 30661 again respawns them (checkSpawn).
+				if ((def.questId() == 226) && ((step.cond() == 14) || (step.cond() == 16) || (step.cond() == 18)))
+				{
+					final Npc darkElf = findClosestSpawnedNpc(player, 30661);
+					if (darkElf != null)
+					{
+						if (player.calculateDistance2D(darkElf) > NPC_INTERACT_DIST)
+						{
+							return travelTo(player, PhantomWorld.standNear(darkElf.getLocation()), false, now);
+						}
+						_walker.clear();
+						face(player, darkElf);
+						interactWithQuestNpc(player, quest, def, darkElf);
+					}
+					return true;
+				}
 				// Script-spawned target not present: go to where it appears and wait for it.
 				if ((step.spawnX() != 0) || (step.spawnY() != 0))
 				{
@@ -970,6 +986,23 @@ public final class PhantomClassQuestEngine
 				{
 					return travelTo(player, at, true, now);
 				}
+				return true;
+			}
+			if ((npc == null) && (def.questId() == 227) && (step.cond() == 7))
+			{
+				// Q00227 cond 7: the script-spawned Ol Mahum Pilgrim (30732) is brought back by talking to Khavatari Rosheek (30668).
+				final Npc rosheek = findClosestSpawnedNpc(player, 30668);
+				if (rosheek == null)
+				{
+					return true;
+				}
+				if (player.calculateDistance2D(rosheek) > NPC_INTERACT_DIST)
+				{
+					return travelTo(player, PhantomWorld.standNear(rosheek.getLocation()), false, now);
+				}
+				_walker.clear();
+				face(player, rosheek);
+				interactWithQuestNpc(player, quest, def, rosheek);
 				return true;
 			}
 			if (npc == null)
@@ -1088,6 +1121,12 @@ public final class PhantomClassQuestEngine
 				for (String ev : events)
 				{
 					final String clickKey = npc.getId() + "|" + ev;
+					// Q00231 Toma: "Return the teleporter" (30556-03) and the first "Press the button" (30556-05) are dead ends;
+					// only "Do not press the button" (30556-04) leads to the TELEPORT event that gives the Broken Teleport Device.
+					if ((def.questId() == 231) && (ev.equals("30556-03.htm") || ev.equals("30556-05.htm")))
+					{
+						continue;
+					}
 					if (!_clickedEventsForState.contains(clickKey))
 					{
 						nextEvent = ev;

@@ -7,10 +7,12 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EnumMap;
 import java.util.HashMap;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 
 import org.l2jmobius.gameserver.entity.actor.Player;
+import org.l2jmobius.gameserver.mechanics.script.QuestState;
 import org.l2jmobius.gameserver.entity.item.instance.Item;
 import org.l2jmobius.gameserver.entity.actor.enums.player.PlayerClass;
 
@@ -232,8 +234,34 @@ public final class PhantomClassQuestData
 					return false;
 				}
 			}
+			return varGateMatches(this, player);
+		}
+	}
+	
+	/** Quest-variable gates (e.g. Q00231 bCond/aCond/fCond), keyed by step instance. */
+	private record VarGate(String questName, String var, int min, int max)
+	{
+	}
+	
+	private static final Map<QuestStep, VarGate> VAR_GATES = new IdentityHashMap<>();
+	
+	/** Same step, only while the quest variable is within [min, max] (unset counts as 0). */
+	private static QuestStep varIs(QuestStep s, String questName, String var, int min, int max)
+	{
+		VAR_GATES.put(s, new VarGate(questName, var, min, max));
+		return s;
+	}
+	
+	static boolean varGateMatches(QuestStep s, Player player)
+	{
+		final VarGate g = VAR_GATES.get(s);
+		if (g == null)
+		{
 			return true;
 		}
+		final QuestState st = player.getQuestState(g.questName());
+		final int v = (st == null) ? 0 : st.getInt(g.var());
+		return (v >= g.min()) && (v <= g.max());
 	}
 	
 	private static final int[] NONE = new int[0];
@@ -292,8 +320,8 @@ public final class PhantomClassQuestData
 		});
 		// Q00212 Trial of Duty (cond 2 needs the Old Knight Sword equipped)
 		STEPS.put(212, new QuestStep[] {
-			T(1, 30653), K(2, 20190, 20191, 27119), T(3, 30653), T(4, 30654), K(5, 20200), T(6, 30654),
-			K(7, 20144), TS(8, 30656, 20144, 0, 0, 0), T(9, 30654), T(10, 30655), K(11, 20582), T(12, 30655),
+			T(1, 30653), K(2, 20190, 20191, 27119), T(3, 30653), T(4, 30654), K(5, 20200, 20201), T(6, 30654),
+			K(7, 20144), TS(8, 30656, 20144, 0, 0, 0), T(9, 30654), T(10, 30655), K(11, 20577, 20578, 20579, 20580, 20581, 20582), T(12, 30655),
 			T(13, 30116), K(14, 20270), T(15, 30116), T(16, 30311), T(17, 30116), T(18, 30109),
 		});
 		// Q00213 Trial of the Seeker
@@ -337,31 +365,37 @@ public final class PhantomClassQuestData
 			T(1, 30283), T(2, 30103), K(3, 20154, 20155, 20156), T(4, 30283),
 			when(T(5, 30210), new int[] { 3123 }, NONE),
 			when(T(5, 30688), new int[] { 3126 }, NONE),
-			when(count(K(5, 20079, 20080), 3128, 0, 29), new int[] { 3127 }, NONE),
-			when(T(5, 30210), new int[] { 3127 }, NONE),
-			when(T(5, 30210), new int[] { 3126 }, NONE),
-			when(count(K(5, 20168), 3130, 0, 69), new int[] { 3129 }, NONE),
+			// Duning Keys (3128) drop from Breka Orcs 20267-20271 while holding Duning's Instructions (3127).
+			when(count(K(5, 20267, 20268, 20269, 20270, 20271), 3128, 0, 29), new int[] { 3127 }, NONE),
+			// 30 keys: Duning takes the instructions back, then Norman (30210) takes the 30 keys and gives Norman's List.
+			when(count(T(5, 30688), 3128, 30, MAXC), new int[] { 3127 }, NONE),
+			when(count(T(5, 30210), 3128, 30, MAXC), NONE, new int[] { 3127, 3129 }),
+			// Norman's List (3129): Gray Bone Powder 3130 from Strain/Ghoul, Granite Whetstone 3131 from Granite Golem,
+			// Red Pigment 3132 from Dead Seeker, Braided Yarn 3133 from Silenos.
+			when(count(K(5, 20200, 20201), 3130, 0, 69), new int[] { 3129 }, NONE),
 			when(count(K(5, 20083), 3131, 0, 69), new int[] { 3129 }, NONE),
-			when(count(K(5, 20200, 20201, 20202), 3132, 0, 69), new int[] { 3129 }, NONE),
-			when(count(K(5, 20267, 20268, 20269, 20270, 20271), 3133, 0, 69), new int[] { 3129 }, NONE),
+			when(count(K(5, 20202), 3132, 0, 69), new int[] { 3129 }, NONE),
+			when(count(K(5, 20168), 3133, 0, 69), new int[] { 3129 }, NONE),
 			when(T(5, 30210), new int[] { 3129 }, NONE),
 			when(T(5, 30298), new int[] { 3124 }, NONE),
-			when(count(K(5, 20080), 3136, 0, 69), new int[] { 3135 }, NONE),
+			when(count(K(5, 20079, 20080), 3136, 0, 69), new int[] { 3135 }, NONE),
 			when(T(5, 30298), new int[] { 3135 }, NONE),
 			T(5, 30103), T(6, 30103),
 		});
 		// Q00217 Testimony of Trust
 		STEPS.put(217, new QuestStep[] {
 			T(1, 30154),
-			when(K(2, 20019, 27121), NONE, new int[] { 2747 }),
-			when(K(2, 20044, 27120), NONE, new int[] { 2746 }),
+			// Dryad 20013 / Lirein 20036 can also spawn Actea / Luell; the spawned mob stays second so it is preferred while alive.
+			when(K(2, 20019, 27121, 20013), NONE, new int[] { 2747 }),
+			when(K(2, 20044, 27120, 20036), NONE, new int[] { 2746 }),
 			T(3, 30154), T(4, 30358), T(5, 30464),
-			when(K(6, 20234), NONE, new int[] { 2742 }),
-			when(K(6, 20088), NONE, new int[] { 2741 }),
-			when(K(6, 20550), NONE, new int[] { 2740 }),
+			// cond 6 is done with Stakato Ichor 2754, Honey Dew 2753 and Basilik Plasma 2752 (the scrolls 2740-2742 are not the gates).
+			when(K(6, 20157, 20230, 20232, 20234), NONE, new int[] { 2754 }),
+			when(K(6, 20082, 20084, 20086, 20087, 20088), NONE, new int[] { 2753 }),
+			when(K(6, 20550), NONE, new int[] { 2752 }),
 			T(7, 30464), T(8, 30358), T(9, 30191), T(10, 30657), T(11, 30657),
-			when(T(12, 30565), new int[] { 2752 }, NONE),
-			when(T(12, 30531), new int[] { 2751 }, NONE),
+			// cond 12: Kakai takes the Letter to Orc (2738) -> cond 13; plasma/fluids 2752/2751 were handed in at cond 8.
+			T(12, 30565),
 			T(13, 30515), K(14, 20553), T(15, 30515), T(16, 30565), T(17, 30531), T(18, 30621), K(19, 20213),
 			T(20, 30621), T(21, 30531), T(22, 30191), T(23, 30031),
 		});
@@ -388,7 +422,7 @@ public final class PhantomClassQuestData
 			when(count(K(17, 20600), 3195, 0, 9), new int[] { 3193 }, NONE),
 			when(T(17, 31845), new int[] { 3193 }, NONE),
 			when(T(17, 31850), NONE, new int[] { 3199, 3201 }),
-			when(K(17, 27079), new int[] { 3199 }, NONE),
+			when(K(17, 27079), new int[] { 3199 }, new int[] { 3200 }),
 			when(T(17, 31850), new int[] { 3199 }, NONE),
 			T(17, 30419), T(18, 30358),
 		});
@@ -470,7 +504,7 @@ public final class PhantomClassQuestData
 		});
 		// Q00224 Test of Sagittarius
 		STEPS.put(224, new QuestStep[] {
-			T(1, 30626), T(2, 30653), K(3, 20090), T(4, 30626), T(5, 30514), K(6, 20270), T(7, 30514), T(8, 30626),
+			T(1, 30626), T(2, 30653), K(3, 20090, 20079, 20080, 20081, 20082, 20084, 20086, 20089), T(4, 30626), T(5, 30514), K(6, 20270, 20269), T(7, 30514), T(8, 30626),
 			T(9, 30717),
 			when(K(10, 20234), NONE, new int[] { 3303 }), when(K(10, 20233), NONE, new int[] { 3304 }),
 			when(K(10, 20551), NONE, new int[] { 3302 }), when(K(10, 20563), NONE, new int[] { 3305 }),
@@ -488,14 +522,15 @@ public final class PhantomClassQuestData
 			when(T(6, 30660), NONE, new int[] { 2812 }),
 			T(6, 30658), T(7, 30660), T(8, 30659), T(9, 30327), T(10, 30674),
 			KS(11, 27123, -97441, 106585, -3405), T(12, 30674),
-			T(13, 30662), K(13, 27124), K(14, 27124),
-			T(15, 30663), K(15, 27125), K(16, 27125),
-			T(17, 30664), K(17, 27126, 27127), K(18, 27126, 27127),
+			// Talking to the spirits 30662/30663/30664 does not spawn anything; Mystery Dark Elf 30661 spawns the spirits.
+			T(13, 30661), K(13, 27124), K(14, 27124),
+			T(15, 30661), K(15, 27125), K(16, 27125),
+			T(17, 30661), K(17, 27126, 27127), K(18, 27126, 27127),
 			T(19, 30674), T(20, 30674), T(21, 30665), T(22, 30473), T(23, 30473),
 		});
 		// Q00227 Test of the Reformer
 		STEPS.put(227, new QuestStep[] {
-			K(1, 27099), K(2, 27128), T(3, 30118), T(4, 30666), T(5, 30668), K(6, 27129), T(7, 30668),
+			K(1, 27099), K(2, 27128), T(3, 30118), T(4, 30666), T(5, 30668), K(6, 27129), TS(7, 30732, 0, -4015, 40141, -3664),
 			K(8, 27130), T(9, 30668), T(10, 30666), T(11, 30667), KS(12, 27131, -9382, -89852, -2333),
 			T(13, 30669), T(14, 30670), KS(15, 27132, 126019, -179983, -1781), T(16, 30670), T(17, 30667),
 			K(18, 20022, 20100, 20102, 20104, 20404), T(19, 30667), T(20, 30118),
@@ -510,10 +545,15 @@ public final class PhantomClassQuestData
 			when(count(K(5, 20157, 20230, 20231, 20232, 20234), 2848, 0, 19), new int[] { 2862 }, NONE),
 			when(T(5, 30413), new int[] { 2862 }, NONE),
 			when(T(5, 30412), NONE, new int[] { 2861, 2858 }),
-			when(K(5, 20145), new int[] { 2861 }, NONE),
+			// Rukal's branch needs 20 Blood of Lizardmen (20145), 10 Legs (20176) and 10 Skulls (20553).
+			when(count(K(5, 20145), 2850, 0, 19), new int[] { 2861 }, NONE),
+			when(count(K(5, 20176), 2851, 0, 9), new int[] { 2861 }, NONE),
+			when(count(K(5, 20553), 2852, 0, 9), new int[] { 2861 }, NONE),
 			when(T(5, 30412), new int[] { 2861 }, NONE),
 			when(T(5, 30409), NONE, new int[] { 2863, 2859 }),
-			when(K(5, 20564, 20565, 20566), new int[] { 2863 }, NONE),
+			when(count(K(5, 20564), 2853, 0, 9), new int[] { 2863 }, NONE),
+			when(count(K(5, 20565), 2854, 0, 9), new int[] { 2863 }, NONE),
+			when(count(K(5, 20566), 2855, 0, 9), new int[] { 2863 }, NONE),
 			when(T(5, 30409), new int[] { 2863 }, NONE),
 			T(5, 30629), T(6, 30629),
 		});
@@ -543,44 +583,133 @@ public final class PhantomClassQuestData
 		// Q00230 Test of the Summoner (six servitor duels; crystals are exchanged at the summoner NPCs)
 		STEPS.put(230, new QuestStep[] {
 			T(1, 30063),
-			T(2, 30635), T(2, 30636), T(2, 30637), T(2, 30638), T(2, 30639), T(2, 30640),
-			K(2, 27102, 27103, 27104, 27105, 27106, 27107),
-			T(3, 30635), T(4, 30634),
+			// Lara's random list (3347..3351) decides which two materials, 30 each, are needed.
+			when(count(K(2, 20555), 3338, 0, 29), new int[] { 3347 }, NONE),
+			when(count(K(2, 20577, 20578, 20579, 20580, 20581, 20582), 3337, 0, 29), new int[] { 3347 }, NONE),
+			when(count(K(2, 20563), 3340, 0, 29), new int[] { 3348 }, NONE),
+			when(count(K(2, 20600), 3339, 0, 29), new int[] { 3348 }, NONE),
+			when(count(K(2, 20552), 3342, 0, 29), new int[] { 3349 }, NONE),
+			when(count(K(2, 20267, 20268, 20269, 20270, 20271), 3341, 0, 29), new int[] { 3349 }, NONE),
+			when(count(K(2, 20553), 3345, 0, 29), new int[] { 3350 }, NONE),
+			when(count(K(2, 20192, 20193), 3343, 0, 29), new int[] { 3350 }, NONE),
+			when(count(K(2, 20089, 20090), 3344, 0, 29), new int[] { 3351 }, NONE),
+			when(count(K(2, 20176), 3346, 0, 29), new int[] { 3351 }, NONE),
+			T(2, 30063),
+			// cond 3: repeat Lara's lists until 6 Beginner's Arcana (3353), then the six servitor duels.
+			when(count(K(3, 20555), 3338, 0, 29), new int[] { 3347 }, NONE),
+			when(count(K(3, 20577, 20578, 20579, 20580, 20581, 20582), 3337, 0, 29), new int[] { 3347 }, NONE),
+			when(count(K(3, 20563), 3340, 0, 29), new int[] { 3348 }, NONE),
+			when(count(K(3, 20600), 3339, 0, 29), new int[] { 3348 }, NONE),
+			when(count(K(3, 20552), 3342, 0, 29), new int[] { 3349 }, NONE),
+			when(count(K(3, 20267, 20268, 20269, 20270, 20271), 3341, 0, 29), new int[] { 3349 }, NONE),
+			when(count(K(3, 20553), 3345, 0, 29), new int[] { 3350 }, NONE),
+			when(count(K(3, 20192, 20193), 3343, 0, 29), new int[] { 3350 }, NONE),
+			when(count(K(3, 20089, 20090), 3344, 0, 29), new int[] { 3351 }, NONE),
+			when(count(K(3, 20176), 3346, 0, 29), new int[] { 3351 }, NONE),
+			when(T(3, 30063), NONE, new int[] { 3353 }),
+			when(count(T(3, 30063), 3353, 0, 5), NONE, NONE),
+			when(T(3, 30635), NONE, new int[] { 3354 }),
+			when(T(3, 30636), NONE, new int[] { 3355 }),
+			when(T(3, 30637), NONE, new int[] { 3356 }),
+			when(T(3, 30638), NONE, new int[] { 3357 }),
+			when(T(3, 30639), NONE, new int[] { 3358 }),
+			when(T(3, 30640), NONE, new int[] { 3359 }),
+			K(3, 27102, 27103, 27104, 27105, 27106, 27107),
+			T(4, 30634),
 		});
 		// Q00231 Test of the Maestro
 		STEPS.put(231, new QuestStep[] {
-			when(T(1, 30533), NONE, new int[] { 2864, 2868, 2869, 2870 }),
-			when(T(1, 30556), new int[] { 2868 }, NONE),
-			when(T(1, 30671), NONE, new int[] { 2869, 2870 }),
-			when(K(1, 27133), new int[] { 2869 }, NONE),
-			when(T(1, 30533), new int[] { 2870 }, NONE),
-			when(T(1, 30536), NONE, new int[] { 2866, 2871, 2872, 2916 }),
-			when(T(1, 30672), NONE, new int[] { 2872, 2916 }),
-			when(T(1, 30536), new int[] { 2872 }, NONE),
-			when(T(1, 30535), NONE, new int[] { 2865, 2873, 2874 }),
-			when(T(1, 30673), new int[] { 2873 }, NONE),
+			// Three independent branches tracked by quest variables bCond (Balanki), aCond (Arin), fCond (Filaur), not only by items.
+			// Balanki: 30533-02 sets bCond 1 -> Croto gives Paint 2869 -> Evil Eye Lord 27133 drops Necklace 2870 -> Croto gives Letter 2868 (bCond 2) -> Balanki gives 2864.
+			varIs(T(1, 30533), "Q00231_TestOfTheMaestro", "bCond", 0, 0),
+			varIs(when(T(1, 30671), NONE, new int[] { 2869, 2870 }), "Q00231_TestOfTheMaestro", "bCond", 1, 1),
+			varIs(when(K(1, 27133), new int[] { 2869 }, new int[] { 2870 }), "Q00231_TestOfTheMaestro", "bCond", 1, 1),
+			varIs(when(T(1, 30671), new int[] { 2869, 2870 }, NONE), "Q00231_TestOfTheMaestro", "bCond", 1, 1),
+			varIs(T(1, 30533), "Q00231_TestOfTheMaestro", "bCond", 2, 2),
+			// Arin: 30536 gives Broken Device 2871 (aCond 1) -> Master Toma (moves between 3 spots) teleports and gives 2916 -> Toma gives 5 2872 (aCond 2) -> Arin gives 2866.
+			varIs(when(T(1, 30536), new int[] { 2864 }, NONE), "Q00231_TestOfTheMaestro", "aCond", 0, 0),
+			varIs(when(T(1, 30556), new int[] { 2871 }, new int[] { 2916, 2872 }), "Q00231_TestOfTheMaestro", "aCond", 1, 1),
+			varIs(when(T(1, 30556), new int[] { 2916 }, new int[] { 2872 }), "Q00231_TestOfTheMaestro", "aCond", 1, 1),
+			varIs(when(T(1, 30536), new int[] { 2872 }, NONE), "Q00231_TestOfTheMaestro", "aCond", 2, 2),
+			// Filaur: 30535 gives 2873 (fCond 1) -> Lorain gives 2875 -> 10 Needles 2876 (20229), 10 Webs 2877 (20233), 10 Blood 2878 (20225) -> Lorain gives 2874 -> Filaur gives 2865.
+			varIs(when(T(1, 30535), new int[] { 2866 }, NONE), "Q00231_TestOfTheMaestro", "fCond", 0, 0),
+			varIs(when(T(1, 30673), new int[] { 2873 }, new int[] { 2875, 2874 }), "Q00231_TestOfTheMaestro", "fCond", 1, 1),
+			when(count(K(1, 20229), 2876, 0, 9), new int[] { 2875 }, new int[] { 2874 }),
+			when(count(K(1, 20233), 2877, 0, 9), new int[] { 2875 }, new int[] { 2874 }),
+			when(count(K(1, 20225), 2878, 0, 9), new int[] { 2875 }, new int[] { 2874 }),
+			varIs(when(T(1, 30673), new int[] { 2875 }, new int[] { 2874 }), "Q00231_TestOfTheMaestro", "fCond", 1, 1),
 			when(T(1, 30535), new int[] { 2874 }, NONE),
 			T(1, 30533), T(2, 30531),
 		});
 		// Q00232 Test of the Lord
 		STEPS.put(232, new QuestStep[] {
-			T(1, 30566), T(1, 30567), T(1, 30568), T(1, 30641), T(1, 30642), T(1, 30558), T(1, 30564), T(1, 30515),
+			// Five parallel chief branches, each finished by an item: 3400 Huge Orc Fang, 3406 Axe of Ceremony,
+			// 3404 Sword Into Skull, 3409 Handiwork Spider Brooch, 3411 Woodcarving.
+			// Varkees / Manakia: charm 3392 -> orders 3397 -> 20 Breka Orc Fangs (Breka Orc Shaman/Overlord) -> amulet 3399 -> 3400.
+			when(T(1, 30566), NONE, new int[] { 3392, 3400 }),
+			when(T(1, 30515), new int[] { 3392 }, new int[] { 3397, 3399, 3400 }),
+			when(count(K(1, 20269, 20270), 3398, 0, 19), new int[] { 3397 }, NONE),
+			when(T(1, 30515), new int[] { 3397 }, NONE),
+			when(T(1, 30566), new int[] { 3399 }, NONE),
+			// Tantus / Jakal: charm 3393 -> Neruga Axe Blade 3405 (1000 adena) + 1000 Bone Arrows -> 3406.
+			when(T(1, 30567), NONE, new int[] { 3393, 3406 }),
+			when(T(1, 30558), new int[] { 3393 }, new int[] { 3405, 3406 }),
+			when(T(1, 30567), new int[] { 3405 }, NONE),
+			// Hatos / Sumari / Somak: charm 3394 -> letter 3401 -> Urutu Blade 3402 -> 10 Timak Orc Skulls -> 3404.
+			when(T(1, 30568), NONE, new int[] { 3394, 3404 }),
+			when(T(1, 30564), new int[] { 3394 }, new int[] { 3401, 3402, 3404 }),
+			when(T(1, 30510), new int[] { 3401 }, NONE),
+			when(count(K(1, 20583, 20584, 20585, 20586, 20587, 20588), 3403, 0, 9), new int[] { 3402 }, new int[] { 3404 }),
+			when(T(1, 30568), new int[] { 3402 }, NONE),
+			// Takuna: charm 3395 -> 10 Marsh Spider Feelers, then 10 Feet -> 3409.
+			when(T(1, 30641), NONE, new int[] { 3395, 3409 }),
+			when(count(K(1, 20233), 3407, 0, 9), new int[] { 3395 }, NONE),
+			when(count(K(1, 20233), 3408, 0, 9), new int[] { 3395 }, NONE),
+			when(T(1, 30641), new int[] { 3395 }, NONE),
+			// Chianta: charm 3396 -> 20 Enchanted Monstereye Corneas -> 3411.
+			when(T(1, 30642), NONE, new int[] { 3396, 3411 }),
+			when(count(K(1, 20564), 3410, 0, 19), new int[] { 3396 }, NONE),
+			when(T(1, 30642), new int[] { 3396 }, NONE),
+			T(1, 30565),
 			T(2, 30565), T(3, 30649), K(4, 20778), T(5, 30649), T(6, 30643), T(7, 30565),
 		});
 		// Q00233 Test of the War Spirit
 		STEPS.put(233, new QuestStep[] {
-			when(T(1, 30630), NONE, new int[] { 2883 }),
-			when(T(1, 30507), new int[] { 2883 }, NONE),
-			when(K(1, 20213, 20214, 20215), new int[] { 2902 }, NONE),
-			when(T(1, 30507), new int[] { 2902 }, NONE),
-			when(T(1, 30030), NONE, new int[] { 2903, 2904 }),
-			when(T(1, 30682), new int[] { 2903 }, NONE),
-			when(K(1, 20089, 20090), new int[] { 2888 }, NONE),
+			// Four remains branches at cond 1, finished by 2887 (Braki), 2910 (Kiruna), 2894 (Tonar), 2901 (Hermodt).
+			// Braki: Orim's Contract 2883, 10 each of Porta Eye / Excuro Scale / Mordeo Talon, back to Orim.
+			when(T(1, 30630), NONE, new int[] { 2883, 2887 }),
+			when(count(K(1, 20213), 2884, 0, 9), new int[] { 2883 }, NONE),
+			when(count(K(1, 20214), 2885, 0, 9), new int[] { 2883 }, NONE),
+			when(count(K(1, 20215), 2886, 0, 9), new int[] { 2883 }, NONE),
+			when(T(1, 30630), new int[] { 2883 }, NONE),
+			// Kiruna: Racoy's Totem 2902 -> Vivyan's Letter 2903 -> Sarien's Insect Diagram Book 2904 -> Noble Ant bones -> Racoy.
+			when(T(1, 30507), NONE, new int[] { 2902, 2910 }),
+			when(T(1, 30030), new int[] { 2902 }, new int[] { 2903, 2904 }),
+			when(T(1, 30436), new int[] { 2903 }, NONE),
+			when(K(1, 20089, 20090), new int[] { 2904 }, new int[] { 2905 }),
+			when(K(1, 20089, 20090), new int[] { 2904 }, new int[] { 2906 }),
+			when(K(1, 20089, 20090), new int[] { 2904 }, new int[] { 2907 }),
+			when(K(1, 20089, 20090), new int[] { 2904 }, new int[] { 2908 }),
+			when(K(1, 20089, 20090), new int[] { 2904 }, new int[] { 2909 }),
+			when(T(1, 30507), new int[] { 2904 }, NONE),
+			// Tonar: Pekiron's Totem 2888, five bones from Leto Lizardman Shaman/Overlord, back to Pekiron.
+			when(T(1, 30682), NONE, new int[] { 2888, 2894 }),
+			when(K(1, 20581, 20582), new int[] { 2888 }, new int[] { 2889 }),
+			when(K(1, 20581, 20582), new int[] { 2888 }, new int[] { 2890 }),
+			when(K(1, 20581, 20582), new int[] { 2888 }, new int[] { 2891 }),
+			when(K(1, 20581, 20582), new int[] { 2888 }, new int[] { 2892 }),
+			when(K(1, 20581, 20582), new int[] { 2888 }, new int[] { 2893 }),
 			when(T(1, 30682), new int[] { 2888 }, NONE),
-			when(T(1, 30515), NONE, new int[] { 2895 }),
-			when(K(1, 27108), new int[] { 2895 }, NONE),
+			// Hermodt: Manakia's Totem 2895, four bones from Medusa plus the skull from Stenoa Gorgon Queen, back to Manakia.
+			when(T(1, 30515), NONE, new int[] { 2895, 2901 }),
+			when(K(1, 20158), new int[] { 2895 }, new int[] { 2897 }),
+			when(K(1, 20158), new int[] { 2895 }, new int[] { 2898 }),
+			when(K(1, 20158), new int[] { 2895 }, new int[] { 2899 }),
+			when(K(1, 20158), new int[] { 2895 }, new int[] { 2900 }),
+			when(K(1, 27108, 20158), new int[] { 2895 }, new int[] { 2896 }),
 			when(T(1, 30515), new int[] { 2895 }, NONE),
-			T(1, 30436), T(2, 30649), K(3, 20601, 20602), T(4, 30649), T(5, 30649),
+			T(1, 30510),
+			T(2, 30510), K(3, 20601, 20602), T(4, 30510), T(5, 30649),
 		});
 		// Q00401 Path of the Warrior
 		STEPS.put(401, new QuestStep[] {
@@ -610,7 +739,7 @@ public final class PhantomClassQuestData
 		});
 		// Q00403 Path of the Rogue
 		STEPS.put(403, new QuestStep[] {
-			T(1, 30425), K(2, 20051, 20042, 20060), T(3, 30425), T(4, 30379), K(5, 27038), T(6, 30379),
+			T(1, 30425), K(2, 20051, 20042, 20060, 20035, 20045, 20054), T(3, 30425), T(4, 30379), K(5, 27038), T(6, 30379),
 		});
 		// Q00404 Path of the Human Wizard
 		STEPS.put(404, new QuestStep[] {
@@ -621,7 +750,7 @@ public final class PhantomClassQuestData
 		STEPS.put(405, new QuestStep[] {
 			when(T(1, 30253), NONE, new int[] { 1195 }),
 			when(T(1, 30333), new int[] { 1195 }, new int[] { 1196, 1199 }),
-			when(K(1, 20029, 20026), new int[] { 1199 }, NONE),
+			when(K(1, 20029, 20026), new int[] { 1199 }, new int[] { 1198 }),
 			when(T(1, 30333), new int[] { 1198 }, NONE),
 			when(T(1, 30030), new int[] { 1195 }, new int[] { 1194 }),
 			T(1, 30333), T(1, 30030),
@@ -629,7 +758,7 @@ public final class PhantomClassQuestData
 		});
 		// Q00406 Path of the Elven Knight
 		STEPS.put(406, new QuestStep[] {
-			K(1, 20060), T(2, 30327), T(3, 30317), K(4, 20782), T(5, 30317), T(6, 30327),
+			K(1, 20060, 20035, 20042, 20045, 20051, 20054), T(2, 30327), T(3, 30317), K(4, 20782), T(5, 30317), T(6, 30327),
 		});
 		// Q00407 Path of the Elven Scout
 		STEPS.put(407, new QuestStep[] {
