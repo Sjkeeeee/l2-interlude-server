@@ -200,6 +200,13 @@ public final class PhantomSpots
 			}
 		}
 		
+		// Extra candidates: validated Dot KB locations, only when the tuned zones above found nothing.
+		final Spot kb = knowledgeBaseSpot(level);
+		if (kb != null)
+		{
+			return kb;
+		}
+		
 		// Fallback: live monster clusters.
 		final List<Spot> fitting = new ArrayList<>();
 		for (Spot s : clusters())
@@ -351,6 +358,23 @@ public final class PhantomSpots
 				final int[] a = anchors.get(Rnd.get(anchors.size()));
 				return new Spot(zone.key(), zone.nameRu(), new Location(a[0], a[1], a[2]), Math.max(1, level - PhantomConfig.FARM_LEVEL_BELOW), level + PhantomConfig.FARM_LEVEL_ABOVE);
 			}
+		}
+		return null;
+	}
+	
+	/** A validated KB location for the level (anchor checked to be open), or null. */
+	private static Spot knowledgeBaseSpot(int level)
+	{
+		final List<PhantomKnowledgeBase.KbSpot> kb = new ArrayList<>(PhantomKnowledgeBase.getInstance().spotsForLevel(level));
+		while (!kb.isEmpty())
+		{
+			final PhantomKnowledgeBase.KbSpot s = kb.remove(Rnd.get(kb.size()));
+			final Location anchor = s.anchor();
+			if (PhantomWorld.isBad(anchor.getX(), anchor.getY()) || !pointOpen(anchor))
+			{
+				continue;
+			}
+			return new Spot("kb_" + s.row(), s.name(), anchor, Math.max(1, level - PhantomConfig.FARM_LEVEL_BELOW), level + PhantomConfig.FARM_LEVEL_ABOVE);
 		}
 		return null;
 	}
