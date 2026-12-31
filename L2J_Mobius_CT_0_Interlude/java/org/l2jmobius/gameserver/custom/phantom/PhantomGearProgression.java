@@ -543,8 +543,20 @@ public final class PhantomGearProgression
 				wanted.add(j[0]);
 			}
 		}
+		// Dot budget buy order: tanks, healers and buffers buy protection first, others the weapon first.
+		if ((weapon > 0) && PhantomLootRoutine.armorFirst(player) && (wanted.size() > 1) && (wanted.get(0) == weapon))
+		{
+			wanted.remove(0);
+			int at = 0;
+			for (int id : set.armor())
+			{
+				at++;
+			}
+			wanted.add(Math.min(at, wanted.size()), weapon);
+		}
 		
-		final long reserve = consumableReserveAdena(player);
+		// Dot budget: keep the consumable reserve plus savings toward the next gear grade.
+		final long reserve = PhantomLootRoutine.gearReserve(player, consumableReserveAdena(player));
 		boolean changed = false;
 		final Set<Integer> keep = new HashSet<>(wanted);
 		final Map<Integer, Integer> seenCount = new HashMap<>();
@@ -576,7 +588,8 @@ public final class PhantomGearProgression
 					continue;
 				}
 				// Budget-aware: keep the consumable reserve; gear is bought only from NPC shops.
-				if (buyFromNpc(player, id, 1, reserve) <= 0)
+				// A nearby phantom store cheaper than the NPC first, else the NPC shop.
+				if (!PhantomLootRoutine.buyGearFromStore(player, id, reserve) && (buyFromNpc(player, id, 1, reserve) <= 0))
 				{
 					GEAR_DEFERRED.incrementAndGet();
 					continue;

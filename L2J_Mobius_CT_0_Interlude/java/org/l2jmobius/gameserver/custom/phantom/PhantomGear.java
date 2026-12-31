@@ -457,6 +457,29 @@ public final class PhantomGear
 	 */
 	public static int sellLoot(Player player, boolean keepMaterials)
 	{
+		if ((player != null) && PhantomLootRoutine.decisionsEnabled())
+		{
+			// Dot loot decisions: sell NPC loot, keep craft/quest/store items, discard worthless junk when overloaded.
+			return PhantomLootRoutine.sellDecided(player, keepMaterials, item ->
+			{
+				if (!item.isSellable())
+				{
+					return false;
+				}
+				final long gain = ((long) item.getReferencePrice() * item.getCount() * PhantomConfig.SELL_LOOT_PERCENT) / 200;
+				if (player.getInventory().destroyItem(ItemProcessType.SELL, item, player, null) == null)
+				{
+					return false;
+				}
+				if (gain > 0)
+				{
+					final int g = (int) Math.min(gain, 50_000_000);
+					player.getInventory().addItem(ItemProcessType.SELL, ADENA, g, player, null);
+					PhantomEconomy.ADENA_EARNED_NPC.addAndGet(g);
+				}
+				return true;
+			});
+		}
 		final Set<Integer> keep = new HashSet<>();
 		for (int[] list : new int[][]
 		{
