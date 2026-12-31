@@ -302,9 +302,9 @@ public final class PhantomSpots
 			final Zone zone = ZONES.get(r.zoneKey());
 			final List<int[]> anchors = anchorsFor(zone, level);
 			anchors.removeIf(a -> PhantomWorld.isBad(a[0], a[1]) || (org.l2jmobius.gameserver.custom.stage.ServerStage.isLocationClosed(a[0], a[1], a[2]) != null));
-			if (!anchors.isEmpty())
+			final int[] a = pickLiveAnchor(anchors, level);
+			if (a != null)
 			{
-				final int[] a = anchors.get(Rnd.get(anchors.size()));
 				return new Spot(zone.key(), zone.nameRu(), new Location(a[0], a[1], a[2]), Math.max(1, level - PhantomConfig.FARM_LEVEL_BELOW), level + PhantomConfig.FARM_LEVEL_ABOVE, r.via());
 			}
 		}
@@ -338,6 +338,27 @@ public final class PhantomSpots
 			py = g.getY();
 		}
 		return true;
+	}
+
+	/** Picks a random anchor that currently has at least one alive, visible, reachable monster in [minLv..maxLv]. */
+	private static int[] pickLiveAnchor(List<int[]> anchors, int level)
+	{
+		if (anchors.isEmpty())
+		{
+			return null;
+		}
+		final int minLv = (level >= 4) ? Math.max(1, level - 2) : Math.max(1, level - PhantomConfig.FARM_LEVEL_BELOW);
+		final int maxLv = level + PhantomConfig.FARM_LEVEL_ABOVE;
+		final int tries = Math.min(10, anchors.size());
+		for (int i = 0; i < tries; i++)
+		{
+			final int[] a = anchors.get(Rnd.get(anchors.size()));
+			if (hasLiveMonsterNear(a[0], a[1], a[2], 900, minLv, maxLv))
+			{
+				return a;
+			}
+		}
+		return null;
 	}
 
 	/** True if at least one alive, non-raid, targetable Monster in [minLv..maxLv] is currently spawned near (x,y,z). */
@@ -434,9 +455,9 @@ public final class PhantomSpots
 			final Zone zone = ZONES.get(key);
 			final List<int[]> anchors = anchorsFor(zone, level);
 			anchors.removeIf(a -> PhantomWorld.isBad(a[0], a[1]) || (org.l2jmobius.gameserver.custom.stage.ServerStage.isLocationClosed(a[0], a[1], a[2]) != null));
-			if (!anchors.isEmpty())
+			final int[] a = pickLiveAnchor(anchors, level);
+			if (a != null)
 			{
-				final int[] a = anchors.get(Rnd.get(anchors.size()));
 				return new Spot(zone.key(), zone.nameRu(), new Location(a[0], a[1], a[2]), Math.max(1, level - PhantomConfig.FARM_LEVEL_BELOW), level + PhantomConfig.FARM_LEVEL_ABOVE);
 			}
 		}
