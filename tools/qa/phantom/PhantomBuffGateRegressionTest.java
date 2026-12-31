@@ -141,6 +141,8 @@ public final class PhantomBuffGateRegressionTest
 
 		check("startReturn only walks home within <=6000 units (90s cap), using Escape/SoE for far returns", read(base + "PhantomBrain.java").contains("Math.min(PhantomConfig.WALK_MAX_DISTANCE, 6000)") && read(base + "PhantomBrain.java").contains("_stateUntil = now + 90_000;"));
 
+		check("PhantomSpots.local verifies at least one live targetable Monster exists near the chosen anchor", read(base + "PhantomSpots.java").contains("hasLiveMonsterNear(m.x(), m.y(), m.z(), 800, minLv, maxLv)"));
+
 		System.out.println("PhantomBuffGateRegressionTest: passed=" + passed + " failed=" + failed);
 		System.exit(failed == 0 ? 0 : 1);
 	}

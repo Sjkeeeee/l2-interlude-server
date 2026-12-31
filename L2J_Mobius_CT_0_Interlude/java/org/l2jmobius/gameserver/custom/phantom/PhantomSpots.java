@@ -325,6 +325,39 @@ public final class PhantomSpots
 		return true;
 	}
 
+	/** True if at least one alive, non-raid, targetable Monster in [minLv..maxLv] is currently spawned near (x,y,z). */
+	private static boolean hasLiveMonsterNear(int x, int y, int z, int radius, int minLv, int maxLv)
+	{
+		final org.l2jmobius.gameserver.entity.WorldRegion center = World.getRegion(x, y, z);
+		if (center == null)
+		{
+			return true;
+		}
+		final long r2 = (long) radius * radius;
+		for (org.l2jmobius.gameserver.entity.WorldRegion reg : center.getSurroundingRegions())
+		{
+			for (WorldObject obj : reg.getVisibleObjects())
+			{
+				if (!(obj instanceof Monster mob) || mob.isDead() || mob.isRaid() || mob.isRaidMinion() || !mob.isSpawned() || !mob.isTargetable())
+				{
+					continue;
+				}
+				final int ml = mob.getLevel();
+				if ((ml < minLv) || (ml > maxLv) || (Math.abs(mob.getZ() - z) > 400))
+				{
+					continue;
+				}
+				final long dx = mob.getX() - x;
+				final long dy = mob.getY() - y;
+				if (((dx * dx) + (dy * dy)) <= r2)
+				{
+					return true;
+				}
+			}
+		}
+		return false;
+	}
+
 	private static Spot local(int level, int minLv, int maxLv, int x, int y, int z, int attempt)
 	{
 		final int[] radii = (level < 10)
@@ -344,7 +377,7 @@ public final class PhantomSpots
 			{
 				final PhantomWorld.Mob m = mobs.get(Rnd.get(pool));
 				final Location anchor = new Location(m.x(), m.y(), m.z());
-				if (!pointOpen(anchor) || !isShortReachablePath(x, y, z, m.x(), m.y(), m.z(), maxPathLen))
+				if (!pointOpen(anchor) || !hasLiveMonsterNear(m.x(), m.y(), m.z(), 800, minLv, maxLv) || !isShortReachablePath(x, y, z, m.x(), m.y(), m.z(), maxPathLen))
 				{
 					continue;
 				}
