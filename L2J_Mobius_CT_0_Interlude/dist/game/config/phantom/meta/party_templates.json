@@ -1,0 +1,427 @@
+{
+  "version": 1,
+  "templates": [
+    {
+      "id": "WARRIOR_PARTY",
+      "minSize": 5,
+      "maxSize": 9,
+      "minLevel": 40,
+      "slots": [
+        {
+          "role": "TANK",
+          "required": true,
+          "count": 1,
+          "classes": [
+            "PALADIN",
+            "PHOENIX_KNIGHT",
+            "DARK_AVENGER",
+            "HELL_KNIGHT",
+            "TEMPLE_KNIGHT",
+            "EVAS_TEMPLAR",
+            "SHILLIEN_KNIGHT",
+            "SHILLIEN_TEMPLAR"
+          ],
+          "substitutes": [
+            "WARLORD",
+            "DREADNOUGHT",
+            "DESTROYER",
+            "TITAN"
+          ]
+        },
+        {
+          "role": "HEALER",
+          "required": true,
+          "count": 1,
+          "classes": [
+            "BISHOP",
+            "CARDINAL"
+          ],
+          "substitutes": [
+            "ELVEN_ELDER",
+            "EVAS_SAINT",
+            "SHILLIEN_ELDER",
+            "SHILLIEN_SAINT"
+          ]
+        },
+        {
+          "role": "BUFFER",
+          "required": true,
+          "count": 1,
+          "classes": [
+            "PROPHET",
+            "HIEROPHANT",
+            "WARCRYER",
+            "DOOMCRYER"
+          ],
+          "substitutes": [
+            "SHILLIEN_ELDER",
+            "SHILLIEN_SAINT",
+            "ELVEN_ELDER",
+            "EVAS_SAINT"
+          ]
+        },
+        {
+          "role": "BARD_BD",
+          "required": false,
+          "count": 1,
+          "classes": [
+            "BLADEDANCER",
+            "SPECTRAL_DANCER"
+          ],
+          "substitutes": [
+            "SWORDSINGER",
+            "SWORD_MUSE"
+          ]
+        },
+        {
+          "role": "BARD_SWS",
+          "required": false,
+          "count": 1,
+          "classes": [
+            "SWORDSINGER",
+            "SWORD_MUSE"
+          ],
+          "substitutes": [
+            "BLADEDANCER",
+            "SPECTRAL_DANCER"
+          ]
+        },
+        {
+          "role": "DD_PHYSICAL",
+          "required": true,
+          "count": 4,
+          "classes": [
+            "HAWKEYE",
+            "SAGITTARIUS",
+            "SILVER_RANGER",
+            "MOONLIGHT_SENTINEL",
+            "PHANTOM_RANGER",
+            "GHOST_SENTINEL",
+            "GLADIATOR",
+            "DUELIST",
+            "DESTROYER",
+            "TITAN",
+            "TYRANT",
+            "GRAND_KHAVATARI",
+            "TREASURE_HUNTER",
+            "ADVENTURER",
+            "PLAINS_WALKER",
+            "WIND_RIDER",
+            "ABYSS_WALKER",
+            "GHOST_HUNTER",
+            "WARLORD",
+            "DREADNOUGHT",
+            "BOUNTY_HUNTER",
+            "FORTUNE_SEEKER"
+          ],
+          "substitutes": []
+        }
+      ]
+    },
+    {
+      "id": "MAGE_PARTY",
+      "minSize": 5,
+      "maxSize": 9,
+      "minLevel": 40,
+      "slots": [
+        {
+          "role": "DD_MAGE",
+          "required": true,
+          "count": 4,
+          "classes": [
+            "SORCERER",
+            "ARCHMAGE",
+            "NECROMANCER",
+            "SOULTAKER",
+            "SPELLSINGER",
+            "MYSTIC_MUSE",
+            "SPELLHOWLER",
+            "STORM_SCREAMER"
+          ],
+          "substitutes": []
+        },
+        {
+          "role": "RECHARGER",
+          "required": true,
+          "count": 1,
+          "classes": [
+            "SHILLIEN_ELDER",
+            "SHILLIEN_SAINT",
+            "ELVEN_ELDER",
+            "EVAS_SAINT"
+          ],
+          "substitutes": [
+            "PROPHET",
+            "HIEROPHANT"
+          ]
+        },
+        {
+          "role": "HEALER",
+          "required": true,
+          "count": 1,
+          "classes": [
+            "BISHOP",
+            "CARDINAL"
+          ],
+          "substitutes": [
+            "ELVEN_ELDER",
+            "EVAS_SAINT",
+            "SHILLIEN_ELDER",
+            "SHILLIEN_SAINT"
+          ]
+        },
+        {
+          "role": "BARD_BD",
+          "required": false,
+          "count": 1,
+          "classes": [
+            "BLADEDANCER",
+            "SPECTRAL_DANCER"
+          ],
+          "substitutes": []
+        },
+        {
+          "role": "BARD_SWS",
+          "required": false,
+          "count": 1,
+          "classes": [
+            "SWORDSINGER",
+            "SWORD_MUSE"
+          ],
+          "substitutes": []
+        },
+        {
+          "role": "BUFFER",
+          "required": false,
+          "count": 1,
+          "classes": [
+            "OVERLORD",
+            "DOMINATOR",
+            "PROPHET",
+            "HIEROPHANT"
+          ],
+          "substitutes": [
+            "SHILLIEN_ELDER",
+            "ELVEN_ELDER"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "DESTROYER_TRAIN",
+      "minSize": 4,
+      "maxSize": 9,
+      "minLevel": 40,
+      "slots": [
+        {
+          "role": "DESTROYER",
+          "required": true,
+          "count": 1,
+          "classes": [
+            "DESTROYER",
+            "TITAN"
+          ],
+          "substitutes": [
+            "WARLORD",
+            "DREADNOUGHT"
+          ]
+        },
+        {
+          "role": "HEALER",
+          "required": true,
+          "count": 1,
+          "classes": [
+            "BISHOP",
+            "CARDINAL",
+            "ELVEN_ELDER",
+            "EVAS_SAINT"
+          ],
+          "substitutes": [
+            "SHILLIEN_ELDER",
+            "SHILLIEN_SAINT"
+          ]
+        },
+        {
+          "role": "BUFFER",
+          "required": true,
+          "count": 1,
+          "classes": [
+            "PROPHET",
+            "HIEROPHANT",
+            "WARCRYER",
+            "DOOMCRYER",
+            "SHILLIEN_ELDER",
+            "SHILLIEN_SAINT"
+          ],
+          "substitutes": [
+            "ELVEN_ELDER",
+            "EVAS_SAINT"
+          ]
+        },
+        {
+          "role": "BARD_BD",
+          "required": false,
+          "count": 1,
+          "classes": [
+            "BLADEDANCER",
+            "SPECTRAL_DANCER"
+          ],
+          "substitutes": []
+        },
+        {
+          "role": "BARD_SWS",
+          "required": false,
+          "count": 1,
+          "classes": [
+            "SWORDSINGER",
+            "SWORD_MUSE"
+          ],
+          "substitutes": []
+        },
+        {
+          "role": "PULLER",
+          "required": false,
+          "count": 2,
+          "classes": [
+            "WARLORD",
+            "DREADNOUGHT",
+            "DESTROYER",
+            "TITAN",
+            "BOUNTY_HUNTER",
+            "FORTUNE_SEEKER",
+            "PALADIN",
+            "DARK_AVENGER"
+          ],
+          "substitutes": [
+            "GLADIATOR",
+            "TYRANT"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "LEVELING_DUO",
+      "minSize": 2,
+      "maxSize": 2,
+      "minLevel": 20,
+      "slots": [
+        {
+          "role": "DD_ANY",
+          "required": true,
+          "count": 1,
+          "classes": [
+            "WARRIOR",
+            "KNIGHT",
+            "ROGUE",
+            "WIZARD",
+            "ELVEN_KNIGHT",
+            "ELVEN_SCOUT",
+            "ELVEN_WIZARD",
+            "PALUS_KNIGHT",
+            "ASSASSIN",
+            "DARK_WIZARD",
+            "ORC_RAIDER",
+            "ORC_MONK",
+            "SCAVENGER",
+            "DESTROYER",
+            "TITAN",
+            "HAWKEYE",
+            "SAGITTARIUS",
+            "GLADIATOR",
+            "DUELIST",
+            "SORCERER",
+            "ARCHMAGE",
+            "NECROMANCER",
+            "SOULTAKER",
+            "SPELLSINGER",
+            "MYSTIC_MUSE",
+            "SPELLHOWLER",
+            "STORM_SCREAMER",
+            "TREASURE_HUNTER",
+            "BOUNTY_HUNTER"
+          ],
+          "substitutes": []
+        },
+        {
+          "role": "BUFFER",
+          "required": true,
+          "count": 1,
+          "classes": [
+            "CLERIC",
+            "ORACLE",
+            "SHILLIEN_ORACLE",
+            "ORC_SHAMAN",
+            "PROPHET",
+            "HIEROPHANT",
+            "ELVEN_ELDER",
+            "EVAS_SAINT",
+            "SHILLIEN_ELDER",
+            "SHILLIEN_SAINT",
+            "WARCRYER",
+            "DOOMCRYER"
+          ],
+          "substitutes": [
+            "BISHOP",
+            "CARDINAL"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "LEVELING_TRIO",
+      "minSize": 3,
+      "maxSize": 3,
+      "minLevel": 20,
+      "slots": [
+        {
+          "role": "DD_ANY",
+          "required": true,
+          "count": 2,
+          "classes": [
+            "WARRIOR",
+            "KNIGHT",
+            "ROGUE",
+            "WIZARD",
+            "ORC_RAIDER",
+            "SCAVENGER",
+            "DESTROYER",
+            "TITAN",
+            "WARLORD",
+            "HAWKEYE",
+            "GLADIATOR",
+            "SORCERER",
+            "NECROMANCER",
+            "SPELLSINGER",
+            "SPELLHOWLER",
+            "TREASURE_HUNTER",
+            "BOUNTY_HUNTER"
+          ],
+          "substitutes": []
+        },
+        {
+          "role": "BUFFER",
+          "required": true,
+          "count": 1,
+          "classes": [
+            "CLERIC",
+            "ORACLE",
+            "SHILLIEN_ORACLE",
+            "ORC_SHAMAN",
+            "PROPHET",
+            "HIEROPHANT",
+            "ELVEN_ELDER",
+            "EVAS_SAINT",
+            "SHILLIEN_ELDER",
+            "SHILLIEN_SAINT",
+            "WARCRYER",
+            "DOOMCRYER"
+          ],
+          "substitutes": [
+            "BISHOP",
+            "CARDINAL"
+          ]
+        }
+      ]
+    }
+  ]
+}

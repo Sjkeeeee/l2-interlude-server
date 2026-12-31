@@ -1,0 +1,707 @@
+{
+  "version": 1,
+  "rotations": [
+    {
+      "className": "Destroyer",
+      "classId": 46,
+      "checkLevel": 74,
+      "opener": [
+        176,
+        139,
+        420
+      ],
+      "singleTarget": [
+        190,
+        315,
+        29
+      ],
+      "aoe": [
+        36,
+        245
+      ],
+      "buffUpkeep": [
+        94,
+        121
+      ],
+      "manaConservePct": 25,
+      "rechargeRequestPct": 0
+    },
+    {
+      "className": "Titan",
+      "classId": 113,
+      "checkLevel": 78,
+      "opener": [
+        176,
+        139,
+        420
+      ],
+      "singleTarget": [
+        190,
+        315,
+        347
+      ],
+      "aoe": [
+        36,
+        347
+      ],
+      "buffUpkeep": [
+        94,
+        121
+      ],
+      "manaConservePct": 25,
+      "rechargeRequestPct": 0
+    },
+    {
+      "className": "Warlord",
+      "classId": 3,
+      "checkLevel": 74,
+      "opener": [
+        286
+      ],
+      "singleTarget": [
+        48,
+        36
+      ],
+      "aoe": [
+        286,
+        36,
+        48
+      ],
+      "buffUpkeep": [
+        130,
+        121
+      ],
+      "manaConservePct": 25,
+      "rechargeRequestPct": 0
+    },
+    {
+      "className": "Dreadnought",
+      "classId": 89,
+      "checkLevel": 78,
+      "opener": [
+        286
+      ],
+      "singleTarget": [
+        48,
+        36
+      ],
+      "aoe": [
+        286,
+        36,
+        48,
+        347
+      ],
+      "buffUpkeep": [
+        130,
+        121
+      ],
+      "manaConservePct": 25,
+      "rechargeRequestPct": 0
+    },
+    {
+      "className": "Gladiator",
+      "classId": 2,
+      "checkLevel": 74,
+      "opener": [
+        8
+      ],
+      "singleTarget": [
+        261,
+        1,
+        260,
+        5
+      ],
+      "aoe": [
+        6,
+        7
+      ],
+      "buffUpkeep": [
+        78
+      ],
+      "manaConservePct": 25,
+      "rechargeRequestPct": 0
+    },
+    {
+      "className": "Duelist",
+      "classId": 88,
+      "checkLevel": 78,
+      "opener": [
+        8
+      ],
+      "singleTarget": [
+        261,
+        1,
+        260,
+        345
+      ],
+      "aoe": [
+        6,
+        7
+      ],
+      "buffUpkeep": [
+        78
+      ],
+      "manaConservePct": 25,
+      "rechargeRequestPct": 0
+    },
+    {
+      "className": "Hawkeye",
+      "classId": 9,
+      "checkLevel": 74,
+      "opener": [
+        101
+      ],
+      "singleTarget": [
+        19,
+        101,
+        313
+      ],
+      "aoe": [
+        24
+      ],
+      "buffUpkeep": [
+        99,
+        113,
+        303
+      ],
+      "manaConservePct": 30,
+      "rechargeRequestPct": 0
+    },
+    {
+      "className": "Sagittarius",
+      "classId": 92,
+      "checkLevel": 78,
+      "opener": [
+        101
+      ],
+      "singleTarget": [
+        19,
+        101,
+        343
+      ],
+      "aoe": [
+        24
+      ],
+      "buffUpkeep": [
+        99,
+        113,
+        303
+      ],
+      "manaConservePct": 30,
+      "rechargeRequestPct": 0
+    },
+    {
+      "className": "SilverRanger",
+      "classId": 24,
+      "checkLevel": 74,
+      "opener": [
+        101
+      ],
+      "singleTarget": [
+        19,
+        101
+      ],
+      "aoe": [
+        24
+      ],
+      "buffUpkeep": [
+        99,
+        113
+      ],
+      "manaConservePct": 30,
+      "rechargeRequestPct": 0
+    },
+    {
+      "className": "MoonlightSentinel",
+      "classId": 102,
+      "checkLevel": 78,
+      "opener": [
+        101
+      ],
+      "singleTarget": [
+        19,
+        101,
+        343
+      ],
+      "aoe": [
+        24
+      ],
+      "buffUpkeep": [
+        99,
+        113
+      ],
+      "manaConservePct": 30,
+      "rechargeRequestPct": 0
+    },
+    {
+      "className": "PhantomRanger",
+      "classId": 37,
+      "checkLevel": 74,
+      "opener": [
+        101
+      ],
+      "singleTarget": [
+        19,
+        101
+      ],
+      "aoe": [],
+      "buffUpkeep": [
+        99,
+        113
+      ],
+      "manaConservePct": 30,
+      "rechargeRequestPct": 0
+    },
+    {
+      "className": "GhostSentinel",
+      "classId": 109,
+      "checkLevel": 78,
+      "opener": [
+        101
+      ],
+      "singleTarget": [
+        19,
+        101,
+        343
+      ],
+      "aoe": [],
+      "buffUpkeep": [
+        99,
+        113
+      ],
+      "manaConservePct": 30,
+      "rechargeRequestPct": 0
+    },
+    {
+      "className": "TreasureHunter",
+      "classId": 8,
+      "checkLevel": 74,
+      "opener": [
+        30
+      ],
+      "singleTarget": [
+        263,
+        30,
+        16
+      ],
+      "aoe": [],
+      "buffUpkeep": [
+        4,
+        312
+      ],
+      "manaConservePct": 25,
+      "rechargeRequestPct": 0
+    },
+    {
+      "className": "Adventurer",
+      "classId": 93,
+      "checkLevel": 78,
+      "opener": [
+        30
+      ],
+      "singleTarget": [
+        263,
+        30,
+        344
+      ],
+      "aoe": [],
+      "buffUpkeep": [
+        4,
+        312
+      ],
+      "manaConservePct": 25,
+      "rechargeRequestPct": 0
+    },
+    {
+      "className": "Sorcerer",
+      "classId": 12,
+      "checkLevel": 74,
+      "opener": [
+        1222
+      ],
+      "singleTarget": [
+        1230,
+        1231,
+        1172
+      ],
+      "aoe": [
+        1296,
+        1231,
+        1172
+      ],
+      "buffUpkeep": [
+        1069
+      ],
+      "manaConservePct": 35,
+      "rechargeRequestPct": 55
+    },
+    {
+      "className": "Archmage",
+      "classId": 94,
+      "checkLevel": 78,
+      "opener": [
+        1222
+      ],
+      "singleTarget": [
+        1230,
+        1339,
+        1231
+      ],
+      "aoe": [
+        1296,
+        1339,
+        1231
+      ],
+      "buffUpkeep": [
+        1069
+      ],
+      "manaConservePct": 35,
+      "rechargeRequestPct": 55
+    },
+    {
+      "className": "Necromancer",
+      "classId": 13,
+      "checkLevel": 74,
+      "opener": [
+        1160,
+        1263
+      ],
+      "singleTarget": [
+        1148,
+        1234,
+        1151
+      ],
+      "aoe": [
+        1155,
+        1170
+      ],
+      "buffUpkeep": [
+        1262
+      ],
+      "manaConservePct": 35,
+      "rechargeRequestPct": 55
+    },
+    {
+      "className": "Soultaker",
+      "classId": 95,
+      "checkLevel": 78,
+      "opener": [
+        1160,
+        1263
+      ],
+      "singleTarget": [
+        1148,
+        1234,
+        1343
+      ],
+      "aoe": [
+        1155,
+        1170
+      ],
+      "buffUpkeep": [
+        1262
+      ],
+      "manaConservePct": 35,
+      "rechargeRequestPct": 55
+    },
+    {
+      "className": "Spellsinger",
+      "classId": 27,
+      "checkLevel": 74,
+      "opener": [
+        1236
+      ],
+      "singleTarget": [
+        1235,
+        1236,
+        1175
+      ],
+      "aoe": [
+        1237
+      ],
+      "buffUpkeep": [
+        1069
+      ],
+      "manaConservePct": 35,
+      "rechargeRequestPct": 55
+    },
+    {
+      "className": "MysticMuse",
+      "classId": 103,
+      "checkLevel": 78,
+      "opener": [
+        1236
+      ],
+      "singleTarget": [
+        1235,
+        1340,
+        1236
+      ],
+      "aoe": [
+        1237,
+        1340
+      ],
+      "buffUpkeep": [
+        1069
+      ],
+      "manaConservePct": 35,
+      "rechargeRequestPct": 55
+    },
+    {
+      "className": "Spellhowler",
+      "classId": 40,
+      "checkLevel": 74,
+      "opener": [
+        1160
+      ],
+      "singleTarget": [
+        1239,
+        1147
+      ],
+      "aoe": [
+        1181
+      ],
+      "buffUpkeep": [
+        1069
+      ],
+      "manaConservePct": 35,
+      "rechargeRequestPct": 55
+    },
+    {
+      "className": "StormScreamer",
+      "classId": 110,
+      "checkLevel": 78,
+      "opener": [
+        1160
+      ],
+      "singleTarget": [
+        1239,
+        1341,
+        1147
+      ],
+      "aoe": [
+        1341
+      ],
+      "buffUpkeep": [
+        1069
+      ],
+      "manaConservePct": 35,
+      "rechargeRequestPct": 55
+    },
+    {
+      "className": "Bishop",
+      "classId": 16,
+      "checkLevel": 74,
+      "opener": [
+        1217
+      ],
+      "singleTarget": [
+        1217,
+        1218,
+        1028
+      ],
+      "aoe": [
+        1219
+      ],
+      "buffUpkeep": [
+        1016
+      ],
+      "manaConservePct": 20,
+      "rechargeRequestPct": 45
+    },
+    {
+      "className": "Cardinal",
+      "classId": 97,
+      "checkLevel": 78,
+      "opener": [
+        1401
+      ],
+      "singleTarget": [
+        1401,
+        1218,
+        1217
+      ],
+      "aoe": [
+        1402,
+        1335,
+        1219
+      ],
+      "buffUpkeep": [
+        1016
+      ],
+      "manaConservePct": 20,
+      "rechargeRequestPct": 45
+    },
+    {
+      "className": "ElvenElder",
+      "classId": 30,
+      "checkLevel": 74,
+      "opener": [
+        1013
+      ],
+      "singleTarget": [
+        1013,
+        1217,
+        1028
+      ],
+      "aoe": [],
+      "buffUpkeep": [
+        1397,
+        1303,
+        1040
+      ],
+      "manaConservePct": 20,
+      "rechargeRequestPct": 0
+    },
+    {
+      "className": "ShillienElder",
+      "classId": 43,
+      "checkLevel": 74,
+      "opener": [
+        1013
+      ],
+      "singleTarget": [
+        1013,
+        1217
+      ],
+      "aoe": [],
+      "buffUpkeep": [
+        1059,
+        1268,
+        1303
+      ],
+      "manaConservePct": 20,
+      "rechargeRequestPct": 0
+    },
+    {
+      "className": "Prophet",
+      "classId": 17,
+      "checkLevel": 74,
+      "opener": [
+        1204
+      ],
+      "singleTarget": [
+        1015
+      ],
+      "aoe": [],
+      "buffUpkeep": [
+        1204,
+        1086,
+        1388,
+        1040,
+        1077,
+        1242
+      ],
+      "manaConservePct": 25,
+      "rechargeRequestPct": 0
+    },
+    {
+      "className": "Bladedancer",
+      "classId": 34,
+      "checkLevel": 74,
+      "opener": [
+        274
+      ],
+      "singleTarget": [
+        122,
+        84
+      ],
+      "aoe": [],
+      "buffUpkeep": [
+        274,
+        271,
+        275,
+        310,
+        273,
+        276
+      ],
+      "manaConservePct": 25,
+      "rechargeRequestPct": 0
+    },
+    {
+      "className": "Swordsinger",
+      "classId": 21,
+      "checkLevel": 74,
+      "opener": [
+        269
+      ],
+      "singleTarget": [
+        15
+      ],
+      "aoe": [],
+      "buffUpkeep": [
+        269,
+        264,
+        268,
+        267,
+        304
+      ],
+      "manaConservePct": 25,
+      "rechargeRequestPct": 0
+    },
+    {
+      "className": "Paladin",
+      "classId": 5,
+      "checkLevel": 74,
+      "opener": [
+        28
+      ],
+      "singleTarget": [
+        28,
+        92,
+        400
+      ],
+      "aoe": [
+        18
+      ],
+      "buffUpkeep": [
+        110,
+        112
+      ],
+      "manaConservePct": 25,
+      "rechargeRequestPct": 0
+    },
+    {
+      "className": "DarkAvenger",
+      "classId": 6,
+      "checkLevel": 74,
+      "opener": [
+        28
+      ],
+      "singleTarget": [
+        28,
+        92,
+        401
+      ],
+      "aoe": [
+        18
+      ],
+      "buffUpkeep": [
+        110,
+        86
+      ],
+      "manaConservePct": 25,
+      "rechargeRequestPct": 0
+    },
+    {
+      "className": "BountyHunter",
+      "classId": 55,
+      "checkLevel": 74,
+      "opener": [
+        254
+      ],
+      "singleTarget": [
+        254,
+        42,
+        260
+      ],
+      "aoe": [
+        302,
+        36
+      ],
+      "buffUpkeep": [],
+      "manaConservePct": 25,
+      "rechargeRequestPct": 0
+    }
+  ]
+}
