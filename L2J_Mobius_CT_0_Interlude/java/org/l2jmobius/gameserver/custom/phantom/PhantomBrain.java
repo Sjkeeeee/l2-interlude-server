@@ -3512,7 +3512,7 @@ public class PhantomBrain
 		Monster best = null;
 		double bestDist = Double.MAX_VALUE;
 		// Broke and without shots/potions: farm cheaper (not above own level) mobs until supplies can be bought.
-		final boolean careful = PhantomConfig.BUFF_SYSTEM_ENABLED && PhantomConfig.NEVER_FIGHT_UNBUFFED && (!PhantomBuffEngine.shotsOk(_player) || !PhantomBuffEngine.potionsOk(_player));
+		final boolean careful = (level >= PhantomBuffEngine.NEWBIE_BUFF_MIN_LEVEL) && PhantomConfig.BUFF_SYSTEM_ENABLED && PhantomConfig.NEVER_FIGHT_UNBUFFED && (!PhantomBuffEngine.shotsOk(_player) || !PhantomBuffEngine.potionsOk(_player));
 		final boolean safeFallback = PhantomBuffEngine.getInstance().isSafeFallback(_player);
 		for (Monster mob : World.getVisibleObjectsInRange(_player, Monster.class, radius))
 		{

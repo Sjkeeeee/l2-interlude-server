@@ -143,6 +143,8 @@ public final class PhantomBuffGateRegressionTest
 
 		check("PhantomSpots.local verifies at least one live targetable Monster exists near the chosen anchor", read(base + "PhantomSpots.java").contains("hasLiveMonsterNear(m.x(), m.y(), m.z(), 800, minLv, maxLv)"));
 
+		check("findPrey careful filter (ml>level) only applies at lv>=NEWBIE_BUFF_MIN_LEVEL so lv1-7 can fight spot mobs", read(base + "PhantomBrain.java").contains("(level >= PhantomBuffEngine.NEWBIE_BUFF_MIN_LEVEL) && PhantomConfig.BUFF_SYSTEM_ENABLED"));
+
 		System.out.println("PhantomBuffGateRegressionTest: passed=" + passed + " failed=" + failed);
 		System.exit(failed == 0 ? 0 : 1);
 	}
