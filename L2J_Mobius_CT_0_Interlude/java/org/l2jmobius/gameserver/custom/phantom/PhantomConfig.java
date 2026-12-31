@@ -48,6 +48,16 @@ public final class PhantomConfig
 	public static int KNOWLEDGE_BASE_CHAT_PERCENT = 15;
 	public static boolean KNOWLEDGE_BASE_SPOTS_ENABLED = true;
 	public static boolean KNOWLEDGE_BASE_PARTY_BUFFS_ENABLED = true;
+	// Dot personas and event-driven chat (config/phantom/kb/personas).
+	public static boolean PERSONAS_ENABLED = true;
+	public static boolean EVENT_CHAT_ENABLED = true;
+	public static int EVENT_CHAT_PHANTOM_COOLDOWN_SEC = 60;
+	public static int EVENT_CHAT_GLOBAL_COOLDOWN_SEC = 5;
+	public static int EVENT_CHAT_GLOBAL_MAX_PER_MIN = 6;
+	public static int EVENT_CHAT_MAX_PER_10MIN = 3;
+	public static int EVENT_CHAT_ANTI_REPEAT_MIN = 30;
+	public static int EVENT_CHAT_GENERAL_PERCENT = 10;
+	public static int EVENT_CHAT_RARE_DROP_MIN_PRICE = 100000;
 	public static boolean NEWBIE_HELPER_BUFFS_ENABLED = true;
 	public static boolean NEWBIE_HELPER_TREAT_PHANTOMS_AS_NOVICES = true;
 	public static boolean SELF_BUFFS_ENABLED = true;
@@ -344,6 +354,15 @@ public final class PhantomConfig
 		KNOWLEDGE_BASE_CHAT_PERCENT = Math.max(0, Math.min(100, c.getInt("KnowledgeBaseChatPercent", 15)));
 		KNOWLEDGE_BASE_SPOTS_ENABLED = c.getBoolean("KnowledgeBaseSpotsEnabled", true);
 		KNOWLEDGE_BASE_PARTY_BUFFS_ENABLED = c.getBoolean("KnowledgeBasePartyBuffsEnabled", true);
+		PERSONAS_ENABLED = c.getBoolean("PersonasEnabled", true);
+		EVENT_CHAT_ENABLED = c.getBoolean("EventChatEnabled", true);
+		EVENT_CHAT_PHANTOM_COOLDOWN_SEC = Math.max(0, c.getInt("EventChatPhantomCooldownSec", 60));
+		EVENT_CHAT_GLOBAL_COOLDOWN_SEC = Math.max(0, c.getInt("EventChatGlobalCooldownSec", 5));
+		EVENT_CHAT_GLOBAL_MAX_PER_MIN = Math.max(0, c.getInt("EventChatGlobalMaxPerMin", 6));
+		EVENT_CHAT_MAX_PER_10MIN = Math.max(0, c.getInt("EventChatMaxPer10Min", 3));
+		EVENT_CHAT_ANTI_REPEAT_MIN = Math.max(0, c.getInt("EventChatAntiRepeatMin", 30));
+		EVENT_CHAT_GENERAL_PERCENT = Math.max(0, Math.min(100, c.getInt("EventChatGeneralPercent", 10)));
+		EVENT_CHAT_RARE_DROP_MIN_PRICE = Math.max(0, c.getInt("EventChatRareDropMinPrice", 100000));
 		NEWBIE_HELPER_BUFFS_ENABLED = c.getBoolean("NewbieHelperBuffsEnabled", true);
 		NEWBIE_HELPER_TREAT_PHANTOMS_AS_NOVICES = c.getBoolean("NewbieHelperTreatPhantomsAsNovices", true);
 		SELF_BUFFS_ENABLED = c.getBoolean("SelfBuffsEnabled", true);

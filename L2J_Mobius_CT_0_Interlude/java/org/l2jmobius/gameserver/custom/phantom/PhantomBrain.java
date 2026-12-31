@@ -127,6 +127,7 @@ public class PhantomBrain
 	private double _targetHp;
 	private final Map<Integer, Long> _ignore = new HashMap<>();
 	private int _lastLevel;
+	private int _lastClassLevel = -1;
 	private boolean _wantTown;
 	private long _nextUtilityEvalAt;
 	/** Buff system: walking to the Newbie Guide for support magic before a hunting trip. */
@@ -458,6 +459,7 @@ public class PhantomBrain
 		_persona = PhantomPersona.of(player);
 		_merchant = PhantomConfig.SHOP_ENABLED && (Rnd.get(100) < PhantomConfig.SHOP_PERCENT);
 		_lastLevel = player.getLevel();
+		_lastClassLevel = player.getPlayerClass().level();
 		final long now = System.currentTimeMillis();
 		_sessionUntil = now + (_persona.sessionMinutes() * 60_000L);
 		_nextThink = now + PhantomPersona.humanDelayMs(200, PhantomConfig.THINK_MAX_MS);
@@ -890,13 +892,27 @@ public class PhantomBrain
 			return;
 		}
 		
+		final int classLevel = _player.getPlayerClass().level();
+		if ((_lastClassLevel >= 0) && (classLevel > _lastClassLevel) && PhantomConfig.PERSONAS_ENABLED && PhantomConfig.EVENT_CHAT_ENABLED)
+		{
+			org.l2jmobius.gameserver.custom.phantom.chat.PhantomPersonas.getInstance().onEvent(_player, null, org.l2jmobius.gameserver.custom.phantom.chat.PhantomPersonaData.Event.CLASS_TRANSFER);
+		}
+		_lastClassLevel = classLevel;
+		
 		final int level = _player.getLevel();
 		if (level != _lastLevel)
 		{
 			if (level > _lastLevel)
 			{
 				PhantomGear.learnSkills(_player);
-				ambient("levelup", "amb_levelup", PhantomConfig.CHAT_EVENT_PERCENT);
+				if (PhantomConfig.PERSONAS_ENABLED && PhantomConfig.EVENT_CHAT_ENABLED)
+				{
+					org.l2jmobius.gameserver.custom.phantom.chat.PhantomPersonas.getInstance().onEvent(_player, null, org.l2jmobius.gameserver.custom.phantom.chat.PhantomPersonaData.Event.LEVEL_UP);
+				}
+				else
+				{
+					ambient("levelup", "amb_levelup", PhantomConfig.CHAT_EVENT_PERCENT);
+				}
 				final int[] oldBand = PhantomConfig.gearFor(PhantomGear.kind(_player), _lastLevel);
 				final int[] newBand = PhantomConfig.gearFor(PhantomGear.kind(_player), level);
 				if ((oldBand != newBand) || (level == PhantomConfig.CLASS_CHANGE_SECOND_LEVEL) || (level == PhantomConfig.CLASS_CHANGE_THIRD_LEVEL) || (PhantomConfig.REAL_CLASS_QUESTS_ENABLED && org.l2jmobius.gameserver.custom.phantom.world.PhantomClassQuestEngine.getInstance().needsClassQuest(_player)))
@@ -2656,7 +2672,15 @@ public class PhantomBrain
 			}
 			releaseTarget();
 			PhantomManager.getInstance().leaveSpot(this);
-			ambient("death", "amb_death", PhantomConfig.CHAT_EVENT_PERCENT);
+			if (PhantomConfig.PERSONAS_ENABLED && PhantomConfig.EVENT_CHAT_ENABLED)
+			{
+				final boolean pkDeath = (_pvpAttacker != null) && (now < _pvpAttackerUntil) && (_pvpAttacker.getKarma() > 0);
+				org.l2jmobius.gameserver.custom.phantom.chat.PhantomPersonas.getInstance().onEvent(_player, pkDeath && !PhantomManager.isPhantom(_pvpAttacker) ? _pvpAttacker : null, pkDeath ? org.l2jmobius.gameserver.custom.phantom.chat.PhantomPersonaData.Event.PK : org.l2jmobius.gameserver.custom.phantom.chat.PhantomPersonaData.Event.DEATH);
+			}
+			else
+			{
+				ambient("death", "amb_death", PhantomConfig.CHAT_EVENT_PERCENT);
+			}
 			return;
 		}
 		if ((now - _deadSince) < (PhantomConfig.REVIVE_DELAY_SEC * 1000L))
@@ -2931,6 +2955,10 @@ public class PhantomBrain
 		}
 		_pvpAttacker = attacker;
 		_pvpAttackerUntil = now + 15_000L;
+		if ((attacker.getKarma() > 0) && PhantomConfig.PERSONAS_ENABLED && PhantomConfig.EVENT_CHAT_ENABLED)
+		{
+			org.l2jmobius.gameserver.custom.phantom.chat.PhantomPersonas.getInstance().onEvent(_player, attacker, org.l2jmobius.gameserver.custom.phantom.chat.PhantomPersonaData.Event.PK);
+		}
 		if (PhantomConfig.RELATIONSHIP_ENABLED)
 		{
 			PhantomRelationshipMemory.getInstance().recordPvpAttack(_player.getObjectId(), attacker.getObjectId());
