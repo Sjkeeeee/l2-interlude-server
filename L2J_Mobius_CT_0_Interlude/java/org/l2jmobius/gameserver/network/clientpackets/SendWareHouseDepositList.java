@@ -271,6 +271,10 @@ public class SendWareHouseDepositList extends ClientPacket
 			}
 			
 			final Item newItem = player.getInventory().transferItem(ItemProcessType.TRANSFER, itemHolder.getId(), itemHolder.getCount(), warehouse, player, manager);
+			if (newItem != null)
+			{
+				org.l2jmobius.gameserver.custom.phantom.ai.PhantomImitationRecorder.getInstance().onPlayerWarehouse(player, manager != null ? manager.getId() : 0, "DEPOSIT");
+			}
 			if (newItem == null)
 			{
 				PacketLogger.warning("Error depositing a warehouse object for char " + player.getName() + " (newitem == null)");

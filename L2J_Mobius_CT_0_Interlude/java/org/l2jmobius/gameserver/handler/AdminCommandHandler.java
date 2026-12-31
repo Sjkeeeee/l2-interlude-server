@@ -126,6 +126,10 @@ public class AdminCommandHandler implements IHandler<IAdminCommandHandler, Strin
 						GMAudit.logAction(player.getName() + " [" + player.getObjectId() + "]", fullCommand, (target != null ? target.getName() : "no-target"));
 					}
 					
+					if (!fullCommand.startsWith("admin_phantom"))
+					{
+						org.l2jmobius.gameserver.custom.phantom.ai.PhantomImitationRecorder.getInstance().onPlayerAdminCommand(player, fullCommand);
+					}
 					handler.onCommand(fullCommand, player);
 				}
 				catch (RuntimeException e)
