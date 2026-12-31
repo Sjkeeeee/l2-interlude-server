@@ -48,6 +48,14 @@ public final class PhantomConfig
 	public static int KNOWLEDGE_BASE_CHAT_PERCENT = 15;
 	public static boolean KNOWLEDGE_BASE_SPOTS_ENABLED = true;
 	public static boolean KNOWLEDGE_BASE_PARTY_BUFFS_ENABLED = true;
+	// Dot endgame reference (config/phantom/kb/endgame): validated rows only.
+	public static boolean ENDGAME_KB_ENABLED = true;
+	public static boolean ENDGAME_KB_SEVEN_SIGNS_ENABLED = true;
+	public static boolean ENDGAME_KB_SPOTS_ENABLED = true;
+	public static boolean ENDGAME_KB_CURRENCY_ENABLED = true;
+	public static boolean ENDGAME_KB_OLYMPIAD_ENABLED = true;
+	public static boolean ENDGAME_KB_SIEGES_ENABLED = true;
+	public static boolean ENDGAME_KB_EPICS_ENABLED = true;
 	// Dot leveling plan (config/phantom/kb/leveling): validated rows only.
 	public static boolean LEVELING_PLAN_ENABLED = true;
 	public static boolean LEVELING_PLAN_SPOTS_ENABLED = true;
@@ -384,6 +392,13 @@ public final class PhantomConfig
 		KNOWLEDGE_BASE_CHAT_PERCENT = Math.max(0, Math.min(100, c.getInt("KnowledgeBaseChatPercent", 15)));
 		KNOWLEDGE_BASE_SPOTS_ENABLED = c.getBoolean("KnowledgeBaseSpotsEnabled", true);
 		KNOWLEDGE_BASE_PARTY_BUFFS_ENABLED = c.getBoolean("KnowledgeBasePartyBuffsEnabled", true);
+		ENDGAME_KB_ENABLED = c.getBoolean("EndgameKbEnabled", true);
+		ENDGAME_KB_SEVEN_SIGNS_ENABLED = c.getBoolean("EndgameKbSevenSignsEnabled", true);
+		ENDGAME_KB_SPOTS_ENABLED = c.getBoolean("EndgameKbSpotsEnabled", true);
+		ENDGAME_KB_CURRENCY_ENABLED = c.getBoolean("EndgameKbCurrencyEnabled", true);
+		ENDGAME_KB_OLYMPIAD_ENABLED = c.getBoolean("EndgameKbOlympiadEnabled", true);
+		ENDGAME_KB_SIEGES_ENABLED = c.getBoolean("EndgameKbSiegesEnabled", true);
+		ENDGAME_KB_EPICS_ENABLED = c.getBoolean("EndgameKbEpicsEnabled", true);
 		LEVELING_PLAN_ENABLED = c.getBoolean("LevelingPlanEnabled", true);
 		LEVELING_PLAN_SPOTS_ENABLED = c.getBoolean("LevelingPlanSpotsEnabled", true);
 		LEVELING_PLAN_COMBAT_META_ENABLED = c.getBoolean("LevelingPlanCombatMetaEnabled", true);

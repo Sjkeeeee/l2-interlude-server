@@ -1,0 +1,225 @@
+Раздел,Класс / правило,Благоприятные противники (условно),Сложные противники (условно),Действия / правило,Ошибки / оговорки,Статус,Источники,source_urls
+Правила,Допуск,—,—,"Noblesse, завершённая 3-я профессия, основной класс, положительный баланс очков.",Сабкласс не допускается.,C6 + native,"1. la2wiki.com: olympiad
+2. l2interlude.com: olympiad-hero
+3. L2Dex: Olympiad.java","https://la2wiki.com/interlude/guide/olympiad
+https://l2interlude.com/en/guides/olympiad-hero/
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/java/org/l2jmobius/gameserver/mechanics/olympiad/Olympiad.java"
+Правила,Путь к Noblesse,—,—,"Получить сабкласс после 75 основного; Possessor of a Precious Soul, части 1–4 на сабе 50/60/65/75. В части 3 убить Barakiel 70 с пати; завершить часть 4.",Не подменять условие квеста фактом нахождения рядом; право выдачи проверять.,C6 guide,"1. la2wiki.com: noblesse
+2. la2wiki.com: possessor-of-a-precious-soul-3","https://la2wiki.com/interlude/guide/noblesse
+https://la2wiki.com/interlude/quest/possessor-of-a-precious-soul-3"
+Правила,Расписание,—,—,"L2Dex 18:00–24:00 ежедневно по серверному времени, цикл месяц + 24 ч validation.",Часовой пояс и ближайшая дата ?.,C6 / конфиг,"1. la2wiki.com: official-patch-notes-c5-interlude
+2. L2Dex: Olympiad.ini
+3. l2interlude.com: olympiad-hero","https://la2wiki.com/interlude/guide/official-patch-notes-c5-interlude
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/config/Olympiad.ini
+https://l2interlude.com/en/guides/olympiad-hero/"
+Правила,Регистрация,—,—,Grand Olympiad Manager → классовые или внеклассовые игры. Для старта 5 зарегистрированных своего класса / 9 в общей очереди.,"Не выбирать конкретного оппонента, не устраивать слив.",C6 / конфиг,"1. la2wiki.com: official-patch-notes-c5-interlude
+2. L2Dex: Olympiad.ini
+3. la2wiki.com: olympiad","https://la2wiki.com/interlude/guide/official-patch-notes-c5-interlude
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/config/Olympiad.ini
+https://la2wiki.com/interlude/guide/olympiad"
+Правила,Закрытие,—,—,L2Dex прекращает новые заявки за 10 мин до окончания.,Выйти из очереди штатно до назначения.,Native статически,1. L2Dex: Olympiad.java,https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/java/org/l2jmobius/gameserver/mechanics/olympiad/Olympiad.java
+Правила,Недопустимые состояния,—,—,"Инвентарь <80% ячеек; нельзя с проклятым оружием, из другого события, при активном сабе. Проверить живой статус.",Не менять класс после вызова.,C6 / native,"1. la2wiki.com: official-patch-notes-c5-interlude
+2. la2wiki.com: olympiad
+3. L2Dex: Olympiad.java","https://la2wiki.com/interlude/guide/official-patch-notes-c5-interlude
+https://la2wiki.com/interlude/guide/olympiad
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/java/org/l2jmobius/gameserver/mechanics/olympiad/Olympiad.java"
+Правила,Отмена,—,—,У NPC до назначения и уведомления о телепорте.,Не отключаться после назначения.,C6,1. la2wiki.com: olympiad,https://la2wiki.com/interlude/guide/olympiad
+Правила,Вызов,—,—,"Источники C6: 120 сек, текущий конфиг L2Dex 30 сек до телепорта.",Не путать комментарий Default=120 с реальным значением.,Расхождение,"1. la2wiki.com: official-patch-notes-c5-interlude
+2. L2Dex: Olympiad.ini","https://la2wiki.com/interlude/guide/official-patch-notes-c5-interlude
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/config/Olympiad.ini"
+Правила,Подготовка,—,—,"HP/MP/CP восстановлены при переносе; внешние бафы, Hero/клановые умения исключены; питомец уходит, слуга с очищенными эффектами остаётся. Подготовка 60 с (L2Dex +5 с перед отсчётом).","Проверить соски после переноса, не ждать внешнего бафа.",C6 / native,"1. la2wiki.com: olympiad
+2. L2Dex: OlympiadGame.java
+3. L2Dex: OlympiadGameTask.java","https://la2wiki.com/interlude/guide/olympiad
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/java/org/l2jmobius/gameserver/mechanics/olympiad/OlympiadGame.java
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/java/org/l2jmobius/gameserver/mechanics/olympiad/OlympiadGameTask.java"
+Правила,Стартовый баф,—,—,Гайд: WW/Haste физикам; код L2Dex содержит WW2+Haste1 физикам и WW2+Acumen1 мистикам.,applyBuffs в if(i==0) внутри цикла i>0; фактическая выдача и второй полный хил ?; проверять игровое состояние.,"Статическое расхождение, не доказанный баг","1. la2wiki.com: olympiad
+2. l2interlude.com: olympiad-hero
+3. L2Dex: OlympiadGameTask.java","https://la2wiki.com/interlude/guide/olympiad
+https://l2interlude.com/en/guides/olympiad-hero/
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/java/org/l2jmobius/gameserver/mechanics/olympiad/OlympiadGameTask.java"
+Правила,Победа,—,—,До 6 мин; ноль HP противника завершает бой; при таймауте выигрывает больший учтённый урон; равенство — ничья и потеря очков.,Учёт урона слуги в L2Dex ?. Не считать урон по слуге засчитанным.,C6 / native,"1. la2wiki.com: olympiad
+2. l2interlude.com: olympiad-hero
+3. L2Dex: OlympiadGame.java
+4. L2Dex: Olympiad.ini","https://la2wiki.com/interlude/guide/olympiad
+https://l2interlude.com/en/guides/olympiad-hero/
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/java/org/l2jmobius/gameserver/mechanics/olympiad/OlympiadGame.java
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/config/Olympiad.ini"
+Правила,Расходники,—,—,"Соски/Spiritshot, стрелы, необходимые кристаллы/ore/energy stones; исключить HP/MP/CP-банки, Hero, Recall и внешние бафы.",Blessed Spiritshots L2Dex разрешены по aCis409; retail C6 ? (другой гайд запрещает).,Расхождение,"1. la2wiki.com: olympiad
+2. l2interlude.com: olympiad-hero
+3. L2Dex: Olympiad.ini","https://la2wiki.com/interlude/guide/olympiad
+https://l2interlude.com/en/guides/olympiad-hero/
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/config/Olympiad.ini"
+Правила,Экипировка,—,—,"OlympiadEnchantLimit=-1, RestrictedItems пуст. Использовать реально доступную экипировку/резисты.","Не переносить ограничение +6, талики, атрибуты, временную бижутерию поздних хроник.",Конфиг,"1. L2Dex: Olympiad.ini
+2. lineage2wiki.org: patch-notes","https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/config/Olympiad.ini
+https://lineage2wiki.org/interlude/patch-notes/"
+Правила,SA на баф,—,—,"Если SA и право использования подтверждены, экипировать бафающее оружие, получить эффект своим легальным кастом, вернуться к боевому оружию.","Не гарантировать прок, не тратить всю подготовку на него; расход MP/время.",Совет C6,1. la2wiki.com: olympiad-buff-weapons,https://la2wiki.com/interlude/guide/olympiad-buff-weapons
+Правила,Откаты,—,—,Native сброс умения с reuse <900000 мс на переносе.,Не считать долгие откаты доступными каждый матч.,Native статически,1. L2Dex: OlympiadGame.java,https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/java/org/l2jmobius/gameserver/mechanics/olympiad/OlympiadGame.java
+Правила,Очки,—,—,"Начало 18, +3 в неделю. Победа floor(min(P1,P2)/3) классовая или /5 внеклассовая; L2Dex минимум1, максимум10.",Не считать выплату постоянной; учитывать меньший счёт.,Патч/конфиг/код,"1. la2wiki.com: official-patch-notes-c5-interlude
+2. l2interlude.com: olympiad-hero
+3. L2Dex: Olympiad.ini
+4. L2Dex: OlympiadGame.java","https://la2wiki.com/interlude/guide/official-patch-notes-c5-interlude
+https://l2interlude.com/en/guides/olympiad-hero/
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/config/Olympiad.ini
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/java/org/l2jmobius/gameserver/mechanics/olympiad/OlympiadGame.java"
+Правила,Ничья и неявка,—,—,"Ничья: каждый теряет собственный баланс /3 или /5, округление вниз и максимум10. Отдельные неявки L2Dex −min(очки/3,10).",C5 notes указывают −1/5 при неявке; расхождение. Не использовать неявку как тактику.,Расхождение,"1. la2wiki.com: official-patch-notes-c5-interlude
+2. L2Dex: OlympiadGame.java","https://la2wiki.com/interlude/guide/official-patch-notes-c5-interlude
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/java/org/l2jmobius/gameserver/mechanics/olympiad/OlympiadGame.java"
+Правила,Награда за бой,—,—,"Noblesse Gate Pass (6651): 50 классовый, 30 внеклассовый победителю.",Не путать с месячной выплатой.,Конфиг,"1. L2Dex: Olympiad.ini
+2. l2interlude.com: olympiad-hero","https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/config/Olympiad.ini
+https://l2interlude.com/en/guides/olympiad-hero/"
+Правила,Выплата за месяц,—,—,При достаточном числе боёв: 50–1000 заработанных баллов ×1000 Gate Pass (менее50=0); +300 баллов Hero в L2Dex/aCis409.,Retail бонус Hero ?; не пересчитывать второй раз. ≥9 боёв для расчёта рейтинга.,Native + C6 guide,"1. L2Dex: Olympiad.java
+2. L2Dex: Olympiad.ini
+3. la2wiki.com: olympiad
+4. la2wiki.com: official-patch-notes-c5-interlude","https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/java/org/l2jmobius/gameserver/mechanics/olympiad/Olympiad.java
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/dist/game/config/Olympiad.ini
+https://la2wiki.com/interlude/guide/olympiad
+https://la2wiki.com/interlude/guide/official-patch-notes-c5-interlude"
+Правила,Выбор Hero,—,—,"≥9 боёв +1 победа; в SQL L2Dex сортировка класса: очки, число боёв, победы. Принять статус у Monument of Heroes.","Гайд C6 даёт иной тайбрейк, полный tie ?.",Расхождение,"1. L2Dex: Olympiad.java
+2. la2wiki.com: olympiad
+3. l2interlude.com: olympiad-hero","https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/java/org/l2jmobius/gameserver/mechanics/olympiad/Olympiad.java
+https://la2wiki.com/interlude/guide/olympiad
+https://l2interlude.com/en/guides/olympiad-hero/"
+Правила,Герой,—,—,"Следующий цикл: аура, Hero chat, Wings of Destiny Circlet, Hero оружие и Hero skills вне Олимпиады на основном классе.","Не использовать Hero skills в матче, не считать статус активным до диалога.",C6,"1. la2wiki.com: olympiad
+2. l2interlude.com: olympiad-hero","https://la2wiki.com/interlude/guide/olympiad
+https://l2interlude.com/en/guides/olympiad-hero/"
+Правила,Наблюдение / логирование,—,—,"Смотреть через Grand Olympiad Manager; фиксировать наблюдаемую последовательность, эффект, исход.",Не читать скрытые параметры и не манипулировать очередью.,C6 + совет,"1. la2wiki.com: olympiad
+2. L2Dex: PhantomOlympiadTactics.java","https://la2wiki.com/interlude/guide/olympiad
+https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/java/org/l2jmobius/gameserver/custom/phantom/endgame/PhantomOlympiadTactics.java"
+Матчапы,Duelist (Gladiator),"Лучники, маги без контроля, кинжальщики","Hierophant Mana Burn, Soultaker, танки","Заряды Sonic Focus; Sonic Move, Blaster/Storm; вблизи Triple/Double Sonic Slash. Lionheart/War Frenzy, Sonic Barrier перед разрядкой.","Не разряжать неполные заряды, выждать Dodge/UD; Necro исключение в IL гайде; шанс ?.",Гипотеза + IL гайд,"1. linedia.ru: Гайд_Gladiator_(Interlude)
+2. l2olympiadguide.com: the31classes
+3. la2wiki.com: duelist","https://linedia.ru/wiki/%D0%93%D0%B0%D0%B9%D0%B4_Gladiator_(Interlude)
+https://l2olympiadguide.com/the31classes/
+https://la2wiki.com/interlude/class/duelist
+https://linedia.ru/wiki/Гайд_Gladiator_(Interlude)"
+Матчапы,Dreadnought (Warlord),"Melee при успешном стане, BD","PP/EE, лучник, маг с контролем","Подойти, Thunder Storm/Shock Stomp/Shock Blast по откату, Battle Roar, Revival при доступном HP.",Не спамить станы в иммунитет; шанс ?.,Гипотеза,"1. l2olympiadguide.com: the31classes
+2. la2wiki.com: dreadnought","https://l2olympiadguide.com/the31classes/
+https://la2wiki.com/interlude/class/dreadnought"
+Матчапы,Phoenix Knight (Paladin),"Лучники, даггеры, melee при щите","Soultaker, PP, суммонеры","Щит, Majesty, Iron Will; Shield Stun/Slam, Angelic Icon только при законном HP, Touch of Life; выждать защиту противника.","AI не гарантирован на старте, снижает лечение; сохранить UD.",Гипотеза + C6 guide,"1. l2olympiadguide.com: the31classes
+2. l2interlude.com: paladin-guide
+3. la2wiki.com: phoenix-knight","https://l2olympiadguide.com/the31classes/
+https://l2interlude.com/en/guides/paladin-guide/
+https://la2wiki.com/interlude/class/phoenix-knight"
+Матчапы,Hell Knight (Dark Avenger),"Лучники, медленные DD без AoE, отдельные PP","Necro, summoner с контролем слуги, стан","Легальный призыв пантеры, Hamstring для сближения, Shield Stun/Touch of Death; атаку сочетать с пантерой.",Не терять слугу в контроле; повторный призыв ограничен. Отзывы против PP расходятся.,Гипотеза + IL отзывы,"1. l2olympiadguide.com: the31classes
+2. maxcheaters.com: 2
+3. la2wiki.com: hell-knight","https://l2olympiadguide.com/the31classes/
+https://maxcheaters.com/topic/89348-interlude-is-there-a-way-to-defeat-prophet-on-olympiad/page/2/
+https://la2wiki.com/interlude/class/hell-knight"
+Матчапы,Adventurer (Treasure Hunter),Роба/лучник при сближении,"Танки, Duelist, stun/Heal","Dash, Mirage, Trick/Switch по уместности; Backstab со спины, Deadly Blow; экономия MP.","Не бить Backstab с лица, не прожимать Mirage заранее. Lethal не гарантирован.",Гипотеза,"1. l2olympiadguide.com: the31classes
+2. linedia.ru: Гайд_Gladiator_(Interlude)
+3. la2wiki.com: adventurer","https://l2olympiadguide.com/the31classes/
+https://linedia.ru/wiki/%D0%93%D0%B0%D0%B9%D0%B4_Gladiator_(Interlude)
+https://la2wiki.com/interlude/class/adventurer
+https://linedia.ru/wiki/Гайд_Gladiator_(Interlude)"
+Матчапы,Sagittarius (Hawkeye),Медленный melee без рывка/контроля,"Щитовые танки, PP, быстрые даггеры, Duelist",Hawk Eye по условиям; автострельба с движением; Stunning/Double Shot; Snipe только стационарно.,"Не применять Snipe против сближающегося DD; держать лицо к даггеру, стрелы.",Гипотеза,"1. l2olympiadguide.com: the31classes
+2. la2wiki.com: sagittarius","https://l2olympiadguide.com/the31classes/
+https://la2wiki.com/interlude/class/sagittarius"
+Матчапы,Archmage (Sorcerer),Медленный melee без резистов/рывка,"Mana Burn, Soultaker, Gladiator, быстрые даггер/Tyrant","Кайт Slow/Sleep/Fear; Cancellation пробует снять бафы; Fire Vortex, Prominence при окне.","Не сжигать MP в UD/резист; Cancel не гарантирован, не спамить AoE по одному.",Гипотеза,"1. l2olympiadguide.com: the31classes
+2. l2interlude.com: olympiad-hero
+3. la2wiki.com: archmage","https://l2olympiadguide.com/the31classes/
+https://l2interlude.com/en/guides/olympiad-hero/
+https://la2wiki.com/interlude/class/archmage"
+Матчапы,Soultaker (Necromancer),"Маги и хилы при Silence/Doom, лучники под контролем","Duelist, Tyrant, burst, cleanse/mental resist","Доступный слуга + Transfer Pain; Gloom/Silence/Doom, Anchor по ситуации; Death Spike/Claw, Mass Bane. Против суммонера контроль хозяина и убийство слуги если безопасно.","Кости/MP, B2M/CDL только с безопасным HP. Anchor не гарантирован.",Гипотеза + IL форум,"1. maxcheaters.com: 114330-guidesoultaker
+2. l2olympiadguide.com: the31classes
+3. la2wiki.com: soultaker","https://maxcheaters.com/topic/114330-guidesoultaker/
+https://l2olympiadguide.com/the31classes/
+https://la2wiki.com/interlude/class/soultaker"
+Матчапы,Arcana Lord (Warlock),"Физики/лучники зависимые от Haste/WW, маги без контроля слуги","Soultaker, Cardinal, стан/Erase, танки","Kai/King по уровню; Transfer Pain и баф; Warrior/Mage Bane по роли; Heal/Recharge, кубики.","Лечить кота, MP; учёт урона слуги в таймауте ?.",Гипотеза,"1. l2olympiadguide.com: the31classes
+2. maxcheaters.com: 114330-guidesoultaker
+3. la2wiki.com: arcana-lord","https://l2olympiadguide.com/the31classes/
+https://maxcheaters.com/topic/114330-guidesoultaker/
+https://la2wiki.com/interlude/class/arcana-lord"
+Матчапы,Cardinal (Bishop),Классы с исчерпаемым MP,"Burst Duelist/Titan, Summoner Bane, Silence","Magical Backfire, Mana Burn, Trance, Major Heal/Balance Life; окно контроля для собственного урона.","Не тратить масс-хил на малого раненого, не считать выживание победой.",Гипотеза,"1. l2olympiadguide.com: the31classes
+2. la2wiki.com: cardinal","https://l2olympiadguide.com/the31classes/
+https://la2wiki.com/interlude/class/cardinal"
+Матчапы,Hierophant (Prophet),Элементальные маги/лучники/melee без защиты от контроля,"Necro, Gladiator/Tyrant, OL, Phoenix Knight","Self buffs и резисты; Mana Burn, Root/Fear; Mystic Immunity при наличии на критическое окно, урон после истощения.","Не полагаться на дорогой атакующий LS, не перебафать всё; исходы спорны.",IL форум + гипотеза,"1. maxcheaters.com: 89348-interlude-is-there-a-way-to-defeat-pr…
+2. maxcheaters.com: 2
+3. l2olympiadguide.com: the31classes
+4. la2wiki.com: hierophant","https://maxcheaters.com/topic/89348-interlude-is-there-a-way-to-defeat-prophet-on-olympiad/
+https://maxcheaters.com/topic/89348-interlude-is-there-a-way-to-defeat-prophet-on-olympiad/page/2/
+https://l2olympiadguide.com/the31classes/
+https://la2wiki.com/interlude/class/hierophant"
+Матчапы,Eva's Templar (Temple Knight),"Лучники, melee, MP-зависимые DD","PP/EE Mana Burn, суммонеры, Necro","Spirit Barrier, щит, Life/Storm/Attractive Cubic; Arrest, Shield Bash, Vengeance, Touch of Life/Elemental Heal.",MP самолечения ограничен; не стоять в UD при отставании по урону.,Гипотеза,"1. l2olympiadguide.com: the31classes
+2. la2wiki.com: evas-templar","https://l2olympiadguide.com/the31classes/
+https://la2wiki.com/interlude/class/evas-templar"
+Матчапы,Sword Muse (Swordsinger),"Маги, melee с малым sustained DPS при защите","PP/EE/SE, Duelist, Summoner Bane","Warding/Earth/Hunter, Spirit Barrier, Psycho Symphony, Arrest; автоатака, Elemental Heal; Silence по умению.",Не тратить MP на все песни; нужна победа по урону.,Гипотеза,"1. l2olympiadguide.com: the31classes
+2. la2wiki.com: sword-muse","https://l2olympiadguide.com/the31classes/
+https://la2wiki.com/interlude/class/sword-muse"
+Матчапы,Wind Rider (Plains Walker),"Роба/лучник при сближении, физики в Dodge","Танки, Duelist, стан/Mana Burn","Скорость/Entangle, Backstab со спины, Focus Death, Deadly Blow; Dodge на окно физ. skill-burst; Elemental Heal после разрыва.",Dodge не отменяет магию; не тратить blow в защищённую цель.,Гипотеза,"1. l2olympiadguide.com: the31classes
+2. linedia.ru: Гайд_Gladiator_(Interlude)
+3. la2wiki.com: wind-rider","https://l2olympiadguide.com/the31classes/
+https://linedia.ru/wiki/%D0%93%D0%B0%D0%B9%D0%B4_Gladiator_(Interlude)
+https://la2wiki.com/interlude/class/wind-rider
+https://linedia.ru/wiki/Гайд_Gladiator_(Interlude)"
+Матчапы,Moonlight Sentinel (Silver Ranger),"Медленный melee, DD без рывка","PP/EE, щит/Arrest, быстрый Duelist/Tyrant","Entangle, Spirit Barrier, Rapid Fire на подходящей дистанции; Stunning/Double Shot, Elemental Heal.",Rapid Fire снижает дальность; не спамить стрелы под UD.,Гипотеза,"1. l2olympiadguide.com: the31classes
+2. la2wiki.com: moonlight-sentinel","https://l2olympiadguide.com/the31classes/
+https://la2wiki.com/interlude/class/moonlight-sentinel"
+Матчапы,Mystic Muse (Spellsinger),Медленный физик при рабочем Frost Bolt/Cancel,"Necro, Mana Burn, быстрый DD с resist","Frost Bolt/Surrender Water при долгом бое, Hydro Blast, Ice/Light Vortex, Sleep/Fear, Cancellation.",Следить за MP и reuse; не повторять нерабочий контроль.,Гипотеза,"1. l2olympiadguide.com: the31classes
+2. l2interlude.com: olympiad-hero
+3. la2wiki.com: mystic-muse","https://l2olympiadguide.com/the31classes/
+https://l2interlude.com/en/guides/olympiad-hero/
+https://la2wiki.com/interlude/class/mystic-muse"
+Матчапы,Elemental Master (Elemental Summoner),"Мобильные физики при Bane, маги без контроля слуги","Necro, танки, Cardinal/Erase","Merrow/Magnus по уровню, Transfer Pain, Warrior Bane, Life/Aqua Cubic, контроль и хил слуги.",Не подставлять слугу; AoE не автоматически в 1v1; шанс Bane ?.,Гипотеза,"1. l2olympiadguide.com: the31classes
+2. maxcheaters.com: 114330-guidesoultaker
+3. la2wiki.com: elemental-master","https://l2olympiadguide.com/the31classes/
+https://maxcheaters.com/topic/114330-guidesoultaker/
+https://la2wiki.com/interlude/class/elemental-master"
+Матчапы,Eva's Saint (Elven Elder),"Медленные MP-зависимые, отдельные PP при Mana Burn","Duelist/Tyrant/Titan burst, Necro, сильный слуга","Resist Shock/Mental Shield/Clarity, Trance, Mana Burn, Major Heal, PoWater по уровню; имеющийся урон оружием/LS.","Не Recharge себя, Invocation только безопасно; учитывать нанесённый урон и ресурсы.",Гипотеза + IL отзыв,"1. l2olympiadguide.com: the31classes
+2. maxcheaters.com: 89348-interlude-is-there-a-way-to-defeat-pr…
+3. la2wiki.com: evas-saint","https://l2olympiadguide.com/the31classes/
+https://maxcheaters.com/topic/89348-interlude-is-there-a-way-to-defeat-prophet-on-olympiad/
+https://la2wiki.com/interlude/class/evas-saint"
+Матчапы,Shillien Templar (Shillien Knight),"Лучники, даггеры, физики без cleanse","Mana Burn, Soultaker, суммонеры с хилом","Щит/кубики, Hex/Power Break, Lightning Strike; Shield Bash/Arrest, Touch of Death, Life Leech.",Не сливать MP на повторные дебафы; защита на реальный burst.,Гипотеза,"1. l2olympiadguide.com: the31classes
+2. la2wiki.com: shillien-templar","https://l2olympiadguide.com/the31classes/
+https://la2wiki.com/interlude/class/shillien-templar"
+Матчапы,Spectral Dancer (Bladedancer),Мягкие DD без защиты Hex/контроля,"Танки, Mana Burn, Duelist/Tyrant, Summoner","Дуалы, нужные dances Fire/Warrior/Fury/Vampire, Hex/Power Break, автоатаки; Medusa для окна восстановления.",Не бить окаменевшего; не тратить MP на все танцы.,Гипотеза,"1. l2olympiadguide.com: the31classes
+2. la2wiki.com: spectral-dancer","https://l2olympiadguide.com/the31classes/
+https://la2wiki.com/interlude/class/spectral-dancer"
+Матчапы,Ghost Hunter (Abyss Walker),Роба/лучник при доступной спине,"Щитовые танки, Duelist, Tyrant, MP control","Hex, спина, Backstab/Deadly Blow, Focus Death; Counterattack на окно физ. умений, Trick.",Низкий HP; не атаковать в отражение; Hex/Lethal не гарантированы.,Гипотеза,"1. l2olympiadguide.com: the31classes
+2. linedia.ru: Гайд_Gladiator_(Interlude)
+3. la2wiki.com: ghost-hunter","https://l2olympiadguide.com/the31classes/
+https://linedia.ru/wiki/%D0%93%D0%B0%D0%B9%D0%B4_Gladiator_(Interlude)
+https://la2wiki.com/interlude/class/ghost-hunter
+https://linedia.ru/wiki/Гайд_Gladiator_(Interlude)"
+Матчапы,Ghost Sentinel (Phantom Ranger),"Медленные DD, маг без контроля при дистанции","Танки, Mana Burn, быстрый Duelist/даггер","Dead Eye если темп позволяет; дистанция, Stunning/Double Shot; Hex при безопасном сближении, Fatal Counter при низком HP.",Не подходить ради Hex к быстрому melee. Не снижать HP ради Fatal Counter без выгоды.,Гипотеза,"1. l2olympiadguide.com: the31classes
+2. la2wiki.com: ghost-sentinel","https://l2olympiadguide.com/the31classes/
+https://la2wiki.com/interlude/class/ghost-sentinel"
+Матчапы,Storm Screamer (Spellhowler),"Медленные DD без burst, маги при Silence","Mana Burn/PP, быстрый melee, Necro/танк","Hurricane, Surrender Wind; Silence мистикам, Fear/Slow для расстояния; Claw, B2M безопасно, Wind/Dark Vortex по доступности.",Не жертвовать HP ради CDL под burst; не тратить MP без эффекта.,Гипотеза,"1. l2olympiadguide.com: the31classes
+2. l2interlude.com: olympiad-hero
+3. la2wiki.com: storm-screamer","https://l2olympiadguide.com/the31classes/
+https://l2interlude.com/en/guides/olympiad-hero/
+https://la2wiki.com/interlude/class/storm-screamer"
+Матчапы,Spectral Master (Phantom Summoner),"Маг с Acumen/Empower при Bane, melee без контроля слуги","Necro, heal/Erase, контроль слуги","Shadow/Soulless/Spectral Lord по уровню; Transfer Pain/Mage Bane/кубики, слуга атакует, Heal/Recharge, Wind Shackle.","Цена и время повторного призыва, MP.",Гипотеза,"1. l2olympiadguide.com: the31classes
+2. maxcheaters.com: 114330-guidesoultaker
+3. la2wiki.com: spectral-master","https://l2olympiadguide.com/the31classes/
+https://maxcheaters.com/topic/114330-guidesoultaker/
+https://la2wiki.com/interlude/class/spectral-master"
+Матчапы,Shillien Saint (Shillien Elder),Медленный MP-зависимый DD/маг без interruption,"Gladiator, Tyrant, Dominator, Silence","Mana Burn, Dryad Root, Mental Shield, Greater Heal; PoWind по уровню, урон оружием/LS.","Каст медленнее EE; хил не запоздать, считать реальный урон.",Гипотеза,"1. l2olympiadguide.com: the31classes
+2. la2wiki.com: shillien-saint","https://l2olympiadguide.com/the31classes/
+https://la2wiki.com/interlude/class/shillien-saint"
+Матчапы,Titan (Destroyer),Медленные DD/маги без контроля при лимитах,"PP/EE Root/Burn, UD танк, кайт лучника/мага","Rage, Battle Roar; при законном HP≤30% Frenzy ИЛИ Guts + Zealot; двуруч/лук по ситуации.","Не стакать Frenzy/Guts, не считать лимиты доступными на старте, не тратить окно в UD.",Гипотеза + IL,"1. l2olympiadguide.com: the31classes
+2. maxcheaters.com: 89348-interlude-is-there-a-way-to-defeat-pr…
+3. la2wiki.com: titan","https://l2olympiadguide.com/the31classes/
+https://maxcheaters.com/topic/89348-interlude-is-there-a-way-to-defeat-prophet-on-olympiad/
+https://la2wiki.com/interlude/class/titan"
+Матчапы,Grand Khavatari (Tyrant),"Роба/лучники при сближении, медленные саппорты","Щитовые танки, Mana Burn, Soultaker","Focused Force, Soul Breaker, Force Blaster/Hurricane Assault, один тотем Rabbit/Ogre по роли; Zealot при низком HP; Force Barrier.","Один тотем; Punch of Doom имеет самооглушение, не в UD.",Гипотеза,"1. l2olympiadguide.com: the31classes
+2. maxcheaters.com: 89348-interlude-is-there-a-way-to-defeat-pr…
+3. la2wiki.com: grand-khavatari","https://l2olympiadguide.com/the31classes/
+https://maxcheaters.com/topic/89348-interlude-is-there-a-way-to-defeat-prophet-on-olympiad/
+https://la2wiki.com/interlude/class/grand-khavatari"
+Матчапы,Dominator (Overlord),"Маги/саппорты под Seal, melee с низкой M.Def","Быстрый burst Gladiator/Tyrant, Mana Burn, resist/cleanse","Self-бафы, Seal of Binding/Slow/Silence/Despair по типу; Steal Essence, CP heal; Soul Guard/Cry по MP.",Не накладывать все печати подряд; Victories и Seal только при изучении.,Гипотеза + IL отзывы,"1. l2olympiadguide.com: the31classes
+2. maxcheaters.com: 2
+3. la2wiki.com: dominator","https://l2olympiadguide.com/the31classes/
+https://maxcheaters.com/topic/89348-interlude-is-there-a-way-to-defeat-prophet-on-olympiad/page/2/
+https://la2wiki.com/interlude/class/dominator"
+Матчапы,Doomcryer (Warcryer),"Физики без self-бафа, маги с низкой P.Def вблизи","Mana Burn, Necro, burst/танки","Чанты, CoV с78, Dreaming Spirit/Freezing Flame, автоатака, Hammer Crush, Steal Essence.",Не играть как OL; бафы расходуют MP/время.,Гипотеза,"1. l2olympiadguide.com: the31classes
+2. la2wiki.com: doomcryer","https://l2olympiadguide.com/the31classes/
+https://la2wiki.com/interlude/class/doomcryer"
+Матчапы,Fortune Seeker (Bounty Hunter),"Роба при стане, melee без stun resist","Лучник кайт, Cardinal/PP/EE, танки","Дубина Hammer Crush, стан по откатам, автоатаки; Earthquake или Parry/Riposte по доступности и типу входящего.",Spoil не помогает победить; не гарантировать цепочку станов.,Гипотеза,"1. l2olympiadguide.com: the31classes
+2. la2wiki.com: fortune-seeker","https://l2olympiadguide.com/the31classes/
+https://la2wiki.com/interlude/class/fortune-seeker"
+Матчапы,Maestro (Warsmith),"Роба при стане и големе, отдельные физики без резистов","PP/EE Mana Burn, Necro/Erase, быстрый лучник","Mechanic Golem при ресурсе, Hammer Crush, автоатака, Parry/Riposte/Earthquake после изучения. Слуга атакует, хозяин контролирует.",Не призывать Siege Golem в поединке; урон слуги в таймауте ?.,Гипотеза,"1. l2olympiadguide.com: the31classes
+2. la2wiki.com: maestro","https://l2olympiadguide.com/the31classes/
+https://la2wiki.com/interlude/class/maestro"
+ИИ,Самообучение,"По классу, уровню, шмоту и навыкам",Любой соперник возможен,"Сохранять план, фактические попадания/эффекты, HP/MP, учтённый урон и итог; сравнивать одинаковые условия.","Качественные матчапы не winrate. Не устраивать договорные победы, не использовать знание скрытого состояния.","Рекомендация, не доказанная приёмка","1. L2Dex: PhantomOlympiadTactics.java
+2. la2wiki.com: olympiad","https://github.com/Sjkeeeee/l2-interlude-server/blob/627e8c50a49ffc92f200aff18dfd6d4c8ee9ad7a/L2J_Mobius_CT_0_Interlude/java/org/l2jmobius/gameserver/custom/phantom/endgame/PhantomOlympiadTactics.java
+https://la2wiki.com/interlude/guide/olympiad"

@@ -145,6 +145,9 @@ public class PhantomBrain
 	private volatile boolean _groupLeader;
 	
 	// Endgame activity: offered by the coordinator thread, adopted on the brain tick.
+	private volatile PhantomEndgameKb.Dungeon _endgameDungeon;
+	private Location _endgamePending = null;
+	private long _endgameCurrencyAt = 0;
 	private volatile PhantomTask _pendingTask;
 	private PhantomTask _task;
 	
@@ -681,6 +684,91 @@ public class PhantomBrain
 		return true;
 	}
 	
+	public PhantomEndgameKb.Dungeon getEndgameDungeon()
+	{
+		return _endgameDungeon;
+	}
+
+	public void setEndgameDungeon(PhantomEndgameKb.Dungeon dungeon)
+	{
+		_endgameDungeon = dungeon;
+	}
+
+	/** Ends a knowledge-base dungeon trip when access, party membership or configuration changes. */
+	private boolean checkEndgameDungeon(long now)
+	{
+		final PhantomEndgameKb.Dungeon d = _endgameDungeon;
+		if (d == null)
+		{
+			return false;
+		}
+		if (!_player.isIn7sDungeon() || !d.contains(_player.getX(), _player.getY(), _player.getZ()))
+		{
+			// Already removed by the server (for example after a period change or respawn).
+			if (_player.isIn7sDungeon())
+			{
+				_player.setIn7sDungeon(false);
+			}
+			_endgameDungeon = null;
+			if (_leader != null)
+			{
+				stopFollow(now, true, false);
+			}
+			else
+			{
+				startReturn(now);
+			}
+			return true;
+		}
+		boolean ok = false;
+		try
+		{
+			final org.l2jmobius.gameserver.entity.groups.Party party = _player.getParty();
+			ok = PhantomConfig.ENDGAME_KB_SPOTS_ENABLED && PhantomEndgameKb.Section.SEVEN_SIGNS.enabled()
+				&& (party != null) && (party.getMemberCount() >= 2) && d.inBand(_player.getLevel())
+				&& PhantomEndgameTravel.allowed(_player, d, PhantomEndgameTravel.access());
+			if (ok && (_leader != null))
+			{
+				final PhantomBrain lb = PhantomManager.getInstance().getBrain(_leader);
+				ok = (lb != null) && (lb.getEndgameDungeon() != null) && lb.getEndgameDungeon().key().equals(d.key());
+			}
+			if (ok && (_leader == null))
+			{
+				ok = party.getLeader() == _player;
+				if (ok)
+				{
+					final PhantomEndgameKb.Access a = PhantomEndgameTravel.access();
+					for (Player m : party.getMembers())
+					{
+						if (!d.inBand(m.getLevel()) || !PhantomEndgameTravel.allowed(m, d, a))
+						{
+							ok = false;
+							break;
+						}
+					}
+				}
+			}
+		}
+		catch (Exception e)
+		{
+			ok = false;
+		}
+		if (ok)
+		{
+			return false;
+		}
+		if (_leader != null)
+		{
+			PhantomEndgameTravel.exitMember(_player, d);
+			stopFollow(now, true, false);
+		}
+		else
+		{
+			startReturn(now);
+		}
+		return true;
+	}
+
 	public PhantomTask getTask()
 	{
 		return _task != null ? _task : _pendingTask;
@@ -935,6 +1023,10 @@ public class PhantomBrain
 			org.l2jmobius.gameserver.custom.phantom.world.PhantomWeaponCoupons.maintain(_player);
 		}
 
+		if ((_endgameDungeon != null) && checkEndgameDungeon(now))
+		{
+			return;
+		}
 		
 		final int classLevel = _player.getPlayerClass().level();
 		if ((_lastClassLevel >= 0) && (classLevel > _lastClassLevel) && PhantomConfig.PERSONAS_ENABLED && PhantomConfig.EVENT_CHAT_ENABLED)
@@ -968,8 +1060,21 @@ public class PhantomBrain
 		}
 		
 		final PhantomTask pending = _pendingTask;
+		if (pending != null && _endgameDungeon != null)
+		{
+			// Dedicated tasks take precedence: leave the dungeon through its native exit first.
+			if (_leader == null)
+			{
+				PhantomEndgameTravel.exitParty(_player, _endgameDungeon);
+			}
+			else
+			{
+				PhantomEndgameTravel.exitMember(_player, _endgameDungeon);
+			}
+		}
 		if (pending != null)
 		{
+			_endgamePending = null;
 			_pendingTask = null;
 			releaseTarget();
 			_walker.clear();
@@ -1062,6 +1167,43 @@ public class PhantomBrain
 	
 	private void enterTown(long now, int seconds)
 	{
+		_endgamePending = null;
+		if (_endgameDungeon != null)
+		{
+			final PhantomEndgameKb.Dungeon d = _endgameDungeon;
+			final boolean wasInside = d.contains(_player.getX(), _player.getY(), _player.getZ());
+			if (_leader == null)
+			{
+				final org.l2jmobius.gameserver.entity.groups.Party party = _player.getParty();
+				if (!_player.isDead())
+				{
+					PhantomEndgameTravel.exitParty(_player, d);
+				}
+				else if (party != null)
+				{
+					for (Player m : new java.util.ArrayList<>(party.getMembers()))
+					{
+						final PhantomBrain mb = PhantomManager.getInstance().getBrain(m);
+						if ((m != _player) && (mb != null) && (mb.getEndgameDungeon() != null) && !m.isDead()
+							&& mb.getEndgameDungeon().key().equals(d.key()))
+						{
+							PhantomEndgameTravel.exitMember(m, d);
+						}
+					}
+				}
+			}
+			else if (!_player.isDead())
+			{
+				PhantomEndgameTravel.exitMember(_player, d);
+			}
+			_player.setIn7sDungeon(false);
+			_endgameDungeon = null;
+			if (wasInside && !_player.isDead())
+			{
+				startReturn(now);
+				return;
+			}
+		}
 		closeSpotSession(now);
 		releaseTarget();
 		_walker.clear();
@@ -1393,6 +1535,11 @@ public class PhantomBrain
 	
 	private void thinkTown(long now)
 	{
+		if ((now >= _endgameCurrencyAt) && PhantomConfig.ENDGAME_KB_CURRENCY_ENABLED)
+		{
+			_endgameCurrencyAt = now + 30_000L;
+			PhantomEndgameTravel.exchangeWithNearbyPriest(_player);
+		}
 		if (_player.isInCombat() && !_player.isInsideZone(ZoneId.PEACE))
 		{
 			// Somebody attacks us outside the town: fight like at the spot.
@@ -1578,6 +1725,31 @@ public class PhantomBrain
 		final Location to = _teleportTo;
 		_teleportTo = null;
 		_gkIdleSince = 0;
+		if (_endgamePending != null)
+		{
+			_endgamePending = null;
+			final PhantomEndgameKb.Dungeon d = PhantomEndgameTravel.isSpot(_spot) ? PhantomEndgameKb.getInstance().dungeon(_spot.key()) : null;
+			if ((d != null) && PhantomEndgameTravel.enter(_player, d))
+			{
+				startTravel(now);
+			}
+			else
+			{
+				PhantomManager.getInstance().leaveSpot(this);
+				_spot = null;
+				// Return to a safe place if the party was already outside town.
+				if (_player.isInsideZone(ZoneId.PEACE))
+				{
+					_state = State.TOWN;
+					_stateUntil = now + 3000L;
+				}
+				else
+				{
+					startReturn(now);
+				}
+			}
+			return;
+		}
 		_player.broadcastPacket(new MagicSkillUse(_player, _player, 2036, 1, 0, 0));
 		teleport(to);
 		startTravel(now);
@@ -1612,6 +1784,11 @@ public class PhantomBrain
 
 	private boolean goFarm(long now)
 	{
+		// A new trip starts after leaving a knowledge-base dungeon.
+		if (_endgameDungeon != null)
+		{
+			startReturn(now);
+			return true;
 		// Never leave town for a hunt while the Newbie Guide buffs are missing and a guide stands in this town.
 		if (PhantomBuffEngine.getInstance().needsNewbieBuff(_player) && !_player.isInCombat())
 		{
@@ -1681,6 +1858,18 @@ public class PhantomBrain
 					}
 				}
 			}
+			// Endgame KB: validated Seven Signs dungeons for existing phantom parties.
+			if (PhantomConfig.ENDGAME_KB_ENABLED && PhantomConfig.ENDGAME_KB_SPOTS_ENABLED && (_player.getParty() != null)
+				&& (_player.isIn7sDungeon() || (Rnd.get(100) < PhantomConfig.SEVEN_SIGNS_CATA_PERCENT)))
+			{
+				for (PhantomSpots.Spot s : PhantomEndgameTravel.candidates(_player))
+				{
+					if (candidates.stream().noneMatch(c -> c.key().equals(s.key())))
+					{
+						candidates.add(s);
+					}
+				}
+			}
 			PhantomSpots.Spot preferred = PhantomSpotIntelligence.getInstance().selectBestSpot(_player.getObjectId(), level, candidates, now);
 			if (PhantomConfig.PEER_LEARNING_TRIALS_ENABLED && (preferred != null))
 			{
@@ -1729,7 +1918,23 @@ public class PhantomBrain
 		_noPreySince = 0;
 		
 		final Location anchor = spot.anchor();
-		if (_player.calculateDistance2D(anchor) <= PhantomConfig.WALK_MAX_DISTANCE)
+		_endgamePending = null;
+		if (PhantomEndgameTravel.isSpot(spot))
+		{
+			if (_endgameDungeon != null)
+			{
+				startTravel(now);
+			}
+			else
+			{
+				_endgamePending = anchor;
+				_teleportTo = anchor;
+				_state = State.TOWN;
+				_walker.clear();
+				_teleportAt = now + Rnd.get(1000, 3000);
+			}
+		}
+		else if (_player.calculateDistance2D(anchor) <= PhantomConfig.WALK_MAX_DISTANCE)
 		{
 			// Close enough: walk there, like every newbie does.
 			startTravel(now);
@@ -2318,6 +2523,12 @@ public class PhantomBrain
 		}
 		if (_walker.update() == PhantomWalker.Status.FAILED)
 		{
+			if (_endgameDungeon != null)
+			{
+				_travelFails = 0;
+				startReturn(now);
+				return;
+			}
 			// Take another reachable spot when the current route cannot be walked.
 			if (++_travelFails <= 2)
 			{
@@ -3007,6 +3218,23 @@ public class PhantomBrain
 
 	private void startReturn(long now)
 	{
+		_endgamePending = null;
+		if (_endgameDungeon != null)
+		{
+			final PhantomEndgameKb.Dungeon d = _endgameDungeon;
+			if (_player.isDead())
+			{
+				return;
+			}
+			if (_leader == null)
+			{
+				PhantomEndgameTravel.exitParty(_player, d);
+			}
+			else
+			{
+				PhantomEndgameTravel.exitMember(_player, d);
+			}
+		}
 		releaseTarget();
 		_walker.clear();
 		_player.getAI().setIntentionIdle();
