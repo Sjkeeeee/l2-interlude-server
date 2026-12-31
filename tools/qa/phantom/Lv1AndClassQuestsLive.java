@@ -241,6 +241,10 @@ public final class Lv1AndClassQuestsLive
 			f.setCurrentHpMp(f.getMaxHp(), f.getMaxMp());
 			require("PhantomGear.changeClassIfDue refuses shortcut at lv40", !PhantomGear.changeClassIfDue(f) && (f.getPlayerClass() == PlayerClass.WARRIOR));
 			require("Warrior starts with 0 Mark of Challenger (#2627)", f.getInventory().getItemByItemId(2627) == null);
+			// SETUP (test-only, same as the main's test levelling above): the main was jumped to lv40, so its buffer companion
+			// (created at lv1) is brought to a matching level and its buffer class the same way. The buff gate is NOT bypassed:
+			// the companion still has to join the party and cast its real buffs before the main may pull.
+			setupMatchingBuffer(f, 40, PlayerClass.PROPHET);
 			
 			final long killsBeforeC = PhantomClassQuestEngine.getInstance().questMobKills.get();
 			final long feesBeforeC = PhantomClassQuestEngine.getInstance().gkFeesPaid.get();
@@ -400,6 +404,76 @@ public final class Lv1AndClassQuestsLive
 				&& (w.getInventory().getItemByItemId(2734) == null)
 				&& (w.getInventory().getItemByItemId(2762) == null));
 			
+			// =========================================================================
+			// PROOF D: Real mystic 1st-class quest (Human Mystic -> Wizard via Q00404 Path of the Wizard)
+			// =========================================================================
+			System.out.println("\n=== PROOF D: Real mystic 1st-Class Quest (Q00404 -> WIZARD) ===");
+			PhantomManager.getInstance().purge();
+			Thread.sleep(500);
+			PhantomBrain mysticBrain = null;
+			for (int wave = 0; (wave < 8) && (mysticBrain == null); wave++)
+			{
+				if (wave > 0) PhantomManager.getInstance().purge();
+				PhantomManager.getInstance().spawn(15, null, 0);
+				for (int w2 = 0; (w2 < 40) && (PhantomManager.getInstance().getActive().size() < 15); w2++) Thread.sleep(200);
+				for (PhantomBrain b : new ArrayList<>(PhantomManager.getInstance().getActive()))
+				{
+					if ((mysticBrain == null) && (b.getPlayer().getPlayerClass() == PlayerClass.MAGE) && !org.l2jmobius.gameserver.custom.phantom.PhantomBuffEngine.isCompanion(b.getPlayer()))
+					{
+						mysticBrain = b;
+					}
+					else
+					{
+						PhantomManager.getInstance().despawn(b);
+					}
+				}
+			}
+			require("Found fresh Human Mystic phantom", mysticBrain != null);
+			final Player m = mysticBrain.getPlayer();
+			// Advance to lv20 WITHOUT changing class or giving marks (same test-only levelling as Proof B)
+			m.addExpAndSp(ExperienceData.getInstance().getExpForLevel(20) - m.getExp(), 50000);
+			m.addAdena(ItemProcessType.REWARD, 25000, null, false);
+			PhantomGear.learnSkills(m);
+			PhantomGear.equipForLevel(m, false);
+			PhantomGear.restock(m);
+			org.l2jmobius.gameserver.custom.phantom.ai.PhantomSupplyManager.getInstance().ensureSuppliesAndEnableAutoShots(m, false);
+			m.setCurrentHpMp(m.getMaxHp(), m.getMaxMp());
+			require("Mystic starts with 0 Bead of Season (#1292)", m.getInventory().getItemByItemId(1292) == null);
+			final long killsBeforeD = PhantomClassQuestEngine.getInstance().questMobKills.get();
+			boolean planDStarted = false;
+			final long planDDeadline = System.currentTimeMillis() + 180_000L;
+			while (!planDStarted && (System.currentTimeMillis() < planDDeadline))
+			{
+				planDStarted = PhantomClassQuestEngine.getInstance().startSpecificPlan(mysticBrain, PlayerClass.WIZARD);
+				if (!planDStarted) Thread.sleep(1000);
+			}
+			require("Started real WIZARD 1st-class plan (Q00404)", planDStarted);
+			final Quest q404 = ScriptManager.getInstance().getQuest(404);
+			boolean q404Started = false;
+			boolean beadSeen = false;
+			final long proofDEnd = System.currentTimeMillis() + 3600_000L;
+			long lastLogD = 0;
+			while (System.currentTimeMillis() < proofDEnd)
+			{
+				final QuestState st = m.getQuestState(q404.getName());
+				if ((st != null) && st.isStarted()) q404Started = true;
+				if (m.getInventory().getItemByItemId(1292) != null) beadSeen = true;
+				if (System.currentTimeMillis() - lastLogD >= 30_000L)
+				{
+					lastLogD = System.currentTimeMillis();
+					System.out.println("  [METRIC] D tick: cond=" + (st != null ? (st.isCompleted() ? 99 : st.getCond()) : 0) + " kills=" + (PhantomClassQuestEngine.getInstance().questMobKills.get() - killsBeforeD) + " state=" + mysticBrain.getState() + " hp=" + (int) m.getCurrentHp() + "/" + m.getMaxHp() + " buffs=" + org.l2jmobius.gameserver.custom.phantom.PhantomBuffEngine.buffCount(m) + " pos=" + m.getX() + "," + m.getY());
+				}
+				if (m.getPlayerClass() == PlayerClass.WIZARD) break;
+				Thread.sleep(1000);
+			}
+			final long killsD = PhantomClassQuestEngine.getInstance().questMobKills.get() - killsBeforeD;
+			System.out.println("  [METRIC] Proof D: started=" + q404Started + " kills=" + killsD + " beadSeen=" + beadSeen + " finalClass=" + m.getPlayerClass() + " beadRemaining=" + (m.getInventory().getItemByItemId(1292) != null));
+			require("Real Q00404_PathOfTheWizard quest started", q404Started);
+			require("Real Q00404 quest mobs hunted and killed (kills=" + killsD + ")", killsD > 0);
+			require("Real Bead of Season (#1292) earned from Q00404", beadSeen);
+			require("Mystic transferred to WIZARD at real Village Master", m.getPlayerClass() == PlayerClass.WIZARD);
+			require("Real Bead of Season (#1292) consumed by Village Master", m.getInventory().getItemByItemId(1292) == null);
+			
 			System.out.println("\n" + PhantomClassQuestEngine.getInstance().stats());
 			System.out.println("LV1_AND_CLASS_QUESTS_LIVE_PASS");
 			PhantomManager.getInstance().shutdown();
@@ -485,9 +559,49 @@ public final class Lv1AndClassQuestsLive
 		{
 			final Player a = org.l2jmobius.gameserver.entity.World.getPlayer(altId);
 			final var ab = a == null ? null : org.l2jmobius.gameserver.custom.phantom.PhantomManager.getInstance().getBrain(a);
-			sb.append(a == null ? "(offline)" : "(lv" + a.getLevel() + " " + a.getPlayerClass() + " party=" + (a.getParty() == p.getParty()) + " state=" + (ab == null ? "nobrain" : ab.getState().toString()) + " pos=" + a.getX() + "," + a.getY() + " dead=" + a.isDead() + " sit=" + a.isSitting() + ")");
+			sb.append(a == null ? "(offline)" : "(lv" + a.getLevel() + " " + a.getPlayerClass() + " party=" + (a.getParty() == p.getParty()) + " exp=" + a.getExp() + " state=" + (ab == null ? "nobrain" : ab.getState().toString()) + " pos=" + a.getX() + "," + a.getY() + " dead=" + a.isDead() + " sit=" + a.isSitting() + ")");
 		}
 		return sb.toString();
+	}
+
+
+	/** Test-only setup: bring the main's buffer companion to the main's level and buffer class (mirrors the main's test levelling). */
+	static void setupMatchingBuffer(Player main, int level, PlayerClass bufferClass) throws InterruptedException
+	{
+		final int altId = main.getVariables().getInt(org.l2jmobius.gameserver.custom.phantom.PhantomBuffEngine.VAR_BUFFER_ALT, 0);
+		Player a = (altId > 0) ? org.l2jmobius.gameserver.entity.World.getPlayer(altId) : null;
+		if ((a == null) && (altId > 0))
+		{
+			org.l2jmobius.gameserver.custom.phantom.PhantomManager.getInstance().restoreStoredPhantom(altId);
+			Thread.sleep(1000);
+			a = org.l2jmobius.gameserver.entity.World.getPlayer(altId);
+		}
+		if (a == null)
+		{
+			final var alt = org.l2jmobius.gameserver.custom.phantom.PhantomManager.getInstance().createBufferCompanion(PlayerClass.MAGE);
+			if (alt != null)
+			{
+				a = alt.getPlayer();
+				main.getVariables().set(org.l2jmobius.gameserver.custom.phantom.PhantomBuffEngine.VAR_BUFFER_ALT, a.getObjectId());
+				a.getVariables().set("PHANTOM_BUFFER_MAIN", main.getObjectId());
+			}
+		}
+		if (a == null)
+		{
+			System.out.println("  [METRIC] Setup buffer: no companion available for " + main.getName());
+			return;
+		}
+		if (a.getLevel() < level)
+		{
+			a.addExpAndSp(ExperienceData.getInstance().getExpForLevel(level) - a.getExp(), 0);
+		}
+		a.setPlayerClass(bufferClass.getId());
+		a.setBaseClass(bufferClass);
+		PhantomGear.learnSkills(a);
+		PhantomGear.equipForLevel(a, false);
+		PhantomGear.restock(a);
+		a.setCurrentHpMp(a.getMaxHp(), a.getMaxMp());
+		System.out.println("  [METRIC] Setup buffer companion " + a.getName() + " -> lv" + a.getLevel() + " " + a.getPlayerClass() + " for " + main.getName() + " lv" + main.getLevel() + " (test setup, gate not bypassed)");
 	}
 
 }

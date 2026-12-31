@@ -70,6 +70,13 @@ public class PhantomCompanionTimingTest
 		final RecruitmentSession lone = rec.openSession(RecruitmentGoal.LEVELING, 900010, "Solo", 30, PartyRole.DD, "levelling", 30, null, null, 0L);
 		check("timeout cancels empty leveling session", PhantomPartyRecruiter.evaluateSessionState(lone, PhantomPartyRecruiter.RECRUIT_TIMEOUT_MS) == RecruitmentState.CANCELLED);
 
+		check("lagging companion idle in town is sent hunting", PhantomBuffEngine.companionShouldHuntAlone(true, false, false, false));
+		check("lagging companion resting in town is sent hunting", PhantomBuffEngine.companionShouldHuntAlone(false, true, false, false));
+		check("lagging companion already farming/travelling is left alone", !PhantomBuffEngine.companionShouldHuntAlone(false, false, false, false));
+		check("following companion is not sent off alone", !PhantomBuffEngine.companionShouldHuntAlone(true, false, true, false));
+		check("dead companion is not sent hunting", !PhantomBuffEngine.companionShouldHuntAlone(true, false, false, true));
+		check("brain town/rest count as idle", org.l2jmobius.gameserver.custom.phantom.PhantomBrain.isIdleTownState(org.l2jmobius.gameserver.custom.phantom.PhantomBrain.State.TOWN) && !org.l2jmobius.gameserver.custom.phantom.PhantomBrain.isIdleTownState(org.l2jmobius.gameserver.custom.phantom.PhantomBrain.State.FARM));
+
 		System.out.println("PhantomCompanionTimingTest: " + _passed + " passed, " + _failed + " failed");
 		if (_failed > 0)
 		{

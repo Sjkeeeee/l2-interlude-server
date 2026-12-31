@@ -1451,6 +1451,13 @@ public final class PhantomBuffEngine
 	/** Party XP cutoff on this server (Player.ini PartyXpCutoffMethod = level, PartyXpCutoffLevel = 20): a member more than 20 levels below the top gets no party XP. */
 	public static final int PARTY_XP_MAX_LEVEL_GAP = 20;
 	public static final int COMPANION_CATCHUP_GAP = 5;
+	public static final java.util.concurrent.atomic.AtomicLong COMPANION_CATCHUP_HUNTS = new java.util.concurrent.atomic.AtomicLong();
+	
+	/** A lagging companion that is idle in town and not following must be sent to hunt on its own. */
+	public static boolean companionShouldHuntAlone(boolean inTown, boolean resting, boolean following, boolean dead)
+	{
+		return !dead && !following && (inTown || resting);
+	}
 
 	/**
 	 * When to create a companion: a fresh lv1 main right away (if a slot allows), otherwise a solo main from BufferAltCreateLevel.
@@ -1617,6 +1624,14 @@ public final class PhantomBuffEngine
 			// Do not pull the companion back to the main: a main that jumped ahead (or quests far away) would keep
 			// yanking the lv-low companion out of its own level-appropriate hunting spot, so it never gains EXP and
 			// never becomes the buffer. It catches up by farming on its own and rejoins once the gap is small.
+			// A lagging companion must never sit idle in town: send it hunting level-appropriate mobs.
+			if (companionShouldHuntAlone(alt.getState() == org.l2jmobius.gameserver.custom.phantom.PhantomBrain.State.TOWN, alt.getState() == org.l2jmobius.gameserver.custom.phantom.PhantomBrain.State.REST, alt.isFollowing(), a.isDead()))
+			{
+				if (alt.huntToCatchUp(now))
+				{
+					COMPANION_CATCHUP_HUNTS.incrementAndGet();
+				}
+			}
 			return;
 		}
 		if (f.isInParty() && (f.getParty() != a.getParty()))

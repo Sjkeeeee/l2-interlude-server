@@ -619,6 +619,39 @@ public class PhantomBrain
 		_stateUntil = System.currentTimeMillis() + 3000L;
 	}
 
+	/**
+	 * A buffer companion that fell far behind its main must level on its own: if it is idle in town (or resting),
+	 * send it to a level-appropriate hunting spot now instead of letting it sit in TOWN.
+	 * @return true if a hunt was started
+	 */
+	public synchronized boolean huntToCatchUp(long now)
+	{
+		if (!_running || _player.isDead() || (_leader != null) || (_task != null) || (_pendingTask != null) || _player.isInCombat() || _player.isTeleporting())
+		{
+			return false;
+		}
+		if ((_state != State.TOWN) && (_state != State.REST))
+		{
+			return false; // travelling, farming, returning or busy: already doing something
+		}
+		if (_player.isSitting())
+		{
+			_player.standUp();
+		}
+		_townAfkUntil = 0;
+		_errands.clear();
+		_errandKinds.clear();
+		_errandNpcs.clear();
+		_walker.clear();
+		return goFarm(now);
+	}
+	
+	/** @return true when the brain is idle in town (used by tests/metrics). */
+	public static boolean isIdleTownState(State s)
+	{
+		return (s == State.TOWN) || (s == State.REST);
+	}
+	
 	public void teleportNear(Player target)
 	{
 		_player.broadcastPacket(new MagicSkillUse(_player, _player, 2036, 1, 0, 0));
