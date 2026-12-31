@@ -499,10 +499,11 @@ public final class PhantomSpots
 	private static List<int[]> anchorsFor(Zone zone, int level)
 	{
 		final List<int[]> all = ANCHORS.computeIfAbsent(zone.key(), k -> scan(zone));
+		final int minLv = (level >= 4) ? Math.max(1, level - 2) : Math.max(1, level - PhantomConfig.FARM_LEVEL_BELOW);
 		final List<int[]> fit = new ArrayList<>();
 		for (int[] a : all)
 		{
-			if ((a[3] >= (level - PhantomConfig.FARM_LEVEL_BELOW)) && (a[3] <= (level + PhantomConfig.FARM_LEVEL_ABOVE)))
+			if ((a[3] >= minLv) && (a[3] <= (level + PhantomConfig.FARM_LEVEL_ABOVE)))
 			{
 				fit.add(a);
 			}
@@ -516,7 +517,7 @@ public final class PhantomSpots
 		final List<int[]> result = new ArrayList<>();
 		for (WorldObject obj : World.getVisibleObjects())
 		{
-			if (!(obj instanceof Monster mob) || mob.isRaid() || mob.isRaidMinion() || mob.isDead())
+			if (!(obj instanceof Monster mob) || mob.isRaid() || mob.isRaidMinion() || mob.isDead() || org.l2jmobius.gameserver.managers.ZoneManager.getInstance().getZones(mob.getX(), mob.getY(), mob.getZ()).stream().anyMatch(zo -> zo instanceof org.l2jmobius.gameserver.entity.zone.type.PeaceZone))
 			{
 				continue;
 			}

@@ -145,6 +145,8 @@ public final class PhantomBuffGateRegressionTest
 
 		check("findPrey careful filter (ml>level) only applies at lv>=NEWBIE_BUFF_MIN_LEVEL so lv1-7 can fight spot mobs", read(base + "PhantomBrain.java").contains("(level >= PhantomBuffEngine.NEWBIE_BUFF_MIN_LEVEL) && PhantomConfig.BUFF_SYSTEM_ENABLED"));
 
+		check("PhantomSpots.anchorsFor aligns minLv with findPrey (level-2 at lv4+) so gatekeeper never teleports to unattackable low mobs", read(base + "PhantomSpots.java").contains("final int minLv = (level >= 4) ? Math.max(1, level - 2)"));
+
 		System.out.println("PhantomBuffGateRegressionTest: passed=" + passed + " failed=" + failed);
 		System.exit(failed == 0 ? 0 : 1);
 	}
