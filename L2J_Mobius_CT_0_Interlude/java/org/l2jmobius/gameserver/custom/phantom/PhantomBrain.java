@@ -1255,6 +1255,16 @@ public class PhantomBrain
 			thinkGatekeeper(now);
 			return;
 		}
+		// Needs Newbie Guide buffs while in town: make sure a guide visit is queued (also when the phantom was already in town,
+		// e.g. levelled up past 8 there), resolved from live spawns even if the guide is not visible.
+		if (_errands.isEmpty() && !_walker.isActive() && PhantomBuffEngine.getInstance().needsNewbieBuff(_player) && !_player.isInCombat())
+		{
+			final Npc guideNpc = PhantomBuffEngine.getInstance().findNearbyGuide(_player, 12000);
+			if (guideNpc != null)
+			{
+				addErrand(new Location(guideNpc.getX(), guideNpc.getY(), guideNpc.getZ()), PhantomWorld.Poi.GUIDE, guideNpc);
+			}
+		}
 		if (doErrands(now))
 		{
 			return;

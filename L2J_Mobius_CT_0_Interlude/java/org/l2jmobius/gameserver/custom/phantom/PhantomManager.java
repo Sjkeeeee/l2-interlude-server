@@ -248,6 +248,7 @@ public final class PhantomManager
 		}
 		
 		LOGGER.info("Phantoms: enabled, " + _stored.size() + " stored phantom characters (account " + PhantomConfig.ACCOUNT + ").");
+		PhantomBuffEngine.getInstance().selfCheckNewbieGuides();
 		if (PhantomConfig.AUTO_SPAWN_COUNT > 0)
 		{
 			ThreadPool.schedule(() -> openingWave(PhantomConfig.AUTO_SPAWN_COUNT), PhantomConfig.AUTO_SPAWN_DELAY_SEC * 1000L);

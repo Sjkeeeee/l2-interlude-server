@@ -477,6 +477,105 @@ public final class PhantomBuffEngine
 				best = npc;
 			}
 		}
+		if (best == null)
+		{
+			// Not in the visible range: resolve from the live spawn table so the phantom can still walk to the guide.
+			best = findSpawnedGuide(player, radius);
+		}
+		return best;
+	}
+
+	/** Towns where a lv8-25 phantom can stand and must be able to reach a Newbie Guide on foot. */
+	public static final String[] NEWBIE_GUIDE_TOWNS =
+	{
+		"talkingisland", "elven", "darkelven", "orc", "dwarven", "gludin", "gludio"
+	};
+
+	/**
+	 * Startup self-check: for every racial starter village and town a lv8-25 phantom can be in, a Newbie Guide must be
+	 * resolvable from the live spawns near the town point and reachable on foot (geodata path). Logs a WARNING per gap.
+	 * @return number of gaps
+	 */
+	public int selfCheckNewbieGuides()
+	{
+		int gaps = 0;
+		final org.l2jmobius.gameserver.geoengine.GeoEngine geo = org.l2jmobius.gameserver.geoengine.GeoEngine.getInstance();
+		for (String town : NEWBIE_GUIDE_TOWNS)
+		{
+			final org.l2jmobius.gameserver.entity.Location c = PhantomConfig.TOWNS.get(town);
+			if (c == null)
+			{
+				gaps++;
+				LOGGER.warning("Phantoms: Newbie Guide self-check: town " + town + " is not configured.");
+				continue;
+			}
+			Npc guide = null;
+			double best = Double.MAX_VALUE;
+			for (int id : NEWBIE_GUIDES)
+			{
+				for (org.l2jmobius.gameserver.entity.spawns.Spawn sp : org.l2jmobius.gameserver.data.SpawnTable.getInstance().getSpawns(id))
+				{
+					final Npc npc = sp.getLastSpawn();
+					if ((npc == null) || !npc.isSpawned())
+					{
+						continue;
+					}
+					final double d = Math.hypot(npc.getX() - c.getX(), npc.getY() - c.getY());
+					if ((d <= 6000) && (d < best))
+					{
+						best = d;
+						guide = npc;
+					}
+				}
+			}
+			if (guide == null)
+			{
+				gaps++;
+				LOGGER.warning("Phantoms: Newbie Guide self-check: no spawned Newbie Guide within 6000 of " + town + ".");
+				continue;
+			}
+			final org.l2jmobius.gameserver.entity.Location reached = geo.getValidLocation(c.getX(), c.getY(), c.getZ(), guide.getX(), guide.getY(), guide.getZ(), 0);
+			final boolean path = !geo.hasGeo(c.getX(), c.getY()) || geo.canMoveToTarget(c.getX(), c.getY(), c.getZ(), guide.getX(), guide.getY(), guide.getZ(), 0)
+				|| ((reached != null) && (Math.hypot(reached.getX() - guide.getX(), reached.getY() - guide.getY()) < 250));
+			if (!path)
+			{
+				gaps++;
+				LOGGER.warning("Phantoms: Newbie Guide self-check: guide " + guide.getId() + " in " + town + " is not reachable on foot from the town point (" + (int) best + " away).");
+			}
+			else
+			{
+				LOGGER.info("Phantoms: Newbie Guide self-check: " + town + " -> guide " + guide.getId() + " (" + (int) best + " away), reachable.");
+			}
+		}
+		if (gaps == 0)
+		{
+			LOGGER.info("Phantoms: Newbie Guide self-check passed for " + NEWBIE_GUIDE_TOWNS.length + " towns.");
+		}
+		return gaps;
+	}
+
+	/** Nearest spawned Newbie Guide from the spawn table within radius (independent of visibility). */
+	public Npc findSpawnedGuide(Player player, int radius)
+	{
+		Npc best = null;
+		double bestDist = Double.MAX_VALUE;
+		for (int id : NEWBIE_GUIDES)
+		{
+			for (org.l2jmobius.gameserver.entity.spawns.Spawn sp : org.l2jmobius.gameserver.data.SpawnTable.getInstance().getSpawns(id))
+			{
+				final Npc npc = sp.getLastSpawn();
+				if ((npc == null) || npc.isDead() || !npc.isSpawned() || (npc.getInstanceId() != player.getInstanceId()))
+				{
+					continue;
+				}
+				final double d = player.calculateDistance2D(npc);
+				if ((d <= radius) && (d < bestDist))
+				{
+					bestDist = d;
+					best = npc;
+				}
+			}
+		}
 		return best;
 	}
 

@@ -263,6 +263,59 @@ public final class PhantomLv1AndClassQuestsTest
 		check("stuck watchdog: fighting or casting is not stuck", !org.l2jmobius.gameserver.custom.phantom.PhantomBrain.stuckCandidate(org.l2jmobius.gameserver.custom.phantom.PhantomBrain.State.FARM, false, false, false, true, false) && !org.l2jmobius.gameserver.custom.phantom.PhantomBrain.stuckCandidate(org.l2jmobius.gameserver.custom.phantom.PhantomBrain.State.FARM, false, false, false, false, true));
 		check("stuck watchdog: TOWN/REST/SHOP idle is allowed", !org.l2jmobius.gameserver.custom.phantom.PhantomBrain.stuckCandidate(org.l2jmobius.gameserver.custom.phantom.PhantomBrain.State.TOWN, false, false, false, false, false) && !org.l2jmobius.gameserver.custom.phantom.PhantomBrain.stuckCandidate(org.l2jmobius.gameserver.custom.phantom.PhantomBrain.State.REST, false, false, false, false, false) && !org.l2jmobius.gameserver.custom.phantom.PhantomBrain.stuckCandidate(org.l2jmobius.gameserver.custom.phantom.PhantomBrain.State.SHOP, false, false, false, false, false));
 
+		// Newbie Guide coverage: every racial starter village and town a lv8-25 phantom can be in has a guide spawn nearby.
+		{
+			final StringBuilder spawns = new StringBuilder();
+			try (java.util.stream.Stream<Path> files = Files.walk(Path.of("L2J_Mobius_CT_0_Interlude/dist/game/data/spawns")))
+			{
+				for (Path f : files.filter(f -> f.toString().endsWith(".xml")).toList())
+				{
+					spawns.append(Files.readString(f, StandardCharsets.UTF_8)).append('\n');
+				}
+			}
+			final java.util.regex.Matcher gm = java.util.regex.Pattern.compile("<npc id=\"(30598|30599|30600|30601|30602|31076|31077)\" x=\"(-?\\d+)\" y=\"(-?\\d+)\"").matcher(spawns);
+			final List<int[]> guides = new java.util.ArrayList<>();
+			while (gm.find())
+			{
+				guides.add(new int[] { Integer.parseInt(gm.group(2)), Integer.parseInt(gm.group(3)) });
+			}
+			check("newbie guide spawns found in datapack (" + guides.size() + ")", guides.size() >= 8);
+			final String ini = phantomIni.replace("\\r", "").replaceAll("\\\\\\n\\s*", "");
+			final java.util.regex.Matcher tm = java.util.regex.Pattern.compile("(?m)^Towns\s*=\s*(.*)$").matcher(ini);
+			final java.util.Map<String, int[]> towns = new java.util.HashMap<>();
+			if (tm.find())
+			{
+				for (String kv : tm.group(1).split(";"))
+				{
+					final String[] p2 = kv.trim().split("=");
+					if (p2.length == 2)
+					{
+						final String[] xyz = p2[1].split(",");
+						towns.put(p2[0].trim().toLowerCase(), new int[] { Integer.parseInt(xyz[0].trim()), Integer.parseInt(xyz[1].trim()) });
+					}
+				}
+			}
+			for (String town : org.l2jmobius.gameserver.custom.phantom.PhantomBuffEngine.NEWBIE_GUIDE_TOWNS)
+			{
+				final int[] c = towns.get(town);
+				double best = Double.MAX_VALUE;
+				if (c != null)
+				{
+					for (int[] g : guides)
+					{
+						best = Math.min(best, Math.hypot(g[0] - c[0], g[1] - c[1]));
+					}
+				}
+				check("newbie guide resolvable near " + town + " (" + (int) best + ")", (c != null) && (best <= 6000));
+			}
+			final String brain = Files.readString(Path.of("L2J_Mobius_CT_0_Interlude/java/org/l2jmobius/gameserver/custom/phantom/PhantomBrain.java"), StandardCharsets.UTF_8);
+			final int townIdx = brain.indexOf("private void thinkTown(long now)");
+			final String thinkTown = brain.substring(townIdx, brain.indexOf("private void thinkGatekeeper", townIdx));
+			check("TOWN state queues a Newbie Guide visit when buffs are needed", thinkTown.contains("needsNewbieBuff") && thinkTown.contains("Poi.GUIDE"));
+			final String buffs = Files.readString(Path.of("L2J_Mobius_CT_0_Interlude/java/org/l2jmobius/gameserver/custom/phantom/PhantomBuffEngine.java"), StandardCharsets.UTF_8);
+			check("guide lookup falls back to the spawn table", buffs.contains("best = findSpawnedGuide(player, radius);"));
+		}
+		
 		System.out.println("=== Lv1 & Class Quests Summary: " + _passed + " passed, " + _failed + " failed ===");
 		if (_failed > 0)
 		{
