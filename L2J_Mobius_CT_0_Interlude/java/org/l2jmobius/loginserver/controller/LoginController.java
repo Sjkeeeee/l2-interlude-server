@@ -165,6 +165,11 @@ public class LoginController
 	{
 		return _loginServerClients.get(account);
 	}
+
+	public int getAuthenticatedClientCount()
+	{
+		return _loginServerClients.size();
+	}
 	
 	public AccountInfo retriveAccountInfo(String clientAddr, String login, String password)
 	{

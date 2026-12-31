@@ -26,6 +26,8 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.logging.Logger;
 
 import org.l2jmobius.commons.threads.ThreadPool;
+import org.l2jmobius.commons.monitoring.Monitoring;
+import org.l2jmobius.gameserver.monitoring.GameMetrics;
 import org.l2jmobius.commons.util.TraceUtil;
 import org.l2jmobius.gameserver.entity.actor.Creature;
 
@@ -51,10 +53,13 @@ public class MovementTaskManager
 	private class Movement implements Runnable
 	{
 		private final Set<Creature> _creatures;
+		private final boolean _players;
+		private long _previousStart;
 		
-		public Movement(Set<Creature> creatures)
+		public Movement(Set<Creature> creatures, boolean players)
 		{
 			_creatures = creatures;
+			_players = players;
 		}
 		
 		@Override
@@ -62,7 +67,18 @@ public class MovementTaskManager
 		{
 			if (_creatures.isEmpty())
 			{
+				_previousStart = 0;
 				return;
+			}
+
+			if (Monitoring.isEnabled())
+			{
+				final long now = System.nanoTime();
+				if (_previousStart != 0)
+				{
+					GameMetrics.observeMovementInterval(_players, now - _previousStart);
+				}
+				_previousStart = now;
 			}
 			
 			Creature creature;
@@ -120,7 +136,7 @@ public class MovementTaskManager
 			
 			final Set<Creature> pool = ConcurrentHashMap.newKeySet(POOL_SIZE_PLAYER);
 			pool.add(creature);
-			ThreadPool.schedulePriorityTaskAtFixedRate(new Movement(pool), TASK_DELAY_PLAYER, TASK_DELAY_PLAYER);
+			ThreadPool.schedulePriorityTaskAtFixedRate(new Movement(pool, true), TASK_DELAY_PLAYER, TASK_DELAY_PLAYER);
 			POOLS_PLAYER.add(pool);
 		}
 		else
@@ -144,7 +160,7 @@ public class MovementTaskManager
 			
 			final Set<Creature> pool = ConcurrentHashMap.newKeySet(POOL_SIZE_CREATURE);
 			pool.add(creature);
-			ThreadPool.scheduleAtFixedRate(new Movement(pool), TASK_DELAY_CREATURE, TASK_DELAY_CREATURE);
+			ThreadPool.scheduleAtFixedRate(new Movement(pool, false), TASK_DELAY_CREATURE, TASK_DELAY_CREATURE);
 			POOLS_CREATURE.add(pool);
 		}
 	}

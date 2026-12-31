@@ -1,0 +1,450 @@
+{
+  "uid": "l2dex-overview",
+  "title": "L2Dex — сервер",
+  "schemaVersion": 39,
+  "refresh": "15s",
+  "time": {
+    "from": "now-3h",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "Доступность JVM",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "l2dex-prometheus"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 0,
+        "y": 0
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "l2dex-prometheus"
+          },
+          "expr": "up",
+          "legendFormat": "{{job}}",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "Онлайн и авторизация",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "l2dex-prometheus"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 12,
+        "y": 0
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "l2dex-prometheus"
+          },
+          "expr": "l2dex_online_players",
+          "legendFormat": "Игроки",
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "l2dex-prometheus"
+          },
+          "expr": "l2dex_login_authenticated_clients",
+          "legendFormat": "Клиенты входа",
+          "refId": "B"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "timeseries",
+      "title": "NPC и фантомы",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "l2dex-prometheus"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 0,
+        "y": 7
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "l2dex-prometheus"
+          },
+          "expr": "l2dex_world_npcs",
+          "legendFormat": "NPC",
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "l2dex-prometheus"
+          },
+          "expr": "l2dex_world_phantoms",
+          "legendFormat": "Фантомы",
+          "refId": "B"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "timeseries",
+      "title": "Интервал тика p95 и время работы",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "l2dex-prometheus"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 12,
+        "y": 7
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "l2dex-prometheus"
+          },
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(l2dex_game_tick_interval_seconds_bucket[5m])))",
+          "legendFormat": "Интервал",
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "l2dex-prometheus"
+          },
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(l2dex_game_tick_work_seconds_bucket[5m])))",
+          "legendFormat": "Работа",
+          "refId": "B"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "Опоздание тика p95 сверх 100 мс",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "l2dex-prometheus"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 0,
+        "y": 14
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "l2dex-prometheus"
+          },
+          "expr": "clamp_min(histogram_quantile(0.95, sum by (le) (rate(l2dex_game_tick_interval_seconds_bucket[5m]))) - 0.1, 0)",
+          "legendFormat": "Опоздание",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "Куча JVM",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "l2dex-prometheus"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 12,
+        "y": 14
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "l2dex-prometheus"
+          },
+          "expr": "l2dex_jvm_heap_used_bytes",
+          "legendFormat": "Занято {{job}}",
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "l2dex-prometheus"
+          },
+          "expr": "l2dex_jvm_heap_committed_bytes",
+          "legendFormat": "Выделено {{job}}",
+          "refId": "B"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "GC, секунд за минуту",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "l2dex-prometheus"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 0,
+        "y": 21
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "l2dex-prometheus"
+          },
+          "expr": "increase(l2dex_jvm_gc_seconds_total[1m])",
+          "legendFormat": "{{job}}",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "type": "timeseries",
+      "title": "Потоки JVM и рабочих пулов",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "l2dex-prometheus"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 12,
+        "y": 21
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "l2dex-prometheus"
+          },
+          "expr": "l2dex_jvm_live_threads",
+          "legendFormat": "JVM {{job}}",
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "l2dex-prometheus"
+          },
+          "expr": "l2dex_thread_pool_threads{state=\"active\"}",
+          "legendFormat": "{{job}} {{pool}}",
+          "refId": "B"
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "type": "timeseries",
+      "title": "Очереди рабочих пулов",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "l2dex-prometheus"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 0,
+        "y": 28
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "l2dex-prometheus"
+          },
+          "expr": "l2dex_thread_pool_queued_tasks",
+          "legendFormat": "{{job}} {{pool}}",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "type": "timeseries",
+      "title": "Пул MariaDB",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "l2dex-prometheus"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 12,
+        "y": 28
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "l2dex-prometheus"
+          },
+          "expr": "l2dex_db_pool_connections",
+          "legendFormat": "{{job}} {{state}}",
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "l2dex-prometheus"
+          },
+          "expr": "l2dex_db_pool_waiting_threads",
+          "legendFormat": "Ожидают {{job}}",
+          "refId": "B"
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "type": "timeseries",
+      "title": "Время JDBC p95",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "l2dex-prometheus"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 0,
+        "y": 35
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "l2dex-prometheus"
+          },
+          "expr": "histogram_quantile(0.95, sum by (job, le) (rate(l2dex_db_query_seconds_bucket[5m])))",
+          "legendFormat": "{{job}}",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "type": "timeseries",
+      "title": "Запросы MariaDB в секунду",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "l2dex-prometheus"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 12,
+        "y": 35
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ops"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "l2dex-prometheus"
+          },
+          "expr": "rate(l2dex_db_query_seconds_count[5m])",
+          "legendFormat": "{{job}}",
+          "refId": "A"
+        }
+      ]
+    }
+  ]
+}

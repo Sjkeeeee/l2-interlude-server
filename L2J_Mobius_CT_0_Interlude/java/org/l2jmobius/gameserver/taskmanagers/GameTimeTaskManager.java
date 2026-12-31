@@ -23,6 +23,8 @@ package org.l2jmobius.gameserver.taskmanagers;
 import java.util.Calendar;
 
 import org.l2jmobius.commons.threads.ThreadPool;
+import org.l2jmobius.commons.monitoring.Monitoring;
+import org.l2jmobius.gameserver.monitoring.GameMetrics;
 import org.l2jmobius.gameserver.entity.World;
 import org.l2jmobius.gameserver.entity.actor.Player;
 import org.l2jmobius.gameserver.entity.actor.enums.creature.Race;
@@ -74,8 +76,10 @@ public class GameTimeTaskManager extends Thread
 	@Override
 	public void run()
 	{
+		long previousTick = 0;
 		while (!isInterrupted())
 		{
+			final long tickStart = Monitoring.isEnabled() ? System.nanoTime() : 0;
 			_gameTicks = (int) ((System.currentTimeMillis() - _referenceTime) / MILLIS_IN_TICK);
 			_gameTime = (_gameTicks % TICKS_PER_IG_DAY) / MILLIS_IN_TICK;
 			_gameHour = _gameTime / 60;
@@ -116,6 +120,11 @@ public class GameTimeTaskManager extends Thread
 				}
 			}
 			
+			if (tickStart != 0)
+			{
+				GameMetrics.observeTick(System.nanoTime() - tickStart, previousTick == 0 ? 0 : tickStart - previousTick);
+				previousTick = tickStart;
+			}
 			try
 			{
 				Thread.sleep(MILLIS_IN_TICK);
