@@ -133,7 +133,7 @@ public final class PhantomChat
 			final String filled = fill(raw, vars);
 			if (filled != null)
 			{
-				return filled;
+				return org.l2jmobius.gameserver.custom.phantom.PhantomKnowledgeBase.getInstance().maybeCultureLine(section, filled);
 			}
 		}
 		return null;

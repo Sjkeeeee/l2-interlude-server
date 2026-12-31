@@ -42,6 +42,12 @@ public final class PhantomConfig
 	public static int GUIDE_VISIT_PERCENT;
 	// Buff system.
 	public static boolean BUFF_SYSTEM_ENABLED = true;
+	// Dot knowledge base (config/phantom/kb): validated rows only.
+	public static boolean KNOWLEDGE_BASE_ENABLED = true;
+	public static boolean KNOWLEDGE_BASE_CHAT_ENABLED = true;
+	public static int KNOWLEDGE_BASE_CHAT_PERCENT = 15;
+	public static boolean KNOWLEDGE_BASE_SPOTS_ENABLED = true;
+	public static boolean KNOWLEDGE_BASE_PARTY_BUFFS_ENABLED = true;
 	public static boolean NEWBIE_HELPER_BUFFS_ENABLED = true;
 	public static boolean NEWBIE_HELPER_TREAT_PHANTOMS_AS_NOVICES = true;
 	public static boolean SELF_BUFFS_ENABLED = true;
@@ -333,6 +339,11 @@ public final class PhantomConfig
 		MYSTIC_PERCENT = c.getInt("MysticPercent", 40);
 		GUIDE_VISIT_PERCENT = c.getInt("NewbieGuidePercent", 35);
 		BUFF_SYSTEM_ENABLED = c.getBoolean("BuffSystemEnabled", true);
+		KNOWLEDGE_BASE_ENABLED = c.getBoolean("KnowledgeBaseEnabled", true);
+		KNOWLEDGE_BASE_CHAT_ENABLED = c.getBoolean("KnowledgeBaseChatEnabled", true);
+		KNOWLEDGE_BASE_CHAT_PERCENT = Math.max(0, Math.min(100, c.getInt("KnowledgeBaseChatPercent", 15)));
+		KNOWLEDGE_BASE_SPOTS_ENABLED = c.getBoolean("KnowledgeBaseSpotsEnabled", true);
+		KNOWLEDGE_BASE_PARTY_BUFFS_ENABLED = c.getBoolean("KnowledgeBasePartyBuffsEnabled", true);
 		NEWBIE_HELPER_BUFFS_ENABLED = c.getBoolean("NewbieHelperBuffsEnabled", true);
 		NEWBIE_HELPER_TREAT_PHANTOMS_AS_NOVICES = c.getBoolean("NewbieHelperTreatPhantomsAsNovices", true);
 		SELF_BUFFS_ENABLED = c.getBoolean("SelfBuffsEnabled", true);
