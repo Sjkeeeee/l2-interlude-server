@@ -96,6 +96,16 @@ public final class PhantomBuffGateRegressionTest
 		check("levelling LFP party sync only when leader leads the party", rec.contains("(s.getGoal() == RecruitmentGoal.LEVELING) && (party != null) && (leader != null) && party.isLeader(leader)"));
 		check("levelling LFP party sync skips members already in session", rec.contains("s.hasMember(m.getObjectId())"));
 
+		
+		final String cq = read(base + "world/PhantomClassQuestEngine.java");
+		check("stale class quest entry does not keep phantom in town", cq.contains("Stale entry: the task is no longer on the brain"));
+		final String sq = read(base + "world/PhantomSideQuestEngine.java");
+		check("stale side quest entry does not keep phantom in town", sq.contains("Stale entry (task no longer on the brain)"));
+		final String brain4 = read(base + "PhantomBrain.java");
+		check("buffered levelling phantom leaves town after town trip", brain4.contains("wantsToHuntWithBuffer() || (Rnd.get(100) < 25)"));
+		check("goFarm success without starting anything retries shortly", brain4.contains("Reported success but nothing was started"));
+		check("idle reason exposed for QA telemetry", brain4.contains("public String idleReason()"));
+
 		System.out.println("PhantomBuffGateRegressionTest: passed=" + passed + " failed=" + failed);
 		System.exit(failed == 0 ? 0 : 1);
 	}

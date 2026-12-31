@@ -218,7 +218,14 @@ public final class PhantomClassQuestEngine
 		}
 		if (_activeTasks.containsKey(player.getObjectId()))
 		{
-			return true;
+			final PhantomTask running = brain.getTask();
+			if ((running != null) && running.name().startsWith("class_quest:"))
+			{
+				return true;
+			}
+			// Stale entry: the task is no longer on the brain (dropped/ended without task.end). Left in place it made
+			// goFarm() report success forever while the phantom stayed idle in town.
+			_activeTasks.remove(player.getObjectId());
 		}
 		final TransferPlan plan = resolvePlanForPlayer(player, true);
 		if (plan == null)

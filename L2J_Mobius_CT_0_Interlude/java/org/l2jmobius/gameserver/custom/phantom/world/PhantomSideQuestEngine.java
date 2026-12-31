@@ -242,7 +242,14 @@ public final class PhantomSideQuestEngine
 		}
 		if (_activeTasks.containsKey(player.getObjectId()))
 		{
-			return true;
+			final org.l2jmobius.gameserver.custom.phantom.PhantomTask running = brain.getTask();
+			final String rn = (running != null) ? running.name() : null;
+			if ((rn != null) && (rn.startsWith("side_quest:") || rn.equals("weapon_coupons")))
+			{
+				return true;
+			}
+			// Stale entry (task no longer on the brain): drop it, otherwise goFarm() keeps reporting success and the phantom idles in town.
+			_activeTasks.remove(player.getObjectId());
 		}
 		if (PhantomClassQuestEngine.getInstance().needsClassQuest(player) || PhantomClassQuestEngine.getInstance().hasActiveTask(player.getObjectId()))
 		{

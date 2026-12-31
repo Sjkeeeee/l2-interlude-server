@@ -1351,10 +1351,17 @@ public class PhantomBrain
 				_shopStacks = stacks();
 				return;
 			}
-			if (_farmer || (_player.getLevel() < PhantomConfig.MAIN_TOWN_LEVEL) || (Rnd.get(100) < 25))
+			// A levelling phantom that hunts with a buffer (party buffer or its own companion) goes back to the farm after
+			// every town trip; the 25% town-dweller roll kept such parties idle in town for many minutes.
+			if (_farmer || (_player.getLevel() < PhantomConfig.MAIN_TOWN_LEVEL) || wantsToHuntWithBuffer() || (Rnd.get(100) < 25))
 			{
 				if (goFarm(now))
 				{
+					if ((_state == State.TOWN) && (_teleportTo == null) && (_task == null) && (_pendingTask == null))
+					{
+						// Reported success but nothing was started: do not idle, retry shortly.
+						_stateUntil = now + 10_000L;
+					}
 					return;
 				}
 			}
@@ -1417,6 +1424,33 @@ public class PhantomBrain
 		startTravel(now);
 	}
 	
+	/** Levelling phantom (lv20+) that has a buffer source in its party or owns a buffer companion. */
+	private boolean wantsToHuntWithBuffer()
+	{
+		if (!PhantomConfig.BUFF_SYSTEM_ENABLED || (_player.getLevel() < PhantomConfig.MAIN_TOWN_LEVEL))
+		{
+			return false;
+		}
+		final boolean ownsCompanion = _player.getVariables().getInt(PhantomBuffEngine.VAR_BUFFER_ALT, 0) > 0;
+		final boolean partyBuffer = _player.isInParty() && (PhantomBuffEngine.getInstance().partyHasBuffer(_player) || PhantomBuffEngine.isBufferClass(_player.getPlayerClass()));
+		return ownsCompanion || partyBuffer;
+	}
+
+	/** Short description of why a phantom is in town / idle, for QA telemetry. */
+	public String idleReason()
+	{
+		final StringBuilder sb = new StringBuilder();
+		sb.append("state=").append(_state).append(" farmer=").append(_farmer);
+		sb.append(" gate=").append(PhantomBuffEngine.getInstance().checkBeforePull(_player));
+		sb.append(" teleportPending=").append(_teleportTo != null).append(" walker=").append(_walker.isActive());
+		sb.append(" task=").append(_task == null ? "-" : _task.name()).append(" pendingTask=").append(_pendingTask != null);
+		sb.append(" leader=").append(_leader != null).append(" party=").append(_player.isInParty());
+		sb.append(" huntWithBuffer=").append(wantsToHuntWithBuffer());
+		sb.append(" stateUntilIn=").append((_stateUntil - System.currentTimeMillis()) / 1000).append("s");
+		sb.append(" errands=").append(_errands.size()).append(" sitting=").append(_player.isSitting());
+		return sb.toString();
+	}
+
 	private boolean goFarm(long now)
 	{
 		// Never leave town for a hunt while the Newbie Guide buffs are missing and a guide stands in this town.
