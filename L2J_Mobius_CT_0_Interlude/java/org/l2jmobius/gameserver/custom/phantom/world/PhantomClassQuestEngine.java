@@ -358,6 +358,32 @@ public final class PhantomClassQuestEngine
 		return best;
 	}
 	
+	/** Script-spawned quest mob of the current step (e.g. Actea 27121 spawned by Dryad Elders): prefer it while it is alive nearby. */
+	private Monster findStepSpawnedMob(Player player, QuestDef def, int cond, int range)
+	{
+		final QuestStep step = PhantomClassQuestData.stepFor(player, def.questId(), cond);
+		if ((step == null) || step.talk() || (step.targetIds().length < 2))
+		{
+			return null;
+		}
+		Monster best = null;
+		double bestDist = Double.MAX_VALUE;
+		for (Monster m : World.getVisibleObjectsInRange(player, Monster.class, range))
+		{
+			if ((m == null) || m.isDead() || !m.isSpawned() || (m.getId() == step.targetId()) || !contains(step.targetIds(), m.getId()))
+			{
+				continue;
+			}
+			final double d = player.calculateDistance2D(m);
+			if (d < bestDist)
+			{
+				bestDist = d;
+				best = m;
+			}
+		}
+		return best;
+	}
+
 	private static Monster findClosestAliveMonster(Player player, int[] mobIds, int preferredMobId, int maxRange, Set<Integer> exhaustedMobIds)
 	{
 		final List<Monster> nearby = World.getVisibleObjectsInRange(player, Monster.class, maxRange);
@@ -764,7 +790,11 @@ public final class PhantomClassQuestEngine
 			if (started && (def.killMobIds().length > 0))
 			{
 				final int pref = (_lockedMobId > 0) ? _lockedMobId : pickHuntMobId(def);
-				final Monster nearbyQuestMob = findClosestAliveMonster(player, def.killMobIds(), pref, 900, exhaustedMobIds());
+				Monster nearbyQuestMob = findStepSpawnedMob(player, def, st.getCond(), 1500);
+				if (nearbyQuestMob == null)
+				{
+					nearbyQuestMob = findClosestAliveMonster(player, def.killMobIds(), pref, 900, exhaustedMobIds());
+				}
 				if ((nearbyQuestMob != null)
 					&& ((_killsPerMobInState.getOrDefault(nearbyQuestMob.getId(), 0) < MAX_KILLS_PER_MOB_WITHOUT_PROGRESS) || (nearbyQuestMob.getId() == _lockedMobId))
 					&& ((_triedNpcsForState.size() >= def.talkNpcIds().length) || (_currentTarget != null)))
@@ -821,8 +851,13 @@ public final class PhantomClassQuestEngine
 					_mobRotationIndex = (_mobRotationIndex + 1) % def.killMobIds().length;
 					preferredMob = pickHuntMobId(def);
 				}
-				final Monster mob = ((_currentTarget != null) && !_currentTarget.isDead() && _currentTarget.isSpawned())
-					? _currentTarget
+				Monster spawnedStepMob = findStepSpawnedMob(player, def, st.getCond(), 2500);
+				if ((spawnedStepMob == null) && (_currentTarget != null) && !_currentTarget.isDead() && _currentTarget.isSpawned())
+				{
+					spawnedStepMob = _currentTarget;
+				}
+				final Monster mob = (spawnedStepMob != null)
+					? spawnedStepMob
 					: findClosestAliveMonster(player, def.killMobIds(), preferredMob, MOB_ENGAGE_DIST, exhaustedMobIds());
 				if (mob != null)
 				{
