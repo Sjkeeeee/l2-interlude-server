@@ -2715,7 +2715,7 @@ public class PhantomBrain
 		{
 			return false;
 		}
-		final boolean bufferParty = PhantomBuffEngine.getInstance().partyHasBuffer(_player) || PhantomBuffEngine.isBufferClass(_player.getPlayerClass());
+		final boolean bufferParty = PhantomBuffEngine.getInstance().partyHasBuffer(_player) || ((_player.getLevel() >= 20) && PhantomBuffEngine.isBufferClass(_player.getPlayerClass()));
 		if (!PhantomConfig.BUFF_SYSTEM_ENABLED || !bufferParty)
 		{
 			return false;
