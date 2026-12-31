@@ -14,6 +14,7 @@ import org.l2jmobius.commons.util.Rnd;
 import org.l2jmobius.gameserver.custom.phantom.chat.ChatEvent;
 import org.l2jmobius.gameserver.custom.phantom.chat.PhantomChat;
 import org.l2jmobius.gameserver.custom.phantom.chat.PhantomChatRouter;
+import org.l2jmobius.gameserver.custom.phantom.social.PhantomPartyRecruiter;
 import org.l2jmobius.gameserver.entity.actor.Player;
 import org.l2jmobius.gameserver.entity.groups.Party;
 import org.l2jmobius.gameserver.entity.groups.PartyDistributionType;
@@ -127,7 +128,9 @@ public final class PhantomParty
 	public static void formGroup(PhantomBrain leader)
 	{
 		final Player lp = leader.getPlayer();
-		if (lp.isInParty() || PhantomBuffEngine.boundToCompanion(PhantomBuffEngine.isCompanion(lp), lp.getVariables().getInt(PhantomBuffEngine.VAR_BUFFER_ALT, 0) > 0))
+		final long now = System.currentTimeMillis();
+		final var recruiter = PhantomPartyRecruiter.getInstance();
+		if (lp.isInParty() || PhantomBuffEngine.boundToCompanion(PhantomBuffEngine.isCompanion(lp), lp.getVariables().getInt(PhantomBuffEngine.VAR_BUFFER_ALT, 0) > 0) || recruiter.shouldWaitAtCatacomb(lp, now))
 		{
 			return;
 		}
@@ -135,7 +138,8 @@ public final class PhantomParty
 		for (PhantomBrain b : PhantomManager.getInstance().getActive())
 		{
 			final Player p = b.getPlayer();
-			if ((b != leader) && (b.getState() == PhantomBrain.State.TOWN) && b.getHomeTown().equals(leader.getHomeTown()) && !b.isMerchant() && !b.isFollowing() && !p.isInParty() && !p.isInStoreMode() && !p.isDead() && (Math.abs(p.getLevel() - lp.getLevel()) <= 5) && !PhantomBuffEngine.boundToCompanion(PhantomBuffEngine.isCompanion(p), p.getVariables().getInt(PhantomBuffEngine.VAR_BUFFER_ALT, 0) > 0) && (p.calculateDistance2D(lp) < 2500))
+			if ((b != leader) && (b.getState() == PhantomBrain.State.TOWN) && b.getHomeTown().equals(leader.getHomeTown()) && !b.isMerchant() && !b.isFollowing() && !p.isInParty() && !p.isInStoreMode() && !p.isDead() && (Math.abs(p.getLevel() - lp.getLevel()) <= 5) && (p.calculateDistance2D(lp) < 2500) && !PhantomBuffEngine.boundToCompanion(PhantomBuffEngine.isCompanion(p), p.getVariables().getInt(PhantomBuffEngine.VAR_BUFFER_ALT, 0) > 0)
+				&& !recruiter.shouldWaitAtCatacomb(p, now))
 			{
 				candidates.add(b);
 			}

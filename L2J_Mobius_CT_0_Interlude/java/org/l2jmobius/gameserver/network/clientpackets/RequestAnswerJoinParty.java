@@ -172,7 +172,8 @@ public class RequestAnswerJoinParty extends ClientPacket
 
 	private static boolean canAccept(Player player, Player requestor, Party party)
 	{
-		if (player.isInParty() || (requestor.isOnlineInt() != 1) || player.isTeleporting() || requestor.isTeleporting() || player.inObserverMode() || requestor.inObserverMode() || (requestor.getParty() != party))
+		final boolean inviterAvailable = PhantomManager.isPhantom(requestor) ? requestor.isOnline() && !requestor.isDead() : requestor.isOnlineInt() == 1;
+		if (player.isInParty() || !inviterAvailable || player.isTeleporting() || requestor.isTeleporting() || player.inObserverMode() || requestor.inObserverMode() || (requestor.getParty() != party))
 		{
 			return false;
 		}
