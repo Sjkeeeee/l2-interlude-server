@@ -257,6 +257,13 @@ public final class Lv1AndClassQuestsLive
 				planCStarted = PhantomClassQuestEngine.getInstance().startSpecificPlan(fighterBrain, PlayerClass.GLADIATOR);
 				if (!planCStarted)
 				{
+					// A buffer companion may have taken the Warrior into a party meanwhile; the plan can only be assigned to a free phantom.
+					// SETUP: leave that party (the matching buffer is set up again right after the plan starts).
+					if (f.isInParty() && fighterBrain.isFree() == false && (System.currentTimeMillis() > planCDeadline - 120_000L))
+					{
+						System.out.println("  [METRIC] Proof C setup: Warrior in party before plan assignment; leaving party (test setup)");
+						f.leaveParty();
+					}
 					Thread.sleep(1000);
 				}
 			}
