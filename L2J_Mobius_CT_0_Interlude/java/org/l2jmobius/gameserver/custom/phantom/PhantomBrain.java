@@ -3783,13 +3783,13 @@ public class PhantomBrain
 		final Location town = PhantomConfig.TOWNS.get(_homeTown);
 		final Item soe = _player.getInventory().getItemByItemId(PhantomGear.SOE);
 		_state = State.RETURN;
-		if ((town != null) && ((soe == null) || (_player.calculateDistance2D(town) <= PhantomConfig.WALK_MAX_DISTANCE)))
+		if ((town != null) && (_player.calculateDistance2D(town) <= Math.min(PhantomConfig.WALK_MAX_DISTANCE, 6000)))
 		{
-			// Close (or no scroll): walk back, straight to the shop.
+			// Close enough for a short walk back to town; otherwise use SoE / Return escape instead of a 4-minute hike.
 			final Location shop = PhantomWorld.closest(_homeTown, PhantomWorld.Poi.SHOP, town.getX(), town.getY());
 			_walker.walkTo(shop != null ? PhantomWorld.standNear(shop) : town);
 			_walkingHome = true;
-			_stateUntil = now + 600_000;
+			_stateUntil = now + 90_000;
 			return;
 		}
 		_walkingHome = false;

@@ -139,6 +139,8 @@ public final class PhantomBuffGateRegressionTest
 		check("PhantomSpots.local verifies short reachable PathFinding path and elevation delta for lv<10", read(base + "PhantomSpots.java").contains("isShortReachablePath(x, y, z, m.x(), m.y(), m.z(), maxPathLen)"));
 		check("PhantomBrain caps lv<10 travel duration at 75s and direct walk distance at 5500", read(base + "PhantomBrain.java").contains("(_player.getLevel() < 10) ? 75_000L : 480_000L") && read(base + "PhantomBrain.java").contains("Math.min(PhantomConfig.WALK_MAX_DISTANCE, 5500)"));
 
+		check("startReturn only walks home within <=6000 units (90s cap), using Escape/SoE for far returns", read(base + "PhantomBrain.java").contains("Math.min(PhantomConfig.WALK_MAX_DISTANCE, 6000)") && read(base + "PhantomBrain.java").contains("_stateUntil = now + 90_000;"));
+
 		System.out.println("PhantomBuffGateRegressionTest: passed=" + passed + " failed=" + failed);
 		System.exit(failed == 0 ? 0 : 1);
 	}
