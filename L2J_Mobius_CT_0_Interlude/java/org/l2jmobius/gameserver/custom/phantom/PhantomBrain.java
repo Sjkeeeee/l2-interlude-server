@@ -1952,7 +1952,7 @@ public class PhantomBrain
 			thinkGatekeeper(now);
 			return;
 		}
-		if ((_spotForGatekeeper || _wantQuestTown) && (_task == null) && (_pendingTask == null) && !PhantomBuffEngine.getInstance().needsNewbieBuff(_player) && !PhantomLootRoutine.shouldReturnToTown(_player))
+		if ((_spotForGatekeeper || _wantQuestTown || needsNewbieQuestTownTrip(now)) && (_task == null) && (_pendingTask == null) && !PhantomBuffEngine.getInstance().needsNewbieBuff(_player) && !PhantomLootRoutine.shouldReturnToTown(_player))
 		{
 			_errands.clear();
 			_errandKinds.clear();

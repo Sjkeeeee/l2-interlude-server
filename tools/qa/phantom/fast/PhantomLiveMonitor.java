@@ -362,7 +362,8 @@ public final class PhantomLiveMonitor
 		k.last = o;
 		
 		String abort = null;
-		if ((k.townIdleSince >= 0) && ((now - k.townIdleSince) > cfg.townIdleAbortMs))
+		final long townLimitMs = ("TASK".equals(o.state) && (b == Bucket.TOWN)) ? cfg.townTripMaxMs : cfg.townIdleAbortMs;
+		if ((k.townIdleSince >= 0) && ((now - k.townIdleSince) > townLimitMs))
 		{
 			abort = "WATCHDOG " + o.name + " in town/idle for " + ((now - k.townIdleSince) / 1000) + "s | " + o.reason + " gate=" + o.gate;
 		}
