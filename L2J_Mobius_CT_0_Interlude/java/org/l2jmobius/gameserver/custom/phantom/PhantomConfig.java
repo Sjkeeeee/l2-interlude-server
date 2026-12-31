@@ -48,6 +48,11 @@ public final class PhantomConfig
 	public static int KNOWLEDGE_BASE_CHAT_PERCENT = 15;
 	public static boolean KNOWLEDGE_BASE_SPOTS_ENABLED = true;
 	public static boolean KNOWLEDGE_BASE_PARTY_BUFFS_ENABLED = true;
+	// Dot leveling plan (config/phantom/kb/leveling): validated rows only.
+	public static boolean LEVELING_PLAN_ENABLED = true;
+	public static boolean LEVELING_PLAN_SPOTS_ENABLED = true;
+	public static boolean LEVELING_PLAN_COMBAT_META_ENABLED = true;
+	public static int LEVELING_PLAN_MAX_SPOT_CANDIDATES = 4;
 	// Dot personas and event-driven chat (config/phantom/kb/personas).
 	public static boolean PERSONAS_ENABLED = true;
 	public static boolean EVENT_CHAT_ENABLED = true;
@@ -379,6 +384,10 @@ public final class PhantomConfig
 		KNOWLEDGE_BASE_CHAT_PERCENT = Math.max(0, Math.min(100, c.getInt("KnowledgeBaseChatPercent", 15)));
 		KNOWLEDGE_BASE_SPOTS_ENABLED = c.getBoolean("KnowledgeBaseSpotsEnabled", true);
 		KNOWLEDGE_BASE_PARTY_BUFFS_ENABLED = c.getBoolean("KnowledgeBasePartyBuffsEnabled", true);
+		LEVELING_PLAN_ENABLED = c.getBoolean("LevelingPlanEnabled", true);
+		LEVELING_PLAN_SPOTS_ENABLED = c.getBoolean("LevelingPlanSpotsEnabled", true);
+		LEVELING_PLAN_COMBAT_META_ENABLED = c.getBoolean("LevelingPlanCombatMetaEnabled", true);
+		LEVELING_PLAN_MAX_SPOT_CANDIDATES = Math.max(0, Math.min(12, c.getInt("LevelingPlanMaxSpotCandidates", 4)));
 		PERSONAS_ENABLED = c.getBoolean("PersonasEnabled", true);
 		EVENT_CHAT_ENABLED = c.getBoolean("EventChatEnabled", true);
 		EVENT_CHAT_PHANTOM_COOLDOWN_SEC = Math.max(0, c.getInt("EventChatPhantomCooldownSec", 60));
