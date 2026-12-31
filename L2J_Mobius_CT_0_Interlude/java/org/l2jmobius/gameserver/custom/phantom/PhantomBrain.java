@@ -1923,7 +1923,7 @@ public class PhantomBrain
 		{
 			_townTripSince = now;
 		}
-		final boolean tripCapped = (now - _townTripSince) >= (Math.min(PhantomConfig.TOWN_TRIP_MAX_SEC, 75) * 1000L);
+		final boolean tripCapped = (now - _townTripSince) >= (Math.min(PhantomConfig.TOWN_TRIP_MAX_SEC, 55) * 1000L);
 		if (_teleportTo != null)
 		{
 			thinkGatekeeper(now);
