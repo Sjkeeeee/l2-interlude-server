@@ -268,6 +268,12 @@ public final class PhantomConfig
 	public static int PSYCHOLOGY_REACTION_DELAY_CAP_MS = 650;
 	public static double LEARNING_RATE = 0.15;
 	public static double LEARNING_EXPLORE_C = 1.2;
+	// Stage 2: In-game Episode Journal & Tactic/Route Evolution.
+	public static boolean EPISODE_LEARNING_ENABLED = true;
+	public static double EPISODE_EXPLORATION_RATE = 1.2;
+	public static int EPISODE_JOURNAL_MAX_SIZE = 4096;
+	public static int EPISODE_FLUSH_BATCH_SIZE = 64;
+	public static int EPISODE_FLUSH_INTERVAL_SEC = 30;
 	
 	// Server stages (Erica style).
 	public static boolean STAGE_ENABLED;
@@ -605,6 +611,11 @@ public final class PhantomConfig
 		PSYCHOLOGY_REACTION_DELAY_CAP_MS = Math.max(100, Math.min(2000, c.getInt("PsychologyReactionDelayCapMs", 650)));
 		LEARNING_RATE = Math.max(0.02, Math.min(0.50, c.getDouble("LearningRate", 0.15)));
 		LEARNING_EXPLORE_C = Math.max(0.1, Math.min(5.0, c.getDouble("LearningExploreC", 1.2)));
+		EPISODE_LEARNING_ENABLED = c.getBoolean("EpisodeLearningEnabled", true);
+		EPISODE_EXPLORATION_RATE = Math.max(0.15, Math.min(5.0, c.getDouble("EpisodeExplorationRate", 1.2)));
+		EPISODE_JOURNAL_MAX_SIZE = Math.max(64, Math.min(65536, c.getInt("EpisodeJournalMaxSize", 4096)));
+		EPISODE_FLUSH_BATCH_SIZE = Math.max(1, Math.min(512, c.getInt("EpisodeFlushBatchSize", 64)));
+		EPISODE_FLUSH_INTERVAL_SEC = Math.max(5, Math.min(600, c.getInt("EpisodeFlushIntervalSec", 30)));
 		
 				PhantomEndgame.load(c);
 	}

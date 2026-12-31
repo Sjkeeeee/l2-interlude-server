@@ -16,7 +16,9 @@ import org.l2jmobius.gameserver.custom.phantom.PhantomConfig;
 import org.l2jmobius.gameserver.custom.phantom.PhantomManager;
 import org.l2jmobius.gameserver.custom.phantom.PhantomSpots;
 import org.l2jmobius.gameserver.custom.phantom.combat.PhantomTrainEvidence.End;
+import org.l2jmobius.gameserver.custom.phantom.ai.PhantomEpisodeJournal;
 import org.l2jmobius.gameserver.custom.phantom.ai.PhantomLearningEngine;
+import org.l2jmobius.gameserver.custom.phantom.ai.PhantomTacticEvolution;
 import org.l2jmobius.gameserver.custom.phantom.ai.PhantomPsychologyEngine;
 import org.l2jmobius.gameserver.entity.Location;
 import org.l2jmobius.gameserver.entity.World;
@@ -456,6 +458,12 @@ public final class PhantomTrainFarmer
 	{
 		final String arch = resolveTrainArchetype(cls);
 		int targetSize = PhantomLearningEngine.getInstance().getRecommendedTrainSize(arch, PhantomConfig.TRAIN_MAX_PULL_SIZE);
+		if (PhantomConfig.EPISODE_LEARNING_ENABLED)
+		{
+			final int lvl = actor != null ? actor.getLevel() : 52;
+			final int evolvedPull = PhantomTacticEvolution.getInstance().choosePullSize(phantomId, arch, lvl, "AOE_TRAIN", MIN_TRAIN_PULL_SIZE, Math.max(MIN_TRAIN_PULL_SIZE, PhantomConfig.TRAIN_MAX_PULL_SIZE), null, nowMs);
+			targetSize = (int) Math.round((targetSize + evolvedPull) / 2.0);
+		}
 		if (PhantomConfig.PSYCHOLOGY_ENABLED)
 		{
 			final PhantomPsychologyEngine.PsychologyState psych = PhantomPsychologyEngine.getInstance().get(phantomId);
@@ -600,8 +608,20 @@ public final class PhantomTrainFarmer
 				trainsPartial.incrementAndGet();
 			}
 		}
+		final long trainDurMs = Math.max(1L, now - session.getStartedMs());
 		PhantomLearningEngine.getInstance().recordTrainOutcome(session.getArchetype(), session.getTargetPullSize(),
-			result.killed(), Math.max(1L, now - session.getStartedMs()), died, !result.fullClear());
+			result.killed(), trainDurMs, died, !result.fullClear());
+		if (PhantomConfig.EPISODE_LEARNING_ENABLED)
+		{
+			final int lvl = session._owner != null ? session._owner.getLevel() : 52;
+			final int bracket = PhantomLearningEngine.levelBracket(lvl);
+			final double estExpH = (result.killed() * (2200.0 + (lvl * 90.0))) / Math.max(0.01, trainDurMs / 3_600_000.0);
+			final double estAdenaH = (result.killed() * (320.0 + (lvl * 15.0))) / Math.max(0.01, trainDurMs / 3_600_000.0);
+			final PhantomEpisodeJournal.EpisodeOutcome epOut = new PhantomEpisodeJournal.EpisodeOutcome(estExpH, estAdenaH, died ? 1 : 0, 0, 0, trainDurMs, result.fullClear(), died ? "TRAIN_WIPE" : "");
+			final double reward = PhantomTacticEvolution.computeReward(lvl, epOut);
+			PhantomTacticEvolution.getInstance().observeDecision(session.getArchetype(), bracket, "AOE_TRAIN", PhantomTacticEvolution.DecisionDimension.PULL_SIZE, String.valueOf(session.getTargetPullSize()), reward, died ? 1 : 0, now);
+			PhantomEpisodeJournal.getInstance().recordDimensionAggregate(session.getArchetype(), bracket, "AOE_TRAIN", PhantomTacticEvolution.DecisionDimension.PULL_SIZE.name(), String.valueOf(session.getTargetPullSize()), reward, epOut, now);
+		}
 		if (PhantomConfig.PSYCHOLOGY_ENABLED && (session._owner != null) && (end != End.RETREAT))
 		{
 			final PhantomPsychologyEngine pe = PhantomPsychologyEngine.getInstance();

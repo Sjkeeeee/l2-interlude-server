@@ -8,6 +8,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
 
 import org.l2jmobius.gameserver.custom.phantom.PhantomGear;
+import org.l2jmobius.gameserver.custom.phantom.PhantomConfig;
 import org.l2jmobius.gameserver.custom.phantom.PhantomPersona;
 import org.l2jmobius.gameserver.entity.World;
 import org.l2jmobius.gameserver.entity.actor.Player;
@@ -91,7 +92,12 @@ public final class PhantomThreatAssessor
 		}
 		
 		final PhantomLearningEngine le = PhantomLearningEngine.getInstance();
-		final double learnedRetreatRatio = le.getRetreatThresholdRatio(in.selfArchetype());
+		double learnedRetreatRatio = le.getRetreatThresholdRatio(in.selfArchetype());
+		if (PhantomConfig.EPISODE_LEARNING_ENABLED)
+		{
+			final double evolvedRetreat = PhantomTacticEvolution.getInstance().chooseRetreatThresholdRatio(0, in.selfArchetype(), in.selfLevel(), "PVP", null, System.currentTimeMillis());
+			learnedRetreatRatio = (learnedRetreatRatio * 0.6) + (evolvedRetreat * 0.4);
+		}
 		final double learnedAggBias = le.getAggressionBias(in.selfArchetype());
 		final double ratio = Math.max(0.0, Math.min(3.0, (selfPower / enemyPower) + learnedAggBias));
 		

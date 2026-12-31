@@ -20,6 +20,8 @@ import java.util.regex.Pattern;
 import org.l2jmobius.commons.util.Rnd;
 import org.l2jmobius.gameserver.custom.phantom.PhantomBrain;
 import org.l2jmobius.gameserver.custom.phantom.PhantomConfig;
+import org.l2jmobius.gameserver.custom.phantom.ai.PhantomEpisodeJournal;
+import org.l2jmobius.gameserver.custom.phantom.ai.PhantomLearningEngine;
 import org.l2jmobius.gameserver.custom.phantom.PhantomEconomy;
 import org.l2jmobius.gameserver.custom.phantom.PhantomGear;
 import org.l2jmobius.gameserver.custom.phantom.PhantomTask;
@@ -762,6 +764,13 @@ public final class PhantomClassQuestEngine
 					if (player.getInventory().getItemByItemId(def.markItemId()) != null)
 					{
 						questsCompleted.incrementAndGet();
+						if (PhantomConfig.EPISODE_LEARNING_ENABLED)
+						{
+							final int lvl = player.getLevel();
+							final PhantomEpisodeJournal.EpisodeContext qc = new PhantomEpisodeJournal.EpisodeContext(lvl, PhantomLearningEngine.levelBracket(lvl), player.getPlayerClass().getId(), PhantomLearningEngine.resolveArchetype(player), "NG", player.getBuffCount(), false, "QUEST", 1, "SOLO", def.questName(), def.questName(), "", "DIRECT", "QUEST", "DAY", 0);
+							final PhantomEpisodeJournal.EpisodeOutcome qo = new PhantomEpisodeJournal.EpisodeOutcome(lvl * 1500.0, 0.0, 0, 0, 0, Math.max(1000L, now - _lastProgressMs), true, "");
+							PhantomEpisodeJournal.getInstance().record(player.getObjectId(), PhantomEpisodeJournal.EpisodeType.QUEST_STEP, qc, qo, now);
+						}
 						return true;
 					}
 				}
@@ -1315,6 +1324,13 @@ public final class PhantomClassQuestEngine
 				player.broadcastPacket(new MagicSkillUse(player, player, CLASS_UP_SKILL_VISUAL, 1, 1000, 0));
 				player.broadcastPacket(new SocialAction(player.getObjectId(), 3));
 				transfersCompleted.incrementAndGet();
+				if (PhantomConfig.EPISODE_LEARNING_ENABLED)
+				{
+					final int lvl = player.getLevel();
+					final PhantomEpisodeJournal.EpisodeContext tc = new PhantomEpisodeJournal.EpisodeContext(lvl, PhantomLearningEngine.levelBracket(lvl), player.getPlayerClass().getId(), PhantomLearningEngine.resolveArchetype(player), "NG", player.getBuffCount(), false, "CLASS_TRANSFER", 1, "SOLO", "TRANSFER_" + _plan.targetClass().name(), _plan.targetClass().name(), "", "DIRECT", "QUEST", "DAY", 0);
+					final PhantomEpisodeJournal.EpisodeOutcome to = new PhantomEpisodeJournal.EpisodeOutcome(lvl * 2500.0, 0.0, 0, 0, 0, 60_000L, true, "");
+					PhantomEpisodeJournal.getInstance().record(player.getObjectId(), PhantomEpisodeJournal.EpisodeType.QUEST_STEP, tc, to, System.currentTimeMillis());
+				}
 				LOGGER.info("Phantoms: " + player.getName() + " completed REAL class transfer -> " + _plan.targetClass() + " at master NPC " + master.getId() + ".");
 				return false;
 			}

@@ -15,6 +15,7 @@ import org.l2jmobius.gameserver.custom.phantom.PhantomConfig;
 import org.l2jmobius.gameserver.custom.phantom.PhantomManager;
 import org.l2jmobius.gameserver.custom.phantom.PhantomPersona;
 import org.l2jmobius.gameserver.custom.phantom.ai.PhantomLearningEngine;
+import org.l2jmobius.gameserver.custom.phantom.ai.PhantomTacticEvolution;
 import org.l2jmobius.gameserver.custom.phantom.ai.PhantomTacticalBrain;
 import org.l2jmobius.gameserver.custom.phantom.endgame.PhantomEpicTactics;
 import org.l2jmobius.gameserver.entity.actor.Creature;
@@ -82,7 +83,8 @@ public final class PhantomCombatEngine
 		
 		final String archetype = PhantomLearningEngine.resolveArchetype(phantom);
 		final String matchupBucket = isPvp ? "PVP" : ((effectiveTarget != null && PhantomEpicTactics.isEpicBoss(effectiveTarget.getId())) ? "EPIC" : "PVE");
-		final List<CombatRule> combined = combineRules(strategy, archetype, matchupBucket);
+		final String rotationProfile = PhantomConfig.EPISODE_LEARNING_ENABLED ? PhantomTacticEvolution.getInstance().chooseRotationProfile(phantom.getObjectId(), archetype, phantom.getLevel(), isPvp ? "PVP" : (phantom.isInParty() ? "PARTY" : "SOLO"), persona, now) : "BALANCED";
+		final List<CombatRule> combined = combineRules(strategy, archetype, matchupBucket, rotationProfile, ctx.mpPercent);
 		for (CombatRule rule : combined)
 		{
 			if (!isEligible(rule, ctx, cdMap))
@@ -160,21 +162,21 @@ public final class PhantomCombatEngine
 	
 	private static List<CombatRule> combineRules(CombatStrategy strategy)
 	{
-		return combineRules(strategy, null, null);
+		return combineRules(strategy, null, null, "BALANCED", 100.0);
 	}
 	
-	private static List<CombatRule> combineRules(CombatStrategy strategy, String archetype, String matchupBucket)
+	private static List<CombatRule> combineRules(CombatStrategy strategy, String archetype, String matchupBucket, String rotationProfile, double mpPercent)
 	{
 		final List<CombatRule> all = new ArrayList<>(CommonSurvivalStrategy.INSTANCE.rules().size() + strategy.rules().size());
 		all.addAll(CommonSurvivalStrategy.INSTANCE.rules());
 		all.addAll(strategy.rules());
-		if (PhantomConfig.LEARNING_ENABLED && (archetype != null) && (matchupBucket != null))
+		if ((PhantomConfig.LEARNING_ENABLED || PhantomConfig.EPISODE_LEARNING_ENABLED) && (archetype != null) && (matchupBucket != null))
 		{
 			final PhantomLearningEngine le = PhantomLearningEngine.getInstance();
 			all.sort((a, b) ->
 			{
-				final int pa = a.priority() + le.getRulePriorityBonus(archetype, a.name(), matchupBucket);
-				final int pb = b.priority() + le.getRulePriorityBonus(archetype, b.name(), matchupBucket);
+				final int pa = a.priority() + (PhantomConfig.LEARNING_ENABLED ? le.getRulePriorityBonus(archetype, a.name(), matchupBucket) : 0) + (PhantomConfig.EPISODE_LEARNING_ENABLED ? PhantomTacticEvolution.rotationProfilePriorityDelta(rotationProfile, a.name(), mpPercent) : 0);
+				final int pb = b.priority() + (PhantomConfig.LEARNING_ENABLED ? le.getRulePriorityBonus(archetype, b.name(), matchupBucket) : 0) + (PhantomConfig.EPISODE_LEARNING_ENABLED ? PhantomTacticEvolution.rotationProfilePriorityDelta(rotationProfile, b.name(), mpPercent) : 0);
 				return Integer.compare(pb, pa);
 			});
 		}
