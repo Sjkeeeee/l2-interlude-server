@@ -205,6 +205,7 @@ public final class PhantomManager
 			org.l2jmobius.gameserver.custom.phantom.chat.PhantomPersonaData.getInstance().load(java.nio.file.Paths.get(org.l2jmobius.gameserver.custom.phantom.chat.PhantomPersonaData.DEFAULT_DIR));
 		}
 		PhantomEconomy.load();
+		PhantomEconomyKb.getInstance().load(java.nio.file.Paths.get(PhantomEconomyKb.DEFAULT_DIR));
 		loadStored();
 		purgeLegacy();
 		
@@ -1435,7 +1436,7 @@ public final class PhantomManager
 				{
 					if ((n < adverts) && PhantomStores.isOpen(b.getPlayer()))
 					{
-						final String line = PhantomStores.advert(b.getPlayer());
+						final String line = PhantomStores.advertWithTradeAd(b.getPlayer());
 						if (line != null)
 						{
 							PhantomChat.shout(b.getPlayer(), ChatType.TRADE, line);

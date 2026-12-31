@@ -5,6 +5,8 @@ package org.l2jmobius.gameserver.custom.phantom.chat;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Set;
 import java.util.Deque;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -394,6 +396,61 @@ public final class PhantomPersonas
 		}
 		record(phantomId, text, now);
 		return new Decision(archetypeId, event, channel, text);
+	}
+	
+	/**
+	 * Trade ad for a phantom with an open store, from the Dot trader examples. Uses the same per-phantom and global cooldowns,
+	 * per-10-minute caps, anti-repeat window and style filter as event chat. Only ads that match the store are used:
+	 * sale ads for sell stores, purchase ads for buy stores, craft ads for manufacture shops; an ad naming a grade is used only
+	 * when the store lists an item of that grade.
+	 * @return the ad text, or null to keep the default advert
+	 */
+	public synchronized String tradeAd(int phantomId, String archetypeId, org.l2jmobius.gameserver.custom.phantom.PhantomEconomyKb.AdKind kind, Set<String> storeGrades, long now, Random rnd)
+	{
+		if (!PhantomConfig.PERSONAS_ENABLED || !PhantomConfig.EVENT_CHAT_ENABLED || !PhantomConfig.CRAFT_ECONOMY_ENABLED || !PhantomConfig.TRADER_BEHAVIOR_ENABLED || (kind == null))
+		{
+			return null;
+		}
+		final PhantomPersonaData.Archetype arch = PhantomPersonaData.getInstance().getArchetypes().get(archetypeId);
+		if ((arch == null) || !rateAllows(phantomId, arch, now))
+		{
+			return null;
+		}
+		final List<String> fit = new ArrayList<>();
+		for (org.l2jmobius.gameserver.custom.phantom.PhantomEconomyKb.Ad ad : org.l2jmobius.gameserver.custom.phantom.PhantomEconomyKb.getInstance().tradeAds())
+		{
+			if ((ad.kind() == kind) && gradeFits(ad.text(), storeGrades))
+			{
+				fit.add(ad.text());
+			}
+		}
+		if (fit.isEmpty())
+		{
+			return null;
+		}
+		Collections.shuffle(fit, rnd);
+		for (String text : fit)
+		{
+			if (PhantomStyleFilter.isHumanStyle(text) && !repeated(text, now))
+			{
+				record(phantomId, text, now);
+				return text;
+			}
+		}
+		return null;
+	}
+	
+	/** Grade named in an ad (D/C/B/A/S, Cyrillic Д/С/Б/А), or null. */
+	public static String adGrade(String text)
+	{
+		final java.util.regex.Matcher m = java.util.regex.Pattern.compile("(?i)(?<![\\p{L}])([DCBASДСБ])(?:[- ]?(?:grade|грейд)|(?=\\s|$))").matcher(text.replace("Д", "D").replace("С", "C").replace("Б", "B"));
+		return m.find() ? m.group(1).toUpperCase(Locale.ROOT) : null;
+	}
+	
+	static boolean gradeFits(String text, Set<String> storeGrades)
+	{
+		final String g = adGrade(text);
+		return (g == null) || ((storeGrades != null) && storeGrades.contains(g));
 	}
 	
 	private Channel routeChannel(Channel channel, Event event, boolean inParty, boolean inClan, boolean hasRealSender, Random rnd)

@@ -922,6 +922,12 @@ public final class PhantomClassQuestEngine
 			{
 				return travelTo(player, PhantomWorld.standNear(npc.getLocation()), false, now);
 			}
+			// Class-quest craft steps: Q216 cond 6 (7 Journeyman Rings) and Q221 cond 8 (Key of the Titan).
+			final QuestState craftState = player.getQuestState(quest.getName());
+			if ((craftState != null) && org.l2jmobius.gameserver.custom.phantom.PhantomCrafting.questStep(player, def.questId(), craftState.getCond()))
+			{
+				return true;
+			}
 			_walker.clear();
 			face(player, npc);
 			interactWithQuestNpc(player, quest, def, npc);

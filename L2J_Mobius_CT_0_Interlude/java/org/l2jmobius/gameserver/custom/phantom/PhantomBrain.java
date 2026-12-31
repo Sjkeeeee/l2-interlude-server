@@ -1389,6 +1389,7 @@ public class PhantomBrain
 		}
 		PhantomSupplyManager.getInstance().ensureSuppliesAndEnableAutoShots(_player, true);
 		PhantomBuffEngine.getInstance().buyBuffPotions(_player);
+		PhantomCrafting.onTownVisit(_player);
 		_player.setCurrentHpMp(_player.getMaxHp(), _player.getMaxMp());
 		_player.setCurrentCp(_player.getMaxCp());
 		_wantTown = false;

@@ -330,8 +330,10 @@ public final class PhantomMarketPricing
 	public int computeSellPrice(int itemId, int baseNpcPrice, PhantomPersona persona, PhantomPsychologyEngine.PsychologyState psych)
 	{
 		final long safeBase = Math.max(1L, baseNpcPrice);
+		// Dot x1 price table as the anchor when enabled (bounded to the NPC price band).
+		final long dotBase = org.l2jmobius.gameserver.custom.phantom.PhantomEconomyKb.getInstance().sellPrice(itemId, (int) safeBase, (int) safeBase);
 		final PriceTracker tracker = _trackers.get(itemId);
-		long anchor = safeBase;
+		long anchor = dotBase;
 		if ((tracker != null) && (tracker.totalObservations() >= 2))
 		{
 			final long market = tracker.clampedEstimate();
@@ -345,7 +347,12 @@ public final class PhantomMarketPricing
 		}
 		final double learnedBias = PhantomConfig.LEARNING_ENABLED ? PhantomLearningEngine.getInstance().getLearnedMarginBias(itemId) : 0.0;
 		final double spreadFactor = personaSellMultiplier(persona) * (1.0 + learnedBias) * PhantomPsychologyEngine.computeStoreSellPriceMultiplier(psych);
-		return humanRound(Math.round(anchor * spreadFactor));
+		long price = Math.round(anchor * spreadFactor);
+		if (PhantomConfig.CRAFT_ECONOMY_ENABLED && PhantomConfig.ECONOMY_PRICES_ENABLED)
+		{
+			price = org.l2jmobius.gameserver.custom.phantom.PhantomEconomyKb.boundPrice(price, safeBase);
+		}
+		return humanRound(price);
 	}
 	
 	/**
@@ -354,8 +361,9 @@ public final class PhantomMarketPricing
 	public int computeBuyPrice(int itemId, int baseNpcPrice, PhantomPersona persona)
 	{
 		final long safeBase = Math.max(1L, baseNpcPrice);
+		final long dotBuy = org.l2jmobius.gameserver.custom.phantom.PhantomEconomyKb.getInstance().buyPrice(itemId, (int) safeBase, (int) Math.round(safeBase * 0.65));
 		final PriceTracker tracker = _trackers.get(itemId);
-		long anchor = Math.round(safeBase * 0.65);
+		long anchor = dotBuy;
 		if ((tracker != null) && (tracker.totalObservations() >= 2))
 		{
 			final long market = tracker.clampedEstimate();
