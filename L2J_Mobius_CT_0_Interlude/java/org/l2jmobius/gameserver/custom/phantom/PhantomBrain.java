@@ -1417,6 +1417,26 @@ public class PhantomBrain
 
 	/** Standing at the gatekeeper: after a short pause, the teleport. */
 	private long _gkIdleSince;
+	private int _gkLastX;
+	private int _gkLastY;
+	private long _gkProgressAt;
+
+	/** True when the phantom has not changed position by more than 100 units for 20 s (walker active but stuck). */
+	private boolean gkNoProgress(long now)
+	{
+		if ((Math.abs(_player.getX() - _gkLastX) + Math.abs(_player.getY() - _gkLastY)) > 100)
+		{
+			_gkLastX = _player.getX();
+			_gkLastY = _player.getY();
+			_gkProgressAt = now;
+			return false;
+		}
+		if (_gkProgressAt == 0)
+		{
+			_gkProgressAt = now;
+		}
+		return (now - _gkProgressAt) > 20_000L;
+	}
 
 	private void thinkGatekeeper(long now)
 	{
@@ -1426,7 +1446,7 @@ public class PhantomBrain
 		{
 			_gkIdleSince = now;
 		}
-		else if (((now - _gkIdleSince) > 20_000L) && !_player.isMoving() && (_teleportTo != null))
+		else if (((now - _gkIdleSince) > 20_000L) && (_teleportTo != null) && (!_player.isMoving() || gkNoProgress(now)))
 		{
 			final Location to = _teleportTo;
 			_teleportTo = null;
@@ -1497,6 +1517,21 @@ public class PhantomBrain
 		final boolean ownsCompanion = _player.getVariables().getInt(PhantomBuffEngine.VAR_BUFFER_ALT, 0) > 0;
 		final boolean partyBuffer = _player.isInParty() && (PhantomBuffEngine.getInstance().partyHasBuffer(_player) || PhantomBuffEngine.isBufferClass(_player.getPlayerClass()));
 		return ownsCompanion || partyBuffer;
+	}
+
+	/** QA telemetry: a follower in town that is moving, or whose leader is moving or doing errands, is busy, not idle. */
+	public boolean followBusyInTown()
+	{
+		if ((_state != State.FOLLOW) || (_leader == null))
+		{
+			return false;
+		}
+		if (_player.isMoving() || _leader.isMoving())
+		{
+			return true;
+		}
+		final PhantomBrain lb = PhantomManager.getInstance().getBrain(_leader);
+		return (lb != null) && lb.townErrandInProgress();
 	}
 
 	/** QA telemetry: a town errand is queued, being walked, or paused at the NPC. */
