@@ -2447,7 +2447,7 @@ public class PhantomBrain
 				_teleportAt = now + Rnd.get(1000, 3000);
 			}
 		}
-		else if (_player.calculateDistance2D(anchor) <= PhantomConfig.WALK_MAX_DISTANCE)
+		else if (_player.calculateDistance2D(anchor) <= ((level < 10) ? Math.min(PhantomConfig.WALK_MAX_DISTANCE, 5500) : PhantomConfig.WALK_MAX_DISTANCE))
 		{
 			// Close enough: walk there, like every newbie does.
 			startTravel(now);
