@@ -34,6 +34,7 @@ public final class PhantomLiveMonitor
 		public long reportWindowMs = 300_000;
 		public long townTripMaxMs = 180_000;
 		public double minFarmUptime = 0.70;
+		public double minWindowUptime = 0.60;
 		public int gearGraceLevels = 3;
 		public int supplyCheckMinLevel = 8;
 		public boolean abortOnPartyWipe = true;
@@ -52,6 +53,7 @@ public final class PhantomLiveMonitor
 			c.reportWindowMs = sec(p, "reportWindowSec", c.reportWindowMs);
 			c.townTripMaxMs = sec(p, "townTripMaxSec", c.townTripMaxMs);
 			c.minFarmUptime = dbl(p, "minFarmUptime", c.minFarmUptime);
+			c.minWindowUptime = dbl(p, "minWindowUptime", c.minWindowUptime);
 			c.gearGraceLevels = (int) dbl(p, "gearGraceLevels", c.gearGraceLevels);
 			c.supplyCheckMinLevel = (int) dbl(p, "supplyCheckMinLevel", c.supplyCheckMinLevel);
 			c.abortOnPartyWipe = bool(p, "abortOnPartyWipe", c.abortOnPartyWipe);
@@ -130,6 +132,7 @@ public final class PhantomLiveMonitor
 		public long windowExp;
 		public long windowAdena;
 		public int windowDeaths;
+		public int windowsReported;
 		public int deaths;
 		public boolean wasDead;
 		public long startExp;
@@ -396,7 +399,13 @@ public final class PhantomLiveMonitor
 		}
 		if ((now - k.windowStart) >= cfg.reportWindowMs)
 		{
+			final double winUp = farmUptime(k.windowTime.get(Bucket.FARM), k.windowTime.get(Bucket.TRAVEL), k.windowTime.get(Bucket.TOWN), k.windowTime.get(Bucket.IDLE), k.windowTime.get(Bucket.DEAD), k.windowNecessaryTownMs);
 			log.add(windowLine(k, o, now));
+			k.windowsReported++;
+			if ((abort == null) && (k.windowsReported >= 2) && (cfg.minWindowUptime > 0) && (winUp < cfg.minWindowUptime))
+			{
+				abort = "WATCHDOG " + o.name + String.format(" window #%d farmUptime=%.0f%% < %.0f%%", k.windowsReported, winUp * 100, cfg.minWindowUptime * 100) + " | " + o.reason;
+			}
 			k.windowStart = now;
 			k.windowExp = o.exp;
 			k.windowAdena = o.adena;

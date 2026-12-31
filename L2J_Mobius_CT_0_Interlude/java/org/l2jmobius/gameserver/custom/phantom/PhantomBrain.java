@@ -1513,7 +1513,7 @@ public class PhantomBrain
 	{
 		final long lootVal = PhantomBuffEngine.sellableLootValue(_player);
 		final boolean hasSell = lootVal > 0;
-		final boolean canBuy = (_player.getAdena() + lootVal) >= 50;
+		final boolean canBuy = (_player.getAdena() + lootVal) >= 150;
 		final boolean canTrain = (_player.getSp() > 0) && (_player.getLevel() >= 5);
 		queueQuestTurnIns();
 		if (!hasSell && !canBuy && !canTrain)
