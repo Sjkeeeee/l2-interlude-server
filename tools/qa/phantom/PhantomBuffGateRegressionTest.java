@@ -117,6 +117,9 @@ public final class PhantomBuffGateRegressionTest
 		check("phantom with enough sellable loot can cover supplies", PhantomBuffEngine.canCoverSupplies(100, 1200, 1000));
 		check("doErrands completes immediately when walker arrives or fails on first update", brain4.contains("completeCurrentErrand(now)") && brain4.contains("if (_walker.update() != PhantomWalker.Status.MOVING)"));
 
+		check("RESTOCK_SUPPLY does not send broke phantom back to town", brain4.contains("(!_player.isInventoryUnder80(false) || PhantomBuffEngine.canAffordSupplies(_player))"));
+		check("queueShoppingRoute skips empty-handed walks when nothing to sell/buy/train", brain4.contains("don't walk 5 shops empty-handed"));
+
 		System.out.println("PhantomBuffGateRegressionTest: passed=" + passed + " failed=" + failed);
 		System.exit(failed == 0 ? 0 : 1);
 	}

@@ -1119,7 +1119,7 @@ public class PhantomBrain
 				{
 					case RESTOCK_SUPPLY ->
 					{
-						if (_state == State.FARM)
+						if ((_state == State.FARM) && (!_player.isInventoryUnder80(false) || PhantomBuffEngine.canAffordSupplies(_player)))
 						{
 							_wantTown = true;
 						}
@@ -1270,10 +1270,6 @@ public class PhantomBrain
 		if (PhantomBuffEngine.getInstance().needsNewbieBuff(_player))
 		{
 			queueNewbieGuideBuffErrand();
-		}
-		else if (Rnd.get(100) < 25)
-		{
-			queueTownNpcErrand(PhantomWorld.Poi.GUIDE);
 		}
 	}
 
@@ -1486,11 +1482,29 @@ public class PhantomBrain
 	/** Queue sell stop, optional warehouse right after it, buy stops and the class trainer. */
 	private void queueShoppingRoute(boolean warehouse)
 	{
-		final java.util.List<Integer> wanted = PhantomGearProgression.plannedPurchases(_player);
-		final java.util.List<PhantomTownRoute.Stop> stops = PhantomTownRoute.plan(_player, wanted, 3, 6000);
-		final java.util.List<Integer> scrolls = PhantomLootRoutine.plannedEnchantScrolls(_player);
-		PhantomTownRoute.addEnchantStops(_player, stops, scrolls, 6000);
+		final long lootVal = PhantomBuffEngine.sellableLootValue(_player);
+		final boolean hasSell = lootVal > 0;
+		final boolean canBuy = (_player.getAdena() + lootVal) >= 50;
+		final boolean canTrain = (_player.getSp() > 0) && (_player.getLevel() >= 5);
 		queueQuestTurnIns();
+		if (!hasSell && !canBuy && !canTrain)
+		{
+			// Nothing to sell, buy, or learn (e.g. fresh lv1 with 0 adena and 0 SP): don't walk 5 shops empty-handed.
+			return;
+		}
+		warehouse = warehouse && (hasSell || (_player.getAdena() >= 5000));
+		final java.util.List<Integer> wanted = canBuy ? PhantomGearProgression.plannedPurchases(_player) : java.util.List.of();
+		final java.util.List<PhantomTownRoute.Stop> stops = PhantomTownRoute.plan(_player, wanted, 3, 6000);
+		if (!canTrain)
+		{
+			stops.removeIf(s -> s.action() == PhantomTownRoute.TRAIN);
+		}
+		if (!hasSell && !canBuy)
+		{
+			stops.removeIf(s -> s.action() == PhantomTownRoute.SELL);
+		}
+		final java.util.List<Integer> scrolls = canBuy ? PhantomLootRoutine.plannedEnchantScrolls(_player) : java.util.List.of();
+		PhantomTownRoute.addEnchantStops(_player, stops, scrolls, 6000);
 		boolean wh = false;
 		for (PhantomTownRoute.Stop st : stops)
 		{
