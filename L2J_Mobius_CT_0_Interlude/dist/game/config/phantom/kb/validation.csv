@@ -1,0 +1,961 @@
+section,row,status,reason,npc_id,x,y,z,zone_key,skill_ids,kind
+locations,1,matched,mob Elpy (20432) lv 1 spawned near zone 'Окрестности Talking Island Village' (talking-island),20432,-81412,246563,-3596,talking-island,,
+locations,2,matched,mob Young Brown Keltir (20529) lv 1 spawned near zone 'Shilen's Garden' (shilen-s-garden),20529,25307,13254,-3538,shilen-s-garden,,
+locations,3,matched,mob Young Red Keltir (20530) lv 1 spawned near zone 'Shadow of the Mother Tree' (shadow-of-the-mother-tree),20530,48052,43253,-3614,shadow-of-the-mother-tree,,
+locations,4,matched,"mob Young Prairie Keltir (20531) lv 1 spawned (2 spawn areas); zone name not in zones.tsv, anchor = mob spawn",20531,-49644,-110570,-238,,,
+locations,5,matched,"mob Longtail Keltir (20533) lv 2 spawned (3 spawn areas); zone name not in zones.tsv, anchor = mob spawn",20533,114965,-172887,-613,,,
+locations,6,matched,mob Orc Grunt (20131) lv 7 spawned near zone 'Eastern Territory' (talking-island-eastern-territory),20131,-96232,239707,-3428,talking-island-eastern-territory,,
+locations,7,matched,"mob Imp Elder (20005) lv 7 spawned (6 spawn areas); zone name not in zones.tsv, anchor = mob spawn",20005,29993,18218,-3591,,,
+locations,8,matched,"mob Kaboo Orc Grunt (20470) lv 7 spawned (9 spawn areas); zone name not in zones.tsv, anchor = mob spawn",20470,54347,50891,-3540,,,
+locations,9,matched,mob Rakeclaw Imp Hunter (20312) lv 7 spawned near zone 'Valley of Heroes' (valley-of-heroes),20312,-40561,-117892,-1846,valley-of-heroes,,
+locations,10,matched,"mob Utuku Orc Grunt (20448) lv 7 spawned (4 spawn areas); zone name not in zones.tsv, anchor = mob spawn",20448,124788,-177358,-1232,,,
+locations,11,matched,mob Darkstone Golem (20346) lv 13 spawned near zone 'Abandoned Coal Mines' (abandoned-coal-mines),20346,136384,-174269,-1777,abandoned-coal-mines,,
+locations,12,matched,mob Dryad Elder (20019) lv 14 spawned near zone 'Elven Forest' (elven-forest),20019,24337,59219,-3528,elven-forest,,
+locations,13,matched,mob Stone Golem (20016) lv 13 spawned near zone 'Western Territory' (talking-island-western-territory),20016,-101804,223236,-3380,talking-island-western-territory,,
+locations,14,mismatched,mob Skeleton Hunter Archer (20518) exists but no spawn within 8000 of zone 'School of Dark Arts' (school-of-dark-arts); nearest spawn 60408 away,20518,,,,,,
+locations,15,mismatched,mob Grave Keeper (20368) exists but no spawn within 8000 of zone 'Cave of Trials' (cave-of-trials); nearest spawn 9778 away,20368,,,,,,
+locations,16,mismatched,mob Ol Mahum Novice (20782) exists but no spawn within 8000 of zone 'Abandoned Camp' (abandoned-camp); nearest spawn 20841 away,20782,,,,,,
+locations,17,matched,mob Felim Lizardman Warrior (20014) lv 17 spawned near zone 'Fellmere Harvesting Grounds' (fellmere-harvesting-grounds),20014,-61598,105360,-3554,fellmere-harvesting-grounds,,
+locations,18,matched,mob Tracker Skeleton Leader (20042) lv 18 spawned near zone 'Ruins of Agony' (ruins-of-agony),20042,-47382,111853,-3630,ruins-of-agony,,
+locations,19,matched,mob Boogle Ratman Leader (20390) lv 18 spawned near zone 'Abandoned Coal Mines' (abandoned-coal-mines),20390,142584,-178380,366,abandoned-coal-mines,,
+locations,20,matched,mob Mandragora Blossom (20156) lv 25 spawned near zone 'Execution Grounds' (execution-grounds),20156,53442,141430,-2870,execution-grounds,,
+locations,21,matched,mob Ol Mahum Guard (20058) lv 22 spawned near zone 'Abandoned Camp' (abandoned-camp),20058,-28009,155236,-3556,abandoned-camp,,
+locations,22,matched,mob Raging Spartoi (20060) lv 22 spawned near zone 'Ruins of Agony' (ruins-of-agony),20060,-47303,112893,-3572,ruins-of-agony,,
+locations,23,matched,mob Maille Lizardman Guard (20921) lv 24 spawned near zone 'Maille Lizardmen Barracks' (maille-lizardmen-barracks),20921,-27199,106218,-3723,maille-lizardmen-barracks,,
+locations,24,matched,mob Nightmare Weaver (20338) lv 21 spawned near zone 'Mithril Mines' (mithril-mines),20338,179777,-178515,255,mithril-mines,,
+locations,25,mismatched,mob Gigant Slave (21187) exists but no spawn within 8000 of zone 'Necropolis of Sacrifice' (necropolis-of-sacrifice); nearest spawn 89178 away,21187,,,,,,
+locations,26,matched,"mob Turek Orc Skirmisher (20497) lv 28 spawned (15 spawn areas); zone name not in zones.tsv, anchor = mob spawn",20497,-96883,106710,-3390,,,
+locations,27,matched,mob Marsh Stakato (20157) lv 29 spawned near zone 'Cruma Marshlands' (cruma-marshlands),20157,12050,115994,-3531,cruma-marshlands,,
+locations,28,matched,mob Sorrow Maiden (20197) lv 27 spawned near zone 'Execution Grounds' (execution-grounds),20197,54286,146611,-2853,execution-grounds,,
+locations,29,matched,mob Kuran Kobold Warrior (20607) lv 28 spawned near zone 'Forgotten Temple' (forgotten-temple),20607,-53790,186948,-4811,forgotten-temple,,
+locations,30,mismatched,mob Catacomb Serpent (21141) exists but no spawn within 8000 of zone 'Necropolis of Sacrifice' (necropolis-of-sacrifice); nearest spawn 94863 away,21141,,,,,,
+locations,31,mismatched,mob Barrow Monk (21237) exists but no spawn within 8000 of zone 'Catacomb of the Heretic' (catacomb-of-the-heretic); nearest spawn 340119 away,21237,,,,,,
+locations,32,matched,mob Marsh Stakato Soldier (20232) lv 33 spawned near zone 'Cruma Marshlands' (cruma-marshlands),20232,17362,111402,-3531,cruma-marshlands,,
+locations,33,matched,mob Ghoul (20201) lv 32 spawned near zone 'Execution Grounds' (execution-grounds),20201,49589,147581,-3538,execution-grounds,,
+locations,34,matched,mob Breka Orc Warrior (20271) lv 33 spawned near zone 'Brekas Stronghold' (breka-s-stronghold),20271,84946,126004,-2428,breka-s-stronghold,,
+locations,35,mismatched,mob Harpy (20145) exists but no spawn within 8000 of zone 'Gorgon Flower Garden' (gorgon-flower-garden); nearest spawn 29289 away,20145,,,,,,
+locations,36,matched,mob Leto Lizardman Warrior (20580) lv 38 spawned near zone 'Plains of the Lizardmen' (plains-of-the-lizardmen),20580,92494,84252,-3676,plains-of-the-lizardmen,,
+locations,37,mismatched,mob Guardian Basilisk (20550) exists but no spawn within 8000 of zone 'Death Pass' (death-pass); nearest spawn 11365 away,20550,,,,,,
+locations,38,matched,mob Tasaba Lizardman (20784) lv 36 spawned near zone 'Field of Silence' (field-of-silence),20784,85797,181824,-3558,field-of-silence,,
+locations,39,matched,mob Wasp Leader (20935) lv 37 spawned near zone 'Bee Hive' (bee-hive),20935,24846,184987,-2999,bee-hive,,
+locations,40,matched,"mob Vault Monk (21215) lv 37 spawned (9 spawn areas); zone name not in zones.tsv, anchor = mob spawn",21215,53057,120424,-5380,,,
+locations,41,matched,mob Rotting Golem (20559) lv 44 spawned near zone 'Sea of Spores' (sea-of-spores),20559,55717,21030,-5328,sea-of-spores,,
+locations,42,mismatched,mob Crokian Lad (20804) exists but no spawn within 8000 of zone 'Alligator Island' (alligator-island); nearest spawn 80078 away,20804,,,,,,
+locations,43,matched,"mob Timak Orc Warrior (20586) lv 43 spawned (23 spawn areas); zone name not in zones.tsv, anchor = mob spawn",20586,71220,50381,-3510,,,
+locations,44,mismatched,mob Krator (20217) exists but no spawn within 8000 of zone 'Cruma Tower' (cruma-tower); nearest spawn 3700 away,20217,,,,,,
+locations,45,mismatched,mob Barrow Priest (21241) exists but no spawn within 8000 of zone 'Catacomb of the Branded' (catacomb-of-the-branded); nearest spawn 12632 away,21241,,,,,,
+locations,46,matched,mob Unicorn (20593) lv 49 spawned near zone 'Enchanted Valley' (the-enchanted-valley),20593,123216,54644,-3640,the-enchanted-valley,,
+locations,47,mismatched,mob Cave Servant Archer (20237) exists but no spawn within 8000 of zone 'Dragon Valley' (dragon-valley); nearest spawn 9126 away,20237,,,,,,
+locations,48,matched,"mob Tanor Silenos Chieftain (20941) lv 50 spawned (7 spawn areas); zone name not in zones.tsv, anchor = mob spawn",20941,64482,150253,-3239,,,
+locations,49,matched,mob Death Flyer (20840) lv 47 spawned near zone 'Devils Isle' (devil-s-isle),20840,45875,211772,-3632,devil-s-isle,,
+locations,50,mismatched,mob Grave Priest (21243) exists but no spawn within 8000 of zone 'Catacomb of the Branded' (catacomb-of-the-branded); nearest spawn 12700 away,21243,,,,,,
+locations,51,matched,mob Tortured Undead (20678) lv 53 spawned near zone 'Cemetery' (the-cemetery),20678,173967,17242,-3240,the-cemetery,,
+locations,52,matched,"mob Hunter Gargoyle (20241) lv 52 spawned (41 spawn areas); zone name not in zones.tsv, anchor = mob spawn",20241,93276,109627,-3682,,,
+locations,53,matched,"mob Harit Lizardman Warrior (20643) lv 53 spawned (32 spawn areas); zone name not in zones.tsv, anchor = mob spawn",20643,158255,77497,-3092,,,
+locations,54,mismatched,mob Crypt Inquisitor (21245) exists but no spawn within 8000 of zone 'Catacomb of the Apostate' (catacomb-of-the-apostate); nearest spawn 281215 away,21245,,,,,,
+locations,55,matched,mob Frost Iron Golem (22092) lv 59 spawned near zone 'Frozen Labyrinth' (frozen-labyrinth),22092,123498,-116385,-2630,frozen-labyrinth,,
+locations,56,matched,"mob Hamrut (20649) lv 58 spawned (8 spawn areas); zone name not in zones.tsv, anchor = mob spawn",20649,190298,52453,-4284,,,
+locations,57,mismatched,mob Doom Scout (21002) exists but no spawn within 8000 of zone 'Fields of Massacre' (fields-of-massacre); nearest spawn 63121 away,21002,,,,,,
+locations,58,mismatched,mob Pobby (20953) exists but no spawn within 8000 of zone 'Skyshadow Meadow' (skyshadow-meadow); nearest spawn 16881 away,20953,,,,,,
+locations,59,mismatched,mob Tomb Inquisitor (21247) exists but no spawn within 8000 of zone 'Catacomb of the Apostate' (catacomb-of-the-apostate); nearest spawn 275757 away,21247,,,,,,
+locations,60,matched,"mob Purgatory Conjurer (21155) lv 59 spawned (20 spawn areas); zone name not in zones.tsv, anchor = mob spawn",21155,-19506,86172,-5139,,,
+locations,61,matched,"mob Lilim Priest (21179) lv 60 spawned (35 spawn areas); zone name not in zones.tsv, anchor = mob spawn",21179,-19506,86172,-5139,,,
+locations,62,matched,mob Blade of Splendor (21524) lv 61 spawned near zone 'Valley of Saints' (valley-of-saints),21524,79660,-78563,-3849,valley-of-saints,,
+locations,63,matched,mob Crypt Sage (21249) lv 62 spawned near zone 'Catacomb of the Witch' (catacomb-of-the-witch),21249,145408,79684,-5364,catacomb-of-the-witch,,
+locations,64,mismatched,mob Ghastly Warrior (20811) exists but no spawn within 8000 of zone 'Tower of Insolence' (tower-of-insolence); nearest spawn 1205 away,20811,,,,,,
+locations,65,mismatched,mob Doom Knight (20674) exists but no spawn within 8000 of zone 'Fields of Massacre' (fields-of-massacre); nearest spawn 58619 away,20674,,,,,,
+locations,66,matched,mob Frost Buffalo (22094) lv 61 spawned near zone 'Frozen Labyrinth' (frozen-labyrinth),22094,126719,-119870,-2598,frozen-labyrinth,,
+locations,67,matched,mob Splinter Stakato Soldier (21510) lv 68 spawned near zone 'Swamp of Screams' (swamp-of-screams),21510,74344,-50199,-2965,swamp-of-screams,,
+locations,68,matched,mob Hames Orc Scout (21109) lv 68 spawned near zone 'Blazing Swamp' (blazing-swamp),21109,155053,-10779,-3816,blazing-swamp,,
+locations,69,matched,mob Judge of Splendor (21544) lv 67 spawned near zone 'Valley of Saints' (valley-of-saints),21544,85972,-80127,-3509,valley-of-saints,,
+locations,70,matched,mob Tomb Sage (21251) lv 67 spawned near zone 'Catacomb of the Witch' (catacomb-of-the-witch),21251,149585,81794,-5368,catacomb-of-the-witch,,
+locations,71,matched,mob Antelope (21278) lv 68 spawned near zone 'Garden of Beasts' (garden-of-beasts),21278,143516,-61360,-3260,garden-of-beasts,,
+locations,72,matched,mob Eye of Pilgrim (21305) lv 74 spawned near zone 'Wall of Argos' (wall-of-argos),21305,171955,-47526,-3314,wall-of-argos,,
+locations,73,mismatched,mob Platinum Tribe Overlord (20829) exists but no spawn within 8000 of zone 'Tower of Insolence' (tower-of-insolence); nearest spawn 656 away,20829,,,,,,
+locations,74,matched,mob Hot Springs Yeti (21320) lv 75 spawned near zone 'Hot Springs' (hot-springs),21320,149140,-108938,-2560,hot-springs,,
+locations,75,matched,mob Cursed Guardian (21114) lv 73 spawned near zone 'Blazing Swamp' (blazing-swamp),21114,154342,-18792,-1584,blazing-swamp,,
+locations,76,matched,"mob Tomb Preacher (21255) lv 77 spawned (19 spawn areas); zone name not in zones.tsv, anchor = mob spawn",21255,20722,-245754,-9512,,,
+locations,77,mismatched,mob Ketra Orc Footman (21324) exists but no spawn within 8000 of zone 'Ketra Orc Outpost' (ketra-orc-outpost); nearest spawn 8310 away,21324,,,,,,
+locations,78,matched,"mob Varka Silenos Great Magus (21365) lv 80 spawned (10 spawn areas); zone name not in zones.tsv, anchor = mob spawn",21365,114212,-42387,-2682,,,
+locations,79,matched,mob Imperial Royal Guard (21418) lv 80 spawned near zone 'Imperial Tomb' (imperial-tomb),21418,183664,-80987,-5217,imperial-tomb,,
+locations,80,matched,"mob Magma Drake (21393) lv 80 spawned (12 spawn areas); zone name not in zones.tsv, anchor = mob spawn",21393,184399,-110116,-5906,,,
+locations,81,matched,"mob Guardian Spirit of Ancient Holy Ground (21164) lv 79 spawned (16 spawn areas); zone name not in zones.tsv, anchor = mob spawn",21164,175764,-9797,-4812,,,
+raid_bosses,1,matched,id 25372 Discarded Guardian lv 20 ok,25372,,,,,,
+raid_bosses,2,matched,id 25378 Madness Beast lv 20 ok,25378,,,,,,
+raid_bosses,3,matched,id 25375 Zombie Lord Farakelsus lv 20 ok,25375,,,,,,
+raid_bosses,4,matched,id 25380 Kaysha Herald of Icarus lv 21 ok,25380,,,,,,
+raid_bosses,5,matched,id 25373 Malex Herald of Dagoniel lv 21 ok,25373,,,,,,
+raid_bosses,6,matched,id 25146 Serpent Demon Bifrons lv 21 ok,25146,,,,,,
+raid_bosses,7,matched,id 25357 Sukar Wererat Chief lv 21 ok,25357,,,,,,
+raid_bosses,8,matched,id 25001 Greyclaw Kutus lv 23 ok,25001,,,,,,
+raid_bosses,9,matched,id 25366 Kuroboros' Priest lv 23 ok,25366,,,,,,
+raid_bosses,10,matched,id 25362 Tracker Leader Sharuk lv 23 ok,25362,,,,,,
+raid_bosses,11,matched,id 25127 Langk Matriarch Rashkos lv 24 ok,25127,,,,,,
+raid_bosses,12,matched,id 25060 Unrequited Kael lv 24 ok,25060,,,,,,
+raid_bosses,13,matched,id 25426 Betrayer of Urutu Freki lv 25 ok,25426,,,,,,
+raid_bosses,14,matched,id 25166 Ikuntai lv 25 ok,25166,,,,,,
+raid_bosses,15,matched,id 25429 Mammon Collector Talos lv 25 ok,25429,,,,,,
+raid_bosses,16,matched,id 25019 Pan Dryad lv 25 ok,25019,,,,,,
+raid_bosses,17,matched,id 25076 Princess Molrang lv 25 ok,25076,,,,,,
+raid_bosses,18,matched,id 25369 Soul Scavenger lv 25 ok,25369,,,,,,
+raid_bosses,19,matched,id 25149 Zombie Lord Crowl lv 25 ok,25149,,,,,,
+raid_bosses,20,matched,id 25365 Patriarch Kuroboros lv 26 ok,25365,,,,,,
+raid_bosses,21,matched,id 25360 Tiger Hornet lv 26 ok,25360,,,,,,
+raid_bosses,22,matched,id 25333 Anakazel lv 28 ok; no xyz in KB,25333,,,,,,
+raid_bosses,23,matched,id 25272 Partisan Leader Talakin lv 28 ok,25272,,,,,,
+raid_bosses,24,matched,id 25038 Tirak lv 28 ok,25038,,,,,,
+raid_bosses,25,matched,id 25095 Elf Renoa lv 29 ok,25095,,,,,,
+raid_bosses,26,matched,"id 25112 Agent of Beres, Meana lv 30 ok",25112,,,,,,
+raid_bosses,27,matched,id 25188 Apepi lv 30 ok,25188,,,,,,
+raid_bosses,28,matched,id 25501 Boss Akata lv 30 ok,25501,,,,,,
+raid_bosses,29,matched,id 25079 Cat's Eye Bandit lv 30 ok,25079,,,,,,
+raid_bosses,30,matched,id 25352 Giant Wasteland Basilisk lv 30 ok,25352,,,,,,
+raid_bosses,31,matched,id 25169 Ragraman lv 30 ok,25169,,,,,,
+raid_bosses,32,matched,id 25004 Turek Mercenary Captain lv 30 ok,25004,,,,,,
+raid_bosses,33,matched,id 25392 Captain of Queen's Royal Guards lv 32 ok,25392,,,,,,
+raid_bosses,34,matched,id 25401 Skyla lv 32 ok,25401,,,,,,
+raid_bosses,35,matched,id 25404 Corsair Captain Kylon lv 33 ok,25404,,,,,,
+raid_bosses,36,matched,id 25391 Nurka's Messenger lv 33 ok,25391,,,,,,
+raid_bosses,37,matched,id 25128 Vuku Grand Seer Gharmash lv 33 ok,25128,,,,,,
+raid_bosses,38,matched,id 25020 Breka Warlock Pastu lv 34 ok,25020,,,,,,
+raid_bosses,39,matched,id 25189 Cronos's Servitor Mumu lv 34 ok,25189,,,,,,
+raid_bosses,40,matched,id 25383 Revenant of Sir Calibus lv 34 ok,25383,,,,,,
+raid_bosses,41,matched,id 25023 Stakato Queen Zyrnna lv 34 ok,25023,,,,,,
+raid_bosses,42,matched,id 25063 Chertuba of Great Soul lv 35 ok,25063,,,,,,
+raid_bosses,43,matched,id 25398 Eye of Beleth lv 35 ok,25398,,,,,,
+raid_bosses,44,matched,id 25152 Flame Lord Shadar lv 35 ok,25152,,,,,,
+raid_bosses,45,matched,id 25354 Gargoyle Lord Sirocco lv 35 ok,25354,,,,,,
+raid_bosses,46,matched,"id 25118 Guilotine, Warden of the Execution Grounds lv 35 ok",25118,,,,,,
+raid_bosses,47,matched,id 25388 Red Eye Captain Trakia lv 35 ok,25388,,,,,,
+raid_bosses,48,matched,id 25041 Remmel lv 35 ok,25041,,,,,,
+raid_bosses,49,matched,id 25098 Sejarr's Servitor lv 35 ok,25098,,,,,,
+raid_bosses,50,matched,id 25223 Soul Collector Acheron lv 35 ok,25223,,,,,,
+raid_bosses,51,matched,id 25185 Tasaba Patriarch Hellena lv 35 ok,25185,,,,,,
+raid_bosses,52,matched,id 25385 Evil Spirit Tempest lv 36 ok,25385,,,,,,
+raid_bosses,53,matched,id 25211 Sebek lv 36 ok,25211,,,,,,
+raid_bosses,54,matched,id 25506 Rayito the Looter lv 37 ok,25506,,,,,,
+raid_bosses,55,matched,id 25334 Anakazel lv 38 ok; no xyz in KB,25334,,,,,,
+raid_bosses,56,matched,id 25170 Lizardmen Leader Hellion lv 38 ok,25170,,,,,,
+raid_bosses,57,matched,id 25394 Premo Prime lv 38 ok,25394,,,,,,
+raid_bosses,58,matched,id 25082 Leader of Cat Gang lv 39 ok,25082,,,,,,
+raid_bosses,59,matched,id 25504 Nellis' Vengeful Spirit lv 39 ok,25504,,,,,,
+raid_bosses,60,matched,id 25214 Fafurion's Page Sika lv 40 ok,25214,,,,,,
+raid_bosses,61,matched,id 25490 Gwindorr lv 40 ok,25490,,,,,,
+raid_bosses,62,matched,id 25115 Icarus Sample 1 lv 40 ok,25115,,,,,,
+raid_bosses,63,matched,id 25134 Leto Chief Talkin lv 40 ok,25134,,,,,,
+raid_bosses,64,matched,id 25415 Nakondas lv 40 ok,25415,,,,,,
+raid_bosses,65,matched,id 25410 Road Scavenger Leader lv 40 ok,25410,,,,,,
+raid_bosses,66,matched,id 25155 Shaman King Selu lv 40 ok,25155,,,,,,
+raid_bosses,67,matched,id 25208 Water Couatle Ateka lv 40 ok,25208,,,,,,
+raid_bosses,68,matched,id 25487 Water Spirit Lian lv 40 ok,25487,,,,,,
+raid_bosses,69,matched,id 25064 Wizard of Storm Teruk lv 40 ok,25064,,,,,,
+raid_bosses,70,matched,id 25007 Retreat Spider Cletu lv 42 ok,25007,,,,,,
+raid_bosses,71,matched,id 25088 Crazy Mechanic Golem lv 43 ok,25088,,,,,,
+raid_bosses,72,matched,id 25192 Earth Protector Panathen lv 43 ok,25192,,,,,,
+raid_bosses,73,matched,id 25418 Dread Avenger Kraven lv 44 ok,25418,,,,,,
+raid_bosses,74,matched,id 25431 Flamestone Golem lv 44 ok,25431,,,,,,
+raid_bosses,75,matched,id 25099 Rotten Tree Repiro lv 44 ok,25099,,,,,,
+raid_bosses,76,matched,id 25438 Thief Kelbar lv 44 ok,25438,,,,,,
+raid_bosses,77,matched,id 25085 Timak Orc Chief Ranger lv 44 ok,25085,,,,,,
+raid_bosses,78,matched,id 25395 Archon Suscepter lv 45 ok,25395,,,,,,
+raid_bosses,79,matched,id 25057 Biconne of Blue Sky lv 45 ok,25057,,,,,,
+raid_bosses,80,matched,id 25441 Evil Spirit Cyrion lv 45 ok,25441,,,,,,
+raid_bosses,81,matched,id 25498 Fafurion's Henchman Istary lv 45 ok,25498,,,,,,
+raid_bosses,82,matched,id 25260 Iron Giant Totem lv 45 ok,25260,,,,,,
+raid_bosses,83,matched,id 25102 Shacram lv 45 ok,25102,,,,,,
+raid_bosses,84,matched,id 25173 Tiger King Karuta lv 45 ok,25173,,,,,,
+raid_bosses,85,matched,id 25437 Timak Orc Gosmos lv 45 ok,25437,,,,,,
+raid_bosses,86,matched,id 25044 Barion lv 47 ok,25044,,,,,,
+raid_bosses,87,matched,id 25412 Necrosentinel Royal Guard lv 47 ok,25412,,,,,,
+raid_bosses,88,matched,id 25335 Anakazel lv 48 ok; no xyz in KB,25335,,,,,,
+raid_bosses,89,matched,id 25158 King Tarlk lv 48 ok,25158,,,,,,
+raid_bosses,90,matched,id 25420 Orfen's Handmaiden lv 48 ok,25420,,,,,,
+raid_bosses,91,matched,id 25047 Karte lv 49 ok,25047,,,,,,
+raid_bosses,92,matched,id 25026 Katu Van Leader Atui lv 49 ok,25026,,,,,,
+raid_bosses,93,matched,id 25456 Mirror of Oblivion lv 49 ok,25456,,,,,,
+raid_bosses,94,matched,id 25131 Carnage Lord Gato lv 50 ok,25131,,,,,,
+raid_bosses,95,matched,id 25273 Carnamakos lv 50 ok,25273,,,,,,
+raid_bosses,96,matched,id 25217 Cursed Clara lv 50 ok,25217,,,,,,
+raid_bosses,97,matched,id 25013 Ghost of Peasant Leader lv 50 ok,25013,,,,,,
+raid_bosses,98,matched,id 25277 Lilith's Witch Marilion lv 50 ok,25277,,,,,,
+raid_bosses,99,matched,id 25119 Messenger of Fairy Queen Berun lv 50 ok,25119,,,,,,
+raid_bosses,100,matched,id 25484 Zaken's Chief Mate Tillion lv 50 ok,25484,,,,,,
+raid_bosses,101,matched,id 25460 Deadman Ereve lv 51 ok,25460,,,,,,
+raid_bosses,102,matched,id 25050 Verfa lv 51 ok,25050,,,,,,
+raid_bosses,103,matched,id 25067 Captain of Red Flag Shaka lv 52 ok,25067,,,,,,
+raid_bosses,104,matched,id 25496 Fafurion's Envoy Pingolpin lv 52 ok,25496,,,,,,
+raid_bosses,105,matched,id 25512 Gigantic Chaos Golem lv 52 ok; no xyz in KB,25512,,,,,,
+raid_bosses,106,matched,id 25473 Grave Robber Kim lv 52 ok,25473,,,,,,
+raid_bosses,107,matched,id 25029 Atraiban lv 53 ok,25029,,,,,,
+raid_bosses,108,matched,id 25509 Dark Shaman Varangka lv 53 ok,25509,,,,,,
+raid_bosses,109,matched,id 25481 Magus Kenishee lv 53 ok,25481,,,,,,
+raid_bosses,110,matched,id 25159 Paniel the Unicorn lv 54 ok,25159,,,,,,
+raid_bosses,111,matched,id 25434 Bandit Leader Barda lv 55 ok,25434,,,,,,
+raid_bosses,112,matched,id 25137 Beleth's Seer Sephia lv 55 ok,25137,,,,,,
+raid_bosses,113,matched,id 25176 Black Lily lv 55 ok,25176,,,,,,
+raid_bosses,114,matched,id 25070 Enchanted Forest Watcher Ruell lv 55 ok,25070,,,,,,
+raid_bosses,115,matched,id 25493 Eva's Spirit Niniel lv 55 ok,25493,,,,,,
+raid_bosses,116,matched,id 25010 Furious Thieles lv 55 ok,25010,,,,,,
+raid_bosses,117,matched,id 25475 Ghost Knight Kabed lv 55 ok,25475,,,,,,
+raid_bosses,118,matched,id 25241 Harit Hero Tamash lv 55 ok,25241,,,,,,
+raid_bosses,119,matched,id 25280 Pagan Watcher Cerberon lv 55 ok,25280,,,,,,
+raid_bosses,120,matched,id 25103 Sorcerer Isirr lv 55 ok,25103,,,,,,
+raid_bosses,121,matched,id 25259 Zaken's Butcher Krantz lv 55 ok,25259,,,,,,
+raid_bosses,122,matched,id 25463 Harit Guardian Garangky lv 56 ok,25463,,,,,,
+raid_bosses,123,matched,id 25122 Refugee Hopeful Leo lv 56 ok,25122,,,,,,
+raid_bosses,124,matched,id 25230 Timak Seer Ragoth lv 57 ok,25230,,,,,,
+raid_bosses,125,matched,id 25336 Anakazel lv 58 ok; no xyz in KB,25336,,,,,,
+raid_bosses,126,matched,id 25032 Eva's Guardian Millenu lv 58 ok,25032,,,,,,
+raid_bosses,127,matched,id 25238 Abyss Brukunt lv 59 ok,25238,,,,,,
+raid_bosses,128,matched,id 29060 Captain of the Ice Queen's Royal Guard lv 59 ok,29060,,,,,,
+raid_bosses,129,matched,id 25182 Demon Kurikups lv 59 ok,25182,,,,,,
+raid_bosses,130,matched,id 25089 Soulless Wild Boar lv 59 ok,25089,,,,,,
+raid_bosses,131,matched,id 25234 Ancient Weird Drake lv 60 ok,25234,,,,,,
+raid_bosses,132,matched,id 25106 Ghost of the Well Lidia lv 60 ok,25106,,,,,,
+raid_bosses,133,matched,id 25162 Giant Marpanak lv 60 ok,25162,,,,,,
+raid_bosses,134,matched,id 25179 Guardian of the Statue of Giant Karum lv 60 ok,25179,,,,,,
+raid_bosses,135,matched,id 29056 Ice Fairy Sirra lv 60 ok,29056,,,,,,
+raid_bosses,136,matched,id 25407 Lord Ishka lv 60 ok,25407,,,,,,
+raid_bosses,137,matched,id 25256 Taik High Prefect Arak lv 60 ok,25256,,,,,,
+raid_bosses,138,matched,id 25016 The 3rd Underwater Guardian lv 60 ok,25016,,,,,,
+raid_bosses,139,matched,id 25423 Fairy Queen Timiniel lv 61 ok,25423,,,,,,
+raid_bosses,140,matched,id 25226 Roaring Lord Kastor lv 62 ok,25226,,,,,,
+raid_bosses,141,matched,id 25467 Gorgolos lv 64 ok,25467,,,,,,
+raid_bosses,142,matched,id 25444 Enmity Ghost Ramdal lv 65 ok,25444,,,,,,
+raid_bosses,143,matched,id 25125 Fierce Tiger King Angel lv 65 ok,25125,,,,,,
+raid_bosses,144,matched,id 25255 Gargoyle Lord Tiphon lv 65 ok,25255,,,,,,
+raid_bosses,145,matched,id 25140 Hekaton Prime lv 65 ok,25140,,,,,,
+raid_bosses,146,matched,id 25051 Rahha lv 65 ok,25051,,,,,,
+raid_bosses,147,matched,id 25478 Shilen's Priest Hisilrome lv 65 ok,25478,,,,,,
+raid_bosses,148,matched,id 25322 Demon's Agent Falston lv 66 ok,25322,,,,,,
+raid_bosses,149,matched,id 25470 Last Titan Utenus lv 66 ok,25470,,,,,,
+raid_bosses,150,matched,id 25263 Kernon's Faithful Servant Kelone lv 67 ok,25263,,,,,,
+raid_bosses,151,matched,id 25337 Anakazel lv 68 ok; no xyz in KB,25337,,,,,,
+raid_bosses,152,matched,id 25073 Bloody Priest Rudelto lv 69 ok,25073,,,,,,
+raid_bosses,153,matched,"id 25233 Spirit of Andras, the Betrayer lv 69 ok",25233,,,,,,
+raid_bosses,154,matched,id 25281 Anakim's Nemesis Zakaron lv 70 ok,25281,,,,,,
+raid_bosses,155,matched,id 25269 Beast Lord Behemoth lv 70 ok,25269,,,,,,
+raid_bosses,156,matched,id 25198 Fafurion's Herald Lokness lv 70 ok,25198,,,,,,
+raid_bosses,157,matched,id 25325 Flame of Splendor Barakiel lv 70 ok,25325,,,,,,
+raid_bosses,158,matched,id 25092 Korim lv 70 ok,25092,,,,,,
+raid_bosses,159,matched,id 25453 Meanas Anor lv 70 ok,25453,,,,,,
+raid_bosses,160,matched,id 25252 Palibati Queen Themis lv 70 ok,25252,,,,,,
+raid_bosses,161,matched,id 25163 Roaring Skylancer lv 70 ok,25163,,,,,,
+raid_bosses,162,matched,id 25035 Shilen's Messenger Cabrio lv 70 ok,25035,,,,,,
+raid_bosses,163,matched,id 25328 Eilhalder von Hellmann lv 71 ok; no xyz in KB,25328,,,,,,
+raid_bosses,164,matched,id 25447 Immortal Savior Mardil lv 71 ok,25447,,,,,,
+raid_bosses,165,matched,id 25248 Doom Blade Tanatos lv 72 ok,25248,,,,,,
+raid_bosses,166,matched,id 25235 Vanor Chief Kandra lv 72 ok,25235,,,,,,
+raid_bosses,167,matched,id 25199 Water Dragon Seer Sheshark lv 72 ok,25199,,,,,,
+raid_bosses,168,matched,id 25220 Death Lord Hallate lv 73 ok,25220,,,,,,
+raid_bosses,169,matched,id 25523 Plague Golem lv 73 ok,25523,,,,,,
+raid_bosses,170,matched,id 25109 Antharas Priest Cloe lv 74 ok,25109,,,,,,
+raid_bosses,171,matched,id 25296 Icicle Emperor Bumbalump lv 74 ok; no xyz in KB,25296,,,,,,
+raid_bosses,172,matched,id 25202 Krokian Padisha Sobekk lv 74 ok,25202,,,,,,
+raid_bosses,173,matched,id 29054 Benom lv 75 ok,29054,,,,,,
+raid_bosses,174,matched,id 25266 Bloody Empress Decarbia lv 75 ok,25266,,,,,,
+raid_bosses,175,matched,id 25276 Death Lord Ipos lv 75 ok,25276,,,,,,
+raid_bosses,176,matched,id 25282 Death Lord Shax lv 75 ok,25282,,,,,,
+raid_bosses,177,matched,id 25054 Kernon lv 75 ok,25054,,,,,,
+raid_bosses,178,matched,id 25244 Last Lesser Giant Olkuth lv 75 ok,25244,,,,,,
+raid_bosses,179,matched,id 25249 Palatanos of Horrific Power lv 75 ok,25249,,,,,,
+raid_bosses,180,matched,id 25229 Storm Winged Naga lv 75 ok,25229,,,,,,
+raid_bosses,181,matched,id 25524 Flamestone Giant lv 76 ok,25524,,,,,,
+raid_bosses,182,matched,id 25205 Ocean Flame Ashakiel lv 76 ok,25205,,,,,,
+raid_bosses,183,matched,id 25338 Anakazel lv 78 ok; no xyz in KB,25338,,,,,,
+raid_bosses,184,matched,id 25290 Daimon the White-Eyed lv 78 ok; no xyz in KB,25290,,,,,,
+raid_bosses,185,matched,id 25143 Fire of Wrath Shuriel lv 78 ok,25143,,,,,,
+raid_bosses,186,matched,"id 25293 Hestia, Guardian Deity of the Hot Springs lv 78 ok",25293,,,,,,
+raid_bosses,187,matched,id 25245 Last Lesser Giant Glaki lv 78 ok,25245,,,,,,
+raid_bosses,188,matched,id 25450 Cherub Galaxia lv 79 ok,25450,,,,,,
+raid_bosses,189,matched,id 25126 Longhorn Golkonda lv 79 ok,25126,,,,,,
+raid_bosses,190,matched,id 25286 Anakim lv 80 ok; no xyz in KB,25286,,,,,,
+raid_bosses,191,matched,id 29095 Gordon lv 87 ok,29095,,,,,,
+raid_bosses,192,matched,id 25305 Ketra's Chief Brakki lv 87 ok,25305,,,,,,
+raid_bosses,193,matched,id 25299 Ketra's Hero Hekaton lv 80 ok,25299,,,,,,
+raid_bosses,194,matched,id 25283 Lilith lv 80 ok; no xyz in KB,25283,,,,,,
+raid_bosses,195,matched,id 29096 Lord of Splendor Anays lv 87 ok,29096,,,,,,
+raid_bosses,196,matched,id 25514 Queen Shyeed lv 80 ok,25514,,,,,,
+raid_bosses,197,matched,id 25306 Soul of Fire Nastron lv 87 ok; no xyz in KB,25306,,,,,,
+raid_bosses,198,matched,id 25316 Soul of Water Ashutar lv 87 ok; no xyz in KB,25316,,,,,,
+raid_bosses,199,matched,id 25315 Varka's Chief Horus lv 87 ok,25315,,,,,,
+raid_bosses,200,matched,id 25309 Varka's Hero Shadith lv 80 ok,25309,,,,,,
+raid_bosses,201,matched,id 29001 Queen Ant lv 40 ok; no raidboss_spawnlist entry; no xyz in KB,29001,,,,,,
+raid_bosses,202,matched,id 29006 Core lv 50 ok; no raidboss_spawnlist entry; no xyz in KB,29006,,,,,,
+raid_bosses,203,matched,id 29014 Orfen lv 50 ok; no raidboss_spawnlist entry; no xyz in KB,29014,,,,,,
+raid_bosses,204,matched,id 29022 Zaken lv 60 ok; no raidboss_spawnlist entry; no xyz in KB,29022,,,,,,
+raid_bosses,205,matched,id 29020 Baium lv 75 ok; no raidboss_spawnlist entry; no xyz in KB,29020,,,,,,
+raid_bosses,206,matched,id 29019 Antharas lv 79 ok; no raidboss_spawnlist entry; no xyz in KB,29019,,,,,,
+raid_bosses,207,matched,id 29028 Valakas lv 85 ok; no raidboss_spawnlist entry; no xyz in KB,29028,,,,,,
+raid_bosses,208,mismatched,"id 29045 Frintezza: KB level 85, datapack level 90",29045,,,,,,
+party_buffs,1,matched,"skills found in datapack: acumen, concentration, empower, haste, shield, wind walk",,,,,,1085;1078;1059;1086;1040;1204,
+party_buffs,2,matched,"skills found in datapack: acumen, concentration, empower, haste, shield, wind walk",,,,,,1085;1078;1059;1086;1040;1204,
+party_buffs,3,matched,"skills found in datapack: battle heal, heal, might, wind walk",,,,,,1015;1011;1068;1204,
+party_buffs,4,matched,"skills found in datapack: berserker spirit, focus, heal, holy weapon, might, shield, wind walk",,,,,,1062;1077;1011;1043;1068;1040;1204,
+party_buffs,5,matched,"skills found in datapack: empower, heal, recharge",,,,,,1059;1011;1013,
+party_buffs,6,matched,"skills found in datapack: chant of battle, chant of fire, chant of life, chant of shielding, dreaming spirit",,,,,,1007;1006;1229;1009;1097,
+party_buffs,7,matched,"skills found in datapack: chant of battle, chant of fire, chant of shielding, dance of fire, undead",,,,,,1007;1006;1009;274;4416,
+party_buffs,8,matched,"skills found in datapack: empower, heal, mental shield, recharge, shield",,,,,,1059;1011;1035;1013;1040,
+party_buffs,9,matched,"skills found in datapack: dance of fire, dance of fury, dance of the warrior",,,,,,274;275;271,
+party_buffs,10,matched,"skills found in datapack: concentration, empower, recharge",,,,,,1078;1059;1013,
+party_buffs,11,matched,"skills found in datapack: focus, guidance, haste, magic barrier, might, shield, wind walk",,,,,,1077;1240;1086;1036;1068;1040;1204,
+party_buffs,12,matched,"skills found in datapack: dance of fire, dance of fury, dance of the warrior, rage",,,,,,274;275;271;94,
+party_buffs,13,matched,"skills found in datapack: clarity, heal, rage, recharge, resist shock, shock",,,,,,1397;1011;94;1013;1259;3584,
+party_buffs,14,matched,skills found in datapack: blessing of queen,,,,,,4699,
+party_buffs,15,matched,"skills found in datapack: clarity, dance of fire, dance of fury, dance of the vampire, dance of the warrior, rage, recharge, resist shock, shock, song of earth, song of hunter, song of warding, song of wind",,,,,,1397;274;275;310;271;94;1013;1259;3584;264;269;267;268,
+party_buffs,16,matched,"skills found in datapack: dance of fire, dance of fury, dance of the warrior, song of earth, song of hunter, song of warding, song of wind",,,,,,274;275;271;264;269;267;268,
+party_buffs,17,matched,"skills found in datapack: acumen, clarity, concentration, empower, heal, magic barrier, recharge, resist shock, shock, song of earth, song of warding, song of wind, wild magic, wind walk",,,,,,1085;1397;1078;1059;1011;1036;1013;1259;3584;264;267;268;1303;1204,
+party_buffs,18,matched,"skills found in datapack: dance of fire, dance of fury, dance of the vampire, dance of the warrior, rage, recharge, song of earth, song of hunter, whirlwind",,,,,,274;275;310;271;94;1013;264;269;36,
+party_buffs,19,matched,"skills found in datapack: heal, recharge, resist shock, shock, song of earth, song of hunter, song of warding",,,,,,1011;1013;1259;3584;264;269;267,
+party_buffs,20,matched,"skills found in datapack: dance of fire, dance of fury, dance of the vampire, dance of the warrior, focus, guidance, heal, recharge",,,,,,274;275;310;271;1077;1240;1011;1013,
+party_buffs,21,matched,"skills found in datapack: dance of fire, dance of fury, dance of the warrior, might, shield, song of hunter",,,,,,274;275;271;1068;1040;269,
+party_buffs,22,matched,"skills found in datapack: acumen, clarity, empower, magnus chant, prophecy of water, recharge, sirens dance",,,,,,1085;1397;1059;1413;1355;1013;365,
+party_buffs,23,matched,"skills found in datapack: chant of victory, dance of fire, dance of fury, dance of the warrior, heal, rage, song of earth, song of hunter, song of warding",,,,,,1363;274;275;271;1011;94;264;269;267,
+party_buffs,24,matched,skills found in datapack: empower,,,,,,1059,
+party_buffs,25,unknown,no skill name resolvable to a datapack skill id,,,,,,,
+party_buffs,26,matched,"skills found in datapack: chant of battle, chant of fury, chant of predator, chant of rage, chant of vampire, focus, greater might, greater shield, haste, might, rage, shield",,,,,,1007;1251;1308;1253;1310;1077;1388;1389;1086;1068;94;1040,
+party_buffs,27,matched,"skills found in datapack: frenzy, guts, zealot",,,,,,176;139;420,
+party_buffs,28,matched,"skills found in datapack: gift of seraphim, summon unicorn seraphim",,,,,,4703;1332,
+professions,1,matched,"classes ok; skills: 14 (braveheart, double sonic slash, duelist spirit, focus, lionheart, rage); gear items resolved: 12",,,,,,440;5;297;1077;287;94;5135;442;6;8;345;1;261;78,
+professions,2,matched,"classes ok; skills: 12 (battle roar, braveheart, earthquake, fell swoop, lionheart, provoke); gear items resolved: 7",,,,,,121;440;347;421;287;286;3584;361;452;130;48;36,
+professions,3,matched,"classes ok; skills: 16 (aggression, angelic icon, aura of hate, deflect arrow, holy strike, iron will); gear items resolved: 7",,,,,,28;406;18;112;49;72;82;403;1040;353;92;438;5117;341;110;368,
+professions,4,matched,"classes ok; skills: 15 (aggression, aura of hate, deflect arrow, drain health, health, iron will); gear items resolved: 7",,,,,,28;18;112;70;329;72;46;82;86;1040;353;92;5117;342;368,
+professions,5,matched,"classes ok; skills: 14 (backstab, bluff, critical blow, dash, deadly blow, evasion); gear items resolved: 9",,,,,,30;358;409;4;263;4093;1077;356;344;445;221;12;11;111,
+professions,6,matched,"classes ok; skills: 8 (double shot, hamstring, hamstring shot, hawk eye, lethal shot, rapid shot); gear items resolved: 9",,,,,,19;127;354;131;343;99;313;101,
+professions,7,matched,"classes ok; skills: 10 (arcane chaos, arcane power, blazing circle, concentration, fire vortex, prominence); gear items resolved: 7",,,,,,1338;337;1171;1078;1339;1230;1296;1069;1083;1419,
+professions,8,matched,"classes ok; skills: 9 (body to mind, curse gloom, curse of doom, dark vortex, death spike, doom); gear items resolved: 7",,,,,,1157;1263;1336;1343;1148;5177;1351;1262;1234,
+professions,9,matched,"classes ok; skills: 10 (final servitor, haste, heal, mage bane, recharge, servitor haste); gear items resolved: 9",,,,,,1349;1086;1011;1351;1013;1141;1127;1040;1262;1204,
+professions,10,matched,"classes ok; skills: 12 (balance life, battle heal, body of avatar, cleanse, greater battle heal, heal); gear items resolved: 9",,,,,,1335;1015;1311;1409;1218;1011;1430;1401;1426;1307;1018;1410,
+professions,11,matched,"classes ok; skills: 15 (acumen, blessed body, death whisper, dryad root, elemental protection, fear); gear items resolved: 9",,,,,,1085;1045;1242;1201;1352;1092;1077;1086;1036;1035;1068;1411;1356;1040;1272,
+professions,12,matched,"classes ok; skills: 14 (aggression, arrest, aura of hate, deflect arrow, elemental heal, guard stance); gear items resolved: 7",,,,,,28;402;18;112;58;288;1011;351;1040;352;322;123;341;368,
+professions,13,matched,"classes ok; skills: 5 (arrest, entangle, silence, song of renewal, song of silence); gear items resolved: 7",,,,,,402;102;1064;349;437,
+professions,14,matched,"classes ok; skills: 15 (backstab, blinding blow, bluff, deadly blow, dodge, elemental heal); gear items resolved: 9",,,,,,30;321;358;263;446;58;4093;1077;356;1011;344;221;123;230;111,
+professions,15,matched,"classes ok; skills: 12 (double shot, elemental heal, entangle, evade shot, hamstring, hamstring shot); gear items resolved: 9",,,,,,19;58;102;369;127;354;1011;343;413;99;123;101,
+professions,16,matched,"classes ok; skills: 13 (acumen, arcane chaos, frost bolt, hydro blast, ice vortex, light vortex); gear items resolved: 7",,,,,,1085;1338;1236;1235;1340;1342;1047;1421;1044;1069;1160;1265;1071,
+professions,17,matched,"classes ok; skills: 8 (final servitor, haste, heal, recharge, servitor heal, shield); gear items resolved: 9",,,,,,1349;1086;1011;1013;1127;1040;1262;1350,
+professions,18,matched,"classes ok; skills: 15 (arcane protection, block wind walk, clarity, invocation, mass recharge, mental shield); gear items resolved: 9",,,,,,1354;1359;1397;1430;1428;1035;1355;1013;1259;1040;3584;1069;1394;1303;1204,
+professions,19,matched,"classes ok; skills: 15 (aggression, aura of hate, deflect arrow, drain health, guard stance, health); gear items resolved: 7",,,,,,28;18;112;70;288;329;289;279;351;115;1040;352;322;342;368,
+professions,20,matched,"classes ok; skills: 6 (concentration, dance of medusa, drain health, health, medusa, power break); gear items resolved: 12",,,,,,1078;367;70;329;5172;115,
+professions,21,matched,"classes ok; skills: 12 (backstab, blinding blow, bluff, counterattack, deadly blow, evasion); gear items resolved: 9",,,,,,30;321;358;447;263;4093;1077;355;344;410;221;111,
+professions,22,matched,"classes ok; skills: 9 (dead eye, double shot, evade shot, fatal counter, hamstring, hamstring shot); gear items resolved: 9",,,,,,414;19;369;314;127;354;343;101;312,
+professions,23,matched,"classes ok; skills: 10 (acumen, arcane chaos, body to mind, cyclone, dark vortex, empower); gear items resolved: 7",,,,,,1085;1338;1157;1420;1343;1059;1239;1074;1176;1234,
+professions,24,matched,"classes ok; skills: 12 (assassin servitor, final servitor, haste, heal, mage bane, mighty servitor); gear items resolved: 9",,,,,,1348;1349;1086;1011;1351;1146;1013;1141;403;1040;1262;1206,
+professions,25,matched,"classes ok; skills: 15 (arcane protection, block shield, empower, focus, group heal, heal); gear items resolved: 9",,,,,,1354;1358;1059;1077;1027;1011;1430;1428;1035;1357;1018;94;1013;1040;1268,
+professions,26,matched,"classes ok; skills: 12 (armor crush, battle roar, braveheart, crush of doom, doom, earthquake); gear items resolved: 12",,,,,,362;121;440;315;5177;347;176;139;287;94;36;420,
+professions,27,matched,"classes ok; skills: 10 (burning fist, fist fury, focused force, force barrier, force meditation, hurricane); gear items resolved: 9",,,,,,280;222;50;443;441;1239;284;346;281;420,
+professions,28,matched,"classes ok; skills: 7 (seal of despair, seal of silence, silence, slow, soul cry, steal essence); gear items resolved: 7",,,,,,1366;1246;1064;1160;1001;1245;1414,
+professions,29,matched,"classes ok; skills: 9 (chant of life, chant of victory, dreaming spirit, flame, flame chant, gate chant); gear items resolved: 14",,,,,,1229;1363;1097;4104;1002;1429;1413;94;1245,
+professions,30,matched,"classes ok; skills: 10 (armor crush, braveheart, earthquake, frenzy, hammer crush, spoil); gear items resolved: 14",,,,,,362;440;347;176;260;254;348;302;42;424,
+professions,31,matched,"classes ok; skills: 9 (armor crush, braveheart, create item, crystallize, earthquake, frenzy); gear items resolved: 14",,,,,,362;440;172;248;347;176;260;457;424,
+pvp,1,unknown,no datapack id or skill name to check (scenario text),,,,,,,
+pvp,2,unknown,no datapack id or skill name to check (scenario text),,,,,,,
+pvp,3,unknown,no datapack id or skill name to check (scenario text),,,,,,,
+pvp,4,unknown,no datapack id or skill name to check (scenario text),,,,,,,
+pvp,5,matched,"resolved skills: erase, might, might of heaven, trance",,,,,,,
+pvp,6,matched,resolved skills: mana burn,,,,,,,
+pvp,7,matched,resolved skills: backstab,,,,,,,
+pvp,8,unknown,no datapack id or skill name to check (scenario text),,,,,,,
+pvp,9,matched,"resolved skills: anchor, fear, slow",,,,,,,
+pvp,10,matched,"resolved skills: anchor, curse disease, fear, silence, slow",,,,,,,
+pvp,11,matched,resolved skills: transfer pain,,,,,,,
+pvp,12,matched,resolved skills: steal essence,,,,,,,
+pvp,13,matched,"resolved skills: mage bane, transfer pain",,,,,,,
+pvp,14,matched,resolved skills: cleanse,,,,,,,
+pvp,15,matched,resolved skills: sonic move,,,,,,,
+pvp,16,matched,"resolved skills: frenzy, lionheart, war frenzy",,,,,,,
+pvp,17,unknown,no datapack id or skill name to check (scenario text),,,,,,,
+pvp,18,unknown,no datapack id or skill name to check (scenario text),,,,,,,
+pvp,19,unknown,no datapack id or skill name to check (scenario text),,,,,,,
+pvp,20,matched,resolved skills: seal of ruler,,,,,,,
+pvp,21,unknown,no datapack id or skill name to check (scenario text),,,,,,,
+pvp,22,unknown,no datapack id or skill name to check (scenario text),,,,,,,
+pvp,23,unknown,no datapack id or skill name to check (scenario text),,,,,,,
+pvp,24,unknown,no datapack id or skill name to check (scenario text),,,,,,,
+pvp,25,unknown,no datapack id or skill name to check (scenario text),,,,,,,
+pvp,26,unknown,no datapack id or skill name to check (scenario text),,,,,,,
+pvp,27,unknown,no datapack id or skill name to check (scenario text),,,,,,,
+pvp,28,unknown,no datapack id or skill name to check (scenario text),,,,,,,
+pvp,29,unknown,no datapack id or skill name to check (scenario text),,,,,,,
+pvp,30,unknown,no datapack id or skill name to check (scenario text),,,,,,,
+pvp,31,unknown,no datapack id or skill name to check (scenario text),,,,,,,
+pvp,32,unknown,no datapack id or skill name to check (scenario text),,,,,,,
+pvp,33,unknown,no datapack id or skill name to check (scenario text),,,,,,,
+pvp,34,matched,resolved skills: build headquarters,,,,,,,
+pvp,35,unknown,no datapack id or skill name to check (scenario text),,,,,,,
+pvp,36,unknown,no datapack id or skill name to check (scenario text),,,,,,,
+pvp,37,matched,resolved skills: backstab,,,,,,,
+pvp,38,matched,"resolved skills: clarity, mana burn, trance",,,,,,,
+pvp,39,matched,resolved skills: warrior bane,,,,,,,
+pvp,40,matched,"resolved skills: mana burn, mana storm, sleep, trance",,,,,,,
+pvp,41,matched,"resolved skills: dryad root, hold",,,,,,,
+pvp,42,matched,"resolved skills: stun, stunning shot",,,,,,,
+pvp,43,matched,"resolved skills: curse fear, fear, horror",,,,,,,
+pvp,44,matched,resolved skills: recharge,,,,,,,
+pvp,45,matched,"resolved skills: celestial shield, force barrier, shield, sonic barrier",,,,,,,
+pvp,46,unknown,no datapack id or skill name to check (scenario text),,,,,,,
+economy,1,unknown,item/resource not resolved to an item id: Soulshot A,,,,,,,
+economy,2,unknown,item/resource not resolved to an item id: Soulshot B,,,,,,,
+economy,3,unknown,item/resource not resolved to an item id: Crystal D,,,,,,,
+economy,4,unknown,item/resource not resolved to an item id: Crystal C,,,,,,,
+economy,5,unknown,item/resource not resolved to an item id: Crystal B,,,,,,,
+economy,6,unknown,item/resource not resolved to an item id: Crystal B,,,,,,,
+economy,7,matched,item resolved: varnish,,,,,,,
+economy,8,unknown,item/resource not resolved to an item id: Greatsword B,,,,,,,
+economy,9,unknown,item/resource not resolved to an item id: Top D weapon,,,,,,,
+economy,10,unknown,item/resource not resolved to an item id: Avadon/Zubei robe +3 (5 частей),,,,,,,
+economy,11,matched,item resolved: healing potion,,,,,,,
+economy,12,matched,"item resolved: adena, ancient adena",,,,,,,
+economy,13,matched,"item resolved: adena, ancient adena",,,,,,,
+economy,14,unknown,item/resource not resolved to an item id: EWC,,,,,,,
+economy,15,unknown,item/resource not resolved to an item id: Blessed armor enchant A,,,,,,,
+economy,16,unknown,item/resource not resolved to an item id: EWA,,,,,,,
+economy,17,matched,item resolved: avadon gaiters,,,,,,,
+economy,18,unknown,item/resource not resolved to an item id: Craft service: shots,,,,,,,
+economy,19,matched,"item resolved: lance, recipe: lance",,,,,,,
+economy,20,matched,"item resolved: lance, lance blade",,,,,,,
+economy,21,unknown,item/resource not resolved to an item id: Craft service: Soulshot D,,,,,,,
+economy,22,unknown,item/resource not resolved to an item id: Craft service: Blue Wolf/Doom/Black Ore,,,,,,,
+economy,23,unknown,item/resource not resolved to an item id: Soulshot D/C; BSpS D/C/B,,,,,,,
+economy,24,matched,"item resolved: greater healing potion, healing potion",,,,,,,
+economy,25,matched,item resolved: yaksa mace,,,,,,,
+economy,26,unknown,item/resource not resolved to an item id: D SS + стрелы,,,,,,,
+economy,27,unknown,item/resource not resolved to an item id: High D weapon (магазин),,,,,,,
+economy,28,unknown,item/resource not resolved to an item id: Top NG комплект,,,,,,,
+economy,29,matched,item resolved: light crossbow,,,,,,,
+economy,30,unknown,item/resource not resolved to an item id: Top D blunt (без заточки),,,,,,,
+economy,31,matched,"item resolved: boots, leather, leather boots, plated leather, plated leather boots",,,,,,,
+economy,32,unknown,item/resource not resolved to an item id: Black Ore Ring,,,,,,,
+economy,33,unknown,item/resource not resolved to an item id: Soulshot D?,,,,,,,
+economy,34,unknown,"item/resource not resolved to an item id: SoP, CBP, Bones, Skin",,,,,,,
+economy,35,matched,"item resolved: animal bone, bone powder, coarse bone powder",,,,,,,
+economy,36,unknown,item/resource not resolved to an item id: 20+ лук против кинжала,,,,,,,
+economy,37,unknown,item/resource not resolved to an item id: 6+ The Hidden Veins,,,,,,,
+economy,38,unknown,item/resource not resolved to an item id: 8–13 Collect Spores,,,,,,,
+economy,39,unknown,item/resource not resolved to an item id: 11–15 Legacy of the Poet,,,,,,,
+economy,40,unknown,item/resource not resolved to an item id: 12–21 Curse of the Underground Fortress,,,,,,,
+economy,41,unknown,item/resource not resolved to an item id: 21–30 Vanquish Remnants,,,,,,,
+economy,42,unknown,item/resource not resolved to an item id: 20–33 Grave Robber Annihilation,,,,,,,
+economy,43,unknown,item/resource not resolved to an item id: 25–39 Hunt of the Black Lion,,,,,,,
+economy,44,matched,item resolved: stone of purity,,,,,,,
+economy,45,matched,"item resolved: stone of purity, varnish",,,,,,,
+economy,46,unknown,item/resource not resolved to an item id: 33–38 Curiosity of a Dwarf,,,,,,,
+economy,47,unknown,"item/resource not resolved to an item id: 40–44 SoP, CBP",,,,,,,
+economy,48,unknown,item/resource not resolved to an item id: 40–60 Coins of Magic,,,,,,,
+economy,49,unknown,item/resource not resolved to an item id: 43–51 Dig Up the Sea of Spores,,,,,,,
+economy,50,unknown,item/resource not resolved to an item id: 44–50 SoP и книги,,,,,,,
+economy,51,unknown,"item/resource not resolved to an item id: 50–52 SoP, GHP, dyes",,,,,,,
+economy,52,unknown,"item/resource not resolved to an item id: 52–55 SoP, GHP, dyes/книги",,,,,,,
+economy,53,unknown,item/resource not resolved to an item id: 51–63 A recipes,,,,,,,
+economy,54,matched,"item resolved: asofe, mold hardener, oriharukon, oriharukon ore",,,,,,,
+economy,55,unknown,item/resource not resolved to an item id: 53–63 An Ice Merchant's Dream,,,,,,,
+economy,56,unknown,item/resource not resolved to an item id: 55–60 Kail's Magic Coin,,,,,,,
+economy,57,unknown,item/resource not resolved to an item id: 60–71 A Dark Twilight,,,,,,,
+economy,58,matched,item resolved: stone of purity,,,,,,,
+economy,59,matched,item resolved: mold hardener,,,,,,,
+economy,60,unknown,item/resource not resolved to an item id: 74–80 S armor recipe,,,,,,,
+economy,61,matched,item resolved: stone of purity,,,,,,,
+economy,62,matched,"item resolved: crafted leather, leather",,,,,,,
+economy,63,unknown,item/resource not resolved to an item id: 20–75 Yoke of the Past,,,,,,,
+economy,64,unknown,item/resource not resolved to an item id: Soulshot D (recipe 1804),,,,,,,
+economy,65,unknown,item/resource not resolved to an item id: Soulshot C (recipe 1805),,,,,,,
+economy,66,unknown,item/resource not resolved to an item id: Soulshot B (recipe 1806),,,,,,,
+economy,67,unknown,item/resource not resolved to an item id: Blessed Spiritshot D (recipe 3953),,,,,,,
+economy,68,unknown,item/resource not resolved to an item id: Blessed Spiritshot C (recipe 3954),,,,,,,
+economy,69,unknown,item/resource not resolved to an item id: Blessed Spiritshot B (recipe 3955),,,,,,,
+economy,70,matched,"item resolved: varnish, varnish of purity",,,,,,,
+economy,71,matched,"item resolved: cokes, steel",,,,,,,
+economy,72,matched,"item resolved: cokes, mithril, mithril alloy, synthetic cokes",,,,,,,
+economy,73,matched,item resolved: yaksa mace,,,,,,,
+economy,74,matched,item resolved: gemstone a,,,,,,,
+economy,75,matched,"item resolved: adena, ancient adena",,,,,,,
+economy,76,unknown,item/resource not resolved to an item id: Учёт прибыли,,,,,,,
+economy,77,unknown,item/resource not resolved to an item id: Лавки и ликвидность,,,,,,,
+economy,78,unknown,item/resource not resolved to an item id: Эффективность SS,,,,,,,
+chat_culture,1,mismatched,"filtered: clan/player name, nickname-like token",,,,,,,line
+chat_culture,2,matched,usable line,,,,,,,line
+chat_culture,3,matched,usable line,,,,,,,line
+chat_culture,4,matched,usable line,,,,,,,line
+chat_culture,5,matched,usable line,,,,,,,line
+chat_culture,6,matched,usable line,,,,,,,line
+chat_culture,7,matched,usable line,,,,,,,line
+chat_culture,8,matched,usable line,,,,,,,line
+chat_culture,9,matched,usable line,,,,,,,line
+chat_culture,10,matched,usable line,,,,,,,line
+chat_culture,11,matched,usable line,,,,,,,line
+chat_culture,12,matched,usable line,,,,,,,line
+chat_culture,13,matched,usable line,,,,,,,line
+chat_culture,14,matched,usable line,,,,,,,line
+chat_culture,15,matched,usable line,,,,,,,line
+chat_culture,16,matched,usable line,,,,,,,line
+chat_culture,17,matched,usable line,,,,,,,line
+chat_culture,18,matched,usable line,,,,,,,line
+chat_culture,19,matched,usable line,,,,,,,line
+chat_culture,20,matched,usable line,,,,,,,line
+chat_culture,21,matched,usable line,,,,,,,line
+chat_culture,22,matched,usable line,,,,,,,line
+chat_culture,23,matched,usable line,,,,,,,line
+chat_culture,24,matched,usable line,,,,,,,line
+chat_culture,25,matched,usable line,,,,,,,line
+chat_culture,26,matched,usable line,,,,,,,line
+chat_culture,27,matched,usable line,,,,,,,line
+chat_culture,28,matched,usable line,,,,,,,line
+chat_culture,29,matched,usable line,,,,,,,line
+chat_culture,30,mismatched,filtered: list fragment,,,,,,,line
+chat_culture,31,matched,usable line,,,,,,,line
+chat_culture,32,mismatched,filtered: list fragment,,,,,,,line
+chat_culture,33,matched,usable line,,,,,,,line
+chat_culture,34,matched,usable line,,,,,,,line
+chat_culture,35,matched,usable line,,,,,,,line
+chat_culture,36,matched,usable line,,,,,,,line
+chat_culture,37,matched,usable line,,,,,,,line
+chat_culture,38,mismatched,filtered: ad/recruitment,,,,,,,line
+chat_culture,39,mismatched,"filtered: ad/recruitment, clan/player name",,,,,,,line
+chat_culture,40,mismatched,"filtered: ad/recruitment, clan/player name",,,,,,,line
+chat_culture,41,matched,usable line,,,,,,,line
+chat_culture,42,matched,usable line,,,,,,,line
+chat_culture,43,mismatched,filtered: forum meta,,,,,,,line
+chat_culture,44,matched,usable line,,,,,,,line
+chat_culture,45,matched,usable line,,,,,,,line
+chat_culture,46,matched,usable line,,,,,,,line
+chat_culture,47,matched,usable line,,,,,,,line
+chat_culture,48,mismatched,"filtered: ad/recruitment, clan/player name",,,,,,,line
+chat_culture,49,mismatched,"filtered: ad/recruitment, clan/player name",,,,,,,line
+chat_culture,50,matched,usable line,,,,,,,line
+chat_culture,51,mismatched,filtered: ad/recruitment,,,,,,,line
+chat_culture,52,mismatched,"filtered: ad/recruitment, clan/player name",,,,,,,line
+chat_culture,53,mismatched,"filtered: ad/recruitment, clan/player name",,,,,,,line
+chat_culture,54,matched,usable line,,,,,,,line
+chat_culture,55,mismatched,filtered: clan/player name,,,,,,,line
+chat_culture,56,mismatched,filtered: clan/player name,,,,,,,line
+chat_culture,57,mismatched,filtered: clan/player name,,,,,,,line
+chat_culture,58,mismatched,"filtered: ad/recruitment, clan/player name",,,,,,,line
+chat_culture,59,matched,usable line,,,,,,,line
+chat_culture,60,mismatched,filtered: clan/player name,,,,,,,line
+chat_culture,61,mismatched,"filtered: clan/player name, nickname-like token",,,,,,,line
+chat_culture,62,mismatched,"filtered: ad/recruitment, clan/player name",,,,,,,line
+chat_culture,63,mismatched,filtered: clan/player name,,,,,,,line
+chat_culture,64,mismatched,filtered: clan/player name,,,,,,,line
+chat_culture,65,mismatched,"filtered: ad/recruitment, clan/player name",,,,,,,line
+chat_culture,66,mismatched,"filtered: clan/player name, nickname-like token",,,,,,,line
+chat_culture,67,mismatched,filtered: contact/pm,,,,,,,line
+chat_culture,68,matched,usable line,,,,,,,line
+chat_culture,69,matched,usable line,,,,,,,line
+chat_culture,70,mismatched,filtered: forum meta,,,,,,,line
+chat_culture,71,matched,usable line,,,,,,,line
+chat_culture,72,mismatched,"filtered: contact/pm, rmt/price",,,,,,,line
+chat_culture,73,mismatched,"filtered: clan/player name, contact/pm",,,,,,,line
+chat_culture,74,matched,usable line,,,,,,,line
+chat_culture,75,matched,usable line,,,,,,,line
+chat_culture,76,matched,usable line,,,,,,,line
+chat_culture,77,matched,usable line,,,,,,,line
+chat_culture,78,mismatched,"filtered: clan/player name, contact/pm",,,,,,,line
+chat_culture,79,mismatched,"filtered: forum meta, rmt/price",,,,,,,line
+chat_culture,80,matched,usable line,,,,,,,line
+chat_culture,81,mismatched,filtered: ad/recruitment,,,,,,,line
+chat_culture,82,mismatched,"filtered: clan/player name, contact/pm",,,,,,,line
+chat_culture,83,mismatched,filtered: ad/recruitment,,,,,,,line
+chat_culture,84,mismatched,filtered: ad/recruitment,,,,,,,line
+chat_culture,85,mismatched,"filtered: ad/recruitment, clan/player name, contact/pm",,,,,,,line
+chat_culture,86,matched,usable line,,,,,,,line
+chat_culture,87,mismatched,"filtered: ad/recruitment, clan/player name",,,,,,,line
+chat_culture,88,mismatched,filtered: clan/player name,,,,,,,line
+chat_culture,89,mismatched,"filtered: ad/recruitment, clan/player name",,,,,,,line
+chat_culture,90,mismatched,"filtered: ad/recruitment, list fragment",,,,,,,line
+chat_culture,91,mismatched,filtered: contact/pm,,,,,,,line
+chat_culture,92,mismatched,"filtered: ad/recruitment, clan/player name, nickname-like token",,,,,,,line
+chat_culture,93,mismatched,filtered: ad/recruitment,,,,,,,line
+chat_culture,94,matched,usable line,,,,,,,line
+chat_culture,95,mismatched,filtered: forum meta,,,,,,,line
+chat_culture,96,mismatched,filtered: slur/profanity,,,,,,,line
+chat_culture,97,mismatched,"filtered: ad/recruitment, clan/player name",,,,,,,line
+chat_culture,98,matched,usable line,,,,,,,line
+chat_culture,99,mismatched,filtered: rmt/price,,,,,,,line
+chat_culture,100,mismatched,"filtered: contact/pm, forum meta",,,,,,,line
+chat_culture,101,matched,usable line,,,,,,,line
+chat_culture,102,mismatched,filtered: forum meta,,,,,,,line
+chat_culture,103,mismatched,"filtered: ad/recruitment, clan/player name",,,,,,,line
+chat_culture,104,mismatched,"filtered: ad/recruitment, clan/player name",,,,,,,line
+chat_culture,105,mismatched,"filtered: ad/recruitment, list fragment",,,,,,,line
+chat_culture,106,mismatched,"filtered: ad/recruitment, clan/player name, contact/pm",,,,,,,line
+chat_culture,107,mismatched,"filtered: clan/player name, contact/pm, list fragment, nickname-like token",,,,,,,line
+chat_culture,108,mismatched,filtered: ad/recruitment,,,,,,,line
+chat_culture,109,mismatched,"filtered: contact/pm, list fragment",,,,,,,line
+chat_culture,110,mismatched,"filtered: ad/recruitment, clan/player name",,,,,,,line
+chat_culture,111,mismatched,"filtered: ad/recruitment, list fragment",,,,,,,line
+chat_culture,112,matched,usable line,,,,,,,line
+chat_culture,113,matched,usable line,,,,,,,line
+chat_culture,114,mismatched,filtered: contact/pm,,,,,,,line
+chat_culture,115,mismatched,filtered: ad/recruitment,,,,,,,line
+chat_culture,116,mismatched,"filtered: ad/recruitment, clan/player name",,,,,,,line
+chat_culture,117,mismatched,"filtered: clan/player name, contact/pm, forum meta",,,,,,,line
+chat_culture,118,matched,usable line,,,,,,,line
+chat_culture,119,mismatched,filtered: forum meta,,,,,,,line
+chat_culture,120,mismatched,filtered: price,,,,,,,line
+chat_culture,121,mismatched,filtered: forum meta,,,,,,,line
+chat_culture,122,mismatched,filtered: forum meta,,,,,,,line
+chat_culture,123,mismatched,"filtered: clan/player name, rmt/price",,,,,,,line
+chat_culture,124,mismatched,"filtered: ad/recruitment, clan/player name",,,,,,,line
+chat_culture,125,mismatched,"filtered: clan/player name, contact/pm",,,,,,,line
+chat_culture,126,mismatched,filtered: ad/recruitment,,,,,,,line
+chat_culture,127,matched,usable line,,,,,,,line
+chat_culture,128,mismatched,"filtered: ad/recruitment, clan/player name",,,,,,,line
+chat_culture,129,mismatched,"filtered: clan/player name, contact/pm, nickname-like token",,,,,,,line
+chat_culture,130,mismatched,"filtered: ad/recruitment, clan/player name",,,,,,,line
+chat_culture,131,mismatched,"filtered: ad/recruitment, clan/player name",,,,,,,line
+chat_culture,132,mismatched,"filtered: contact/pm, list fragment",,,,,,,line
+chat_culture,133,mismatched,filtered: ad/recruitment,,,,,,,line
+chat_culture,134,mismatched,"filtered: ad/recruitment, clan/player name",,,,,,,line
+chat_culture,135,matched,usable line,,,,,,,line
+chat_culture,136,mismatched,filtered: forum meta,,,,,,,line
+chat_culture,137,mismatched,"filtered: ad/recruitment, clan/player name",,,,,,,line
+chat_culture,138,matched,usable line,,,,,,,line
+chat_culture,139,matched,usable line,,,,,,,line
+chat_culture,140,matched,usable line,,,,,,,line
+chat_culture,141,matched,usable line,,,,,,,line
+chat_culture,142,matched,usable line,,,,,,,line
+chat_culture,143,matched,usable line,,,,,,,line
+chat_culture,144,matched,usable line,,,,,,,line
+chat_culture,145,matched,usable line,,,,,,,line
+chat_culture,146,matched,usable line,,,,,,,line
+chat_culture,147,matched,usable line,,,,,,,line
+chat_culture,148,matched,usable line,,,,,,,line
+chat_culture,149,matched,usable line,,,,,,,line
+chat_culture,150,matched,usable line,,,,,,,line
+chat_culture,151,mismatched,"filtered: forum meta, slur/profanity",,,,,,,line
+chat_culture,152,matched,usable line,,,,,,,line
+chat_culture,153,matched,usable line,,,,,,,line
+chat_culture,154,matched,usable line,,,,,,,line
+chat_culture,155,matched,usable line,,,,,,,line
+chat_culture,156,matched,usable line,,,,,,,line
+chat_culture,157,matched,usable line,,,,,,,line
+chat_culture,158,matched,usable line,,,,,,,line
+chat_culture,159,matched,usable line,,,,,,,line
+chat_culture,160,matched,usable line,,,,,,,line
+chat_culture,161,matched,usable line,,,,,,,line
+chat_culture,162,matched,usable line,,,,,,,line
+chat_culture,163,matched,usable line,,,,,,,line
+chat_culture,164,matched,usable line,,,,,,,line
+chat_culture,165,mismatched,filtered: slur/profanity,,,,,,,line
+chat_culture,166,mismatched,"filtered: ad/recruitment, clan/player name, forum meta",,,,,,,line
+chat_culture,167,mismatched,filtered: ad/recruitment,,,,,,,line
+chat_culture,168,mismatched,filtered: ad/recruitment,,,,,,,line
+chat_culture,169,matched,usable line,,,,,,,line
+chat_culture,170,matched,usable line,,,,,,,line
+chat_culture,171,matched,usable line,,,,,,,line
+chat_culture,172,mismatched,filtered: ad/recruitment,,,,,,,line
+chat_culture,173,matched,usable line,,,,,,,line
+chat_culture,174,mismatched,filtered: ad/recruitment,,,,,,,line
+chat_culture,175,mismatched,filtered: ad/recruitment,,,,,,,line
+chat_culture,176,matched,usable line,,,,,,,line
+chat_culture,177,mismatched,filtered: ad/recruitment,,,,,,,line
+chat_culture,178,mismatched,filtered: ad/recruitment,,,,,,,line
+chat_culture,179,mismatched,filtered: ad/recruitment,,,,,,,line
+chat_culture,180,matched,usable line,,,,,,,line
+chat_culture,181,matched,usable line,,,,,,,line
+chat_culture,182,matched,usable line,,,,,,,line
+chat_culture,183,matched,usable line,,,,,,,line
+chat_culture,184,mismatched,filtered: ad/recruitment,,,,,,,line
+chat_culture,185,mismatched,filtered: ad/recruitment,,,,,,,line
+chat_culture,186,matched,usable line,,,,,,,line
+chat_culture,187,matched,usable line,,,,,,,line
+chat_culture,188,mismatched,filtered: ad/recruitment,,,,,,,line
+chat_culture,189,matched,usable line,,,,,,,line
+chat_culture,190,matched,usable line,,,,,,,line
+chat_culture,191,mismatched,"filtered: clan/player name, forum meta",,,,,,,line
+chat_culture,192,matched,usable line,,,,,,,line
+chat_culture,193,matched,usable line,,,,,,,line
+chat_culture,194,matched,usable line,,,,,,,line
+chat_culture,195,matched,usable line,,,,,,,line
+chat_culture,196,matched,usable line,,,,,,,line
+chat_culture,197,matched,usable line,,,,,,,line
+chat_culture,198,matched,usable line,,,,,,,line
+chat_culture,199,matched,usable line,,,,,,,line
+chat_culture,200,mismatched,filtered: list fragment,,,,,,,line
+chat_culture,201,mismatched,"filtered: ad/recruitment, clan/player name, contact/pm",,,,,,,line
+chat_culture,202,matched,usable line,,,,,,,line
+chat_culture,203,matched,usable line,,,,,,,line
+chat_culture,204,mismatched,filtered: contact/pm,,,,,,,line
+chat_culture,205,mismatched,filtered: forum meta,,,,,,,line
+chat_culture,206,mismatched,"filtered: ad/recruitment, list fragment",,,,,,,line
+chat_culture,207,mismatched,filtered: list fragment,,,,,,,line
+chat_culture,208,matched,usable line,,,,,,,line
+chat_culture,209,matched,usable line,,,,,,,line
+chat_culture,210,mismatched,filtered: ad/recruitment,,,,,,,line
+chat_culture,211,mismatched,filtered: ad/recruitment,,,,,,,line
+chat_culture,212,matched,usable line,,,,,,,line
+chat_culture,213,matched,usable line,,,,,,,line
+chat_culture,214,matched,usable line,,,,,,,line
+chat_culture,215,matched,usable line,,,,,,,line
+chat_culture,216,matched,usable line,,,,,,,line
+chat_culture,217,mismatched,filtered: list fragment,,,,,,,line
+chat_culture,218,mismatched,filtered: list fragment,,,,,,,line
+chat_culture,219,matched,usable line,,,,,,,line
+chat_culture,220,matched,usable line,,,,,,,line
+chat_culture,221,matched,usable line,,,,,,,line
+chat_culture,222,matched,usable line,,,,,,,line
+chat_culture,223,matched,usable line,,,,,,,line
+chat_culture,224,matched,usable line,,,,,,,line
+chat_culture,225,mismatched,filtered: ad/recruitment,,,,,,,line
+chat_culture,226,matched,usable line,,,,,,,line
+chat_culture,227,matched,usable line,,,,,,,line
+chat_culture,228,matched,usable line,,,,,,,line
+chat_culture,229,matched,usable line,,,,,,,line
+chat_culture,230,matched,usable line,,,,,,,line
+chat_culture,231,matched,usable line,,,,,,,line
+chat_culture,232,matched,usable line,,,,,,,line
+chat_culture,233,matched,usable line,,,,,,,line
+chat_culture,234,matched,usable line,,,,,,,line
+chat_culture,235,matched,usable line,,,,,,,line
+chat_culture,236,matched,usable line,,,,,,,line
+chat_culture,237,matched,usable line,,,,,,,line
+chat_culture,238,matched,usable line,,,,,,,line
+chat_culture,239,matched,usable line,,,,,,,line
+chat_culture,240,matched,usable line,,,,,,,line
+chat_culture,241,mismatched,filtered: contact/pm,,,,,,,line
+chat_culture,242,matched,usable line,,,,,,,line
+chat_culture,243,matched,usable line,,,,,,,line
+chat_culture,244,matched,usable line,,,,,,,line
+chat_culture,245,matched,usable line,,,,,,,line
+chat_culture,246,matched,usable line,,,,,,,line
+chat_culture,247,matched,usable line,,,,,,,line
+chat_culture,248,matched,usable line,,,,,,,line
+chat_culture,249,matched,usable line,,,,,,,line
+chat_culture,250,mismatched,filtered: forum meta,,,,,,,line
+chat_culture,251,mismatched,filtered: contact/pm,,,,,,,line
+chat_culture,252,matched,usable line,,,,,,,line
+chat_culture,253,mismatched,filtered: rmt/price,,,,,,,line
+chat_culture,254,mismatched,filtered: forum meta,,,,,,,line
+chat_culture,255,mismatched,filtered: forum meta,,,,,,,line
+chat_culture,256,matched,usable line,,,,,,,line
+chat_culture,257,matched,usable line,,,,,,,line
+chat_culture,258,matched,usable line,,,,,,,line
+chat_culture,259,matched,usable line,,,,,,,line
+chat_culture,260,matched,usable line,,,,,,,line
+chat_culture,261,matched,usable line,,,,,,,line
+chat_culture,262,mismatched,filtered: forum meta,,,,,,,line
+chat_culture,263,matched,usable line,,,,,,,line
+chat_culture,264,matched,usable line,,,,,,,line
+chat_culture,265,matched,usable line,,,,,,,line
+chat_culture,266,matched,usable line,,,,,,,line
+chat_culture,267,mismatched,filtered: forum meta,,,,,,,line
+chat_culture,268,matched,usable line,,,,,,,line
+chat_culture,269,matched,usable line,,,,,,,line
+chat_culture,270,mismatched,filtered: forum meta,,,,,,,line
+chat_culture,271,matched,usable line,,,,,,,line
+chat_culture,272,mismatched,filtered: forum meta,,,,,,,line
+chat_culture,273,matched,usable line,,,,,,,line
+chat_culture,274,matched,usable line,,,,,,,line
+chat_culture,275,mismatched,filtered: list fragment,,,,,,,line
+chat_culture,276,matched,usable line,,,,,,,line
+chat_culture,277,mismatched,filtered: forum meta,,,,,,,line
+chat_culture,278,matched,usable line,,,,,,,line
+chat_culture,279,mismatched,filtered: forum meta,,,,,,,line
+chat_culture,280,matched,usable line,,,,,,,line
+chat_culture,281,matched,usable line,,,,,,,line
+chat_culture,282,matched,usable line,,,,,,,line
+chat_culture,283,matched,usable line,,,,,,,line
+chat_culture,284,matched,usable line,,,,,,,line
+chat_culture,285,mismatched,filtered: clan/player name,,,,,,,line
+chat_culture,286,matched,usable line,,,,,,,line
+chat_culture,287,matched,usable line,,,,,,,line
+chat_culture,288,matched,usable line,,,,,,,line
+chat_culture,289,mismatched,filtered: contact/pm,,,,,,,line
+chat_culture,290,matched,usable line,,,,,,,line
+chat_culture,291,matched,usable line,,,,,,,line
+chat_culture,292,matched,usable line,,,,,,,line
+chat_culture,293,mismatched,filtered: forum meta,,,,,,,line
+chat_culture,294,mismatched,filtered: forum meta,,,,,,,line
+chat_culture,295,mismatched,filtered: contact/pm,,,,,,,line
+chat_culture,296,matched,usable line,,,,,,,line
+chat_culture,297,matched,usable line,,,,,,,line
+chat_culture,298,matched,usable line,,,,,,,line
+chat_culture,299,matched,usable line,,,,,,,line
+chat_culture,300,matched,usable line,,,,,,,line
+chat_culture,301,matched,usable line,,,,,,,line
+chat_culture,302,matched,usable line,,,,,,,line
+chat_culture,303,matched,usable line,,,,,,,line
+chat_culture,304,mismatched,filtered: rmt/price,,,,,,,line
+chat_culture,305,matched,usable line,,,,,,,line
+chat_culture,306,matched,usable line,,,,,,,line
+chat_culture,307,matched,usable line,,,,,,,line
+chat_culture,308,matched,usable line,,,,,,,line
+chat_culture,309,matched,usable term,,,,,,,term
+chat_culture,310,matched,usable term,,,,,,,term
+chat_culture,311,matched,usable term,,,,,,,term
+chat_culture,312,matched,usable term,,,,,,,term
+chat_culture,313,matched,usable term,,,,,,,term
+chat_culture,314,matched,usable term,,,,,,,term
+chat_culture,315,matched,usable term,,,,,,,term
+chat_culture,316,matched,usable term,,,,,,,term
+chat_culture,317,matched,usable term,,,,,,,term
+chat_culture,318,matched,usable term,,,,,,,term
+chat_culture,319,matched,usable term,,,,,,,term
+chat_culture,320,matched,usable term,,,,,,,term
+chat_culture,321,matched,usable term,,,,,,,term
+chat_culture,322,matched,usable term,,,,,,,term
+chat_culture,323,matched,usable term,,,,,,,term
+chat_culture,324,matched,usable term,,,,,,,term
+chat_culture,325,matched,usable term,,,,,,,term
+chat_culture,326,matched,usable term,,,,,,,term
+chat_culture,327,matched,usable term,,,,,,,term
+chat_culture,328,matched,usable term,,,,,,,term
+chat_culture,329,matched,usable term,,,,,,,term
+chat_culture,330,matched,usable term,,,,,,,term
+chat_culture,331,matched,usable term,,,,,,,term
+chat_culture,332,matched,usable term,,,,,,,term
+chat_culture,333,matched,usable term,,,,,,,term
+chat_culture,334,matched,usable term,,,,,,,term
+chat_culture,335,matched,usable term,,,,,,,term
+chat_culture,336,matched,usable term,,,,,,,term
+chat_culture,337,matched,usable term,,,,,,,term
+chat_culture,338,matched,usable term,,,,,,,term
+chat_culture,339,matched,usable term,,,,,,,term
+chat_culture,340,matched,usable term,,,,,,,term
+chat_culture,341,matched,usable term,,,,,,,term
+chat_culture,342,matched,usable term,,,,,,,term
+chat_culture,343,matched,usable term,,,,,,,term
+chat_culture,344,matched,usable term,,,,,,,term
+chat_culture,345,matched,usable term,,,,,,,term
+chat_culture,346,matched,usable term,,,,,,,term
+chat_culture,347,matched,usable term,,,,,,,term
+chat_culture,348,matched,usable term,,,,,,,term
+chat_culture,349,matched,usable term,,,,,,,term
+chat_culture,350,matched,usable term,,,,,,,term
+chat_culture,351,matched,usable term,,,,,,,term
+chat_culture,352,matched,usable term,,,,,,,term
+chat_culture,353,matched,usable term,,,,,,,term
+chat_culture,354,matched,usable term,,,,,,,term
+chat_culture,355,matched,usable term,,,,,,,term
+chat_culture,356,matched,usable term,,,,,,,term
+chat_culture,357,matched,usable term,,,,,,,term
+chat_culture,358,matched,usable term,,,,,,,term
+chat_culture,359,matched,usable term,,,,,,,term
+chat_culture,360,matched,usable term,,,,,,,term
+chat_culture,361,matched,usable term,,,,,,,term
+chat_culture,362,matched,usable term,,,,,,,term
+chat_culture,363,matched,usable term,,,,,,,term
+chat_culture,364,matched,usable term,,,,,,,term
+chat_culture,365,matched,usable term,,,,,,,term
+chat_culture,366,matched,usable term,,,,,,,term
+chat_culture,367,matched,usable term,,,,,,,term
+chat_culture,368,matched,usable term,,,,,,,term
+chat_culture,369,matched,usable term,,,,,,,term
+chat_culture,370,matched,usable term,,,,,,,term
+chat_culture,371,matched,usable term,,,,,,,term
+chat_culture,372,matched,usable term,,,,,,,term
+chat_culture,373,matched,usable term,,,,,,,term
+chat_culture,374,matched,usable term,,,,,,,term
+chat_culture,375,matched,usable term,,,,,,,term
+chat_culture,376,matched,usable term,,,,,,,term
+chat_culture,377,matched,usable term,,,,,,,term
+chat_culture,378,matched,usable term,,,,,,,term
+chat_culture,379,matched,usable term,,,,,,,term
+chat_culture,380,matched,usable term,,,,,,,term
+chat_culture,381,matched,usable term,,,,,,,term
+chat_culture,382,matched,usable term,,,,,,,term
+chat_culture,383,matched,usable term,,,,,,,term
+chat_culture,384,matched,usable term,,,,,,,term
+chat_culture,385,matched,usable term,,,,,,,term
+chat_culture,386,matched,usable term,,,,,,,term
+chat_culture,387,mismatched,filtered: trade post,,,,,,,line
+chat_culture,388,mismatched,"filtered: list fragment, trade post",,,,,,,line
+chat_culture,389,mismatched,filtered: trade post,,,,,,,line
+chat_culture,390,mismatched,filtered: trade post,,,,,,,line
+chat_culture,391,mismatched,filtered: trade post,,,,,,,line
+chat_culture,392,mismatched,filtered: trade post,,,,,,,line
+chat_culture,393,mismatched,filtered: trade post,,,,,,,line
+chat_culture,394,mismatched,filtered: trade post,,,,,,,line
+chat_culture,395,mismatched,filtered: trade post,,,,,,,line
+chat_culture,396,mismatched,filtered: trade post,,,,,,,line
+chat_culture,397,mismatched,filtered: trade post,,,,,,,line
+chat_culture,398,mismatched,filtered: trade post,,,,,,,line
+chat_culture,399,mismatched,filtered: trade post,,,,,,,line
+chat_culture,400,mismatched,filtered: trade post,,,,,,,line
+chat_culture,401,mismatched,filtered: trade post,,,,,,,line
+chat_culture,402,mismatched,filtered: trade post,,,,,,,line
+chat_culture,403,mismatched,filtered: trade post,,,,,,,line
+chat_culture,404,mismatched,filtered: trade post,,,,,,,line
+chat_culture,405,mismatched,filtered: trade post,,,,,,,line
+chat_culture,406,mismatched,"filtered: ad/recruitment, trade post",,,,,,,line
+chat_culture,407,mismatched,filtered: trade post,,,,,,,line
+chat_culture,408,mismatched,filtered: trade post,,,,,,,line
+chat_culture,409,mismatched,filtered: trade post,,,,,,,line
+chat_culture,410,mismatched,filtered: trade post,,,,,,,line
+chat_culture,411,mismatched,filtered: trade post,,,,,,,line
+chat_culture,412,mismatched,filtered: trade post,,,,,,,line
+chat_culture,413,mismatched,filtered: trade post,,,,,,,line
+chat_culture,414,mismatched,filtered: trade post,,,,,,,line
+chat_culture,415,mismatched,filtered: trade post,,,,,,,line
+chat_culture,416,mismatched,filtered: trade post,,,,,,,line
+chat_culture,417,mismatched,filtered: trade post,,,,,,,line
+chat_culture,418,mismatched,filtered: trade post,,,,,,,line
+chat_culture,419,mismatched,filtered: trade post,,,,,,,line
+chat_culture,420,mismatched,filtered: trade post,,,,,,,line
+chat_culture,421,mismatched,filtered: trade post,,,,,,,line
+chat_culture,422,mismatched,filtered: trade post,,,,,,,line
+chat_culture,423,mismatched,filtered: trade post,,,,,,,line
+chat_culture,424,mismatched,filtered: trade post,,,,,,,line
+chat_culture,425,mismatched,filtered: trade post,,,,,,,line
+chat_culture,426,mismatched,filtered: trade post,,,,,,,line
+chat_culture,427,mismatched,filtered: trade post,,,,,,,line
+chat_culture,428,mismatched,filtered: trade post,,,,,,,line
+chat_culture,429,mismatched,filtered: trade post,,,,,,,line
+chat_culture,430,mismatched,filtered: trade post,,,,,,,line
+chat_culture,431,mismatched,filtered: trade post,,,,,,,line
+chat_culture,432,mismatched,filtered: trade post,,,,,,,line
+chat_culture,433,mismatched,filtered: trade post,,,,,,,line
+chat_culture,434,mismatched,filtered: trade post,,,,,,,line
+chat_culture,435,mismatched,filtered: trade post,,,,,,,line
+chat_culture,436,mismatched,"filtered: contact/pm, trade post",,,,,,,line
+chat_culture,437,mismatched,filtered: trade post,,,,,,,line
+chat_culture,438,mismatched,filtered: trade post,,,,,,,line
+chat_culture,439,mismatched,filtered: trade post,,,,,,,line
+chat_culture,440,mismatched,"filtered: rmt/price, trade post",,,,,,,line
+chat_culture,441,mismatched,"filtered: contact/pm, trade post",,,,,,,line
+chat_culture,442,mismatched,filtered: trade post,,,,,,,line
+chat_culture,443,mismatched,"filtered: contact/pm, trade post",,,,,,,line
+chat_culture,444,mismatched,"filtered: clan/player name, trade post",,,,,,,line
+chat_culture,445,mismatched,"filtered: price, trade post",,,,,,,line
+chat_culture,446,mismatched,"filtered: rmt/price, trade post",,,,,,,line
+chat_culture,447,mismatched,"filtered: clan/player name, contact/pm, rmt/price, trade post",,,,,,,line
+chat_culture,448,mismatched,"filtered: clan/player name, contact/pm, rmt/price, trade post",,,,,,,line
+chat_culture,449,mismatched,filtered: trade post,,,,,,,line
+chat_culture,450,mismatched,filtered: trade post,,,,,,,line
+chat_culture,451,mismatched,"filtered: contact/pm, trade post",,,,,,,line
+chat_culture,452,mismatched,filtered: trade post,,,,,,,line
+chat_culture,453,mismatched,"filtered: price, trade post",,,,,,,line
+chat_culture,454,mismatched,"filtered: rmt/price, trade post",,,,,,,line
+chat_culture,455,mismatched,"filtered: rmt/price, trade post",,,,,,,line
+chat_culture,456,mismatched,"filtered: clan/player name, contact/pm, trade post",,,,,,,line
+chat_culture,457,mismatched,filtered: trade post,,,,,,,line
+chat_culture,458,mismatched,filtered: trade post,,,,,,,line
+chat_culture,459,mismatched,"filtered: contact/pm, trade post",,,,,,,line
+chat_culture,460,mismatched,filtered: trade post,,,,,,,line
+chat_culture,461,mismatched,filtered: trade post,,,,,,,line
+chat_culture,462,mismatched,"filtered: contact/pm, trade post",,,,,,,line
+chat_culture,463,mismatched,filtered: trade post,,,,,,,line
+chat_culture,464,mismatched,"filtered: rmt/price, trade post",,,,,,,line
+chat_culture,465,mismatched,"filtered: forum meta, trade post",,,,,,,line
+chat_culture,466,mismatched,filtered: trade post,,,,,,,line
+chat_culture,467,mismatched,"filtered: nickname-like token, trade post",,,,,,,line
+chat_culture,468,mismatched,"filtered: rmt/price, trade post",,,,,,,line
+chat_culture,469,mismatched,filtered: trade post,,,,,,,line
+chat_culture,470,mismatched,filtered: trade post,,,,,,,line
+chat_culture,471,mismatched,filtered: trade post,,,,,,,line
+chat_culture,472,mismatched,"filtered: contact/pm, trade post",,,,,,,line
+chat_culture,473,mismatched,"filtered: nickname-like token, trade post",,,,,,,line
+chat_culture,474,mismatched,"filtered: contact/pm, trade post",,,,,,,line
+chat_culture,475,mismatched,"filtered: clan/player name, contact/pm, slur/profanity, trade post",,,,,,,line
+chat_culture,476,mismatched,filtered: trade post,,,,,,,line
+chat_culture,477,mismatched,"filtered: clan/player name, contact/pm, trade post",,,,,,,line
+chat_culture,478,mismatched,filtered: trade post,,,,,,,line
+chat_culture,479,mismatched,filtered: trade post,,,,,,,line
+chat_culture,480,mismatched,filtered: trade post,,,,,,,line
+chat_culture,481,mismatched,"filtered: contact/pm, trade post",,,,,,,line
+chat_culture,482,mismatched,filtered: trade post,,,,,,,line
+chat_culture,483,mismatched,filtered: trade post,,,,,,,line
+chat_culture,484,mismatched,filtered: trade post,,,,,,,line
+chat_culture,485,mismatched,filtered: trade post,,,,,,,line
+chat_culture,486,mismatched,"filtered: contact/pm, nickname-like token, trade post",,,,,,,line
+chat_culture,487,mismatched,"filtered: price, trade post",,,,,,,line
+chat_culture,488,mismatched,"filtered: price, trade post",,,,,,,line

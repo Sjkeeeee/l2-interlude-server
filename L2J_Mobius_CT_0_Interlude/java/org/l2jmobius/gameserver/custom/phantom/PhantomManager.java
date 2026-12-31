@@ -194,6 +194,7 @@ public final class PhantomManager
 			return;
 		}
 		_initialized = true;
+		PhantomKnowledgeBase.getInstance().load(java.nio.file.Paths.get(PhantomKnowledgeBase.DEFAULT_DIR));
 		PhantomSpots.load();
 		org.l2jmobius.gameserver.custom.phantom.combat.PhantomCombatMeta.getInstance().load();
 		PhantomChat.load();
