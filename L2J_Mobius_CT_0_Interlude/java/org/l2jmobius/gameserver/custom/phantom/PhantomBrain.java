@@ -469,6 +469,10 @@ public class PhantomBrain
 	public PhantomBrain(Player player, String homeTown, boolean farmer, boolean fresh)
 	{
 		_player = player;
+		if (PhantomConfig.NEWBIE_HELPER_TREAT_PHANTOMS_AS_NOVICES && !player.isNewbie())
+		{
+			player.setNewbie(true);
+		}
 		_homeTown = homeTown;
 		_farmer = farmer;
 		_walker = new PhantomWalker(player);
@@ -2321,7 +2325,7 @@ public class PhantomBrain
 
 	private boolean needsNewbieQuestTownTrip(long now)
 	{
-		if ((_player.getLevel() < 6) || (_player.getLevel() >= 20) || (_task != null) || (_pendingTask != null) || (_leader != null))
+		if ((_player.getLevel() < 6) || (_player.getLevel() >= 20) || (_task != null) || (_pendingTask != null) || ((_leader != null) && keepBuffPartyOnTownReturn()))
 		{
 			return false;
 		}

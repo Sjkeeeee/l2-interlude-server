@@ -313,7 +313,7 @@ public final class PhantomLiveMonitor
 		}
 		
 		// Supplies: unbuffed or out of shots (party members always; solo phantoms too, the owner's rule is "never").
-		final boolean check = (o.level >= cfg.supplyCheckMinLevel) && !o.dead;
+		final boolean check = (o.level >= cfg.supplyCheckMinLevel) && !o.dead && (b == Bucket.FARM);
 		final boolean unbuffed = "BUFFS".equals(o.gate) || "NO_BUFFER".equals(o.gate);
 		final boolean noShots = o.shots <= 0;
 		if (check && unbuffed)
