@@ -1027,7 +1027,22 @@ public final class PhantomGearProgression
 			// fall back to an owned NG weapon so the phantom can buy and fire NG shots rather than fighting without shots.
 			if ((PhantomEconomy.count(player, shot) <= 0) && !PhantomNpcShops.soldByAnyNpc(shot) && (weaponGrade(player) > 0))
 			{
-				final Item ngWeapon = findOwnedNgWeapon(player);
+				Item ngWeapon = findOwnedNgWeapon(player);
+				if (ngWeapon == null)
+				{
+					final int[] fallbackNg = player.getPlayerClass().isMage() ? new int[] { 6, 7, 177, 176 } : new int[] { 1, 2, 129, 130, 14 };
+					for (int wid : fallbackNg)
+					{
+						if (buyFromNpc(player, wid, 1, 0) > 0)
+						{
+							ngWeapon = player.getInventory().getItemByItemId(wid);
+							if (ngWeapon != null)
+							{
+								break;
+							}
+						}
+					}
+				}
 				if (ngWeapon != null)
 				{
 					player.getInventory().equipItem(ngWeapon);

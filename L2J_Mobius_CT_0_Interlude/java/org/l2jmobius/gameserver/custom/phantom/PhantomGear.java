@@ -533,6 +533,10 @@ public final class PhantomGear
 				{
 					return false;
 				}
+				if (item.isWeapon() && (gradeOf(item.getTemplate().getCrystalType()) == 0) && (PhantomGearProgression.weaponGrade(player) > 0) && !PhantomNpcShops.soldByAnyNpc(PhantomBuffEngine.expectedShot(player)))
+				{
+					return false;
+				}
 				if (shop != null)
 				{
 					return PhantomNpcShops.sell(player, shop, item, item.getCount());
