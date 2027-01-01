@@ -3219,9 +3219,11 @@ public class PhantomBrain
 		final boolean mystic = _player.getPlayerClass().isMage();
 		final int restOffset = PhantomPsychologyEngine.computeRestThresholdOffsetPct(psych);
 		final int effRestMp = Math.max(15, Math.min(85, PhantomConfig.REST_MP_PERCENT + restOffset));
-		final int effRestHp = Math.max(15, Math.min(85, PhantomConfig.REST_HP_PERCENT + restOffset));
+		final int baseRestHp = Math.max(15, Math.min(85, PhantomConfig.REST_HP_PERCENT + restOffset));
+		final int effRestHp = (_player.getLevel() < 10) ? Math.min(30, baseRestHp) : baseRestHp;
 		final boolean lowMp = mystic && (_player.getLevel() >= 10) && (((_player.getCurrentMp() * 100) / _player.getMaxMp()) < effRestMp);
-		if ((attacker == null) && ((_target == null) || _target.isDead()) && (lowMp || ((hp * 100) < effRestHp)))
+		final boolean restReady = (_player.getLevel() >= 10) || ((now - _restStartedAt) >= 45_000L);
+		if (restReady && (attacker == null) && ((_target == null) || _target.isDead()) && (lowMp || ((hp * 100) < effRestHp)))
 		{
 			releaseTarget();
 			_player.getAI().setIntentionIdle();
