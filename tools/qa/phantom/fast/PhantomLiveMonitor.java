@@ -144,6 +144,7 @@ public final class PhantomLiveMonitor
 		public int level;
 		public String cls = "";
 		public long townTripStart = -1;
+		public boolean townTripHadTask = false;
 		public long longestTownTripMs;
 		public int townTripsOverMax;
 		public long necessaryTownMs;
@@ -280,6 +281,10 @@ public final class PhantomLiveMonitor
 			{
 				k.townTripStart = now;
 			}
+			if ("TASK".equals(o.state))
+			{
+				k.townTripHadTask = true;
+			}
 			final long len = now - k.townTripStart;
 			k.longestTownTripMs = Math.max(k.longestTownTripMs, len);
 			if (len <= cfg.townTripMaxMs)
@@ -297,6 +302,7 @@ public final class PhantomLiveMonitor
 				k.stalls.add(fmt(now) + " town trip " + (len / 1000) + "s > " + (cfg.townTripMaxMs / 1000) + "s");
 			}
 			k.townTripStart = -1;
+			k.townTripHadTask = false;
 		}
 		
 		// Town / idle watchdog.
@@ -362,7 +368,7 @@ public final class PhantomLiveMonitor
 		k.last = o;
 		
 		String abort = null;
-		final long townLimitMs = ("TASK".equals(o.state) && (b == Bucket.TOWN)) ? cfg.townTripMaxMs : cfg.townIdleAbortMs;
+		final long townLimitMs = ((b == Bucket.TOWN) && (k.townTripHadTask || "TASK".equals(o.state))) ? cfg.townTripMaxMs : cfg.townIdleAbortMs;
 		if ((k.townIdleSince >= 0) && ((now - k.townIdleSince) > townLimitMs))
 		{
 			abort = "WATCHDOG " + o.name + " in town/idle for " + ((now - k.townIdleSince) / 1000) + "s | " + o.reason + " gate=" + o.gate;

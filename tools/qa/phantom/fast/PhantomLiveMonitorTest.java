@@ -63,6 +63,26 @@ public class PhantomLiveMonitorTest
 			check("TASK in town at 185s aborts (>180s errand)", abort185 != null);
 		}
 		{
+			final PhantomLiveMonitor hm = new PhantomLiveMonitor(new PhantomLiveMonitor.Config());
+			String handoff140 = null;
+			for (long t = 0; t <= 110_000; t += 5_000)
+			{
+				handoff140 = hm.observe(obs(97, t, "TASK", true));
+			}
+			for (long t = 115_000; t <= 140_000; t += 5_000)
+			{
+				handoff140 = hm.observe(obs(97, t, "TOWN", true));
+			}
+			check("TASK->TOWN handoff at 140s keeps 180s budget", handoff140 == null);
+			String handoff185 = null;
+			for (long t = 145_000; t <= 185_000; t += 5_000)
+			{
+				handoff185 = hm.observe(obs(97, t, "TOWN", true));
+				if (handoff185 != null) break;
+			}
+			check("TASK->TOWN handoff at 185s aborts (>180s)", handoff185 != null);
+		}
+		{
 			final PhantomLiveMonitor sm = new PhantomLiveMonitor(new PhantomLiveMonitor.Config());
 			String townAbort = null;
 			for (long t = 0; t <= 70_000; t += 5_000)

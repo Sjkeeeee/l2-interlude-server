@@ -82,7 +82,7 @@ public final class PhantomGearProgression
 	/** @return true if some NPC buylist in the datapack sells the item. */
 	public static boolean soldByNpc(int itemId)
 	{
-		return shopPrices().containsKey(itemId);
+		return PhantomNpcShops.soldByAnyNpc(itemId) && shopPrices().containsKey(itemId);
 	}
 	
 	static Map<Integer, Integer> shopPrices()
@@ -938,6 +938,68 @@ public final class PhantomGearProgression
 		}
 	}
 	
+	private static void buyShotFromNearbyStore(Player player, int shotId, int target)
+	{
+		final int have = PhantomEconomy.count(player, shotId);
+		if ((have >= target) || (player.getAdena() <= 0))
+		{
+			return;
+		}
+		final int need = target - have;
+		for (Player seller : org.l2jmobius.gameserver.entity.World.getVisibleObjectsInRange(player, Player.class, 4000))
+		{
+			if ((seller == null) || (seller == player) || !seller.isInStoreMode() || (seller.getPrivateStoreType() != org.l2jmobius.gameserver.entity.actor.enums.player.PrivateStoreType.SELL))
+			{
+				continue;
+			}
+			final org.l2jmobius.gameserver.network.holders.TradeList list = seller.getSellList();
+			if (list == null)
+			{
+				continue;
+			}
+			for (org.l2jmobius.gameserver.network.holders.TradeItem ti : list.getItems())
+			{
+				if ((ti == null) || (ti.getItem().getId() != shotId) || (ti.getCount() <= 0) || (ti.getPrice() <= 0))
+				{
+					continue;
+				}
+				final int canBuy = (int) Math.min(Math.min(need, ti.getCount()), player.getAdena() / ti.getPrice());
+				if (canBuy <= 0)
+				{
+					continue;
+				}
+				final java.util.Set<org.l2jmobius.gameserver.network.holders.RequestTrade> req = new java.util.HashSet<>();
+				req.add(new org.l2jmobius.gameserver.network.holders.RequestTrade(ti.getObjectId(), canBuy, ti.getPrice()));
+				if (list.privateStoreBuy(player, req) == 0)
+				{
+					SHOTS_BOUGHT.addAndGet(canBuy);
+					return;
+				}
+			}
+		}
+	}
+
+	private static Item findOwnedNgWeapon(Player player)
+	{
+		Item best = null;
+		int bestAtk = -1;
+		final boolean mage = player.getPlayerClass().isMage();
+		for (Item it : player.getInventory().getItems())
+		{
+			if ((it == null) || !it.isWeapon() || it.isEquipped() || (PhantomGear.gradeOf(it.getTemplate().getCrystalType()) != 0))
+			{
+				continue;
+			}
+			final int atk = it.getReferencePrice();
+			if (atk > bestAtk)
+			{
+				bestAtk = atk;
+				best = it;
+			}
+		}
+		return best;
+	}
+
 	/** Restock shots of the weapon grade, arrows, potions and escape scrolls for the next session plus reserve, with own adena. */
 	public static void restock(Player player)
 	{
@@ -950,14 +1012,39 @@ public final class PhantomGearProgression
 		topUp(player, PhantomGear.SOE, 2, 0);
 		if (PhantomConfig.USE_SHOTS)
 		{
-			final int shot = shotFor(player);
-			topUp(player, shot, targetStock(player, shot, 600), 0);
-			if (player.getInventory().getItemByItemId(shot) != null)
+			final int expected = PhantomBuffEngine.expectedShot(player);
+			int shot = expected;
+			final int wanted = targetStock(player, shot, 600);
+			if (PhantomNpcShops.soldByAnyNpc(shot))
 			{
-				player.getAutoSoulShot().removeIf(id -> isShot(id) && (id != shot));
-				if (!player.getAutoSoulShot().contains(shot))
+				topUp(player, shot, wanted, 0);
+			}
+			else
+			{
+				buyShotFromNearbyStore(player, shot, wanted);
+			}
+			// If the equipped weapon's shot grade has no spawned NPC seller and no nearby private store stock (e.g. player-crafted D-grade shots on a fresh server),
+			// fall back to an owned NG weapon so the phantom can buy and fire NG shots rather than fighting without shots.
+			if ((PhantomEconomy.count(player, shot) <= 0) && !PhantomNpcShops.soldByAnyNpc(shot) && (weaponGrade(player) > 0))
+			{
+				final Item ngWeapon = findOwnedNgWeapon(player);
+				if (ngWeapon != null)
 				{
-					player.addAutoSoulShot(shot);
+					player.getInventory().equipItem(ngWeapon);
+					shot = PhantomBuffEngine.expectedShot(player);
+					if (PhantomNpcShops.soldByAnyNpc(shot))
+					{
+						topUp(player, shot, targetStock(player, shot, 600), 0);
+					}
+				}
+			}
+			final int activeShot = shot;
+			if (player.getInventory().getItemByItemId(activeShot) != null)
+			{
+				player.getAutoSoulShot().removeIf(id -> isShot(id) && (id != activeShot));
+				if (!player.getAutoSoulShot().contains(activeShot))
+				{
+					player.addAutoSoulShot(activeShot);
 				}
 				player.rechargeShots(true, true);
 			}

@@ -166,6 +166,8 @@ public final class PhantomNpcShops
 			{
 				LOGGER.warning("Phantom NPC shops: cannot read SkillLearn.xml: " + e);
 			}
+			sellers.values().forEach(set -> set.removeIf(npc -> spawns.getOrDefault(npc, List.of()).isEmpty()));
+			sellers.entrySet().removeIf(e -> e.getValue().isEmpty());
 			_trainers = trainers;
 			_listsByNpc = listsByNpc;
 			_sellers = sellers;

@@ -1956,6 +1956,26 @@ public class PhantomBrain
 			thinkGatekeeper(now);
 			return;
 		}
+		if ((_task == null) && (_pendingTask == null) && _errands.isEmpty() && (PhantomBuffEngine.getInstance().checkBeforePull(_player) == PhantomBuffEngine.PullBlock.SHOTS))
+		{
+			final int neededShot = PhantomBuffEngine.expectedShot(_player);
+			final PhantomNpcShops.SpawnPoint localSeller = PhantomNpcShops.nearestSeller(_player, neededShot, 6000);
+			if (localSeller != null)
+			{
+				addActionErrand(new Location(localSeller.x(), localSeller.y(), localSeller.z()), PhantomTownRoute.BUY, localSeller.npcId());
+			}
+			else
+			{
+				final PhantomNpcShops.SpawnPoint remoteSeller = PhantomNpcShops.nearestSeller(_player, neededShot, Integer.MAX_VALUE);
+				if (remoteSeller != null)
+				{
+					_homeTown = PhantomWorld.nearestTown(_player.getRace(), _player.getLevel(), remoteSeller.x(), remoteSeller.y());
+					_teleportTo = new Location(remoteSeller.x(), remoteSeller.y(), remoteSeller.z());
+					thinkGatekeeper(now);
+					return;
+				}
+			}
+		}
 		if ((_spotForGatekeeper || _wantQuestTown || needsNewbieQuestTownTrip(now)) && (_task == null) && (_pendingTask == null) && !PhantomBuffEngine.getInstance().needsNewbieBuff(_player) && !PhantomLootRoutine.shouldReturnToTown(_player))
 		{
 			_errands.clear();

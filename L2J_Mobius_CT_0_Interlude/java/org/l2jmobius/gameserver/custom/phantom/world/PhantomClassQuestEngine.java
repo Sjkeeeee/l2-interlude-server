@@ -1195,7 +1195,7 @@ public final class PhantomClassQuestEngine
 					}
 					if (buffs.needsNewbieBuff(player))
 					{
-						final Npc guide = buffs.findNearbyGuide(player, 3000);
+						final Npc guide = buffs.findNearbyGuide(player, 10000);
 						if (guide != null)
 						{
 							if (player.calculateDistance2D(guide) > 200)
@@ -1204,6 +1204,12 @@ public final class PhantomClassQuestEngine
 							}
 							buffs.requestNewbieSupport(player, guide);
 							return true;
+						}
+						final String town = org.l2jmobius.gameserver.custom.phantom.PhantomWorld.nearestTown(player.getRace(), player.getLevel(), player.getX(), player.getY());
+						final Location gp = org.l2jmobius.gameserver.custom.phantom.PhantomWorld.closest(town, org.l2jmobius.gameserver.custom.phantom.PhantomWorld.Poi.GUIDE, player.getX(), player.getY());
+						if (gp != null)
+						{
+							return travelTo(player, org.l2jmobius.gameserver.custom.phantom.PhantomWorld.standNear(gp), false, now);
 						}
 					}
 					if ((block == org.l2jmobius.gameserver.custom.phantom.PhantomBuffEngine.PullBlock.SHOTS) || (block == org.l2jmobius.gameserver.custom.phantom.PhantomBuffEngine.PullBlock.POTIONS))
