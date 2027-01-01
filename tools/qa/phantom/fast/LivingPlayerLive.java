@@ -376,8 +376,12 @@ public final class LivingPlayerLive
 					before.add(b.getPlayer().getObjectId());
 				}
 			}
-			// Fresh lv1 characters (level 1 = new character), then put each at its racial creation point.
-			PhantomManager.getInstance().spawn(n, null, 1);
+			final int startLevel = Math.max(1, Integer.getInteger("living.startLevel", 1));
+			if (startLevel > 1)
+			{
+				log("QA-ONLY START LEVEL: spawning " + n + " phantoms at lv" + startLevel + " (this run only)");
+			}
+			PhantomManager.getInstance().spawn(n, null, startLevel);
 			final long spawnDeadline = System.currentTimeMillis() + 60_000;
 			while ((System.currentTimeMillis() < spawnDeadline) && (PhantomManager.getInstance().getActive().size() < (before.size() + n)))
 			{
@@ -391,7 +395,7 @@ public final class LivingPlayerLive
 					continue;
 				}
 				final PlayerTemplate t = p.getTemplate();
-				if ((t != null) && (t.getCreationPoint() != null))
+				if ((startLevel == 1) && (t != null) && (t.getCreationPoint() != null))
 				{
 					p.teleToLocation(t.getCreationPoint(), false);
 				}

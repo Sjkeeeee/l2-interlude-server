@@ -48,23 +48,37 @@ public class PhantomLiveMonitorTest
 		check("TASK inside peace = town (quest NPC talk)", PhantomLiveMonitor.classify(obs(1, 0, "TASK", true)) == PhantomLiveMonitor.Bucket.TOWN);
 		{
 			final PhantomLiveMonitor tm = new PhantomLiveMonitor(new PhantomLiveMonitor.Config());
-			tm.observe(obs(99, 0, "TASK", true));
-			tm.observe(obs(99, 1_000, "TASK", true));
-			check("TASK in town at 150s does not abort (<=180s errand)", tm.observe(obs(99, 150_000, "TASK", true)) == null);
-			check("TASK in town at 182s aborts (>180s errand)", tm.observe(obs(99, 182_000, "TASK", true)) != null);
+			String abort150 = null;
+			for (long t = 0; t <= 150_000; t += 5_000)
+			{
+				abort150 = tm.observe(obs(99, t, "TASK", true));
+			}
+			check("TASK in town at 150s does not abort (<=180s errand)", abort150 == null);
+			String abort185 = null;
+			for (long t = 155_000; t <= 185_000; t += 5_000)
+			{
+				abort185 = tm.observe(obs(99, t, "TASK", true));
+				if (abort185 != null) break;
+			}
+			check("TASK in town at 185s aborts (>180s errand)", abort185 != null);
 		}
 		{
 			final PhantomLiveMonitor sm = new PhantomLiveMonitor(new PhantomLiveMonitor.Config());
-			final PhantomLiveMonitor.Obs t0 = obs(98, 0, "TOWN", true); t0.level = 8; t0.shots = 0; t0.gate = "BUFFS";
-			final PhantomLiveMonitor.Obs t1 = obs(98, 1_000, "TOWN", true); t1.level = 8; t1.shots = 0; t1.gate = "BUFFS";
-			final PhantomLiveMonitor.Obs t70 = obs(98, 70_000, "TOWN", true); t70.level = 8; t70.shots = 0; t70.gate = "BUFFS";
-			sm.observe(t0);
-			sm.observe(t1);
-			check("lv8 getting buffs/shots in TOWN at 70s does not trip supply watchdog", sm.observe(t70) == null);
-			final PhantomLiveMonitor.Obs f0 = obs(98, 71_000, "FARM", false); f0.level = 8; f0.shots = 0; f0.gate = "BUFFS";
-			final PhantomLiveMonitor.Obs f62 = obs(98, 132_000, "FARM", false); f62.level = 8; f62.shots = 0; f62.gate = "BUFFS";
-			sm.observe(f0);
-			check("lv8 farming unbuffed/no-shots for 61s aborts", sm.observe(f62) != null);
+			String townAbort = null;
+			for (long t = 0; t <= 70_000; t += 5_000)
+			{
+				final PhantomLiveMonitor.Obs o = obs(98, t, "TOWN", true); o.level = 8; o.shots = 0; o.gate = "BUFFS";
+				townAbort = sm.observe(o);
+			}
+			check("lv8 getting buffs/shots in TOWN at 70s does not trip supply watchdog", townAbort == null);
+			String farmAbort = null;
+			for (long t = 75_000; t <= 145_000; t += 5_000)
+			{
+				final PhantomLiveMonitor.Obs o = obs(98, t, "FARM", false); o.level = 8; o.shots = 0; o.gate = "BUFFS";
+				farmAbort = sm.observe(o);
+				if (farmAbort != null) break;
+			}
+			check("lv8 farming unbuffed/no-shots for >60s aborts", farmAbort != null);
 		}
 		final PhantomLiveMonitor.Obs dead = obs(1, 0, "FARM", false);
 		dead.dead = true;

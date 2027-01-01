@@ -1335,7 +1335,7 @@ public final class PhantomBuffEngine
 		final boolean bufferMissing = src == BuffSource.MISSING;
 		final boolean shots = shotsOk(p);
 		final boolean pots = potionsOk(p);
-		final boolean afford = canAffordSupplies(p) || hasSellableLoot(p);
+		final boolean afford = (p.getLevel() >= 6) && (canAffordSupplies(p) || hasSellableLoot(p));
 		final PullBlock block = prePullGate(bufferMissing || buffsOk(p), bufferMissing, shots, pots, afford);
 		if (block != PullBlock.NONE)
 		{
