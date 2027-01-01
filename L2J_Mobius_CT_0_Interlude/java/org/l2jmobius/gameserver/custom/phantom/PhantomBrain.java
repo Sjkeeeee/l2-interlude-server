@@ -662,6 +662,7 @@ public class PhantomBrain
 				PhantomParty.leave(_player, false);
 			}
 			_groupLeader = false;
+			_leader = null;
 		}
 		if (!isFree())
 		{
